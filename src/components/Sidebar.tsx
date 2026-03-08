@@ -7,6 +7,9 @@ import {
 interface SidebarProps {
   activePage: string;
   onNavigate: (page: string) => void;
+  teacherName: string;
+  schoolName: string;
+  onLogout: () => void;
 }
 
 const menuItems = [
@@ -22,13 +25,15 @@ const menuItems = [
   { id: 'admin', label: '어드민', icon: Shield },
 ];
 
-export const Sidebar: React.FC<SidebarProps> = ({ activePage, onNavigate }) => {
+export const Sidebar: React.FC<SidebarProps> = ({
+  activePage, onNavigate, teacherName, schoolName, onLogout
+}) => {
   return (
     <aside className="sidebar">
       <div className="sidebar-header">
-        <h1 className="school-name">태평중학교</h1>
-        <p className="teacher-name">000 선생님</p>
-        <p className="teacher-role">Host</p>
+        <h1 className="school-name">{schoolName || '학교명'}</h1>
+        <p className="teacher-name">{teacherName ? `${teacherName} 선생님` : '선생님'}</p>
+        <p className="role-badge">Host</p>
       </div>
 
       <nav className="sidebar-nav">
@@ -44,7 +49,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ activePage, onNavigate }) => {
         ))}
       </nav>
 
-      <button className="logout-btn">
+      <button className="logout-btn" onClick={onLogout}>
         <LogOut size={16} />
         <span>Logout</span>
       </button>
