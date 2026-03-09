@@ -5,10 +5,10 @@ import { doc, getDoc } from "firebase/firestore";
 import AuthPage from "./AuthPage";
 import { Sidebar } from "./components/Sidebar";
 import { HomePage } from "./pages/HomePage";
+import StudentList from "./pages/StudentList";
 import { useScheduleStore } from "./store/scheduleStore";
 
 const placeholderPages: Record<string, string> = {
-  students: '학생명단',
   counseling: '상담',
   pg: 'P/G관리',
   network: '네트워크',
@@ -31,7 +31,6 @@ function App() {
     const unsubscribe = onAuthStateChanged(auth, async (u) => {
       setUser(u);
       if (u) {
-        // Firestore에서 프로필 불러오기
         const snap = await getDoc(doc(db, 'users', u.uid));
         if (snap.exists()) {
           const data = snap.data();
@@ -49,6 +48,22 @@ function App() {
   if (loading) return <div>로딩 중...</div>;
   if (!user) return <AuthPage />;
 
+  const renderPage = () => {
+    switch (activePage) {
+      case 'home':
+        return <HomePage userId={user.uid} />;
+      case 'students':
+        return <StudentList />;
+      default:
+        return (
+          <div className="placeholder-page">
+            <h2>{placeholderPages[activePage]}</h2>
+            <p>이 페이지는 준비 중입니다.</p>
+          </div>
+        );
+    }
+  };
+
   return (
     <div className="app">
       <Sidebar
@@ -59,14 +74,7 @@ function App() {
         onLogout={handleLogout}
       />
       <div className="main-content">
-        {activePage === 'home' ? (
-          <HomePage userId={user.uid} />
-        ) : (
-          <div className="placeholder-page">
-            <h2>{placeholderPages[activePage]}</h2>
-            <p>이 페이지는 준비 중입니다.</p>
-          </div>
-        )}
+        {renderPage()}
       </div>
     </div>
   );
