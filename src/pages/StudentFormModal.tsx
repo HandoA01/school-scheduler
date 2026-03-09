@@ -51,39 +51,14 @@ const formatPhone = (value: string) => {
 };
 
 const EMPTY_FORM: StudentFormData = {
-  name: "",
-  grade: null,
-  class: null,
-  number: null,
-  gender: null,
-  birthDate: "",
-  guardianType: "",
-  familyType: "",
-  riskLevel: "",
-  guardianPhone: "",
-  studentPhone: "",
-  address: "",
-  householdQualification: "",
-  caseManagement: false,
-  contact: "",
-  memo: "",
-  strengths: "",
-  difficulties: "",
-  scholarships: "",
-  opinion: "",
+  name: "", grade: null, class: null, number: null, gender: null,
+  birthDate: "", guardianType: "", familyType: "", riskLevel: "",
+  guardianPhone: "", studentPhone: "", address: "", householdQualification: "",
+  caseManagement: false, contact: "", memo: "", strengths: "",
+  difficulties: "", scholarships: "", opinion: "",
 };
 
-const BOTTOM_TABS = [
-  "소견 및 의견",
-  "상담내역",
-  "과정기록",
-  "프로그램",
-  "가족관계",
-  "가정상황",
-  "가정방문",
-  "진급정보",
-] as const;
-
+const BOTTOM_TABS = ["소견 및 의견", "상담내역", "과정기록", "프로그램", "가족관계", "가정상황", "가정방문", "진급정보"] as const;
 type BottomTab = (typeof BOTTOM_TABS)[number];
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -93,500 +68,152 @@ export default function StudentFormModal({ mode, initialData, onClose, onSaved }
   const [activeTab, setActiveTab] = useState<BottomTab>("소견 및 의견");
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    setForm(initialData ?? EMPTY_FORM);
-  }, [initialData]);
+  useEffect(() => { setForm(initialData ?? EMPTY_FORM); }, [initialData]);
 
   const set = <K extends keyof StudentFormData>(key: K, value: StudentFormData[K]) =>
     setForm((prev) => ({ ...prev, [key]: value }));
 
   const handleSave = async () => {
-  const uid = auth.currentUser?.uid;
-  if (!uid) return;
-
-  setSaving(true);
-  try {
-    const payload = {
-      ...form,
-      // 카드에서 contact로 읽으므로 guardianPhone과 동기화
-      contact: form.guardianPhone,
-    };
-    delete (payload as any).id;
-
-    if (mode === "edit" && form.id) {
-      await updateDoc(doc(db, "users", uid, "students", form.id), payload);
-    } else {
-      await addDoc(collection(db, "users", uid, "students"), payload);
+    const uid = auth.currentUser?.uid;
+    if (!uid) return;
+    setSaving(true);
+    try {
+      const payload = { ...form, contact: form.guardianPhone };
+      delete (payload as any).id;
+      if (mode === "edit" && form.id) {
+        await updateDoc(doc(db, "users", uid, "students", form.id), payload);
+      } else {
+        await addDoc(collection(db, "users", uid, "students"), payload);
+      }
+      onSaved();
+      onClose();
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setSaving(false);
     }
-    onSaved();
-    onClose();
-  } catch (e) {
-    console.error(e);
-  } finally {
-    setSaving(false);
-  }
-};
+  };
 
-  // ── Backdrop click ──
   const handleBackdrop = (e: React.MouseEvent<HTMLDivElement>) => {
     if (e.target === e.currentTarget) onClose();
   };
 
   return (
-    <>
-      <style>{MODAL_CSS}</style>
+    <div className="modal-backdrop" onClick={handleBackdrop}>
+      <div className="modal-container">
 
-      {/* Backdrop */}
-      <div className="modal-backdrop" onClick={handleBackdrop}>
-        <div className="modal-container">
-
-          {/* ── Header ── */}
-          <div className="modal-header">
-            <span className="modal-title">{mode === "create" ? "신규입력" : "수정"}</span>
-            <div className="modal-header-actions">
-              <button className="btn-save" onClick={handleSave} disabled={saving}>
-                <Save size={15} />
-                {saving ? "저장 중..." : "저장"}
-              </button>
-              <button className="btn-close" onClick={onClose}>
-                <X size={15} />
-                닫기
-              </button>
-            </div>
-          </div>
-
-          <div className="modal-body">
-
-            {/* ── Top blocks ── */}
-            <div className="top-blocks">
-
-              {/* 기본정보 */}
-              <div className="block block-left">
-                <h3 className="block-title">기본정보</h3>
-
-                <div className="field-row">
-                  <label className="field-label">학년</label>
-                  <select className="field-select" value={form.grade ?? ""} onChange={(e) => set("grade", e.target.value ? Number(e.target.value) : null)}>
-                    <option value="" />
-                    {[1, 2, 3].map((n) => <option key={n} value={n}>{n}</option>)}
-                  </select>
-
-                  <label className="field-label">반</label>
-                  <select className="field-select" value={form.class ?? ""} onChange={(e) => set("class", e.target.value ? Number(e.target.value) : null)}>
-                    <option value="" />
-                    {Array.from({ length: 12 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}
-                  </select>
-
-                  <label className="field-label">이름</label>
-                  <input className="field-input" type="text" value={form.name} onChange={(e) => set("name", e.target.value)} />
-                </div>
-
-                <div className="field-row">
-                  <label className="field-label">생년월일</label>
-                  <input   className="field-input field-input--date"  type="text"  placeholder="0000-00-00"  value={form.birthDate}  onChange={(e) => set("birthDate", formatBirthDate(e.target.value))}/>
-
-                  <label className="field-label">보호유형</label>
-                  <select className="field-select field-select--wide" value={form.guardianType} onChange={(e) => set("guardianType", e.target.value)}>
-                    <option value="" />
-                    <option>교육급여수급자</option>
-                    <option>차상위계층</option>
-                    <option>한부모가정</option>
-                    <option>일반</option>
-                  </select>
-                </div>
-
-                <div className="field-row">
-                  <label className="field-label">가정형태</label>
-                  <select className="field-select field-select--wide" value={form.familyType} onChange={(e) => set("familyType", e.target.value)}>
-                    <option value="" />
-                    <option>양부모</option>
-                    <option>한부모(부)</option>
-                    <option>한부모(모)</option>
-                    <option>조손</option>
-                    <option>기타</option>
-                  </select>
-
-                  <label className="field-label">성별</label>
-                  <select className="field-select" value={form.gender ?? ""} onChange={(e) => set("gender", (e.target.value as "남" | "여") || null)}>
-                    <option value="" />
-                    <option>남</option>
-                    <option>여</option>
-                  </select>
-                </div>
-
-                <div className="field-row">
-                  <label className="field-label">위험도</label>
-                  <select className="field-select field-select--wide" value={form.riskLevel} onChange={(e) => set("riskLevel", e.target.value)}>
-                    <option value="" />
-                    <option>낮음</option>
-                    <option>보통</option>
-                    <option>높음</option>
-                    <option>매우높음</option>
-                  </select>
-                </div>
-
-                <div className="field-group-title">전화번호</div>
-                <div className="field-row">
-                  <label className="field-label">보호자</label>
-                  <input  className="field-input field-input--phone"  type="text"  placeholder="010-0000-0000"  value={form.guardianPhone}  onChange={(e) => set("guardianPhone", formatPhone(e.target.value))}/>
-                  <label className="field-label">학생</label>
-                  <input  className="field-input field-input--phone"  type="text"  placeholder="010-0000-0000"  value={form.studentPhone}  onChange={(e) => set("studentPhone", formatPhone(e.target.value))}/>
-                </div>
-
-                <div className="field-row">
-                  <label className="field-label">주소</label>
-                  <input className="field-input field-input--full" type="text" value={form.address} onChange={(e) => set("address", e.target.value)} />
-                </div>
-              </div>
-
-              {/* 우측 3블록 */}
-              <div className="block-right">
-                <div className="block block-right-item">
-                  <h3 className="block-title">강점과 자원</h3>
-                  <textarea className="block-textarea" placeholder="입력하세요" value={form.strengths} onChange={(e) => set("strengths", e.target.value)} />
-                </div>
-                <div className="block block-right-item">
-                  <h3 className="block-title">함께 해결해야 할 어려움</h3>
-                  <textarea className="block-textarea" placeholder="입력하세요" value={form.difficulties} onChange={(e) => set("difficulties", e.target.value)} />
-                </div>
-                <div className="block block-right-item">
-                  <h3 className="block-title">장학금 및 입상내역</h3>
-                  <textarea className="block-textarea" placeholder="입력하세요" value={form.scholarships} onChange={(e) => set("scholarships", e.target.value)} />
-                </div>
-              </div>
-            </div>
-
-            {/* ── Bottom block (탭) ── */}
-            <div className="block block-bottom">
-              <div className="tab-bar">
-                {BOTTOM_TABS.map((tab) => (
-                  <button
-                    key={tab}
-                    className={`tab-btn ${activeTab === tab ? "tab-btn--active" : ""}`}
-                    onClick={() => setActiveTab(tab)}
-                  >
-                    {tab}
-                  </button>
-                ))}
-              </div>
-              <div className="tab-divider" />
-              <div className="tab-content">
-                {activeTab === "소견 및 의견" ? (
-                  <textarea
-                    className="tab-textarea"
-                    placeholder="소견 및 의견을 입력하세요"
-                    value={form.opinion}
-                    onChange={(e) => set("opinion", e.target.value)}
-                  />
-                ) : (
-                  <div className="tab-placeholder">
-                    <span>{activeTab}</span> 기능은 준비 중입니다.
-                  </div>
-                )}
-              </div>
-            </div>
-
+        {/* Header */}
+        <div className="modal-header">
+          <span className="modal-title">{mode === "create" ? "신규입력" : "수정"}</span>
+          <div className="modal-header-actions">
+            <button className="btn-save" onClick={handleSave} disabled={saving}>
+              <Save size={15} />{saving ? "저장 중..." : "저장"}
+            </button>
+            <button className="btn-close" onClick={onClose}>
+              <X size={15} />닫기
+            </button>
           </div>
         </div>
+
+        <div className="modal-body">
+
+          {/* Top blocks */}
+          <div className="top-blocks">
+
+            {/* 기본정보 */}
+            <div className="block block-left">
+              <h3 className="block-title">기본정보</h3>
+
+              <div className="field-row">
+                <label className="field-label">학년</label>
+                <select className="field-select" value={form.grade ?? ""} onChange={(e) => set("grade", e.target.value ? Number(e.target.value) : null)}>
+                  <option value="" />{[1,2,3].map(n => <option key={n} value={n}>{n}</option>)}
+                </select>
+                <label className="field-label">반</label>
+                <select className="field-select" value={form.class ?? ""} onChange={(e) => set("class", e.target.value ? Number(e.target.value) : null)}>
+                  <option value="" />{Array.from({length:12},(_,i)=>i+1).map(n => <option key={n} value={n}>{n}</option>)}
+                </select>
+                <label className="field-label">이름</label>
+                <input className="field-input" type="text" value={form.name} onChange={(e) => set("name", e.target.value)} />
+              </div>
+
+              <div className="field-row">
+                <label className="field-label">생년월일</label>
+                <input className="field-input field-input--date" type="text" placeholder="0000-00-00" value={form.birthDate} onChange={(e) => set("birthDate", formatBirthDate(e.target.value))} />
+                <label className="field-label">보호유형</label>
+                <select className="field-select field-select--wide" value={form.guardianType} onChange={(e) => set("guardianType", e.target.value)}>
+                  <option value="" /><option>교육급여수급자</option><option>차상위계층</option><option>한부모가정</option><option>일반</option>
+                </select>
+              </div>
+
+              <div className="field-row">
+                <label className="field-label">가정형태</label>
+                <select className="field-select field-select--wide" value={form.familyType} onChange={(e) => set("familyType", e.target.value)}>
+                  <option value="" /><option>양부모</option><option>한부모(부)</option><option>한부모(모)</option><option>조손</option><option>기타</option>
+                </select>
+                <label className="field-label">성별</label>
+                <select className="field-select" value={form.gender ?? ""} onChange={(e) => set("gender", (e.target.value as "남"|"여") || null)}>
+                  <option value="" /><option>남</option><option>여</option>
+                </select>
+              </div>
+
+              <div className="field-row">
+                <label className="field-label">위험도</label>
+                <select className="field-select field-select--wide" value={form.riskLevel} onChange={(e) => set("riskLevel", e.target.value)}>
+                  <option value="" /><option>낮음</option><option>보통</option><option>높음</option><option>매우높음</option>
+                </select>
+              </div>
+
+              <div className="field-group-title">전화번호</div>
+              <div className="field-row">
+                <label className="field-label">보호자</label>
+                <input className="field-input field-input--phone" type="text" placeholder="010-0000-0000" value={form.guardianPhone} onChange={(e) => set("guardianPhone", formatPhone(e.target.value))} />
+                <label className="field-label">학생</label>
+                <input className="field-input field-input--phone" type="text" placeholder="010-0000-0000" value={form.studentPhone} onChange={(e) => set("studentPhone", formatPhone(e.target.value))} />
+              </div>
+
+              <div className="field-row">
+                <label className="field-label">주소</label>
+                <input className="field-input field-input--full" type="text" value={form.address} onChange={(e) => set("address", e.target.value)} />
+              </div>
+            </div>
+
+            {/* 우측 3블록 */}
+            <div className="block-right">
+              <div className="block block-right-item">
+                <h3 className="block-title">강점과 자원</h3>
+                <textarea className="block-textarea" placeholder="입력하세요" value={form.strengths} onChange={(e) => set("strengths", e.target.value)} />
+              </div>
+              <div className="block block-right-item">
+                <h3 className="block-title">함께 해결해야 할 어려움</h3>
+                <textarea className="block-textarea" placeholder="입력하세요" value={form.difficulties} onChange={(e) => set("difficulties", e.target.value)} />
+              </div>
+              <div className="block block-right-item">
+                <h3 className="block-title">장학금 및 입상내역</h3>
+                <textarea className="block-textarea" placeholder="입력하세요" value={form.scholarships} onChange={(e) => set("scholarships", e.target.value)} />
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom tab block */}
+          <div className="block block-bottom">
+            <div className="tab-bar">
+              {BOTTOM_TABS.map(tab => (
+                <button key={tab} className={`tab-btn ${activeTab === tab ? "tab-btn--active" : ""}`} onClick={() => setActiveTab(tab)}>{tab}</button>
+              ))}
+            </div>
+            <div className="tab-divider" />
+            <div className="tab-content">
+              {activeTab === "소견 및 의견" ? (
+                <textarea className="tab-textarea" placeholder="소견 및 의견을 입력하세요" value={form.opinion} onChange={(e) => set("opinion", e.target.value)} />
+              ) : (
+                <div className="tab-placeholder"><span>{activeTab}</span> 기능은 준비 중입니다.</div>
+              )}
+            </div>
+          </div>
+
+        </div>
       </div>
-    </>
+    </div>
   );
 }
-
-// ─── Styles ───────────────────────────────────────────────────────────────────
-
-const MODAL_CSS = `
-  .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.45);
-    z-index: 1000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-    backdrop-filter: blur(2px);
-    animation: backdropIn 0.2s ease;
-  }
-
-  @keyframes backdropIn {
-    from { opacity: 0; }
-    to   { opacity: 1; }
-  }
-
-  .modal-container {
-    background: #f0f1f3;
-    border-radius: 16px;
-    width: 100%;
-    max-width: 900px;
-    max-height: 90vh;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    box-shadow: 0 24px 64px rgba(0,0,0,0.25);
-    animation: modalIn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
-    font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
-  }
-
-  @keyframes modalIn {
-    from { opacity: 0; transform: scale(0.95) translateY(12px); }
-    to   { opacity: 1; transform: scale(1)    translateY(0); }
-  }
-
-  /* ── Header ── */
-  .modal-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 18px 24px 14px;
-  }
-
-  .modal-title {
-    font-size: 18px;
-    font-weight: 800;
-    color: #1a1a2e;
-    letter-spacing: -0.3px;
-  }
-
-  .modal-header-actions {
-    display: flex;
-    gap: 8px;
-  }
-
-  .btn-save {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 9px 20px;
-    background: #1a1a2e;
-    color: #fff;
-    border: none;
-    border-radius: 10px;
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-    font-family: inherit;
-    transition: background 0.15s;
-  }
-
-  .btn-save:hover { background: #2d3561; }
-  .btn-save:disabled { opacity: 0.6; cursor: not-allowed; }
-
-  .btn-close {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 9px 18px;
-    background: #fff;
-    color: #374151;
-    border: 1.5px solid #d1d5db;
-    border-radius: 10px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    font-family: inherit;
-    transition: background 0.15s;
-  }
-
-  .btn-close:hover { background: #f3f4f6; }
-
-  /* ── Body ── */
-  .modal-body {
-    padding: 0 16px 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .top-blocks {
-    display: grid;
-    grid-template-columns: 1fr 0.6fr;
-    gap: 12px;
-  }
-
-  /* ── Block ── */
-  .block {
-    background: #fff;
-    border-radius: 12px;
-    padding: 18px 20px;
-  }
-
-  .block-title {
-    font-size: 13px;
-    font-weight: 700;
-    color: #374151;
-    margin: 0 0 12px;
-    letter-spacing: -0.1px;
-  }
-
-  /* ── Left block fields ── */
-  .block-left {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .field-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .field-label {
-    font-size: 13px;
-    color: #6b7280;
-    white-space: nowrap;
-  }
-
-  .field-input {
-    padding: 6px 10px;
-    border: 1.5px solid #e5e7eb;
-    border-radius: 7px;
-    font-size: 13px;
-    font-family: inherit;
-    outline: none;
-    background: #fafafa;
-    transition: border-color 0.15s;
-    width: 100px;
-  }
-
-  .field-input--date { width: 120px; }
-  .field-input--full { flex: 1; width: auto; }
-  .field-input--phone { width: 130px; }
-
-  .field-input:focus { border-color: #3b5bdb; background: #fff; }
-
-  .field-select {
-    padding: 6px 8px;
-    border: 1.5px solid #e5e7eb;
-    border-radius: 7px;
-    font-size: 13px;
-    font-family: inherit;
-    background: #fafafa;
-    outline: none;
-    cursor: pointer;
-    width: 72px;
-    transition: border-color 0.15s;
-  }
-
-  .field-select--wide { width: 140px; }
-  .field-select:focus { border-color: #3b5bdb; }
-
-  .field-group-title {
-    font-size: 13px;
-    font-weight: 600;
-    color: #374151;
-    margin-top: 2px;
-  }
-
-  /* ── Right blocks ── */
-  .block-right {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .block-right-item {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .block-textarea {
-    flex: 1;
-    width: 100%;
-    min-height: 52px;
-    border: 1.5px solid #e5e7eb;
-    border-radius: 8px;
-    padding: 8px 10px;
-    font-size: 13px;
-    font-family: inherit;
-    resize: none;
-    background: #f9fafb;
-    outline: none;
-    transition: border-color 0.15s;
-    box-sizing: border-box;
-  }
-
-  .block-textarea:focus { border-color: #3b5bdb; background: #fff; }
-
-  /* ── Bottom block ── */
-  .block-bottom {
-    display: flex;
-    flex-direction: column;
-    min-height: 200px;
-  }
-
-  .tab-bar {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-    margin-bottom: 10px;
-  }
-
-  .tab-btn {
-    padding: 7px 14px;
-    border: none;
-    border-radius: 20px;
-    background: #e9ecef;
-    color: #6b7280;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    font-family: inherit;
-    transition: background 0.15s, color 0.15s;
-  }
-
-  .tab-btn:hover { background: #dee2e6; color: #374151; }
-
-  .tab-btn--active {
-    background: #1a1a2e;
-    color: #fff;
-  }
-
-  .tab-divider {
-    height: 1.5px;
-    background: #e5e7eb;
-    margin-bottom: 14px;
-    border-radius: 2px;
-  }
-
-  .tab-content {
-    flex: 1;
-  }
-
-  .tab-textarea {
-    width: 100%;
-    min-height: 120px;
-    border: 1.5px solid #e5e7eb;
-    border-radius: 8px;
-    padding: 10px 12px;
-    font-size: 13px;
-    font-family: inherit;
-    resize: vertical;
-    background: #fafafa;
-    outline: none;
-    transition: border-color 0.15s;
-    box-sizing: border-box;
-  }
-
-  .tab-textarea:focus { border-color: #3b5bdb; background: #fff; }
-
-  .tab-placeholder {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 120px;
-    color: #9ca3af;
-    font-size: 14px;
-    border: 1.5px dashed #e5e7eb;
-    border-radius: 8px;
-  }
-
-  .tab-placeholder span {
-    font-weight: 700;
-    color: #6b7280;
-    margin-right: 4px;
-  }
-`;
