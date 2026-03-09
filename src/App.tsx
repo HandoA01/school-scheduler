@@ -6,10 +6,10 @@ import AuthPage from "./AuthPage";
 import { Sidebar } from "./components/Sidebar";
 import { HomePage } from "./pages/HomePage";
 import StudentList from "./pages/StudentList";
+import CounselingPage from "./pages/CounselingPage";
 import { useScheduleStore } from "./store/scheduleStore";
 
 const placeholderPages: Record<string, string> = {
-  counseling: '상담',
   pg: 'P/G관리',
   network: '네트워크',
   donations: '후원물품',
@@ -54,6 +54,8 @@ function App() {
         return <HomePage userId={user.uid} />;
       case 'students':
         return <StudentList />;
+      case 'counseling':
+        return <CounselingPage />;
       default:
         return (
           <div className="placeholder-page">
