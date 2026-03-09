@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Search,
   UserPlus,
@@ -8,6 +8,8 @@ import {
   Grid,
   Edit2,
 } from "lucide-react";
+import { collection, onSnapshot, addDoc } from "firebase/firestore";
+import { auth, db } from "../firebase";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -24,22 +26,6 @@ interface Student {
   contact: string;
   memo: string;
 }
-
-// ─── Mock Data ────────────────────────────────────────────────────────────────
-
-const MOCK_STUDENTS: Student[] = Array.from({ length: 6 }, (_, i) => ({
-  id: `student-${i}`,
-  name: "홍길동",
-  grade: null,
-  class: null,
-  number: null,
-  gender: "남",
-  photoUrl: undefined,
-  householdQualification: "교육급여수급자",
-  caseManagement: i === 2,
-  contact: "010-0000-0000",
-  memo: "",
-}));
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
@@ -77,10 +63,8 @@ interface StudentCardProps {
 function StudentCard({ student, onToggleCaseManagement }: StudentCardProps) {
   return (
     <article className="student-card">
-      {/* ── Top section ── */}
       <div className="card-top">
         <StudentPhoto name={student.name} />
-
         <div className="card-info">
           <div className="card-info-header">
             <span className="student-name">{student.name}</span>
@@ -89,31 +73,17 @@ function StudentCard({ student, onToggleCaseManagement }: StudentCardProps) {
               수정
             </button>
           </div>
-
           <dl className="info-grid">
-            <div>
-              <dt>학년</dt>
-              <dd>{student.grade ?? "N"}</dd>
-            </div>
-            <div>
-              <dt>반</dt>
-              <dd>{student.class ?? "N"}</dd>
-            </div>
-            <div>
-              <dt>번호</dt>
-              <dd>{student.number ?? "N"}</dd>
-            </div>
-            <div>
-              <dt>성별</dt>
-              <dd>{student.gender ?? "N"}</dd>
-            </div>
+            <div><dt>학년</dt><dd>{student.grade ?? "N"}</dd></div>
+            <div><dt>반</dt><dd>{student.class ?? "N"}</dd></div>
+            <div><dt>번호</dt><dd>{student.number ?? "N"}</dd></div>
+            <div><dt>성별</dt><dd>{student.gender ?? "N"}</dd></div>
           </dl>
         </div>
       </div>
 
       <div className="card-divider" />
 
-      {/* ── Bottom section ── */}
       <div className="card-bottom">
         <div className="card-meta-row">
           <span className="meta-label">가구자격</span>
@@ -124,17 +94,15 @@ function StudentCard({ student, onToggleCaseManagement }: StudentCardProps) {
             onChange={() => onToggleCaseManagement(student.id)}
           />
         </div>
-
         <div className="card-meta-row">
           <span className="meta-label">연락처</span>
           <span className="meta-value">{student.contact}</span>
         </div>
-
         <div className="memo-row">
           <span className="meta-label">메모</span>
           <textarea
             className="memo-textarea"
-            placeholder="placeholder"
+            placeholder="메모 없음"
             defaultValue={student.memo}
             rows={3}
           />
@@ -157,17 +125,99 @@ const ACTION_BUTTONS = [
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
 export default function StudentList() {
-  const [students, setStudents] = useState<Student[]>(MOCK_STUDENTS);
+  const [students, setStudents] = useState<Student[]>([]);
   const [query, setQuery] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const filtered = students.filter((s) => s.name.includes(query));
+  // ── Firestore 실시간 구독 ──────────────────────────────────────────────────
+  useEffect(() => {
+    const uid = auth.currentUser?.uid;
+    if (!uid) {
+      setError("로그인 정보를 찾을 수 없습니다.");
+      setLoading(false);
+      return;
+    }
 
+    const ref = collection(db, "users", uid, "students");
+
+    const unsubscribe = onSnapshot(
+      ref,
+      (snapshot) => {
+        const insertMockAndReturn = async () => {
+          await addDoc(ref, {
+            name: "홍길동",
+            grade: 1,
+            class: 1,
+            number: 1,
+            gender: "남",
+            householdQualification: "교육급여수급자",
+            caseManagement: false,
+            contact: "010-0000-0000",
+            memo: "",
+          });
+        };
+
+        if (snapshot.empty) {
+          insertMockAndReturn();
+          return;
+        }
+
+        const data: Student[] = snapshot.docs.map((doc) => {
+          const d = doc.data();
+          return {
+            id: doc.id,
+            name: d.name ?? "",
+            grade: d.grade ?? null,
+            class: d.class ?? null,
+            number: d.number ?? null,
+            gender: d.gender ?? null,
+            photoUrl: d.photoUrl,
+            householdQualification: d.householdQualification ?? "",
+            caseManagement: d.caseManagement ?? false,
+            contact: d.contact ?? "",
+            memo: d.memo ?? "",
+          };
+        });
+        setStudents(data);
+        setLoading(false);
+      },
+      (err) => {
+        console.error(err);
+        setError("학생 데이터를 불러오는 중 오류가 발생했습니다.");
+        setLoading(false);
+      }
+    );
+
+    return () => unsubscribe();
+  }, []);
+
+  // ── 사례관리 토글 (로컬 UI 반영만 — DB 연결은 수정 기능 구현 시 추가) ──
   const handleToggle = (id: string) => {
     setStudents((prev) =>
       prev.map((s) =>
         s.id === id ? { ...s, caseManagement: !s.caseManagement } : s
       )
     );
+  };
+
+  const filtered = students.filter((s) => s.name.includes(query));
+
+  // ─── Render states ────────────────────────────────────────────────────────
+
+  const renderBody = () => {
+    if (loading) return <p className="status-msg">불러오는 중...</p>;
+    if (error)   return <p className="status-msg error">{error}</p>;
+    if (filtered.length === 0)
+      return <p className="status-msg">검색 결과가 없습니다.</p>;
+
+    return filtered.map((student) => (
+      <StudentCard
+        key={student.id}
+        student={student}
+        onToggleCaseManagement={handleToggle}
+      />
+    ));
   };
 
   return (
@@ -207,17 +257,7 @@ export default function StudentList() {
 
         {/* ── Grid ── */}
         <main className="sl-grid">
-          {filtered.length === 0 ? (
-            <p className="empty-state">검색 결과가 없습니다.</p>
-          ) : (
-            filtered.map((student) => (
-              <StudentCard
-                key={student.id}
-                student={student}
-                onToggleCaseManagement={handleToggle}
-              />
-            ))
-          )}
+          {renderBody()}
         </main>
       </div>
     </>
@@ -559,11 +599,15 @@ const CSS = `
     background: #fff;
   }
 
-  .empty-state {
+  .status-msg {
     grid-column: 1 / -1;
     text-align: center;
     color: #9ca3af;
     padding: 48px 0;
     font-size: 15px;
+  }
+
+  .status-msg.error {
+    color: #ef4444;
   }
 `;
