@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
 import { Search, UserPlus, Home, BookOpen, Printer, Grid, GraduationCap } from "lucide-react";
-import { collection, onSnapshot, addDoc, doc, updateDoc } from "firebase/firestore";
+import { collection, onSnapshot, addDoc, doc, updateDoc, deleteDoc } from "firebase/firestore";
 import { auth, db } from "../firebase";
 import StudentFormModal, { StudentFormData } from "./StudentFormModal";
+
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -18,18 +19,15 @@ interface Student {
   caseManagement: boolean;
   contact: string;
   memo: string;
+  graduated?: boolean;
+  graduatedYear?: number;
+  // 학년별 상세 데이터
+  currentGrade?: number;
+  gradeData?: { [grade: number]: any };
+  // 기존 단일 필드 (하위호환)
   birthDate?: string;
   guardianType?: string;
   familyType?: string;
-  riskLevel?: string;
-  guardianPhone?: string;
-  studentPhone?: string;
-  address?: string;
-  strengths?: string;
-  difficulties?: string;
-  scholarships?: string;
-  opinion?: string;
-  graduated?: boolean;
 }
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
@@ -58,9 +56,10 @@ function StudentCard({ student, onToggleCaseManagement, onEdit }: {
           <span className="student-photo-initial">{student.name[0]}</span>
         </div>
         <div className="card-info">
-          <div className="card-info-header">
-            <span className="student-name">{student.name}</span>
-          </div>
+          <span className="student-name">{student.name}</span>
+          {student.graduated && student.graduatedYear && (
+            <span className="graduated-badge">{student.graduatedYear}년 졸업</span>
+          )}
           <dl className="info-grid">
             <div><dt>학년</dt><dd>{student.grade ?? "N"}</dd></div>
             <div><dt>반</dt><dd>{student.class ?? "N"}</dd></div>
@@ -92,7 +91,7 @@ function StudentCard({ student, onToggleCaseManagement, onEdit }: {
   );
 }
 
-// ─── Main Page ────────────────────────────────────────────────────────────────
+// ─── Action buttons ───────────────────────────────────────────────────────────
 
 const ACTION_BUTTONS = [
   { label: "신규입력", Icon: UserPlus },
@@ -102,6 +101,8 @@ const ACTION_BUTTONS = [
   { label: "프린터",   Icon: Printer },
   { label: "한셀",     Icon: Grid },
 ];
+
+// ─── Main Page ────────────────────────────────────────────────────────────────
 
 export default function StudentList() {
   const [students, setStudents] = useState<Student[]>([]);
@@ -122,55 +123,110 @@ export default function StudentList() {
     const ref = collection(db, "users", uid, "students");
     const unsubscribe = onSnapshot(ref, (snapshot) => {
       const insertMock = async () => {
-        await addDoc(ref, { name: "홍길동", grade: 1, class: 1, number: 1, gender: "남", householdQualification: "교육급여수급자", caseManagement: false, contact: "010-0000-0000", memo: "", graduated: false });
+        await addDoc(ref, {
+          name: "홍길동", grade: 1, class: 1, number: 1, gender: "남",
+          householdQualification: "교육급여수급자", caseManagement: false,
+          contact: "010-0000-0000", memo: "", graduated: false,
+          currentGrade: 1,
+          gradeData: {
+            1: { class: 1, number: 1, householdQualification: "교육급여수급자", caseManagement: false, contact: "010-0000-0000", guardianPhone: "010-0000-0000", studentPhone: "", address: "", riskLevel: "", strengths: "", difficulties: "", scholarships: "", opinion: "", memo: "" }
+          }
+        });
       };
       if (snapshot.empty) { insertMock(); return; }
+
       setStudents(snapshot.docs.map(docSnap => {
         const d = docSnap.data();
         return {
-          id: docSnap.id, name: d.name ?? "", grade: d.grade ?? null, class: d.class ?? null,
-          number: d.number ?? null, gender: d.gender ?? null, photoUrl: d.photoUrl,
-          householdQualification: d.householdQualification ?? "", caseManagement: d.caseManagement ?? false,
-          contact: d.contact ?? d.guardianPhone ?? "", memo: d.memo ?? "",
-          birthDate: d.birthDate, guardianType: d.guardianType, familyType: d.familyType,
-          riskLevel: d.riskLevel, guardianPhone: d.guardianPhone, studentPhone: d.studentPhone,
-          address: d.address, strengths: d.strengths, difficulties: d.difficulties,
-          scholarships: d.scholarships, opinion: d.opinion, graduated: d.graduated ?? false,
+          id: docSnap.id,
+          name: d.name ?? "",
+          grade: d.grade ?? null,
+          class: d.class ?? null,
+          number: d.number ?? null,
+          gender: d.gender ?? null,
+          photoUrl: d.photoUrl,
+          householdQualification: d.householdQualification ?? "",
+          caseManagement: d.caseManagement ?? false,
+          contact: d.contact ?? d.guardianPhone ?? "",
+          memo: d.memo ?? "",
+          graduated: d.graduated ?? false,
+          graduatedYear: d.graduatedYear ?? null,
+          currentGrade: d.currentGrade ?? d.grade ?? 1,
+          gradeData: d.gradeData ?? {},
+          birthDate: d.birthDate,
+          guardianType: d.guardianType,
+          familyType: d.familyType,
         };
       }));
       setLoading(false);
-    }, (err) => { console.error(err); setError("학생 데이터를 불러오는 중 오류가 발생했습니다."); setLoading(false); });
+    }, (err) => {
+      console.error(err);
+      setError("학생 데이터를 불러오는 중 오류가 발생했습니다.");
+      setLoading(false);
+    });
 
     return () => unsubscribe();
   }, []);
 
-  const openCreate = () => { setModalMode("create"); setEditTarget(undefined); setModalOpen(true); };
+  const openCreate = () => {
+    setModalMode("create");
+    setEditTarget(undefined);
+    setModalOpen(true);
+  };
 
   const openEdit = (student: Student) => {
     setModalMode("edit");
+
+    // gradeData가 없는 구버전 데이터 호환 처리
+    const gradeData = student.gradeData && Object.keys(student.gradeData).length > 0
+      ? student.gradeData
+      : {
+          [student.grade ?? 1]: {
+            class: student.class, number: student.number,
+            householdQualification: student.householdQualification,
+            caseManagement: student.caseManagement,
+            contact: student.contact, guardianPhone: student.contact,
+            studentPhone: "", address: "", riskLevel: "",
+            strengths: "", difficulties: "", scholarships: "", opinion: "", memo: student.memo,
+          }
+        };
+
     setEditTarget({
-      id: student.id, name: student.name, grade: student.grade, class: student.class,
-      number: student.number, gender: student.gender, birthDate: student.birthDate ?? "",
-      guardianType: student.guardianType ?? "", familyType: student.familyType ?? "",
-      riskLevel: student.riskLevel ?? "", guardianPhone: student.guardianPhone ?? "",
-      studentPhone: student.studentPhone ?? "", address: student.address ?? "",
-      householdQualification: student.householdQualification, caseManagement: student.caseManagement,
-      contact: student.contact, memo: student.memo, strengths: student.strengths ?? "",
-      difficulties: student.difficulties ?? "", scholarships: student.scholarships ?? "",
-      opinion: student.opinion ?? "",
+      id: student.id,
+      name: student.name,
+      gender: student.gender,
+      birthDate: student.birthDate ?? "",
+      guardianType: student.guardianType ?? "",
+      familyType: student.familyType ?? "",
+      currentGrade: student.currentGrade ?? student.grade ?? 1,
+      gradeData,
     });
     setModalOpen(true);
   };
 
-  const handleToggle = (id: string) => setStudents(prev => prev.map(s => s.id === id ? { ...s, caseManagement: !s.caseManagement } : s));
+  const handleToggle = (id: string) =>
+    setStudents(prev => prev.map(s => s.id === id ? { ...s, caseManagement: !s.caseManagement } : s));
+
+  const handleDelete = async (id: string) => {
+    const uid = auth.currentUser?.uid;
+    if (!uid) return;
+    if (!window.confirm("정말 삭제하시겠습니까?")) return;
+    const { deleteDoc, doc: firestoreDoc } = await import("firebase/firestore");
+    await deleteDoc(firestoreDoc(db, "users", uid, "students", id));
+    setModalOpen(false);
+  };
 
   const handlePromote = async () => {
     const uid = auth.currentUser?.uid;
     if (!uid) return;
+    const currentYear = new Date().getFullYear();
     for (const student of students) {
       const ref = doc(db, "users", uid, "students", student.id);
-      if (student.grade === 3) await updateDoc(ref, { graduated: true });
-      else await updateDoc(ref, { grade: (student.grade ?? 1) + 1 });
+      if (student.grade === 3) {
+        await updateDoc(ref, { graduated: true, graduatedYear: currentYear });
+      } else {
+        await updateDoc(ref, { grade: (student.grade ?? 1) + 1, currentGrade: (student.grade ?? 1) + 1 });
+      }
     }
     setConfirmPromote(false);
   };
@@ -182,6 +238,8 @@ export default function StudentList() {
 
   return (
     <>
+      <style>{CSS}</style>
+
       <div className="sl-root">
         <header className="sl-header">
           <div className="header-title-block">
@@ -191,18 +249,29 @@ export default function StudentList() {
           <div className="header-controls">
             <div className="search-wrap">
               <Search size={16} className="search-icon" />
-              <input className="search-input" type="text" placeholder="이름 검색" value={query} onChange={e => setQuery(e.target.value)} />
+              <input className="search-input" type="text" placeholder="이름 검색"
+                value={query} onChange={e => setQuery(e.target.value)} />
             </div>
             <div className="action-btns">
               {ACTION_BUTTONS.map(({ label, Icon }) => (
                 <button key={label}
                   className={`action-btn ${label === "사례관리" && caseManagementFilter ? "action-btn--active" : ""}`}
-                  onClick={label === "신규입력" ? openCreate : label === "사례관리" ? () => setCaseManagementFilter(v => !v) : label === "학년진급" ? () => setConfirmPromote(true) : undefined}
+                  onClick={
+                    label === "신규입력" ? openCreate
+                    : label === "사례관리" ? () => setCaseManagementFilter(v => !v)
+                    : label === "학년진급" ? () => setConfirmPromote(true)
+                    : undefined
+                  }
                 >
                   <Icon size={18} />{label}
                 </button>
               ))}
-              <button className={`action-btn ${showGraduated ? "action-btn--active" : ""}`} onClick={() => setShowGraduated(v => !v)}>졸업생</button>
+              <button
+                className={`action-btn ${showGraduated ? "action-btn--active" : ""}`}
+                onClick={() => setShowGraduated(v => !v)}
+              >
+                졸업생
+              </button>
             </div>
           </div>
         </header>
@@ -211,19 +280,31 @@ export default function StudentList() {
           {loading ? <p className="status-msg">불러오는 중...</p>
           : error   ? <p className="status-msg error">{error}</p>
           : filtered.length === 0 ? <p className="status-msg">검색 결과가 없습니다.</p>
-          : filtered.map(s => <StudentCard key={s.id} student={s} onToggleCaseManagement={handleToggle} onEdit={openEdit} />)}
+          : filtered.map(s => (
+            <StudentCard key={s.id} student={s} onToggleCaseManagement={handleToggle} onEdit={openEdit} />
+          ))}
         </main>
       </div>
 
       {modalOpen && (
-        <StudentFormModal mode={modalMode} initialData={editTarget} onClose={() => setModalOpen(false)} onSaved={() => setModalOpen(false)} />
+        <StudentFormModal
+          mode={modalMode}
+          initialData={editTarget}
+          onClose={() => setModalOpen(false)}
+          onSaved={() => setModalOpen(false)}
+          onDelete={editTarget?.id ? () => handleDelete(editTarget.id!) : undefined}
+        />
       )}
 
       {confirmPromote && (
         <div className="modal-backdrop" onClick={() => setConfirmPromote(false)}>
           <div className="confirm-popup" onClick={e => e.stopPropagation()}>
             <p className="confirm-title">학년 진급</p>
-            <p className="confirm-desc">모든 학생의 학년이 한 학년 올라가며,<br />3학년 학생은 졸업생으로 처리됩니다.<br />계속하시겠습니까?</p>
+            <p className="confirm-desc">
+              모든 학생의 학년이 한 학년 올라가며,<br />
+              3학년 학생은 졸업생으로 처리됩니다.<br />
+              계속하시겠습니까?
+            </p>
             <div className="confirm-actions">
               <button className="confirm-btn confirm-btn--cancel" onClick={() => setConfirmPromote(false)}>취소</button>
               <button className="confirm-btn confirm-btn--ok" onClick={handlePromote}>진급</button>
@@ -234,3 +315,63 @@ export default function StudentList() {
     </>
   );
 }
+
+const CSS = `
+  .sl-root { display: flex; flex-direction: column; height: 100%; background: #f4f5f7; font-family: 'Pretendard','Apple SD Gothic Neo','Noto Sans KR',sans-serif; color: #1a1a2e; padding: 28px 32px; box-sizing: border-box; gap: 20px; }
+  .sl-header { display: flex; flex-direction: column; gap: 14px; }
+  .header-title-block { display: flex; flex-direction: column; gap: 8px; }
+  .header-title { font-size: 22px; font-weight: 700; margin: 0; letter-spacing: -0.3px; }
+  .header-divider { height: 1.5px; background: #d1d5db; border-radius: 2px; }
+  .header-controls { display: flex; align-items: center; gap: 12px; }
+  .search-wrap { position: relative; flex: 0 0 220px; }
+  .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #9ca3af; pointer-events: none; }
+  .search-input { width: 100%; padding: 9px 12px 9px 36px; border: 1.5px solid #e5e7eb; border-radius: 10px; font-size: 14px; background: #fff; outline: none; box-sizing: border-box; transition: border-color 0.2s; font-family: inherit; }
+  .search-input:focus { border-color: #3b5bdb; }
+  .action-btns { display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; }
+  .action-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 14px; background: #1a1a2e; color: #fff; border: 1.5px solid transparent; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; transition: background 0.18s, transform 0.12s; min-width: 56px; }
+  .action-btn:hover { background: #2d3561; transform: translateY(-1px); }
+  .action-btn:active { transform: translateY(0); }
+  .action-btn--active { background: #fff; color: #1a1a2e; border-color: #1a1a2e; }
+  .action-btn--active:hover { background: #f3f4f6; transform: translateY(-1px); }
+  .sl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; overflow-y: auto; padding-bottom: 8px; }
+  @media (max-width: 1100px) { .sl-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 700px) { .sl-grid { grid-template-columns: 1fr; } }
+  .student-card { background: #fff; border-radius: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.07); overflow: hidden; display: flex; flex-direction: column; transition: box-shadow 0.2s; cursor: pointer; }
+  .student-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+  .card-top { display: flex; gap: 14px; padding: 16px 16px 14px; align-items: flex-start; }
+  .student-photo { width: 80px; height: 100px; border-radius: 8px; background: #e8ecf4; flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .student-photo-initial { font-size: 28px; font-weight: 700; color: #9ba8c4; }
+  .card-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .student-name { font-size: 17px; font-weight: 700; letter-spacing: -0.2px; }
+  .graduated-badge { display: inline-block; font-size: 11px; font-weight: 600; color: #6b7280; background: #f3f4f6; border-radius: 6px; padding: 2px 8px; }
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 12px; margin: 0; }
+  .info-grid > div { display: flex; gap: 4px; font-size: 13px; }
+  .info-grid dt { color: #6b7280; white-space: nowrap; }
+  .info-grid dd { margin: 0; font-weight: 600; color: #111827; }
+  .card-divider { height: 1px; background: #f0f0f0; margin: 0 16px; }
+  .card-bottom { padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 7px; }
+  .card-meta-row { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+  .meta-label { color: #6b7280; white-space: nowrap; font-size: 12.5px; }
+  .meta-label::after { content: ' :'; }
+  .meta-value { font-weight: 500; color: #111827; flex: 1; font-size: 12.5px; }
+  .toggle { width: 36px; height: 20px; border-radius: 999px; border: none; background: #d1d5db; cursor: pointer; position: relative; transition: background 0.2s; padding: 0; flex-shrink: 0; }
+  .toggle--on { background: #3b5bdb; }
+  .toggle-thumb { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.2); transition: transform 0.2s; }
+  .toggle--on .toggle-thumb { transform: translateX(16px); }
+  .memo-row { display: flex; gap: 6px; align-items: flex-start; font-size: 13px; }
+  .memo-row .meta-label { padding-top: 2px; }
+  .memo-textarea { flex: 1; border: 1.5px solid #e5e7eb; border-radius: 8px; padding: 7px 10px; font-size: 12.5px; font-family: inherit; resize: vertical; color: #374151; background: #fafafa; outline: none; transition: border-color 0.2s; min-height: 58px; }
+  .memo-textarea:focus { border-color: #3b5bdb; background: #fff; }
+  .status-msg { grid-column: 1 / -1; text-align: center; color: #9ca3af; padding: 48px 0; font-size: 15px; }
+  .status-msg.error { color: #ef4444; }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 1000; display: flex; align-items: center; justify-content: center; }
+  .confirm-popup { background: #fff; border-radius: 14px; padding: 28px 32px; width: 340px; box-shadow: 0 8px 32px rgba(0,0,0,0.18); display: flex; flex-direction: column; gap: 12px; }
+  .confirm-title { font-size: 17px; font-weight: 800; color: #1a1a2e; margin: 0; }
+  .confirm-desc { font-size: 14px; color: #6b7280; line-height: 1.7; margin: 0; }
+  .confirm-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
+  .confirm-btn { padding: 8px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; border: none; }
+  .confirm-btn--cancel { background: #f3f4f6; color: #374151; }
+  .confirm-btn--cancel:hover { background: #e5e7eb; }
+  .confirm-btn--ok { background: #1a1a2e; color: #fff; }
+  .confirm-btn--ok:hover { background: #2d3561; }
+`;
