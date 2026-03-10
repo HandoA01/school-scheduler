@@ -6,6 +6,7 @@ interface PriorityCardProps {
   priority: Priority;
   count: number;
   onClick?: () => void;
+  active?: boolean;
 }
 
 const config: Record<Priority, { label: string; icon: React.FC<any>; colorClass: string }> = {
@@ -31,10 +32,13 @@ const config: Record<Priority, { label: string; icon: React.FC<any>; colorClass:
   },
 };
 
-export const PriorityCard: React.FC<PriorityCardProps> = ({ priority, count, onClick }) => {
+export const PriorityCard: React.FC<PriorityCardProps> = ({ priority, count, onClick, active }) => {
   const { label, icon: Icon, colorClass } = config[priority];
   return (
-    <button className={`priority-card ${colorClass}`} onClick={onClick}>
+    <button
+      className={`priority-card ${colorClass} ${active ? 'card-active' : ''}`}
+      onClick={onClick}
+    >
       <div className="priority-card-icon">
         <Icon size={22} />
       </div>

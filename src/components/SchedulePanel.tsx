@@ -15,6 +15,13 @@ const priorityOptions: { value: Priority; label: string }[] = [
   { value: 'none', label: '해당 없음' },
 ];
 
+const priorityLabels: Record<Priority, string> = {
+  'important-urgent': '중요/긴급',
+  'urgent':           '긴급',
+  'important':        '중요',
+  'none':             '해당없음',
+};
+
 const formatDate = (date: string) => {
   const d = new Date(date);
   return `${d.getMonth() + 1}월 ${d.getDate()}일`;
@@ -55,6 +62,9 @@ export const SchedulePanel: React.FC<SchedulePanelProps> = ({ date, onClose }) =
               <div key={s.id} className="schedule-item">
                 <span className={`schedule-dot priority-${s.priority}`} />
                 <span className="schedule-title">{s.title}</span>
+                <span className={`priority-badge badge-${s.priority}`}>
+                  {priorityLabels[s.priority]}
+                </span>
                 <button className="delete-btn" onClick={() => removeSchedule(s.id)}>
                   <Trash2 size={13} />
                 </button>
