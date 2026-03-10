@@ -38,6 +38,8 @@ async function firebaseSignup(form: SignupForm) {
     name: form.name,
     school: form.school,
     id: form.id,
+    role: "user",
+    approved: false,
     createdAt: new Date(),
   });
 }
