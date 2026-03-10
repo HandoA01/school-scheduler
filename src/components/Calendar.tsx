@@ -6,6 +6,8 @@ import { Priority } from '../types';
 interface CalendarProps {
   selectedDate: string | null;
   onSelectDate: (date: string) => void;
+  filterPriority: Priority | null;
+  onClearFilter: () => void;
 }
 
 const priorityColors: Record<Priority, string> = {
@@ -15,16 +17,25 @@ const priorityColors: Record<Priority, string> = {
   'none':             '#f59e0b',
 };
 
-export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate }) => {
+const priorityLabels: Record<Priority, string> = {
+  'important-urgent': '중요/긴급',
+  'urgent':           '긴급',
+  'important':        '중요',
+  'none':             '해당없음',
+};
+
+export const Calendar: React.FC<CalendarProps> = ({
+  selectedDate, onSelectDate, filterPriority, onClearFilter
+}) => {
   const [viewDate, setViewDate] = useState(new Date(2026, 2, 1));
   const { schedules } = useScheduleStore();
 
   const year  = viewDate.getFullYear();
   const month = viewDate.getMonth();
 
-  const firstDay   = new Date(year, month, 1).getDay();
+  const firstDay    = new Date(year, month, 1).getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const prevDays   = new Date(year, month, 0).getDate();
+  const prevDays    = new Date(year, month, 0).getDate();
 
   const prevMonth = () => setViewDate(new Date(year, month - 1, 1));
   const nextMonth = () => setViewDate(new Date(year, month + 1, 1));
@@ -32,18 +43,12 @@ export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate }
   const pad     = (n: number) => String(n).padStart(2, '0');
   const dateStr = (d: number) => `${year}-${pad(month + 1)}-${pad(d)}`;
 
-  /** 해당 날짜의 우선순위별 바 목록 (중복 제거, 최대 4개) */
-  const getBars = (d: number) => {
+  const getEvents = (d: number) => {
     const ds = dateStr(d);
-    const seen = new Set<Priority>();
     return schedules
       .filter(sc => sc.date === ds)
-      .filter(sc => {
-        if (seen.has(sc.priority)) return false;
-        seen.add(sc.priority);
-        return true;
-      })
-      .slice(0, 4);
+      .filter(sc => filterPriority ? sc.priority === filterPriority : true)
+      .slice(0, 3);
   };
 
   const days: { day: number; current: boolean }[] = [];
@@ -54,14 +59,25 @@ export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate }
   const weeks = [];
   for (let i = 0; i < 6; i++) weeks.push(days.slice(i * 7, i * 7 + 7));
 
-  const today  = new Date();
+  const today   = new Date();
   const isToday = (d: number) =>
     d === today.getDate() && month === today.getMonth() && year === today.getFullYear();
 
   return (
     <div className="calendar-container">
       <div className="calendar-header">
-        <h2 className="calendar-title">{year}.{pad(month + 1)}</h2>
+        <div className="calendar-header-left">
+          <h2 className="calendar-title">{year}.{pad(month + 1)}</h2>
+          {filterPriority && (
+            <span
+              className="filter-badge"
+              style={{ background: priorityColors[filterPriority] }}
+            >
+              {priorityLabels[filterPriority]}
+              <button onClick={onClearFilter}>✕</button>
+            </span>
+          )}
+        </div>
         <div className="calendar-nav">
           <button onClick={prevMonth}><ChevronLeft size={20} /></button>
           <button onClick={nextMonth}><ChevronRight size={20} /></button>
@@ -75,11 +91,11 @@ export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate }
 
         {weeks.map((week, wi) =>
           week.map(({ day, current }, di) => {
-            const ds   = current ? dateStr(day) : '';
-            const bars = current ? getBars(day) : [];
+            const ds     = current ? dateStr(day) : '';
+            const events = current ? getEvents(day) : [];
             const selected = ds === selectedDate;
-            const tod  = current && isToday(day);
-            const col  = di === 0 ? 'day-sun' : di === 6 ? 'day-sat' : '';
+            const tod    = current && isToday(day);
+            const col    = di === 0 ? 'day-sun' : di === 6 ? 'day-sat' : '';
 
             return (
               <div
@@ -88,15 +104,16 @@ export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate }
                 onClick={() => current && onSelectDate(ds)}
               >
                 <span className="day-number">{day}</span>
-
-                {bars.length > 0 && (
-                  <div className="day-bars">
-                    {bars.map((sc) => (
+                {events.length > 0 && (
+                  <div className="day-events">
+                    {events.map((sc) => (
                       <span
                         key={sc.id}
-                        className="priority-bar"
+                        className="day-event-item"
                         style={{ background: priorityColors[sc.priority] }}
-                      />
+                      >
+                        {sc.title}
+                      </span>
                     ))}
                   </div>
                 )}

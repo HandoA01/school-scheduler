@@ -67,7 +67,7 @@ function App() {
   };
 
   return (
-    <div className="app">
+    <div className="app-layout">
       <Sidebar
         activePage={activePage}
         onNavigate={setActivePage}
@@ -75,7 +75,7 @@ function App() {
         schoolName={profile.school}
         onLogout={handleLogout}
       />
-      <div className="main-content">
+      <div className="app-content">
         {renderPage()}
       </div>
     </div>

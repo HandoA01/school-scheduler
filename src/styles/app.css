@@ -19,6 +19,7 @@
   --accent:        #4f6ef7;
   --accent-light:  #eef1fe;
   --accent-green:  #22c55e;
+  --accent-blue:   #4f6ef7; 
   --accent-pink:   #ec4899;
   --accent-yellow: #f59e0b;
 
@@ -63,16 +64,19 @@ input, select, textarea { font-family: inherit; outline: none; }
    APP LAYOUT
 ═══════════════════════════════════════════════════════ */
 
-.app {
+.app-layout {
   display: flex;
+  flex-direction: row;
   height: 100vh;
+  width: 100vw;
   overflow: hidden;
 }
 
-.main-content {
+.app-content {
   flex: 1;
   overflow-y: auto;
   background: var(--bg);
+  min-width: 0;
 }
 
 
@@ -653,3 +657,77 @@ input, select, textarea { font-family: inherit; outline: none; }
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+
+/* 캘린더 날짜 칸 */
+.calendar-day {
+  aspect-ratio: unset;
+  min-height: 80px;
+  justify-content: flex-start;
+  align-items: flex-start;
+  padding: 6px 4px;
+}
+
+.day-events {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.day-event-item {
+  font-size: 10px;
+  color: white;
+  border-radius: 3px;
+  padding: 1px 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+}
+
+/* 필터 뱃지 */
+.calendar-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.filter-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+
+.filter-badge button {
+  color: white;
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+.filter-badge button:hover { opacity: 1; }
+
+/* 우선순위 카드 활성화 */
+.priority-card.card-active {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+
+/* 일정 패널 우선순위 뱃지 */
+.priority-badge {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.badge-important-urgent { background: #eef1fe; color: var(--accent-blue); }
+.badge-urgent           { background: #f0fdf4; color: var(--accent-green); }
+.badge-important        { background: #fdf2f8; color: var(--accent-pink); }
+.badge-none             { background: #fffbeb; color: var(--accent-yellow); }

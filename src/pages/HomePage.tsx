@@ -8,7 +8,8 @@ import { Priority } from '../types';
 const priorities: Priority[] = ['important-urgent', 'urgent', 'important', 'none'];
 
 export const HomePage: React.FC<{ userId: string }> = ({ userId }) => {
-  const [selectedDate, setSelectedDate] = useState<string | null>('2026-03-21');
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const [filterPriority, setFilterPriority] = useState<Priority | null>(null);
   const { getByPriority, init } = useScheduleStore();
 
   useEffect(() => {
@@ -20,11 +21,22 @@ export const HomePage: React.FC<{ userId: string }> = ({ userId }) => {
     <main className="home-page">
       <div className="top-cards">
         {priorities.map((p) => (
-          <PriorityCard key={p} priority={p} count={getByPriority(p).length} />
+          <PriorityCard
+            key={p}
+            priority={p}
+            count={getByPriority(p).length}
+            onClick={() => setFilterPriority(prev => prev === p ? null : p)}
+            active={filterPriority === p}
+          />
         ))}
       </div>
       <div className="calendar-section">
-        <Calendar selectedDate={selectedDate} onSelectDate={setSelectedDate} />
+        <Calendar
+          selectedDate={selectedDate}
+          onSelectDate={setSelectedDate}
+          filterPriority={filterPriority}
+          onClearFilter={() => setFilterPriority(null)}
+        />
         <SchedulePanel date={selectedDate} onClose={() => setSelectedDate(null)} />
       </div>
     </main>
