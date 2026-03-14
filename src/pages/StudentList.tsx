@@ -410,22 +410,17 @@ const CSS = `
   .header-divider { height: 1.5px; background: #d1d5db; border-radius: 2px; }
   .header-controls { display: flex; align-items: center; gap: 12px; flex-wrap: nowrap; }
 
-  .search-group {
-    display: flex; align-items: center;
-    background: #fff; border: 1.5px solid #e5e7eb;
-    border-radius: 10px; overflow: hidden;
-    height: 44px; min-width: 320px;
-  }
+  .search-group { display: flex; align-items: center; background: #fff; border: 1.5px solid #e5e7eb; border-radius: 10px; height: 44px; min-width: 450px; }
   .search-wrap { position: relative; }
   .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: #9ca3af; pointer-events: none; }
   .search-input {
     padding: 8px 12px 8px 32px; border: none;
     font-size: 13px; background: transparent; outline: none;
-    width: 140px; font-family: inherit;
+    width: 200px; font-family: inherit;
   }
-  .search-divider { width: 1px; height: 22px; background: #e5e7eb; flex-shrink: 0; }
+  .search-divider { width: 1px; height: 22px; background: #e5e7eb; flex-shrink: 0; margin: 0 8px; }
   .filter-select {
-    padding: 8px 10px; border: none; border-radius: 0;
+    padding: 6px 10px; border: none; border-radius: 0;
     font-size: 13px; background: transparent; outline: none;
     font-family: inherit; cursor: pointer; height: 44px;
     color: #374151;
