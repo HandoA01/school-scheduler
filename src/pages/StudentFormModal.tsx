@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { X, Save } from "lucide-react";
-import { collection, addDoc, doc, updateDoc } from "firebase/firestore";
+import { collection, addDoc, doc, updateDoc, onSnapshot, query as firestoreQuery, orderBy } from "firebase/firestore";
 import { auth, db } from "../firebase";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -33,12 +33,32 @@ export interface StudentFormData {
   gradeData: { [grade: number]: GradeInfo };
 }
 
+// 상담내역 타입 (CounselingPage의 CounselingRecord와 동일한 구조)
+interface CounselingRecord {
+  id: string;
+  studentName: string;
+  grade: string;
+  classNum: string;
+  number: string;
+  gender: string;
+  date: string;
+  counselingType: string;
+  counselingTarget: string;
+  counselingDuration: string;
+  relatedPersonRelation: string;
+  relatedPersonEtc: string;
+  methodType: string;
+  companion: string;
+  content: string;
+  note: string;
+}
+
 interface Props {
   mode: "create" | "edit";
   initialData?: StudentFormData;
   onClose: () => void;
   onSaved: () => void;
-  onDelete?: () => void;  // ← 추가
+  onDelete?: () => void;
 }
 
 const EMPTY_GRADE_INFO: GradeInfo = {
@@ -72,6 +92,102 @@ const formatPhone = (value: string) => {
   return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`;
 };
 
+// ─── 상담내역 탭 컴포넌트 ─────────────────────────────────────────────────────
+
+function CounselingHistoryTab({ studentName }: { studentName: string }) {
+  const [records, setRecords] = useState<CounselingRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const uid = auth.currentUser?.uid;
+    if (!uid || !studentName) { setLoading(false); return; }
+
+    const ref = collection(db, "users", uid, "counseling");
+    const q = firestoreQuery(ref, orderBy("createdAt", "desc"));
+
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const all: CounselingRecord[] = snapshot.docs.map(d => ({
+        id: d.id,
+        studentName: d.data().name ?? "",
+        grade: d.data().grade ?? "",
+        classNum: d.data().classNum ?? "",
+        number: d.data().number ?? "",
+        gender: d.data().gender ?? "",
+        date: d.data().date ?? "",
+        counselingType: d.data().counselingType ?? "",
+        counselingTarget: d.data().counselingTarget ?? "",
+        counselingDuration: d.data().counselingDuration ?? "",
+        relatedPersonRelation: d.data().relatedPersonRelation ?? "",
+        relatedPersonEtc: d.data().relatedPersonEtc ?? "",
+        methodType: d.data().methodType ?? "",
+        companion: d.data().companion ?? "",
+        content: d.data().content ?? "",
+        note: d.data().note ?? "",
+      }));
+      // 해당 학생 이름으로 필터링
+      setRecords(all.filter(r => r.studentName === studentName));
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, [studentName]);
+
+  if (loading) {
+    return <div className="ch-empty">불러오는 중...</div>;
+  }
+
+  if (records.length === 0) {
+    return <div className="ch-empty">등록된 상담 기록이 없습니다.</div>;
+  }
+
+  return (
+    <div className="ch-wrap">
+      <table className="ch-table">
+        <thead>
+          <tr>
+            <th>날짜</th>
+            <th>학년</th>
+            <th>반</th>
+            <th>번호</th>
+            <th>상담유형</th>
+            <th>대상</th>
+            <th>시간</th>
+            <th>관계</th>
+            <th>기타관계자</th>
+            <th>방법구분</th>
+            <th>동행자</th>
+            <th>상담내역</th>
+            <th>비고</th>
+          </tr>
+        </thead>
+        <tbody>
+          {records.map(r => (
+            <tr key={r.id}>
+              <td style={{ whiteSpace: "nowrap" }}>{r.date}</td>
+              <td>{r.grade || "—"}</td>
+              <td>{r.classNum || "—"}</td>
+              <td>{r.number || "—"}</td>
+              <td>
+                {r.counselingType
+                  ? <span className="ch-badge">{r.counselingType}</span>
+                  : "—"}
+              </td>
+              <td>{r.counselingTarget || "—"}</td>
+              <td style={{ whiteSpace: "nowrap" }}>{r.counselingDuration || "—"}</td>
+              <td>{r.relatedPersonRelation || "—"}</td>
+              <td>{r.relatedPersonEtc || "—"}</td>
+              <td>{r.methodType || "—"}</td>
+              <td>{r.companion || "—"}</td>
+              <td className="ch-content">{r.content || "—"}</td>
+              <td className="ch-content">{r.note || "—"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export default function StudentFormModal({ mode, initialData, onClose, onSaved, onDelete }: Props) {
@@ -88,9 +204,9 @@ export default function StudentFormModal({ mode, initialData, onClose, onSaved, 
 
   // 공통 필드 수정
   const setField = <K extends keyof StudentFormData>(key: K, value: StudentFormData[K]) => {
-  setIsDirty(true);
-  setForm(prev => ({ ...prev, [key]: value }));
-};
+    setIsDirty(true);
+    setForm(prev => ({ ...prev, [key]: value }));
+  };
 
   // 학년별 필드 수정
   const setGradeField = <K extends keyof GradeInfo>(key: K, value: GradeInfo[K]) => {
@@ -110,7 +226,7 @@ export default function StudentFormModal({ mode, initialData, onClose, onSaved, 
   // 현재 학년 데이터
   const currentGradeData = form.gradeData[activeGrade] ?? { ...EMPTY_GRADE_INFO };
 
-  // 존재하는 학년 탭 목록 (gradeData에 있는 것 + currentGrade)
+  // 존재하는 학년 탭 목록
   const availableGrades = Array.from(
     new Set([...Object.keys(form.gradeData).map(Number), form.currentGrade])
   ).sort();
@@ -135,7 +251,6 @@ export default function StudentFormModal({ mode, initialData, onClose, onSaved, 
         familyType: form.familyType,
         currentGrade: form.currentGrade,
         gradeData: form.gradeData,
-        // 카드 표시용 현재 학년 데이터 동기화
         grade: form.currentGrade,
         class: form.gradeData[form.currentGrade]?.class ?? null,
         number: form.gradeData[form.currentGrade]?.number ?? null,
@@ -344,6 +459,8 @@ export default function StudentFormModal({ mode, initialData, onClose, onSaved, 
                   <textarea className="tab-textarea" placeholder="소견 및 의견을 입력하세요"
                     value={currentGradeData.opinion}
                     onChange={e => setGradeField("opinion", e.target.value)} />
+                ) : activeTab === "상담내역" ? (
+                  <CounselingHistoryTab studentName={form.name} />
                 ) : (
                   <div className="tab-placeholder">
                     <span>{activeTab}</span> 기능은 준비 중입니다.
@@ -480,7 +597,7 @@ const MODAL_CSS = `
   .tab-btn--active { background: #1a1a2e; color: #fff; }
 
   .tab-divider { height: 1.5px; background: #e5e7eb; margin-bottom: 14px; border-radius: 2px; }
-  .tab-content { flex: 1; }
+  .tab-content { flex: 1; overflow-x: auto; }
 
   .tab-textarea {
     width: 100%; min-height: 120px; border: 1.5px solid #e5e7eb; border-radius: 8px;
@@ -494,4 +611,44 @@ const MODAL_CSS = `
     color: #9ca3af; font-size: 14px; border: 1.5px dashed #e5e7eb; border-radius: 8px;
   }
   .tab-placeholder span { font-weight: 700; color: #6b7280; margin-right: 4px; }
+
+  /* ── 상담내역 탭 테이블 스타일 ── */
+  .ch-wrap {
+    overflow-x: auto; border-radius: 8px; border: 1.5px solid #e5e7eb;
+  }
+  .ch-table {
+    width: 100%; border-collapse: collapse; font-size: 12.5px;
+    font-family: 'Pretendard','Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  }
+  .ch-table thead tr {
+    background: #1a1a2e; color: #fff;
+  }
+  .ch-table th {
+    padding: 9px 10px; text-align: center; font-weight: 600;
+    font-size: 12px; white-space: nowrap; border-right: 1px solid rgba(255,255,255,0.1);
+  }
+  .ch-table th:last-child { border-right: none; }
+  .ch-table tbody tr {
+    border-bottom: 1px solid #f0f0f0; transition: background 0.12s;
+  }
+  .ch-table tbody tr:last-child { border-bottom: none; }
+  .ch-table tbody tr:hover { background: #f8f9ff; }
+  .ch-table td {
+    padding: 8px 10px; text-align: center; color: #374151;
+    border-right: 1px solid #f0f0f0; vertical-align: top;
+  }
+  .ch-table td:last-child { border-right: none; }
+  .ch-content {
+    text-align: left !important; max-width: 200px;
+    white-space: pre-wrap; line-height: 1.45; word-break: break-all;
+  }
+  .ch-badge {
+    display: inline-block; background: #f0f4ff; color: #3b5bdb;
+    border-radius: 5px; padding: 2px 7px; font-size: 11px; font-weight: 600;
+  }
+  .ch-empty {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 120px; color: #9ca3af; font-size: 14px;
+    border: 1.5px dashed #e5e7eb; border-radius: 8px;
+  }
 `;
