@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Search, UserPlus, Home, BookOpen, GraduationCap, FileText, Users, ArrowRightLeft, AlertCircle } from "lucide-react";
+import { Search, UserPlus, Home, BookOpen, GraduationCap, FileText, Users, ArrowRightLeft, AlertCircle, LayoutGrid, List } from "lucide-react";
 import { collection, onSnapshot, addDoc, doc, updateDoc } from "firebase/firestore";
 import { auth, db } from "../firebase";
 import StudentFormModal, { StudentFormData } from "./StudentFormModal";
@@ -20,18 +20,20 @@ interface Student {
   memo: string;
   graduated?: boolean;
   graduatedYear?: number;
-  transferred?: boolean;   // 전학생
-  held?: boolean;          // 유급생
+  transferred?: boolean;
+  held?: boolean;
   currentGrade?: number;
   gradeData?: { [grade: number]: any };
   birthDate?: string;
   guardianType?: string;
   familyType?: string;
+  incomeLevel?: number;
+  applicantName?: string;
 }
 
 type StudentStatus = "active" | "graduated" | "transferred" | "held";
 
-// ─── Sub-components ───────────────────────────────────────────────────────────
+// ─── Toggle ───────────────────────────────────────────────────────────────────
 
 function Toggle({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
   return (
@@ -44,6 +46,8 @@ function Toggle({ checked, onChange }: { checked: boolean; onChange: (v: boolean
     </button>
   );
 }
+
+// ─── StudentCard ──────────────────────────────────────────────────────────────
 
 function StudentCard({ student, onToggleCaseManagement, onEdit }: {
   student: Student;
@@ -59,7 +63,6 @@ function StudentCard({ student, onToggleCaseManagement, onEdit }: {
         <div className="card-info">
           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
             <span className="student-name">{student.name}</span>
-            {student.graduated && <span className="status-badge badge--graduated">졸업</span>}
             {student.transferred && <span className="status-badge badge--transferred">전학</span>}
             {student.held && <span className="status-badge badge--held">유급</span>}
           </div>
@@ -74,9 +77,7 @@ function StudentCard({ student, onToggleCaseManagement, onEdit }: {
           </dl>
         </div>
       </div>
-
       <div className="card-divider" />
-
       <div className="card-bottom">
         <div className="card-meta-row">
           <span className="meta-label">가구자격</span>
@@ -97,9 +98,53 @@ function StudentCard({ student, onToggleCaseManagement, onEdit }: {
   );
 }
 
+// ─── StudentRow (목록형) ──────────────────────────────────────────────────────
+
+function StudentRow({ student, onToggleCaseManagement, onEdit }: {
+  student: Student;
+  onToggleCaseManagement: (id: string) => void;
+  onEdit: (student: Student) => void;
+}) {
+  const phoneParts = student.contact ? student.contact.split("-") : null;
+
+  return (
+    <tr onClick={() => onEdit(student)}>
+      <td>{student.grade ?? "N"}</td>
+      <td>{student.class ?? "N"}</td>
+      <td>{student.number ?? "N"}</td>
+      <td className="td-name">
+        {student.name}
+        {/* 졸업 배지 제거 */}
+        {student.transferred && <span className="status-badge badge--transferred">전학</span>}
+        {student.held && <span className="status-badge badge--held">유급</span>}
+        {student.graduatedYear && (
+          <span className="td-grad-year">{student.graduatedYear}년 졸업</span>
+        )}
+      </td>
+      <td>{student.gender ?? "N"}</td>
+      <td>{student.applicantName || "—"}</td>
+      <td onClick={e => e.stopPropagation()}>
+        <Toggle checked={student.caseManagement} onChange={() => onToggleCaseManagement(student.id)} />
+      </td>
+      <td>
+        {student.householdQualification
+          ? <span className="td-badge">{student.householdQualification}</span>
+          : "—"}
+      </td>
+      <td>{student.incomeLevel ? `${student.incomeLevel}%` : "—"}</td>
+      <td className="td-phone">
+        {phoneParts
+          ? phoneParts.map((p, i) => <span key={i}>{i === 0 ? p : `-${p}`}<br /></span>)
+          : "—"}
+      </td>
+      <td className="td-memo">{student.memo || "—"}</td>
+    </tr>
+  );
+}
+
 // ─── Dropdown ─────────────────────────────────────────────────────────────────
 
-function Dropdown({ label, icon, outline, items }: {
+function Dropdown({ label, icon, outline, active, items }: {
   label: string;
   icon?: React.ReactNode;
   outline?: boolean;
@@ -120,7 +165,7 @@ function Dropdown({ label, icon, outline, items }: {
   return (
     <div className="dropdown-wrap" ref={ref}>
       <button
-        className={`action-btn ${outline ? "action-btn--outline" : ""}`}
+        className={`action-btn ${outline ? "action-btn--outline" : ""} ${active ? "action-btn--active" : ""}`}
         onClick={() => setOpen(v => !v)}
       >
         {icon}
@@ -145,6 +190,7 @@ function Dropdown({ label, icon, outline, items }: {
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
 export default function StudentList() {
+  const [viewMode, setViewMode] = useState<"card" | "list">("card");
   const [students, setStudents] = useState<Student[]>([]);
   const [query, setQuery] = useState("");
   const [gradeFilter, setGradeFilter] = useState<number | "">("");
@@ -200,6 +246,8 @@ export default function StudentList() {
           birthDate: d.birthDate,
           guardianType: d.guardianType,
           familyType: d.familyType,
+          incomeLevel: d.incomeLevel ?? null,
+          applicantName: d.applicantName ?? "",
         };
       }));
       setLoading(false);
@@ -257,7 +305,7 @@ export default function StudentList() {
       }
     }
     setConfirmPromote(false);
-  };
+  }; 
 
   const filtered = students
     .filter(s => s.name.includes(query))
@@ -270,12 +318,47 @@ export default function StudentList() {
       if (statusFilter === "transferred") return s.transferred === true;
       if (statusFilter === "held") return s.held === true;
       return true;
+    })
+    .sort((a, b) => {
+      if ((a.grade ?? 0) !== (b.grade ?? 0)) return (b.grade ?? 0) - (a.grade ?? 0); // 3 > 2 > 1
+      if ((a.class ?? 0) !== (b.class ?? 0)) return (a.class ?? 0) - (b.class ?? 0); // 1 > 2 > 3
+      return a.name.localeCompare(b.name, "ko");                                       // 가나다순
     });
 
-  // 반 목록 동적 생성
   const availableClasses = Array.from(
     new Set(students.filter(s => gradeFilter === "" || s.grade === gradeFilter).map(s => s.class).filter(Boolean))
   ).sort((a, b) => (a ?? 0) - (b ?? 0));
+
+  const renderContent = () => {
+    if (loading) return <p className="status-msg">불러오는 중...</p>;
+    if (error)   return <p className="status-msg error">{error}</p>;
+    if (filtered.length === 0) return <p className="status-msg">검색 결과가 없습니다.</p>;
+
+    if (viewMode === "card") {
+      return filtered.map(s => (
+        <StudentCard key={s.id} student={s} onToggleCaseManagement={handleToggle} onEdit={openEdit} />
+      ));
+    }
+
+    return (
+      <div className="sl-table-wrap">
+        <table className="sl-table">
+          <thead>
+            <tr>
+              <th>학년</th><th>반</th><th>번호</th><th>이름</th><th>성별</th>
+              <th>신청자명</th><th>사례관리</th><th>가구자격</th><th>중위소득(%)</th>
+              <th>연락처</th><th>메모</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filtered.map(s => (
+              <StudentRow key={s.id} student={s} onToggleCaseManagement={handleToggle} onEdit={openEdit} />
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
+  };
 
   return (
     <>
@@ -289,7 +372,7 @@ export default function StudentList() {
           </div>
 
           <div className="header-controls">
-            {/* 검색 + 필터 한 묶음 */}
+            {/* 검색 + 필터 */}
             <div className="search-group">
               <div className="search-wrap">
                 <Search size={14} className="search-icon" />
@@ -297,19 +380,29 @@ export default function StudentList() {
                   value={query} onChange={e => setQuery(e.target.value)} />
               </div>
               <div className="search-divider" />
-              <select className="filter-select"
-                value={gradeFilter}
+              <select className="filter-select" value={gradeFilter}
                 onChange={e => { setGradeFilter(e.target.value === "" ? "" : Number(e.target.value)); setClassFilter(""); }}>
                 <option value="">학년 전체</option>
                 {[1, 2, 3].map(n => <option key={n} value={n}>{n}학년</option>)}
               </select>
               <div className="search-divider" />
-              <select className="filter-select"
-                value={classFilter}
+              <select className="filter-select" value={classFilter}
                 onChange={e => setClassFilter(e.target.value === "" ? "" : Number(e.target.value))}>
                 <option value="">반 전체</option>
                 {availableClasses.map(n => <option key={n} value={n ?? ""}>{n}반</option>)}
               </select>
+            </div>
+
+            {/* 뷰 토글 */}
+            <div className="view-toggle">
+              <button className={`view-btn ${viewMode === "card" ? "view-btn--active" : ""}`}
+                onClick={() => setViewMode("card")}>
+                <LayoutGrid size={15} />카드형
+              </button>
+              <button className={`view-btn ${viewMode === "list" ? "view-btn--active" : ""}`}
+                onClick={() => setViewMode("list")}>
+                <List size={15} />목록형
+              </button>
             </div>
 
             {/* 액션 버튼 */}
@@ -327,8 +420,6 @@ export default function StudentList() {
               <button className="action-btn" onClick={() => setConfirmPromote(true)}>
                 <GraduationCap size={16} />학년진급
               </button>
-
-              {/* 파일 드롭다운 */}
               <Dropdown
                 label="파일"
                 icon={<FileText size={16} />}
@@ -339,8 +430,6 @@ export default function StudentList() {
                   { label: "한셀", icon: "📊", onClick: () => {} },
                 ]}
               />
-
-              {/* 학생 상태 드롭다운 */}
               <Dropdown
                 label={
                   statusFilter === "active" ? "재학생"
@@ -367,13 +456,8 @@ export default function StudentList() {
           </div>
         </header>
 
-        <main className="sl-grid">
-          {loading ? <p className="status-msg">불러오는 중...</p>
-          : error   ? <p className="status-msg error">{error}</p>
-          : filtered.length === 0 ? <p className="status-msg">검색 결과가 없습니다.</p>
-          : filtered.map(s => (
-            <StudentCard key={s.id} student={s} onToggleCaseManagement={handleToggle} onEdit={openEdit} />
-          ))}
+        <main className={viewMode === "card" ? "sl-grid" : "sl-list"}>
+          {renderContent()}
         </main>
       </div>
 
@@ -413,26 +497,25 @@ const CSS = `
   .search-group { display: flex; align-items: center; background: #fff; border: 1.5px solid #e5e7eb; border-radius: 10px; height: 44px; min-width: 450px; }
   .search-wrap { position: relative; }
   .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: #9ca3af; pointer-events: none; }
-  .search-input {
-    padding: 8px 12px 8px 32px; border: none;
-    font-size: 13px; background: transparent; outline: none;
-    width: 200px; font-family: inherit;
-  }
+  .search-input { padding: 8px 12px 8px 32px; border: none; font-size: 13px; background: transparent; outline: none; width: 200px; font-family: inherit; }
+  .search-input:focus { outline: none; }
   .search-divider { width: 1px; height: 22px; background: #e5e7eb; flex-shrink: 0; margin: 0 8px; }
-  .filter-select {
-    padding: 6px 10px; border: none; border-radius: 0;
-    font-size: 13px; background: transparent; outline: none;
-    font-family: inherit; cursor: pointer; height: 44px;
-    color: #374151;
-  }
+  .filter-select { padding: 6px 12px; border: none; border-radius: 0; font-size: 13px; background: transparent; outline: none; font-family: inherit; cursor: pointer; height: 44px; color: #374151; }
+  .filter-select:focus { outline: none; }
+  .search-group:focus-within { border-color: #3b5bdb; }
+
+  .view-toggle { display: flex; gap: 6px; flex-shrink: 0; }
+  .view-btn { display: flex; align-items: center; gap: 5px; padding: 0 12px; height: 44px; border: 1.5px solid #e5e7eb; border-radius: 10px; background: #fff; color: #6b7280; font-size: 12px; font-weight: 500; cursor: pointer; font-family: inherit; transition: all 0.15s; white-space: nowrap; }
+  .view-btn:hover { border-color: #1a1a2e; color: #1a1a2e; }
+  .view-btn--active { background: #1a1a2e; color: #fff; border-color: #1a1a2e; }
 
   .action-btns { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-shrink: 0; }
   .action-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 14px; background: #1a1a2e; color: #fff; border: 1.5px solid transparent; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; transition: background 0.18s, transform 0.12s; min-width: 60px; }
-.action-btn:hover { background: #2d3561; transform: translateY(-1px); }
-  .action-btn--active { background: #fff; color: #1a1a2e; border-color: #1a1a2e; font-weight: 700; }
-  .action-btn--active:hover { background: #f3f4f6; }
-  .action-btn--outline { background: #fff; color: #1a1a2e; border-color: #1a1a2e; min-width: 60px; padding: 10px 14px; }
-  .action-btn--outline:hover { background: #f3f4f6; }
+  .action-btn:hover { background: #2d3561; transform: translateY(-1px); }
+  .action-btn--active { background: #fff; color: #1a1a2e; border-color: #1a1a2e; }
+  .action-btn--active:hover { background: #f3f4f6; transform: translateY(-1px); }
+  .action-btn--outline { background: #fff; color: #1a1a2e; border-color: #1a1a2e; }
+  .action-btn--outline:hover { background: #f3f4f6; transform: translateY(-1px); }
 
   .dropdown-wrap { position: relative; }
   .dropdown-menu { position: absolute; top: calc(100% + 6px); right: 0; background: #fff; border: 1.5px solid #e5e7eb; border-radius: 10px; overflow: hidden; min-width: 150px; z-index: 100; box-shadow: 0 4px 16px rgba(0,0,0,0.09); }
@@ -443,6 +526,21 @@ const CSS = `
   .sl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; overflow-y: auto; padding-bottom: 8px; }
   @media (max-width: 1100px) { .sl-grid { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 700px)  { .sl-grid { grid-template-columns: 1fr; } }
+
+  .sl-list { overflow-y: auto; padding-bottom: 8px; }
+  .sl-table-wrap { background: #fff; border-radius: 12px; border: 1.5px solid #e5e7eb; overflow: auto; }
+  .sl-table { width: 100%; border-collapse: collapse; }
+  .sl-table thead tr { background: #1a1a2e; }
+  .sl-table thead th { padding: 11px 14px; text-align: center; font-size: 12px; font-weight: 500; color: #fff; white-space: nowrap; }
+  .sl-table tbody tr { border-bottom: 1px solid #f0f0f0; cursor: pointer; transition: background 0.12s; }
+  .sl-table tbody tr:last-child { border-bottom: none; }
+  .sl-table tbody tr:hover { background: #f8f9ff; }
+  .sl-table tbody td { padding: 11px 14px; text-align: center; font-size: 13px; color: #1a1a2e; vertical-align: middle; }
+  .td-name { font-weight: 600; white-space: nowrap; vertical-align: middle; text-align: center; }
+  .td-phone { font-size: 12px; line-height: 1.7; white-space: nowrap; }
+  .td-memo { text-align: left; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .td-badge { font-size: 11px; background: #e6f1fb; color: #185fa5; border-radius: 5px; padding: 2px 7px; white-space: nowrap; }
+  .td-grad-year { font-size: 11px; color: #6b7280; background: #f3f4f6; border-radius: 6px; padding: 2px 8px; font-weight: 400; }
 
   .student-card { background: #fff; border-radius: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.07); overflow: hidden; display: flex; flex-direction: column; transition: box-shadow 0.2s; cursor: pointer; }
   .student-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
