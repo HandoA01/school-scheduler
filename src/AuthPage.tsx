@@ -263,8 +263,8 @@ function SignupPanel({ onGoLogin }: { onGoLogin: () => void }) {
           onChange={set("name")}
         />
         <InputField
-          label="중학교명"
-          placeholder="○○중학교"
+          label="학교명"
+          placeholder="○○○학교"
           value={form.school}
           onChange={set("school")}
         />
