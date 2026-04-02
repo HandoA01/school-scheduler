@@ -1,32 +1,15 @@
 import React, { useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useScheduleStore } from '../store/scheduleStore';
-import { Priority } from '../types';
 
 interface CalendarProps {
   selectedDate: string | null;
   onSelectDate: (date: string) => void;
-  filterPriority: Priority | null;
-  onClearFilter: () => void;
 }
 
-const priorityColors: Record<Priority, string> = {
-  'important-urgent': '#4f6ef7',
-  'urgent':           '#22c55e',
-  'important':        '#f472b6',
-  'none':             '#f59e0b',
-};
+const EVENT_COLOR = '#4f6ef7';
 
-const priorityLabels: Record<Priority, string> = {
-  'important-urgent': '중요/긴급',
-  'urgent':           '긴급',
-  'important':        '중요',
-  'none':             '해당없음',
-};
-
-export const Calendar: React.FC<CalendarProps> = ({
-  selectedDate, onSelectDate, filterPriority, onClearFilter
-}) => {
+export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate }) => {
   const [viewDate, setViewDate] = useState(new Date(2026, 2, 1));
   const { schedules } = useScheduleStore();
 
@@ -45,10 +28,7 @@ export const Calendar: React.FC<CalendarProps> = ({
 
   const getEvents = (d: number) => {
     const ds = dateStr(d);
-    return schedules
-      .filter(sc => sc.date === ds)
-      .filter(sc => filterPriority ? sc.priority === filterPriority : true)
-      .slice(0, 3);
+    return schedules.filter(sc => sc.date === ds).slice(0, 3);
   };
 
   const days: { day: number; current: boolean }[] = [];
@@ -66,18 +46,7 @@ export const Calendar: React.FC<CalendarProps> = ({
   return (
     <div className="calendar-container">
       <div className="calendar-header">
-        <div className="calendar-header-left">
-          <h2 className="calendar-title">{year}.{pad(month + 1)}</h2>
-          {filterPriority && (
-            <span
-              className="filter-badge"
-              style={{ background: priorityColors[filterPriority] }}
-            >
-              {priorityLabels[filterPriority]}
-              <button onClick={onClearFilter}>✕</button>
-            </span>
-          )}
-        </div>
+        <h2 className="calendar-title">{year}.{pad(month + 1)}</h2>
         <div className="calendar-nav">
           <button onClick={prevMonth}><ChevronLeft size={20} /></button>
           <button onClick={nextMonth}><ChevronRight size={20} /></button>
@@ -91,11 +60,11 @@ export const Calendar: React.FC<CalendarProps> = ({
 
         {weeks.map((week, wi) =>
           week.map(({ day, current }, di) => {
-            const ds     = current ? dateStr(day) : '';
-            const events = current ? getEvents(day) : [];
+            const ds       = current ? dateStr(day) : '';
+            const events   = current ? getEvents(day) : [];
             const selected = ds === selectedDate;
-            const tod    = current && isToday(day);
-            const col    = di === 0 ? 'day-sun' : di === 6 ? 'day-sat' : '';
+            const tod      = current && isToday(day);
+            const col      = di === 0 ? 'day-sun' : di === 6 ? 'day-sat' : '';
 
             return (
               <div
@@ -110,7 +79,7 @@ export const Calendar: React.FC<CalendarProps> = ({
                       <span
                         key={sc.id}
                         className="day-event-item"
-                        style={{ background: priorityColors[sc.priority] }}
+                        style={{ background: EVENT_COLOR }}
                       >
                         {sc.title}
                       </span>

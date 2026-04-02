@@ -1,13 +1,14 @@
 import { useState, useEffect, useRef } from "react";
 import { Search, UserPlus, Home, BookOpen, GraduationCap, FileText, Users, ArrowRightLeft, AlertCircle, LayoutGrid, List } from "lucide-react";
-import { collection, onSnapshot, addDoc, doc, updateDoc } from "firebase/firestore";
-import { auth, db } from "../firebase";
+import { auth } from "../firebase";
+import { readData, writeData } from "../lib/storage";
 import StudentFormModal, { StudentFormData } from "./StudentFormModal";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 interface Student {
   id: string;
+  userId: string;
   name: string;
   grade: number | null;
   class: number | null;
@@ -114,7 +115,6 @@ function StudentRow({ student, onToggleCaseManagement, onEdit }: {
       <td>{student.number ?? "N"}</td>
       <td className="td-name">
         {student.name}
-        {/* 졸업 배지 제거 */}
         {student.transferred && <span className="status-badge badge--transferred">전학</span>}
         {student.held && <span className="status-badge badge--held">유급</span>}
         {student.graduatedYear && (
@@ -204,61 +204,16 @@ export default function StudentList() {
   const [editTarget, setEditTarget] = useState<StudentFormData | undefined>(undefined);
   const [caseManagementFilter, setCaseManagementFilter] = useState(false);
 
-  useEffect(() => {
+  const fetchStudents = async () => {
     const uid = auth.currentUser?.uid;
     if (!uid) { setError("로그인 정보를 찾을 수 없습니다."); setLoading(false); return; }
+    const all = await readData<Student>('students.json');
+    const mine = all.filter(s => s.userId === uid);
+    setStudents(mine);
+    setLoading(false);
+  };
 
-    const ref = collection(db, "users", uid, "students");
-    const unsubscribe = onSnapshot(ref, (snapshot) => {
-      const insertMock = async () => {
-        await addDoc(ref, {
-          name: "홍길동", grade: 1, class: 1, number: 1, gender: "남",
-          householdQualification: "교육급여수급자", caseManagement: false,
-          contact: "010-0000-0000", memo: "", graduated: false,
-          currentGrade: 1,
-          gradeData: {
-            1: { class: 1, number: 1, householdQualification: "교육급여수급자", caseManagement: false, contact: "010-0000-0000", guardianPhone: "010-0000-0000", studentPhone: "", address: "", riskLevel: "", strengths: "", difficulties: "", scholarships: "", opinion: "", memo: "" }
-          }
-        });
-      };
-      if (snapshot.empty) { insertMock(); return; }
-
-      setStudents(snapshot.docs.map(docSnap => {
-        const d = docSnap.data();
-        return {
-          id: docSnap.id,
-          name: d.name ?? "",
-          grade: d.grade ?? null,
-          class: d.class ?? null,
-          number: d.number ?? null,
-          gender: d.gender ?? null,
-          photoUrl: d.photoUrl,
-          householdQualification: d.householdQualification ?? "",
-          caseManagement: d.caseManagement ?? false,
-          contact: d.contact ?? d.guardianPhone ?? "",
-          memo: d.memo ?? "",
-          graduated: d.graduated ?? false,
-          graduatedYear: d.graduatedYear ?? null,
-          transferred: d.transferred ?? false,
-          held: d.held ?? false,
-          currentGrade: d.currentGrade ?? d.grade ?? 1,
-          gradeData: d.gradeData ?? {},
-          birthDate: d.birthDate,
-          guardianType: d.guardianType,
-          familyType: d.familyType,
-          incomeLevel: d.incomeLevel ?? null,
-          applicantName: d.applicantName ?? "",
-        };
-      }));
-      setLoading(false);
-    }, (err) => {
-      console.error(err);
-      setError("학생 데이터를 불러오는 중 오류가 발생했습니다.");
-      setLoading(false);
-    });
-
-    return () => unsubscribe();
-  }, []);
+  useEffect(() => { fetchStudents(); }, []);
 
   const openCreate = () => { setModalMode("create"); setEditTarget(undefined); setModalOpen(true); };
 
@@ -289,23 +244,29 @@ export default function StudentList() {
     setModalOpen(true);
   };
 
-  const handleToggle = (id: string) =>
+  const handleToggle = async (id: string) => {
+    const uid = auth.currentUser?.uid;
+    if (!uid) return;
+    const all = await readData<Student>('students.json');
+    const updated = all.map(s => s.id === id ? { ...s, caseManagement: !s.caseManagement } : s);
+    await writeData('students.json', updated);
     setStudents(prev => prev.map(s => s.id === id ? { ...s, caseManagement: !s.caseManagement } : s));
+  };
 
   const handlePromote = async () => {
     const uid = auth.currentUser?.uid;
     if (!uid) return;
     const currentYear = new Date().getFullYear();
-    for (const student of students.filter(s => !s.graduated && !s.transferred && !s.held)) {
-      const ref = doc(db, "users", uid, "students", student.id);
-      if (student.grade === 3) {
-        await updateDoc(ref, { graduated: true, graduatedYear: currentYear });
-      } else {
-        await updateDoc(ref, { grade: (student.grade ?? 1) + 1, currentGrade: (student.grade ?? 1) + 1 });
-      }
-    }
+    const all = await readData<Student>('students.json');
+    const updated = all.map(s => {
+      if (s.userId !== uid || s.graduated || s.transferred || s.held) return s;
+      if (s.grade === 3) return { ...s, graduated: true, graduatedYear: currentYear };
+      return { ...s, grade: (s.grade ?? 1) + 1, currentGrade: (s.grade ?? 1) + 1 };
+    });
+    await writeData('students.json', updated);
+    await fetchStudents();
     setConfirmPromote(false);
-  }; 
+  };
 
   const filtered = students
     .filter(s => s.name.includes(query))
@@ -320,9 +281,9 @@ export default function StudentList() {
       return true;
     })
     .sort((a, b) => {
-      if ((a.grade ?? 0) !== (b.grade ?? 0)) return (b.grade ?? 0) - (a.grade ?? 0); // 3 > 2 > 1
-      if ((a.class ?? 0) !== (b.class ?? 0)) return (a.class ?? 0) - (b.class ?? 0); // 1 > 2 > 3
-      return a.name.localeCompare(b.name, "ko");                                       // 가나다순
+      if ((a.grade ?? 0) !== (b.grade ?? 0)) return (b.grade ?? 0) - (a.grade ?? 0);
+      if ((a.class ?? 0) !== (b.class ?? 0)) return (a.class ?? 0) - (b.class ?? 0);
+      return a.name.localeCompare(b.name, "ko");
     });
 
   const availableClasses = Array.from(
@@ -372,7 +333,6 @@ export default function StudentList() {
           </div>
 
           <div className="header-controls">
-            {/* 검색 + 필터 */}
             <div className="search-group">
               <div className="search-wrap">
                 <Search size={14} className="search-icon" />
@@ -393,7 +353,6 @@ export default function StudentList() {
               </select>
             </div>
 
-            {/* 뷰 토글 */}
             <div className="view-toggle">
               <button className={`view-btn ${viewMode === "card" ? "view-btn--active" : ""}`}
                 onClick={() => setViewMode("card")}>
@@ -405,7 +364,6 @@ export default function StudentList() {
               </button>
             </div>
 
-            {/* 액션 버튼 */}
             <div className="action-btns">
               <button className="action-btn" onClick={openCreate}>
                 <UserPlus size={16} />신규입력
@@ -462,8 +420,12 @@ export default function StudentList() {
       </div>
 
       {modalOpen && (
-        <StudentFormModal mode={modalMode} initialData={editTarget}
-          onClose={() => setModalOpen(false)} onSaved={() => setModalOpen(false)} />
+        <StudentFormModal
+          mode={modalMode}
+          initialData={editTarget}
+          onClose={() => setModalOpen(false)}
+          onSaved={() => { setModalOpen(false); fetchStudents(); }}
+        />
       )}
 
       {confirmPromote && (
@@ -493,22 +455,16 @@ const CSS = `
   .header-title { font-size: 22px; font-weight: 700; margin: 0; letter-spacing: -0.3px; }
   .header-divider { height: 1.5px; background: #d1d5db; border-radius: 2px; }
   .header-controls { display: flex; align-items: center; gap: 12px; flex-wrap: nowrap; }
-
   .search-group { display: flex; align-items: center; background: #fff; border: 1.5px solid #e5e7eb; border-radius: 10px; height: 44px; min-width: 450px; }
   .search-wrap { position: relative; }
   .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: #9ca3af; pointer-events: none; }
   .search-input { padding: 8px 12px 8px 32px; border: none; font-size: 13px; background: transparent; outline: none; width: 200px; font-family: inherit; }
-  .search-input:focus { outline: none; }
   .search-divider { width: 1px; height: 22px; background: #e5e7eb; flex-shrink: 0; margin: 0 8px; }
-  .filter-select { padding: 6px 12px; border: none; border-radius: 0; font-size: 13px; background: transparent; outline: none; font-family: inherit; cursor: pointer; height: 44px; color: #374151; }
-  .filter-select:focus { outline: none; }
-  .search-group:focus-within { border-color: #3b5bdb; }
-
+  .filter-select { padding: 6px 12px; border: none; font-size: 13px; background: transparent; outline: none; font-family: inherit; cursor: pointer; height: 44px; color: #374151; }
   .view-toggle { display: flex; gap: 6px; flex-shrink: 0; }
   .view-btn { display: flex; align-items: center; gap: 5px; padding: 0 12px; height: 44px; border: 1.5px solid #e5e7eb; border-radius: 10px; background: #fff; color: #6b7280; font-size: 12px; font-weight: 500; cursor: pointer; font-family: inherit; transition: all 0.15s; white-space: nowrap; }
   .view-btn:hover { border-color: #1a1a2e; color: #1a1a2e; }
   .view-btn--active { background: #1a1a2e; color: #fff; border-color: #1a1a2e; }
-
   .action-btns { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-shrink: 0; }
   .action-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 14px; background: #1a1a2e; color: #fff; border: 1.5px solid transparent; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; transition: background 0.18s, transform 0.12s; min-width: 60px; }
   .action-btn:hover { background: #2d3561; transform: translateY(-1px); }
@@ -516,17 +472,12 @@ const CSS = `
   .action-btn--active:hover { background: #f3f4f6; transform: translateY(-1px); }
   .action-btn--outline { background: #fff; color: #1a1a2e; border-color: #1a1a2e; }
   .action-btn--outline:hover { background: #f3f4f6; transform: translateY(-1px); }
-
   .dropdown-wrap { position: relative; }
   .dropdown-menu { position: absolute; top: calc(100% + 6px); right: 0; background: #fff; border: 1.5px solid #e5e7eb; border-radius: 10px; overflow: hidden; min-width: 150px; z-index: 100; box-shadow: 0 4px 16px rgba(0,0,0,0.09); }
   .dropdown-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 14px; font-size: 13px; color: #374151; background: none; border: none; cursor: pointer; font-family: inherit; text-align: left; white-space: nowrap; }
   .dropdown-item:hover { background: #f3f4f6; }
   .dropdown-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-
   .sl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; overflow-y: auto; padding-bottom: 8px; }
-  @media (max-width: 1100px) { .sl-grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 700px)  { .sl-grid { grid-template-columns: 1fr; } }
-
   .sl-list { overflow-y: auto; padding-bottom: 8px; }
   .sl-table-wrap { background: #fff; border-radius: 12px; border: 1.5px solid #e5e7eb; overflow: auto; }
   .sl-table { width: 100%; border-collapse: collapse; }
@@ -541,7 +492,6 @@ const CSS = `
   .td-memo { text-align: left; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .td-badge { font-size: 11px; background: #e6f1fb; color: #185fa5; border-radius: 5px; padding: 2px 7px; white-space: nowrap; }
   .td-grad-year { font-size: 11px; color: #6b7280; background: #f3f4f6; border-radius: 6px; padding: 2px 8px; font-weight: 400; }
-
   .student-card { background: #fff; border-radius: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.07); overflow: hidden; display: flex; flex-direction: column; transition: box-shadow 0.2s; cursor: pointer; }
   .student-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
   .card-top { display: flex; gap: 14px; padding: 16px 16px 14px; align-items: flex-start; }
@@ -550,7 +500,6 @@ const CSS = `
   .card-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
   .student-name { font-size: 17px; font-weight: 700; letter-spacing: -0.2px; }
   .status-badge { font-size: 11px; font-weight: 600; border-radius: 6px; padding: 2px 7px; }
-  .badge--graduated { background: #dbeafe; color: #1d4ed8; }
   .badge--transferred { background: #fef3c7; color: #b45309; }
   .badge--held { background: #fee2e2; color: #b91c1c; }
   .graduated-badge { font-size: 11px; color: #6b7280; background: #f3f4f6; border-radius: 6px; padding: 2px 8px; display: inline-block; }

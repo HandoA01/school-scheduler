@@ -1,10 +1,7 @@
 import { useState, useEffect } from "react";
 import { Search, Printer, Plus, ChevronLeft, ChevronRight, X, Save, LayoutGrid, List } from "lucide-react";
-import {
-  collection, onSnapshot, addDoc, updateDoc, doc, serverTimestamp,
-  query as firestoreQuery, orderBy
-} from "firebase/firestore";
-import { auth, db } from "../firebase";
+import { auth } from "../firebase";
+import { readData, writeData } from "../lib/storage";
 
 interface DateRange {
   start: string | null;
@@ -13,6 +10,7 @@ interface DateRange {
 
 interface CounselingRecord {
   id: string;
+  userId: string;
   studentName: string;
   grade: string;
   classNum: string;
@@ -28,6 +26,7 @@ interface CounselingRecord {
   companion: string;
   content: string;
   note: string;
+  createdAt: string;
 }
 
 interface CounselingFormData {
@@ -163,7 +162,6 @@ function CounselingFormBody({ form, set }: {
         <label className="c-label">이름</label>
         <input className="c-input c-input--flex" value={form.name} onChange={set("name")} placeholder="학생 이름" />
       </div>
-
       <div className="c-field-row">
         <label className="c-label">일자</label>
         <input type="date" className="c-input" style={{ flex: 1 }} value={form.date} onChange={set("date")} />
@@ -172,7 +170,6 @@ function CounselingFormBody({ form, set }: {
           <option value="" />{COUNSELING_TYPES.map(t => <option key={t}>{t}</option>)}
         </select>
       </div>
-
       <div className="c-field-row">
         <label className="c-label">상담대상</label>
         <select className="c-select" style={{ flex: 1 }} value={form.counselingTarget} onChange={set("counselingTarget")}>
@@ -183,7 +180,6 @@ function CounselingFormBody({ form, set }: {
           <option value="" />{COUNSELING_DURATIONS.map(d => <option key={d}>{d}</option>)}
         </select>
       </div>
-
       <h3 className="c-block-title" style={{ marginTop: 6 }}>관련 피상담자</h3>
       <div className="c-field-row">
         <label className="c-label">관계</label>
@@ -193,7 +189,6 @@ function CounselingFormBody({ form, set }: {
         <label className="c-label">기타 관계자</label>
         <input className="c-input c-input--flex2" value={form.relatedPersonEtc} onChange={set("relatedPersonEtc")} placeholder="예: 첫째누나, 담임선생님 등" />
       </div>
-
       <div className="c-field-row">
         <label className="c-label">방법구분</label>
         <select className="c-select" style={{ flex: 1 }} value={form.methodType} onChange={set("methodType")}>
@@ -202,12 +197,10 @@ function CounselingFormBody({ form, set }: {
         <label className="c-label">동행자</label>
         <input className="c-input c-input--flex2" value={form.companion} onChange={set("companion")} placeholder="동행자 이름 또는 수" />
       </div>
-
       <div className="c-field-row c-field-row--top">
         <label className="c-label" style={{ paddingTop: 8 }}>상담내역</label>
         <textarea className="c-textarea" value={form.content} onChange={set("content")} placeholder="상담 내용을 입력하세요" rows={5} />
       </div>
-
       <div className="c-field-row c-field-row--top">
         <label className="c-label" style={{ paddingTop: 8 }}>비고</label>
         <textarea className="c-textarea" value={form.note} onChange={set("note")} placeholder="비고 사항을 입력하세요" rows={2} />
@@ -336,42 +329,35 @@ function CounselingCard({ record, onClick }: { record: CounselingRecord; onClick
           </dl>
         </div>
       </div>
-
       <div className="cc-divider" />
-
       <div className="cc-body">
         <div className="cc-row">
           <span className="cc-key">날짜</span>
           <span className="cc-val">{record.date}</span>
           {record.counselingType && <span className="cc-badge">{record.counselingType}</span>}
         </div>
-
         {(record.counselingTarget || record.counselingDuration) && (
           <div className="cc-row">
             {record.counselingTarget && <><span className="cc-key">대상</span><span className="cc-val">{record.counselingTarget}</span></>}
             {record.counselingDuration && <><span className="cc-key" style={{ marginLeft: 12 }}>시간</span><span className="cc-val">{record.counselingDuration}</span></>}
           </div>
         )}
-
         {(record.relatedPersonRelation || record.relatedPersonEtc) && (
           <div className="cc-row">
             {record.relatedPersonRelation && <><span className="cc-key">관계</span><span className="cc-val">{record.relatedPersonRelation}</span></>}
             {record.relatedPersonEtc && <><span className="cc-key" style={{ marginLeft: 12 }}>기타</span><span className="cc-val">{record.relatedPersonEtc}</span></>}
           </div>
         )}
-
         {(record.methodType || record.companion) && (
           <div className="cc-row">
             {record.methodType && <><span className="cc-key">방법</span><span className="cc-val">{record.methodType}</span></>}
             {record.companion && <><span className="cc-key" style={{ marginLeft: 12 }}>동행자</span><span className="cc-val">{record.companion}</span></>}
           </div>
         )}
-
         <div className="cc-row cc-row--top">
           <span className="cc-key">상담내역</span>
           <div className="cc-textarea-box cc-textarea-box--tall">{record.content || "내용 없음"}</div>
         </div>
-
         <div className="cc-row cc-row--top">
           <span className="cc-key">비고</span>
           <div className="cc-textarea-box">{record.note || "내용 없음"}</div>
@@ -389,21 +375,10 @@ function CounselingTable({ records, onRowClick }: { records: CounselingRecord[];
       <table className="ct-table">
         <thead>
           <tr>
-            <th>날짜</th>
-            <th>학년</th>
-            <th>반</th>
-            <th>번호</th>
-            <th>성별</th>
-            <th>이름</th>
-            <th>상담유형</th>
-            <th>상담대상</th>
-            <th>상담시간</th>
-            <th>관계</th>
-            <th>기타관계자</th>
-            <th>방법구분</th>
-            <th>동행자</th>
-            <th>상담내역</th>
-            <th>비고</th>
+            <th>날짜</th><th>학년</th><th>반</th><th>번호</th><th>성별</th>
+            <th>이름</th><th>상담유형</th><th>상담대상</th><th>상담시간</th>
+            <th>관계</th><th>기타관계자</th><th>방법구분</th><th>동행자</th>
+            <th>상담내역</th><th>비고</th>
           </tr>
         </thead>
         <tbody>
@@ -444,63 +419,71 @@ export default function CounselingPage() {
   const [loading, setLoading] = useState(true);
   const [viewMode, setViewMode] = useState<"card" | "list">("card");
 
-  useEffect(() => {
+  const fetchRecords = async () => {
     const uid = auth.currentUser?.uid;
     if (!uid) { setLoading(false); return; }
-    const ref = collection(db, "users", uid, "counseling");
-    const q = firestoreQuery(ref, orderBy("createdAt", "desc"));
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const data: CounselingRecord[] = snapshot.docs.map(d => ({
-        id: d.id,
-        studentName: d.data().name ?? "",
-        grade: d.data().grade ?? "",
-        classNum: d.data().classNum ?? "",
-        number: d.data().number ?? "",
-        gender: d.data().gender ?? "",
-        date: d.data().date ?? "",
-        counselingType: d.data().counselingType ?? "",
-        counselingTarget: d.data().counselingTarget ?? "",
-        counselingDuration: d.data().counselingDuration ?? "",
-        relatedPersonRelation: d.data().relatedPersonRelation ?? "",
-        relatedPersonEtc: d.data().relatedPersonEtc ?? "",
-        methodType: d.data().methodType ?? "",
-        companion: d.data().companion ?? "",
-        content: d.data().content ?? "",
-        note: d.data().note ?? "",
-      }));
-      setRecords(data);
-      setLoading(false);
-    });
-    return () => unsubscribe();
-  }, []);
+    const all = await readData<CounselingRecord>('counseling.json');
+    const mine = all
+      .filter(r => r.userId === uid)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    setRecords(mine);
+    setLoading(false);
+  };
+
+  useEffect(() => { fetchRecords(); }, []);
 
   const handleSave = async (formData: CounselingFormData) => {
     const uid = auth.currentUser?.uid;
     if (!uid) throw new Error("로그인 정보를 찾을 수 없습니다.");
-    await addDoc(collection(db, "users", uid, "counseling"), {
-      name: formData.name, grade: formData.grade, classNum: formData.classNum,
-      number: formData.number, gender: formData.gender,
-      date: formData.date, counselingType: formData.counselingType,
-      counselingTarget: formData.counselingTarget, counselingDuration: formData.counselingDuration,
-      relatedPersonRelation: formData.relatedPersonRelation, relatedPersonEtc: formData.relatedPersonEtc,
-      methodType: formData.methodType, companion: formData.companion,
-      content: formData.content, note: formData.note,
-      createdAt: serverTimestamp(),
-    });
+    const all = await readData<CounselingRecord>('counseling.json');
+    const newRecord: CounselingRecord = {
+      id: Date.now().toString(),
+      userId: uid,
+      studentName: formData.name,
+      grade: formData.grade,
+      classNum: formData.classNum,
+      number: formData.number,
+      gender: formData.gender,
+      date: formData.date,
+      counselingType: formData.counselingType,
+      counselingTarget: formData.counselingTarget,
+      counselingDuration: formData.counselingDuration,
+      relatedPersonRelation: formData.relatedPersonRelation,
+      relatedPersonEtc: formData.relatedPersonEtc,
+      methodType: formData.methodType,
+      companion: formData.companion,
+      content: formData.content,
+      note: formData.note,
+      createdAt: new Date().toISOString(),
+    };
+    await writeData('counseling.json', [...all, newRecord]);
+    await fetchRecords();
   };
 
   const handleEdit = async (id: string, formData: CounselingFormData) => {
     const uid = auth.currentUser?.uid;
     if (!uid) throw new Error("로그인 정보를 찾을 수 없습니다.");
-    await updateDoc(doc(db, "users", uid, "counseling", id), {
-      name: formData.name, grade: formData.grade, classNum: formData.classNum,
-      number: formData.number, gender: formData.gender,
-      date: formData.date, counselingType: formData.counselingType,
-      counselingTarget: formData.counselingTarget, counselingDuration: formData.counselingDuration,
-      relatedPersonRelation: formData.relatedPersonRelation, relatedPersonEtc: formData.relatedPersonEtc,
-      methodType: formData.methodType, companion: formData.companion,
-      content: formData.content, note: formData.note,
-    });
+    const all = await readData<CounselingRecord>('counseling.json');
+    const updated = all.map(r => r.id === id ? {
+      ...r,
+      studentName: formData.name,
+      grade: formData.grade,
+      classNum: formData.classNum,
+      number: formData.number,
+      gender: formData.gender,
+      date: formData.date,
+      counselingType: formData.counselingType,
+      counselingTarget: formData.counselingTarget,
+      counselingDuration: formData.counselingDuration,
+      relatedPersonRelation: formData.relatedPersonRelation,
+      relatedPersonEtc: formData.relatedPersonEtc,
+      methodType: formData.methodType,
+      companion: formData.companion,
+      content: formData.content,
+      note: formData.note,
+    } : r);
+    await writeData('counseling.json', updated);
+    await fetchRecords();
   };
 
   const filtered = records.filter(r => {
@@ -530,7 +513,6 @@ export default function CounselingPage() {
               <Search size={15} className="cp-search-icon" />
               <input className="cp-search-input" type="text" placeholder="이름 검색" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} />
             </div>
-
             <div className="cp-view-toggle">
               <button className={`cp-toggle-btn${viewMode === "card" ? " active" : ""}`} onClick={() => setViewMode("card")}>
                 <LayoutGrid size={15} />카드형
@@ -539,9 +521,7 @@ export default function CounselingPage() {
                 <List size={15} />목록형
               </button>
             </div>
-
             <div style={{ flex: 1 }} />
-
             <button className="cp-action-btn" onClick={() => setShowInputModal(true)}>
               <Plus size={16} />상담입력
             </button>
@@ -577,8 +557,6 @@ export default function CounselingPage() {
   );
 }
 
-// ─── 스타일 ───────────────────────────────────────────────────────────────────
-
 const PAGE_CSS = `
   .cp-root { display: flex; flex-direction: column; height: 100%; background: #f4f5f7; font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; color: #1a1a2e; padding: 28px 32px; box-sizing: border-box; gap: 20px; position: relative; }
   .cp-header { display: flex; flex-direction: column; gap: 14px; }
@@ -587,7 +565,6 @@ const PAGE_CSS = `
   .cp-divider { height: 1.5px; background: #d1d5db; border-radius: 2px; }
   .cp-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .cp-main { flex: 1; overflow-y: auto; }
-
   .cp-day-btn { padding: 10px 18px; background: #1a1a2e; color: #fff; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap; flex-shrink: 0; }
   .cp-day-btn:hover, .cp-day-btn.active { background: #2d3561; }
   .cp-reset-btn { padding: 8px 12px; background: #f3f4f6; color: #6b7280; border: 1.5px solid #e5e7eb; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; white-space: nowrap; }
@@ -595,21 +572,14 @@ const PAGE_CSS = `
   .cp-search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #9ca3af; pointer-events: none; }
   .cp-search-input { width: 100%; padding: 9px 12px 9px 36px; border: 1.5px solid #e5e7eb; border-radius: 10px; font-size: 14px; background: #fff; outline: none; box-sizing: border-box; font-family: inherit; }
   .cp-search-input:focus { border-color: #1a1a2e; }
-
   .cp-view-toggle { display: flex; border: 1.5px solid #e5e7eb; border-radius: 10px; overflow: hidden; background: #fff; flex-shrink: 0; }
   .cp-toggle-btn { display: flex; align-items: center; gap: 5px; padding: 8px 14px; border: none; background: transparent; color: #6b7280; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; transition: background 0.15s, color 0.15s; white-space: nowrap; }
   .cp-toggle-btn:first-child { border-right: 1.5px solid #e5e7eb; }
   .cp-toggle-btn.active { background: #1a1a2e; color: #fff; }
-
   .cp-action-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 14px; background: #1a1a2e; color: #fff; border: none; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; min-width: 60px; transition: background 0.15s; }
   .cp-action-btn:hover { background: #2d3561; }
-
   .cp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding-bottom: 8px; }
-  @media (max-width: 1100px) { .cp-grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 700px) { .cp-grid { grid-template-columns: 1fr; } }
   .cp-empty { text-align: center; color: #9ca3af; padding: 48px 0; font-size: 15px; }
-
-  /* ── 카드 ── */
   .cc-card { background: #fff; border-radius: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.07); display: flex; flex-direction: column; cursor: pointer; transition: box-shadow 0.2s, transform 0.15s; }
   .cc-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.12); transform: translateY(-2px); }
   .cc-top { display: flex; gap: 14px; padding: 16px 16px 14px; align-items: flex-start; }
@@ -630,8 +600,6 @@ const PAGE_CSS = `
   .cc-badge { margin-left: auto; background: #f0f4ff; color: #3b5bdb; border-radius: 6px; padding: 2px 8px; font-size: 11px; font-weight: 600; }
   .cc-textarea-box { flex: 1; border: 1.5px solid #e5e7eb; border-radius: 8px; padding: 7px 10px; font-size: 12.5px; color: #374151; background: #fafafa; white-space: pre-wrap; line-height: 1.5; min-height: 36px; }
   .cc-textarea-box--tall { min-height: 54px; }
-
-  /* ── 목록형 테이블 ── */
   .ct-wrap { overflow-x: auto; border-radius: 12px; border: 1.5px solid #e5e7eb; background: #fff; }
   .ct-table { width: 100%; border-collapse: collapse; font-size: 13px; font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; }
   .ct-table thead tr { background: #1a1a2e; color: #fff; }
@@ -644,52 +612,19 @@ const PAGE_CSS = `
   .ct-table td:last-child { border-right: none; }
   .ct-content { text-align: left !important; max-width: 220px; white-space: pre-wrap; line-height: 1.45; word-break: break-all; }
   .ct-badge { display: inline-block; background: #f0f4ff; color: #3b5bdb; border-radius: 5px; padding: 2px 7px; font-size: 11px; font-weight: 600; }
-
-  /* ── 팝업 모달 (StudentFormModal과 동일한 스타일) ── */
-  .c-backdrop {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.45);
-    z-index: 1000; display: flex; align-items: center; justify-content: center;
-    padding: 24px; backdrop-filter: blur(2px);
-    animation: cBackdropIn 0.2s ease;
-  }
+  .c-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 24px; backdrop-filter: blur(2px); animation: cBackdropIn 0.2s ease; }
   @keyframes cBackdropIn { from { opacity: 0; } to { opacity: 1; } }
-
-  .c-modal {
-    background: #f0f1f3; border-radius: 16px; width: 100%; max-width: 820px;
-    max-height: 90vh; overflow-y: auto; display: flex; flex-direction: column;
-    box-shadow: 0 24px 64px rgba(0,0,0,0.25);
-    animation: cModalIn 0.22s cubic-bezier(0.34,1.56,0.64,1);
-    font-family: 'Pretendard','Apple SD Gothic Neo','Noto Sans KR',sans-serif;
-  }
-  @keyframes cModalIn {
-    from { opacity: 0; transform: scale(0.95) translateY(12px); }
-    to   { opacity: 1; transform: scale(1) translateY(0); }
-  }
-
-  .c-modal-header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 18px 24px 14px;
-  }
+  .c-modal { background: #f0f1f3; border-radius: 16px; width: 100%; max-width: 820px; max-height: 90vh; overflow-y: auto; display: flex; flex-direction: column; box-shadow: 0 24px 64px rgba(0,0,0,0.25); animation: cModalIn 0.22s cubic-bezier(0.34,1.56,0.64,1); font-family: 'Pretendard','Apple SD Gothic Neo','Noto Sans KR',sans-serif; }
+  @keyframes cModalIn { from { opacity: 0; transform: scale(0.95) translateY(12px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+  .c-modal-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 24px 14px; }
   .c-modal-title { font-size: 18px; font-weight: 800; color: #1a1a2e; letter-spacing: -0.3px; }
   .c-modal-actions { display: flex; gap: 8px; }
-
-  .c-btn-save {
-    display: flex; align-items: center; gap: 6px; padding: 9px 20px;
-    background: #1a1a2e; color: #fff; border: none; border-radius: 10px;
-    font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; transition: background 0.15s;
-  }
+  .c-btn-save { display: flex; align-items: center; gap: 6px; padding: 9px 20px; background: #1a1a2e; color: #fff; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; transition: background 0.15s; }
   .c-btn-save:hover { background: #2d3561; }
   .c-btn-save:disabled { opacity: 0.6; cursor: not-allowed; }
-
-  .c-btn-close {
-    display: flex; align-items: center; gap: 6px; padding: 9px 18px;
-    background: #fff; color: #374151; border: 1.5px solid #d1d5db;
-    border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; transition: background 0.15s;
-  }
+  .c-btn-close { display: flex; align-items: center; gap: 6px; padding: 9px 18px; background: #fff; color: #374151; border: 1.5px solid #d1d5db; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; transition: background 0.15s; }
   .c-btn-close:hover { background: #f3f4f6; }
-
   .c-modal-body { padding: 0 16px 20px; }
-
   .c-block { background: #fff; border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
   .c-block-title { font-size: 13px; font-weight: 700; color: #374151; margin: 0 0 2px; padding-bottom: 6px; border-bottom: 1.5px solid #f0f0f0; }
   .c-field-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
