@@ -1,7 +1,38 @@
 "use strict";
-const { app, BrowserWindow } = require("electron");
+const { app, BrowserWindow, ipcMain } = require("electron");
 const path = require("path");
+const fs = require("fs");
+const os = require("os");
 const isDev = process.env.NODE_ENV === "development" || !app.isPackaged;
+const dataDir = path.join(os.homedir(), "Desktop", "boksil-data");
+if (!fs.existsSync(dataDir)) {
+  fs.mkdirSync(dataDir, { recursive: true });
+}
+function getFilePath(filename) {
+  return path.join(dataDir, filename);
+}
+function readJSON(filename) {
+  const filePath = getFilePath(filename);
+  if (!fs.existsSync(filePath))
+    return [];
+  try {
+    return JSON.parse(fs.readFileSync(filePath, "utf-8"));
+  } catch {
+    return [];
+  }
+}
+function writeJSON(filename, data) {
+  fs.writeFileSync(getFilePath(filename), JSON.stringify(data, null, 2), "utf-8");
+}
+function registerIPC() {
+  ipcMain.handle("read-data", (_, filename) => {
+    return readJSON(filename);
+  });
+  ipcMain.handle("write-data", (_, filename, data) => {
+    writeJSON(filename, data);
+    return true;
+  });
+}
 function createWindow() {
   const win = new BrowserWindow({
     width: 1280,
@@ -10,7 +41,8 @@ function createWindow() {
     minHeight: 600,
     webPreferences: {
       nodeIntegration: false,
-      contextIsolation: true
+      contextIsolation: true,
+      preload: path.join(__dirname, "preload.js")
     },
     titleBarStyle: "hiddenInset",
     frame: true,
@@ -24,7 +56,10 @@ function createWindow() {
   }
   win.once("ready-to-show", () => win.show());
 }
-app.whenReady().then(createWindow);
+app.whenReady().then(() => {
+  registerIPC();
+  createWindow();
+});
 app.on("window-all-closed", () => {
   if (process.platform !== "darwin")
     app.quit();

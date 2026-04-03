@@ -3,9 +3,9 @@ export type Priority = 'important-urgent' | 'urgent' | 'important' | 'none';
 export interface Schedule {
   id: string;
   title: string;
-  memo?: string;
-  priority: Priority;
   date: string;
+  priority: Priority;
+  memo?: string;
 }
 
 export interface Student {

@@ -1,5 +1,5 @@
 {
-  "name": "school-dashboard",
+  "name": "boksil-v4",
   "version": "1.0.0",
   "description": "School Teacher Dashboard",
   "main": "dist-electron/main.js",
@@ -25,6 +25,7 @@
     "electron-builder": "^24.6.0",
     "typescript": "^5.0.0",
     "vite": "^4.4.0",
-    "vite-plugin-electron": "^0.12.0"
+    "vite-plugin-electron": "^0.12.0",
+    "wait-on": "^9.0.4"
   }
 }

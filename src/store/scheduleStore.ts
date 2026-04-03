@@ -1,15 +1,11 @@
 import { create } from 'zustand';
-import { db } from '../firebase';
-import {
-  collection, doc, addDoc, deleteDoc,
-  onSnapshot, query, where
-} from 'firebase/firestore';
+import { readData, writeData } from '../lib/storage';
 import { Schedule, Priority } from '../types';
 
 interface ScheduleStore {
   schedules: Schedule[];
   userId: string | null;
-  init: (userId: string) => () => void;
+  init: (userId: string) => Promise<void>;
   addSchedule: (schedule: Omit<Schedule, 'id'>) => Promise<void>;
   removeSchedule: (id: string) => Promise<void>;
   getByPriority: (priority: Priority) => Schedule[];
@@ -20,27 +16,27 @@ export const useScheduleStore = create<ScheduleStore>((set, get) => ({
   schedules: [],
   userId: null,
 
-  // Firestore 실시간 구독 시작
-  init: (userId: string) => {
-    const q = query(collection(db, 'schedules'), where('userId', '==', userId));
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const schedules: Schedule[] = snapshot.docs.map((d) => ({
-        id: d.id,
-        ...d.data(),
-      })) as Schedule[];
-      set({ schedules, userId });
-    });
-    return unsubscribe;
+  init: async (userId: string) => {
+    const all = await readData<Schedule & { userId: string }>('schedules.json');
+    const schedules = all.filter((s) => s.userId === userId);
+    set({ schedules, userId });
   },
 
   addSchedule: async (schedule) => {
     const userId = get().userId;
     if (!userId) return;
-    await addDoc(collection(db, 'schedules'), { ...schedule, userId });
+    const all = await readData<Schedule & { userId: string }>('schedules.json');
+    const newItem = { ...schedule, id: Date.now().toString(), userId };
+    const updated = [...all, newItem];
+    await writeData('schedules.json', updated);
+    set((state) => ({ schedules: [...state.schedules, newItem] }));
   },
 
-  removeSchedule: async (id) => {
-    await deleteDoc(doc(db, 'schedules', id));
+  removeSchedule: async (id: string) => {
+    const all = await readData<Schedule & { userId: string }>('schedules.json');
+    const updated = all.filter((s) => s.id !== id);
+    await writeData('schedules.json', updated);
+    set((state) => ({ schedules: state.schedules.filter((s) => s.id !== id) }));
   },
 
   getByPriority: (priority) =>

@@ -731,3 +731,30 @@ input, select, textarea { font-family: inherit; outline: none; }
 .badge-urgent           { background: #f0fdf4; color: var(--accent-green); }
 .badge-important        { background: #fdf2f8; color: var(--accent-pink); }
 .badge-none             { background: #fffbeb; color: var(--accent-yellow); }
+
+/* 홈 탭 버튼 */
+.home-tabs {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.home-tab-btn {
+  padding: 10px 24px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  background: var(--primary);
+  color: white;
+  transition: background 0.15s, transform 0.1s;
+}
+
+.home-tab-btn:hover {
+  background: var(--primary-hover);
+  transform: translateY(-1px);
+}
+
+.home-tab-btn.active {
+  background: var(--primary);
+  box-shadow: 0 4px 12px rgba(79, 110, 247, 0.4);
+}
