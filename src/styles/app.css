@@ -112,6 +112,11 @@ input, select, textarea { font-family: inherit; outline: none; }
   gap: 2px;
 }
 
+.nav-group {
+  display: flex;
+  flex-direction: column;
+}
+
 .nav-item {
   display: flex; align-items: center; gap: 10px;
   padding: 10px 14px; border-radius: var(--radius-sm);
@@ -120,6 +125,48 @@ input, select, textarea { font-family: inherit; outline: none; }
 }
 .nav-item:hover { background: #f3f4f6; color: var(--text); }
 .nav-item.active { background: var(--primary); color: white; }
+
+.nav-item-label { flex: 1; }
+
+.nav-chevron {
+  display: flex;
+  align-items: center;
+  opacity: 0.6;
+  flex-shrink: 0;
+}
+
+.nav-sub {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 2px 0 4px 14px;
+}
+
+.nav-sub-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 400;
+  transition: all 0.15s;
+  text-align: left;
+  width: 100%;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+.nav-sub-item:hover { background: #f3f4f6; color: var(--text); }
+.nav-sub-item.active { color: var(--primary); font-weight: 600; background: var(--accent-light); }
+
+.nav-sub-dash {
+  color: var(--text-light);
+  font-size: 13px;
+  flex-shrink: 0;
+}
 
 .logout-btn {
   display: flex; align-items: center; gap: 8px;
@@ -134,7 +181,7 @@ input, select, textarea { font-family: inherit; outline: none; }
    HOME PAGE
 ═══════════════════════════════════════════════════════ */
 
-.home-page { padding: 32px; display: flex; flex-direction: column; gap: 24px; min-height: 100%; }
+.home-page { padding: 32px; display: flex; flex-direction: column; gap: 16px; min-height: 100%; }
 
 /* Priority Cards */
 .top-cards {
@@ -166,9 +213,20 @@ input, select, textarea { font-family: inherit; outline: none; }
 /* Calendar Section */
 .calendar-section { display: flex; gap: 20px; align-items: flex-start; }
 
+/* 달력 카드 래퍼 */
+.calendar-card {
+  flex: 1;
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
 .calendar-container {
-  flex: 1; background: var(--surface); border-radius: var(--radius);
-  padding: 28px; box-shadow: var(--shadow-sm);
+  flex: 1;
+  background: none;
+  border-radius: 0;
+  padding: 28px;
+  box-shadow: none;
 }
 .calendar-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
 .calendar-title { font-size: 22px; font-weight: 700; font-family: 'Plus Jakarta Sans', sans-serif; }
@@ -732,29 +790,86 @@ input, select, textarea { font-family: inherit; outline: none; }
 .badge-important        { background: #fdf2f8; color: var(--accent-pink); }
 .badge-none             { background: #fffbeb; color: var(--accent-yellow); }
 
-/* 홈 탭 버튼 */
+/* 탭 버튼 - pill 형태 */
 .home-tabs {
   display: flex;
-  gap: 12px;
-  margin-bottom: 8px;
+  gap: 8px;
+  align-items: center;
 }
 
 .home-tab-btn {
-  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.tab-clip { display: none; }
+
+.tab-label {
+  display: block;
+  padding: 9px 22px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
   border-radius: 999px;
   font-size: 14px;
   font-weight: 600;
+  color: var(--text-muted);
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.home-tab-btn.active .tab-label {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: white;
+}
+
+.home-tab-btn:hover:not(.active) .tab-label {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--accent-light);
+}
+
+/* 달력 카운트 표시 */
+.day-counts {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 100%;
+  margin-top: 2px;
+}
+
+.day-count-item {
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* 패널 입력 행 */
+.panel-input-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.panel-input-row .panel-input {
+  flex: 1;
+}
+
+.panel-add-btn {
+  padding: 8px 12px;
   background: var(--primary);
   color: white;
-  transition: background 0.15s, transform 0.1s;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.15s;
+  flex-shrink: 0;
 }
 
-.home-tab-btn:hover {
-  background: var(--primary-hover);
-  transform: translateY(-1px);
-}
-
-.home-tab-btn.active {
-  background: var(--primary);
-  box-shadow: 0 4px 12px rgba(79, 110, 247, 0.4);
-}
+.panel-add-btn:hover { background: var(--primary-hover); }

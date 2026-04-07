@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, Trash2 } from 'lucide-react';
 import { useScheduleStore } from '../store/scheduleStore';
+import { Category } from '../types';
 
 interface SchedulePanelProps {
   date: string | null;
@@ -12,18 +13,29 @@ const formatDate = (date: string) => {
   return `${d.getMonth() + 1}월 ${d.getDate()}일`;
 };
 
+const categories: { key: Category; label: string }[] = [
+  { key: 'counseling', label: '상담' },
+  { key: 'meeting',    label: '협의회' },
+  { key: 'donation',   label: '후원물품' },
+];
+
 export const SchedulePanel: React.FC<SchedulePanelProps> = ({ date, onClose }) => {
   const { schedules, addSchedule, removeSchedule } = useScheduleStore();
-  const [newTitle, setNewTitle] = useState('');
+  const [inputs, setInputs] = useState<Record<Category, string>>({
+    counseling: '',
+    meeting: '',
+    donation: '',
+  });
 
   if (!date) return null;
 
   const daySchedules = schedules.filter((s) => s.date === date);
 
-  const handleAdd = () => {
-    if (!newTitle.trim()) return;
-    addSchedule({ title: newTitle.trim(), date, priority: 'none' });
-    setNewTitle('');
+  const handleAdd = (category: Category) => {
+    const title = inputs[category].trim();
+    if (!title) return;
+    addSchedule({ title, date, category });
+    setInputs(prev => ({ ...prev, [category]: '' }));
   };
 
   return (
@@ -33,38 +45,38 @@ export const SchedulePanel: React.FC<SchedulePanelProps> = ({ date, onClose }) =
         <button onClick={onClose}><X size={18} /></button>
       </div>
 
-      <div className="panel-section">
-        <label className="panel-label">일정</label>
-        <div className="schedule-list">
-          {daySchedules.length === 0 ? (
-            <p className="no-schedule">등록된 일정이 없습니다</p>
-          ) : (
-            daySchedules.map((s) => (
-              <div key={s.id} className="schedule-item">
-                <span className="schedule-title">{s.title}</span>
-                <button className="delete-btn" onClick={() => removeSchedule(s.id)}>
-                  <Trash2 size={13} />
-                </button>
-              </div>
-            ))
-          )}
-        </div>
-      </div>
-
-      <div className="panel-section">
-        <label className="panel-label">추가할 일정</label>
-        <input
-          className="panel-input"
-          placeholder="일정을 입력하세요."
-          value={newTitle}
-          onChange={(e) => setNewTitle(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
-        />
-      </div>
-
-      <button className="add-schedule-btn" onClick={handleAdd}>
-        추가하기
-      </button>
+      {categories.map(({ key, label }) => {
+        const items = daySchedules.filter(s => s.category === key);
+        return (
+          <div key={key} className="panel-section">
+            <label className="panel-label">{label}</label>
+            <div className="schedule-list">
+              {items.length === 0 ? (
+                <p className="no-schedule">등록된 항목이 없습니다</p>
+              ) : (
+                items.map((s) => (
+                  <div key={s.id} className="schedule-item">
+                    <span className="schedule-title">{s.title}</span>
+                    <button className="delete-btn" onClick={() => removeSchedule(s.id)}>
+                      <Trash2 size={13} />
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+            <div className="panel-input-row">
+              <input
+                className="panel-input"
+                placeholder={`${label} 입력`}
+                value={inputs[key]}
+                onChange={(e) => setInputs(prev => ({ ...prev, [key]: e.target.value }))}
+                onKeyDown={(e) => e.key === 'Enter' && handleAdd(key)}
+              />
+              <button className="panel-add-btn" onClick={() => handleAdd(key)}>추가</button>
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 };

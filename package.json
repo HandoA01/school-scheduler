@@ -4,7 +4,7 @@
   "description": "School Teacher Dashboard",
   "main": "dist-electron/main.js",
   "scripts": {
-    "dev": "concurrently \"vite\" \"electron .\"",
+    "dev": "concurrently \"vite\" \"timeout 3 > nul & electron .\"",
     "build": "tsc && vite build && electron-builder",
     "preview": "vite preview"
   },
