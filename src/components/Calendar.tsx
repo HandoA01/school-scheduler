@@ -7,10 +7,18 @@ interface CalendarProps {
   onSelectDate: (date: string) => void;
 }
 
-const EVENT_COLOR = '#4f6ef7';
+const categoryColors = {
+  counseling: '#4f6ef7',
+  meeting:    '#22c55e',
+  donation:   '#f59e0b',
+};
 
 export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate }) => {
-  const [viewDate, setViewDate] = useState(new Date(2026, 2, 1));
+  // ✅ 오늘 날짜로 초기화
+  const [viewDate, setViewDate] = useState(() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1);
+  });
   const { schedules } = useScheduleStore();
 
   const year  = viewDate.getFullYear();
@@ -26,9 +34,13 @@ export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate }
   const pad     = (n: number) => String(n).padStart(2, '0');
   const dateStr = (d: number) => `${year}-${pad(month + 1)}-${pad(d)}`;
 
-  const getEvents = (d: number) => {
+  const getCounts = (d: number) => {
     const ds = dateStr(d);
-    return schedules.filter(sc => sc.date === ds).slice(0, 3);
+    const daySchedules = schedules.filter(sc => sc.date === ds);
+    const counseling = daySchedules.filter(sc => sc.category === 'counseling').length;
+    const meeting    = daySchedules.filter(sc => sc.category === 'meeting').length;
+    const donation   = daySchedules.filter(sc => sc.category === 'donation').length;
+    return { counseling, meeting, donation };
   };
 
   const days: { day: number; current: boolean }[] = [];
@@ -61,10 +73,11 @@ export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate }
         {weeks.map((week, wi) =>
           week.map(({ day, current }, di) => {
             const ds       = current ? dateStr(day) : '';
-            const events   = current ? getEvents(day) : [];
+            const counts   = current ? getCounts(day) : { counseling: 0, meeting: 0, donation: 0 };
             const selected = ds === selectedDate;
             const tod      = current && isToday(day);
             const col      = di === 0 ? 'day-sun' : di === 6 ? 'day-sat' : '';
+            const hasAny   = counts.counseling > 0 || counts.meeting > 0 || counts.donation > 0;
 
             return (
               <div
@@ -73,17 +86,23 @@ export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate }
                 onClick={() => current && onSelectDate(ds)}
               >
                 <span className="day-number">{day}</span>
-                {events.length > 0 && (
-                  <div className="day-events">
-                    {events.map((sc) => (
-                      <span
-                        key={sc.id}
-                        className="day-event-item"
-                        style={{ background: EVENT_COLOR }}
-                      >
-                        {sc.title}
+                {current && hasAny && (
+                  <div className="day-counts">
+                    {counts.counseling > 0 && (
+                      <span className="day-count-item" style={{ color: selected ? 'white' : categoryColors.counseling }}>
+                        상담 {counts.counseling}건
                       </span>
-                    ))}
+                    )}
+                    {counts.meeting > 0 && (
+                      <span className="day-count-item" style={{ color: selected ? 'white' : categoryColors.meeting }}>
+                        협의회 {counts.meeting}건
+                      </span>
+                    )}
+                    {counts.donation > 0 && (
+                      <span className="day-count-item" style={{ color: selected ? 'white' : categoryColors.donation }}>
+                        후원물품 {counts.donation}가지
+                      </span>
+                    )}
                   </div>
                 )}
               </div>

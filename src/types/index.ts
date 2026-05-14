@@ -1,11 +1,10 @@
-export type Priority = 'important-urgent' | 'urgent' | 'important' | 'none';
+export type Category = 'counseling' | 'meeting' | 'donation';
 
 export interface Schedule {
   id: string;
   title: string;
   date: string;
-  priority: Priority;
-  memo?: string;
+  category: Category;
 }
 
 export interface Student {

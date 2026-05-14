@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { readData, writeData } from '../lib/storage';
-import { Schedule, Priority } from '../types';
+import { Schedule, Category } from '../types';
 
 interface ScheduleStore {
   schedules: Schedule[];
@@ -8,8 +8,8 @@ interface ScheduleStore {
   init: (userId: string) => Promise<void>;
   addSchedule: (schedule: Omit<Schedule, 'id'>) => Promise<void>;
   removeSchedule: (id: string) => Promise<void>;
-  getByPriority: (priority: Priority) => Schedule[];
   getByDate: (date: string) => Schedule[];
+  getCountByDateAndCategory: (date: string, category: Category) => number;
 }
 
 export const useScheduleStore = create<ScheduleStore>((set, get) => ({
@@ -39,9 +39,9 @@ export const useScheduleStore = create<ScheduleStore>((set, get) => ({
     set((state) => ({ schedules: state.schedules.filter((s) => s.id !== id) }));
   },
 
-  getByPriority: (priority) =>
-    get().schedules.filter((s) => s.priority === priority),
-
   getByDate: (date) =>
     get().schedules.filter((s) => s.date === date),
+
+  getCountByDateAndCategory: (date, category) =>
+    get().schedules.filter((s) => s.date === date && s.category === category).length,
 }));
