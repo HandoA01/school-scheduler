@@ -14,12 +14,12 @@
   --sidebar-width: 240px;
 
   /* ── 원래 파란색 테마 ── */
-  --primary:       #4f6ef7;
-  --primary-hover: #3d5ce3;
-  --accent:        #4f6ef7;
-  --accent-light:  #eef1fe;
+  --primary:       #2A6EF0;
+  --primary-hover: #1A5ED8;
+  --accent:        #2A6EF0;
+  --accent-light:  #EBF2FF;
   --accent-green:  #22c55e;
-  --accent-blue:   #4f6ef7; 
+  --accent-blue:   #2A6EF0; 
   --accent-pink:   #ec4899;
   --accent-yellow: #f59e0b;
 
@@ -31,7 +31,7 @@
   --surface:       #ffffff;
   --surface-2:     #f9fafb;
   --border:        #e5e7eb;
-  --border-focus:  #4f6ef7;
+  --border-focus:  #2A6EF0;
   --text:          #1a1d2e;
   --text-sub:      #374151;
   --text-muted:    #6b7280;
