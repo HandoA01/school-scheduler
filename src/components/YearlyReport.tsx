@@ -1,70 +1,41 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
+import { C_ALT, thS, tdS, EmptyTd, SectionTitle, PdfSaveButton, type ReportProps } from './report/reportUtils';
 
-interface DateRange {
-  startYear: number; startMonth: number; startDay: number;
-  endYear: number;   endMonth: number;   endDay: number;
-}
-interface YearlyReportProps {
-  schoolName: string;
-  teacherName: string;
-  dateRange: DateRange;
-}
+// 부가설명 토글 버튼 + 메모창
+const MemoToggle: React.FC = () => {
+  const [open, setOpen] = useState(false);
+  const [memo, setMemo] = useState('');
+  return (
+    <div style={{ marginTop: 6, marginBottom: 4 }}>
+      <button onClick={() => setOpen(p => !p)}
+        style={{ padding: '3px 12px', background: '#fff', border: '1px solid #d1d5db', borderRadius: 6, fontSize: 11, color: '#6b7280', cursor: 'pointer', fontFamily: 'inherit' }}>
+        {open ? '부가설명 닫기 ▲' : '부가설명 ▼'}
+      </button>
+      {open && (
+        <textarea value={memo} onChange={e => setMemo(e.target.value)}
+          placeholder="부가 설명을 입력하세요"
+          style={{ display: 'block', marginTop: 6, width: '100%', minHeight: 64, border: '1px solid #d1d5db', borderRadius: 6, padding: '7px 10px', fontSize: 12, fontFamily: 'inherit', resize: 'vertical', outline: 'none', boxSizing: 'border-box' as const }} />
+      )}
+    </div>
+  );
+};
 
-const C_HEADER = '#dce6f1';
-const C_BORDER = '#b0b8c8';
-const C_ALT    = '#f0f4ff';
-
-const thS = (extra?: React.CSSProperties): React.CSSProperties => ({
-  border: `1px solid ${C_BORDER}`, padding: '5px 7px', background: C_HEADER,
-  fontSize: 11, fontWeight: 600, textAlign: 'center', whiteSpace: 'pre-line',
-  verticalAlign: 'middle', lineHeight: 1.4, ...extra,
-});
-const tdS = (extra?: React.CSSProperties): React.CSSProperties => ({
-  border: `1px solid ${C_BORDER}`, padding: '4px 6px', fontSize: 11,
-  textAlign: 'center', verticalAlign: 'middle', height: 38, ...extra,
-});
-const EmptyTd: React.FC<{ h?: number }> = ({ h = 38 }) => (
-  <td style={{ border: `1px solid ${C_BORDER}`, height: h }} />
-);
-const SectionTitle: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div style={{ display: 'flex', alignItems: 'center', gap: 7, margin: '22px 0 8px' }}>
-    <span style={{ width: 4, height: 18, background: '#2A6EF0', display: 'inline-block', borderRadius: 2 }} />
-    <span style={{ fontSize: 14, fontWeight: 700 }}>{children}</span>
-  </div>
-);
-
-export const YearlyReport: React.FC<YearlyReportProps> = ({ schoolName, teacherName, dateRange }) => {
+export const YearlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, dateRange }) => {
   const printRef = useRef<HTMLDivElement>(null);
   const { startYear, startMonth } = dateRange;
   const periodLabel = `${startYear}학년도`;
   const monthLabel  = `${startMonth}월`;
 
-  const handleSavePDF = async () => {
-    if (!(window as any).electron?.savePDF) {
-      alert('PDF 저장은 앱에서만 지원됩니다.');
-      return;
-    }
-    const result = await (window as any).electron.savePDF();
-    if (result?.success) alert(`PDF 저장 완료!\n${result.filePath}`);
-    else if (!result?.canceled) alert('PDF 저장 실패: ' + result?.error);
-  };
-
   return (
     <div style={{ padding: '0 0 40px', position: 'relative' }}>
-      {/* PDF 저장 버튼 */}
-      <div style={{ position: 'absolute', top: 0, right: 0 }}>
-        <button onClick={handleSavePDF}
-          style={{ padding: '9px 18px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
-          📄 PDF로 저장
-        </button>
-      </div>
+      <PdfSaveButton />
 
       <div ref={printRef} style={{ background: '#fff', fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif" }}>
         <h1 style={{ textAlign: 'center', fontSize: 17, fontWeight: 700, margin: '0 0 20px' }}>
           {periodLabel} {schoolName} 실적보고서
         </h1>
 
-        {/* ═══ 1. 학생 현황 ═══ */}
+        {/* 1. 학생 현황 */}
         <SectionTitle>1. 학생 현황</SectionTitle>
         <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed' }}>
           <colgroup>
@@ -89,10 +60,7 @@ export const YearlyReport: React.FC<YearlyReportProps> = ({ schoolName, teacherN
               <th colSpan={2} style={thS()}>여학생</th>
             </tr>
             <tr>
-              <th style={thS()} />
-              <th style={thS()} /><th style={thS()} />
-              <th style={thS()} /><th style={thS()} />
-              <th style={thS()} /><th style={thS()} />
+              {Array.from({length:7}, (_, i) => <th key={i} style={thS()} />)}
               <th style={thS()}>일반</th><th style={thS()}>우선지원</th>
               <th style={thS()}>일반</th><th style={thS()}>우선지원</th>
             </tr>
@@ -101,16 +69,13 @@ export const YearlyReport: React.FC<YearlyReportProps> = ({ schoolName, teacherN
             <tr>{Array.from({length:11},(_,i)=><EmptyTd key={i} h={40}/>)}</tr>
           </tbody>
         </table>
+        <MemoToggle />
 
-        {/* ═══ 2, 3 나란히 ═══ */}
+        {/* 2, 3 나란히 */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.8fr', gap: 16, margin: '22px 0 8px', alignItems: 'start' }}>
-
           {/* 2. 우선지원학생 사업 참여 현황 */}
           <div>
-            <div style={{ display:'flex', alignItems:'center', gap:7, marginBottom:8 }}>
-              <span style={{ width:4, height:18, background:'#2A6EF0', display:'inline-block', borderRadius:2 }}/>
-              <span style={{ fontSize:14, fontWeight:700 }}>2. 우선지원학생 사업 참여 현황</span>
-            </div>
+            <SectionTitle>2. 우선지원학생 사업 참여 현황</SectionTitle>
             <table style={{ borderCollapse:'collapse', width:'100%', tableLayout:'fixed' }}>
               <thead>
                 <tr>
@@ -129,14 +94,12 @@ export const YearlyReport: React.FC<YearlyReportProps> = ({ schoolName, teacherN
                 ))}
               </tbody>
             </table>
+            <MemoToggle />
           </div>
 
           {/* 3. 사업영역 운영 현황 */}
           <div>
-            <div style={{ display:'flex', alignItems:'center', gap:7, marginBottom:8 }}>
-              <span style={{ width:4, height:18, background:'#2A6EF0', display:'inline-block', borderRadius:2 }}/>
-              <span style={{ fontSize:14, fontWeight:700 }}>3. 사업영역 운영 현황</span>
-            </div>
+            <SectionTitle>3. 사업영역 운영 현황</SectionTitle>
             <table style={{ borderCollapse:'collapse', width:'100%', tableLayout:'fixed' }}>
               <thead>
                 <tr>
@@ -156,21 +119,19 @@ export const YearlyReport: React.FC<YearlyReportProps> = ({ schoolName, teacherN
               </thead>
               <tbody>
                 {Array.from({length:4},(_,i)=>(
-                  <tr key={i}>
-                    {Array.from({length:9},(__,c)=><EmptyTd key={c} h={36}/>)}
-                  </tr>
+                  <tr key={i}>{Array.from({length:9},(__,c)=><EmptyTd key={c} h={36}/>)}</tr>
                 ))}
               </tbody>
             </table>
+            <MemoToggle />
           </div>
         </div>
 
-        {/* ═══ 4. 사례관리 운영 현황 ═══ */}
+        {/* 4. 사례관리 운영 현황 — 헤더 3행→2행으로 정리 */}
         <SectionTitle>4. 사례관리 운영 현황</SectionTitle>
         <table style={{ borderCollapse:'collapse', width:'100%', tableLayout:'fixed' }}>
           <colgroup>
-            <col style={{ width:80 }} />
-            <col /><col /><col />
+            <col /><col /><col /><col />
             <col /><col /><col />
             <col />
             <col /><col /><col /><col />
@@ -179,28 +140,24 @@ export const YearlyReport: React.FC<YearlyReportProps> = ({ schoolName, teacherN
             <tr>
               <th colSpan={4} style={thS()}>사례관리(명)</th>
               <th colSpan={3} style={thS()}>가정방문(횟수)</th>
-              <th rowSpan={2} style={thS()}>{'상담(횟수)\n복지사'}</th>
+              <th rowSpan={3} style={thS()}>{'상담(횟수)\n복지사'}</th>
               <th colSpan={4} style={thS()}>사례회의(횟수)</th>
             </tr>
             <tr>
-              <th style={thS()}>프로그램 연계형(A)</th>
+              <th rowSpan={2} style={thS()}>{'프로그램\n연계형(A)'}</th>
               <th colSpan={2} style={thS()}>집중(위기)형</th>
-              <th style={thS()}>계</th>
-              <th style={thS()}>복지사</th>
-              <th style={thS()}>교사</th>
-              <th style={thS()}>계</th>
-              <th style={thS()}>교내사례회의</th>
-              <th style={thS()}>통합사례회의</th>
-              <th style={thS()}>수퍼비전</th>
-              <th style={thS()}>계</th>
+              <th rowSpan={2} style={thS()}>계</th>
+              <th rowSpan={2} style={thS()}>복지사</th>
+              <th rowSpan={2} style={thS()}>교사</th>
+              <th rowSpan={2} style={thS()}>계</th>
+              <th rowSpan={2} style={thS()}>교내사례회의</th>
+              <th rowSpan={2} style={thS()}>통합사례회의</th>
+              <th rowSpan={2} style={thS()}>수퍼비전</th>
+              <th rowSpan={2} style={thS()}>계</th>
             </tr>
             <tr>
-              <th style={thS()} />
               <th style={thS()}>교육복지사</th>
               <th style={thS()}>기관연계</th>
-              <th style={thS()} />
-              <th style={thS()} /><th style={thS()} /><th style={thS()} /><th style={thS()} />
-              <th style={thS()} /><th style={thS()} /><th style={thS()} /><th style={thS()} />
             </tr>
           </thead>
           <tbody>
@@ -209,8 +166,9 @@ export const YearlyReport: React.FC<YearlyReportProps> = ({ schoolName, teacherN
             ))}
           </tbody>
         </table>
+        <MemoToggle />
 
-        {/* ═══ 5. 교내사업 연계 사업 현황 ═══ */}
+        {/* 5. 교내사업 연계 사업 현황 */}
         <SectionTitle>5. 교내사업 연계 사업 현황 [해당사항이 있는 경우만 작성]</SectionTitle>
         <table style={{ borderCollapse:'collapse', width:'100%', tableLayout:'fixed' }}>
           <thead>
@@ -227,15 +185,14 @@ export const YearlyReport: React.FC<YearlyReportProps> = ({ schoolName, teacherN
             ))}
           </tbody>
         </table>
+        <MemoToggle />
 
-        {/* ═══ 6. 지역네트워크 운영 현황 ═══ */}
+        {/* 6. 지역네트워크 운영 현황 */}
         <SectionTitle>6. 지역네트워크 운영 현황 (단위 횟수)</SectionTitle>
         <table style={{ borderCollapse:'collapse', width:'100%', tableLayout:'fixed' }}>
           <colgroup>
             <col style={{ width:50 }} />
-            <col /><col />
-            <col /><col /><col />
-            <col /><col /><col />
+            <col /><col /><col /><col /><col /><col /><col /><col />
           </colgroup>
           <thead>
             <tr>
@@ -266,6 +223,7 @@ export const YearlyReport: React.FC<YearlyReportProps> = ({ schoolName, teacherN
             </tr>
           </tbody>
         </table>
+        <MemoToggle />
 
         <div style={{ textAlign:'right', marginTop:20, fontSize:12, color:'#555' }}>
           작성자: {teacherName} 선생님

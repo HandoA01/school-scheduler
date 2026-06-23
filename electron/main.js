@@ -7,6 +7,12 @@ const isDev = !app.isPackaged;
 const dataDir = path.join(app.getPath('desktop'), 'boksil-data');
 if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
 
+// 필요한 파일 없으면 빈 배열로 자동 생성
+['students.json', 'counseling.json', 'schedules.json'].forEach(filename => {
+  const filePath = path.join(dataDir, filename);
+  if (!fs.existsSync(filePath)) fs.writeFileSync(filePath, '[]', 'utf-8');
+});
+
 function getFilePath(filename) { return path.join(dataDir, filename); }
 
 function readJSON(filename) {

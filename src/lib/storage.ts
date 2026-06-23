@@ -1,8 +1,9 @@
 declare global {
   interface Window {
     electron: {
-      readData: (filename: string) => Promise<any[]>;
+      readData:  (filename: string) => Promise<any[]>;
       writeData: (filename: string, data: any[]) => Promise<boolean>;
+      savePDF:   () => Promise<{ success: boolean; filePath?: string; canceled?: boolean; error?: string }>;
     };
   }
 }

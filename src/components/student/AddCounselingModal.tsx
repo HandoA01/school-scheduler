@@ -1,0 +1,392 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { auth } from '../../firebase';
+import { readData, writeData } from '../../lib/storage';
+import type { CounselingRecord, Student } from '../../types';
+import { RELATION_OPTIONS, EMPTY_COUNSELING_FORM } from '../../constants/counseling';
+
+interface Props {
+  onClose: () => void;
+  onSaved: () => void;
+  recentRecords: CounselingRecord[];
+  students: Student[];  // StudentList에서 props로 받음
+}
+
+// HH:MM → 총 분
+const toMins = (t: string) => {
+  if (!t) return null;
+  const [h, m] = t.split(':').map(Number);
+  return h * 60 + m;
+};
+
+// 상담 시간 계산 (종료 - 시작)
+const calcDuration = (from: string, to: string) => {
+  const a = toMins(from), b = toMins(to);
+  if (a === null || b === null || b <= a) return null;
+  return b - a;
+};
+
+// ─── 커스텀 시간 피커 ────────────────────────────────────────────────────────
+
+const HOURS   = Array.from({ length: 12 }, (_, i) => i + 1); // 1~12
+const MINUTES = Array.from({ length: 12 }, (_, i) => i * 5); // 0,5,...55
+
+interface TimePickerProps {
+  value: string;
+  onChange: (v: string) => void;
+  open: boolean;
+  onOpen: () => void;
+  onClose: () => void;
+  iS: React.CSSProperties;
+}
+
+const TimePicker: React.FC<TimePickerProps> = ({ value, onChange, open, onOpen, onClose, iS }) => {
+  // value = "HH:MM" (24h)
+  const raw = value ? value.split(':').map(Number) : [9, 0];
+  const h24 = raw[0], mm = raw[1];
+  const isPM = h24 >= 12;
+  const h12  = h24 === 0 ? 12 : h24 > 12 ? h24 - 12 : h24;
+
+  const display = value
+    ? `${isPM ? '오후' : '오전'} ${h12}:${String(mm).padStart(2,'0')}`
+    : '--:--';
+
+  const apply = (newH12: number, newMm: number, newPM: boolean) => {
+    let h = newH12 % 12;
+    if (newPM) h += 12;
+    onChange(`${String(h).padStart(2,'0')}:${String(newMm).padStart(2,'0')}`);
+  };
+
+  const ref = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    if (!open) return;
+    const handler = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) onClose();
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, [open]);
+
+  return (
+    <div ref={ref} style={{ position: 'relative', flex: 1 }}>
+      <button onClick={onOpen}
+        style={{ ...iS, cursor: 'pointer', textAlign: 'left', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: open ? '#eef2ff' : '#fff', borderColor: open ? '#3b5bdb' : '#e5e7eb' }}>
+        <span style={{ fontSize: 13, color: value ? '#1a1a2e' : '#9ca3af' }}>{display}</span>
+        <span style={{ fontSize: 12, color: '#9ca3af' }}>🕐</span>
+      </button>
+      {open && (
+        <div style={{ position: 'absolute', top: 'calc(100% + 4px)', left: 0, background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 12, boxShadow: '0 8px 24px rgba(0,0,0,0.12)', zIndex: 200, padding: 14, width: 220 }}>
+          {/* 오전/오후 */}
+          <div style={{ display: 'flex', gap: 6, marginBottom: 12 }}>
+            {['오전', '오후'].map(label => {
+              const active = label === '오후' ? isPM : !isPM;
+              return (
+                <button key={label} onClick={() => apply(h12, mm, label === '오후')}
+                  style={{ flex: 1, padding: '7px', borderRadius: 8, border: `1.5px solid ${active ? '#3b5bdb' : '#e5e7eb'}`, background: active ? '#3b5bdb' : '#f9fafb', color: active ? '#fff' : '#6b7280', fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+            {/* 시 */}
+            <div>
+              <div style={{ fontSize: 11, color: '#9ca3af', marginBottom: 6, textAlign: 'center' }}>시</div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 4 }}>
+                {HOURS.map(h => (
+                  <button key={h} onClick={() => apply(h, mm, isPM)}
+                    style={{ padding: '6px 0', borderRadius: 6, border: 'none', background: h12 === h ? '#3b5bdb' : '#f3f4f6', color: h12 === h ? '#fff' : '#374151', fontSize: 12, fontWeight: h12 === h ? 700 : 400, cursor: 'pointer', fontFamily: 'inherit' }}>
+                    {h}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {/* 분 */}
+            <div>
+              <div style={{ fontSize: 11, color: '#9ca3af', marginBottom: 6, textAlign: 'center' }}>분</div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 4 }}>
+                {MINUTES.map(m => (
+                  <button key={m} onClick={() => { apply(h12, m, isPM); onClose(); }}
+                    style={{ padding: '6px 0', borderRadius: 6, border: 'none', background: mm === m ? '#3b5bdb' : '#f3f4f6', color: mm === m ? '#fff' : '#374151', fontSize: 12, fontWeight: mm === m ? 700 : 400, cursor: 'pointer', fontFamily: 'inherit' }}>
+                    {String(m).padStart(2,'0')}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default function AddCounselingModal({ onClose, onSaved, recentRecords, students }: Props) {
+  const [form, setForm] = useState({ ...EMPTY_COUNSELING_FORM });
+  const [saving, setSaving] = useState(false);
+  const [selectedRecent, setSelectedRecent] = useState<string | null>(null);
+
+  // 학생 검색
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showDropdown, setShowDropdown] = useState(false);
+  const searchRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (searchRef.current && !searchRef.current.contains(e.target as Node))
+        setShowDropdown(false);
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
+  const filteredStudents = searchQuery
+    ? students.filter(s => s.name?.includes(searchQuery)).slice(0, 8)
+    : [];
+
+  const selectStudent = (s: Student) => {
+    setForm(prev => ({
+      ...prev,
+      studentName: s.name,
+      grade: String(s.grade ?? ''),
+      classNum: String(s.cls ?? ''),
+      number: String(s.num ?? ''),
+    }));
+    setSearchQuery(s.name);
+    setShowDropdown(false);
+  };
+
+  const set = (key: string, value: any) => setForm(prev => ({ ...prev, [key]: value }));
+
+  const toggleRelation = (key: string) => {
+    setForm(prev => ({
+      ...prev,
+      relations: prev.relations.includes(key)
+        ? prev.relations.filter(r => r !== key)
+        : [...prev.relations, key],
+    }));
+  };
+
+  // 피커 열림 상태
+  const [openPicker, setOpenPicker] = useState<'from' | 'to' | null>(null);
+
+  const handleSave = async () => {
+    if (!form.studentName || !form.date) return alert('날짜와 이름은 필수입니다.');
+    const uid = auth.currentUser?.uid;
+    if (!uid) return;
+    setSaving(true);
+    try {
+      const all = await readData<CounselingRecord>('counseling.json');
+      const newRecord: CounselingRecord = { ...form, id: Date.now().toString(), userId: uid };
+      await writeData('counseling.json', [...all, newRecord]);
+      onSaved();
+      onClose();
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const iS: React.CSSProperties = {
+    width: '100%', padding: '9px 12px', border: '1.5px solid #e5e7eb',
+    borderRadius: 8, fontSize: 13, fontFamily: 'inherit', outline: 'none',
+    background: '#fff', boxSizing: 'border-box' as const,
+  };
+  const selS: React.CSSProperties = {
+    ...iS, appearance: 'none' as const,
+    backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")`,
+    backgroundRepeat: 'no-repeat', backgroundPosition: 'right 10px center', paddingRight: 28,
+  };
+  const lS: React.CSSProperties = { fontSize: 13, fontWeight: 600, color: '#374151', marginBottom: 6, display: 'block' };
+
+  return (
+    <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+      <div style={{ background: '#f4f5f7', borderRadius: 20, width: '100%', maxWidth: 1000, maxHeight: '92vh', overflowY: 'auto', boxShadow: '0 24px 64px rgba(0,0,0,0.3)', display: 'flex', flexDirection: 'column' }}>
+
+        {/* 헤더 */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '22px 28px 18px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div style={{ width: 5, height: 22, background: '#3b5bdb', borderRadius: 3 }} />
+            <span style={{ fontSize: 18, fontWeight: 800, color: '#1a1a2e' }}>상담기록</span>
+          </div>
+          <div style={{ display: 'flex', gap: 10 }}>
+            <button onClick={handleSave} disabled={saving}
+              style={{ padding: '10px 28px', background: '#3b5bdb', color: '#fff', border: 'none', borderRadius: 10, fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
+              {saving ? '저장 중...' : '저장'}
+            </button>
+            <button onClick={onClose}
+              style={{ padding: '10px 22px', background: '#3b5bdb', color: '#fff', border: 'none', borderRadius: 10, fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
+              닫기
+            </button>
+          </div>
+        </div>
+
+        {/* 바디 */}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 220px', gap: 16, padding: '0 24px 24px' }}>
+          <div style={{ background: '#fff', borderRadius: 14, padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: 20 }}>
+
+            {/* 학생명 검색 + 상담대상 */}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
+              <div ref={searchRef}>
+                <label style={lS}>학생명</label>
+                <div style={{ position: 'relative' }}>
+                  <input
+                    value={searchQuery}
+                    onChange={e => { setSearchQuery(e.target.value); setShowDropdown(true); set('studentName', e.target.value); }}
+                    onFocus={() => setShowDropdown(true)}
+                    placeholder="이름으로 검색"
+                    style={iS}
+                  />
+                  {showDropdown && filteredStudents.length > 0 && (
+                    <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 8, boxShadow: '0 4px 16px rgba(0,0,0,0.1)', zIndex: 50, maxHeight: 220, overflowY: 'auto' }}>
+                      {filteredStudents.map(s => (
+                        <div key={s.id} onClick={() => selectStudent(s)}
+                          style={{ padding: '9px 14px', fontSize: 13, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 10, borderBottom: '1px solid #f3f4f6' }}
+                          onMouseEnter={e => (e.currentTarget.style.background = '#f0f4ff')}
+                          onMouseLeave={e => (e.currentTarget.style.background = '')}>
+                          <span style={{ fontWeight: 700, color: '#1a1a2e' }}>{s.name}</span>
+                          <span style={{ fontSize: 12, color: '#6b7280' }}>
+                            {s.grade}학년 {s.cls}반 {s.num}번
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {form.grade && (
+                    <div style={{ marginTop: 6, fontSize: 12, color: '#3b5bdb', fontWeight: 600 }}>
+                      {form.grade}학년 {form.classNum}반 {form.number}번
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <label style={lS}>상담대상</label>
+                <div style={{ display: 'flex', gap: 5 }}>
+                  {RELATION_OPTIONS.map(opt => {
+                    const active = form.relations.includes(opt.key);
+                    return (
+                      <button key={opt.key} onClick={() => toggleRelation(opt.key)}
+                        style={{ display: 'flex', alignItems: 'center', gap: 3, padding: '4px 8px', borderRadius: 16, fontSize: 11, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', border: `1.5px solid ${active ? opt.color : '#e5e7eb'}`, background: active ? opt.bg : '#f9fafb', color: active ? opt.color : '#9ca3af', transition: 'all 0.15s', whiteSpace: 'nowrap' as const }}>
+                        <span style={{ width: 13, height: 13, borderRadius: 3, background: opt.bg, color: opt.color, fontSize: 9, fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                          {opt.key[0]}
+                        </span>
+                        {opt.key}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* 일시 + 교시 */}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
+              <div>
+                <label style={lS}>일시</label>
+                <input type="date" value={form.date} onChange={e => set('date', e.target.value)} style={{ ...iS, marginBottom: 10 }} />
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  {/* 시작 시간 피커 */}
+                  <TimePicker
+                    value={form.timeFrom}
+                    onChange={v => set('timeFrom', v)}
+                    open={openPicker === 'from'}
+                    onOpen={() => setOpenPicker(openPicker === 'from' ? null : 'from')}
+                    onClose={() => setOpenPicker(null)}
+                    iS={iS}
+                  />
+                  <span style={{ fontSize: 12, color: '#6b7280', whiteSpace: 'nowrap' }}>부터</span>
+                  {/* 종료 시간 피커 */}
+                  <TimePicker
+                    value={form.timeTo}
+                    onChange={v => set('timeTo', v)}
+                    open={openPicker === 'to'}
+                    onOpen={() => setOpenPicker(openPicker === 'to' ? null : 'to')}
+                    onClose={() => setOpenPicker(null)}
+                    iS={iS}
+                  />
+                  <span style={{ fontSize: 12, color: '#6b7280', whiteSpace: 'nowrap' }}>까지</span>
+                  {/* 상담 시간 계산 표시 */}
+                  {(() => {
+                    const dur = calcDuration(form.timeFrom, form.timeTo);
+                    return (
+                      <div style={{ padding: '9px 12px', background: dur !== null ? '#3b5bdb' : '#e5e7eb', color: dur !== null ? '#fff' : '#9ca3af', borderRadius: 7, fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0, minWidth: 56, textAlign: 'center' }}>
+                        {dur !== null ? `${dur}분` : '--분'}
+                      </div>
+                    );
+                  })()}
+                </div>
+              </div>
+
+              <div>
+                <label style={lS}>교시</label>
+                <select value={form.period} onChange={e => set('period', e.target.value)} style={selS}>
+                  <option value="" />
+                  {['1교시','2교시','3교시','4교시','5교시','6교시','7교시','방과후'].map(p => <option key={p}>{p}</option>)}
+                </select>
+              </div>
+            </div>
+
+            {/* 대분류 / 중분류 / 상담구분 / 상담매치 */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
+              <div>
+                <label style={lS}>대분류</label>
+                <select value={form.category} onChange={e => set('category', e.target.value)} style={selS}>
+                  <option value="" /><option>학습</option><option>정서/행동</option>
+                  <option>가족</option><option>복지</option><option>진로</option><option>기타</option>
+                </select>
+              </div>
+              <div>
+                <label style={lS}>중분류</label>
+                <select value={form.subCategory} onChange={e => set('subCategory', e.target.value)} style={selS}>
+                  <option value="" /><option>개인</option><option>가족</option><option>학교</option><option>기타</option>
+                </select>
+              </div>
+              <div>
+                <label style={lS}>상담구분</label>
+                <select value={form.counselingType} onChange={e => set('counselingType', e.target.value)} style={selS}>
+                  <option value="" /><option>개인상담</option><option>집단상담</option><option>위기상담</option><option>기타</option>
+                </select>
+              </div>
+              <div>
+                <label style={lS}>상담 매치</label>
+                <select value={form.method} onChange={e => set('method', e.target.value)} style={selS}>
+                  <option value="" /><option>대면</option><option>전화</option><option>문자</option><option>화상</option><option>기타</option>
+                </select>
+              </div>
+            </div>
+
+            {/* 상세 일지 */}
+            <div>
+              <label style={lS}>상세 일지</label>
+              <textarea value={form.content} onChange={e => set('content', e.target.value)}
+                style={{ ...iS, minHeight: 180, resize: 'vertical', lineHeight: 1.6 }} />
+            </div>
+          </div>
+
+          {/* 우측 최근 상담일지 */}
+          <div style={{ background: '#fff', borderRadius: 14, padding: '20px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <span style={{ fontSize: 13, fontWeight: 700, color: '#374151', marginBottom: 4 }}>최근 상담일지</span>
+            {Array.from({ length: 10 }, (_, i) => {
+              const rec = recentRecords[i];
+              return (
+                <label key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, cursor: 'pointer' }}>
+                  <input type="radio" name="recent" checked={selectedRecent === rec?.id}
+                    onChange={() => rec && setSelectedRecent(rec.id)}
+                    style={{ marginTop: 6, accentColor: '#3b5bdb', flexShrink: 0 }} />
+                  <div style={{ flex: 1, border: '1.5px solid #e5e7eb', borderRadius: 8, padding: '8px 10px', minHeight: 50, fontSize: 11, lineHeight: 1.5, background: selectedRecent === rec?.id ? '#eef2ff' : '#fff', transition: 'background 0.15s' }}>
+                    {rec && (
+                      <>
+                        <div style={{ fontWeight: 700, color: '#1a1a2e', marginBottom: 2 }}>{rec.studentName}</div>
+                        <div style={{ color: '#6b7280' }}>{rec.date}</div>
+                      </>
+                    )}
+                  </div>
+                </label>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

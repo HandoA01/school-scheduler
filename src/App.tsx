@@ -10,23 +10,26 @@ import CounselingPage from "./pages/CounselingPage";
 import AdminPage from "./pages/AdminPage";
 import ProgramManagePage from "./pages/ProgramManagePage";
 import { useScheduleStore } from "./store/scheduleStore";
+import type { UserProfile } from "./types";
 
 const placeholderPages: Record<string, string> = {
-  pg: 'P/G관리', network: '네트워크', donations: '후원물품',
-  budget: '예산', others: '기타', settings: '설정',
+  'students-case':     '사례관리',
+  'students-resource': '자원연계',
+  'students-visit':    '가정방문',
+  'network-meeting':   '협의회',
+  'network-local':     '지역자원',
+  'program-attend':    '출석부 관리',
+  'program-budget':    '예산 관리',
+  'duty':              '복무',
+  'settings':          '설정',
 };
 
-interface UserProfile {
-  uid: string; name: string; school: string;
-  id: string; role: string; approved: boolean;
-}
-
 function App() {
-  const [user, setUser]         = useState<User | null>(null);
-  const [loading, setLoading]   = useState(true);
+  const [user, setUser]             = useState<User | null>(null);
+  const [loading, setLoading]       = useState(true);
   const [activePage, setActivePage] = useState('home');
-  const [profile, setProfile]   = useState<UserProfile | null>(null);
-  const init = useScheduleStore((state) => state.init);
+  const [profile, setProfile]       = useState<UserProfile | null>(null);
+  const loadSchedules = useScheduleStore((state) => state.loadSchedules);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (u) => {
@@ -36,7 +39,7 @@ function App() {
         if (snap.exists()) {
           const data = snap.data() as UserProfile;
           setProfile(data);
-          if (data.approved) init(u.uid);
+          if (data.approved) loadSchedules(u.uid);
         }
       }
       setLoading(false);
@@ -71,15 +74,28 @@ function App() {
             teacherName={profile.name}
           />
         );
-      case 'students':  return <StudentList />;
-      case 'counseling': return <CounselingPage />;
+
+      // 학생관리
+      case 'students':
+      case 'students-info':
+        return <StudentList />;
+      case 'students-counsel':
+        return <CounselingPage />;
+
+      // 프로그램
+      case 'program':
       case 'program-manage':
         return <ProgramManagePage />;
-      case 'admin':     return profile.role === 'admin' ? <AdminPage /> : null;
+
+      // 어드민
+      case 'admin':
+        return profile.role === 'admin' ? <AdminPage /> : null;
+
+      // 준비중 페이지
       default:
         return (
           <div className="placeholder-page">
-            <h2>{placeholderPages[activePage]}</h2>
+            <h2>{placeholderPages[activePage] ?? activePage}</h2>
             <p>이 페이지는 준비 중입니다.</p>
           </div>
         );

@@ -1,0 +1,56 @@
+import type { GradeInfo } from '../types';
+
+// ─── StudentFormModal 상수 ────────────────────────────────────────────────────
+
+export const EMPTY_GRADE_INFO: GradeInfo = {
+  class: null, number: null,
+  householdQualification: '', caseManagement: false,
+  contact: '', guardianPhone: '', studentPhone: '',
+  address: '', riskLevel: '', strengths: '',
+  difficulties: '', scholarships: '', opinion: '', memo: '',
+};
+
+export const BOTTOM_TABS = ['소견 및 의견', '상담내역', '과정기록', '프로그램', '가족관계', '가정상황', '가정방문', '진급정보'] as const;
+export type BottomTab = (typeof BOTTOM_TABS)[number];
+
+// ─── StudentList 컬럼 정의 ────────────────────────────────────────────────────
+
+export interface ColDef {
+  key: string; label: string; group?: string; groupColor?: string; always?: boolean;
+}
+
+export const ALL_COLS: ColDef[] = [
+  { key: 'grade',         label: '학년',           always: true },
+  { key: 'cls',           label: '반',             always: true },
+  { key: 'num',           label: '번호',           always: true },
+  { key: 'name',          label: '성명',           always: true },
+  { key: 'gender',        label: '성별' },
+  { key: 'manageType',    label: '관리유형' },
+  { key: 'householdQual', label: '가구자격' },
+  { key: 'incomeRatio',   label: '중위소득\n(%)' },
+  { key: 'welfare_생계',  label: '생계',    group: '교육복지', groupColor: '#dbeafe' },
+  { key: 'welfare_의료',  label: '의료',    group: '교육복지', groupColor: '#dbeafe' },
+  { key: 'welfare_주거',  label: '주거',    group: '교육복지', groupColor: '#dbeafe' },
+  { key: 'welfare_교육',  label: '교육',    group: '교육복지', groupColor: '#dbeafe' },
+  { key: 'welfare_한부모', label: '한부모', group: '교육복지', groupColor: '#dbeafe' },
+  { key: 'welfare_차상위', label: '차상위', group: '교육복지', groupColor: '#dbeafe' },
+  { key: 'welfare_다문화', label: '다문화', group: '교육복지', groupColor: '#dbeafe' },
+  { key: 'welfare_조손',  label: '조손가정', group: '교육복지', groupColor: '#dbeafe' },
+  { key: 'welfare_특수',  label: '특수교육', group: '교육복지', groupColor: '#dbeafe' },
+  { key: 'welfare_기국',  label: '기국대상', group: '교육복지', groupColor: '#dbeafe' },
+  { key: 'risk_미달',     label: '미달',       group: '위기군', groupColor: '#dcfce7' },
+  { key: 'risk_정서',     label: '정서*행동',  group: '위기군', groupColor: '#dcfce7' },
+  { key: 'risk_스마트폰', label: '스마트폰',   group: '위기군', groupColor: '#dcfce7' },
+  { key: 'risk_인터넷',   label: '인터넷',     group: '위기군', groupColor: '#dcfce7' },
+  { key: 'risk_가족수',   label: '가족수',     group: '위기군', groupColor: '#dcfce7' },
+  { key: 'risk_형제수',   label: '형제자매수', group: '위기군', groupColor: '#dcfce7' },
+  { key: 'risk_SR',       label: 'SR',         group: '위기군', groupColor: '#dcfce7' },
+  { key: 'risk_기타',     label: '기타',       group: '위기군', groupColor: '#dcfce7' },
+  { key: 'siblings',      label: '교내 형제·\n자매(학년)' },
+  { key: 'scholarship',   label: '장학금' },
+  { key: 'programCount',  label: '프로그램\n참여수' },
+  { key: 'afterSchool',   label: '방과후\n활동' },
+  { key: 'homeVisit',     label: '가정방문' },
+  { key: 'summary',       label: '현황요약' },
+];
+

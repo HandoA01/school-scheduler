@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, Trash2 } from 'lucide-react';
 import { useScheduleStore } from '../store/scheduleStore';
+import { auth } from '../firebase';
 import { Category } from '../types';
 
 interface SchedulePanelProps {
@@ -34,7 +35,8 @@ export const SchedulePanel: React.FC<SchedulePanelProps> = ({ date, onClose }) =
   const handleAdd = (category: Category) => {
     const title = inputs[category].trim();
     if (!title) return;
-    addSchedule({ title, date, category });
+    const uid = auth.currentUser?.uid ?? '';
+    addSchedule({ title, date, category, userId: uid });
     setInputs(prev => ({ ...prev, [category]: '' }));
   };
 
