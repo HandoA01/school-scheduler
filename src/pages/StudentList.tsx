@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { Users } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import type { Student } from '../types';
 import { ALL_COLS } from '../constants/student';
@@ -8,6 +9,12 @@ import StudentFilters, { FilterState } from '../components/student/StudentFilter
 import StudentTable from '../components/student/StudentTable';
 import StudentFormModal from './StudentFormModal';
 import type { StudentFormData } from '../types';
+
+// 가구유형 필터키 → Student 필드명 매핑
+const WELFARE_FIELD_MAP: Record<string, string> = {
+  생계: 'welfare_생계', 의료: 'welfare_의료', 주거: 'welfare_주거', 교육: 'welfare_교육',
+  한부모: 'welfare_한부모', 차상위: 'welfare_차상위',
+};
 
 // ─── 공통 UI ─────────────────────────────────────────────────────────────────
 
@@ -25,7 +32,7 @@ const HeaderBtn: React.FC<{ primary?: boolean; dark?: boolean; onClick?: () => v
 );
 
 const Section: React.FC<{ title: string; action?: React.ReactNode; noPad?: boolean; children: React.ReactNode }> = ({ title, action, noPad, children }) => (
-  <div style={{ background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 10, marginBottom: 14, overflow: 'hidden' }}>
+  <div style={{ background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 10, marginBottom: 14 }}>
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '11px 14px', borderBottom: '0.5px solid var(--border)' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
@@ -33,26 +40,60 @@ const Section: React.FC<{ title: string; action?: React.ReactNode; noPad?: boole
       </div>
       {action}
     </div>
-    <div style={noPad ? {} : { padding: '12px 14px' }}>{children}</div>
+    <div style={noPad ? { overflow: 'hidden', borderRadius: '0 0 10px 10px' } : { padding: '12px 14px' }}>{children}</div>
   </div>
 );
 
 // ─── 타입 ─────────────────────────────────────────────────────────────────────
 
-const thS: React.CSSProperties = { padding: '6px 4px', background: '#EBF2FF', color: '#0C447C', border: '0.5px solid #b5d4f4', textAlign: 'center', fontWeight: 500, fontSize: 11 };
-const tdS: React.CSSProperties = { padding: '4px 4px', border: '0.5px solid var(--border)', textAlign: 'center', fontSize: 11, color: 'var(--text)' };
+const StatGroup: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
+  <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '14px 14px', flexShrink: 0 }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+      <div style={{ width: 4, height: 16, background: '#2A6EF0', borderRadius: 2 }} />
+      <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>{title}</span>
+    </div>
+    <div style={{ display: 'flex', gap: 6 }}>{children}</div>
+  </div>
+);
+
+const StatCard: React.FC<{ label: string; value: number; width?: number }> = ({ label, value, width = 72 }) => (
+  <div style={{ width, flexShrink: 0, border: '1px solid #E7E7ED', borderRadius: 10, overflow: 'hidden' }}>
+    <div style={{ padding: '8px 6px', background: '#F8F9FB', textAlign: 'center', fontSize: 12, color: 'var(--text-muted)', whiteSpace: 'pre-line', lineHeight: 1.4 }}>{label}</div>
+    <div style={{ borderTop: '1px solid #E7E7ED', background: '#fff', padding: '10px 6px', textAlign: 'center' }}>
+      <span style={{ fontSize: 20, fontWeight: 700, color: 'var(--text)' }}>{value}</span>
+    </div>
+  </div>
+);
 
 // ─── 메인 컴포넌트 ────────────────────────────────────────────────────────────
 
 const StudentList: React.FC = () => {
-  const [students, setStudents]   = useState<Student[]>([]);
+  const [students, setStudents]       = useState<Student[]>([]);
+  const [programParticipants, setProgramParticipants] = useState<Record<string, number>>({});
 
   const loadStudents = async () => {
     const uid = auth.currentUser?.uid;
     if (!uid) return;
     try {
-      const all = await readData<Student & { userId: string }>('students.json');
-      setStudents(all.filter(s => s.userId === uid || s.userId === ''));
+      const [all, allProgs] = await Promise.all([
+        readData<Student & { userId: string }>('students.json'),
+        readData<{ participantStudentIds?: string[]; userId: string }>('programs.json'),
+      ]);
+      const mine = all.filter(s => s.userId === uid || s.userId === '');
+      const deduped = new Map<string, typeof mine[0]>();
+      for (const s of mine) {
+        if (!deduped.has(s.id) || s.userId === uid) deduped.set(s.id, s);
+      }
+      setStudents([...deduped.values()].map(s => ({ ...s, enrolled: s.enrolled !== false })));
+
+      // programs.json에서 각 학생의 참여 프로그램 수 계산
+      const counts: Record<string, number> = {};
+      allProgs.filter(p => p.userId === uid || p.userId === '').forEach(p => {
+        (p.participantStudentIds ?? []).forEach(id => {
+          counts[id] = (counts[id] ?? 0) + 1;
+        });
+      });
+      setProgramParticipants(counts);
     } catch {
       setStudents([]);
     }
@@ -75,30 +116,112 @@ const StudentList: React.FC = () => {
     casecare: { yes: false, no: false },
   });
 
+  const hasWelfare = (s: Student) =>
+    s.welfare_생계 || s.welfare_한부모 || s.welfare_차상위 || s.welfare_의료 ||
+    s.welfare_주거 || s.welfare_교육 || s.welfare_다문화 || s.welfare_조손 || s.welfare_특수 || s.welfare_기국;
+
+  const stat = useMemo(() => {
+    const en = students.filter(s => s.enrolled !== false);
+    const hq = (s: Student) => (s.householdQual || '');
+    const 기초 = en.filter(s => hq(s).includes('생계')).length;
+    const 한부모 = en.filter(s => hq(s).includes('한부모')).length;
+    const 차상위 = en.filter(s => hq(s).includes('차상위')).length;
+    const 중위60 = en.filter(s => {
+      if (hq(s).includes('생계') || hq(s).includes('한부모') || hq(s).includes('차상위')) return false;
+      const r = parseFloat(s.incomeRatio); return !isNaN(r) && r <= 60;
+    }).length;
+    const 계 = 기초 + 한부모 + 차상위 + 중위60;
+    const 담임 = en.filter(s => (s.manageType || '').includes('추천')).length;
+    const 잠재적지원대상 = en.filter(s => { const r = parseFloat(s.incomeRatio); return !isNaN(r) && r > 60; }).length;
+    const 남일반 = en.filter(s => s.gender === '남' && !hasWelfare(s)).length;
+    const 남우선 = en.filter(s => s.gender === '남' && hasWelfare(s)).length;
+    const 여일반 = en.filter(s => s.gender === '여' && !hasWelfare(s)).length;
+    const 여우선 = en.filter(s => s.gender === '여' && hasWelfare(s)).length;
+    const PM = en.filter(s => (s.manageType || '').includes('PM')).length;
+    const Wer = en.filter(s => (s.manageType || '').includes("W'er")).length;
+    const Agt = en.filter(s => (s.manageType || '').includes('Agt')).length;
+    return { total: en.length, 기초, 한부모, 차상위, 중위60, 담임, 잠재적지원대상, 계, 남일반, 남우선, 여일반, 여우선, PM, Wer, Agt };
+  }, [students]);
+
   const filtered = useMemo(() => students.filter(s => {
     if (statusTab === 'enrolled' && !s.enrolled) return false;
     if (statusTab === 'transfer' && s.enrolled)  return false;
-    if (filters.grade && s.grade !== filters.grade.replace('학년', '')) return false;
-    if (filters.cls   && s.cls   !== filters.cls.replace('반', ''))     return false;
-    if (filters.name  && !s.name.includes(filters.name))                return false;
+    if (filters.grade && String(s.grade) !== filters.grade.replace('학년', '')) return false;
+    if (filters.cls   && String((s as any).cls ?? (s as any).class ?? '') !== filters.cls.replace('반', '')) return false;
+    if (filters.name  && !s.name.includes(filters.name)) return false;
     if (!filters.genderM && s.gender === '남') return false;
     if (!filters.genderF && s.gender === '여') return false;
+
+    const activeHousehold = (Object.keys(filters.household) as Array<keyof typeof filters.household>).filter(k => filters.household[k]);
+    if (activeHousehold.length > 0) {
+      const passes = activeHousehold.some(k => {
+        if (k === '기타60이하') { const r = parseFloat(s.incomeRatio); return !isNaN(r) && r <= 60; }
+        if (k === '기타60이상') { const r = parseFloat(s.incomeRatio); return !isNaN(r) && r > 60; }
+        const field = WELFARE_FIELD_MAP[k];
+        return field ? Boolean((s as any)[field]) : false;
+      });
+      if (!passes) return false;
+    }
+
+    const activeManage = (Object.keys(filters.manage) as Array<keyof typeof filters.manage>).filter(k => filters.manage[k]);
+    if (activeManage.length > 0) {
+      const mt = s.manageType || '';
+      const passes = activeManage.some(k => {
+        if (k === 'wer') return mt.includes("W'er") || mt === 'W';
+        if (k === 'agt') return mt.includes('Agt') || mt.includes('기관연계');
+        if (k === 'pm')  return mt.includes('PM')  || mt.includes('프로그램');
+        return false;
+      });
+      if (!passes) return false;
+    }
+
+    const activeSch = (Object.keys(filters.scholarship) as Array<keyof typeof filters.scholarship>).filter(k => filters.scholarship[k]);
+    if (activeSch.length > 0) {
+      const passes = activeSch.some(k => k === 'yes' ? s.scholarship === true : !s.scholarship);
+      if (!passes) return false;
+    }
+
+    const activeCasecare = (Object.keys(filters.casecare) as Array<keyof typeof filters.casecare>).filter(k => filters.casecare[k]);
+    if (activeCasecare.length > 0) {
+      const cm = Boolean((s as any).caseManagement);
+      const passes = activeCasecare.some(k => k === 'yes' ? cm : !cm);
+      if (!passes) return false;
+    }
+
     return true;
   }), [students, statusTab, filters]);
 
   const counts = { enrolled: students.filter(s => s.enrolled).length, transfer: students.filter(s => !s.enrolled).length, all: students.length };
-  const activeCols = ALL_COLS.filter(c => visibleCols.has(c.key));
-  const displayData = editMode ? editDraft : filtered;
 
-  const startEdit  = () => { setEditDraft(students.map(s => ({ ...s }))); setEditMode(true); };
+  const sortStudents = (arr: Student[]) =>
+    [...arr].sort((a, b) => {
+      const ga = Number((a as any).grade ?? 0) || 0;
+      const gb = Number((b as any).grade ?? 0) || 0;
+      if (ga !== gb) return ga - gb;
+      const ca = Number((a as any).cls ?? (a as any).class ?? 0) || 0;
+      const cb = Number((b as any).cls ?? (b as any).class ?? 0) || 0;
+      if (ca !== cb) return ca - cb;
+      return a.name.localeCompare(b.name, 'ko');
+    });
+
+  const activeCols = ALL_COLS.filter(c => visibleCols.has(c.key));
+  const displayData = sortStudents(editMode ? editDraft : filtered).map(s => ({
+    ...s,
+    programCount: (programParticipants[s.id] ?? 0).toString(),
+  }));
+
+  const startEdit  = () => { setEditDraft(filtered.map(s => ({ ...s }))); setEditMode(true); };
   const saveEdit   = async () => {
     const uid = auth.currentUser?.uid;
     if (uid) {
       const all = await readData<Student & { userId: string }>('students.json');
-      const others = all.filter(s => s.userId !== uid);
-      await writeData('students.json', [...others, ...editDraft.map(s => ({ ...s, userId: uid }))]);
+      const editedIds = new Set(editDraft.map(s => s.id));
+      // 수정된 학생의 기존 레코드만 제거하고 나머지는 유지
+      const rest = all.filter(s => !(editedIds.has(s.id) && (s.userId === uid || s.userId === '')));
+      const uniqueDraft = [...new Map(editDraft.map(s => [s.id, s])).values()];
+      await writeData('students.json', [...rest, ...uniqueDraft.map(s => ({ ...s, userId: uid }))]);
+      await loadStudents();
     }
-    setStudents(editDraft);
     setEditMode(false);
   };
   const cancelEdit = () => setEditMode(false);
@@ -161,29 +284,33 @@ const StudentList: React.FC = () => {
 
       {/* 1. 학생현황 */}
       <Section title="1. 2026학년도 학생현황">
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 11, tableLayout: 'fixed' }}>
-            <thead>
-              <tr>
-                <th rowSpan={2} style={thS}>총<br />학생수</th>
-                <th colSpan={6} style={thS}>2025학년도 교육복지우선지원사업 학생현황</th>
-                <th rowSpan={2} style={thS}>60%<br />초과</th>
-                <th colSpan={2} style={thS}>남학생</th>
-                <th colSpan={2} style={thS}>여학생</th>
-              </tr>
-              <tr>
-                {['기초생활수급', '법정 한부모', '법정 차상위', '중위소득 60%이하', '담임추천', '계(B)', '일반', '우선지원', '일반', '우선지원'].map(h => (
-                  <th key={h} style={thS}>{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td style={{ ...tdS, height: 32 }}>{students.length}</td>
-                {Array.from({ length: 11 }).map((_, i) => <td key={i} style={{ ...tdS, height: 32 }} />)}
-              </tr>
-            </tbody>
-          </table>
+        <div style={{ display: 'flex', gap: 10, alignItems: 'stretch', overflowX: 'auto' }}>
+          {/* 우선지원학생수 */}
+          <div style={{ background: '#2A6EF0', borderRadius: 14, padding: '22px 60px', minWidth: 180, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#fff', gap: 10, flexShrink: 0 }}>
+            <span style={{ fontSize: 20, fontWeight: 500, textAlign: 'center', lineHeight: 1.4 }}>우선지원학생수</span>
+            <div style={{ display: 'flex', alignItems: 'flex-end', gap: 14 }}>
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
+                <span style={{ fontSize: 60, fontWeight: 700, lineHeight: 1 }}>{stat.계}</span>
+                <span style={{ fontSize: 20, fontWeight: 500 }}>명</span>
+              </div>
+              <Users size={22} color="rgba(255,255,255,0.85)" style={{ marginBottom: 4 }} />
+            </div>
+          </div>
+          <StatGroup title="교육복지 우선지원사업 학생현황">
+            <StatCard label={"기초생활\n수급"} value={stat.기초} />
+            <StatCard label={"법정\n한부모"} value={stat.한부모} />
+            <StatCard label={"법정\n차상위"} value={stat.차상위} />
+            <StatCard label={"중위소득\n60% 이하"} value={stat.중위60} />
+          </StatGroup>
+          <StatGroup title="비법정대상자">
+            <StatCard label={"담임\n추천"} value={stat.담임} />
+            <StatCard label={"잠재적\n지원대상"} value={stat.잠재적지원대상} />
+          </StatGroup>
+          <StatGroup title="학생 관리 유형">
+            <StatCard label={"PM\n(프로그램 관리)"} value={stat.PM} width={95} />
+            <StatCard label={"W'er"} value={stat.Wer} width={95} />
+            <StatCard label={"Agt\n(기관연계)"} value={stat.Agt} width={95} />
+          </StatGroup>
         </div>
       </Section>
 
@@ -248,14 +375,6 @@ const StudentList: React.FC = () => {
         />
       </Section>
 
-      {/* 편집모드 안내 토스트 */}
-      {editMode && (
-        <div style={{ position: 'fixed', bottom: 20, right: 20, background: '#1a1a2e', color: '#fff', padding: '10px 18px', borderRadius: 10, fontSize: 12, display: 'flex', gap: 12, alignItems: 'center', zIndex: 100 }}>
-          <span>✏️ 편집 모드 — 셀을 직접 수정하세요</span>
-          <button onClick={saveEdit} style={{ padding: '5px 14px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 6, fontSize: 12, cursor: 'pointer', fontWeight: 500 }}>저장</button>
-          <button onClick={cancelEdit} style={{ padding: '5px 14px', background: 'rgba(255,255,255,0.15)', color: '#fff', border: 'none', borderRadius: 6, fontSize: 12, cursor: 'pointer' }}>취소</button>
-        </div>
-      )}
 
       {/* 모달 */}
       {selectedStudent && (() => {

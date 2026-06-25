@@ -44,7 +44,7 @@ export const ALL_COLS: ColDef[] = [
   { key: 'risk_인터넷',   label: '인터넷',     group: '위기군', groupColor: '#dcfce7' },
   { key: 'risk_가족수',   label: '가족수',     group: '위기군', groupColor: '#dcfce7' },
   { key: 'risk_형제수',   label: '형제자매수', group: '위기군', groupColor: '#dcfce7' },
-  { key: 'risk_SR',       label: 'SR',         group: '위기군', groupColor: '#dcfce7' },
+  { key: 'risk_SR',       label: 'SR 미달',    group: '위기군', groupColor: '#dcfce7' },
   { key: 'risk_기타',     label: '기타',       group: '위기군', groupColor: '#dcfce7' },
   { key: 'siblings',      label: '교내 형제·\n자매(학년)' },
   { key: 'scholarship',   label: '장학금' },
