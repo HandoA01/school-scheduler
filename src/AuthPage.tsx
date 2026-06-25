@@ -8,14 +8,12 @@ import {
 import { doc, setDoc } from "firebase/firestore";
 
 type Page = "login" | "signup" | "reset";
-
 interface LoginForm { id: string; password: string; }
 interface SignupForm { name: string; school: string; id: string; email: string; password: string; }
 
 async function firebaseLogin(id: string, password: string) {
   return signInWithEmailAndPassword(auth, `${id}@school.app`, password);
 }
-
 async function firebaseSignup(form: SignupForm, uid: string) {
   await setDoc(doc(db, "users", uid), {
     uid, name: form.name, school: form.school, id: form.id,
@@ -30,19 +28,21 @@ function InputField({ label, type = "text", placeholder, value, onChange }: {
   const [show, setShow] = useState(false);
   const isPassword = type === "password";
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-      <label style={styles.label}>{label}</label>
+    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      <label style={s.label}>{label}</label>
       <div style={{ position: "relative" }}>
         <input
           type={isPassword ? (show ? "text" : "password") : type}
-          placeholder={placeholder} value={value}
+          placeholder={placeholder}
+          value={value}
           onChange={(e) => onChange(e.target.value)}
-          style={{ ...styles.input, paddingRight: isPassword ? 44 : 16 }}
-          onFocus={(e) => { e.currentTarget.style.borderColor = "#7C6FF7"; e.currentTarget.style.boxShadow = "0 0 0 3px rgba(124,111,247,0.15)"; }}
-          onBlur={(e) => { e.currentTarget.style.borderColor = "#E2E2E9"; e.currentTarget.style.boxShadow = "none"; }}
+          style={{ ...s.input, paddingRight: isPassword ? 60 : 16 }}
+          onFocus={(e) => { e.currentTarget.style.borderColor = "#2A6EF0"; e.currentTarget.style.boxShadow = "0 0 0 3px rgba(42,110,240,0.12)"; }}
+          onBlur={(e) => { e.currentTarget.style.borderColor = "#E2E2EC"; e.currentTarget.style.boxShadow = "none"; }}
         />
         {isPassword && (
-          <button onClick={() => setShow(s => !s)} style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "#9D9DB0", fontSize: 13, padding: 0 }}>
+          <button onClick={() => setShow(p => !p)}
+            style={{ position: "absolute", right: 14, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "#A0A0B8", fontSize: 12, fontWeight: 600, padding: 0, fontFamily: "inherit" }}>
             {show ? "숨기기" : "보기"}
           </button>
         )}
@@ -51,21 +51,43 @@ function InputField({ label, type = "text", placeholder, value, onChange }: {
   );
 }
 
-function Divider() {
+/* ── 왼쪽 패널 ── */
+function LeftPanel() {
+  const features = ["학생 현황 및 사례관리", "프로그램 및 예산관리", "네트워크 운영현황", "월별 실적 보고서 자동화"];
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-      <div style={{ flex: 1, height: 1, background: "#E2E2E9" }} />
-      <span style={{ color: "#9D9DB0", fontSize: 13 }}>또는</span>
-      <div style={{ flex: 1, height: 1, background: "#E2E2E9" }} />
+    <div style={s.left}>
+      {/* 반투명 원 장식 */}
+      <div style={{ position: "absolute", top: "30%", right: -60, width: 260, height: 260, borderRadius: "50%", background: "rgba(255,255,255,0.10)", pointerEvents: "none" }} />
+      <div style={{ position: "absolute", top: "38%", right: 30, width: 160, height: 160, borderRadius: "50%", background: "rgba(255,255,255,0.07)", pointerEvents: "none" }} />
+
+      {/* 상단: 제목 */}
+      <div style={{ position: "relative", zIndex: 1 }}>
+        <h1 style={s.leftTitle}>복실이<br />학생관리 시스템</h1>
+        <p style={s.leftSub}>
+          업무를 더 스마트하게.<br />
+          학생 현황부터 예산 업무까지<br />
+          한 화면에서 관리하세요.
+        </p>
+      </div>
+
+      {/* 하단: 기능 목록 */}
+      <div style={{ position: "relative", zIndex: 1, marginTop: "auto" }}>
+        <ul style={s.featureList}>
+          {features.map(f => (
+            <li key={f} style={s.featureItem}>• {f}</li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }
 
+/* ── 로그인 폼 ── */
 function LoginPanel({ onGoSignup, onGoReset }: { onGoSignup: () => void; onGoReset: () => void }) {
   const [form, setForm] = useState<LoginForm>({ id: "", password: "" });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const set = (key: keyof LoginForm) => (v: string) => setForm(f => ({ ...f, [key]: v }));
+  const set = (k: keyof LoginForm) => (v: string) => setForm(f => ({ ...f, [k]: v }));
 
   const handleLogin = async () => {
     setError("");
@@ -77,44 +99,39 @@ function LoginPanel({ onGoSignup, onGoReset }: { onGoSignup: () => void; onGoRes
   };
 
   return (
-    <div style={styles.formPanel}>
-      <div style={{ marginBottom: 32 }}>
-        <h1 style={styles.heading}>Welcome</h1>
-        <p style={styles.subheading}>계정에 로그인하여 업무를 시작하세요</p>
-      </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+    <div style={s.formWrap}>
+      <h2 style={s.formTitle}>Welcome</h2>
+      <p style={s.formSub}>계정에 로그인하여 업무를 시작하세요</p>
+      <div style={{ display: "flex", flexDirection: "column", gap: 20, marginTop: 36 }}>
         <InputField label="아이디" placeholder="Example1234" value={form.id} onChange={set("id")} />
-        <InputField label="비밀번호" type="password" placeholder="비밀번호를 입력하세요" value={form.password} onChange={set("password")} />
+        <InputField label="비밀번호" type="password" placeholder="Example1234" value={form.password} onChange={set("password")} />
       </div>
-      {error && <p style={styles.error}>{error}</p>}
+      {error && <p style={s.error}>{error}</p>}
       <button onClick={handleLogin} disabled={loading}
-        style={{ ...styles.primaryBtn, marginTop: 28, opacity: loading ? 0.7 : 1, cursor: loading ? "not-allowed" : "pointer" }}
-        onMouseEnter={(e) => { if (!loading) e.currentTarget.style.background = "#6558E8"; }}
-        onMouseLeave={(e) => { e.currentTarget.style.background = "#7C6FF7"; }}>
+        style={{ ...s.primaryBtn, marginTop: 32, opacity: loading ? 0.75 : 1 }}
+        onMouseEnter={e => { if (!loading) e.currentTarget.style.background = "#1A5ED8"; }}
+        onMouseLeave={e => { e.currentTarget.style.background = "#2A6EF0"; }}>
         {loading ? "로그인 중..." : "로그인"}
       </button>
-      <div style={{ marginTop: 24 }}><Divider /></div>
-      <p style={styles.switchText}>
-        계정이 없으신가요?{" "}<span onClick={onGoSignup} style={styles.link}>회원가입</span>
-      </p>
-      <p style={styles.switchText}>
-        비밀번호를 잊으셨나요?{" "}<span onClick={onGoReset} style={styles.link}>비밀번호 찾기</span>
-      </p>
+      <div style={s.dividerRow}>
+        <div style={s.dividerLine} /><span style={s.dividerText}>또는</span><div style={s.dividerLine} />
+      </div>
+      <p style={s.switchText}>계정이 없으신가요?&nbsp;<span onClick={onGoSignup} style={s.link}>회원가입</span></p>
+      <p style={s.switchText}>비밀번호를 잊으셨나요?&nbsp;<span onClick={onGoReset} style={s.link}>비밀번호 찾기</span></p>
     </div>
   );
 }
 
+/* ── 회원가입 폼 ── */
 function SignupPanel({ onGoLogin }: { onGoLogin: () => void }) {
   const [form, setForm] = useState<SignupForm>({ name: "", school: "", id: "", email: "", password: "" });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const set = (key: keyof SignupForm) => (v: string) => setForm(f => ({ ...f, [key]: v }));
+  const set = (k: keyof SignupForm) => (v: string) => setForm(f => ({ ...f, [k]: v }));
 
   const handleSignup = async () => {
     setError("");
-    if (!form.name || !form.school || !form.id || !form.email || !form.password) {
-      setError("모든 항목을 입력해주세요."); return;
-    }
+    if (!form.name || !form.school || !form.id || !form.email || !form.password) { setError("모든 항목을 입력해주세요."); return; }
     if (!form.email.includes("@")) { setError("올바른 이메일 형식으로 입력해주세요."); return; }
     if (form.password.length < 6) { setError("비밀번호는 6자 이상이어야 합니다."); return; }
     setLoading(true);
@@ -123,40 +140,37 @@ function SignupPanel({ onGoLogin }: { onGoLogin: () => void }) {
       await firebaseSignup(form, cred.user.uid);
       alert(`회원가입 완료! ${form.name} 선생님, 환영합니다 🎉\n관리자 승인 후 이용 가능합니다.`);
       onGoLogin();
-    } catch (error) {
-      console.error("회원가입 오류:", error);
-      setError(`오류: ${(error as any).message}`);
-    } finally { setLoading(false); }
+    } catch (err) { setError(`오류: ${(err as any).message}`); }
+    finally { setLoading(false); }
   };
 
   return (
-    <div style={{ ...styles.formPanel, maxWidth: 440 }}>
-      <div style={{ marginBottom: 32 }}>
-        <h1 style={styles.heading}>Hello!</h1>
-        <p style={styles.subheading}>계정을 생성하여 업무를 시작하세요</p>
-      </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+    <div style={s.formWrap}>
+      <h2 style={s.formTitle}>Hello!</h2>
+      <p style={s.formSub}>계정을 생성하여 업무를 시작하세요</p>
+      <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: 36 }}>
         <InputField label="이름" placeholder="이름을 입력하세요" value={form.name} onChange={set("name")} />
-        <InputField label="중학교명" placeholder="○○중학교" value={form.school} onChange={set("school")} />
+        <InputField label="학교명" placeholder="OOO학교" value={form.school} onChange={set("school")} />
         <InputField label="아이디" placeholder="Example1234" value={form.id} onChange={set("id")} />
         <InputField label="이메일" type="email" placeholder="example@email.com" value={form.email} onChange={set("email")} />
-        <InputField label="비밀번호" type="password" placeholder="비밀번호를 입력하세요 (6자 이상)" value={form.password} onChange={set("password")} />
+        <InputField label="비밀번호" type="password" placeholder="6자 이상 입력하세요" value={form.password} onChange={set("password")} />
       </div>
-      {error && <p style={styles.error}>{error}</p>}
+      {error && <p style={s.error}>{error}</p>}
       <button onClick={handleSignup} disabled={loading}
-        style={{ ...styles.primaryBtn, marginTop: 28, opacity: loading ? 0.7 : 1, cursor: loading ? "not-allowed" : "pointer" }}
-        onMouseEnter={(e) => { if (!loading) e.currentTarget.style.background = "#6558E8"; }}
-        onMouseLeave={(e) => { e.currentTarget.style.background = "#7C6FF7"; }}>
+        style={{ ...s.primaryBtn, marginTop: 28, opacity: loading ? 0.75 : 1 }}
+        onMouseEnter={e => { if (!loading) e.currentTarget.style.background = "#1A5ED8"; }}
+        onMouseLeave={e => { e.currentTarget.style.background = "#2A6EF0"; }}>
         {loading ? "처리 중..." : "회원가입"}
       </button>
-      <div style={{ marginTop: 24 }}><Divider /></div>
-      <p style={styles.switchText}>
-        계정이 있으신가요?{" "}<span onClick={onGoLogin} style={styles.link}>로그인</span>
-      </p>
+      <div style={s.dividerRow}>
+        <div style={s.dividerLine} /><span style={s.dividerText}>또는</span><div style={s.dividerLine} />
+      </div>
+      <p style={s.switchText}>계정이 있으신가요?&nbsp;<span onClick={onGoLogin} style={s.link}>로그인</span></p>
     </div>
   );
 }
 
+/* ── 비밀번호 찾기 ── */
 function ResetPanel({ onGoLogin }: { onGoLogin: () => void }) {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
@@ -168,114 +182,198 @@ function ResetPanel({ onGoLogin }: { onGoLogin: () => void }) {
     if (!email) { setError("이메일을 입력해주세요."); return; }
     if (!email.includes("@")) { setError("올바른 이메일 형식으로 입력해주세요."); return; }
     setLoading(true);
-    try {
-      await sendPasswordResetEmail(auth, email);
-      setSuccess(true);
-    } catch {
-      setError("등록되지 않은 이메일이거나 오류가 발생했습니다.");
-    } finally { setLoading(false); }
+    try { await sendPasswordResetEmail(auth, email); setSuccess(true); }
+    catch { setError("등록되지 않은 이메일이거나 오류가 발생했습니다."); }
+    finally { setLoading(false); }
   };
 
   return (
-    <div style={{ ...styles.formPanel, maxWidth: 440 }}>
-      <div style={{ marginBottom: 32 }}>
-        <h1 style={styles.heading}>비밀번호 찾기</h1>
-        <p style={styles.subheading}>가입 시 등록한 이메일로 재설정 링크를 보내드려요</p>
-      </div>
+    <div style={s.formWrap}>
+      <h2 style={s.formTitle}>비밀번호 찾기</h2>
+      <p style={s.formSub}>가입 시 등록한 이메일로 재설정 링크를 보내드려요</p>
       {success ? (
-        <div style={{ textAlign: "center", padding: "32px 0" }}>
+        <div style={{ textAlign: "center", padding: "48px 0" }}>
           <div style={{ fontSize: 48, marginBottom: 16 }}>📧</div>
-          <p style={{ fontSize: 15, fontWeight: 600, color: "#1A1A2E", marginBottom: 8 }}>이메일을 확인해주세요</p>
-          <p style={{ fontSize: 13, color: "#7070A0", marginBottom: 24 }}>비밀번호 재설정 링크가 발송됐어요</p>
-          <button onClick={onGoLogin} style={{ ...styles.primaryBtn, cursor: "pointer" }}>로그인으로 돌아가기</button>
+          <p style={{ fontSize: 15, fontWeight: 700, color: "#1A1A2E", marginBottom: 8 }}>이메일을 확인해주세요</p>
+          <p style={{ fontSize: 13, color: "#A0A0B8", marginBottom: 28 }}>비밀번호 재설정 링크가 발송됐어요</p>
+          <button onClick={onGoLogin} style={{ ...s.primaryBtn, cursor: "pointer" }}>로그인으로 돌아가기</button>
         </div>
       ) : (
         <>
-          <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+          <div style={{ marginTop: 36 }}>
             <InputField label="이메일" type="email" placeholder="가입 시 등록한 이메일" value={email} onChange={setEmail} />
           </div>
-          {error && <p style={styles.error}>{error}</p>}
+          {error && <p style={s.error}>{error}</p>}
           <button onClick={handleReset} disabled={loading}
-            style={{ ...styles.primaryBtn, marginTop: 28, opacity: loading ? 0.7 : 1, cursor: loading ? "not-allowed" : "pointer" }}
-            onMouseEnter={(e) => { if (!loading) e.currentTarget.style.background = "#6558E8"; }}
-            onMouseLeave={(e) => { e.currentTarget.style.background = "#7C6FF7"; }}>
+            style={{ ...s.primaryBtn, marginTop: 28, opacity: loading ? 0.75 : 1 }}
+            onMouseEnter={e => { if (!loading) e.currentTarget.style.background = "#1A5ED8"; }}
+            onMouseLeave={e => { e.currentTarget.style.background = "#2A6EF0"; }}>
             {loading ? "전송 중..." : "재설정 링크 보내기"}
           </button>
-          <div style={{ marginTop: 24 }}><Divider /></div>
-          <p style={styles.switchText}>
-            <span onClick={onGoLogin} style={styles.link}>로그인으로 돌아가기</span>
-          </p>
+          <div style={s.dividerRow}>
+            <div style={s.dividerLine} /><span style={s.dividerText}>또는</span><div style={s.dividerLine} />
+          </div>
+          <p style={s.switchText}><span onClick={onGoLogin} style={s.link}>로그인으로 돌아가기</span></p>
         </>
       )}
     </div>
   );
 }
 
-function LeftPanel() {
-  return (
-    <div style={styles.leftPanel}>
-      <div style={styles.imageCard}>
-        <div style={styles.classroomIllustration}>
-          <div style={styles.windowGrid}>
-            {[...Array(6)].map((_, i) => (
-              <div key={i} style={styles.windowPane}><div style={styles.cherryBlossomBlob} /></div>
-            ))}
-          </div>
-          <div style={styles.desksArea}>
-            {[...Array(3)].map((_, i) => (
-              <div key={i} style={styles.deskRow}>
-                <div style={styles.desk} /><div style={styles.desk} />
-                <div style={{ ...styles.desk, opacity: 0.6 }} />
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-      <div style={{ marginTop: 28 }}>
-        <h2 style={styles.leftTitle}>Empowering Your Future</h2>
-        <p style={styles.leftBody}>Access scholarships and skills training programs designed to help you achieve your educational and career goals.</p>
-      </div>
-    </div>
-  );
-}
-
+/* ── 메인 ── */
 export default function AuthPage() {
   const [page, setPage] = useState<Page>("login");
-  if (page === "signup") return <div style={styles.pageCenter}><SignupPanel onGoLogin={() => setPage("login")} /></div>;
-  if (page === "reset") return <div style={styles.pageCenter}><ResetPanel onGoLogin={() => setPage("login")} /></div>;
+
+  const content = () => {
+    if (page === "signup") return <SignupPanel onGoLogin={() => setPage("login")} />;
+    if (page === "reset")  return <ResetPanel  onGoLogin={() => setPage("login")} />;
+    return <LoginPanel onGoSignup={() => setPage("signup")} onGoReset={() => setPage("reset")} />;
+  };
+
   return (
-    <div style={styles.splitLayout}>
+    <div style={s.layout}>
       <LeftPanel />
-      <div style={styles.rightPanel}>
-        <LoginPanel onGoSignup={() => setPage("signup")} onGoReset={() => setPage("reset")} />
-      </div>
+      <div style={s.right}>{content()}</div>
     </div>
   );
 }
 
-const ACCENT = "#7C6FF7";
-const styles: Record<string, React.CSSProperties> = {
-  splitLayout: { display: "flex", minHeight: "100vh", fontFamily: "'Noto Sans KR', 'Pretendard', sans-serif", background: "#fff" },
-  leftPanel: { flex: "0 0 56%", background: "#EDEEF8", padding: "60px 64px", display: "flex", flexDirection: "column", justifyContent: "center" },
-  rightPanel: { flex: 1, display: "flex", alignItems: "center", justifyContent: "center", padding: "48px 32px" },
-  pageCenter: { display: "flex", minHeight: "100vh", alignItems: "center", justifyContent: "center", fontFamily: "'Noto Sans KR', 'Pretendard', sans-serif", background: "#fff", padding: "48px 24px" },
-  imageCard: { borderRadius: 20, overflow: "hidden", background: "#C8CBEA", height: 340, position: "relative" },
-  classroomIllustration: { width: "100%", height: "100%", display: "flex", flexDirection: "column" },
-  windowGrid: { display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gridTemplateRows: "repeat(2, 1fr)", flex: "0 0 60%", gap: 4, padding: 12, background: "#B8B5D0" },
-  windowPane: { background: "rgba(200,220,255,0.5)", borderRadius: 4, border: "2px solid #8880B0", position: "relative", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center" },
-  cherryBlossomBlob: { width: 60, height: 60, borderRadius: "50% 60% 40% 70%", background: "rgba(255,182,200,0.7)", filter: "blur(8px)" },
-  desksArea: { flex: 1, background: "#7A5C4A", display: "flex", flexDirection: "column", justifyContent: "flex-end", gap: 8, padding: "12px 24px" },
-  deskRow: { display: "flex", gap: 16 },
-  desk: { flex: 1, height: 20, background: "#4A3728", borderRadius: 3, boxShadow: "0 3px 0 #2A1810" },
-  leftTitle: { fontSize: 18, fontWeight: 700, color: "#1A1A2E", margin: "0 0 8px" },
-  leftBody: { fontSize: 14, color: "#555570", lineHeight: 1.6, margin: 0, maxWidth: 420 },
-  formPanel: { width: "100%", maxWidth: 380 },
-  heading: { fontSize: 32, fontWeight: 800, color: "#111128", margin: "0 0 6px", letterSpacing: "-0.5px" },
-  subheading: { fontSize: 14, color: "#7070A0", margin: 0 },
-  label: { fontSize: 14, fontWeight: 600, color: "#1A1A2E" },
-  input: { width: "100%", padding: "12px 16px", border: "1.5px solid #E2E2E9", borderRadius: 10, fontSize: 14, color: "#1A1A2E", background: "#fff", outline: "none", transition: "border-color 0.2s, box-shadow 0.2s", boxSizing: "border-box" },
-  primaryBtn: { width: "100%", padding: "14px", background: ACCENT, color: "#fff", border: "none", borderRadius: 10, fontSize: 15, fontWeight: 700, transition: "background 0.2s", letterSpacing: "0.5px" },
-  error: { marginTop: 12, fontSize: 13, color: "#E05555", background: "#FFF0F0", border: "1px solid #FFCECE", borderRadius: 8, padding: "8px 12px" },
-  switchText: { textAlign: "center", marginTop: 20, fontSize: 14, color: "#7070A0" },
-  link: { color: ACCENT, fontWeight: 700, cursor: "pointer", textDecoration: "underline", textUnderlineOffset: 3 },
+/* ── 스타일 ── */
+const s: Record<string, React.CSSProperties> = {
+  layout: {
+    display: "flex",
+    minHeight: "100vh",
+    fontFamily: "'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif",
+  },
+
+  /* 왼쪽 - 이미지와 동일한 파란 배경 */
+  left: {
+    flex: "0 0 38%",
+    background: "#2A6EF0",
+    padding: "60px 52px",
+    display: "flex",
+    flexDirection: "column",
+    justifyContent: "flex-start",
+    position: "relative",
+    overflow: "hidden",
+  },
+  leftTitle: {
+    fontSize: 38,
+    fontWeight: 800,
+    color: "#fff",
+    lineHeight: 1.25,
+    margin: "0 0 20px",
+    letterSpacing: "-0.5px",
+  },
+  leftSub: {
+    fontSize: 14,
+    color: "rgba(255,255,255,0.78)",
+    lineHeight: 1.85,
+    margin: 0,
+  },
+  featureList: {
+    listStyle: "none",
+    padding: 0,
+    margin: 0,
+    display: "flex",
+    flexDirection: "column" as const,
+    gap: 10,
+  },
+  featureItem: {
+    fontSize: 13.5,
+    color: "rgba(255,255,255,0.82)",
+    lineHeight: 1.5,
+  },
+
+  /* 오른쪽 - 이미지와 동일한 밝은 회색 배경, 카드 없음 */
+  right: {
+    flex: 1,
+    background: "#EBEBF0",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: "48px 32px",
+  },
+  formWrap: {
+    width: "100%",
+    maxWidth: 420,
+  },
+  formTitle: {
+    fontSize: 30,
+    fontWeight: 800,
+    color: "#1A1A2E",
+    margin: "0 0 6px",
+    letterSpacing: "-0.3px",
+  },
+  formSub: {
+    fontSize: 13.5,
+    color: "#888899",
+    margin: 0,
+  },
+
+  /* 인풋 - 흰 배경, 둥근 모서리 */
+  label: {
+    fontSize: 13,
+    fontWeight: 600,
+    color: "#3A3A55",
+  },
+  input: {
+    width: "100%",
+    padding: "13px 16px",
+    border: "1.5px solid #E2E2EC",
+    borderRadius: 10,
+    fontSize: 14,
+    color: "#1A1A2E",
+    background: "#fff",
+    outline: "none",
+    transition: "border-color 0.18s, box-shadow 0.18s",
+    boxSizing: "border-box" as const,
+    fontFamily: "inherit",
+  },
+
+  /* 버튼 - 이미지와 동일한 파란색 */
+  primaryBtn: {
+    width: "100%",
+    padding: "14px",
+    background: "#2A6EF0",
+    color: "#fff",
+    border: "none",
+    borderRadius: 10,
+    fontSize: 15,
+    fontWeight: 700,
+    cursor: "pointer",
+    transition: "background 0.18s",
+    fontFamily: "inherit",
+  },
+
+  error: {
+    marginTop: 12,
+    fontSize: 13,
+    color: "#D94F4F",
+    background: "#FFF0F0",
+    border: "1px solid #FFD5D5",
+    borderRadius: 8,
+    padding: "8px 12px",
+  },
+  dividerRow: {
+    display: "flex",
+    alignItems: "center",
+    gap: 12,
+    margin: "24px 0 0",
+  },
+  dividerLine: { flex: 1, height: 1, background: "#D8D8E4" },
+  dividerText: { fontSize: 12, color: "#B0B0C4", whiteSpace: "nowrap" as const },
+  switchText: {
+    textAlign: "center" as const,
+    marginTop: 16,
+    fontSize: 13,
+    color: "#888899",
+  },
+  link: {
+    color: "#2A6EF0",
+    fontWeight: 700,
+    cursor: "pointer",
+    textDecoration: "underline",
+    textUnderlineOffset: 3,
+  },
 };

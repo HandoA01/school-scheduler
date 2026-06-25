@@ -35,7 +35,7 @@ const menuItems: MenuItem[] = [
   },
   {
     id: 'network',
-    label: '네트워크',
+    label: '협의회',       // 네트워크 → 협의회
     icon: Radio,
     children: [
       { id: 'network-meeting',  label: '협의회' },
@@ -60,7 +60,6 @@ const menuItems: MenuItem[] = [
 export const Sidebar: React.FC<SidebarProps> = ({
   activePage, onNavigate, teacherName, schoolName, onLogout
 }) => {
-  // 현재 activePage가 속한 부모 메뉴를 기본 열림으로 설정
   const getDefaultOpen = () => {
     for (const item of menuItems) {
       if (item.children?.some(c => c.id === activePage)) return item.id;
@@ -101,17 +100,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
           return (
             <div key={item.id} className="nav-group">
               <button
-                className={`nav-item ${parentActive && !item.children ? 'active' : ''} ${parentActive && item.children ? 'active' : ''}`}
+                className={`nav-item ${parentActive ? 'active' : ''}`}
                 onClick={() => handleParentClick(item)}
               >
                 <Icon size={18} />
                 <span className="nav-item-label">{item.label}</span>
                 {item.children && (
                   <span className="nav-chevron">
-                    {isOpen
-                      ? <ChevronDown size={14} />
-                      : <ChevronRight size={14} />
-                    }
+                    {isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
                   </span>
                 )}
               </button>

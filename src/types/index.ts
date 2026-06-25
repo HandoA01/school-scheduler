@@ -1,4 +1,20 @@
+// ─── 공통 ────────────────────────────────────────────────────────────────────
+
 export type Category = 'counseling' | 'meeting' | 'donation';
+
+export interface DateRange {
+  startYear: number; startMonth: number; startDay: number;
+  endYear: number;   endMonth: number;   endDay: number;
+}
+
+export interface UserProfile {
+  uid: string;
+  name: string;
+  school: string;
+  id: string;
+  role: string;
+  approved: boolean;
+}
 
 export interface Schedule {
   id: string;
@@ -7,16 +23,82 @@ export interface Schedule {
   category: Category;
 }
 
-export interface Student {
-  id: string;
-  name: string;
-  grade: number;
-  class: number;
-  number: number;
-}
-
 export interface User {
   schoolName: string;
   teacherName: string;
   role: string;
+}
+
+// ─── 학생 (StudentList) ───────────────────────────────────────────────────────
+
+export interface Student {
+  id: string;
+  grade: string; cls: string; num: string; name: string;
+  gender: '남' | '여'; manageType: string; householdQual: string; incomeRatio: string;
+  // 교육복지 대상유형
+  welfare_생계: boolean; welfare_의료: boolean; welfare_주거: boolean; welfare_교육: boolean;
+  welfare_한부모: boolean; welfare_차상위: boolean; welfare_다문화: boolean;
+  welfare_조손: boolean; welfare_특수: boolean; welfare_기국: boolean;
+  // 학습·정서·행동 위기군
+  risk_미달: boolean; risk_정서: boolean; risk_스마트폰: boolean; risk_인터넷: boolean;
+  risk_가족수: string; risk_형제수: string; risk_SR: boolean; risk_기타: boolean;
+  // 기타
+  siblings: string; scholarship: boolean; programCount: string;
+  afterSchool: string; homeVisit: string; summary: string;
+  enrolled: boolean;
+}
+
+// ─── 학생 상세 (StudentFormModal) ────────────────────────────────────────────
+
+export interface GradeInfo {
+  class: number | null;
+  number: number | null;
+  householdQualification: string;
+  caseManagement: boolean;
+  contact: string;
+  guardianPhone: string;
+  studentPhone: string;
+  address: string;
+  riskLevel: string;
+  strengths: string;
+  difficulties: string;
+  scholarships: string;
+  opinion: string;
+  memo: string;
+}
+
+export interface StudentFormData {
+  id?: string;
+  name: string;
+  gender: '남' | '여' | null;
+  birthDate: string;
+  guardianType: string;
+  familyType: string;
+  currentGrade: number;
+  gradeData: { [grade: number]: GradeInfo };
+}
+
+// ─── 상담일지 ─────────────────────────────────────────────────────────────────
+
+export interface CounselingRecord {
+  id: string;
+  userId: string;
+  date: string;
+  timeFrom: string;
+  timeTo: string;
+  period: string;
+  grade: string;
+  classNum: string;
+  number: string;
+  studentName: string;
+  relations: string[];
+  count: string;
+  targetDetail: string;
+  method: string;
+  counselingType: string;
+  category: string;
+  subCategory: string;
+  content: string;
+  note: string;
+  enrolled: boolean;
 }

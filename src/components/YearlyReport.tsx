@@ -1,0 +1,234 @@
+import React, { useRef, useState } from 'react';
+import { C_ALT, thS, tdS, EmptyTd, SectionTitle, PdfSaveButton, type ReportProps } from './report/reportUtils';
+
+// 부가설명 토글 버튼 + 메모창
+const MemoToggle: React.FC = () => {
+  const [open, setOpen] = useState(false);
+  const [memo, setMemo] = useState('');
+  return (
+    <div style={{ marginTop: 6, marginBottom: 4 }}>
+      <button onClick={() => setOpen(p => !p)}
+        style={{ padding: '3px 12px', background: '#fff', border: '1px solid #d1d5db', borderRadius: 6, fontSize: 11, color: '#6b7280', cursor: 'pointer', fontFamily: 'inherit' }}>
+        {open ? '부가설명 닫기 ▲' : '부가설명 ▼'}
+      </button>
+      {open && (
+        <textarea value={memo} onChange={e => setMemo(e.target.value)}
+          placeholder="부가 설명을 입력하세요"
+          style={{ display: 'block', marginTop: 6, width: '100%', minHeight: 64, border: '1px solid #d1d5db', borderRadius: 6, padding: '7px 10px', fontSize: 12, fontFamily: 'inherit', resize: 'vertical', outline: 'none', boxSizing: 'border-box' as const }} />
+      )}
+    </div>
+  );
+};
+
+export const YearlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, dateRange }) => {
+  const printRef = useRef<HTMLDivElement>(null);
+  const { startYear, startMonth } = dateRange;
+  const periodLabel = `${startYear}학년도`;
+  const monthLabel  = `${startMonth}월`;
+
+  return (
+    <div style={{ padding: '0 0 40px', position: 'relative' }}>
+      <PdfSaveButton />
+
+      <div ref={printRef} style={{ background: '#fff', fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif" }}>
+        <h1 style={{ textAlign: 'center', fontSize: 17, fontWeight: 700, margin: '0 0 20px' }}>
+          {periodLabel} {schoolName} 실적보고서
+        </h1>
+
+        {/* 1. 학생 현황 */}
+        <SectionTitle>1. 학생 현황</SectionTitle>
+        <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed' }}>
+          <colgroup>
+            <col style={{ width: 56 }} />
+            <col /><col /><col /><col /><col /><col />
+            <col /><col /><col /><col />
+          </colgroup>
+          <thead>
+            <tr>
+              <th rowSpan={2} style={thS()}>{'총\n학생 수'}</th>
+              <th colSpan={6} style={thS()}>2025학년도 교육복지우선지원사업 학생현황</th>
+              <th colSpan={4} style={thS()}>성인지 결산 자료 현황</th>
+            </tr>
+            <tr>
+              <th style={thS()}>{'기초\n생활수급'}</th>
+              <th style={thS()}>{'법정\n한부모'}</th>
+              <th style={thS()}>{'법정\n차상위'}</th>
+              <th style={thS()}>{'중위소득\n60%이하'}</th>
+              <th style={thS()}>담임추천</th>
+              <th style={thS()}>계(B)</th>
+              <th colSpan={2} style={thS()}>남학생</th>
+              <th colSpan={2} style={thS()}>여학생</th>
+            </tr>
+            <tr>
+              {Array.from({length:7}, (_, i) => <th key={i} style={thS()} />)}
+              <th style={thS()}>일반</th><th style={thS()}>우선지원</th>
+              <th style={thS()}>일반</th><th style={thS()}>우선지원</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>{Array.from({length:11},(_,i)=><EmptyTd key={i} h={40}/>)}</tr>
+          </tbody>
+        </table>
+        <MemoToggle />
+
+        {/* 2, 3 나란히 */}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.8fr', gap: 16, margin: '22px 0 8px', alignItems: 'start' }}>
+          {/* 2. 우선지원학생 사업 참여 현황 */}
+          <div>
+            <SectionTitle>2. 우선지원학생 사업 참여 현황</SectionTitle>
+            <table style={{ borderCollapse:'collapse', width:'100%', tableLayout:'fixed' }}>
+              <thead>
+                <tr>
+                  <th rowSpan={2} style={thS()}>{'총 우선지원\n학생 수'}</th>
+                  <th colSpan={2} style={thS()}>우선지원학생 프로그램 참여여부</th>
+                  <th rowSpan={2} style={thS()}>참여율</th>
+                </tr>
+                <tr>
+                  <th style={thS()}>참여학생 수</th>
+                  <th style={thS()}>비참여 학생 수</th>
+                </tr>
+              </thead>
+              <tbody>
+                {Array.from({length:4},(_,i)=>(
+                  <tr key={i}><EmptyTd h={36}/><EmptyTd h={36}/><EmptyTd h={36}/><EmptyTd h={36}/></tr>
+                ))}
+              </tbody>
+            </table>
+            <MemoToggle />
+          </div>
+
+          {/* 3. 사업영역 운영 현황 */}
+          <div>
+            <SectionTitle>3. 사업영역 운영 현황</SectionTitle>
+            <table style={{ borderCollapse:'collapse', width:'100%', tableLayout:'fixed' }}>
+              <thead>
+                <tr>
+                  <th rowSpan={2} style={thS()}>구분</th>
+                  <th rowSpan={2} style={thS()}>프로그램수</th>
+                  <th rowSpan={2} style={thS()}>{'전체대상\n프로그램수'}</th>
+                  <th rowSpan={2} style={thS()}>소개</th>
+                  <th colSpan={4} style={thS()}>참여자 수</th>
+                  <th rowSpan={2} style={thS()}>{'참여자\n총계'}</th>
+                </tr>
+                <tr>
+                  <th style={thS()}>우선지원학생</th>
+                  <th style={thS()}>일반학생</th>
+                  <th style={thS()}>소계</th>
+                  <th style={thS()}>성인관계자</th>
+                </tr>
+              </thead>
+              <tbody>
+                {Array.from({length:4},(_,i)=>(
+                  <tr key={i}>{Array.from({length:9},(__,c)=><EmptyTd key={c} h={36}/>)}</tr>
+                ))}
+              </tbody>
+            </table>
+            <MemoToggle />
+          </div>
+        </div>
+
+        {/* 4. 사례관리 운영 현황 — 헤더 3행→2행으로 정리 */}
+        <SectionTitle>4. 사례관리 운영 현황</SectionTitle>
+        <table style={{ borderCollapse:'collapse', width:'100%', tableLayout:'fixed' }}>
+          <colgroup>
+            <col /><col /><col /><col />
+            <col /><col /><col />
+            <col />
+            <col /><col /><col /><col />
+          </colgroup>
+          <thead>
+            <tr>
+              <th colSpan={4} style={thS()}>사례관리(명)</th>
+              <th colSpan={3} style={thS()}>가정방문(횟수)</th>
+              <th rowSpan={3} style={thS()}>{'상담(횟수)\n복지사'}</th>
+              <th colSpan={4} style={thS()}>사례회의(횟수)</th>
+            </tr>
+            <tr>
+              <th rowSpan={2} style={thS()}>{'프로그램\n연계형(A)'}</th>
+              <th colSpan={2} style={thS()}>집중(위기)형</th>
+              <th rowSpan={2} style={thS()}>계</th>
+              <th rowSpan={2} style={thS()}>복지사</th>
+              <th rowSpan={2} style={thS()}>교사</th>
+              <th rowSpan={2} style={thS()}>계</th>
+              <th rowSpan={2} style={thS()}>교내사례회의</th>
+              <th rowSpan={2} style={thS()}>통합사례회의</th>
+              <th rowSpan={2} style={thS()}>수퍼비전</th>
+              <th rowSpan={2} style={thS()}>계</th>
+            </tr>
+            <tr>
+              <th style={thS()}>교육복지사</th>
+              <th style={thS()}>기관연계</th>
+            </tr>
+          </thead>
+          <tbody>
+            {Array.from({length:3},(_,i)=>(
+              <tr key={i}>{Array.from({length:12},(__,c)=><EmptyTd key={c} h={38}/>)}</tr>
+            ))}
+          </tbody>
+        </table>
+        <MemoToggle />
+
+        {/* 5. 교내사업 연계 사업 현황 */}
+        <SectionTitle>5. 교내사업 연계 사업 현황 [해당사항이 있는 경우만 작성]</SectionTitle>
+        <table style={{ borderCollapse:'collapse', width:'100%', tableLayout:'fixed' }}>
+          <thead>
+            <tr>
+              <th style={thS()}>영역</th>
+              <th style={thS()}>프로그램 수</th>
+              <th style={thS()}>연계부서 사업명</th>
+              <th style={thS()}>연계부서명</th>
+            </tr>
+          </thead>
+          <tbody>
+            {Array.from({length:3},(_,i)=>(
+              <tr key={i}><EmptyTd h={38}/><EmptyTd h={38}/><EmptyTd h={38}/><EmptyTd h={38}/></tr>
+            ))}
+          </tbody>
+        </table>
+        <MemoToggle />
+
+        {/* 6. 지역네트워크 운영 현황 */}
+        <SectionTitle>6. 지역네트워크 운영 현황 (단위 횟수)</SectionTitle>
+        <table style={{ borderCollapse:'collapse', width:'100%', tableLayout:'fixed' }}>
+          <colgroup>
+            <col style={{ width:50 }} />
+            <col /><col /><col /><col /><col /><col /><col /><col />
+          </colgroup>
+          <thead>
+            <tr>
+              <th rowSpan={2} style={thS()}>구분</th>
+              <th colSpan={2} style={thS()}>교내협의회</th>
+              <th colSpan={3} style={thS()}>교외협의회</th>
+              <th colSpan={3} style={thS()}>공동사업</th>
+            </tr>
+            <tr>
+              <th style={thS()}>{'교육복지\n소위원회'}</th>
+              <th style={thS()}>기타 협의회</th>
+              <th style={thS()}>{'기관장\n협의회'}</th>
+              <th style={thS()}>{'공동사업\n협의회'}</th>
+              <th style={thS()}>{'지역\n협의회'}</th>
+              <th style={thS()}>단순연계</th>
+              <th style={thS()}>공동추진</th>
+              <th style={thS()}>계</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style={tdS({background:C_ALT, fontWeight:700})}>{monthLabel}</td>
+              {Array.from({length:8},(_,i)=><EmptyTd key={i}/>)}
+            </tr>
+            <tr>
+              <td style={tdS({background:C_ALT, fontWeight:700})}>누계</td>
+              {Array.from({length:8},(_,i)=><EmptyTd key={i}/>)}
+            </tr>
+          </tbody>
+        </table>
+        <MemoToggle />
+
+        <div style={{ textAlign:'right', marginTop:20, fontSize:12, color:'#555' }}>
+          작성자: {teacherName} 선생님
+        </div>
+      </div>
+    </div>
+  );
+};
