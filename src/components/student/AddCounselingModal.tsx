@@ -8,7 +8,8 @@ interface Props {
   onClose: () => void;
   onSaved: () => void;
   recentRecords: CounselingRecord[];
-  students: Student[];  // StudentList에서 props로 받음
+  students: Student[];
+  editingRecord?: CounselingRecord;
 }
 
 // HH:MM → 총 분
@@ -119,13 +120,13 @@ const TimePicker: React.FC<TimePickerProps> = ({ value, onChange, open, onOpen, 
   );
 };
 
-export default function AddCounselingModal({ onClose, onSaved, recentRecords, students }: Props) {
-  const [form, setForm] = useState({ ...EMPTY_COUNSELING_FORM });
+export default function AddCounselingModal({ onClose, onSaved, recentRecords, students, editingRecord }: Props) {
+  const [form, setForm] = useState({ ...(editingRecord ?? EMPTY_COUNSELING_FORM) });
   const [saving, setSaving] = useState(false);
   const [selectedRecent, setSelectedRecent] = useState<string | null>(null);
 
   // 학생 검색
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(editingRecord?.studentName ?? '');
   const [showDropdown, setShowDropdown] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
 
@@ -175,8 +176,12 @@ export default function AddCounselingModal({ onClose, onSaved, recentRecords, st
     setSaving(true);
     try {
       const all = await readData<CounselingRecord>('counseling.json');
-      const newRecord: CounselingRecord = { ...form, id: Date.now().toString(), userId: uid };
-      await writeData('counseling.json', [...all, newRecord]);
+      if (editingRecord) {
+        await writeData('counseling.json', all.map(r => r.id === editingRecord.id ? { ...form, id: editingRecord.id, userId: uid } : r));
+      } else {
+        const newRecord: CounselingRecord = { ...form, id: Date.now().toString(), userId: uid };
+        await writeData('counseling.json', [...all, newRecord]);
+      }
       onSaved();
       onClose();
     } catch (e) {
@@ -206,7 +211,7 @@ export default function AddCounselingModal({ onClose, onSaved, recentRecords, st
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '22px 28px 18px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <div style={{ width: 5, height: 22, background: '#3b5bdb', borderRadius: 3 }} />
-            <span style={{ fontSize: 18, fontWeight: 800, color: '#1a1a2e' }}>상담기록</span>
+            <span style={{ fontSize: 18, fontWeight: 800, color: '#1a1a2e' }}>{editingRecord ? '상담기록 수정' : '상담기록'}</span>
           </div>
           <div style={{ display: 'flex', gap: 10 }}>
             <button onClick={handleSave} disabled={saving}
@@ -268,7 +273,7 @@ export default function AddCounselingModal({ onClose, onSaved, recentRecords, st
                       <button key={opt.key} onClick={() => toggleRelation(opt.key)}
                         style={{ display: 'flex', alignItems: 'center', gap: 3, padding: '4px 8px', borderRadius: 16, fontSize: 11, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', border: `1.5px solid ${active ? opt.color : '#e5e7eb'}`, background: active ? opt.bg : '#f9fafb', color: active ? opt.color : '#9ca3af', transition: 'all 0.15s', whiteSpace: 'nowrap' as const }}>
                         <span style={{ width: 13, height: 13, borderRadius: 3, background: opt.bg, color: opt.color, fontSize: 9, fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                          {opt.key[0]}
+                          {opt.short}
                         </span>
                         {opt.key}
                       </button>
@@ -342,15 +347,15 @@ export default function AddCounselingModal({ onClose, onSaved, recentRecords, st
                 </select>
               </div>
               <div>
-                <label style={lS}>상담구분</label>
+                <label style={lS}>상담유형</label>
                 <select value={form.counselingType} onChange={e => set('counselingType', e.target.value)} style={selS}>
-                  <option value="" /><option>개인상담</option><option>집단상담</option><option>위기상담</option><option>기타</option>
+                  <option value="" /><option>프로그램 안내</option><option>정보제공</option><option>경제적지원</option>
                 </select>
               </div>
               <div>
-                <label style={lS}>상담 매치</label>
+                <label style={lS}>상담방법</label>
                 <select value={form.method} onChange={e => set('method', e.target.value)} style={selS}>
-                  <option value="" /><option>대면</option><option>전화</option><option>문자</option><option>화상</option><option>기타</option>
+                  <option value="" /><option>대면</option><option>전화</option><option>교내메신저</option><option>카카오톡</option><option>E-mail</option><option>화상</option>
                 </select>
               </div>
             </div>

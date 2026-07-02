@@ -17,14 +17,33 @@ interface Props {
   onChange: (patch: Partial<FilterState>) => void;
 }
 
-const ToggleBtn: React.FC<{ active: boolean; onClick: () => void; children: React.ReactNode }> = ({ active, onClick, children }) => (
-  <button onClick={onClick} style={{
-    display: 'inline-flex', alignItems: 'center', gap: 4,
-    padding: '4px 10px', borderRadius: 6, fontSize: 12, cursor: 'pointer',
-    border: `0.5px solid ${active ? '#2A6EF0' : 'var(--border)'}`,
-    background: active ? '#2A6EF0' : 'var(--surface-2)',
-    color: active ? '#fff' : 'var(--text)', whiteSpace: 'nowrap' as const,
+const CheckBox: React.FC<{ active: boolean }> = ({ active }) => (
+  <span style={{
+    display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+    width: 12, height: 12, borderRadius: 2, flexShrink: 0,
+    background: active ? '#2A6EF0' : 'rgba(17,17,17,0.32)',
+    border: `1.5px solid ${active ? '#2A6EF0' : 'rgba(17,17,17,0.32)'}`,
+    transition: 'all 0.12s',
   }}>
+    {active && (
+      <svg width="8" height="6" viewBox="0 0 8 6" fill="none">
+        <path d="M1 3L2.8 5L7 1" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    )}
+  </span>
+);
+
+const ToggleBtn: React.FC<{ active: boolean; onClick: () => void; wide?: boolean; children: React.ReactNode }> = ({ active, onClick, wide, children }) => (
+  <button onClick={onClick} style={{
+    display: 'inline-flex', alignItems: 'center', gap: wide ? 8 : 5,
+    padding: wide ? '3px 18px' : '3px 8px',
+    minWidth: wide ? 58 : undefined,
+    borderRadius: 6, fontSize: 11, cursor: 'pointer',
+    border: '1px solid rgba(17,17,17,0.32)',
+    background: '#FFFFFF',
+    color: 'var(--text)', whiteSpace: 'nowrap' as const,
+  }}>
+    <CheckBox active={active} />
     {children}
   </button>
 );
@@ -57,8 +76,8 @@ export default function StudentFilters({ filters, onChange }: Props) {
         </div>
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 6 }}>
           <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>성별</span>
-          <ToggleBtn active={genderM} onClick={() => onChange({ genderM: !genderM })}>남</ToggleBtn>
-          <ToggleBtn active={genderF} onClick={() => onChange({ genderF: !genderF })}>여</ToggleBtn>
+          <ToggleBtn wide active={genderM} onClick={() => onChange({ genderM: !genderM })}>남</ToggleBtn>
+          <ToggleBtn wide active={genderF} onClick={() => onChange({ genderF: !genderF })}>여</ToggleBtn>
         </div>
       </div>
 
@@ -72,8 +91,8 @@ export default function StudentFilters({ filters, onChange }: Props) {
         ))}
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 6 }}>
           <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>장학금</span>
-          <ToggleBtn active={scholarship.yes} onClick={() => onChange({ scholarship: { ...scholarship, yes: !scholarship.yes } })}>유</ToggleBtn>
-          <ToggleBtn active={scholarship.no}  onClick={() => onChange({ scholarship: { ...scholarship, no: !scholarship.no } })}>무</ToggleBtn>
+          <ToggleBtn wide active={scholarship.yes} onClick={() => onChange({ scholarship: { ...scholarship, yes: !scholarship.yes } })}>유</ToggleBtn>
+          <ToggleBtn wide active={scholarship.no}  onClick={() => onChange({ scholarship: { ...scholarship, no: !scholarship.no } })}>무</ToggleBtn>
         </div>
       </div>
 
@@ -85,8 +104,8 @@ export default function StudentFilters({ filters, onChange }: Props) {
         <ToggleBtn active={manage.pm}  onClick={() => onChange({ manage: { ...manage, pm: !manage.pm } })}>PM (프로그램 관리)</ToggleBtn>
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 6 }}>
           <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>사례관리</span>
-          <ToggleBtn active={casecare.yes} onClick={() => onChange({ casecare: { ...casecare, yes: !casecare.yes } })}>유</ToggleBtn>
-          <ToggleBtn active={casecare.no}  onClick={() => onChange({ casecare: { ...casecare, no: !casecare.no } })}>무</ToggleBtn>
+          <ToggleBtn wide active={casecare.yes} onClick={() => onChange({ casecare: { ...casecare, yes: !casecare.yes } })}>유</ToggleBtn>
+          <ToggleBtn wide active={casecare.no}  onClick={() => onChange({ casecare: { ...casecare, no: !casecare.no } })}>무</ToggleBtn>
         </div>
       </div>
 

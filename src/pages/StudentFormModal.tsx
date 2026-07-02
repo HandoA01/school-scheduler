@@ -77,9 +77,9 @@ export default function StudentFormModal({ mode, initialData, onClose, onSaved, 
       const all = await readData<StudentFormData & { userId: string }>('students.json');
       const payload = { ...form, userId: uid, grade: form.currentGrade, class: gd.class ?? null, number: gd.number ?? null, contact: gd.guardianPhone ?? '', householdQualification: gd.householdQualification ?? '', caseManagement: gd.caseManagement ?? false, memo: gd.memo ?? '' };
       if (mode === 'edit' && form.id) {
-        await writeData('students.json', all.map(s => s.id === form.id ? { ...payload, id: form.id } : s));
+        await writeData('students.json', all.map(s => s.id === form.id ? { ...payload, id: form.id, enrolled: (s as any).enrolled ?? true } : s));
       } else {
-        await writeData('students.json', [...all, { ...payload, id: Date.now().toString() }]);
+        await writeData('students.json', [...all, { ...payload, id: Date.now().toString(), enrolled: true }]);
       }
       setIsDirty(false);
       onSaved();

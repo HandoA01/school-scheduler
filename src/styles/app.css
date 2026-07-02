@@ -30,10 +30,10 @@
   --bg:            #f0f2f7;
   --surface:       #ffffff;
   --surface-2:     #f9fafb;
-  --border:        #e5e7eb;
+  --border:        #E7E7ED;
   --border-focus:  #2A6EF0;
-  --text:          #1a1d2e;
-  --text-sub:      #374151;
+  --text:          #4A5565;
+  --text-sub:      #4A5565;
   --text-muted:    #6b7280;
   --text-light:    #9ca3af;
 
@@ -391,8 +391,8 @@ input, select, textarea { font-family: inherit; outline: none; }
   background: #fff; color: var(--text-muted); font-size: 13px; font-weight: 600;
   cursor: pointer; transition: all 0.15s;
 }
-.grade-tab:hover { border-color: #3b5bdb; color: #3b5bdb; }
-.grade-tab--active { background: #3b5bdb; color: #fff; border-color: #3b5bdb; }
+.grade-tab:hover { border-color: #2A6EF0; color: #2A6EF0; }
+.grade-tab--active { background: #2A6EF0; color: #fff; border-color: #2A6EF0; }
 
 .btn-save {
   display: flex; align-items: center; gap: 6px;
@@ -494,7 +494,7 @@ input, select, textarea { font-family: inherit; outline: none; }
 .ch-table td { padding: 8px 10px; text-align: center; color: var(--text-sub); vertical-align: top; }
 .ch-content { text-align: left !important; max-width: 200px; white-space: pre-wrap; word-break: break-all; }
 .ch-badge {
-  display: inline-block; background: #f0f4ff; color: #3b5bdb;
+  display: inline-block; background: #f0f4ff; color: #2A6EF0;
   border-radius: 5px; padding: 2px 7px; font-size: 11px; font-weight: 600;
 }
 .ch-empty {
