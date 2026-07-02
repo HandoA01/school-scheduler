@@ -45,22 +45,21 @@ export const YearlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, d
           </colgroup>
           <thead>
             <tr>
-              <th rowSpan={2} style={thS()}>{'총\n학생 수'}</th>
+              <th rowSpan={3} style={thS()}>{'총\n학생 수'}</th>
               <th colSpan={6} style={thS()}>2025학년도 교육복지우선지원사업 학생현황</th>
               <th colSpan={4} style={thS()}>성인지 결산 자료 현황</th>
             </tr>
             <tr>
-              <th style={thS()}>{'기초\n생활수급'}</th>
-              <th style={thS()}>{'법정\n한부모'}</th>
-              <th style={thS()}>{'법정\n차상위'}</th>
-              <th style={thS()}>{'중위소득\n60%이하'}</th>
-              <th style={thS()}>담임추천</th>
-              <th style={thS()}>계(B)</th>
+              <th rowSpan={2} style={thS()}>{'기초\n생활수급'}</th>
+              <th rowSpan={2} style={thS()}>{'법정\n한부모'}</th>
+              <th rowSpan={2} style={thS()}>{'법정\n차상위'}</th>
+              <th rowSpan={2} style={thS()}>{'중위소득\n60%이하'}</th>
+              <th rowSpan={2} style={thS()}>담임추천</th>
+              <th rowSpan={2} style={thS()}>계(B)</th>
               <th colSpan={2} style={thS()}>남학생</th>
               <th colSpan={2} style={thS()}>여학생</th>
             </tr>
             <tr>
-              {Array.from({length:7}, (_, i) => <th key={i} style={thS()} />)}
               <th style={thS()}>일반</th><th style={thS()}>우선지원</th>
               <th style={thS()}>일반</th><th style={thS()}>우선지원</th>
             </tr>

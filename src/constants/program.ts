@@ -19,6 +19,9 @@ export interface ProgramRecord {
   budget: string;
   monthlyExpenses: Record<string, string>;
   participantStudentIds: string[];
+  sessionDates: string[];
+  attendance: Record<string, boolean[]>;
+  attendanceNotes: Record<string, string>;
   userId: string;
 }
 
@@ -40,6 +43,7 @@ export const EMPTY_FORM = (): Omit<ProgramRecord, 'id' | 'userId' | 'categoryId'
   participants: '', instructor: '', instructorContact: '', instructorFee: '',
   operationPeriod: '', operationSchedule: '', operationSessions: '',
   content: '', memo: '', budget: '', monthlyExpenses: {}, participantStudentIds: [],
+  sessionDates: Array(12).fill(''), attendance: {}, attendanceNotes: {},
 });
 
 export const isWelfare = (s: Student) =>

@@ -41,7 +41,7 @@ export const MonthlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, 
         <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed' }}>
           <colgroup>
             <col style={{ width: 52 }} /><col /><col /><col /><col />
-            <col /><col /><col /><col /><col /><col />
+            <col /><col /><col /><col /><col /><col /><col />
           </colgroup>
           <thead>
             <tr>
@@ -64,7 +64,7 @@ export const MonthlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, 
             </tr>
           </thead>
           <tbody>
-            <tr>{Array.from({length:11},(_,i)=><EmptyTd key={i} h={40}/>)}</tr>
+            <tr>{Array.from({length:12},(_,i)=><EmptyTd key={i} h={40}/>)}</tr>
           </tbody>
         </table>
 

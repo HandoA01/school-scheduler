@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { BarChart3, Users } from 'lucide-react';
+import PageTitle from '../components/PageTitle';
 import { auth } from '../firebase';
 import { readData } from '../lib/storage';
 import type { CounselingRecord, Student } from '../types';
@@ -71,6 +72,7 @@ const CounselingPage: React.FC = () => {
   const [filterRelations, setFilterRelations] = useState<Record<string, boolean>>(
     Object.fromEntries(RELATION_OPTIONS.map(o => [o.key, false]))
   );
+  const [filterMonth, setFilterMonth] = useState<number | null>(null);
 
   const loadData = async () => {
     const uid = auth.currentUser?.uid;
@@ -79,7 +81,10 @@ const CounselingPage: React.FC = () => {
       readData<CounselingRecord>('counseling.json'),
       readData<Student & { userId: string }>('students.json'),
     ]);
-    setRecords(allCounseling.filter(r => r.userId === uid).sort((a, b) => b.date.localeCompare(a.date)));
+    setRecords(allCounseling.filter(r => r.userId === uid).sort((a, b) => {
+      const dc = b.date.localeCompare(a.date);
+      return dc !== 0 ? dc : (b.timeFrom || '').localeCompare(a.timeFrom || '');
+    }));
     setStudents(allStudents.filter(s => s.userId === uid || s.userId === ''));
     setLoading(false);
   };
@@ -95,16 +100,32 @@ const CounselingPage: React.FC = () => {
     if (filterName && !r.studentName.includes(filterName)) return false;
     const activeRels = Object.entries(filterRelations).filter(([,v]) => v).map(([k]) => k);
     if (activeRels.length && !activeRels.some(rel => r.relations.includes(rel))) return false;
+    if (filterMonth !== null && new Date(r.date).getMonth() + 1 !== filterMonth) return false;
     return true;
-  }), [records, statusTab, filterGrade, filterName, filterRelations]);
+  }), [records, statusTab, filterGrade, filterName, filterRelations, filterMonth]);
 
   const totalCount  = filtered.length;
   const totalPeople = new Set(filtered.map(r => r.studentName)).size;
   const monthCounts = MONTHS.map(m => {
     const mon = m.replace('월', '');
-    return filtered.filter(r => String(new Date(r.date).getMonth() + 1) === mon).length;
+    return records.filter(r => {
+      const isEnrolled = r.enrolled !== false;
+      if (statusTab === 'enrolled' && !isEnrolled) return false;
+      if (statusTab === 'transfer' && isEnrolled)  return false;
+      return String(new Date(r.date).getMonth() + 1) === mon;
+    }).length;
   });
   const maxCount = Math.max(...monthCounts, 1);
+  const curMon = new Date().getMonth() + 1;
+  const sessionCountMap = useMemo(() => {
+    const byStudent: Record<string, CounselingRecord[]> = {};
+    records.forEach(r => { (byStudent[r.studentName] ??= []).push(r); });
+    const map: Record<string, number> = {};
+    Object.values(byStudent).forEach(recs =>
+      [...recs].sort((a, b) => a.date.localeCompare(b.date)).forEach((r, i) => { map[r.id] = i + 1; })
+    );
+    return map;
+  }, [records]);
   const counts = { enrolled: records.filter(r => r.enrolled !== false).length, transfer: records.filter(r => r.enrolled === false).length, all: records.length };
 
   const thS: React.CSSProperties = { padding: '8px 10px', background: '#f8f9fa', border: '1px solid var(--border)', fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', textAlign: 'center', whiteSpace: 'nowrap' };
@@ -114,7 +135,7 @@ const CounselingPage: React.FC = () => {
 
   return (
     <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
-      <h1 style={{ fontSize: 20, fontWeight: 700, marginBottom: 20, color: 'var(--text)' }}>상담일지</h1>
+      <PageTitle title="상담일지" breadcrumb={['학생관리', '상담일지']} />
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
 
@@ -172,36 +193,44 @@ const CounselingPage: React.FC = () => {
 
         {/* 오른쪽: 월별 차트 */}
         <div style={{ background: 'var(--surface)', borderRadius: 12, padding: '18px 20px', border: '1px solid var(--border)', display: 'flex', flexDirection: 'column' }}>
-          <div style={{ flex: 1, display: 'flex', alignItems: 'flex-end', gap: 6, paddingBottom: 8 }}>
-            {MONTHS.map((m, i) => {
-              const h = monthCounts[i] === 0 ? 8 : Math.max(16, (monthCounts[i] / maxCount) * 160);
-              const curMon = new Date().getMonth() + 1;
-              const isCurrent = Number(m.replace('월','')) === curMon;
-              return (
-                <div key={m} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                  <div style={{ width: '60%', height: h, borderRadius: 4, background: isCurrent ? '#2A6EF0' : '#c5d0f0', transition: 'height 0.3s' }} />
-                </div>
-              );
-            })}
-          </div>
-          {/* 월 + 건수 표 */}
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <thead>
-              <tr>
-                {MONTHS.map(m => (
-                  <th key={m} style={{ border: '1px solid var(--border)', padding: '5px 2px', fontSize: 11, textAlign: 'center', color: 'var(--text-muted)', fontWeight: 500, background: '#f8f9fa' }}>
-                    {m}
-                  </th>
-                ))}
-              </tr>
-            </thead>
+          <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: 'auto' }}>
             <tbody>
               <tr>
-                {MONTHS.map((m, i) => (
-                  <td key={m} style={{ border: '1px solid var(--border)', padding: '6px 2px', fontSize: 11, textAlign: 'center', color: 'var(--text)', height: 32 }}>
-                    {monthCounts[i] || ''}
-                  </td>
-                ))}
+                {MONTHS.map((m, i) => {
+                  const h = monthCounts[i] === 0 ? 8 : Math.max(16, (monthCounts[i] / maxCount) * 160);
+                  const mon = Number(m.replace('월', ''));
+                  const isSelected = filterMonth === mon;
+                  const isCurrent = mon === curMon;
+                  return (
+                    <td key={m} style={{ verticalAlign: 'bottom', padding: '0 3px', height: 168, border: 'none' }}>
+                      <div style={{ width: '100%', height: h, borderRadius: 4, background: isSelected ? '#1a4fa0' : isCurrent ? '#2A6EF0' : '#c5d0f0', transition: 'height 0.3s' }} />
+                    </td>
+                  );
+                })}
+              </tr>
+              <tr>
+                {MONTHS.map(m => {
+                  const mon = Number(m.replace('월', ''));
+                  const isSelected = filterMonth === mon;
+                  return (
+                    <th key={m} onClick={() => setFilterMonth(isSelected ? null : mon)}
+                      style={{ border: '1px solid var(--border)', padding: '5px 2px', fontSize: 11, textAlign: 'center', fontWeight: isSelected ? 700 : 500, color: isSelected ? '#2A6EF0' : 'var(--text-muted)', background: isSelected ? '#EBF2FF' : '#f8f9fa', cursor: 'pointer', userSelect: 'none' as const }}>
+                      {m}
+                    </th>
+                  );
+                })}
+              </tr>
+              <tr>
+                {MONTHS.map((m, i) => {
+                  const mon = Number(m.replace('월', ''));
+                  const isSelected = filterMonth === mon;
+                  return (
+                    <td key={m} onClick={() => setFilterMonth(isSelected ? null : mon)}
+                      style={{ border: '1px solid var(--border)', padding: '6px 2px', fontSize: 11, textAlign: 'center', color: 'var(--text)', height: 32, cursor: 'pointer', background: isSelected ? '#EBF2FF' : '' }}>
+                      {monthCounts[i] || ''}
+                    </td>
+                  );
+                })}
               </tr>
             </tbody>
           </table>
@@ -288,7 +317,7 @@ const CounselingPage: React.FC = () => {
                         <div style={{ fontWeight: 600 }}>{r.studentName}</div>
                       </td>
                       <td style={tdS}><div style={{ display: 'flex', flexWrap: 'wrap', gap: 2, justifyContent: 'center' }}>{r.relations.map(rel => <RelationBadge key={rel} rel={rel} />)}</div></td>
-                      <td style={tdS}>{r.count}</td>
+                      <td style={tdS}>{sessionCountMap[r.id] ?? ''}</td>
                       <td style={tdS}>{r.targetDetail}</td>
                       <td style={tdS}>{r.method}</td>
                       <td style={tdS}>{r.counselingType}</td>
@@ -310,7 +339,7 @@ const CounselingPage: React.FC = () => {
         <AddCounselingModal
           onClose={closeModal}
           onSaved={loadData}
-          recentRecords={records.slice(0, 10)}
+          allRecords={records}
           students={students}
           editingRecord={editingRecord ?? undefined}
         />

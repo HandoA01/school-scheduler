@@ -5,6 +5,8 @@ import { auth } from '../firebase';
 import type { Student } from '../types';
 import { CATEGORIES, STATUS_OPTIONS, DIVISION_OPTIONS, S1, S2, EMPTY_FORM, isWelfare } from '../constants/program';
 import type { ProgramRecord } from '../constants/program';
+import AttendanceModal from '../components/AttendanceModal';
+import CalendarPicker from '../components/CalendarPicker';
 
 interface Props {
   programs: ProgramRecord[];
@@ -36,6 +38,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
   const [editParticipants, setEditParticipants] = useState(false);
   const [showStatusDrop, setShowStatusDrop]     = useState(false);
   const [activeTab, setActiveTab]     = useState<'detail' | 'sub'>('detail');
+  const [showAttendance, setShowAttendance] = useState(false);
 
   useEffect(() => {
     const p = programs.find(x => x.id === selectedId);
@@ -219,12 +222,13 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
 
         {/* 폼 본문 */}
         <div style={{ flex: 1, overflowY: 'auto', padding: 24 }}>
+          <div style={{ background: '#fff', borderRadius: 12, padding: 20 }}>
           <div style={{ display: 'flex', gap: 20, alignItems: 'flex-start' }}>
 
             {/* 왼쪽 */}
             <div style={{ flex: 1, minWidth: 0 }}>
-              {/* 기본 정보 카드 */}
-              <div style={{ background: '#fff', borderRadius: 12, padding: 20, marginBottom: 16 }}>
+              {/* 기본 정보 */}
+              <div style={{ marginBottom: 24 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
                   <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
                   <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)' }}>프로그램 기본 정보</span>
@@ -262,7 +266,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                     <div style={fieldBox(2)}><label style={labelS}>강사비</label><input value={draft.instructorFee} onChange={e => set('instructorFee', e.target.value)} style={inputS} placeholder="1회기 당 00,000원" /></div>
                   </div>
                   <div style={{ display: 'flex', gap: 10 }}>
-                    <div style={fieldBox(2)}><label style={labelS}>운영기간</label><input value={draft.operationPeriod} onChange={e => set('operationPeriod', e.target.value)} style={inputS} /></div>
+                    <div style={fieldBox(2)}><label style={labelS}>운영기간</label><CalendarPicker value={draft.operationPeriod} onChange={v => set('operationPeriod', v)} style={inputS} /></div>
                     <div style={fieldBox(2)}><label style={labelS}>운영일시</label><input value={draft.operationSchedule} onChange={e => set('operationSchedule', e.target.value)} style={inputS} /></div>
                     <div style={fieldBox(1)}><label style={labelS}>운영회기</label><input value={draft.operationSessions} onChange={e => set('operationSessions', e.target.value)} style={inputS} /></div>
                   </div>
@@ -273,8 +277,8 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                 </div>
               </div>
 
-              {/* 월별 지출액 카드 */}
-              <div style={{ background: '#fff', borderRadius: 12, padding: 20 }}>
+              {/* 월별 지출액 */}
+              <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
                   <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
                   <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)' }}>월별 지출액</span>
@@ -287,7 +291,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                     { label: '잔액',     node: <div style={{ padding: '12px 8px', fontSize: 13, textAlign: 'center', color: 'var(--text)' }}>{budgetNum > 0 ? balance.toString() : ''}</div> },
                   ].map((card, i) => (
                     <div key={i} style={{ flex: 1, border: '1px solid #E7E7ED', borderRadius: 10, overflow: 'hidden', minHeight: 90 }}>
-                      <div style={{ padding: '10px 8px', background: '#F8F9FB', textAlign: 'center', fontSize: 12, color: 'var(--text-muted)', whiteSpace: 'pre-line', lineHeight: 1.5 }}>{card.label}</div>
+                      <div style={{ padding: '10px 8px', background: '#F8F9FB', textAlign: 'center', fontSize: 12, color: 'var(--text-muted)', whiteSpace: 'pre-line', lineHeight: 1.5, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 58 }}>{card.label}</div>
                       <div style={{ borderTop: '1px solid #E7E7ED', background: '#fff' }}>{card.node}</div>
                     </div>
                   ))}
@@ -385,7 +389,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                 <button style={{ flex: 1, padding: '8px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 8, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit', fontWeight: 600 }}>계획서</button>
                 <button style={{ flex: 1, padding: '8px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 8, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit', fontWeight: 600 }}>결과보고서</button>
               </div>
-              <button style={{ width: '100%', padding: '9px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>출석부</button>
+              <button onClick={() => setShowAttendance(true)} style={{ width: '100%', padding: '9px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>출석부</button>
               <button onClick={() => handleDeleteProgram(draft.id)}
                 style={{ width: '100%', padding: '7px', background: 'none', border: '1px solid #fecaca', borderRadius: 8, fontSize: 12, cursor: 'pointer', color: '#ef4444', fontFamily: 'inherit' }}>
                 프로그램 삭제
@@ -394,9 +398,21 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
           </div>
         </div>
       </div>
+    </div>
 
       {(showStatusDrop || showStuDrop) && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 10 }} onClick={() => { setShowStatusDrop(false); setShowStuDrop(false); }} />
+      )}
+      {showAttendance && (
+        <AttendanceModal
+          draft={draft}
+          participants={participants}
+          onClose={() => setShowAttendance(false)}
+          onChange={updated => {
+            setDraft(updated);
+            onProgramsChange(programs.map(p => p.id === updated.id ? updated : p));
+          }}
+        />
       )}
     </>
   );
