@@ -71,7 +71,7 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram 
     }), [programs, filterCats, filterStatus]);
 
   return (
-    <div style={{ flex: 1, overflowY: 'auto', padding: 28 }}>
+    <div style={{ flex: 1, overflowY: 'auto', padding: '24px 28px' }}>
       <PageTitle title="프로그램 관리" breadcrumb={['프로그램', '프로그램 관리']} />
 
       {/* 상단 2열: 참여율 + 월 캘린더 */}

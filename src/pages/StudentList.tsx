@@ -35,27 +35,27 @@ const Section: React.FC<{ title: string; action?: React.ReactNode; noPad?: boole
       </div>
       {action}
     </div>
-    <div style={noPad ? { overflow: 'hidden', borderRadius: '0 0 10px 10px' } : { padding: '12px 14px' }}>{children}</div>
+    <div style={noPad ? {} : { padding: '12px 14px' }}>{children}</div>
   </div>
 );
 
 // ─── 타입 ─────────────────────────────────────────────────────────────────────
 
 const StatGroup: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
-  <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '14px 14px', flexShrink: 0 }}>
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-      <div style={{ width: 4, height: 16, background: '#2A6EF0', borderRadius: 2 }} />
+  <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '8px 10px', flexShrink: 0 }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 7 }}>
+      <div style={{ width: 4, height: 14, background: '#2A6EF0', borderRadius: 2 }} />
       <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>{title}</span>
     </div>
-    <div style={{ display: 'flex', gap: 6 }}>{children}</div>
+    <div style={{ display: 'flex', gap: 5 }}>{children}</div>
   </div>
 );
 
-const StatCard: React.FC<{ label: string; value: number; width?: number }> = ({ label, value, width = 72 }) => (
+const StatCard: React.FC<{ label: string; value: number; width?: number }> = ({ label, value, width = 60 }) => (
   <div style={{ width, flexShrink: 0, border: '1px solid #E7E7ED', borderRadius: 10, overflow: 'hidden' }}>
-    <div style={{ padding: '8px 6px', background: '#F8F9FB', textAlign: 'center', fontSize: 12, color: 'var(--text-muted)', whiteSpace: 'pre-line', lineHeight: 1.4, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 50 }}>{label}</div>
-    <div style={{ borderTop: '1px solid #E7E7ED', background: '#fff', padding: '10px 6px', textAlign: 'center' }}>
-      <span style={{ fontSize: 20, fontWeight: 700, color: 'var(--text)' }}>{value}</span>
+    <div style={{ padding: '5px 4px', background: '#F8F9FB', textAlign: 'center', fontSize: 11, color: 'var(--text-muted)', whiteSpace: 'pre-line', lineHeight: 1.3, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 36 }}>{label}</div>
+    <div style={{ borderTop: '1px solid #E7E7ED', background: '#fff', padding: '6px 4px', textAlign: 'center' }}>
+      <span style={{ fontSize: 18, fontWeight: 700, color: 'var(--text)' }}>{value}</span>
     </div>
   </div>
 );
@@ -135,7 +135,11 @@ const StudentList: React.FC = () => {
     const PM = en.filter(s => (s.manageType || '').includes('PM')).length;
     const Wer = en.filter(s => (s.manageType || '').includes("W'er")).length;
     const Agt = en.filter(s => (s.manageType || '').includes('Agt')).length;
-    return { total: en.length, 기초, 한부모, 차상위, 중위60, 담임, 잠재적지원대상, 계, 남일반, 남우선, 여일반, 여우선, PM, Wer, Agt };
+    const hh한부모 = en.filter(s => s.household_한부모).length;
+    const hh조부모 = en.filter(s => s.household_조부모).length;
+    const hh다문화 = en.filter(s => s.household_다문화).length;
+    const hh다자녀 = en.filter(s => s.household_다자녀).length;
+    return { total: en.length, 기초, 한부모, 차상위, 중위60, 담임, 잠재적지원대상, 계, 남일반, 남우선, 여일반, 여우선, PM, Wer, Agt, hh한부모, hh조부모, hh다문화, hh다자녀 };
   }, [students]);
 
   const filtered = useMemo(() => students.filter(s => {
@@ -236,6 +240,7 @@ const StudentList: React.FC = () => {
     welfare_생계: false, welfare_의료: false, welfare_주거: false, welfare_교육: false,
     welfare_한부모: false, welfare_차상위: false, welfare_다문화: false,
     welfare_조손: false, welfare_특수: false, welfare_기국: false,
+    household_한부모: false, household_조부모: false, household_다문화: false, household_다자녀: false,
     risk_미달: false, risk_정서: false, risk_스마트폰: false, risk_인터넷: false,
     risk_가족수: '', risk_형제수: '', risk_SR: false, risk_기타: false,
     siblings: '', scholarship: false, programCount: '',
@@ -270,7 +275,7 @@ const StudentList: React.FC = () => {
   };
 
   return (
-    <div style={{ padding: 16, background: 'var(--bg)', minHeight: '100%' }}>
+    <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
       <PageTitle title="학생정보" breadcrumb={['학생관리', '학생정보']} actions={<>
         <HeaderBtn onClick={() => setShowCreateModal(true)}>+ 신규 입력</HeaderBtn>
         <HeaderBtn dark onClick={handlePrint}>프린터</HeaderBtn>
@@ -279,16 +284,16 @@ const StudentList: React.FC = () => {
 
       {/* 1. 학생현황 */}
       <Section title="1. 2026학년도 학생현황">
-        <div style={{ display: 'flex', gap: 10, alignItems: 'stretch', overflowX: 'auto' }}>
+        <div style={{ display: 'flex', gap: 6, alignItems: 'stretch' }}>
           {/* 우선지원학생수 */}
-          <div style={{ background: '#2A6EF0', borderRadius: 14, padding: '22px 60px', minWidth: 180, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#fff', gap: 10, flexShrink: 0 }}>
-            <span style={{ fontSize: 20, fontWeight: 500, textAlign: 'center', lineHeight: 1.4 }}>우선지원학생수</span>
-            <div style={{ display: 'flex', alignItems: 'flex-end', gap: 14 }}>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
-                <span style={{ fontSize: 60, fontWeight: 700, lineHeight: 1 }}>{stat.계}</span>
-                <span style={{ fontSize: 20, fontWeight: 500 }}>명</span>
+          <div style={{ background: '#2A6EF0', borderRadius: 14, padding: '14px 22px', minWidth: 115, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#fff', gap: 6, flexShrink: 0 }}>
+            <span style={{ fontSize: 15, fontWeight: 500, textAlign: 'center', lineHeight: 1.3 }}>우선지원학생수</span>
+            <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10 }}>
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: 3 }}>
+                <span style={{ fontSize: 44, fontWeight: 700, lineHeight: 1 }}>{stat.계}</span>
+                <span style={{ fontSize: 15, fontWeight: 500 }}>명</span>
               </div>
-              <Users size={22} color="rgba(255,255,255,0.85)" style={{ marginBottom: 4 }} />
+              <Users size={18} color="rgba(255,255,255,0.85)" style={{ marginBottom: 3 }} />
             </div>
           </div>
           <StatGroup title="교육복지 우선지원사업 학생현황">
@@ -298,13 +303,19 @@ const StudentList: React.FC = () => {
             <StatCard label={"중위소득\n60% 이하"} value={stat.중위60} />
           </StatGroup>
           <StatGroup title="비법정대상자">
-            <StatCard label={"담임\n추천"} value={stat.담임} />
+            <StatCard label={"학교장\n추천"} value={stat.담임} />
             <StatCard label={"잠재적\n지원대상"} value={stat.잠재적지원대상} />
           </StatGroup>
+          <StatGroup title="가정유형(일반 포함)">
+            <StatCard label={"한부모\n가정"} value={stat.hh한부모} />
+            <StatCard label={"조부모\n가정"} value={stat.hh조부모} />
+            <StatCard label={"다문화\n가정"} value={stat.hh다문화} />
+            <StatCard label={"다자녀\n가정"} value={stat.hh다자녀} />
+          </StatGroup>
           <StatGroup title="학생 관리 유형">
-            <StatCard label={"PM\n(프로그램 관리)"} value={stat.PM} width={95} />
-            <StatCard label={"W'er"} value={stat.Wer} width={95} />
-            <StatCard label={"Agt\n(기관연계)"} value={stat.Agt} width={95} />
+            <StatCard label={"PM\n(프로그램)"} value={stat.PM} width={74} />
+            <StatCard label={"W'er"} value={stat.Wer} width={74} />
+            <StatCard label={"Agt\n(기관연계)"} value={stat.Agt} width={74} />
           </StatGroup>
         </div>
       </Section>

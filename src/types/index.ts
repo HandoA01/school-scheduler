@@ -39,6 +39,9 @@ export interface Student {
   welfare_생계: boolean; welfare_의료: boolean; welfare_주거: boolean; welfare_교육: boolean;
   welfare_한부모: boolean; welfare_차상위: boolean; welfare_다문화: boolean;
   welfare_조손: boolean; welfare_특수: boolean; welfare_기국: boolean;
+  // 가정유형 (복지 자격과 무관한 일반 가정형태)
+  household_한부모: boolean; household_조부모: boolean;
+  household_다문화: boolean; household_다자녀: boolean;
   // 학습·정서·행동 위기군
   risk_미달: boolean; risk_정서: boolean; risk_스마트폰: boolean; risk_인터넷: boolean;
   risk_가족수: string; risk_형제수: string; risk_SR: boolean; risk_기타: boolean;

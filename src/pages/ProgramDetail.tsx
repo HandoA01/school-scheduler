@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { ChevronDown, ChevronRight, Plus, X, Search, User } from 'lucide-react';
 import { readData, writeData } from '../lib/storage';
 import { auth } from '../firebase';
@@ -22,6 +22,25 @@ const inputS: React.CSSProperties = {
   outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box',
 };
 const labelS: React.CSSProperties = { fontSize: 11, color: 'var(--text-muted)', marginBottom: 4, display: 'block' };
+
+const AutoTextarea: React.FC<{ value: string; onChange: (v: string) => void }> = ({ value, onChange }) => {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight}px`;
+  }, [value]);
+  return (
+    <textarea
+      ref={ref}
+      value={value}
+      onChange={e => onChange(e.target.value)}
+      rows={1}
+      style={{ ...inputS, resize: 'none', overflow: 'hidden', lineHeight: 1.6 }}
+    />
+  );
+};
 const fieldBox = (flex?: number | string): React.CSSProperties => ({ display: 'flex', flexDirection: 'column', flex: flex ?? 1, minWidth: 0 });
 const thLight: React.CSSProperties = { padding: '7px 10px', background: '#F0F2F5', color: 'var(--text-muted)', fontSize: 12, fontWeight: 500, textAlign: 'center', border: '1px solid #E7E7ED' };
 const tdLight: React.CSSProperties = { border: '1px solid #E7E7ED', fontSize: 12, textAlign: 'center', color: 'var(--text)', padding: 0 };
@@ -271,8 +290,8 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                     <div style={fieldBox(1)}><label style={labelS}>운영회기</label><input value={draft.operationSessions} onChange={e => set('operationSessions', e.target.value)} style={inputS} /></div>
                   </div>
                   <div style={{ display: 'flex', gap: 10 }}>
-                    <div style={fieldBox()}><label style={labelS}>프로그램 내용</label><textarea value={draft.content} onChange={e => set('content', e.target.value)} rows={4} style={{ ...inputS, resize: 'vertical', lineHeight: 1.6 }} /></div>
-                    <div style={fieldBox()}><label style={labelS}>메모</label><textarea value={draft.memo} onChange={e => set('memo', e.target.value)} rows={4} style={{ ...inputS, resize: 'vertical', lineHeight: 1.6 }} /></div>
+                    <div style={fieldBox()}><label style={labelS}>프로그램 내용</label><AutoTextarea value={draft.content} onChange={v => set('content', v)} /></div>
+                    <div style={fieldBox()}><label style={labelS}>메모</label><AutoTextarea value={draft.memo} onChange={v => set('memo', v)} /></div>
                   </div>
                 </div>
               </div>
