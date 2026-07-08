@@ -3,6 +3,7 @@ import type { Student } from '../types';
 import { CATEGORIES, STATUS_OPTIONS, S1, S2, isWelfare } from '../constants/program';
 import type { ProgramRecord } from '../constants/program';
 import PageTitle from '../components/PageTitle';
+import LabelBox from '../components/LabelBox';
 
 interface Props {
   programs: ProgramRecord[];
@@ -74,24 +75,28 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram 
     <div style={{ flex: 1, overflowY: 'auto', padding: '24px 28px' }}>
       <PageTitle title="프로그램 관리" breadcrumb={['프로그램', '프로그램 관리']} />
 
-      <div style={{ background: '#fff', borderRadius: 12, padding: 20 }}>
-
       {/* 상단 2열: 참여율 + 월 캘린더 */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16, alignItems: 'start' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', background: '#fff' }}>
-          <tbody>
-            {([
-              ['참여율(전체)', pct(ovStats.part, ovStats.total)],
-              ['참여율(남)',   pct(ovStats.maleP, ovStats.maleT)],
-              ['참여율(여)',   pct(ovStats.femP,  ovStats.femT)],
-            ] as [string, string][]).map(([label, val]) => (
-              <tr key={label}>
-                <td style={{ ...ovTh, width: '45%' }}>{label}</td>
-                <td style={ovTd}>{val}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '12px 14px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+            <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
+            <span style={{ fontSize: 14, fontWeight: 700 }}>참여율</span>
+          </div>
+          <table style={{ width: '100%', borderCollapse: 'collapse', background: '#fff' }}>
+            <tbody>
+              {([
+                ['참여율(전체)', pct(ovStats.part, ovStats.total)],
+                ['참여율(남)',   pct(ovStats.maleP, ovStats.maleT)],
+                ['참여율(여)',   pct(ovStats.femP,  ovStats.femT)],
+              ] as [string, string][]).map(([label, val]) => (
+                <tr key={label}>
+                  <td style={{ ...ovTh, width: '45%' }}>{label}</td>
+                  <td style={ovTd}>{val}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
 
         <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '14px 16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16, marginBottom: 12 }}>
@@ -114,58 +119,77 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram 
 
       {/* 중단 2열: 구분별 현황 + 조건검색 */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16, alignItems: 'start' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', background: '#fff' }}>
-          <thead>
-            <tr>
-              <th style={ovTh}>구분</th>
-              {CATEGORIES.map(c => <th key={c.id} style={ovTh}>{c.label}</th>)}
-            </tr>
-          </thead>
-          <tbody>
-            {([
-              ['P/G 개수', CATEGORIES.map(c => catPrograms(c.id).length || '')],
-              ['대상/일반', CATEGORIES.map(c => {
-                const ids = new Set(catPrograms(c.id).flatMap(p => p.participantStudentIds));
-                const w = students.filter(s => ids.has(s.id) && isWelfare(s)).length;
-                const r = students.filter(s => ids.has(s.id) && !isWelfare(s)).length;
-                return ids.size > 0 ? `${w}/${r}` : '';
-              })],
-              ['성인', CATEGORIES.map(() => '')],
-            ] as [string, (string | number)[]][]).map(([label, vals]) => (
-              <tr key={label}>
-                <td style={ovTh}>{label}</td>
-                {(vals as (string | number)[]).map((v, i) => <td key={i} style={ovTd}>{v}</td>)}
+        <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '12px 14px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+            <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
+            <span style={{ fontSize: 14, fontWeight: 700 }}>구분별 현황</span>
+          </div>
+          <table style={{ width: '100%', borderCollapse: 'collapse', background: '#fff' }}>
+            <thead>
+              <tr>
+                <th style={ovTh}>구분</th>
+                {CATEGORIES.map(c => <th key={c.id} style={ovTh}>{c.label}</th>)}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {([
+                ['P/G 개수', CATEGORIES.map(c => catPrograms(c.id).length || '')],
+                ['대상/일반', CATEGORIES.map(c => {
+                  const ids = new Set(catPrograms(c.id).flatMap(p => p.participantStudentIds));
+                  const w = students.filter(s => ids.has(s.id) && isWelfare(s)).length;
+                  const r = students.filter(s => ids.has(s.id) && !isWelfare(s)).length;
+                  return ids.size > 0 ? `${w}/${r}` : '';
+                })],
+                ['성인', CATEGORIES.map(() => '')],
+              ] as [string, (string | number)[]][]).map(([label, vals]) => (
+                <tr key={label}>
+                  <td style={ovTh}>{label}</td>
+                  {(vals as (string | number)[]).map((v, i) => <td key={i} style={ovTd}>{v}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
 
-        <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '16px 18px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <div style={{ width: 4, height: 16, background: '#2A6EF0', borderRadius: 2 }} />
-              <span style={{ fontSize: 14, fontWeight: 700 }}>조건검색</span>
+        <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '12px 14px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+            <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
+            <span style={{ fontSize: 14, fontWeight: 700 }}>조건검색</span>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 10 }}>
+            <LabelBox>구분</LabelBox>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+              {CATEGORIES.map(cat => {
+                const active = filterCats[cat.label];
+                return (
+                  <button key={cat.id} onClick={() => setFilterCats(p => ({ ...p, [cat.label]: !p[cat.label] }))}
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 12px', borderRadius: 6, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit', border: `1.5px solid ${active ? cat.color : 'rgba(17,17,17,0.32)'}`, background: active ? cat.bg : '#fff', color: active ? cat.color : 'var(--text)' }}>
+                    {cat.label}
+                  </button>
+                );
+              })}
             </div>
-            <button style={{ padding: '6px 18px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 7, fontSize: 13, cursor: 'pointer', fontFamily: 'inherit', fontWeight: 600 }}>조회</button>
           </div>
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
-            {CATEGORIES.map(cat => (
-              <CheckBtn key={cat.id} active={filterCats[cat.label]} onClick={() => setFilterCats(p => ({ ...p, [cat.label]: !p[cat.label] }))}>
-                {cat.label}
-              </CheckBtn>
-            ))}
-          </div>
-          <div style={{ display: 'flex', gap: 6 }}>
-            {STATUS_OPTIONS.map(s => (
-              <CheckBtn key={s} active={filterStatus[s]} onClick={() => setFilterStatus(p => ({ ...p, [s]: !p[s] }))}>
-                {s}
-              </CheckBtn>
-            ))}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <LabelBox>상태</LabelBox>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              {STATUS_OPTIONS.map(s => (
+                <CheckBtn key={s} active={filterStatus[s]} onClick={() => setFilterStatus(p => ({ ...p, [s]: !p[s] }))}>
+                  {s}
+                </CheckBtn>
+              ))}
+            </div>
           </div>
         </div>
       </div>
 
-      {/* 프로그램 목록 표 */}
+      {/* 프로그램 목록 표: 별도 흰 바탕 카드 */}
+      <div style={{ background: '#fff', border: '1px solid var(--border)', borderRadius: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '12px 14px' }}>
+          <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
+          <span style={{ fontSize: 14, fontWeight: 700 }}>프로그램 목록</span>
+        </div>
+        <div style={{ padding: '0 14px 14px' }}>
       <table style={{ width: '100%', borderCollapse: 'collapse', background: '#fff' }}>
         <thead>
           <tr>
@@ -227,7 +251,7 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram 
             })}
           </tbody>
         </table>
-
+        </div>
       </div>
     </div>
   );
