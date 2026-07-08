@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { BarChart3, Users } from 'lucide-react';
 import PageTitle from '../components/PageTitle';
+import LabelBox from '../components/LabelBox';
 import { auth } from '../firebase';
 import { readData } from '../lib/storage';
 import type { CounselingRecord, Student } from '../types';
@@ -41,7 +42,7 @@ const CbBtn: React.FC<{ active: boolean; onClick: () => void; children: React.Re
       display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
       width: 12, height: 12, borderRadius: 2, flexShrink: 0,
       background: active ? '#2A6EF0' : 'rgba(17,17,17,0.32)',
-      border: `1.5px solid ${active ? '#2A6EF0' : 'rgba(17,17,17,0.32)'}`,
+      border: 'none',
     }}>
       {active && (
         <svg width="8" height="6" viewBox="0 0 8 6" fill="none">
@@ -128,8 +129,8 @@ const CounselingPage: React.FC = () => {
   }, [records]);
   const counts = { enrolled: records.filter(r => r.enrolled !== false).length, transfer: records.filter(r => r.enrolled === false).length, all: records.length };
 
-  const thS: React.CSSProperties = { padding: '8px 10px', background: '#f8f9fa', border: '1px solid var(--border)', fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', textAlign: 'center', whiteSpace: 'nowrap' };
-  const tdS: React.CSSProperties = { padding: '8px 10px', border: '1px solid var(--border)', fontSize: 12, textAlign: 'center', verticalAlign: 'middle' };
+  const thS: React.CSSProperties = { padding: '6px 8px', background: '#F4F6FA', border: '1px solid var(--border)', fontSize: 11, fontWeight: 500, color: 'var(--text-muted)', textAlign: 'center', whiteSpace: 'nowrap' };
+  const tdS: React.CSSProperties = { padding: '6px 8px', border: '1px solid var(--border)', fontSize: 11, textAlign: 'center', verticalAlign: 'middle' };
 
   const closeModal = () => { setShowModal(false); setEditingRecord(null); };
 
@@ -162,7 +163,7 @@ const CounselingPage: React.FC = () => {
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontSize: 12, color: 'var(--text-muted)', width: 28 }}>학년</span>
+                <LabelBox width={44}>학년</LabelBox>
                 {['1','2','3'].map(g => (
                   <CbBtn key={g} active={filterGrade[g]} onClick={() => setFilterGrade(p => ({ ...p, [g]: !p[g] }))}>
                     {g}학년
@@ -170,17 +171,17 @@ const CounselingPage: React.FC = () => {
                 ))}
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <span style={{ fontSize: 12, color: 'var(--text-muted)', width: 28 }}>이름</span>
+                <LabelBox width={44}>이름</LabelBox>
                 <input value={filterName} onChange={e => setFilterName(e.target.value)} placeholder="이름"
                   style={{ padding: '5px 10px', border: '1px solid rgba(17,17,17,0.32)', borderRadius: 7, fontSize: 12, background: '#FFFFFF', fontFamily: 'inherit', outline: 'none', width: 120 }} />
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' as const }}>
-                <span style={{ fontSize: 12, color: 'var(--text-muted)', width: 28 }}>대상</span>
+                <LabelBox width={44}>대상</LabelBox>
                 {RELATION_OPTIONS.map(opt => {
                   const active = filterRelations[opt.key];
                   return (
                     <button key={opt.key} onClick={() => setFilterRelations(p => ({ ...p, [opt.key]: !p[opt.key] }))}
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 10px', borderRadius: 6, fontSize: 11, cursor: 'pointer', fontFamily: 'inherit', border: `1.5px solid ${active ? opt.color : 'rgba(17,17,17,0.32)'}`, background: active ? opt.bg : '#FFFFFF', color: active ? opt.color : 'var(--text)', whiteSpace: 'nowrap' as const }}>
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 10px', borderRadius: 6, fontSize: 11, cursor: 'pointer', fontFamily: 'inherit', border: `1px solid ${active ? opt.color : 'rgba(17,17,17,0.32)'}`, background: active ? opt.bg : '#FFFFFF', color: active ? opt.color : 'var(--text)', whiteSpace: 'nowrap' as const }}>
                       <span style={{ width: 13, height: 13, borderRadius: 3, background: opt.bg, color: opt.color, fontSize: 9, fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{opt.short}</span>
                       {opt.key}
                     </button>
@@ -263,8 +264,8 @@ const CounselingPage: React.FC = () => {
           </button>
         </div>
 
-        <div style={{ padding: '0 16px 16px' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed', background: '#fff', borderRadius: 10, overflow: 'hidden', border: '1px solid var(--border)' }}>
+        <div style={{ padding: '12px 14px' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
             <colgroup>
               <col style={{ width: '9%' }} />
               <col style={{ width: '8%' }} />

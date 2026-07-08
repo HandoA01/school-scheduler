@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { C_ALT, thS, tdS, EmptyTd, SectionTitle, PdfSaveButton, type ReportProps } from './report/reportUtils';
+import { useStudentStats } from '../lib/studentStats';
 
 // 부가설명 토글 버튼 + 메모창
 const MemoToggle: React.FC = () => {
@@ -25,6 +26,7 @@ export const YearlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, d
   const { startYear, startMonth } = dateRange;
   const periodLabel = `${startYear}학년도`;
   const monthLabel  = `${startMonth}월`;
+  const stat = useStudentStats();
 
   return (
     <div style={{ padding: '0 0 40px', position: 'relative' }}>
@@ -65,7 +67,25 @@ export const YearlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, d
             </tr>
           </thead>
           <tbody>
-            <tr>{Array.from({length:11},(_,i)=><EmptyTd key={i} h={40}/>)}</tr>
+            <tr>
+              <td style={tdS({height:40})}>{stat.total}</td>
+              <td style={tdS({height:40})}>{stat.기초}</td>
+              <td style={tdS({height:40})}>{stat.한부모}</td>
+              <td style={tdS({height:40})}>{stat.차상위}</td>
+              <td style={tdS({height:40})}>{stat.중위60}</td>
+              <td style={tdS({height:40})}>{stat.담임}</td>
+              <td style={tdS({height:40})}>
+                {stat.계}
+                <br />
+                <span style={{ fontSize: 9, color: '#888' }}>
+                  ({stat.total ? (stat.계 / stat.total * 100).toFixed(1) : '0.0'}%)
+                </span>
+              </td>
+              <td style={tdS({height:40})}>{stat.남일반}</td>
+              <td style={tdS({height:40})}>{stat.남우선}</td>
+              <td style={tdS({height:40})}>{stat.여일반}</td>
+              <td style={tdS({height:40})}>{stat.여우선}</td>
+            </tr>
           </tbody>
         </table>
         <MemoToggle />

@@ -5,6 +5,7 @@ interface Props {
   onChange: (value: string) => void;
   style?: React.CSSProperties;
   placeholder?: string;
+  split?: boolean;
 }
 
 const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
@@ -18,7 +19,7 @@ const parseD = (s: string): Date | null => {
   return isNaN(d.getTime()) ? null : d;
 };
 
-const CalendarPicker: React.FC<Props> = ({ value, onChange, style, placeholder }) => {
+const CalendarPicker: React.FC<Props> = ({ value, onChange, style, placeholder, split }) => {
   const [show, setShow] = useState(false);
   const [vy, setVy] = useState(new Date().getFullYear());
   const [vm, setVm] = useState(new Date().getMonth());
@@ -96,15 +97,31 @@ const CalendarPicker: React.FC<Props> = ({ value, onChange, style, placeholder }
     return 'none';
   };
 
+  const parts = value.split('~').map(s => s.trim());
+
   return (
     <div ref={ref} style={{ position: 'relative', flex: 1 }}>
-      <input
-        readOnly
-        value={value}
-        onClick={() => setShow(s => !s)}
-        placeholder={placeholder || 'YYYY.MM.DD ~ YYYY.MM.DD'}
-        style={{ ...style, cursor: 'pointer', caretColor: 'transparent' }}
-      />
+      {split ? (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <input
+            readOnly value={parts[0] || ''} onClick={() => setShow(s => !s)}
+            placeholder="시작일" style={{ ...style, cursor: 'pointer', caretColor: 'transparent', flex: 1 }}
+          />
+          <span style={{ color: 'var(--text-muted)', fontSize: 12 }}>~</span>
+          <input
+            readOnly value={parts[1] || ''} onClick={() => setShow(s => !s)}
+            placeholder="종료일" style={{ ...style, cursor: 'pointer', caretColor: 'transparent', flex: 1 }}
+          />
+        </div>
+      ) : (
+        <input
+          readOnly
+          value={value}
+          onClick={() => setShow(s => !s)}
+          placeholder={placeholder || 'YYYY.MM.DD ~ YYYY.MM.DD'}
+          style={{ ...style, cursor: 'pointer', caretColor: 'transparent' }}
+        />
+      )}
       {show && (
         <div style={{
           position: 'absolute', top: '100%', left: 0, zIndex: 200, marginTop: 4,

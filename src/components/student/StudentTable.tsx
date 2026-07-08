@@ -12,15 +12,9 @@ interface Props {
 }
 
 const thBase: React.CSSProperties = {
-  padding: '5px 4px', background: '#EBF2FF', color: '#0C447C',
-  border: '0.5px solid #b5d4f4', textAlign: 'center', fontWeight: 500,
+  padding: '5px 4px', background: '#F4F6FA', color: 'var(--text-muted)',
+  border: '1px solid var(--border)', textAlign: 'center', fontWeight: 500,
   fontSize: 11, whiteSpace: 'pre-line', verticalAlign: 'middle',
-};
-const thGreen: React.CSSProperties = {
-  ...thBase, background: '#dcfce7', color: '#166534',
-};
-const thAmber: React.CSSProperties = {
-  ...thBase, background: '#fef3c7', color: '#92400e',
 };
 const COL_WIDTHS: Record<string, number> = {
   grade: 48, cls: 44, num: 52, name: 68, gender: 48,
@@ -31,7 +25,7 @@ const COL_WIDTHS: Record<string, number> = {
 const DEFAULT_COL_WIDTH = 74;
 
 const tdBase: React.CSSProperties = {
-  padding: '4px 3px', border: '0.5px solid var(--border)',
+  padding: '4px 3px', border: '1px solid var(--border)',
   textAlign: 'center', fontSize: 11, color: 'var(--text)',
   verticalAlign: 'middle',
 };
@@ -43,25 +37,9 @@ const thVertical: React.CSSProperties = {
   padding: '8px 2px',
   whiteSpace: 'nowrap',
 };
-const thGreenVertical: React.CSSProperties = {
-  ...thGreen,
-  writingMode: 'vertical-rl' as const,
-  textOrientation: 'mixed' as const,
-  padding: '8px 2px',
-  whiteSpace: 'nowrap',
-};
-const thAmberVertical: React.CSSProperties = {
-  ...thAmber,
-  writingMode: 'vertical-rl' as const,
-  textOrientation: 'mixed' as const,
-  padding: '8px 2px',
-  whiteSpace: 'nowrap',
-};
-
 const GROUP_META: Record<string, { label: string; th: React.CSSProperties; thVertical: React.CSSProperties }> = {
-  '교육복지': { label: '교육복지 대상유형',     th: thBase,  thVertical },
-  '위기군':   { label: '학습 정서 행동 위기군', th: thGreen, thVertical: thGreenVertical },
-  '가정유형': { label: '가정유형(일반 포함)',   th: thAmber, thVertical: thAmberVertical },
+  '교육복지': { label: '교육복지 대상유형',     th: thBase, thVertical },
+  '위기군':   { label: '학습 정서 행동 위기군', th: thBase, thVertical },
 };
 
 function formatBirthDate(raw: string | undefined): string {
@@ -149,7 +127,7 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
   const tableKey = activeCols.map(c => c.key).join(',');
 
   return (
-    <div id="student-print-area" style={{ overflowX: 'auto' }}>
+    <div id="student-print-area" style={{ overflowX: 'auto', overflowY: 'hidden' }}>
       <table key={tableKey} style={{ borderCollapse: 'collapse', fontSize: 11, tableLayout: 'fixed' }}>
         <colgroup>
           {editMode && <col style={{ width: 28 }} />}
@@ -186,7 +164,7 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
           ) : (
             displayData.map(s => (
               <tr key={s.id}
-                style={{ background: editMode ? '#fffde7' : '#f8f9fb', cursor: 'pointer' }}
+                style={{ background: editMode ? '#fffde7' : '#fff', cursor: 'pointer' }}
                 onClick={() => !editMode && onRowClick(s)}>
                 {editMode && (
                   <td style={tdBase}>
