@@ -4,6 +4,7 @@ import { auth } from '../firebase';
 import type { Student } from '../types';
 import { RESOURCE_CATEGORIES, EMPTY_RESOURCE_FORM, type ResourceRecord, type ResourceCategoryId } from '../constants/resource';
 import { computeResourceStats } from '../lib/resourceStats';
+import { byGradeClsNumName } from '../lib/sortOrder';
 import PageTitle from '../components/PageTitle';
 import ResourceFilters from '../components/resource/ResourceFilters';
 import ResourceTable from '../components/resource/ResourceTable';
@@ -70,7 +71,8 @@ const ResourceLinkagePage: React.FC = () => {
     if (orgSearch.trim() && !r.orgName.includes(orgSearch.trim())) return false;
     if (nameSearch.trim() && !r.name.includes(nameSearch.trim())) return false;
     return true;
-  }), [editMode, editDraft, records, catFilter, orgSearch, nameSearch]);
+  }).sort(byGradeClsNumName(r => ({ grade: r.grade, cls: r.cls, name: r.name }))),
+  [editMode, editDraft, records, catFilter, orgSearch, nameSearch]);
 
   const startEdit = () => { setEditDraft(records.map(r => ({ ...r }))); setEditMode(true); };
   const cancelEdit = () => setEditMode(false);
@@ -158,14 +160,6 @@ const ResourceLinkagePage: React.FC = () => {
         />
       </div>
 
-      {editMode && (
-        <div style={{ marginBottom: 12 }}>
-          <button onClick={addRow} style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 12px', border: '0.5px solid var(--border)', borderRadius: 7, fontSize: 12, cursor: 'pointer', background: 'var(--surface-2)', color: 'var(--text)' }}>
-            + 행 추가
-          </button>
-        </div>
-      )}
-
       <ResourceTable
         rows={filtered}
         editMode={editMode}
@@ -173,6 +167,7 @@ const ResourceLinkagePage: React.FC = () => {
         onCellChange={handleCellChange}
         onTogglePerformance={togglePerformance}
         onDeleteRow={deleteRow}
+        onAddRow={addRow}
       />
     </div>
   );

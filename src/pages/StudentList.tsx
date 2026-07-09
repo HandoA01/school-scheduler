@@ -5,6 +5,7 @@ import type { Student } from '../types';
 import { ALL_COLS } from '../constants/student';
 import { readData, writeData } from '../lib/storage';
 import { computeStudentStats } from '../lib/studentStats';
+import { byGradeClsNumName } from '../lib/sortOrder';
 import { auth } from '../firebase';
 import StudentFilters, { FilterState } from '../components/student/StudentFilters';
 import StudentTable from '../components/student/StudentTable';
@@ -42,19 +43,19 @@ const Section: React.FC<{ title: string; action?: React.ReactNode; children: Rea
 
 // ─── 타입 ─────────────────────────────────────────────────────────────────────
 
-const StatGroup: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
-  <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '8px 10px', flexShrink: 0 }}>
+const StatGroup: React.FC<{ title: string; children: React.ReactNode; grow: number; minWidth: number }> = ({ title, children, grow, minWidth }) => (
+  <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '8px 10px', flex: `${grow} 1 0%`, minWidth }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 7 }}>
       <div style={{ width: 4, height: 14, background: '#2A6EF0', borderRadius: 2 }} />
-      <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>{title}</span>
+      <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', whiteSpace: 'nowrap' }}>{title}</span>
     </div>
-    <div style={{ display: 'flex', gap: 5 }}>{children}</div>
+    <div style={{ display: 'flex', alignItems: 'stretch', gap: 5 }}>{children}</div>
   </div>
 );
 
-const StatCard: React.FC<{ label: string; value: number; width?: number }> = ({ label, value, width = 60 }) => (
-  <div style={{ width, flexShrink: 0, border: '1px solid #E7E7ED', borderRadius: 10, overflow: 'hidden' }}>
-    <div style={{ padding: '5px 4px', background: '#F8F9FB', textAlign: 'center', fontSize: 11, color: 'var(--text-muted)', whiteSpace: 'pre-line', lineHeight: 1.3, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 36 }}>{label}</div>
+const StatCard: React.FC<{ label: string; value: number; minWidth?: number }> = ({ label, value, minWidth = 48 }) => (
+  <div style={{ flex: '1 1 0%', minWidth, border: '1px solid #E7E7ED', borderRadius: 10, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ flex: 1, padding: '5px 4px', background: '#F8F9FB', textAlign: 'center', fontSize: 11, color: 'var(--text-muted)', whiteSpace: 'pre-line', lineHeight: 1.3, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 36 }}>{label}</div>
     <div style={{ borderTop: '1px solid #E7E7ED', background: '#fff', padding: '6px 4px', textAlign: 'center' }}>
       <span style={{ fontSize: 18, fontWeight: 400, color: 'var(--text)' }}>{value}</span>
     </div>
@@ -175,15 +176,7 @@ const StudentList: React.FC = () => {
   const counts = { enrolled: students.filter(s => s.enrolled).length, transfer: students.filter(s => !s.enrolled).length, all: students.length };
 
   const sortStudents = (arr: Student[]) =>
-    [...arr].sort((a, b) => {
-      const ga = Number((a as any).grade ?? 0) || 0;
-      const gb = Number((b as any).grade ?? 0) || 0;
-      if (ga !== gb) return ga - gb;
-      const ca = Number((a as any).cls ?? (a as any).class ?? 0) || 0;
-      const cb = Number((b as any).cls ?? (b as any).class ?? 0) || 0;
-      if (ca !== cb) return ca - cb;
-      return a.name.localeCompare(b.name, 'ko');
-    });
+    [...arr].sort(byGradeClsNumName(s => ({ grade: s.grade, cls: s.cls, num: s.num, name: s.name })));
 
   const activeCols = ALL_COLS.filter(c => visibleCols.has(c.key));
   const displayData = sortStudents(editMode ? editDraft : filtered).map(s => ({
@@ -265,10 +258,10 @@ const StudentList: React.FC = () => {
 
       {/* 1. 학생현황 */}
       <Section title="2026학년도 학생현황">
-        <div style={{ display: 'flex', gap: 6, alignItems: 'stretch', justifyContent: 'center' }}>
+        <div style={{ display: 'flex', gap: 6, alignItems: 'stretch', justifyContent: 'flex-start', overflowX: 'auto', overflowY: 'hidden' }}>
           {/* 우선지원학생수 */}
-          <div style={{ background: '#2A6EF0', borderRadius: 14, padding: '14px 22px', minWidth: 115, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#fff', gap: 6, flexShrink: 0 }}>
-            <span style={{ fontSize: 15, fontWeight: 500, textAlign: 'center', lineHeight: 1.3 }}>우선지원학생수</span>
+          <div style={{ background: '#2A6EF0', borderRadius: 14, padding: '14px 22px', flex: '1 1 0%', minWidth: 100, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#fff', gap: 6 }}>
+            <span style={{ fontSize: 15, fontWeight: 500, textAlign: 'center', lineHeight: 1.3, whiteSpace: 'nowrap' }}>우선지원학생수</span>
             <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10 }}>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 3 }}>
                 <span style={{ fontSize: 36, fontWeight: 800, lineHeight: 1 }}>{stat.계}</span>
@@ -277,26 +270,26 @@ const StudentList: React.FC = () => {
               <Users size={18} color="rgba(255,255,255,0.85)" style={{ marginBottom: 3 }} />
             </div>
           </div>
-          <StatGroup title="교육복지 우선지원사업 학생현황">
+          <StatGroup title="교육복지 우선지원사업 학생현황" grow={4} minWidth={229}>
             <StatCard label={"기초생활\n수급"} value={stat.기초} />
             <StatCard label={"법정\n한부모"} value={stat.한부모} />
             <StatCard label={"법정\n차상위"} value={stat.차상위} />
             <StatCard label={"중위소득\n60% 이하"} value={stat.중위60} />
           </StatGroup>
-          <StatGroup title="비법정대상자">
+          <StatGroup title="비법정대상자" grow={2} minWidth={123}>
             <StatCard label={"학교장\n추천"} value={stat.담임} />
             <StatCard label={"잠재적\n지원대상"} value={stat.잠재적지원대상} />
           </StatGroup>
-          <StatGroup title="가정유형(일반 포함)">
+          <StatGroup title="가정유형(일반 포함)" grow={4} minWidth={229}>
             <StatCard label={"한부모\n가정"} value={stat.hh한부모} />
             <StatCard label={"조부모\n가정"} value={stat.hh조부모} />
             <StatCard label={"다문화\n가정"} value={stat.hh다문화} />
             <StatCard label={"다자녀\n가정"} value={stat.hh다자녀} />
           </StatGroup>
-          <StatGroup title="학생 관리 유형">
-            <StatCard label={"PM\n(프로그램)"} value={stat.PM} width={74} />
-            <StatCard label={"W'er"} value={stat.Wer} width={74} />
-            <StatCard label={"Agt\n(기관연계)"} value={stat.Agt} width={74} />
+          <StatGroup title="학생 관리 유형" grow={3} minWidth={242}>
+            <StatCard label={"PM\n(프로그램)"} value={stat.PM} minWidth={70} />
+            <StatCard label={"W'er"} value={stat.Wer} minWidth={70} />
+            <StatCard label={"Agt\n(기관연계)"} value={stat.Agt} minWidth={70} />
           </StatGroup>
         </div>
       </Section>

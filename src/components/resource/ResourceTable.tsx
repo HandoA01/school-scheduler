@@ -31,6 +31,7 @@ interface Props {
   onCellChange: (id: string, patch: Partial<ResourceRecord>) => void;
   onTogglePerformance: (id: string, next: boolean) => void;
   onDeleteRow: (id: string) => void;
+  onAddRow?: () => void;
 }
 
 const StudentNameCell: React.FC<{
@@ -83,15 +84,22 @@ const StudentNameCell: React.FC<{
   );
 };
 
-const ResourceTable: React.FC<Props> = ({ rows, editMode, students, onCellChange, onTogglePerformance, onDeleteRow }) => {
+const ResourceTable: React.FC<Props> = ({ rows, editMode, students, onCellChange, onTogglePerformance, onDeleteRow, onAddRow }) => {
   const catLabel = (id: string) => RESOURCE_CATEGORIES.find(c => c.id === id)?.label ?? id;
   const rowH = editMode ? ROW_H_EDIT : ROW_H;
 
   return (
     <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: 16, overflowX: 'auto' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-        <div style={{ width: 4, height: 16, background: '#2A6EF0', borderRadius: 2 }} />
-        <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>대상 학생 및 연계내용</span>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div style={{ width: 4, height: 16, background: '#2A6EF0', borderRadius: 2 }} />
+          <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>대상 학생 및 연계내용</span>
+        </div>
+        {editMode && onAddRow && (
+          <button onClick={onAddRow} style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 12px', border: '0.5px solid var(--border)', borderRadius: 7, fontSize: 12, cursor: 'pointer', background: 'var(--surface-2)', color: 'var(--text)' }}>
+            + 행 추가
+          </button>
+        )}
       </div>
       <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
         <colgroup>
