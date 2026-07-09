@@ -13,6 +13,45 @@ const WELFARE_HEADER_MAP: Record<string, keyof Student> = {
 
 const REQUIRED_HEADERS = ['학년', '반', '번호', '성명'];
 
+// 신청서 엑셀에서 앱이 실제로 값을 들고 있는 열만 내보낸다 (순번/신청구분/주민번호/
+// 심사결과/결재 등 앱에 저장하지 않는 행정 처리용 열은 애초에 포함하지 않음).
+export const APPLICATION_HEADER_ROW = [
+  '학년', '반', '번호', '성명',
+  ...Object.keys(WELFARE_HEADER_MAP),
+  '가구자격', '중위소득(%)',
+  '보호자_연락처', '우편번호', '주소',
+];
+
+export function buildStudentExportRows(students: Student[]): (string | number)[][] {
+  const headers = APPLICATION_HEADER_ROW;
+  const at = (label: string) => headers.indexOf(label);
+
+  const dataRows = students.map((s) => {
+    const row: (string | number)[] = Array(headers.length).fill('');
+    row[at('학년')] = s.grade;
+    row[at('반')] = s.cls;
+    row[at('번호')] = s.num;
+    row[at('성명')] = s.name;
+    row[at('가구자격')] = s.householdQual ?? '';
+    row[at('중위소득(%)')] = s.incomeRatio ?? '';
+
+    Object.entries(WELFARE_HEADER_MAP).forEach(([label, field]) => {
+      if ((s as any)[field]) row[at(label)] = '●';
+    });
+
+    const gradeData = (s as any).gradeData as Record<number, { guardianPhone?: string; zipCode?: string; address?: string }> | undefined;
+    const gd = gradeData?.[Number(s.grade)];
+    if (gd) {
+      row[at('보호자_연락처')] = gd.guardianPhone ?? '';
+      row[at('우편번호')] = gd.zipCode ?? '';
+      row[at('주소')] = gd.address ?? '';
+    }
+    return row;
+  });
+
+  return [headers, ...dataRows];
+}
+
 function parseResidentId(raw: string): { gender: '남' | '여' | null; birthDate: string } {
   const digits = (raw || '').replace(/[^0-9]/g, '');
   if (digits.length < 7) return { gender: null, birthDate: '' };
@@ -44,6 +83,33 @@ function findHeaderRow(rows: unknown[][]): number {
   return -1;
 }
 
+function findAllIndices(cells: string[], label: string): number[] {
+  const res: number[] = [];
+  cells.forEach((c, i) => { if (c === label) res.push(i); });
+  return res;
+}
+
+function sheetRows(workbook: XLSX.WorkBook, sheetNameHint: string): { sheet: XLSX.WorkSheet; rows: unknown[][] } {
+  const sheetName = workbook.SheetNames.find(n => n.includes(sheetNameHint)) ?? workbook.SheetNames[0];
+  const sheet = workbook.Sheets[sheetName];
+  const rows: unknown[][] = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+  return { sheet, rows };
+}
+
+/** 업로드된 워크북이 "반편성내역(진급)" 양식인지, 신청서(학생자격) 양식인지 판별한다.
+ *  반편성내역은 헤더 행에 학년/반/번호/성명이 이전반+진급학적로 두 번씩 나온다. */
+export function detectWorkbookKind(workbook: XLSX.WorkBook): 'promotion' | 'application' | 'unknown' {
+  const { rows } = sheetRows(workbook, '');
+  for (const row of rows) {
+    const cells = (row || []).map(c => String(c ?? '').trim());
+    if (!cells.includes('반') || !cells.includes('번호') || !cells.includes('성명')) continue;
+    const gradeCount = cells.filter(c => c === '학년').length;
+    if (gradeCount >= 2) return 'promotion';
+    if (gradeCount === 1) return 'application';
+  }
+  return 'unknown';
+}
+
 export interface ParsedStudent extends Student {
   gradeData?: Record<number, {
     class: number | null; number: number | null; householdQualification: string;
@@ -62,9 +128,7 @@ export interface ImportResult {
 
 export function parseStudentWorkbook(workbook: XLSX.WorkBook): ImportResult {
   const warnings: string[] = [];
-  const sheetName = workbook.SheetNames.find(n => n.includes('학생명단')) ?? workbook.SheetNames[0];
-  const sheet = workbook.Sheets[sheetName];
-  const rows: unknown[][] = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+  const { sheet, rows } = sheetRows(workbook, '학생명단');
 
   const headerRowIdx = findHeaderRow(rows);
   if (headerRowIdx === -1) {
@@ -149,4 +213,66 @@ export function parseStudentWorkbook(workbook: XLSX.WorkBook): ImportResult {
   }
 
   return { students, skipped, warnings };
+}
+
+// ─── 반편성내역(진급) 엑셀 ────────────────────────────────────────────────────
+
+export interface PromotionRow {
+  oldGrade: string; oldCls: string; oldNum: string; oldName: string;
+  newGrade: string; newCls: string; newNum: string; newName: string;
+}
+
+export interface PromotionResult {
+  rows: PromotionRow[];
+  warnings: string[];
+}
+
+export function parsePromotionWorkbook(workbook: XLSX.WorkBook): PromotionResult {
+  const { rows } = sheetRows(workbook, '반편성');
+
+  let headerRowIdx = -1;
+  let headers: string[] = [];
+  for (let i = 0; i < rows.length; i++) {
+    const cells = (rows[i] || []).map(c => String(c ?? '').trim());
+    const gradeCount = cells.filter(c => c === '학년').length;
+    if (gradeCount >= 2 && cells.includes('반') && cells.includes('번호') && cells.includes('성명')) {
+      headerRowIdx = i; headers = cells; break;
+    }
+  }
+  if (headerRowIdx === -1) {
+    return { rows: [], warnings: ['반편성내역 헤더 행(이전반/진급학적)을 찾지 못했습니다. 엑셀 양식을 확인해주세요.'] };
+  }
+
+  const gradeIdxs = findAllIndices(headers, '학년');
+  const clsIdxs = findAllIndices(headers, '반');
+  const numIdxs = findAllIndices(headers, '번호');
+  const nameIdxs = findAllIndices(headers, '성명');
+
+  const warnings: string[] = [];
+  if (gradeIdxs.length < 2 || clsIdxs.length < 2 || numIdxs.length < 2 || nameIdxs.length < 2) {
+    warnings.push('이전반/진급학적 열 중 일부를 찾지 못해 정확하지 않을 수 있습니다.');
+  }
+  const [oldGradeI, newGradeI] = gradeIdxs;
+  const [oldClsI, newClsI] = clsIdxs;
+  const [oldNumI, newNumI] = numIdxs;
+  const [oldNameI, newNameI] = nameIdxs;
+
+  const padNum = (v: string) => (v ? v.padStart(2, '0') : '');
+  const result: PromotionRow[] = [];
+
+  for (let r = headerRowIdx + 1; r < rows.length; r++) {
+    const row = (rows[r] || []) as unknown[];
+    const cell = (i: number | undefined) => (i === undefined || i === -1 ? '' : String(row[i] ?? '').trim());
+
+    const oldName = cell(oldNameI);
+    if (!oldName) continue; // 빈 행 / 이전반 정보 없는 행은 건너뜀
+
+    result.push({
+      oldGrade: cell(oldGradeI), oldCls: cell(oldClsI), oldNum: padNum(cell(oldNumI)), oldName,
+      newGrade: cell(newGradeI), newCls: cell(newClsI), newNum: padNum(cell(newNumI)),
+      newName: cell(newNameI) || oldName,
+    });
+  }
+
+  return { rows: result, warnings };
 }

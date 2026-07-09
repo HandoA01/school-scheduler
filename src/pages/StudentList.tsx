@@ -6,7 +6,7 @@ import { ALL_COLS } from '../constants/student';
 import { readData, writeData } from '../lib/storage';
 import { computeStudentStats } from '../lib/studentStats';
 import { byGradeClsNumName } from '../lib/sortOrder';
-import { parseStudentWorkbook } from '../lib/importStudentExcel';
+import { parseStudentWorkbook, parsePromotionWorkbook, detectWorkbookKind, buildStudentExportRows } from '../lib/importStudentExcel';
 import { auth } from '../firebase';
 import StudentFilters, { FilterState } from '../components/student/StudentFilters';
 import StudentTable from '../components/student/StudentTable';
@@ -228,17 +228,9 @@ const StudentList: React.FC = () => {
   const toggleCol = (key: string) => setVisibleCols(prev => { const n = new Set(prev); n.has(key) ? n.delete(key) : n.add(key); return n; });
 
   const importFileRef = useRef<HTMLInputElement>(null);
-  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    const uid = auth.currentUser?.uid;
-    if (!uid) return;
 
-    const buf = await file.arrayBuffer();
-    const wb = XLSX.read(buf, { type: 'array' });
+  const handleApplicationImport = async (wb: XLSX.WorkBook, uid: string) => {
     const { students: parsed, skipped, warnings } = parseStudentWorkbook(wb);
-
     if (parsed.length === 0) {
       alert(['불러올 학생 데이터를 찾지 못했습니다.', ...warnings].join('\n'));
       return;
@@ -271,13 +263,70 @@ const StudentList: React.FC = () => {
     alert([`${created}명 신규 추가, ${duplicated}명 중복(기존 학생과 일치)으로 무시${skipped ? `, ${skipped}건 형식 오류로 건너뜀` : ''}`, ...warnings].join('\n'));
   };
 
+  const handlePromotionImport = async (wb: XLSX.WorkBook, uid: string) => {
+    const { rows: promoRows, warnings } = parsePromotionWorkbook(wb);
+    if (promoRows.length === 0) {
+      alert(['반편성내역에서 진급 대상을 찾지 못했습니다.', ...warnings].join('\n'));
+      return;
+    }
+
+    const all = await readData<Student & { userId: string }>('students.json');
+    const mine = all.filter(s => s.userId === uid || s.userId === '');
+    const others = all.filter(s => !(s.userId === uid || s.userId === ''));
+
+    let promoted = 0, unmatched = 0;
+    const merged = mine.map(s => ({ ...s }));
+    promoRows.forEach(p => {
+      const idx = merged.findIndex(s => s.grade === p.oldGrade && s.cls === p.oldCls && s.num === p.oldNum && s.name === p.oldName);
+      if (idx === -1) { unmatched++; return; }
+
+      const target = merged[idx] as Student & { userId: string; gradeData?: Record<number, any> };
+      const oldGradeNum = Number(p.oldGrade) || 0;
+      const prevSnapshot = target.gradeData?.[oldGradeNum] ?? {};
+      target.gradeData = {
+        ...target.gradeData,
+        [oldGradeNum]: {
+          class: Number(p.oldCls) || null, number: Number(p.oldNum) || null,
+          householdQualification: target.householdQual, caseManagement: false,
+          contact: '', guardianPhone: '', studentPhone: '', zipCode: '', address: '',
+          riskLevel: '', strengths: '', difficulties: '', scholarships: '', opinion: '', memo: '',
+          ...prevSnapshot, // 이미 학년별 상세정보가 있으면 그 값을 우선 보존
+        },
+      };
+      target.grade = p.newGrade;
+      target.cls = p.newCls;
+      target.num = p.newNum;
+      target.name = p.newName;
+      promoted++;
+    });
+
+    await writeData('students.json', [...others, ...merged]);
+    await loadStudents();
+    alert([`${promoted}명 진급 반영, ${unmatched}명은 학생목록에 없어 무시`, ...warnings].join('\n'));
+  };
+
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const uid = auth.currentUser?.uid;
+    if (!uid) return;
+
+    const buf = await file.arrayBuffer();
+    const wb = XLSX.read(buf, { type: 'array' });
+    const kind = detectWorkbookKind(wb);
+
+    if (kind === 'promotion') await handlePromotionImport(wb, uid);
+    else if (kind === 'application') await handleApplicationImport(wb, uid);
+    else alert('엑셀 양식을 인식하지 못했습니다. 학생 신청서 또는 반편성내역 양식인지 확인해주세요.');
+  };
+
   const exportExcel = () => {
-    const headers = activeCols.map(c => c.label);
-    const rows = filtered.map(s => activeCols.map(c => { const v = (s as any)[c.key]; return typeof v === 'boolean' ? (v ? 'O' : '') : (v ?? ''); }));
-    const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+    const aoa = buildStudentExportRows(filtered);
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, '학생목록');
-    XLSX.writeFile(wb, '학생목록.xlsx');
+    XLSX.utils.book_append_sheet(wb, ws, '학생명단');
+    XLSX.writeFile(wb, '학생명단.xlsx');
   };
 
   const handlePrint = () => {
