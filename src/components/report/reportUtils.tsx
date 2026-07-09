@@ -11,12 +11,12 @@ export const C_ALT    = '#f0f4ff';
 
 export const thS = (extra?: React.CSSProperties): React.CSSProperties => ({
   border: `1px solid ${C_BORDER}`, padding: '5px 7px', background: C_HEADER,
-  fontSize: 11, fontWeight: 600, textAlign: 'center', whiteSpace: 'pre-line',
+  fontSize: 13, fontWeight: 600, textAlign: 'center', whiteSpace: 'pre-line',
   verticalAlign: 'middle', lineHeight: 1.4, ...extra,
 });
 
 export const tdS = (extra?: React.CSSProperties): React.CSSProperties => ({
-  border: `1px solid ${C_BORDER}`, padding: '4px 6px', fontSize: 11,
+  border: `1px solid ${C_BORDER}`, padding: '4px 6px', fontSize: 13,
   textAlign: 'center', verticalAlign: 'middle', height: 38, ...extra,
 });
 
@@ -29,7 +29,7 @@ export const EmptyTd: React.FC<{ h?: number }> = ({ h = 38 }) => (
 export const SectionTitle: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <div style={{ display: 'flex', alignItems: 'center', gap: 7, margin: '22px 0 8px' }}>
     <span style={{ width: 4, height: 18, background: '#2A6EF0', display: 'inline-block', borderRadius: 2 }} />
-    <span style={{ fontSize: 14, fontWeight: 700 }}>{children}</span>
+    <span style={{ fontSize: 16, fontWeight: 700 }}>{children}</span>
   </div>
 );
 
@@ -47,7 +47,7 @@ export const PdfSaveButton: React.FC = () => {
   return (
     <div style={{ position: 'absolute', top: 0, right: 0 }}>
       <button onClick={handleSavePDF}
-        style={{ padding: '9px 18px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
+        style={{ padding: '9px 18px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 8, fontSize: 15, fontWeight: 600, cursor: 'pointer' }}>
         📄 PDF로 저장
       </button>
     </div>

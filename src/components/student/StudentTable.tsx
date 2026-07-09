@@ -14,7 +14,7 @@ interface Props {
 const thBase: React.CSSProperties = {
   padding: '5px 4px', background: '#F4F6FA', color: 'var(--text-muted)',
   border: '1px solid var(--border)', textAlign: 'center', fontWeight: 500,
-  fontSize: 11, whiteSpace: 'pre-line', verticalAlign: 'middle',
+  fontSize: 13, whiteSpace: 'pre-line', verticalAlign: 'middle',
 };
 const COL_WIDTHS: Record<string, number> = {
   grade: 52, cls: 48, num: 56, name: 76, gender: 52,
@@ -27,7 +27,7 @@ const GROUP_COL_WIDTH = 34;
 
 const tdBase: React.CSSProperties = {
   padding: '4px 3px', border: '1px solid var(--border)',
-  textAlign: 'center', fontSize: 11, color: 'var(--text)',
+  textAlign: 'center', fontSize: 13, color: 'var(--text)',
   verticalAlign: 'middle',
 };
 
@@ -64,7 +64,7 @@ function renderCell(
 
   if (typeof val === 'boolean') {
     return (
-      <span style={{ color: '#2A6EF0', fontWeight: 600, fontSize: 14, userSelect: 'none' }}>
+      <span style={{ color: '#2A6EF0', fontWeight: 600, fontSize: 16, userSelect: 'none' }}>
         {val ? 'O' : ''}
       </span>
     );
@@ -77,7 +77,7 @@ function renderCell(
         onChange={e => onChange(key, e.target.value)}
         onClick={e => e.stopPropagation()}
         style={{ width: '100%', border: 'none', background: '#fffde7',
-          textAlign: 'center', fontSize: 11, color: 'var(--text)', padding: '1px 2px',
+          textAlign: 'center', fontSize: 13, color: 'var(--text)', padding: '1px 2px',
           minWidth: 30 }}
       />
     );
@@ -129,7 +129,7 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
 
   return (
     <div id="student-print-area" style={{ overflowX: 'auto', overflowY: 'hidden' }}>
-      <table key={tableKey} style={{ borderCollapse: 'collapse', fontSize: 11, tableLayout: 'fixed' }}>
+      <table key={tableKey} style={{ borderCollapse: 'collapse', fontSize: 13, tableLayout: 'fixed' }}>
         <colgroup>
           {editMode && <col style={{ width: 28 }} />}
           {activeCols.map(c => (
@@ -170,7 +170,7 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
                 {editMode && (
                   <td style={tdBase}>
                     <button onClick={e => { e.stopPropagation(); onDeleteRow(s.id); }}
-                      style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#E24B4A', fontSize: 13 }}>
+                      style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#E24B4A', fontSize: 15 }}>
                       ✕
                     </button>
                   </td>
@@ -197,7 +197,7 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
                               top: '110%', zIndex: 200, background: '#fff',
                               border: '1px solid #ccc', borderRadius: 6,
                               padding: '8px 14px', whiteSpace: 'nowrap',
-                              fontSize: 12, lineHeight: 1.7,
+                              fontSize: 14, lineHeight: 1.7,
                               boxShadow: '0 2px 10px rgba(0,0,0,0.15)',
                             }}>
                               동명이인이 존재합니다.<br />

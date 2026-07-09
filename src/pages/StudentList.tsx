@@ -24,7 +24,7 @@ const WELFARE_FIELD_MAP: Record<string, string> = {
 
 
 const HeaderBtn: React.FC<{ primary?: boolean; dark?: boolean; onClick?: () => void; children: React.ReactNode }> = ({ primary, dark, onClick, children }) => (
-  <button onClick={onClick} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 16px', borderRadius: 8, fontSize: 13, fontWeight: 500, cursor: 'pointer', border: 'none', background: primary ? '#2A6EF0' : dark ? '#1a1a2e' : 'var(--surface-2)', color: (primary || dark) ? '#fff' : 'var(--text)' }}>
+  <button onClick={onClick} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 16px', borderRadius: 8, fontSize: 15, fontWeight: 500, cursor: 'pointer', border: 'none', background: primary ? '#2A6EF0' : dark ? '#1a1a2e' : 'var(--surface-2)', color: (primary || dark) ? '#fff' : 'var(--text)' }}>
     {children}
   </button>
 );
@@ -34,7 +34,7 @@ const Section: React.FC<{ title: string; action?: React.ReactNode; children: Rea
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
-        <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>{title}</span>
+        <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>{title}</span>
       </div>
       {action}
     </div>
@@ -48,7 +48,7 @@ const StatGroup: React.FC<{ title: string; children: React.ReactNode; grow: numb
   <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '8px 10px', flex: `${grow} 1 0%`, minWidth }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 7 }}>
       <div style={{ width: 4, height: 14, background: '#2A6EF0', borderRadius: 2 }} />
-      <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', whiteSpace: 'nowrap' }}>{title}</span>
+      <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)', whiteSpace: 'nowrap' }}>{title}</span>
     </div>
     <div style={{ display: 'flex', alignItems: 'stretch', gap: 5 }}>{children}</div>
   </div>
@@ -56,9 +56,9 @@ const StatGroup: React.FC<{ title: string; children: React.ReactNode; grow: numb
 
 const StatCard: React.FC<{ label: string; value: number; minWidth?: number }> = ({ label, value, minWidth = 48 }) => (
   <div style={{ flex: '1 1 0%', minWidth, border: '1px solid #E7E7ED', borderRadius: 10, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-    <div style={{ flex: 1, padding: '5px 4px', background: '#F8F9FB', textAlign: 'center', fontSize: 11, color: 'var(--text-muted)', whiteSpace: 'pre-line', lineHeight: 1.3, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 36 }}>{label}</div>
+    <div style={{ flex: 1, padding: '5px 4px', background: '#F8F9FB', textAlign: 'center', fontSize: 13, color: 'var(--text-muted)', whiteSpace: 'pre-line', lineHeight: 1.3, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 36 }}>{label}</div>
     <div style={{ borderTop: '1px solid #E7E7ED', background: '#fff', padding: '6px 4px', textAlign: 'center' }}>
-      <span style={{ fontSize: 18, fontWeight: 400, color: 'var(--text)' }}>{value}</span>
+      <span style={{ fontSize: 20, fontWeight: 400, color: 'var(--text)' }}>{value}</span>
     </div>
   </div>
 );
@@ -357,11 +357,11 @@ const StudentList: React.FC = () => {
         <div style={{ display: 'flex', gap: 6, alignItems: 'stretch', justifyContent: 'flex-start', overflowX: 'auto', overflowY: 'hidden' }}>
           {/* 우선지원학생수 */}
           <div style={{ background: '#2A6EF0', borderRadius: 14, padding: '14px 22px', flex: '1 1 0%', minWidth: 100, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#fff', gap: 6 }}>
-            <span style={{ fontSize: 15, fontWeight: 500, textAlign: 'center', lineHeight: 1.3, whiteSpace: 'nowrap' }}>우선지원학생수</span>
+            <span style={{ fontSize: 17, fontWeight: 500, textAlign: 'center', lineHeight: 1.3, whiteSpace: 'nowrap' }}>우선지원학생수</span>
             <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10 }}>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 3 }}>
-                <span style={{ fontSize: 36, fontWeight: 800, lineHeight: 1 }}>{stat.계}</span>
-                <span style={{ fontSize: 15, fontWeight: 500 }}>명</span>
+                <span style={{ fontSize: 38, fontWeight: 800, lineHeight: 1 }}>{stat.계}</span>
+                <span style={{ fontSize: 17, fontWeight: 500 }}>명</span>
               </div>
               <Users size={18} color="rgba(255,255,255,0.85)" style={{ marginBottom: 3 }} />
             </div>
@@ -401,7 +401,7 @@ const StudentList: React.FC = () => {
           const active = statusTab === key;
           return (
             <button key={key} onClick={() => setStatusTab(key)}
-              style={{ padding: '8px 20px', fontSize: 13, cursor: 'pointer', fontFamily: 'inherit', border: 'none', borderRadius: 8, background: active ? '#2A6EF0' : 'transparent', color: active ? '#fff' : 'var(--text-muted)', fontWeight: active ? 500 : 400, transition: 'all 0.15s' }}>
+              style={{ padding: '8px 20px', fontSize: 15, cursor: 'pointer', fontFamily: 'inherit', border: 'none', borderRadius: 8, background: active ? '#2A6EF0' : 'transparent', color: active ? '#fff' : 'var(--text-muted)', fontWeight: active ? 500 : 400, transition: 'all 0.15s' }}>
               {label}({counts[key]})
             </button>
           );
@@ -412,27 +412,27 @@ const StudentList: React.FC = () => {
       <Section title="학생 목록" action={
         <div style={{ display: 'flex', gap: 6, alignItems: 'center', paddingRight: 14 }}>
           <div style={{ position: 'relative' }}>
-            <button onClick={() => setColPanelOpen(p => !p)} style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 12px', border: '0.5px solid var(--border)', borderRadius: 7, fontSize: 12, cursor: 'pointer', background: 'var(--surface-2)', color: 'var(--text)' }}>
+            <button onClick={() => setColPanelOpen(p => !p)} style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 12px', border: '0.5px solid var(--border)', borderRadius: 7, fontSize: 14, cursor: 'pointer', background: 'var(--surface-2)', color: 'var(--text)' }}>
               열 설정
             </button>
             {colPanelOpen && (
               <div style={{ position: 'absolute', right: 0, top: 'calc(100% + 4px)', background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 10, padding: 14, zIndex: 50, width: 280, boxShadow: '0 4px 16px rgba(0,0,0,.1)' }}>
-                <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--text)', marginBottom: 10 }}>표시할 열 선택</div>
+                <div style={{ fontSize: 14, fontWeight: 500, color: 'var(--text)', marginBottom: 10 }}>표시할 열 선택</div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
                   {ALL_COLS.filter(c => !c.always).map(c => (
-                    <label key={c.key} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, cursor: 'pointer', color: 'var(--text)' }}>
+                    <label key={c.key} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 13, cursor: 'pointer', color: 'var(--text)' }}>
                       <input type="checkbox" checked={visibleCols.has(c.key)} onChange={() => toggleCol(c.key)} style={{ accentColor: '#2A6EF0' }} />
                       {c.label}
                     </label>
                   ))}
                 </div>
-                <button onClick={() => setColPanelOpen(false)} style={{ width: '100%', marginTop: 10, padding: '6px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 6, fontSize: 12, cursor: 'pointer', fontWeight: 500 }}>닫기</button>
+                <button onClick={() => setColPanelOpen(false)} style={{ width: '100%', marginTop: 10, padding: '6px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 6, fontSize: 14, cursor: 'pointer', fontWeight: 500 }}>닫기</button>
               </div>
             )}
           </div>
           {editMode ? (
             <>
-              <button onClick={addRow} style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 12px', border: '0.5px solid var(--border)', borderRadius: 7, fontSize: 12, cursor: 'pointer', background: 'var(--surface-2)', color: 'var(--text)' }}>+ 행 추가</button>
+              <button onClick={addRow} style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 12px', border: '0.5px solid var(--border)', borderRadius: 7, fontSize: 14, cursor: 'pointer', background: 'var(--surface-2)', color: 'var(--text)' }}>+ 행 추가</button>
               <HeaderBtn onClick={cancelEdit}>취소</HeaderBtn>
               <HeaderBtn primary onClick={saveEdit}>저장</HeaderBtn>
             </>

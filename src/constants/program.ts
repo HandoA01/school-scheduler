@@ -1,24 +1,54 @@
 import type { Student } from '../types';
 
+export interface ProgramFile {
+  id: string;
+  name: string;
+  storedPath: string;
+}
+
+export interface AdultParticipant {
+  id: string;
+  name: string;
+}
+
+export interface CouncilRecord {
+  id: string;
+  date: string;
+  majorCategory: string;
+  minorCategory: string;
+  topic: string;
+  location: string;
+  method: string;
+  participants: string;
+  content: string;
+  results: string[];
+  followUp: string;
+  relatedStudent: string;
+  orgInfo: string;
+  relatedDoc: string;
+  note: string;
+  files: ProgramFile[];
+}
+
 export interface ProgramRecord {
   id: string;
   categoryId: string;
   name: string;
-  status: '진행중' | '종료' | '계획중';
   division: string;
   year: string;
-  participants: string;
   instructor: string;
   instructorContact: string;
   instructorFee: string;
   operationPeriod: string;
-  operationSchedule: string;
   operationSessions: string;
-  content: string;
   memo: string;
   budget: string;
   monthlyExpenses: Record<string, string>;
   participantStudentIds: string[];
+  adultParticipants: AdultParticipant[];
+  planFiles: ProgramFile[];
+  resultFiles: ProgramFile[];
+  councils: CouncilRecord[];
   sessionDates: string[];
   attendance: Record<string, boolean[]>;
   attendanceNotes: Record<string, string>;
@@ -32,19 +62,68 @@ export const CATEGORIES = [
   { id: 'cat-support', label: '운영지원', color: '#7b1fa2', bg: '#f3e5f5' },
 ];
 
-export const STATUS_OPTIONS: ProgramRecord['status'][] = ['진행중', '계획중', '종료'];
+export type ProgramStatus = '진행중' | '종료' | '계획중';
+export const STATUS_OPTIONS: ProgramStatus[] = ['진행중', '계획중', '종료'];
 export const DIVISION_OPTIONS = ['프로그램', '사례관리', '네트워크', '운영지원'];
 export const S1 = ['3', '4', '5', '6', '7', '8'];
 export const S2 = ['9', '10', '11', '12', '1', '2'];
 
+export const COUNCIL_MAJOR_OPTIONS = ['교내', '교외', '공동'];
+export const COUNCIL_MAJOR_COLORS: Record<string, { bg: string; color: string }> = {
+  '교내': { bg: '#dcfce7', color: '#16a34a' },
+  '교외': { bg: '#dbeafe', color: '#2A6EF0' },
+  '공동': { bg: '#fce7f3', color: '#9d174d' },
+};
+export const COUNCIL_MINOR_OPTIONS = ['소', '기타', '기관장', '지역', '사업'];
+export const COUNCIL_METHOD_OPTIONS = ['대면', '화상'];
+export const COUNCIL_RESULT_OPTIONS = ['학습능력', '학생지원', '공동사업', '협력관계형성'];
+export const COUNCIL_FOLLOWUP_OPTIONS = ['없음', '추가회의', '사례관리', '기타'];
+
+export const EMPTY_COUNCIL = (): Omit<CouncilRecord, 'id'> => ({
+  date: '', majorCategory: COUNCIL_MAJOR_OPTIONS[0], minorCategory: COUNCIL_MINOR_OPTIONS[0],
+  topic: '', location: '', method: COUNCIL_METHOD_OPTIONS[0], participants: '', content: '',
+  results: [], followUp: COUNCIL_FOLLOWUP_OPTIONS[0],
+  relatedStudent: '', orgInfo: '', relatedDoc: '', note: '', files: [],
+});
+
 export const EMPTY_FORM = (): Omit<ProgramRecord, 'id' | 'userId' | 'categoryId'> => ({
-  name: '새 프로그램', status: '계획중', division: '',
+  name: '새 프로그램', division: '',
   year: new Date().getFullYear().toString(),
-  participants: '', instructor: '', instructorContact: '', instructorFee: '',
-  operationPeriod: '', operationSchedule: '', operationSessions: '',
-  content: '', memo: '', budget: '', monthlyExpenses: {}, participantStudentIds: [],
+  instructor: '', instructorContact: '', instructorFee: '',
+  operationPeriod: '', operationSessions: '',
+  memo: '', budget: '', monthlyExpenses: {}, participantStudentIds: [],
+  adultParticipants: [], planFiles: [], resultFiles: [], councils: [],
   sessionDates: Array(12).fill(''), attendance: {}, attendanceNotes: {},
 });
+
+const parseOperationDate = (s: string): Date | null => {
+  const cleaned = s.trim().replace(/\./g, '-');
+  const d = new Date(cleaned);
+  return isNaN(d.getTime()) ? null : d;
+};
+
+export const getComputedStatus = (operationPeriod: string): ProgramStatus => {
+  const parts = (operationPeriod || '').split('~').map(s => s.trim());
+  const start = parseOperationDate(parts[0] || '');
+  if (!start) return '계획중';
+  const end = parts[1] ? parseOperationDate(parts[1]) : start;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  if (today < start) return '계획중';
+  if (end && today > end) return '종료';
+  return '진행중';
+};
+
+// 운영기간 종료월이 지나면(달이 바뀌면) 목록에서 숨김 — 종료 당월까지는 계속 노출
+export const isExpiredFromList = (operationPeriod: string): boolean => {
+  const parts = (operationPeriod || '').split('~').map(s => s.trim());
+  const end = parseOperationDate(parts[1] || parts[0] || '');
+  if (!end) return false;
+  const now = new Date();
+  const endYM = end.getFullYear() * 12 + end.getMonth();
+  const nowYM = now.getFullYear() * 12 + now.getMonth();
+  return nowYM > endYM;
+};
 
 export const isWelfare = (s: Student) =>
   !!(s.welfare_생계 || s.welfare_한부모 || s.welfare_차상위 || s.welfare_의료 ||

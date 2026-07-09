@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import type { Student } from '../types';
-import { CATEGORIES, STATUS_OPTIONS, S1, S2, isWelfare } from '../constants/program';
+import { CATEGORIES, STATUS_OPTIONS, S1, S2, isWelfare, getComputedStatus } from '../constants/program';
 import type { ProgramRecord } from '../constants/program';
 import PageTitle from '../components/PageTitle';
 import LabelBox from '../components/LabelBox';
@@ -13,17 +13,17 @@ interface Props {
 
 const ovTh: React.CSSProperties = {
   padding: '8px 12px', background: '#F4F6FA', border: '1px solid #E7E7ED',
-  fontSize: 12, color: 'var(--text-muted)', fontWeight: 500, textAlign: 'center',
+  fontSize: 14, color: 'var(--text-muted)', fontWeight: 500, textAlign: 'center',
 };
 const ovTd: React.CSSProperties = {
   padding: '8px 12px', border: '1px solid #E7E7ED',
-  fontSize: 12, textAlign: 'center', color: 'var(--text)', background: '#fff',
+  fontSize: 14, textAlign: 'center', color: 'var(--text)', background: '#fff',
 };
 
 const CheckBtn: React.FC<{ active: boolean; onClick: () => void; children: React.ReactNode }> = ({ active, onClick, children }) => (
   <button onClick={onClick} style={{
     display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 12px',
-    borderRadius: 6, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit',
+    borderRadius: 6, fontSize: 14, cursor: 'pointer', fontFamily: 'inherit',
     border: `1.5px solid ${active ? '#2A6EF0' : 'rgba(17,17,17,0.32)'}`,
     background: '#fff', color: 'var(--text)',
   }}>
@@ -68,7 +68,7 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram 
   const filteredProgs = useMemo(() =>
     programs.filter(p => {
       const cat = CATEGORIES.find(c => c.id === p.categoryId);
-      return cat && filterCats[cat.label] && filterStatus[p.status];
+      return cat && filterCats[cat.label] && filterStatus[getComputedStatus(p.operationPeriod)];
     }), [programs, filterCats, filterStatus]);
 
   return (
@@ -80,7 +80,7 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram 
         <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '12px 14px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
             <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
-            <span style={{ fontSize: 14, fontWeight: 700 }}>참여율</span>
+            <span style={{ fontSize: 16, fontWeight: 700 }}>참여율</span>
           </div>
           <table style={{ width: '100%', borderCollapse: 'collapse', background: '#fff' }}>
             <tbody>
@@ -100,15 +100,15 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram 
 
         <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '14px 16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16, marginBottom: 12 }}>
-            <button onClick={() => setOvYear(y => y - 1)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 18, lineHeight: 1, padding: '4px 8px' }}>‹</button>
-            <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>{ovYear}년</span>
-            <button onClick={() => setOvYear(y => y + 1)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 18, lineHeight: 1, padding: '4px 8px' }}>›</button>
+            <button onClick={() => setOvYear(y => y - 1)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 20, lineHeight: 1, padding: '4px 8px' }}>‹</button>
+            <span style={{ fontSize: 18, fontWeight: 700, color: 'var(--text)' }}>{ovYear}년</span>
+            <button onClick={() => setOvYear(y => y + 1)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 20, lineHeight: 1, padding: '4px 8px' }}>›</button>
           </div>
           {[S1, S2].map((row, ri) => (
             <div key={ri} style={{ display: 'flex', gap: 6, marginBottom: ri === 0 ? 6 : 0 }}>
               {row.map(m => (
                 <button key={m} onClick={() => setOvMonth(m)}
-                  style={{ flex: 1, padding: '7px 4px', borderRadius: 7, border: '1px solid', fontSize: 12, cursor: 'pointer', fontFamily: 'inherit', fontWeight: ovMonth === m ? 600 : 400, borderColor: ovMonth === m ? '#2A6EF0' : '#E7E7ED', background: ovMonth === m ? '#2A6EF0' : '#fff', color: ovMonth === m ? '#fff' : 'var(--text)' }}>
+                  style={{ flex: 1, padding: '7px 4px', borderRadius: 7, border: '1px solid', fontSize: 14, cursor: 'pointer', fontFamily: 'inherit', fontWeight: ovMonth === m ? 600 : 400, borderColor: ovMonth === m ? '#2A6EF0' : '#E7E7ED', background: ovMonth === m ? '#2A6EF0' : '#fff', color: ovMonth === m ? '#fff' : 'var(--text)' }}>
                   {m}월
                 </button>
               ))}
@@ -122,7 +122,7 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram 
         <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '12px 14px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
             <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
-            <span style={{ fontSize: 14, fontWeight: 700 }}>구분별 현황</span>
+            <span style={{ fontSize: 16, fontWeight: 700 }}>구분별 현황</span>
           </div>
           <table style={{ width: '100%', borderCollapse: 'collapse', background: '#fff' }}>
             <thead>
@@ -140,7 +140,10 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram 
                   const r = students.filter(s => ids.has(s.id) && !isWelfare(s)).length;
                   return ids.size > 0 ? `${w}/${r}` : '';
                 })],
-                ['성인', CATEGORIES.map(() => '')],
+                ['성인', CATEGORIES.map(c => {
+                  const n = catPrograms(c.id).reduce((s, p) => s + (p.adultParticipants?.length || 0), 0);
+                  return n || '';
+                })],
               ] as [string, (string | number)[]][]).map(([label, vals]) => (
                 <tr key={label}>
                   <td style={ovTh}>{label}</td>
@@ -154,7 +157,7 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram 
         <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '12px 14px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
             <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
-            <span style={{ fontSize: 14, fontWeight: 700 }}>조건검색</span>
+            <span style={{ fontSize: 16, fontWeight: 700 }}>조건검색</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 10 }}>
             <LabelBox>구분</LabelBox>
@@ -163,7 +166,7 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram 
                 const active = filterCats[cat.label];
                 return (
                   <button key={cat.id} onClick={() => setFilterCats(p => ({ ...p, [cat.label]: !p[cat.label] }))}
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 12px', borderRadius: 6, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit', border: `1.5px solid ${active ? cat.color : 'rgba(17,17,17,0.32)'}`, background: active ? cat.bg : '#fff', color: active ? cat.color : 'var(--text)' }}>
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 12px', borderRadius: 6, fontSize: 14, cursor: 'pointer', fontFamily: 'inherit', border: `1.5px solid ${active ? cat.color : 'rgba(17,17,17,0.32)'}`, background: active ? cat.bg : '#fff', color: active ? cat.color : 'var(--text)' }}>
                     {cat.label}
                   </button>
                 );
@@ -187,7 +190,7 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram 
       <div style={{ background: '#fff', border: '1px solid var(--border)', borderRadius: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '12px 14px' }}>
           <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
-          <span style={{ fontSize: 14, fontWeight: 700 }}>프로그램 목록</span>
+          <span style={{ fontSize: 16, fontWeight: 700 }}>프로그램 목록</span>
         </div>
         <div style={{ padding: '0 14px 14px' }}>
       <table style={{ width: '100%', borderCollapse: 'collapse', background: '#fff' }}>
@@ -217,7 +220,7 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram 
                 return (
                   <tr key={`${cat.id}-empty`}>
                     <td style={{ ...ovTd, textAlign: 'center' }}>
-                      <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 10, fontSize: 11, fontWeight: 600, background: cat.bg, color: cat.color }}>{cat.label}</span>
+                      <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 10, fontSize: 13, fontWeight: 600, background: cat.bg, color: cat.color }}>{cat.label}</span>
                     </td>
                     {Array.from({ length: 9 }, (_, i) => <td key={i} style={{ ...ovTd, height: 38 }} />)}
                   </tr>
@@ -233,7 +236,7 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram 
                   <tr key={prog.id} onClick={() => onSelectProgram(prog.id)} style={{ cursor: 'pointer' }}>
                     {pi === 0 && (
                       <td rowSpan={progs.length} style={{ ...ovTd, textAlign: 'center', verticalAlign: 'middle' }}>
-                        <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 10, fontSize: 11, fontWeight: 600, background: cat.bg, color: cat.color }}>{cat.label}</span>
+                        <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 10, fontSize: 13, fontWeight: 600, background: cat.bg, color: cat.color }}>{cat.label}</span>
                       </td>
                     )}
                     <td style={{ ...ovTd, textAlign: 'left' }}>{prog.name}</td>

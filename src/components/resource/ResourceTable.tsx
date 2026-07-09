@@ -10,10 +10,10 @@ const ROW_H_EDIT = 64;
 
 const th: React.CSSProperties = {
   padding: '6px 8px', background: '#F4F6FA', border: '1px solid #E7E7ED',
-  fontSize: 11, color: 'var(--text-muted)', fontWeight: 700, textAlign: 'center', whiteSpace: 'pre-line',
+  fontSize: 13, color: 'var(--text-muted)', fontWeight: 700, textAlign: 'center', whiteSpace: 'pre-line',
 };
 const td: React.CSSProperties = {
-  border: '1px solid #E7E7ED', fontSize: 11, textAlign: 'center', color: 'var(--text)', padding: '0 6px',
+  border: '1px solid #E7E7ED', fontSize: 13, textAlign: 'center', color: 'var(--text)', padding: '0 6px',
 };
 const cellBox = (h: number): React.CSSProperties => ({
   height: h, display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -21,7 +21,7 @@ const cellBox = (h: number): React.CSSProperties => ({
 });
 const editInputS: React.CSSProperties = {
   width: '100%', border: '1px solid #E7E7ED', borderRadius: 5, padding: '3px 5px',
-  fontSize: 11, fontFamily: 'inherit', textAlign: 'center', outline: 'none',
+  fontSize: 13, fontFamily: 'inherit', textAlign: 'center', outline: 'none',
 };
 
 interface Props {
@@ -71,7 +71,7 @@ const StudentNameCell: React.FC<{
                 onSelect({ studentId: s.id, name: s.name, grade: s.grade, cls: s.cls, householdQual: s.householdQual });
                 setSearch(''); setOpen(false);
               }}
-              style={{ padding: '5px 10px', fontSize: 11, cursor: 'pointer', textAlign: 'left' }}
+              style={{ padding: '5px 10px', fontSize: 13, cursor: 'pointer', textAlign: 'left' }}
               onMouseEnter={e => (e.currentTarget as HTMLDivElement).style.background = '#EBF2FF'}
               onMouseLeave={e => (e.currentTarget as HTMLDivElement).style.background = '#fff'}>
               {s.name} <span style={{ color: 'var(--text-muted)' }}>{s.grade}-{s.cls}</span>
@@ -93,10 +93,10 @@ const ResourceTable: React.FC<Props> = ({ rows, editMode, students, onCellChange
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <div style={{ width: 4, height: 16, background: '#2A6EF0', borderRadius: 2 }} />
-          <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>대상 학생 및 연계내용</span>
+          <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>대상 학생 및 연계내용</span>
         </div>
         {editMode && onAddRow && (
-          <button onClick={onAddRow} style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 12px', border: '0.5px solid var(--border)', borderRadius: 7, fontSize: 12, cursor: 'pointer', background: 'var(--surface-2)', color: 'var(--text)' }}>
+          <button onClick={onAddRow} style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 12px', border: '0.5px solid var(--border)', borderRadius: 7, fontSize: 14, cursor: 'pointer', background: 'var(--surface-2)', color: 'var(--text)' }}>
             + 행 추가
           </button>
         )}
@@ -149,13 +149,13 @@ const ResourceTable: React.FC<Props> = ({ rows, editMode, students, onCellChange
               <td style={{ ...td, textAlign: 'left' }}>
                 {editMode ? (
                   <div style={{ height: rowH, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 3, padding: '4px 0' }}>
-                    <input value={row.orgName} onChange={e => onCellChange(row.id, { orgName: e.target.value })} placeholder="기관명" style={{ ...editInputS, fontSize: 10, textAlign: 'left' }} />
+                    <input value={row.orgName} onChange={e => onCellChange(row.id, { orgName: e.target.value })} placeholder="기관명" style={{ ...editInputS, fontSize: 12, textAlign: 'left' }} />
                     <input value={row.content} onChange={e => onCellChange(row.id, { content: e.target.value })} placeholder="연계내용" style={{ ...editInputS, textAlign: 'left' }} />
                   </div>
                 ) : (
                   <div style={{ height: rowH, display: 'flex', flexDirection: 'column', justifyContent: 'center', overflow: 'hidden', padding: '2px 4px' }}>
-                    <span style={{ fontSize: 9, color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.orgName}</span>
-                    <span style={{ fontSize: 11, color: 'var(--text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={row.content}>{row.content}</span>
+                    <span style={{ fontSize: 11, color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.orgName}</span>
+                    <span style={{ fontSize: 13, color: 'var(--text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={row.content}>{row.content}</span>
                   </div>
                 )}
               </td>

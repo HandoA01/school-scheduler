@@ -39,7 +39,7 @@ const ToggleBtn: React.FC<{ active: boolean; onClick: () => void; wide?: boolean
     display: 'inline-flex', alignItems: 'center', gap: wide ? 8 : 5,
     padding: wide ? '3px 18px' : '3px 8px',
     minWidth: wide ? 58 : undefined,
-    borderRadius: 6, fontSize: 11, cursor: 'pointer',
+    borderRadius: 6, fontSize: 13, cursor: 'pointer',
     border: `1px solid ${active ? '#2A6EF0' : 'rgba(17,17,17,0.32)'}`,
     background: '#FFFFFF',
     color: 'var(--text)', whiteSpace: 'nowrap' as const,
@@ -51,7 +51,7 @@ const ToggleBtn: React.FC<{ active: boolean; onClick: () => void; wide?: boolean
 
 const selectStyle: React.CSSProperties = {
   padding: '5px 8px', border: '0.5px solid var(--border)', borderRadius: 7,
-  fontSize: 12, background: 'var(--surface-2)', color: 'var(--text)',
+  fontSize: 14, background: 'var(--surface-2)', color: 'var(--text)',
 };
 
 export default function StudentFilters({ filters, onChange }: Props) {

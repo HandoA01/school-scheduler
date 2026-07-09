@@ -10,18 +10,18 @@ import ResourceFilters from '../components/resource/ResourceFilters';
 import ResourceTable from '../components/resource/ResourceTable';
 
 const HeaderBtn: React.FC<{ primary?: boolean; onClick?: () => void; children: React.ReactNode }> = ({ primary, onClick, children }) => (
-  <button onClick={onClick} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 16px', borderRadius: 8, fontSize: 13, fontWeight: 500, cursor: 'pointer', border: 'none', background: primary ? '#2A6EF0' : 'var(--surface-2)', color: primary ? '#fff' : 'var(--text)' }}>
+  <button onClick={onClick} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 16px', borderRadius: 8, fontSize: 15, fontWeight: 500, cursor: 'pointer', border: 'none', background: primary ? '#2A6EF0' : 'var(--surface-2)', color: primary ? '#fff' : 'var(--text)' }}>
     {children}
   </button>
 );
 
 const statTh: React.CSSProperties = {
   padding: '8px 12px', background: '#F4F6FA', border: '1px solid #E7E7ED',
-  fontSize: 12, color: 'var(--text-muted)', fontWeight: 500, textAlign: 'center',
+  fontSize: 14, color: 'var(--text-muted)', fontWeight: 500, textAlign: 'center',
 };
 const statTd: React.CSSProperties = {
   padding: '10px 12px', border: '1px solid #E7E7ED',
-  fontSize: 14, textAlign: 'center', color: 'var(--text)', fontWeight: 400, background: '#fff',
+  fontSize: 16, textAlign: 'center', color: 'var(--text)', fontWeight: 400, background: '#fff',
 };
 
 const SEED_ROWS = (userId: string): ResourceRecord[] => [
@@ -127,7 +127,7 @@ const ResourceLinkagePage: React.FC = () => {
         <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: 16 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
             <div style={{ width: 4, height: 16, background: '#2A6EF0', borderRadius: 2 }} />
-            <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>{new Date().getFullYear()}년도 자원연계 지원금</span>
+            <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>{new Date().getFullYear()}년도 자원연계 지원금</span>
           </div>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
@@ -146,7 +146,7 @@ const ResourceLinkagePage: React.FC = () => {
               <tr>
                 <td style={{ ...statTd, fontWeight: 500, background: '#F8F9FB' }}>총 합계</td>
                 <td style={statTd} colSpan={2}>{stat.grandTotal.toLocaleString()} 원</td>
-                <td style={{ ...statTd, fontSize: 12, fontWeight: 500 }}>총인원 {stat.totalHeadcount}명</td>
+                <td style={{ ...statTd, fontSize: 14, fontWeight: 500 }}>총인원 {stat.totalHeadcount}명</td>
               </tr>
             </tbody>
           </table>

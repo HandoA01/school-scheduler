@@ -42,7 +42,7 @@ function InputField({ label, type = "text", placeholder, value, onChange }: {
         />
         {isPassword && (
           <button onClick={() => setShow(p => !p)}
-            style={{ position: "absolute", right: 14, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "#A0A0B8", fontSize: 12, fontWeight: 600, padding: 0, fontFamily: "inherit" }}>
+            style={{ position: "absolute", right: 14, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "#A0A0B8", fontSize: 14, fontWeight: 600, padding: 0, fontFamily: "inherit" }}>
             {show ? "숨기기" : "보기"}
           </button>
         )}
@@ -193,9 +193,9 @@ function ResetPanel({ onGoLogin }: { onGoLogin: () => void }) {
       <p style={s.formSub}>가입 시 등록한 이메일로 재설정 링크를 보내드려요</p>
       {success ? (
         <div style={{ textAlign: "center", padding: "48px 0" }}>
-          <div style={{ fontSize: 48, marginBottom: 16 }}>📧</div>
-          <p style={{ fontSize: 15, fontWeight: 700, color: "#1A1A2E", marginBottom: 8 }}>이메일을 확인해주세요</p>
-          <p style={{ fontSize: 13, color: "#A0A0B8", marginBottom: 28 }}>비밀번호 재설정 링크가 발송됐어요</p>
+          <div style={{ fontSize: 50, marginBottom: 16 }}>📧</div>
+          <p style={{ fontSize: 17, fontWeight: 700, color: "#1A1A2E", marginBottom: 8 }}>이메일을 확인해주세요</p>
+          <p style={{ fontSize: 15, color: "#A0A0B8", marginBottom: 28 }}>비밀번호 재설정 링크가 발송됐어요</p>
           <button onClick={onGoLogin} style={{ ...s.primaryBtn, cursor: "pointer" }}>로그인으로 돌아가기</button>
         </div>
       ) : (
@@ -258,7 +258,7 @@ const s: Record<string, React.CSSProperties> = {
     overflow: "hidden",
   },
   leftTitle: {
-    fontSize: 38,
+    fontSize: 40,
     fontWeight: 800,
     color: "#fff",
     lineHeight: 1.25,
@@ -266,7 +266,7 @@ const s: Record<string, React.CSSProperties> = {
     letterSpacing: "-0.5px",
   },
   leftSub: {
-    fontSize: 14,
+    fontSize: 16,
     color: "rgba(255,255,255,0.78)",
     lineHeight: 1.85,
     margin: 0,
@@ -280,7 +280,7 @@ const s: Record<string, React.CSSProperties> = {
     gap: 10,
   },
   featureItem: {
-    fontSize: 13.5,
+    fontSize: 15.5,
     color: "rgba(255,255,255,0.82)",
     lineHeight: 1.5,
   },
@@ -299,21 +299,21 @@ const s: Record<string, React.CSSProperties> = {
     maxWidth: 420,
   },
   formTitle: {
-    fontSize: 30,
+    fontSize: 32,
     fontWeight: 800,
     color: "#1A1A2E",
     margin: "0 0 6px",
     letterSpacing: "-0.3px",
   },
   formSub: {
-    fontSize: 13.5,
+    fontSize: 15.5,
     color: "#888899",
     margin: 0,
   },
 
   /* 인풋 - 흰 배경, 둥근 모서리 */
   label: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: 600,
     color: "#3A3A55",
   },
@@ -322,7 +322,7 @@ const s: Record<string, React.CSSProperties> = {
     padding: "13px 16px",
     border: "1.5px solid #E2E2EC",
     borderRadius: 10,
-    fontSize: 14,
+    fontSize: 16,
     color: "#1A1A2E",
     background: "#fff",
     outline: "none",
@@ -339,7 +339,7 @@ const s: Record<string, React.CSSProperties> = {
     color: "#fff",
     border: "none",
     borderRadius: 10,
-    fontSize: 15,
+    fontSize: 17,
     fontWeight: 700,
     cursor: "pointer",
     transition: "background 0.18s",
@@ -348,7 +348,7 @@ const s: Record<string, React.CSSProperties> = {
 
   error: {
     marginTop: 12,
-    fontSize: 13,
+    fontSize: 15,
     color: "#D94F4F",
     background: "#FFF0F0",
     border: "1px solid #FFD5D5",
@@ -362,11 +362,11 @@ const s: Record<string, React.CSSProperties> = {
     margin: "24px 0 0",
   },
   dividerLine: { flex: 1, height: 1, background: "#D8D8E4" },
-  dividerText: { fontSize: 12, color: "#B0B0C4", whiteSpace: "nowrap" as const },
+  dividerText: { fontSize: 14, color: "#B0B0C4", whiteSpace: "nowrap" as const },
   switchText: {
     textAlign: "center" as const,
     marginTop: 16,
-    fontSize: 13,
+    fontSize: 15,
     color: "#888899",
   },
   link: {

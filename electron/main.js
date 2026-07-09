@@ -1,11 +1,15 @@
-const { app, BrowserWindow, ipcMain, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
 const path = require('path');
 const fs   = require('fs');
+const os   = require('os');
 
 const isDev = !app.isPackaged;
 
-const dataDir = path.join(app.getPath('desktop'), 'boksil-data');
+const dataDir = path.join(os.homedir(), 'Desktop', 'boksil-data');
 if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
+
+const attachmentsDir = path.join(dataDir, 'attachments');
+if (!fs.existsSync(attachmentsDir)) fs.mkdirSync(attachmentsDir, { recursive: true });
 
 // 필요한 파일 없으면 빈 배열로 자동 생성
 ['students.json', 'counseling.json', 'schedules.json'].forEach(filename => {
@@ -29,6 +33,34 @@ function writeJSON(filename, data) {
 function registerIPC() {
   ipcMain.handle('read-data', (_, filename) => readJSON(filename));
   ipcMain.handle('write-data', (_, filename, data) => { writeJSON(filename, data); return true; });
+
+  // 첨부파일 저장 (원본 파일을 attachments 폴더로 복사)
+  ipcMain.handle('save-attachment', async (_, sourcePath) => {
+    if (!sourcePath || !fs.existsSync(sourcePath)) return null;
+    const originalName = path.basename(sourcePath);
+    const storedName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${originalName}`;
+    fs.copyFileSync(sourcePath, path.join(attachmentsDir, storedName));
+    return { name: originalName, storedPath: path.join('attachments', storedName) };
+  });
+
+  // 첨부파일 열기
+  ipcMain.handle('open-attachment', (_, storedPath) => {
+    if (!storedPath) return;
+    shell.openPath(path.join(dataDir, storedPath));
+  });
+
+  // 화면 확대/축소 (Chromium 네이티브 줌 — 레이아웃까지 다시 계산되어 화면을 꽉 채움)
+  ipcMain.handle('zoom-set', (event, factor) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (!win) return null;
+    const clamped = Math.min(2, Math.max(0.5, factor));
+    win.webContents.setZoomFactor(clamped);
+    return clamped;
+  });
+  ipcMain.handle('zoom-get', event => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    return win ? win.webContents.getZoomFactor() : 1;
+  });
 
   // PDF 저장
   ipcMain.handle('save-pdf', async (event) => {
@@ -81,6 +113,7 @@ function createWindow() {
   }
 
   win.once('ready-to-show', () => win.show());
+  win.webContents.openDevTools();
 }
 
 app.whenReady().then(() => { registerIPC(); createWindow(); });
