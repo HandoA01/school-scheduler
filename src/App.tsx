@@ -9,12 +9,12 @@ import StudentList from "./pages/StudentList";
 import CounselingPage from "./pages/CounselingPage";
 import AdminPage from "./pages/AdminPage";
 import ProgramManagePage from "./pages/ProgramManagePage";
+import ResourceLinkagePage from "./pages/ResourceLinkagePage";
 import { useScheduleStore } from "./store/scheduleStore";
 import type { UserProfile } from "./types";
 
 const placeholderPages: Record<string, string> = {
   'students-case':     '사례관리',
-  'students-resource': '자원연계',
   'students-visit':    '가정방문',
   'network-meeting':   '협의회',
   'network-local':     '지역자원',
@@ -81,6 +81,8 @@ function App() {
         return <StudentList />;
       case 'students-counsel':
         return <CounselingPage />;
+      case 'students-resource':
+        return <ResourceLinkagePage />;
 
       // 프로그램
       case 'program':

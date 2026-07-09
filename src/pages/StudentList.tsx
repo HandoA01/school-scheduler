@@ -4,6 +4,7 @@ import * as XLSX from 'xlsx';
 import type { Student } from '../types';
 import { ALL_COLS } from '../constants/student';
 import { readData, writeData } from '../lib/storage';
+import { computeStudentStats } from '../lib/studentStats';
 import { auth } from '../firebase';
 import StudentFilters, { FilterState } from '../components/student/StudentFilters';
 import StudentTable from '../components/student/StudentTable';
@@ -26,36 +27,36 @@ const HeaderBtn: React.FC<{ primary?: boolean; dark?: boolean; onClick?: () => v
   </button>
 );
 
-const Section: React.FC<{ title: string; action?: React.ReactNode; noPad?: boolean; children: React.ReactNode }> = ({ title, action, noPad, children }) => (
-  <div style={{ background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 10, marginBottom: 14 }}>
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '11px 14px', borderBottom: '0.5px solid var(--border)' }}>
+const Section: React.FC<{ title: string; action?: React.ReactNode; children: React.ReactNode }> = ({ title, action, children }) => (
+  <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, marginBottom: 14 }}>
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '11px 14px', borderBottom: '1px solid var(--border)' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
         <span style={{ fontSize: 14, fontWeight: 500, color: 'var(--text)' }}>{title}</span>
       </div>
       {action}
     </div>
-    <div style={noPad ? { overflow: 'hidden', borderRadius: '0 0 10px 10px' } : { padding: '12px 14px' }}>{children}</div>
+    <div style={{ padding: '12px 14px' }}>{children}</div>
   </div>
 );
 
 // ─── 타입 ─────────────────────────────────────────────────────────────────────
 
 const StatGroup: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
-  <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '14px 14px', flexShrink: 0 }}>
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-      <div style={{ width: 4, height: 16, background: '#2A6EF0', borderRadius: 2 }} />
+  <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '8px 10px', flexShrink: 0 }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 7 }}>
+      <div style={{ width: 4, height: 14, background: '#2A6EF0', borderRadius: 2 }} />
       <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>{title}</span>
     </div>
-    <div style={{ display: 'flex', gap: 6 }}>{children}</div>
+    <div style={{ display: 'flex', gap: 5 }}>{children}</div>
   </div>
 );
 
-const StatCard: React.FC<{ label: string; value: number; width?: number }> = ({ label, value, width = 72 }) => (
+const StatCard: React.FC<{ label: string; value: number; width?: number }> = ({ label, value, width = 60 }) => (
   <div style={{ width, flexShrink: 0, border: '1px solid #E7E7ED', borderRadius: 10, overflow: 'hidden' }}>
-    <div style={{ padding: '8px 6px', background: '#F8F9FB', textAlign: 'center', fontSize: 12, color: 'var(--text-muted)', whiteSpace: 'pre-line', lineHeight: 1.4, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 50 }}>{label}</div>
-    <div style={{ borderTop: '1px solid #E7E7ED', background: '#fff', padding: '10px 6px', textAlign: 'center' }}>
-      <span style={{ fontSize: 20, fontWeight: 700, color: 'var(--text)' }}>{value}</span>
+    <div style={{ padding: '5px 4px', background: '#F8F9FB', textAlign: 'center', fontSize: 11, color: 'var(--text-muted)', whiteSpace: 'pre-line', lineHeight: 1.3, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 36 }}>{label}</div>
+    <div style={{ borderTop: '1px solid #E7E7ED', background: '#fff', padding: '6px 4px', textAlign: 'center' }}>
+      <span style={{ fontSize: 18, fontWeight: 400, color: 'var(--text)' }}>{value}</span>
     </div>
   </div>
 );
@@ -111,31 +112,16 @@ const StudentList: React.FC = () => {
     casecare: { yes: false, no: false },
   });
 
-  const hasWelfare = (s: Student) =>
-    s.welfare_생계 || s.welfare_한부모 || s.welfare_차상위 || s.welfare_의료 ||
-    s.welfare_주거 || s.welfare_교육 || s.welfare_다문화 || s.welfare_조손 || s.welfare_특수 || s.welfare_기국;
-
   const stat = useMemo(() => {
     const en = students.filter(s => s.enrolled !== false);
-    const hq = (s: Student) => (s.householdQual || '');
-    const 기초 = en.filter(s => hq(s).includes('생계')).length;
-    const 한부모 = en.filter(s => hq(s).includes('한부모')).length;
-    const 차상위 = en.filter(s => hq(s).includes('차상위')).length;
-    const 중위60 = en.filter(s => {
-      if (hq(s).includes('생계') || hq(s).includes('한부모') || hq(s).includes('차상위')) return false;
-      const r = parseFloat(s.incomeRatio); return !isNaN(r) && r <= 60;
-    }).length;
-    const 계 = 기초 + 한부모 + 차상위 + 중위60;
-    const 담임 = en.filter(s => (s.manageType || '').includes('추천')).length;
-    const 잠재적지원대상 = en.filter(s => { const r = parseFloat(s.incomeRatio); return !isNaN(r) && r > 60; }).length;
-    const 남일반 = en.filter(s => s.gender === '남' && !hasWelfare(s)).length;
-    const 남우선 = en.filter(s => s.gender === '남' && hasWelfare(s)).length;
-    const 여일반 = en.filter(s => s.gender === '여' && !hasWelfare(s)).length;
-    const 여우선 = en.filter(s => s.gender === '여' && hasWelfare(s)).length;
     const PM = en.filter(s => (s.manageType || '').includes('PM')).length;
     const Wer = en.filter(s => (s.manageType || '').includes("W'er")).length;
     const Agt = en.filter(s => (s.manageType || '').includes('Agt')).length;
-    return { total: en.length, 기초, 한부모, 차상위, 중위60, 담임, 잠재적지원대상, 계, 남일반, 남우선, 여일반, 여우선, PM, Wer, Agt };
+    const hh한부모 = en.filter(s => s.welfare_한부모).length;
+    const hh조부모 = en.filter(s => s.welfare_조손).length;
+    const hh다문화 = en.filter(s => s.welfare_다문화).length;
+    const hh다자녀 = en.filter(s => { const n = parseFloat(s.risk_형제수); return !isNaN(n) && n >= 2; }).length;
+    return { ...computeStudentStats(students), PM, Wer, Agt, hh한부모, hh조부모, hh다문화, hh다자녀 };
   }, [students]);
 
   const filtered = useMemo(() => students.filter(s => {
@@ -270,7 +256,7 @@ const StudentList: React.FC = () => {
   };
 
   return (
-    <div style={{ padding: 16, background: 'var(--bg)', minHeight: '100%' }}>
+    <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
       <PageTitle title="학생정보" breadcrumb={['학생관리', '학생정보']} actions={<>
         <HeaderBtn onClick={() => setShowCreateModal(true)}>+ 신규 입력</HeaderBtn>
         <HeaderBtn dark onClick={handlePrint}>프린터</HeaderBtn>
@@ -279,16 +265,16 @@ const StudentList: React.FC = () => {
 
       {/* 1. 학생현황 */}
       <Section title="1. 2026학년도 학생현황">
-        <div style={{ display: 'flex', gap: 10, alignItems: 'stretch', overflowX: 'auto' }}>
+        <div style={{ display: 'flex', gap: 6, alignItems: 'stretch', justifyContent: 'center' }}>
           {/* 우선지원학생수 */}
-          <div style={{ background: '#2A6EF0', borderRadius: 14, padding: '22px 60px', minWidth: 180, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#fff', gap: 10, flexShrink: 0 }}>
-            <span style={{ fontSize: 20, fontWeight: 500, textAlign: 'center', lineHeight: 1.4 }}>우선지원학생수</span>
-            <div style={{ display: 'flex', alignItems: 'flex-end', gap: 14 }}>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
-                <span style={{ fontSize: 60, fontWeight: 700, lineHeight: 1 }}>{stat.계}</span>
-                <span style={{ fontSize: 20, fontWeight: 500 }}>명</span>
+          <div style={{ background: '#2A6EF0', borderRadius: 14, padding: '14px 22px', minWidth: 115, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#fff', gap: 6, flexShrink: 0 }}>
+            <span style={{ fontSize: 15, fontWeight: 500, textAlign: 'center', lineHeight: 1.3 }}>우선지원학생수</span>
+            <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10 }}>
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: 3 }}>
+                <span style={{ fontSize: 36, fontWeight: 800, lineHeight: 1 }}>{stat.계}</span>
+                <span style={{ fontSize: 15, fontWeight: 500 }}>명</span>
               </div>
-              <Users size={22} color="rgba(255,255,255,0.85)" style={{ marginBottom: 4 }} />
+              <Users size={18} color="rgba(255,255,255,0.85)" style={{ marginBottom: 3 }} />
             </div>
           </div>
           <StatGroup title="교육복지 우선지원사업 학생현황">
@@ -298,13 +284,19 @@ const StudentList: React.FC = () => {
             <StatCard label={"중위소득\n60% 이하"} value={stat.중위60} />
           </StatGroup>
           <StatGroup title="비법정대상자">
-            <StatCard label={"담임\n추천"} value={stat.담임} />
+            <StatCard label={"학교장\n추천"} value={stat.담임} />
             <StatCard label={"잠재적\n지원대상"} value={stat.잠재적지원대상} />
           </StatGroup>
+          <StatGroup title="가정유형(일반 포함)">
+            <StatCard label={"한부모\n가정"} value={stat.hh한부모} />
+            <StatCard label={"조부모\n가정"} value={stat.hh조부모} />
+            <StatCard label={"다문화\n가정"} value={stat.hh다문화} />
+            <StatCard label={"다자녀\n가정"} value={stat.hh다자녀} />
+          </StatGroup>
           <StatGroup title="학생 관리 유형">
-            <StatCard label={"PM\n(프로그램 관리)"} value={stat.PM} width={95} />
-            <StatCard label={"W'er"} value={stat.Wer} width={95} />
-            <StatCard label={"Agt\n(기관연계)"} value={stat.Agt} width={95} />
+            <StatCard label={"PM\n(프로그램)"} value={stat.PM} width={74} />
+            <StatCard label={"W'er"} value={stat.Wer} width={74} />
+            <StatCard label={"Agt\n(기관연계)"} value={stat.Agt} width={74} />
           </StatGroup>
         </div>
       </Section>
@@ -328,7 +320,7 @@ const StudentList: React.FC = () => {
       </div>
 
       {/* 3. 학생 목록 */}
-      <Section title="3. 학생 목록" noPad action={
+      <Section title="3. 학생 목록" action={
         <div style={{ display: 'flex', gap: 6, alignItems: 'center', paddingRight: 14 }}>
           <div style={{ position: 'relative' }}>
             <button onClick={() => setColPanelOpen(p => !p)} style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 12px', border: '0.5px solid var(--border)', borderRadius: 7, fontSize: 12, cursor: 'pointer', background: 'var(--surface-2)', color: 'var(--text)' }}>

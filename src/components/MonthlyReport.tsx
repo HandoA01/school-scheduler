@@ -1,9 +1,11 @@
 import React, { useRef, useState } from 'react';
 import { C_BORDER, C_ALT, thS, tdS, EmptyTd, SectionTitle, PdfSaveButton, type ReportProps } from './report/reportUtils';
+import { useStudentStats } from '../lib/studentStats';
 
 export const MonthlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, dateRange }) => {
   const printRef = useRef<HTMLDivElement>(null);
   const { startYear, startMonth, startDay, endYear, endMonth, endDay } = dateRange;
+  const stat = useStudentStats();
 
   // 메모 상태
   const [memos, setMemos] = useState(['', '', '']);
@@ -64,7 +66,26 @@ export const MonthlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, 
             </tr>
           </thead>
           <tbody>
-            <tr>{Array.from({length:12},(_,i)=><EmptyTd key={i} h={40}/>)}</tr>
+            <tr>
+              <td style={tdS({height:40})}>{stat.total}</td>
+              <td style={tdS({height:40})}>{stat.남일반}</td>
+              <td style={tdS({height:40})}>{stat.남우선}</td>
+              <td style={tdS({height:40})}>{stat.여일반}</td>
+              <td style={tdS({height:40})}>{stat.여우선}</td>
+              <td style={tdS({height:40})}>
+                {stat.계}
+                <br />
+                <span style={{ fontSize: 9, color: '#888' }}>
+                  ({stat.total ? (stat.계 / stat.total * 100).toFixed(1) : '0.0'}%)
+                </span>
+              </td>
+              <td style={tdS({height:40})}>{stat.기초}</td>
+              <td style={tdS({height:40})}>{stat.한부모}</td>
+              <td style={tdS({height:40})}>{stat.차상위}</td>
+              <td style={tdS({height:40})}>{stat.중위60}</td>
+              <td style={tdS({height:40})}>{stat.담임}</td>
+              <td style={tdS({height:40})}>{stat.잠재적지원대상}</td>
+            </tr>
           </tbody>
         </table>
 
@@ -114,7 +135,7 @@ export const MonthlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, 
         <SectionTitle>3. 네트워크 현황</SectionTitle>
         <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed' }}>
           <colgroup>
-            <col style={{ width: 48 }} /><col /><col /><col /><col /><col /><col /><col /><col />
+            <col style={{ width: 48 }} /><col /><col /><col /><col /><col /><col /><col /><col /><col />
           </colgroup>
           <thead>
             <tr>
@@ -122,23 +143,27 @@ export const MonthlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, 
               <th colSpan={2} style={thS()}>교내협의회</th>
               <th colSpan={2} style={thS()}>교외협의회</th>
               <th colSpan={2} style={thS()}>공동사업</th>
-              <th colSpan={2} style={thS()}>외부자원 연계</th>
+              <th rowSpan={2} style={thS()}>{'단순연계\n(인적)'}</th>
+              <th colSpan={2} rowSpan={2} style={thS()}>{'자원연계\n(금전, 물품 등)'}</th>
             </tr>
             <tr>
               <th style={thS()}>소위원회</th><th style={thS()}>기타 협의회</th>
               <th style={thS()}>{'기관장\n협의회'}</th><th style={thS()}>{'지역\n협의회'}</th>
               <th style={thS()}>{'공동사업\n협의회'}</th><th style={thS()}>공동추진</th>
-              <th style={thS()}>{'단순연계\n(인적)'}</th><th style={thS()}>{'자원연계\n(금전, 물품 등)'}</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td style={tdS({background:C_ALT,fontWeight:700})}>{monthLabel}</td>
-              {Array.from({length:8},(_,i)=><EmptyTd key={i}/>)}
+              {Array.from({length:7},(_,i)=><EmptyTd key={i}/>)}
+              <td style={tdS({color:'#9ca3af'})}>건 / 명</td>
+              <td style={tdS({color:'#9ca3af'})}>만원</td>
             </tr>
             <tr>
               <td style={tdS({background:C_ALT,fontWeight:700})}>누계</td>
-              {Array.from({length:8},(_,i)=><EmptyTd key={i}/>)}
+              {Array.from({length:7},(_,i)=><EmptyTd key={i}/>)}
+              <td style={tdS({color:'#9ca3af'})}>건 / 명</td>
+              <td style={tdS({color:'#9ca3af'})}>만원</td>
             </tr>
           </tbody>
         </table>

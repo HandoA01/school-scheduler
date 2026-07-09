@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { ChevronDown, ChevronRight, Plus, X, Search, User } from 'lucide-react';
 import { readData, writeData } from '../lib/storage';
 import { auth } from '../firebase';
@@ -22,6 +22,25 @@ const inputS: React.CSSProperties = {
   outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box',
 };
 const labelS: React.CSSProperties = { fontSize: 11, color: 'var(--text-muted)', marginBottom: 4, display: 'block' };
+
+const AutoTextarea: React.FC<{ value: string; onChange: (v: string) => void }> = ({ value, onChange }) => {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight}px`;
+  }, [value]);
+  return (
+    <textarea
+      ref={ref}
+      value={value}
+      onChange={e => onChange(e.target.value)}
+      rows={1}
+      style={{ ...inputS, resize: 'none', overflow: 'hidden', lineHeight: 1.6 }}
+    />
+  );
+};
 const fieldBox = (flex?: number | string): React.CSSProperties => ({ display: 'flex', flexDirection: 'column', flex: flex ?? 1, minWidth: 0 });
 const thLight: React.CSSProperties = { padding: '7px 10px', background: '#F0F2F5', color: 'var(--text-muted)', fontSize: 12, fontWeight: 500, textAlign: 'center', border: '1px solid #E7E7ED' };
 const tdLight: React.CSSProperties = { border: '1px solid #E7E7ED', fontSize: 12, textAlign: 'center', color: 'var(--text)', padding: 0 };
@@ -105,6 +124,49 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
     setExpandedIds(prev => { const s = new Set(prev); s.has(id) ? s.delete(id) : s.add(id); return s; });
   const catPrograms = (catId: string) => programs.filter(p => p.categoryId === catId);
 
+  // ─── 프로그램 목록 드래그 순서 이동 ──────────────────────────────────────────
+  const [draggedId, setDraggedId] = useState<string | null>(null);
+  const [dragOverId, setDragOverId] = useState<string | null>(null);
+
+  const persistProgramOrder = async (next: ProgramRecord[]) => {
+    onProgramsChange(next);
+    const uid = auth.currentUser?.uid;
+    if (!uid) return;
+    const all = await readData<ProgramRecord>('programs.json');
+    const mineIds = new Set(programs.map(p => p.id));
+    const others = all.filter(p => !mineIds.has(p.id));
+    await writeData('programs.json', [...others, ...next.map(p => ({ ...p, userId: p.userId || uid }))]);
+  };
+
+  const handleDragEnd = () => { setDraggedId(null); setDragOverId(null); };
+
+  const getDraggedProgramId = (e: React.DragEvent) => draggedId ?? e.dataTransfer.getData('text/plain') ?? null;
+
+  const handleDropBeforeProgram = (target: ProgramRecord) => (e: React.DragEvent) => {
+    e.preventDefault(); e.stopPropagation();
+    const srcId = getDraggedProgramId(e);
+    if (!srcId || srcId === target.id) { handleDragEnd(); return; }
+    const dragged = programs.find(p => p.id === srcId);
+    if (!dragged) { handleDragEnd(); return; }
+    const without = programs.filter(p => p.id !== srcId);
+    const idx = without.findIndex(p => p.id === target.id);
+    const moved: ProgramRecord = { ...dragged, categoryId: target.categoryId };
+    persistProgramOrder([...without.slice(0, idx), moved, ...without.slice(idx)]);
+    handleDragEnd();
+  };
+
+  const handleDropOnCategory = (catId: string) => (e: React.DragEvent) => {
+    e.preventDefault(); e.stopPropagation();
+    const srcId = getDraggedProgramId(e);
+    if (!srcId) return;
+    const dragged = programs.find(p => p.id === srcId);
+    if (!dragged) { handleDragEnd(); return; }
+    const without = programs.filter(p => p.id !== srcId);
+    const moved: ProgramRecord = { ...dragged, categoryId: catId };
+    persistProgramOrder([...without, moved]);
+    handleDragEnd();
+  };
+
   const participants = useMemo(() =>
     students.filter(s => draft?.participantStudentIds.includes(s.id)), [draft, students]);
   const searchResults = useMemo(() => {
@@ -128,7 +190,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
   return (
     <>
       {/* 사이드바 */}
-      <aside style={{ width: 240, minWidth: 240, background: '#F4F6FA', borderRight: '1px solid #E7E7ED', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+      <aside style={{ width: 190, minWidth: 190, background: '#F4F6FA', borderRight: '1px solid #E7E7ED', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         <div style={{ padding: '16px 16px 10px', fontSize: 15, fontWeight: 700, color: 'var(--text)', borderBottom: '1px solid #E7E7ED', flexShrink: 0 }}>
           프로그램 목록
         </div>
@@ -138,7 +200,10 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
           </div>
           {CATEGORIES.map(cat => (
             <div key={cat.id}>
-              <div style={{ display: 'flex', alignItems: 'center', padding: '5px 12px 5px 20px', gap: 4 }}>
+              <div
+                onDragOver={e => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; }}
+                onDrop={handleDropOnCategory(cat.id)}
+                style={{ display: 'flex', alignItems: 'center', padding: '5px 12px 5px 20px', gap: 4 }}>
                 <button onClick={() => toggleExpand(cat.id)}
                   style={{ display: 'flex', alignItems: 'center', gap: 4, background: 'none', border: 'none', cursor: 'pointer', flex: 1, textAlign: 'left', padding: 0 }}>
                   {expandedIds.has(cat.id) ? <ChevronDown size={13} color="var(--text-muted)" /> : <ChevronRight size={13} color="var(--text-muted)" />}
@@ -150,11 +215,36 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                 </button>
               </div>
               {expandedIds.has(cat.id) && (
-                <div>
+                <div
+                  onDragOver={e => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; }}
+                  onDrop={handleDropOnCategory(cat.id)}
+                  style={{ minHeight: 4 }}>
                   {catPrograms(cat.id).map(prog => (
                     <div key={prog.id}
+                      draggable
+                      onDragStart={e => {
+                        setDraggedId(prog.id);
+                        e.dataTransfer.effectAllowed = 'move';
+                        e.dataTransfer.setData('text/plain', prog.id);
+                      }}
+                      onDragEnd={handleDragEnd}
+                      onDragOver={e => {
+                        e.preventDefault(); e.stopPropagation();
+                        e.dataTransfer.dropEffect = 'move';
+                        if (dragOverId !== prog.id) setDragOverId(prog.id);
+                      }}
+                      onDragLeave={() => setDragOverId(prev => prev === prog.id ? null : prev)}
+                      onDrop={handleDropBeforeProgram(prog)}
                       onClick={() => { onSelectId(prog.id); setDraft({ ...prog }); setShowUnsavedWarn(false); }}
-                      style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '5px 12px 5px 38px', fontSize: 12, cursor: 'pointer', color: selectedId === prog.id ? '#2A6EF0' : 'var(--text-muted)', background: selectedId === prog.id ? '#dce8ff' : 'transparent', fontWeight: selectedId === prog.id ? 600 : 400 }}
+                      style={{
+                        display: 'flex', alignItems: 'center', gap: 6, padding: '5px 12px 5px 38px', fontSize: 12,
+                        cursor: draggedId === prog.id ? 'grabbing' : 'pointer',
+                        color: selectedId === prog.id ? '#2A6EF0' : 'var(--text-muted)',
+                        background: selectedId === prog.id ? '#dce8ff' : 'transparent',
+                        fontWeight: selectedId === prog.id ? 600 : 400,
+                        opacity: draggedId === prog.id ? 0.4 : 1,
+                        borderTop: dragOverId === prog.id && draggedId !== prog.id ? '2px solid #2A6EF0' : '2px solid transparent',
+                      }}
                       onMouseEnter={e => { if (selectedId !== prog.id) (e.currentTarget as HTMLDivElement).style.background = '#e8edf5'; }}
                       onMouseLeave={e => { if (selectedId !== prog.id) (e.currentTarget as HTMLDivElement).style.background = 'transparent'; }}>
                       <span style={{ color: 'var(--text-light)', fontSize: 11 }}>–</span>
@@ -271,8 +361,8 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                     <div style={fieldBox(1)}><label style={labelS}>운영회기</label><input value={draft.operationSessions} onChange={e => set('operationSessions', e.target.value)} style={inputS} /></div>
                   </div>
                   <div style={{ display: 'flex', gap: 10 }}>
-                    <div style={fieldBox()}><label style={labelS}>프로그램 내용</label><textarea value={draft.content} onChange={e => set('content', e.target.value)} rows={4} style={{ ...inputS, resize: 'vertical', lineHeight: 1.6 }} /></div>
-                    <div style={fieldBox()}><label style={labelS}>메모</label><textarea value={draft.memo} onChange={e => set('memo', e.target.value)} rows={4} style={{ ...inputS, resize: 'vertical', lineHeight: 1.6 }} /></div>
+                    <div style={fieldBox()}><label style={labelS}>프로그램 내용</label><AutoTextarea value={draft.content} onChange={v => set('content', v)} /></div>
+                    <div style={fieldBox()}><label style={labelS}>메모</label><AutoTextarea value={draft.memo} onChange={v => set('memo', v)} /></div>
                   </div>
                 </div>
               </div>

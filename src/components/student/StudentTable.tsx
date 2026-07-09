@@ -12,15 +12,20 @@ interface Props {
 }
 
 const thBase: React.CSSProperties = {
-  padding: '5px 4px', background: '#EBF2FF', color: '#0C447C',
-  border: '0.5px solid #b5d4f4', textAlign: 'center', fontWeight: 500,
+  padding: '5px 4px', background: '#F4F6FA', color: 'var(--text-muted)',
+  border: '1px solid var(--border)', textAlign: 'center', fontWeight: 500,
   fontSize: 11, whiteSpace: 'pre-line', verticalAlign: 'middle',
 };
-const thGreen: React.CSSProperties = {
-  ...thBase, background: '#dcfce7', color: '#166534',
+const COL_WIDTHS: Record<string, number> = {
+  grade: 48, cls: 44, num: 52, name: 68, gender: 48,
+  manageType: 74, householdQual: 82, incomeRatio: 74,
+  siblings: 88, scholarship: 66, programCount: 74,
+  afterSchool: 66, homeVisit: 68, summary: 170,
 };
+const DEFAULT_COL_WIDTH = 74;
+
 const tdBase: React.CSSProperties = {
-  padding: '4px 3px', border: '0.5px solid var(--border)',
+  padding: '4px 3px', border: '1px solid var(--border)',
   textAlign: 'center', fontSize: 11, color: 'var(--text)',
   verticalAlign: 'middle',
 };
@@ -32,12 +37,9 @@ const thVertical: React.CSSProperties = {
   padding: '8px 2px',
   whiteSpace: 'nowrap',
 };
-const thGreenVertical: React.CSSProperties = {
-  ...thGreen,
-  writingMode: 'vertical-rl' as const,
-  textOrientation: 'mixed' as const,
-  padding: '8px 2px',
-  whiteSpace: 'nowrap',
+const GROUP_META: Record<string, { label: string; th: React.CSSProperties; thVertical: React.CSSProperties }> = {
+  '교육복지': { label: '교육복지 대상유형',     th: thBase, thVertical },
+  '위기군':   { label: '학습 정서 행동 위기군', th: thBase, thVertical },
 };
 
 function formatBirthDate(raw: string | undefined): string {
@@ -111,11 +113,12 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
     } else {
       const group = c.group;
       const cols = activeCols.slice(i).filter(x => x.group === group);
+      const meta = GROUP_META[group];
       headerRow1.push({
         key: group,
-        label: group === '교육복지' ? '교육복지 대상유형' : '학습 정서 행동 위기군',
+        label: meta.label,
         span: cols.length,
-        style: group === '교육복지' ? thBase : thGreen,
+        style: meta.th,
       });
       i += cols.length;
     }
@@ -124,15 +127,15 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
   const tableKey = activeCols.map(c => c.key).join(',');
 
   return (
-    <div id="student-print-area" style={{ overflowX: 'auto' }}>
-      <table key={tableKey} style={{ borderCollapse: 'collapse', fontSize: 11, width: '100%', tableLayout: 'fixed' }}>
+    <div id="student-print-area" style={{ overflowX: 'auto', overflowY: 'hidden' }}>
+      <table key={tableKey} style={{ borderCollapse: 'collapse', fontSize: 11, tableLayout: 'fixed' }}>
         <colgroup>
           {editMode && <col style={{ width: 28 }} />}
           {activeCols.map(c => (
-            <col key={c.key} style={{ width: c.group ? 26 : undefined }} />
+            <col key={c.key} style={{ width: c.group ? 26 : (COL_WIDTHS[c.key] ?? DEFAULT_COL_WIDTH) }} />
           ))}
         </colgroup>
-        <thead>
+        <thead style={{ position: 'sticky', top: 0, zIndex: 5 }}>
           <tr>
             {editMode && <th rowSpan={2} style={{ ...thBase, width: 28 }}>삭제</th>}
             {headerRow1.map(h => (
@@ -144,7 +147,7 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
           </tr>
           <tr>
             {activeCols.filter(c => c.group).map(c => (
-              <th key={c.key} style={c.group === '교육복지' ? thVertical : thGreenVertical}>
+              <th key={c.key} style={GROUP_META[c.group!].thVertical}>
                 {c.label}
               </th>
             ))}
@@ -161,7 +164,7 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
           ) : (
             displayData.map(s => (
               <tr key={s.id}
-                style={{ background: editMode ? '#fffde7' : '#f8f9fb', cursor: 'pointer' }}
+                style={{ background: editMode ? '#fffde7' : '#fff', cursor: 'pointer' }}
                 onClick={() => !editMode && onRowClick(s)}>
                 {editMode && (
                   <td style={tdBase}>

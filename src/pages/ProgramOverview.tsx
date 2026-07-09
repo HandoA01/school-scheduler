@@ -71,27 +71,27 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram 
     }), [programs, filterCats, filterStatus]);
 
   return (
-    <div style={{ flex: 1, overflowY: 'auto', padding: 28 }}>
+    <div style={{ flex: 1, overflowY: 'auto', padding: '24px 28px' }}>
       <PageTitle title="프로그램 관리" breadcrumb={['프로그램', '프로그램 관리']} />
+
+      <div style={{ background: '#fff', borderRadius: 12, padding: 20 }}>
 
       {/* 상단 2열: 참여율 + 월 캘린더 */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16, alignItems: 'start' }}>
-        <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, overflow: 'hidden' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <tbody>
-              {([
-                ['참여율(전체)', pct(ovStats.part, ovStats.total)],
-                ['참여율(남)',   pct(ovStats.maleP, ovStats.maleT)],
-                ['참여율(여)',   pct(ovStats.femP,  ovStats.femT)],
-              ] as [string, string][]).map(([label, val]) => (
-                <tr key={label}>
-                  <td style={{ ...ovTh, width: '45%' }}>{label}</td>
-                  <td style={ovTd}>{val}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <table style={{ width: '100%', borderCollapse: 'collapse', background: '#fff' }}>
+          <tbody>
+            {([
+              ['참여율(전체)', pct(ovStats.part, ovStats.total)],
+              ['참여율(남)',   pct(ovStats.maleP, ovStats.maleT)],
+              ['참여율(여)',   pct(ovStats.femP,  ovStats.femT)],
+            ] as [string, string][]).map(([label, val]) => (
+              <tr key={label}>
+                <td style={{ ...ovTh, width: '45%' }}>{label}</td>
+                <td style={ovTd}>{val}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
 
         <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '14px 16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16, marginBottom: 12 }}>
@@ -114,33 +114,31 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram 
 
       {/* 중단 2열: 구분별 현황 + 조건검색 */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16, alignItems: 'start' }}>
-        <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, overflow: 'hidden' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <thead>
-              <tr>
-                <th style={ovTh}>구분</th>
-                {CATEGORIES.map(c => <th key={c.id} style={ovTh}>{c.label}</th>)}
+        <table style={{ width: '100%', borderCollapse: 'collapse', background: '#fff' }}>
+          <thead>
+            <tr>
+              <th style={ovTh}>구분</th>
+              {CATEGORIES.map(c => <th key={c.id} style={ovTh}>{c.label}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {([
+              ['P/G 개수', CATEGORIES.map(c => catPrograms(c.id).length || '')],
+              ['대상/일반', CATEGORIES.map(c => {
+                const ids = new Set(catPrograms(c.id).flatMap(p => p.participantStudentIds));
+                const w = students.filter(s => ids.has(s.id) && isWelfare(s)).length;
+                const r = students.filter(s => ids.has(s.id) && !isWelfare(s)).length;
+                return ids.size > 0 ? `${w}/${r}` : '';
+              })],
+              ['성인', CATEGORIES.map(() => '')],
+            ] as [string, (string | number)[]][]).map(([label, vals]) => (
+              <tr key={label}>
+                <td style={ovTh}>{label}</td>
+                {(vals as (string | number)[]).map((v, i) => <td key={i} style={ovTd}>{v}</td>)}
               </tr>
-            </thead>
-            <tbody>
-              {([
-                ['P/G 개수', CATEGORIES.map(c => catPrograms(c.id).length || '')],
-                ['대상/일반', CATEGORIES.map(c => {
-                  const ids = new Set(catPrograms(c.id).flatMap(p => p.participantStudentIds));
-                  const w = students.filter(s => ids.has(s.id) && isWelfare(s)).length;
-                  const r = students.filter(s => ids.has(s.id) && !isWelfare(s)).length;
-                  return ids.size > 0 ? `${w}/${r}` : '';
-                })],
-                ['성인', CATEGORIES.map(() => '')],
-              ] as [string, (string | number)[]][]).map(([label, vals]) => (
-                <tr key={label}>
-                  <td style={ovTh}>{label}</td>
-                  {(vals as (string | number)[]).map((v, i) => <td key={i} style={ovTd}>{v}</td>)}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            ))}
+          </tbody>
+        </table>
 
         <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '16px 18px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
@@ -168,11 +166,10 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram 
       </div>
 
       {/* 프로그램 목록 표 */}
-      <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, overflow: 'hidden' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <thead>
-            <tr>
-              <th style={{ ...ovTh, width: 90 }} rowSpan={2}>구분</th>
+      <table style={{ width: '100%', borderCollapse: 'collapse', background: '#fff' }}>
+        <thead>
+          <tr>
+            <th style={{ ...ovTh, width: 90 }} rowSpan={2}>구분</th>
               <th style={ovTh} rowSpan={2}>프로그램명</th>
               <th style={ovTh} colSpan={2}>참여학생수</th>
               <th style={{ ...ovTh, width: 130 }} rowSpan={2}>예산(총액)<br />단위 : 천원</th>
@@ -210,11 +207,11 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram 
                 const curExp = prog.monthlyExpenses[ovMonth] || '';
                 return (
                   <tr key={prog.id} onClick={() => onSelectProgram(prog.id)} style={{ cursor: 'pointer' }}>
-                    <td style={{ ...ovTd, textAlign: 'center' }}>
-                      {pi === 0 && (
+                    {pi === 0 && (
+                      <td rowSpan={progs.length} style={{ ...ovTd, textAlign: 'center', verticalAlign: 'middle' }}>
                         <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 10, fontSize: 11, fontWeight: 600, background: cat.bg, color: cat.color }}>{cat.label}</span>
-                      )}
-                    </td>
+                      </td>
+                    )}
                     <td style={{ ...ovTd, textAlign: 'left' }}>{prog.name}</td>
                     <td style={ovTd}>{prog.participantStudentIds.length || ''}</td>
                     <td style={ovTd}>{curExp ? prog.participantStudentIds.length : ''}</td>
@@ -230,6 +227,7 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram 
             })}
           </tbody>
         </table>
+
       </div>
     </div>
   );
