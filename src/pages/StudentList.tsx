@@ -248,14 +248,18 @@ const StudentList: React.FC = () => {
     const mine = all.filter(s => s.userId === uid || s.userId === '');
     const others = all.filter(s => !(s.userId === uid || s.userId === ''));
 
-    let created = 0, updated = 0;
+    // 주민번호 원본은 저장하지 않으므로, 이름+생년월일(주민번호에서 파싱한 값)로 동일 인물 여부를 판단한다.
+    let created = 0, duplicated = 0;
     const merged = [...mine];
     parsed.forEach(p => {
-      const idx = merged.findIndex(s => s.grade === p.grade && s.cls === p.cls && s.num === p.num && s.name === p.name);
-      if (idx !== -1) {
-        merged[idx] = { ...merged[idx], ...p, id: merged[idx].id,
-          gradeData: { ...(merged[idx] as any).gradeData, ...(p as any).gradeData } } as Student & { userId: string };
-        updated++;
+      const byNameBirth = p.birthDate
+        ? merged.findIndex(s => s.name === p.name && (s as any).birthDate === p.birthDate)
+        : -1;
+      const byGradeClsNum = byNameBirth !== -1 ? byNameBirth
+        : merged.findIndex(s => s.grade === p.grade && s.cls === p.cls && s.num === p.num && s.name === p.name);
+
+      if (byGradeClsNum !== -1) {
+        duplicated++; // 겹치는 학생 -> 무시(기존 데이터 유지, 덮어쓰지 않음)
       } else {
         merged.push({ ...p, userId: uid } as unknown as Student & { userId: string });
         created++;
@@ -264,7 +268,7 @@ const StudentList: React.FC = () => {
 
     await writeData('students.json', [...others, ...merged]);
     await loadStudents();
-    alert([`${created}명 신규 추가, ${updated}명 갱신${skipped ? `, ${skipped}건 건너뜀` : ''}`, ...warnings].join('\n'));
+    alert([`${created}명 신규 추가, ${duplicated}명 중복(기존 학생과 일치)으로 무시${skipped ? `, ${skipped}건 형식 오류로 건너뜀` : ''}`, ...warnings].join('\n'));
   };
 
   const exportExcel = () => {

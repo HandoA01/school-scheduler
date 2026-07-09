@@ -1,12 +1,11 @@
 import * as XLSX from 'xlsx';
 import type { Student } from '../types';
 
-// 신청서 엑셀 "학생자격" 열 이름 -> 앱 필드명
-// * 학교밖/국가유공 두 열은 표 디자인의 welfare_학교장/welfare_국가유형과 이름이 달라 임시로 매핑함 (확인 필요)
+// 신청서 엑셀 "학생자격" 열 이름 -> 앱 필드명 (표 디자인과 동일한 이름 기준)
 const WELFARE_HEADER_MAP: Record<string, keyof Student> = {
   '생계': 'welfare_생계', '의료': 'welfare_의료', '주거': 'welfare_주거', '교육': 'welfare_교육',
   '한부모': 'welfare_한부모', '차상위': 'welfare_차상위',
-  '학교밖': 'welfare_학교장', '국가유공': 'welfare_국가유형',
+  '학교장': 'welfare_학교장', '국가유형': 'welfare_국가유형',
   '다자녀': 'welfare_다자녀', '탈북': 'welfare_탈북', '다문화': 'welfare_다문화',
   '조손가정': 'welfare_조손', '소년소녀': 'welfare_소년소녀', '보훈대상': 'welfare_보훈대상',
   '특수교육': 'welfare_특수', '난민': 'welfare_난민', '기타': 'welfare_기타',
@@ -27,6 +26,14 @@ function parseResidentId(raw: string): { gender: '남' | '여' | null; birthDate
   const century = centuryMap[g] ?? 1900;
   const gender: '남' | '여' | null = ['1', '3', '5', '7'].includes(g) ? '남' : ['2', '4', '6', '8'].includes(g) ? '여' : null;
   return { gender, birthDate: `${century + Number(yy)}-${mm}-${dd}` };
+}
+
+// 셀 서식이 반영된 표시 텍스트를 우선 사용 (퍼센트 서식 셀은 raw 값이 0.55처럼 나오는데,
+// .w는 화면에 보이는 "55%" 그대로라 이걸 쓰면 스케일이 어긋나지 않는다)
+function formattedCellText(sheet: XLSX.WorkSheet, r: number, c: number, fallback: string): string {
+  const cellObj = sheet[XLSX.utils.encode_cell({ r, c })];
+  if (cellObj && typeof cellObj.w === 'string' && cellObj.w.trim()) return cellObj.w.trim();
+  return fallback;
 }
 
 function findHeaderRow(rows: unknown[][]): number {
@@ -92,8 +99,10 @@ export function parseStudentWorkbook(workbook: XLSX.WorkBook): ImportResult {
     const row = (rows[r] || []) as unknown[];
     const cell = (i: number) => (i === -1 ? '' : String(row[i] ?? '').trim());
 
-    const grade = cell(idx.grade), cls = cell(idx.cls), num = cell(idx.num), name = cell(idx.name);
-    if (!grade && !cls && !num && !name) continue; // 빈 행
+    const grade = cell(idx.grade), cls = cell(idx.cls), name = cell(idx.name);
+    const numRaw = cell(idx.num);
+    const num = numRaw ? numRaw.padStart(2, '0') : ''; // 번호는 항상 2자리로 고정("8" -> "08")
+    if (!grade && !cls && !numRaw && !name) continue; // 빈 행
     if (!name) { skipped++; continue; }
 
     const { gender, birthDate } = parseResidentId(cell(idx.residentId));
@@ -101,12 +110,15 @@ export function parseStudentWorkbook(workbook: XLSX.WorkBook): ImportResult {
     const zipCode = cell(idx.zipCode);
     const address = [cell(idx.addr1), cell(idx.addr2)].filter(Boolean).join(' ');
     const householdQual = cell(idx.householdQual);
+    const incomeRatio = idx.incomeRatio !== -1
+      ? formattedCellText(sheet, r, idx.incomeRatio, cell(idx.incomeRatio)).replace(/%$/, '').trim()
+      : '';
 
     const student = {
       id: `imp-${Date.now()}-${r}`,
       grade, cls, num, name,
       gender: gender ?? '남',
-      manageType: '', householdQual, incomeRatio: cell(idx.incomeRatio),
+      manageType: '', householdQual, incomeRatio,
       welfare_생계: false, welfare_의료: false, welfare_주거: false, welfare_교육: false,
       welfare_한부모: false, welfare_차상위: false, welfare_학교장: false, welfare_국가유형: false,
       welfare_다문화: false, welfare_조손: false, welfare_특수: false, welfare_기타: false,
