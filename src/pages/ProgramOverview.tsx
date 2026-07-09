@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import type { Student } from '../types';
 import { CATEGORIES, STATUS_OPTIONS, S1, S2, isWelfare } from '../constants/program';
 import type { ProgramRecord } from '../constants/program';
+import PageTitle from '../components/PageTitle';
 
 interface Props {
   programs: ProgramRecord[];
@@ -71,7 +72,7 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram 
 
   return (
     <div style={{ flex: 1, overflowY: 'auto', padding: 28 }}>
-      <h1 style={{ fontSize: 20, fontWeight: 700, marginBottom: 20, color: 'var(--text)' }}>프로그램 관리</h1>
+      <PageTitle title="프로그램 관리" breadcrumb={['프로그램', '프로그램 관리']} />
 
       {/* 상단 2열: 참여율 + 월 캘린더 */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16, alignItems: 'start' }}>

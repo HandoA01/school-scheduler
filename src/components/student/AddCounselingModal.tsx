@@ -7,7 +7,7 @@ import { RELATION_OPTIONS, EMPTY_COUNSELING_FORM } from '../../constants/counsel
 interface Props {
   onClose: () => void;
   onSaved: () => void;
-  recentRecords: CounselingRecord[];
+  allRecords: CounselingRecord[];
   students: Student[];
   editingRecord?: CounselingRecord;
 }
@@ -120,10 +120,12 @@ const TimePicker: React.FC<TimePickerProps> = ({ value, onChange, open, onOpen, 
   );
 };
 
-export default function AddCounselingModal({ onClose, onSaved, recentRecords, students, editingRecord }: Props) {
+export default function AddCounselingModal({ onClose, onSaved, allRecords, students, editingRecord }: Props) {
   const [form, setForm] = useState({ ...(editingRecord ?? EMPTY_COUNSELING_FORM) });
   const [saving, setSaving] = useState(false);
-  const [selectedRecent, setSelectedRecent] = useState<string | null>(null);
+  const [viewingRecord, setViewingRecord] = useState<CounselingRecord | null>(null);
+  const [savedForm, setSavedForm] = useState<typeof form | null>(null);
+  const [savedSearchQuery, setSavedSearchQuery] = useState<string | null>(null);
 
   // 학생 검색
   const [searchQuery, setSearchQuery] = useState(editingRecord?.studentName ?? '');
@@ -214,8 +216,8 @@ export default function AddCounselingModal({ onClose, onSaved, recentRecords, st
             <span style={{ fontSize: 18, fontWeight: 800, color: '#1a1a2e' }}>{editingRecord ? '상담기록 수정' : '상담기록'}</span>
           </div>
           <div style={{ display: 'flex', gap: 10 }}>
-            <button onClick={handleSave} disabled={saving}
-              style={{ padding: '10px 28px', background: '#3b5bdb', color: '#fff', border: 'none', borderRadius: 10, fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
+            <button onClick={handleSave} disabled={saving || !!viewingRecord}
+              style={{ padding: '10px 28px', background: viewingRecord ? '#9ca3af' : '#3b5bdb', color: '#fff', border: 'none', borderRadius: 10, fontSize: 14, fontWeight: 700, cursor: viewingRecord ? 'default' : 'pointer', fontFamily: 'inherit' }}>
               {saving ? '저장 중...' : '저장'}
             </button>
             <button onClick={onClose}
@@ -369,27 +371,64 @@ export default function AddCounselingModal({ onClose, onSaved, recentRecords, st
           </div>
 
           {/* 우측 최근 상담일지 */}
-          <div style={{ background: '#fff', borderRadius: 14, padding: '20px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <span style={{ fontSize: 13, fontWeight: 700, color: '#374151', marginBottom: 4 }}>최근 상담일지</span>
-            {Array.from({ length: 10 }, (_, i) => {
-              const rec = recentRecords[i];
-              return (
-                <label key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, cursor: 'pointer' }}>
-                  <input type="radio" name="recent" checked={selectedRecent === rec?.id}
-                    onChange={() => rec && setSelectedRecent(rec.id)}
-                    style={{ marginTop: 6, accentColor: '#3b5bdb', flexShrink: 0 }} />
-                  <div style={{ flex: 1, border: '1.5px solid #e5e7eb', borderRadius: 8, padding: '8px 10px', minHeight: 50, fontSize: 11, lineHeight: 1.5, background: selectedRecent === rec?.id ? '#eef2ff' : '#fff', transition: 'background 0.15s' }}>
-                    {rec && (
-                      <>
-                        <div style={{ fontWeight: 700, color: '#1a1a2e', marginBottom: 2 }}>{rec.studentName}</div>
-                        <div style={{ color: '#6b7280' }}>{rec.date}</div>
-                      </>
-                    )}
+          {(() => {
+            const sidebarName = viewingRecord ? (savedForm?.studentName ?? form.studentName) : form.studentName;
+            const studentRecords = allRecords
+              .filter(r => r.studentName === sidebarName && r.id !== editingRecord?.id)
+              .sort((a, b) => {
+                const dc = b.date.localeCompare(a.date);
+                return dc !== 0 ? dc : (b.timeFrom || '').localeCompare(a.timeFrom || '');
+              })
+              .slice(0, 10);
+
+            const handleSelectRecent = (rec: CounselingRecord) => {
+              if (viewingRecord?.id === rec.id) {
+                setViewingRecord(null);
+                if (savedForm) setForm(savedForm);
+                if (savedSearchQuery !== null) setSearchQuery(savedSearchQuery);
+                setSavedForm(null);
+                setSavedSearchQuery(null);
+              } else {
+                if (!viewingRecord) {
+                  setSavedForm({ ...form });
+                  setSavedSearchQuery(searchQuery);
+                }
+                setViewingRecord(rec);
+                setForm({ ...rec } as any);
+                setSearchQuery(rec.studentName);
+              }
+            };
+
+            return (
+              <div style={{ background: '#fff', borderRadius: 14, padding: '20px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <span style={{ fontSize: 13, fontWeight: 700, color: '#374151', marginBottom: 4 }}>최근 상담일지</span>
+                {viewingRecord && (
+                  <div style={{ fontSize: 11, color: '#3b5bdb', background: '#eef2ff', borderRadius: 6, padding: '5px 8px' }}>
+                    보는 중 · 다시 누르면 복귀
                   </div>
-                </label>
-              );
-            })}
-          </div>
+                )}
+                {Array.from({ length: 10 }, (_, i) => {
+                  const rec = studentRecords[i];
+                  const isSelected = !!rec && viewingRecord?.id === rec.id;
+                  return (
+                    <div key={i} onClick={() => rec && handleSelectRecent(rec)}
+                      style={{ display: 'flex', alignItems: 'flex-start', gap: 8, cursor: rec ? 'pointer' : 'default' }}>
+                      <input type="radio" name="recent" checked={isSelected} readOnly
+                        style={{ marginTop: 6, accentColor: '#3b5bdb', flexShrink: 0, cursor: 'inherit', pointerEvents: 'none' }} />
+                      <div style={{ flex: 1, border: `1.5px solid ${isSelected ? '#3b5bdb' : '#e5e7eb'}`, borderRadius: 8, padding: '8px 10px', minHeight: 50, fontSize: 11, lineHeight: 1.5, background: isSelected ? '#eef2ff' : '#fff', transition: 'background 0.15s' }}>
+                        {rec && (
+                          <>
+                            <div style={{ fontWeight: 700, color: '#1a1a2e', marginBottom: 2 }}>{rec.date}</div>
+                            <div style={{ color: '#6b7280', overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' as any }}>{rec.content}</div>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })()}
         </div>
       </div>
     </div>

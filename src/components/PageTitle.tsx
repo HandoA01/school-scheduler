@@ -1,0 +1,27 @@
+import React from 'react';
+
+interface Props {
+  title: string;
+  breadcrumb: string[];
+  actions?: React.ReactNode;
+}
+
+const PageTitle: React.FC<Props> = ({ title, breadcrumb, actions }) => (
+  <div style={{ display: 'flex', flexDirection: 'column', flexShrink: 0, marginBottom: 18 }}>
+    <div style={{ display: 'flex', alignItems: 'center', height: 44 }}>
+      <span style={{ fontSize: 20, fontWeight: 700, color: 'var(--text)', lineHeight: 1 }}>{title}</span>
+      <span style={{ fontSize: 12, color: 'var(--text-muted)', marginLeft: 12, lineHeight: 1 }}>
+        {breadcrumb.map((item, i) => (
+          <React.Fragment key={i}>
+            {i > 0 && <span style={{ margin: '0 4px' }}>{'>'}</span>}
+            {item}
+          </React.Fragment>
+        ))}
+      </span>
+      {actions && <div style={{ marginLeft: 'auto', display: 'flex', gap: 8, alignItems: 'center' }}>{actions}</div>}
+    </div>
+    <div style={{ height: 1, background: 'var(--border)' }} />
+  </div>
+);
+
+export default PageTitle;

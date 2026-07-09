@@ -9,6 +9,7 @@ import StudentFilters, { FilterState } from '../components/student/StudentFilter
 import StudentTable from '../components/student/StudentTable';
 import StudentFormModal from './StudentFormModal';
 import type { StudentFormData } from '../types';
+import PageTitle from '../components/PageTitle';
 
 // 가구유형 필터키 → Student 필드명 매핑
 const WELFARE_FIELD_MAP: Record<string, string> = {
@@ -18,12 +19,6 @@ const WELFARE_FIELD_MAP: Record<string, string> = {
 
 // ─── 공통 UI ─────────────────────────────────────────────────────────────────
 
-const PageHeader: React.FC<{ title: string; children?: React.ReactNode }> = ({ title, children }) => (
-  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18, paddingBottom: 14, borderBottom: '0.5px solid var(--border)' }}>
-    <span style={{ fontSize: 20, fontWeight: 500, color: 'var(--text)' }}>{title}</span>
-    <div style={{ display: 'flex', gap: 8 }}>{children}</div>
-  </div>
-);
 
 const HeaderBtn: React.FC<{ primary?: boolean; dark?: boolean; onClick?: () => void; children: React.ReactNode }> = ({ primary, dark, onClick, children }) => (
   <button onClick={onClick} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 16px', borderRadius: 8, fontSize: 13, fontWeight: 500, cursor: 'pointer', border: 'none', background: primary ? '#2A6EF0' : dark ? '#1a1a2e' : 'var(--surface-2)', color: (primary || dark) ? '#fff' : 'var(--text)' }}>
@@ -58,7 +53,7 @@ const StatGroup: React.FC<{ title: string; children: React.ReactNode }> = ({ tit
 
 const StatCard: React.FC<{ label: string; value: number; width?: number }> = ({ label, value, width = 72 }) => (
   <div style={{ width, flexShrink: 0, border: '1px solid #E7E7ED', borderRadius: 10, overflow: 'hidden' }}>
-    <div style={{ padding: '8px 6px', background: '#F8F9FB', textAlign: 'center', fontSize: 12, color: 'var(--text-muted)', whiteSpace: 'pre-line', lineHeight: 1.4 }}>{label}</div>
+    <div style={{ padding: '8px 6px', background: '#F8F9FB', textAlign: 'center', fontSize: 12, color: 'var(--text-muted)', whiteSpace: 'pre-line', lineHeight: 1.4, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 50 }}>{label}</div>
     <div style={{ borderTop: '1px solid #E7E7ED', background: '#fff', padding: '10px 6px', textAlign: 'center' }}>
       <span style={{ fontSize: 20, fontWeight: 700, color: 'var(--text)' }}>{value}</span>
     </div>
@@ -276,11 +271,11 @@ const StudentList: React.FC = () => {
 
   return (
     <div style={{ padding: 16, background: 'var(--bg)', minHeight: '100%' }}>
-      <PageHeader title="학생관리">
+      <PageTitle title="학생정보" breadcrumb={['학생관리', '학생정보']} actions={<>
         <HeaderBtn onClick={() => setShowCreateModal(true)}>+ 신규 입력</HeaderBtn>
         <HeaderBtn dark onClick={handlePrint}>프린터</HeaderBtn>
         <HeaderBtn primary onClick={exportExcel}>엑셀저장</HeaderBtn>
-      </PageHeader>
+      </>} />
 
       {/* 1. 학생현황 */}
       <Section title="1. 2026학년도 학생현황">

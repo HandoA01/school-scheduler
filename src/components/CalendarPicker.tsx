@@ -1,0 +1,166 @@
+import React, { useState, useRef, useEffect } from 'react';
+
+interface Props {
+  value: string;
+  onChange: (value: string) => void;
+  style?: React.CSSProperties;
+  placeholder?: string;
+}
+
+const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
+
+const fmt = (d: Date) =>
+  `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+
+const parseD = (s: string): Date | null => {
+  const cleaned = s.trim().replace(/\./g, '-');
+  const d = new Date(cleaned);
+  return isNaN(d.getTime()) ? null : d;
+};
+
+const CalendarPicker: React.FC<Props> = ({ value, onChange, style, placeholder }) => {
+  const [show, setShow] = useState(false);
+  const [vy, setVy] = useState(new Date().getFullYear());
+  const [vm, setVm] = useState(new Date().getMonth());
+  const [start, setStart] = useState<Date | null>(null);
+  const [end, setEnd] = useState<Date | null>(null);
+  const [picking, setPicking] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const parts = value.split('~').map(s => s.trim());
+    const s = parseD(parts[0] || '');
+    const e = parts[1] ? parseD(parts[1]) : null;
+    setStart(s);
+    setEnd(e);
+    if (s) { setVy(s.getFullYear()); setVm(s.getMonth()); }
+  }, [value]);
+
+  useEffect(() => {
+    if (!show) return;
+    const h = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) {
+        setShow(false);
+        setPicking(false);
+      }
+    };
+    document.addEventListener('mousedown', h);
+    return () => document.removeEventListener('mousedown', h);
+  }, [show]);
+
+  const prevM = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (vm === 0) { setVy(y => y - 1); setVm(11); } else setVm(m => m - 1);
+  };
+  const nextM = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (vm === 11) { setVy(y => y + 1); setVm(0); } else setVm(m => m + 1);
+  };
+
+  const handleDay = (day: number) => {
+    const clicked = new Date(vy, vm, day);
+    clicked.setHours(0, 0, 0, 0);
+    if (!picking) {
+      setStart(clicked);
+      setEnd(null);
+      setPicking(true);
+    } else {
+      if (start && clicked < start) {
+        setStart(clicked);
+        setEnd(null);
+      } else if (start && clicked.getTime() === start.getTime()) {
+        onChange(fmt(start));
+        setPicking(false);
+        setShow(false);
+      } else {
+        onChange(`${fmt(start!)} ~ ${fmt(clicked)}`);
+        setEnd(clicked);
+        setPicking(false);
+        setShow(false);
+      }
+    }
+  };
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const daysInMonth = new Date(vy, vm + 1, 0).getDate();
+  const firstDay = new Date(vy, vm, 1).getDay();
+
+  const getState = (day: number) => {
+    const d = new Date(vy, vm, day);
+    d.setHours(0, 0, 0, 0);
+    if (start && d.getTime() === start.getTime()) return 'start';
+    if (end && d.getTime() === end.getTime()) return 'end';
+    if (start && end && d > start && d < end) return 'range';
+    if (d.getTime() === today.getTime()) return 'today';
+    return 'none';
+  };
+
+  return (
+    <div ref={ref} style={{ position: 'relative', flex: 1 }}>
+      <input
+        readOnly
+        value={value}
+        onClick={() => setShow(s => !s)}
+        placeholder={placeholder || 'YYYY.MM.DD ~ YYYY.MM.DD'}
+        style={{ ...style, cursor: 'pointer', caretColor: 'transparent' }}
+      />
+      {show && (
+        <div style={{
+          position: 'absolute', top: '100%', left: 0, zIndex: 200, marginTop: 4,
+          background: '#fff', borderRadius: 12, padding: '16px 14px',
+          boxShadow: '0 6px 24px rgba(0,0,0,0.13)', border: '1px solid #E7E7ED',
+          width: 268, userSelect: 'none', fontFamily: 'inherit'
+        }}>
+          {/* 월 네비 */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+            <button onClick={prevM} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 15, color: '#6B7280', padding: '2px 8px', lineHeight: 1 }}>{'<'}</button>
+            <span style={{ fontWeight: 700, fontSize: 14, color: '#1a1a2e' }}>{vy}년 {vm + 1}월</span>
+            <button onClick={nextM} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 15, color: '#6B7280', padding: '2px 8px', lineHeight: 1 }}>{'>'}</button>
+          </div>
+          {/* 요일 헤더 */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', marginBottom: 4 }}>
+            {DAYS.map((d, i) => (
+              <div key={d} style={{ textAlign: 'center', fontSize: 11, fontWeight: 600, color: i === 0 ? '#ef4444' : i === 6 ? '#2A6EF0' : '#9CA3AF', padding: '3px 0' }}>{d}</div>
+            ))}
+          </div>
+          {/* 날짜 그리드 */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)' }}>
+            {Array.from({ length: firstDay }, (_, i) => <div key={`e${i}`} />)}
+            {Array.from({ length: daysInMonth }, (_, i) => {
+              const day = i + 1;
+              const st = getState(day);
+              const filled = st === 'start' || st === 'end';
+              const inRange = st === 'range';
+              const isTod = st === 'today';
+              return (
+                <div key={day} onClick={() => handleDay(day)}
+                  style={{ textAlign: 'center', cursor: 'pointer', padding: '2px 0', background: inRange ? '#EBF2FF' : 'transparent' }}>
+                  <span style={{
+                    display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                    width: 30, height: 30, borderRadius: '50%', fontSize: 12,
+                    background: filled ? '#2A6EF0' : isTod ? '#DBEAFE' : 'transparent',
+                    color: filled ? '#fff' : isTod ? '#2A6EF0' : '#374151',
+                    fontWeight: filled || isTod ? 700 : 400,
+                  }}>{day}</span>
+                </div>
+              );
+            })}
+          </div>
+          {/* 하단 */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 10, paddingTop: 10, borderTop: '1px solid #F3F4F6' }}>
+            {picking
+              ? <span style={{ fontSize: 11, color: '#2A6EF0' }}>종료일을 선택하세요</span>
+              : <span />}
+            <button onClick={() => { onChange(''); setStart(null); setEnd(null); setPicking(false); }}
+              style={{ background: 'none', border: '1px solid #E7E7ED', borderRadius: 6, padding: '4px 10px', fontSize: 11, cursor: 'pointer', color: '#6B7280', fontFamily: 'inherit' }}>
+              초기화
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default CalendarPicker;
