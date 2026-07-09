@@ -58,55 +58,67 @@ export default function StudentFilters({ filters, onChange }: Props) {
   const { grade, cls, name, genderM, genderF, household, manage, scholarship, casecare } = filters;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '4px 22px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
 
       {/* 학년/반/이름/성별 */}
       <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <LabelBox width={64}>학년 / 반</LabelBox>
-          <select value={grade} onChange={e => onChange({ grade: e.target.value })} style={{ ...selectStyle, width: 100 }}>
-            <option value="">학년 선택</option>
-            {['1학년', '2학년', '3학년'].map(g => <option key={g}>{g}</option>)}
-          </select>
-          <select value={cls} onChange={e => onChange({ cls: e.target.value })} style={{ ...selectStyle, width: 90 }}>
-            <option value="">반 선택</option>
-            {['1반', '2반', '3반', '4반', '5반'].map(c => <option key={c}>{c}</option>)}
-          </select>
-          <input value={name} onChange={e => onChange({ name: e.target.value })} placeholder="이름"
-            style={{ ...selectStyle, width: 90 }} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <LabelBox>학년 / 반</LabelBox>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <select value={grade} onChange={e => onChange({ grade: e.target.value })} style={{ ...selectStyle, width: 100 }}>
+              <option value="">학년 선택</option>
+              {['1학년', '2학년', '3학년'].map(g => <option key={g}>{g}</option>)}
+            </select>
+            <select value={cls} onChange={e => onChange({ cls: e.target.value })} style={{ ...selectStyle, width: 90 }}>
+              <option value="">반 선택</option>
+              {['1반', '2반', '3반', '4반', '5반'].map(c => <option key={c}>{c}</option>)}
+            </select>
+            <input value={name} onChange={e => onChange({ name: e.target.value })} placeholder="이름"
+              style={{ ...selectStyle, width: 90 }} />
+          </div>
         </div>
-        <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 6 }}>
-          <LabelBox width={44}>성별</LabelBox>
-          <ToggleBtn wide active={genderM} onClick={() => onChange({ genderM: !genderM })}>남</ToggleBtn>
-          <ToggleBtn wide active={genderF} onClick={() => onChange({ genderF: !genderF })}>여</ToggleBtn>
+        <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 10 }}>
+          <LabelBox>성별</LabelBox>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <ToggleBtn wide active={genderM} onClick={() => onChange({ genderM: !genderM })}>남</ToggleBtn>
+            <ToggleBtn wide active={genderF} onClick={() => onChange({ genderF: !genderF })}>여</ToggleBtn>
+          </div>
         </div>
       </div>
 
       {/* 가구유형 / 장학금 */}
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-        <LabelBox width={64}>가구유형</LabelBox>
-        {(Object.keys(household) as Array<keyof typeof household>).map(k => (
-          <ToggleBtn key={k} active={household[k]} onClick={() => onChange({ household: { ...household, [k]: !household[k] } })}>
-            {k === '기타60이하' ? '기타 60%이하' : k === '기타60이상' ? '기타 60%이상' : k}
-          </ToggleBtn>
-        ))}
-        <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 6 }}>
-          <LabelBox width={44}>장학금</LabelBox>
-          <ToggleBtn wide active={scholarship.yes} onClick={() => onChange({ scholarship: { ...scholarship, yes: !scholarship.yes } })}>유</ToggleBtn>
-          <ToggleBtn wide active={scholarship.no}  onClick={() => onChange({ scholarship: { ...scholarship, no: !scholarship.no } })}>무</ToggleBtn>
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+        <LabelBox>가구유형</LabelBox>
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+          {(Object.keys(household) as Array<keyof typeof household>).map(k => (
+            <ToggleBtn key={k} active={household[k]} onClick={() => onChange({ household: { ...household, [k]: !household[k] } })}>
+              {k === '기타60이하' ? '기타 60%이하' : k === '기타60이상' ? '기타 60%이상' : k}
+            </ToggleBtn>
+          ))}
+        </div>
+        <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 10 }}>
+          <LabelBox>장학금</LabelBox>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <ToggleBtn wide active={scholarship.yes} onClick={() => onChange({ scholarship: { ...scholarship, yes: !scholarship.yes } })}>유</ToggleBtn>
+            <ToggleBtn wide active={scholarship.no}  onClick={() => onChange({ scholarship: { ...scholarship, no: !scholarship.no } })}>무</ToggleBtn>
+          </div>
         </div>
       </div>
 
       {/* 관리유형 / 사례관리 */}
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-        <LabelBox width={64}>관리유형</LabelBox>
-        <ToggleBtn active={manage.wer} onClick={() => onChange({ manage: { ...manage, wer: !manage.wer } })}>W'er</ToggleBtn>
-        <ToggleBtn active={manage.agt} onClick={() => onChange({ manage: { ...manage, agt: !manage.agt } })}>Agt (기관연계)</ToggleBtn>
-        <ToggleBtn active={manage.pm}  onClick={() => onChange({ manage: { ...manage, pm: !manage.pm } })}>PM (프로그램 관리)</ToggleBtn>
-        <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 6 }}>
-          <LabelBox width={64}>사례관리</LabelBox>
-          <ToggleBtn wide active={casecare.yes} onClick={() => onChange({ casecare: { ...casecare, yes: !casecare.yes } })}>유</ToggleBtn>
-          <ToggleBtn wide active={casecare.no}  onClick={() => onChange({ casecare: { ...casecare, no: !casecare.no } })}>무</ToggleBtn>
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+        <LabelBox>관리유형</LabelBox>
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+          <ToggleBtn active={manage.wer} onClick={() => onChange({ manage: { ...manage, wer: !manage.wer } })}>W'er</ToggleBtn>
+          <ToggleBtn active={manage.agt} onClick={() => onChange({ manage: { ...manage, agt: !manage.agt } })}>Agt (기관연계)</ToggleBtn>
+          <ToggleBtn active={manage.pm}  onClick={() => onChange({ manage: { ...manage, pm: !manage.pm } })}>PM (프로그램 관리)</ToggleBtn>
+        </div>
+        <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 10 }}>
+          <LabelBox>사례관리</LabelBox>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <ToggleBtn wide active={casecare.yes} onClick={() => onChange({ casecare: { ...casecare, yes: !casecare.yes } })}>유</ToggleBtn>
+            <ToggleBtn wide active={casecare.no}  onClick={() => onChange({ casecare: { ...casecare, no: !casecare.no } })}>무</ToggleBtn>
+          </div>
         </div>
       </div>
 

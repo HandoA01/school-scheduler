@@ -29,10 +29,10 @@ const HeaderBtn: React.FC<{ primary?: boolean; dark?: boolean; onClick?: () => v
 
 const Section: React.FC<{ title: string; action?: React.ReactNode; children: React.ReactNode }> = ({ title, action, children }) => (
   <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, marginBottom: 14 }}>
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '11px 14px', borderBottom: '1px solid var(--border)' }}>
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
-        <span style={{ fontSize: 14, fontWeight: 500, color: 'var(--text)' }}>{title}</span>
+        <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>{title}</span>
       </div>
       {action}
     </div>
@@ -264,7 +264,7 @@ const StudentList: React.FC = () => {
       </>} />
 
       {/* 1. 학생현황 */}
-      <Section title="1. 2026학년도 학생현황">
+      <Section title="2026학년도 학생현황">
         <div style={{ display: 'flex', gap: 6, alignItems: 'stretch', justifyContent: 'center' }}>
           {/* 우선지원학생수 */}
           <div style={{ background: '#2A6EF0', borderRadius: 14, padding: '14px 22px', minWidth: 115, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#fff', gap: 6, flexShrink: 0 }}>
@@ -302,7 +302,7 @@ const StudentList: React.FC = () => {
       </Section>
 
       {/* 2. 조건검색 */}
-      <Section title="2. 조건검색">
+      <Section title="조건검색">
         <StudentFilters filters={filters} onChange={patch => setFilters(f => ({ ...f, ...patch }))} />
       </Section>
 
@@ -320,7 +320,7 @@ const StudentList: React.FC = () => {
       </div>
 
       {/* 3. 학생 목록 */}
-      <Section title="3. 학생 목록" action={
+      <Section title="학생 목록" action={
         <div style={{ display: 'flex', gap: 6, alignItems: 'center', paddingRight: 14 }}>
           <div style={{ position: 'relative' }}>
             <button onClick={() => setColPanelOpen(p => !p)} style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 12px', border: '0.5px solid var(--border)', borderRadius: 7, fontSize: 12, cursor: 'pointer', background: 'var(--surface-2)', color: 'var(--text)' }}>

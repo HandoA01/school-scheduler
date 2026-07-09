@@ -144,10 +144,10 @@ const CounselingPage: React.FC = () => {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
 
           {/* 1. 상담내역 */}
-          <div style={{ background: 'var(--surface)', borderRadius: 12, padding: '18px 20px', border: '1px solid var(--border)' }}>
+          <div style={{ background: 'var(--surface)', borderRadius: 12, padding: '12px 14px', border: '1px solid var(--border)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
               <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
-              <span style={{ fontSize: 14, fontWeight: 700 }}>1. 상담내역</span>
+              <span style={{ fontSize: 14, fontWeight: 700 }}>상담내역</span>
             </div>
             <div style={{ display: 'flex', gap: 12 }}>
               <StatCard label="총 상담 건수" value={totalCount} unit="건" icon={<BarChart3 size={28} color="#fff" />} />
@@ -156,37 +156,41 @@ const CounselingPage: React.FC = () => {
           </div>
 
           {/* 2. 조건검색 */}
-          <div style={{ background: 'var(--surface)', borderRadius: 12, padding: '18px 20px', border: '1px solid var(--border)' }}>
+          <div style={{ background: 'var(--surface)', borderRadius: 12, padding: '12px 14px', border: '1px solid var(--border)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
               <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
-              <span style={{ fontSize: 14, fontWeight: 700 }}>2. 조건검색</span>
+              <span style={{ fontSize: 14, fontWeight: 700 }}>조건검색</span>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <LabelBox width={44}>학년</LabelBox>
-                {['1','2','3'].map(g => (
-                  <CbBtn key={g} active={filterGrade[g]} onClick={() => setFilterGrade(p => ({ ...p, [g]: !p[g] }))}>
-                    {g}학년
-                  </CbBtn>
-                ))}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <LabelBox>학년</LabelBox>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  {['1','2','3'].map(g => (
+                    <CbBtn key={g} active={filterGrade[g]} onClick={() => setFilterGrade(p => ({ ...p, [g]: !p[g] }))}>
+                      {g}학년
+                    </CbBtn>
+                  ))}
+                </div>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <LabelBox width={44}>이름</LabelBox>
+                <LabelBox>이름</LabelBox>
                 <input value={filterName} onChange={e => setFilterName(e.target.value)} placeholder="이름"
                   style={{ padding: '5px 10px', border: '1px solid rgba(17,17,17,0.32)', borderRadius: 7, fontSize: 12, background: '#FFFFFF', fontFamily: 'inherit', outline: 'none', width: 120 }} />
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' as const }}>
-                <LabelBox width={44}>대상</LabelBox>
-                {RELATION_OPTIONS.map(opt => {
-                  const active = filterRelations[opt.key];
-                  return (
-                    <button key={opt.key} onClick={() => setFilterRelations(p => ({ ...p, [opt.key]: !p[opt.key] }))}
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 10px', borderRadius: 6, fontSize: 11, cursor: 'pointer', fontFamily: 'inherit', border: `1px solid ${active ? opt.color : 'rgba(17,17,17,0.32)'}`, background: active ? opt.bg : '#FFFFFF', color: active ? opt.color : 'var(--text)', whiteSpace: 'nowrap' as const }}>
-                      <span style={{ width: 13, height: 13, borderRadius: 3, background: opt.bg, color: opt.color, fontSize: 9, fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{opt.short}</span>
-                      {opt.key}
-                    </button>
-                  );
-                })}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' as const }}>
+                <LabelBox>대상</LabelBox>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' as const }}>
+                  {RELATION_OPTIONS.map(opt => {
+                    const active = filterRelations[opt.key];
+                    return (
+                      <button key={opt.key} onClick={() => setFilterRelations(p => ({ ...p, [opt.key]: !p[opt.key] }))}
+                        style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 10px', borderRadius: 6, fontSize: 11, cursor: 'pointer', fontFamily: 'inherit', border: `1px solid ${active ? opt.color : 'rgba(17,17,17,0.32)'}`, background: active ? opt.bg : '#FFFFFF', color: active ? opt.color : 'var(--text)', whiteSpace: 'nowrap' as const }}>
+                        <span style={{ width: 13, height: 13, borderRadius: 3, background: opt.bg, color: opt.color, fontSize: 9, fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{opt.short}</span>
+                        {opt.key}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
           </div>
@@ -253,10 +257,10 @@ const CounselingPage: React.FC = () => {
 
       {/* 3. 최근 상담내역 */}
       <div style={{ background: 'var(--surface)', borderRadius: 12, border: '1px solid var(--border)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', borderBottom: '1px solid var(--border)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
-            <span style={{ fontSize: 14, fontWeight: 700 }}>3. 최근 상담내역</span>
+            <span style={{ fontSize: 14, fontWeight: 700 }}>최근 상담내역</span>
           </div>
           <button onClick={() => setShowModal(true)}
             style={{ padding: '8px 20px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
