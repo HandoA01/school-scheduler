@@ -61,7 +61,7 @@ export const MonthlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, 
               <th style={thS()}>{'법정\n한부모'}</th>
               <th style={thS()}>{'법정\n차상위'}</th>
               <th style={thS()}>{'중위소득\n60%이하'}</th>
-              <th style={thS()}>{'담임\n추천'}</th>
+              <th style={thS()}>{'학교장\n추천'}</th>
               <th style={thS()}>{'잠재적\n지원대상'}</th>
             </tr>
           </thead>
@@ -83,7 +83,7 @@ export const MonthlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, 
               <td style={tdS({height:40})}>{stat.한부모}</td>
               <td style={tdS({height:40})}>{stat.차상위}</td>
               <td style={tdS({height:40})}>{stat.중위60}</td>
-              <td style={tdS({height:40})}>{stat.담임}</td>
+              <td style={tdS({height:40})}>{stat.학교장}</td>
               <td style={tdS({height:40})}>{stat.잠재적지원대상}</td>
             </tr>
           </tbody>

@@ -35,10 +35,13 @@ export interface Student {
   id: string;
   grade: string; cls: string; num: string; name: string;
   gender: '남' | '여'; manageType: string; householdQual: string; incomeRatio: string;
-  // 교육복지 대상유형
+  // 교육복지 대상유형 (표에 노출)
   welfare_생계: boolean; welfare_의료: boolean; welfare_주거: boolean; welfare_교육: boolean;
-  welfare_한부모: boolean; welfare_차상위: boolean; welfare_다문화: boolean;
-  welfare_조손: boolean; welfare_특수: boolean; welfare_기국: boolean;
+  welfare_한부모: boolean; welfare_차상위: boolean; welfare_학교장: boolean; welfare_국가유형: boolean;
+  welfare_다문화: boolean; welfare_조손: boolean; welfare_특수: boolean; welfare_기타: boolean;
+  // 교육복지 대상유형 (신청서 원본에는 있으나 아직 표/필터에는 미노출 - 데이터만 보관)
+  welfare_다자녀: boolean; welfare_탈북: boolean; welfare_소년소녀: boolean;
+  welfare_보훈대상: boolean; welfare_난민: boolean;
   // 학습·정서·행동 위기군
   risk_미달: boolean; risk_정서: boolean; risk_스마트폰: boolean; risk_인터넷: boolean;
   risk_가족수: string; risk_형제수: string; risk_SR: boolean; risk_기타: boolean;
@@ -58,6 +61,7 @@ export interface GradeInfo {
   contact: string;
   guardianPhone: string;
   studentPhone: string;
+  zipCode: string;
   address: string;
   riskLevel: string;
   strengths: string;

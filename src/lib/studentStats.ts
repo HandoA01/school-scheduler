@@ -5,19 +5,20 @@ import type { Student } from '../types';
 
 export interface StudentStats {
   total: number; 기초: number; 한부모: number; 차상위: number; 중위60: number;
-  담임: number; 잠재적지원대상: number; 계: number;
+  학교장: number; 잠재적지원대상: number; 계: number;
   남일반: number; 남우선: number; 여일반: number; 여우선: number;
 }
 
 const EMPTY_STATS: StudentStats = {
   total: 0, 기초: 0, 한부모: 0, 차상위: 0, 중위60: 0,
-  담임: 0, 잠재적지원대상: 0, 계: 0,
+  학교장: 0, 잠재적지원대상: 0, 계: 0,
   남일반: 0, 남우선: 0, 여일반: 0, 여우선: 0,
 };
 
 const hasWelfare = (s: Student) =>
   s.welfare_생계 || s.welfare_한부모 || s.welfare_차상위 || s.welfare_의료 ||
-  s.welfare_주거 || s.welfare_교육 || s.welfare_다문화 || s.welfare_조손 || s.welfare_특수 || s.welfare_기국;
+  s.welfare_주거 || s.welfare_교육 || s.welfare_학교장 || s.welfare_국가유형 ||
+  s.welfare_다문화 || s.welfare_조손 || s.welfare_특수 || s.welfare_기타;
 
 export function computeStudentStats(students: Student[]): StudentStats {
   const en = students.filter(s => s.enrolled !== false);
@@ -30,13 +31,14 @@ export function computeStudentStats(students: Student[]): StudentStats {
     const r = parseFloat(s.incomeRatio); return !isNaN(r) && r <= 60;
   }).length;
   const 계 = 기초 + 한부모 + 차상위 + 중위60;
-  const 담임 = en.filter(s => (s.manageType || '').includes('추천')).length;
-  const 잠재적지원대상 = en.filter(s => { const r = parseFloat(s.incomeRatio); return !isNaN(r) && r > 60; }).length;
+  // 비법정대상자: welfare_학교장 여부로 학교장/잠재적지원대상 양분
+  const 학교장 = en.filter(s => s.welfare_학교장).length;
+  const 잠재적지원대상 = en.filter(s => !s.welfare_학교장).length;
   const 남일반 = en.filter(s => s.gender === '남' && !hasWelfare(s)).length;
   const 남우선 = en.filter(s => s.gender === '남' && hasWelfare(s)).length;
   const 여일반 = en.filter(s => s.gender === '여' && !hasWelfare(s)).length;
   const 여우선 = en.filter(s => s.gender === '여' && hasWelfare(s)).length;
-  return { total: en.length, 기초, 한부모, 차상위, 중위60, 담임, 잠재적지원대상, 계, 남일반, 남우선, 여일반, 여우선 };
+  return { total: en.length, 기초, 한부모, 차상위, 중위60, 학교장, 잠재적지원대상, 계, 남일반, 남우선, 여일반, 여우선 };
 }
 
 async function loadOwnStudents(): Promise<Student[]> {

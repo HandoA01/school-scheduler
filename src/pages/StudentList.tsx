@@ -1,10 +1,12 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Users } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import type { Student } from '../types';
 import { ALL_COLS } from '../constants/student';
 import { readData, writeData } from '../lib/storage';
 import { computeStudentStats } from '../lib/studentStats';
+import { byGradeClsNumName } from '../lib/sortOrder';
+import { parseStudentWorkbook, parsePromotionWorkbook, detectWorkbookKind, buildStudentExportRows } from '../lib/importStudentExcel';
 import { auth } from '../firebase';
 import StudentFilters, { FilterState } from '../components/student/StudentFilters';
 import StudentTable from '../components/student/StudentTable';
@@ -42,19 +44,19 @@ const Section: React.FC<{ title: string; action?: React.ReactNode; children: Rea
 
 // ─── 타입 ─────────────────────────────────────────────────────────────────────
 
-const StatGroup: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
-  <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '8px 10px', flexShrink: 0 }}>
+const StatGroup: React.FC<{ title: string; children: React.ReactNode; grow: number; minWidth: number }> = ({ title, children, grow, minWidth }) => (
+  <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '8px 10px', flex: `${grow} 1 0%`, minWidth }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 7 }}>
       <div style={{ width: 4, height: 14, background: '#2A6EF0', borderRadius: 2 }} />
-      <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>{title}</span>
+      <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', whiteSpace: 'nowrap' }}>{title}</span>
     </div>
-    <div style={{ display: 'flex', gap: 5 }}>{children}</div>
+    <div style={{ display: 'flex', alignItems: 'stretch', gap: 5 }}>{children}</div>
   </div>
 );
 
-const StatCard: React.FC<{ label: string; value: number; width?: number }> = ({ label, value, width = 60 }) => (
-  <div style={{ width, flexShrink: 0, border: '1px solid #E7E7ED', borderRadius: 10, overflow: 'hidden' }}>
-    <div style={{ padding: '5px 4px', background: '#F8F9FB', textAlign: 'center', fontSize: 11, color: 'var(--text-muted)', whiteSpace: 'pre-line', lineHeight: 1.3, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 36 }}>{label}</div>
+const StatCard: React.FC<{ label: string; value: number; minWidth?: number }> = ({ label, value, minWidth = 48 }) => (
+  <div style={{ flex: '1 1 0%', minWidth, border: '1px solid #E7E7ED', borderRadius: 10, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ flex: 1, padding: '5px 4px', background: '#F8F9FB', textAlign: 'center', fontSize: 11, color: 'var(--text-muted)', whiteSpace: 'pre-line', lineHeight: 1.3, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 36 }}>{label}</div>
     <div style={{ borderTop: '1px solid #E7E7ED', background: '#fff', padding: '6px 4px', textAlign: 'center' }}>
       <span style={{ fontSize: 18, fontWeight: 400, color: 'var(--text)' }}>{value}</span>
     </div>
@@ -175,15 +177,7 @@ const StudentList: React.FC = () => {
   const counts = { enrolled: students.filter(s => s.enrolled).length, transfer: students.filter(s => !s.enrolled).length, all: students.length };
 
   const sortStudents = (arr: Student[]) =>
-    [...arr].sort((a, b) => {
-      const ga = Number((a as any).grade ?? 0) || 0;
-      const gb = Number((b as any).grade ?? 0) || 0;
-      if (ga !== gb) return ga - gb;
-      const ca = Number((a as any).cls ?? (a as any).class ?? 0) || 0;
-      const cb = Number((b as any).cls ?? (b as any).class ?? 0) || 0;
-      if (ca !== cb) return ca - cb;
-      return a.name.localeCompare(b.name, 'ko');
-    });
+    [...arr].sort(byGradeClsNumName(s => ({ grade: s.grade, cls: s.cls, num: s.num, name: s.name })));
 
   const activeCols = ALL_COLS.filter(c => visibleCols.has(c.key));
   const displayData = sortStudents(editMode ? editDraft : filtered).map(s => ({
@@ -220,8 +214,10 @@ const StudentList: React.FC = () => {
     id: `s${Date.now()}`, grade: '', cls: '', num: '', name: '', gender: '남',
     manageType: '', householdQual: '', incomeRatio: '',
     welfare_생계: false, welfare_의료: false, welfare_주거: false, welfare_교육: false,
-    welfare_한부모: false, welfare_차상위: false, welfare_다문화: false,
-    welfare_조손: false, welfare_특수: false, welfare_기국: false,
+    welfare_한부모: false, welfare_차상위: false, welfare_학교장: false, welfare_국가유형: false,
+    welfare_다문화: false, welfare_조손: false, welfare_특수: false, welfare_기타: false,
+    welfare_다자녀: false, welfare_탈북: false, welfare_소년소녀: false,
+    welfare_보훈대상: false, welfare_난민: false,
     risk_미달: false, risk_정서: false, risk_스마트폰: false, risk_인터넷: false,
     risk_가족수: '', risk_형제수: '', risk_SR: false, risk_기타: false,
     siblings: '', scholarship: false, programCount: '',
@@ -231,13 +227,106 @@ const StudentList: React.FC = () => {
   const deleteRow = (id: string) => setEditDraft(prev => prev.filter(s => s.id !== id));
   const toggleCol = (key: string) => setVisibleCols(prev => { const n = new Set(prev); n.has(key) ? n.delete(key) : n.add(key); return n; });
 
+  const importFileRef = useRef<HTMLInputElement>(null);
+
+  const handleApplicationImport = async (wb: XLSX.WorkBook, uid: string) => {
+    const { students: parsed, skipped, warnings } = parseStudentWorkbook(wb);
+    if (parsed.length === 0) {
+      alert(['불러올 학생 데이터를 찾지 못했습니다.', ...warnings].join('\n'));
+      return;
+    }
+
+    const all = await readData<Student & { userId: string }>('students.json');
+    const mine = all.filter(s => s.userId === uid || s.userId === '');
+    const others = all.filter(s => !(s.userId === uid || s.userId === ''));
+
+    // 주민번호 원본은 저장하지 않으므로, 이름+생년월일(주민번호에서 파싱한 값)로 동일 인물 여부를 판단한다.
+    let created = 0, duplicated = 0;
+    const merged = [...mine];
+    parsed.forEach(p => {
+      const byNameBirth = p.birthDate
+        ? merged.findIndex(s => s.name === p.name && (s as any).birthDate === p.birthDate)
+        : -1;
+      const byGradeClsNum = byNameBirth !== -1 ? byNameBirth
+        : merged.findIndex(s => s.grade === p.grade && s.cls === p.cls && s.num === p.num && s.name === p.name);
+
+      if (byGradeClsNum !== -1) {
+        duplicated++; // 겹치는 학생 -> 무시(기존 데이터 유지, 덮어쓰지 않음)
+      } else {
+        merged.push({ ...p, userId: uid } as unknown as Student & { userId: string });
+        created++;
+      }
+    });
+
+    await writeData('students.json', [...others, ...merged]);
+    await loadStudents();
+    alert([`${created}명 신규 추가, ${duplicated}명 중복(기존 학생과 일치)으로 무시${skipped ? `, ${skipped}건 형식 오류로 건너뜀` : ''}`, ...warnings].join('\n'));
+  };
+
+  const handlePromotionImport = async (wb: XLSX.WorkBook, uid: string) => {
+    const { rows: promoRows, warnings } = parsePromotionWorkbook(wb);
+    if (promoRows.length === 0) {
+      alert(['반편성내역에서 진급 대상을 찾지 못했습니다.', ...warnings].join('\n'));
+      return;
+    }
+
+    const all = await readData<Student & { userId: string }>('students.json');
+    const mine = all.filter(s => s.userId === uid || s.userId === '');
+    const others = all.filter(s => !(s.userId === uid || s.userId === ''));
+
+    let promoted = 0, unmatched = 0;
+    const merged = mine.map(s => ({ ...s }));
+    promoRows.forEach(p => {
+      const idx = merged.findIndex(s => s.grade === p.oldGrade && s.cls === p.oldCls && s.num === p.oldNum && s.name === p.oldName);
+      if (idx === -1) { unmatched++; return; }
+
+      const target = merged[idx] as Student & { userId: string; gradeData?: Record<number, any> };
+      const oldGradeNum = Number(p.oldGrade) || 0;
+      const prevSnapshot = target.gradeData?.[oldGradeNum] ?? {};
+      target.gradeData = {
+        ...target.gradeData,
+        [oldGradeNum]: {
+          class: Number(p.oldCls) || null, number: Number(p.oldNum) || null,
+          householdQualification: target.householdQual, caseManagement: false,
+          contact: '', guardianPhone: '', studentPhone: '', zipCode: '', address: '',
+          riskLevel: '', strengths: '', difficulties: '', scholarships: '', opinion: '', memo: '',
+          ...prevSnapshot, // 이미 학년별 상세정보가 있으면 그 값을 우선 보존
+        },
+      };
+      target.grade = p.newGrade;
+      target.cls = p.newCls;
+      target.num = p.newNum;
+      target.name = p.newName;
+      promoted++;
+    });
+
+    await writeData('students.json', [...others, ...merged]);
+    await loadStudents();
+    alert([`${promoted}명 진급 반영, ${unmatched}명은 학생목록에 없어 무시`, ...warnings].join('\n'));
+  };
+
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const uid = auth.currentUser?.uid;
+    if (!uid) return;
+
+    const buf = await file.arrayBuffer();
+    const wb = XLSX.read(buf, { type: 'array' });
+    const kind = detectWorkbookKind(wb);
+
+    if (kind === 'promotion') await handlePromotionImport(wb, uid);
+    else if (kind === 'application') await handleApplicationImport(wb, uid);
+    else alert('엑셀 양식을 인식하지 못했습니다. 학생 신청서 또는 반편성내역 양식인지 확인해주세요.');
+  };
+
   const exportExcel = () => {
-    const headers = activeCols.map(c => c.label);
-    const rows = filtered.map(s => activeCols.map(c => { const v = (s as any)[c.key]; return typeof v === 'boolean' ? (v ? 'O' : '') : (v ?? ''); }));
-    const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+    const aoa = buildStudentExportRows(filtered);
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, '학생목록');
-    XLSX.writeFile(wb, '학생목록.xlsx');
+    XLSX.utils.book_append_sheet(wb, ws, '학생명단');
+    XLSX.writeFile(wb, '학생명단.xlsx');
   };
 
   const handlePrint = () => {
@@ -265,10 +354,10 @@ const StudentList: React.FC = () => {
 
       {/* 1. 학생현황 */}
       <Section title="2026학년도 학생현황">
-        <div style={{ display: 'flex', gap: 6, alignItems: 'stretch', justifyContent: 'center' }}>
+        <div style={{ display: 'flex', gap: 6, alignItems: 'stretch', justifyContent: 'flex-start', overflowX: 'auto', overflowY: 'hidden' }}>
           {/* 우선지원학생수 */}
-          <div style={{ background: '#2A6EF0', borderRadius: 14, padding: '14px 22px', minWidth: 115, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#fff', gap: 6, flexShrink: 0 }}>
-            <span style={{ fontSize: 15, fontWeight: 500, textAlign: 'center', lineHeight: 1.3 }}>우선지원학생수</span>
+          <div style={{ background: '#2A6EF0', borderRadius: 14, padding: '14px 22px', flex: '1 1 0%', minWidth: 100, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#fff', gap: 6 }}>
+            <span style={{ fontSize: 15, fontWeight: 500, textAlign: 'center', lineHeight: 1.3, whiteSpace: 'nowrap' }}>우선지원학생수</span>
             <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10 }}>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 3 }}>
                 <span style={{ fontSize: 36, fontWeight: 800, lineHeight: 1 }}>{stat.계}</span>
@@ -277,26 +366,26 @@ const StudentList: React.FC = () => {
               <Users size={18} color="rgba(255,255,255,0.85)" style={{ marginBottom: 3 }} />
             </div>
           </div>
-          <StatGroup title="교육복지 우선지원사업 학생현황">
+          <StatGroup title="교육복지 우선지원사업 학생현황" grow={4} minWidth={229}>
             <StatCard label={"기초생활\n수급"} value={stat.기초} />
             <StatCard label={"법정\n한부모"} value={stat.한부모} />
             <StatCard label={"법정\n차상위"} value={stat.차상위} />
             <StatCard label={"중위소득\n60% 이하"} value={stat.중위60} />
           </StatGroup>
-          <StatGroup title="비법정대상자">
-            <StatCard label={"학교장\n추천"} value={stat.담임} />
+          <StatGroup title="비법정대상자" grow={2} minWidth={123}>
+            <StatCard label={"학교장\n추천"} value={stat.학교장} />
             <StatCard label={"잠재적\n지원대상"} value={stat.잠재적지원대상} />
           </StatGroup>
-          <StatGroup title="가정유형(일반 포함)">
+          <StatGroup title="가정유형(일반 포함)" grow={4} minWidth={229}>
             <StatCard label={"한부모\n가정"} value={stat.hh한부모} />
             <StatCard label={"조부모\n가정"} value={stat.hh조부모} />
             <StatCard label={"다문화\n가정"} value={stat.hh다문화} />
             <StatCard label={"다자녀\n가정"} value={stat.hh다자녀} />
           </StatGroup>
-          <StatGroup title="학생 관리 유형">
-            <StatCard label={"PM\n(프로그램)"} value={stat.PM} width={74} />
-            <StatCard label={"W'er"} value={stat.Wer} width={74} />
-            <StatCard label={"Agt\n(기관연계)"} value={stat.Agt} width={74} />
+          <StatGroup title="학생 관리 유형" grow={3} minWidth={242}>
+            <StatCard label={"PM\n(프로그램)"} value={stat.PM} minWidth={70} />
+            <StatCard label={"W'er"} value={stat.Wer} minWidth={70} />
+            <StatCard label={"Agt\n(기관연계)"} value={stat.Agt} minWidth={70} />
           </StatGroup>
         </div>
       </Section>
@@ -348,7 +437,11 @@ const StudentList: React.FC = () => {
               <HeaderBtn primary onClick={saveEdit}>저장</HeaderBtn>
             </>
           ) : (
-            <HeaderBtn primary onClick={startEdit}>수정</HeaderBtn>
+            <>
+              <input ref={importFileRef} type="file" accept=".xlsx,.xls" style={{ display: 'none' }} onChange={handleImportFile} />
+              <HeaderBtn primary onClick={() => importFileRef.current?.click()}>학생 불러오기</HeaderBtn>
+              <HeaderBtn primary onClick={startEdit}>수정</HeaderBtn>
+            </>
           )}
         </div>
       }>
