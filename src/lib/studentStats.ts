@@ -17,7 +17,8 @@ const EMPTY_STATS: StudentStats = {
 
 const hasWelfare = (s: Student) =>
   s.welfare_생계 || s.welfare_한부모 || s.welfare_차상위 || s.welfare_의료 ||
-  s.welfare_주거 || s.welfare_교육 || s.welfare_다문화 || s.welfare_조손 || s.welfare_특수 || s.welfare_기국;
+  s.welfare_주거 || s.welfare_교육 || s.welfare_학교장 || s.welfare_국가유형 ||
+  s.welfare_다문화 || s.welfare_조손 || s.welfare_특수 || s.welfare_기타;
 
 export function computeStudentStats(students: Student[]): StudentStats {
   const en = students.filter(s => s.enrolled !== false);

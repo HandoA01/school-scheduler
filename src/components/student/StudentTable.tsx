@@ -17,12 +17,13 @@ const thBase: React.CSSProperties = {
   fontSize: 11, whiteSpace: 'pre-line', verticalAlign: 'middle',
 };
 const COL_WIDTHS: Record<string, number> = {
-  grade: 48, cls: 44, num: 52, name: 68, gender: 48,
-  manageType: 74, householdQual: 82, incomeRatio: 74,
-  siblings: 88, scholarship: 66, programCount: 74,
-  afterSchool: 66, homeVisit: 68, summary: 170,
+  grade: 52, cls: 48, num: 56, name: 76, gender: 52,
+  manageType: 84, householdQual: 92, incomeRatio: 82,
+  siblings: 110, scholarship: 70, programCount: 82,
+  afterSchool: 76, homeVisit: 78, summary: 200,
 };
-const DEFAULT_COL_WIDTH = 74;
+const DEFAULT_COL_WIDTH = 84;
+const GROUP_COL_WIDTH = 34;
 
 const tdBase: React.CSSProperties = {
   padding: '4px 3px', border: '1px solid var(--border)',
@@ -132,7 +133,7 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
         <colgroup>
           {editMode && <col style={{ width: 28 }} />}
           {activeCols.map(c => (
-            <col key={c.key} style={{ width: c.group ? 26 : (COL_WIDTHS[c.key] ?? DEFAULT_COL_WIDTH) }} />
+            <col key={c.key} style={{ width: c.group ? GROUP_COL_WIDTH : (COL_WIDTHS[c.key] ?? DEFAULT_COL_WIDTH) }} />
           ))}
         </colgroup>
         <thead style={{ position: 'sticky', top: 0, zIndex: 5 }}>

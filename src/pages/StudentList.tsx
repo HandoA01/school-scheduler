@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Users } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import type { Student } from '../types';
@@ -6,6 +6,7 @@ import { ALL_COLS } from '../constants/student';
 import { readData, writeData } from '../lib/storage';
 import { computeStudentStats } from '../lib/studentStats';
 import { byGradeClsNumName } from '../lib/sortOrder';
+import { parseStudentWorkbook } from '../lib/importStudentExcel';
 import { auth } from '../firebase';
 import StudentFilters, { FilterState } from '../components/student/StudentFilters';
 import StudentTable from '../components/student/StudentTable';
@@ -213,8 +214,10 @@ const StudentList: React.FC = () => {
     id: `s${Date.now()}`, grade: '', cls: '', num: '', name: '', gender: '남',
     manageType: '', householdQual: '', incomeRatio: '',
     welfare_생계: false, welfare_의료: false, welfare_주거: false, welfare_교육: false,
-    welfare_한부모: false, welfare_차상위: false, welfare_다문화: false,
-    welfare_조손: false, welfare_특수: false, welfare_기국: false,
+    welfare_한부모: false, welfare_차상위: false, welfare_학교장: false, welfare_국가유형: false,
+    welfare_다문화: false, welfare_조손: false, welfare_특수: false, welfare_기타: false,
+    welfare_다자녀: false, welfare_탈북: false, welfare_소년소녀: false,
+    welfare_보훈대상: false, welfare_난민: false,
     risk_미달: false, risk_정서: false, risk_스마트폰: false, risk_인터넷: false,
     risk_가족수: '', risk_형제수: '', risk_SR: false, risk_기타: false,
     siblings: '', scholarship: false, programCount: '',
@@ -223,6 +226,46 @@ const StudentList: React.FC = () => {
 
   const deleteRow = (id: string) => setEditDraft(prev => prev.filter(s => s.id !== id));
   const toggleCol = (key: string) => setVisibleCols(prev => { const n = new Set(prev); n.has(key) ? n.delete(key) : n.add(key); return n; });
+
+  const importFileRef = useRef<HTMLInputElement>(null);
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const uid = auth.currentUser?.uid;
+    if (!uid) return;
+
+    const buf = await file.arrayBuffer();
+    const wb = XLSX.read(buf, { type: 'array' });
+    const { students: parsed, skipped, warnings } = parseStudentWorkbook(wb);
+
+    if (parsed.length === 0) {
+      alert(['불러올 학생 데이터를 찾지 못했습니다.', ...warnings].join('\n'));
+      return;
+    }
+
+    const all = await readData<Student & { userId: string }>('students.json');
+    const mine = all.filter(s => s.userId === uid || s.userId === '');
+    const others = all.filter(s => !(s.userId === uid || s.userId === ''));
+
+    let created = 0, updated = 0;
+    const merged = [...mine];
+    parsed.forEach(p => {
+      const idx = merged.findIndex(s => s.grade === p.grade && s.cls === p.cls && s.num === p.num && s.name === p.name);
+      if (idx !== -1) {
+        merged[idx] = { ...merged[idx], ...p, id: merged[idx].id,
+          gradeData: { ...(merged[idx] as any).gradeData, ...(p as any).gradeData } } as Student & { userId: string };
+        updated++;
+      } else {
+        merged.push({ ...p, userId: uid } as unknown as Student & { userId: string });
+        created++;
+      }
+    });
+
+    await writeData('students.json', [...others, ...merged]);
+    await loadStudents();
+    alert([`${created}명 신규 추가, ${updated}명 갱신${skipped ? `, ${skipped}건 건너뜀` : ''}`, ...warnings].join('\n'));
+  };
 
   const exportExcel = () => {
     const headers = activeCols.map(c => c.label);
@@ -341,7 +384,11 @@ const StudentList: React.FC = () => {
               <HeaderBtn primary onClick={saveEdit}>저장</HeaderBtn>
             </>
           ) : (
-            <HeaderBtn primary onClick={startEdit}>수정</HeaderBtn>
+            <>
+              <input ref={importFileRef} type="file" accept=".xlsx,.xls" style={{ display: 'none' }} onChange={handleImportFile} />
+              <HeaderBtn primary onClick={() => importFileRef.current?.click()}>학생 불러오기</HeaderBtn>
+              <HeaderBtn primary onClick={startEdit}>수정</HeaderBtn>
+            </>
           )}
         </div>
       }>
