@@ -11,6 +11,7 @@ import AdminPage from "./pages/AdminPage";
 import ProgramManagePage from "./pages/ProgramManagePage";
 import ResourceLinkagePage from "./pages/ResourceLinkagePage";
 import { useScheduleStore } from "./store/scheduleStore";
+import { useZoomControl } from "./hooks/useZoomControl";
 import type { UserProfile } from "./types";
 
 const placeholderPages: Record<string, string> = {
@@ -30,6 +31,7 @@ function App() {
   const [activePage, setActivePage] = useState('home');
   const [profile, setProfile]       = useState<UserProfile | null>(null);
   const loadSchedules = useScheduleStore((state) => state.loadSchedules);
+  useZoomControl();
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (u) => {
@@ -55,9 +57,9 @@ function App() {
   if (!profile || !profile.approved) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100vh', gap: 16, fontFamily: 'Noto Sans KR, sans-serif' }}>
-        <h2 style={{ fontSize: 22, fontWeight: 700 }}>승인 대기 중</h2>
+        <h2 style={{ fontSize: 24, fontWeight: 700 }}>승인 대기 중</h2>
         <p style={{ color: '#868e96' }}>관리자의 승인을 기다리고 있습니다.</p>
-        <button onClick={handleLogout} style={{ marginTop: 8, padding: '10px 24px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 14, fontWeight: 600 }}>
+        <button onClick={handleLogout} style={{ marginTop: 8, padding: '10px 24px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 16, fontWeight: 600 }}>
           로그아웃
         </button>
       </div>

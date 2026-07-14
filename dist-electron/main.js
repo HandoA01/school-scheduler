@@ -1,70 +1,121 @@
-"use strict";
-const { app, BrowserWindow, ipcMain } = require("electron");
-const path = require("path");
-const fs = require("fs");
-const os = require("os");
-const isDev = process.env.NODE_ENV === "development" || !app.isPackaged;
-const dataDir = path.join(os.homedir(), "Desktop", "boksil-data");
-if (!fs.existsSync(dataDir)) {
-  fs.mkdirSync(dataDir, { recursive: true });
-}
-function getFilePath(filename) {
-  return path.join(dataDir, filename);
-}
+const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
+const path = require('path');
+const fs   = require('fs');
+const os   = require('os');
+
+const isDev = !app.isPackaged;
+
+const dataDir = path.join(os.homedir(), 'Desktop', 'boksil-data');
+if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
+
+const attachmentsDir = path.join(dataDir, 'attachments');
+if (!fs.existsSync(attachmentsDir)) fs.mkdirSync(attachmentsDir, { recursive: true });
+
+// 필요한 파일 없으면 빈 배열로 자동 생성
+['students.json', 'counseling.json', 'schedules.json'].forEach(filename => {
+  const filePath = path.join(dataDir, filename);
+  if (!fs.existsSync(filePath)) fs.writeFileSync(filePath, '[]', 'utf-8');
+});
+
+function getFilePath(filename) { return path.join(dataDir, filename); }
+
 function readJSON(filename) {
   const filePath = getFilePath(filename);
-  if (!fs.existsSync(filePath))
-    return [];
-  try {
-    return JSON.parse(fs.readFileSync(filePath, "utf-8"));
-  } catch {
-    return [];
-  }
+  if (!fs.existsSync(filePath)) return [];
+  try { return JSON.parse(fs.readFileSync(filePath, 'utf-8')); }
+  catch { return []; }
 }
+
 function writeJSON(filename, data) {
-  fs.writeFileSync(getFilePath(filename), JSON.stringify(data, null, 2), "utf-8");
+  fs.writeFileSync(getFilePath(filename), JSON.stringify(data, null, 2), 'utf-8');
 }
+
 function registerIPC() {
-  ipcMain.handle("read-data", (_, filename) => {
-    return readJSON(filename);
+  ipcMain.handle('read-data', (_, filename) => readJSON(filename));
+  ipcMain.handle('write-data', (_, filename, data) => { writeJSON(filename, data); return true; });
+
+  // 첨부파일 저장 (원본 파일을 attachments 폴더로 복사)
+  ipcMain.handle('save-attachment', async (_, sourcePath) => {
+    if (!sourcePath || !fs.existsSync(sourcePath)) return null;
+    const originalName = path.basename(sourcePath);
+    const storedName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${originalName}`;
+    fs.copyFileSync(sourcePath, path.join(attachmentsDir, storedName));
+    return { name: originalName, storedPath: path.join('attachments', storedName) };
   });
-  ipcMain.handle("write-data", (_, filename, data) => {
-    writeJSON(filename, data);
-    return true;
+
+  // 첨부파일 열기
+  ipcMain.handle('open-attachment', (_, storedPath) => {
+    if (!storedPath) return;
+    shell.openPath(path.join(dataDir, storedPath));
+  });
+
+  // 화면 확대/축소 (Chromium 네이티브 줌 — 레이아웃까지 다시 계산되어 화면을 꽉 채움)
+  ipcMain.handle('zoom-set', (event, factor) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (!win) return null;
+    const clamped = Math.min(2, Math.max(0.5, factor));
+    win.webContents.setZoomFactor(clamped);
+    return clamped;
+  });
+  ipcMain.handle('zoom-get', event => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    return win ? win.webContents.getZoomFactor() : 1;
+  });
+
+  // PDF 저장
+  ipcMain.handle('save-pdf', async (event) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (!win) return { success: false, error: 'window not found' };
+
+    const { filePath, canceled } = await dialog.showSaveDialog(win, {
+      title: 'PDF로 저장',
+      defaultPath: path.join(app.getPath('documents'), '실적보고서.pdf'),
+      filters: [{ name: 'PDF', extensions: ['pdf'] }],
+    });
+
+    if (canceled || !filePath) return { success: false, canceled: true };
+
+    try {
+      const pdfData = await win.webContents.printToPDF({
+        landscape: true,
+        printBackground: true,
+        pageSize: 'A4',
+        margins: { marginType: 'custom', top: 0.5, bottom: 0.5, left: 0.5, right: 0.5 },
+      });
+      fs.writeFileSync(filePath, pdfData);
+      return { success: true, filePath };
+    } catch (err) {
+      return { success: false, error: String(err) };
+    }
   });
 }
+
 function createWindow() {
   const win = new BrowserWindow({
-    width: 1280,
-    height: 800,
-    minWidth: 900,
-    minHeight: 600,
+    title: 'boksil v4',
+    width: 1280, height: 800,
+    minWidth: 900, minHeight: 600,
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
-      preload: path.join(__dirname, "preload.js")
+      preload: path.join(__dirname, 'preload.js'),
     },
-    titleBarStyle: "hiddenInset",
+    titleBarStyle: 'hiddenInset',
     frame: true,
-    show: false
+    show: false,
   });
+
   if (isDev) {
-    win.loadURL("http://localhost:5173");
+    win.loadURL('http://localhost:5173');
     win.webContents.openDevTools();
   } else {
-    win.loadFile(path.join(__dirname, "../dist/index.html"));
+    win.loadFile(path.join(__dirname, '../dist/index.html'));
   }
-  win.once("ready-to-show", () => win.show());
+
+  win.once('ready-to-show', () => win.show());
+  win.webContents.openDevTools();
 }
-app.whenReady().then(() => {
-  registerIPC();
-  createWindow();
-});
-app.on("window-all-closed", () => {
-  if (process.platform !== "darwin")
-    app.quit();
-});
-app.on("activate", () => {
-  if (BrowserWindow.getAllWindows().length === 0)
-    createWindow();
-});
+
+app.whenReady().then(() => { registerIPC(); createWindow(); });
+app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
+app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });

@@ -12,10 +12,10 @@ import AddCounselingModal from '../components/student/AddCounselingModal';
 
 const StatCard: React.FC<{ label: string; value: number; unit: string; icon: React.ReactNode }> = ({ label, value, unit, icon }) => (
   <div style={{ background: '#2A6EF0', borderRadius: 16, padding: '20px 24px', color: '#fff', flex: 1, display: 'flex', flexDirection: 'column', gap: 8, minWidth: 160 }}>
-    <span style={{ fontSize: 13, opacity: 0.85 }}>{label}</span>
+    <span style={{ fontSize: 15, opacity: 0.85 }}>{label}</span>
     <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
-      <span style={{ fontSize: 36, fontWeight: 800, letterSpacing: -1 }}>
-        {value}<span style={{ fontSize: 16, fontWeight: 600, marginLeft: 2 }}>{unit}</span>
+      <span style={{ fontSize: 38, fontWeight: 800, letterSpacing: -1 }}>
+        {value}<span style={{ fontSize: 18, fontWeight: 600, marginLeft: 2 }}>{unit}</span>
       </span>
       <span style={{ display: 'flex', alignItems: 'center', color: '#fff' }}>{icon}</span>
     </div>
@@ -26,7 +26,7 @@ const RelationBadge: React.FC<{ rel: string }> = ({ rel }) => {
   const opt = RELATION_OPTIONS.find(o => o.key === rel);
   if (!opt) return null;
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 24, height: 24, borderRadius: 6, fontSize: 11, fontWeight: 700, background: opt.bg, color: opt.color }}>
+    <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 24, height: 24, borderRadius: 6, fontSize: 13, fontWeight: 700, background: opt.bg, color: opt.color }}>
       {opt.short}
     </span>
   );
@@ -35,7 +35,7 @@ const RelationBadge: React.FC<{ rel: string }> = ({ rel }) => {
 const CbBtn: React.FC<{ active: boolean; onClick: () => void; children: React.ReactNode }> = ({ active, onClick, children }) => (
   <button onClick={onClick} style={{
     display: 'inline-flex', alignItems: 'center', gap: 6,
-    padding: '3px 10px', borderRadius: 6, fontSize: 11, cursor: 'pointer', fontFamily: 'inherit',
+    padding: '3px 10px', borderRadius: 6, fontSize: 13, cursor: 'pointer', fontFamily: 'inherit',
     border: '1px solid rgba(17,17,17,0.32)', background: '#FFFFFF', color: 'var(--text)', whiteSpace: 'nowrap' as const,
   }}>
     <span style={{
@@ -129,8 +129,8 @@ const CounselingPage: React.FC = () => {
   }, [records]);
   const counts = { enrolled: records.filter(r => r.enrolled !== false).length, transfer: records.filter(r => r.enrolled === false).length, all: records.length };
 
-  const thS: React.CSSProperties = { padding: '6px 8px', background: '#F4F6FA', border: '1px solid var(--border)', fontSize: 11, fontWeight: 500, color: 'var(--text-muted)', textAlign: 'center', whiteSpace: 'nowrap' };
-  const tdS: React.CSSProperties = { padding: '6px 8px', border: '1px solid var(--border)', fontSize: 11, textAlign: 'center', verticalAlign: 'middle' };
+  const thS: React.CSSProperties = { padding: '6px 8px', background: '#F4F6FA', border: '1px solid var(--border)', fontSize: 13, fontWeight: 500, color: 'var(--text-muted)', textAlign: 'center', whiteSpace: 'nowrap' };
+  const tdS: React.CSSProperties = { padding: '6px 8px', border: '1px solid var(--border)', fontSize: 13, textAlign: 'center', verticalAlign: 'middle' };
 
   const closeModal = () => { setShowModal(false); setEditingRecord(null); };
 
@@ -147,7 +147,7 @@ const CounselingPage: React.FC = () => {
           <div style={{ background: 'var(--surface)', borderRadius: 12, padding: '12px 14px', border: '1px solid var(--border)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
               <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
-              <span style={{ fontSize: 14, fontWeight: 700 }}>상담내역</span>
+              <span style={{ fontSize: 16, fontWeight: 700 }}>상담내역</span>
             </div>
             <div style={{ display: 'flex', gap: 12 }}>
               <StatCard label="총 상담 건수" value={totalCount} unit="건" icon={<BarChart3 size={28} color="#fff" />} />
@@ -159,7 +159,7 @@ const CounselingPage: React.FC = () => {
           <div style={{ background: 'var(--surface)', borderRadius: 12, padding: '12px 14px', border: '1px solid var(--border)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
               <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
-              <span style={{ fontSize: 14, fontWeight: 700 }}>조건검색</span>
+              <span style={{ fontSize: 16, fontWeight: 700 }}>조건검색</span>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -175,7 +175,7 @@ const CounselingPage: React.FC = () => {
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <LabelBox>이름</LabelBox>
                 <input value={filterName} onChange={e => setFilterName(e.target.value)} placeholder="이름"
-                  style={{ padding: '5px 10px', border: '1px solid rgba(17,17,17,0.32)', borderRadius: 7, fontSize: 12, background: '#FFFFFF', fontFamily: 'inherit', outline: 'none', width: 120 }} />
+                  style={{ padding: '5px 10px', border: '1px solid rgba(17,17,17,0.32)', borderRadius: 7, fontSize: 14, background: '#FFFFFF', fontFamily: 'inherit', outline: 'none', width: 120 }} />
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' as const }}>
                 <LabelBox>대상</LabelBox>
@@ -184,8 +184,8 @@ const CounselingPage: React.FC = () => {
                     const active = filterRelations[opt.key];
                     return (
                       <button key={opt.key} onClick={() => setFilterRelations(p => ({ ...p, [opt.key]: !p[opt.key] }))}
-                        style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 10px', borderRadius: 6, fontSize: 11, cursor: 'pointer', fontFamily: 'inherit', border: `1px solid ${active ? opt.color : 'rgba(17,17,17,0.32)'}`, background: active ? opt.bg : '#FFFFFF', color: active ? opt.color : 'var(--text)', whiteSpace: 'nowrap' as const }}>
-                        <span style={{ width: 13, height: 13, borderRadius: 3, background: opt.bg, color: opt.color, fontSize: 9, fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{opt.short}</span>
+                        style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 10px', borderRadius: 6, fontSize: 13, cursor: 'pointer', fontFamily: 'inherit', border: `1px solid ${active ? opt.color : 'rgba(17,17,17,0.32)'}`, background: active ? opt.bg : '#FFFFFF', color: active ? opt.color : 'var(--text)', whiteSpace: 'nowrap' as const }}>
+                        <span style={{ width: 13, height: 13, borderRadius: 3, background: opt.bg, color: opt.color, fontSize: 11, fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{opt.short}</span>
                         {opt.key}
                       </button>
                     );
@@ -219,7 +219,7 @@ const CounselingPage: React.FC = () => {
                   const isSelected = filterMonth === mon;
                   return (
                     <th key={m} onClick={() => setFilterMonth(isSelected ? null : mon)}
-                      style={{ border: '1px solid var(--border)', padding: '5px 2px', fontSize: 11, textAlign: 'center', fontWeight: isSelected ? 700 : 500, color: isSelected ? '#2A6EF0' : 'var(--text-muted)', background: isSelected ? '#EBF2FF' : '#f8f9fa', cursor: 'pointer', userSelect: 'none' as const }}>
+                      style={{ border: '1px solid var(--border)', padding: '5px 2px', fontSize: 13, textAlign: 'center', fontWeight: isSelected ? 700 : 500, color: isSelected ? '#2A6EF0' : 'var(--text-muted)', background: isSelected ? '#EBF2FF' : '#f8f9fa', cursor: 'pointer', userSelect: 'none' as const }}>
                       {m}
                     </th>
                   );
@@ -231,7 +231,7 @@ const CounselingPage: React.FC = () => {
                   const isSelected = filterMonth === mon;
                   return (
                     <td key={m} onClick={() => setFilterMonth(isSelected ? null : mon)}
-                      style={{ border: '1px solid var(--border)', padding: '6px 2px', fontSize: 11, textAlign: 'center', color: 'var(--text)', height: 32, cursor: 'pointer', background: isSelected ? '#EBF2FF' : '' }}>
+                      style={{ border: '1px solid var(--border)', padding: '6px 2px', fontSize: 13, textAlign: 'center', color: 'var(--text)', height: 32, cursor: 'pointer', background: isSelected ? '#EBF2FF' : '' }}>
                       {monthCounts[i] || ''}
                     </td>
                   );
@@ -248,7 +248,7 @@ const CounselingPage: React.FC = () => {
           const active = statusTab === key;
           return (
             <button key={key} onClick={() => setStatusTab(key)}
-              style={{ padding: '9px 22px', fontSize: 13, cursor: 'pointer', fontFamily: 'inherit', border: 'none', borderRadius: 8, background: active ? '#2A6EF0' : 'transparent', color: active ? '#fff' : 'var(--text-muted)', fontWeight: active ? 600 : 400, transition: 'all 0.15s' }}>
+              style={{ padding: '9px 22px', fontSize: 15, cursor: 'pointer', fontFamily: 'inherit', border: 'none', borderRadius: 8, background: active ? '#2A6EF0' : 'transparent', color: active ? '#fff' : 'var(--text-muted)', fontWeight: active ? 600 : 400, transition: 'all 0.15s' }}>
               {label}({counts[key]})
             </button>
           );
@@ -260,10 +260,10 @@ const CounselingPage: React.FC = () => {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
-            <span style={{ fontSize: 14, fontWeight: 700 }}>최근 상담내역</span>
+            <span style={{ fontSize: 16, fontWeight: 700 }}>최근 상담내역</span>
           </div>
           <button onClick={() => setShowModal(true)}
-            style={{ padding: '8px 20px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
+            style={{ padding: '8px 20px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 8, fontSize: 15, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
             추가
           </button>
         </div>
@@ -311,11 +311,11 @@ const CounselingPage: React.FC = () => {
                       onClick={() => setEditingRecord(r)}
                       onMouseEnter={e => (e.currentTarget.style.background = '#f8f9ff')}
                       onMouseLeave={e => (e.currentTarget.style.background = '')}>
-                      <td style={{ ...tdS, fontSize: 11 }}>{r.date}</td>
-                      <td style={{ ...tdS, fontSize: 11 }}>{r.timeFrom}{r.timeTo ? `~${r.timeTo}` : ''}</td>
+                      <td style={{ ...tdS, fontSize: 13 }}>{r.date}</td>
+                      <td style={{ ...tdS, fontSize: 13 }}>{r.timeFrom}{r.timeTo ? `~${r.timeTo}` : ''}</td>
                       <td style={{ ...tdS }}>
                         {(r.grade || r.classNum) && (
-                          <div style={{ fontSize: 10, color: 'var(--text-muted)', lineHeight: 1.3, marginBottom: 2 }}>
+                          <div style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.3, marginBottom: 2 }}>
                             {r.grade}{r.classNum ? ` - ${r.classNum}` : ''}
                           </div>
                         )}

@@ -19,13 +19,13 @@ export const MonthlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, 
 
   const memoStyle: React.CSSProperties = {
     width: '100%', height: '100%', minHeight: 100, border: 'none', resize: 'none',
-    fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif", fontSize: 11,
+    fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif", fontSize: 13,
     padding: 6, outline: 'none', background: 'transparent', boxSizing: 'border-box',
   };
 
   const noteStyle: React.CSSProperties = {
     width: '100%', height: '100%', border: 'none', resize: 'none',
-    fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif", fontSize: 11,
+    fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif", fontSize: 13,
     padding: 4, outline: 'none', background: 'transparent', boxSizing: 'border-box',
   };
 
@@ -34,7 +34,7 @@ export const MonthlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, 
       <PdfSaveButton />
 
       <div ref={printRef} style={{ background: '#fff', fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif" }}>
-        <h2 style={{ textAlign: 'center', fontSize: 17, fontWeight: 700, margin: '0 0 20px' }}>
+        <h2 style={{ textAlign: 'center', fontSize: 19, fontWeight: 700, margin: '0 0 20px' }}>
           {periodLabel} {schoolName} 실적보고서
         </h2>
 
@@ -75,7 +75,7 @@ export const MonthlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, 
               <td style={tdS({height:40})}>
                 {stat.계}
                 <br />
-                <span style={{ fontSize: 9, color: '#888' }}>
+                <span style={{ fontSize: 11, color: '#888' }}>
                   ({stat.total ? (stat.계 / stat.total * 100).toFixed(1) : '0.0'}%)
                 </span>
               </td>
@@ -209,7 +209,7 @@ export const MonthlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, 
                 return Array.from({length: count}, (_, i) => (
                   <tr key={`${label}-${i}`}>
                     {i === 0 && (
-                      <td rowSpan={count} style={tdS({ background:'#f7f9ff', fontWeight:600, textAlign:'center', fontSize:11 })}>
+                      <td rowSpan={count} style={tdS({ background:'#f7f9ff', fontWeight:600, textAlign:'center', fontSize: 13 })}>
                         {label}
                       </td>
                     )}
@@ -234,7 +234,7 @@ export const MonthlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, 
           </div>
         </div>
 
-        <div style={{ textAlign:'right', marginTop:20, fontSize:12, color:'#555' }}>
+        <div style={{ textAlign:'right', marginTop:20, fontSize: 14, color:'#555' }}>
           작성자: {teacherName} 선생님
         </div>
       </div>

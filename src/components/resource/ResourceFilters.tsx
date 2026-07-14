@@ -17,13 +17,13 @@ interface Props {
 
 const inputS: React.CSSProperties = {
   padding: '7px 10px', border: '1px solid #E7E7ED', borderRadius: 7,
-  fontSize: 12, color: 'var(--text)', background: '#fff', outline: 'none', fontFamily: 'inherit',
+  fontSize: 14, color: 'var(--text)', background: '#fff', outline: 'none', fontFamily: 'inherit',
 };
 
 const CheckBtn: React.FC<{ active: boolean; onClick: () => void; children: React.ReactNode }> = ({ active, onClick, children }) => (
   <button onClick={onClick} style={{
     display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 10px',
-    borderRadius: 6, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit',
+    borderRadius: 6, fontSize: 14, cursor: 'pointer', fontFamily: 'inherit',
     border: `1.5px solid ${active ? '#2A6EF0' : 'rgba(17,17,17,0.32)'}`,
     background: '#fff', color: 'var(--text)',
   }}>
@@ -65,7 +65,7 @@ const ResourceFilters: React.FC<Props> = ({
     <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: 16 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
         <div style={{ width: 4, height: 16, background: '#2A6EF0', borderRadius: 2 }} />
-        <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>네트워크 검색창</span>
+        <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>네트워크 검색창</span>
       </div>
 
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 10, flexWrap: 'wrap' }}>
@@ -90,7 +90,7 @@ const ResourceFilters: React.FC<Props> = ({
             <option value="">년도</option>
             {years.map(y => <option key={y} value={y}>{y}년</option>)}
           </select>
-          <button style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '7px 16px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 7, fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
+          <button style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '7px 16px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 7, fontSize: 14, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
             <Search size={12} /> 조회
           </button>
         </div>
@@ -108,9 +108,9 @@ const ResourceFilters: React.FC<Props> = ({
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <LabelBox>세부검색</LabelBox>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1 }}>
-          <span style={{ fontSize: 12, color: 'var(--text-muted)', flexShrink: 0 }}>기관명</span>
+          <span style={{ fontSize: 14, color: 'var(--text-muted)', flexShrink: 0 }}>기관명</span>
           <SearchInput value={orgSearch} onChange={onOrgSearchChange} />
-          <span style={{ fontSize: 12, color: 'var(--text-muted)', flexShrink: 0 }}>학생명</span>
+          <span style={{ fontSize: 14, color: 'var(--text-muted)', flexShrink: 0 }}>학생명</span>
           <SearchInput value={nameSearch} onChange={onNameSearchChange} />
         </div>
       </div>

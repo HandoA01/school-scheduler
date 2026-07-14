@@ -3,6 +3,7 @@ import { auth } from '../../firebase';
 import { readData, writeData } from '../../lib/storage';
 import type { CounselingRecord, Student } from '../../types';
 import { RELATION_OPTIONS, EMPTY_COUNSELING_FORM } from '../../constants/counseling';
+import CalendarPicker from '../CalendarPicker';
 
 interface Props {
   onClose: () => void;
@@ -71,8 +72,8 @@ const TimePicker: React.FC<TimePickerProps> = ({ value, onChange, open, onOpen, 
     <div ref={ref} style={{ position: 'relative', flex: 1 }}>
       <button onClick={onOpen}
         style={{ ...iS, cursor: 'pointer', textAlign: 'left', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: open ? '#eef2ff' : '#fff', borderColor: open ? '#3b5bdb' : '#e5e7eb' }}>
-        <span style={{ fontSize: 13, color: value ? '#1a1a2e' : '#9ca3af' }}>{display}</span>
-        <span style={{ fontSize: 12, color: '#9ca3af' }}>🕐</span>
+        <span style={{ fontSize: 15, color: value ? '#1a1a2e' : '#9ca3af' }}>{display}</span>
+        <span style={{ fontSize: 14, color: '#9ca3af' }}>🕐</span>
       </button>
       {open && (
         <div style={{ position: 'absolute', top: 'calc(100% + 4px)', left: 0, background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 12, boxShadow: '0 8px 24px rgba(0,0,0,0.12)', zIndex: 200, padding: 14, width: 220 }}>
@@ -82,7 +83,7 @@ const TimePicker: React.FC<TimePickerProps> = ({ value, onChange, open, onOpen, 
               const active = label === '오후' ? isPM : !isPM;
               return (
                 <button key={label} onClick={() => apply(h12, mm, label === '오후')}
-                  style={{ flex: 1, padding: '7px', borderRadius: 8, border: `1.5px solid ${active ? '#3b5bdb' : '#e5e7eb'}`, background: active ? '#3b5bdb' : '#f9fafb', color: active ? '#fff' : '#6b7280', fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
+                  style={{ flex: 1, padding: '7px', borderRadius: 8, border: `1.5px solid ${active ? '#3b5bdb' : '#e5e7eb'}`, background: active ? '#3b5bdb' : '#f9fafb', color: active ? '#fff' : '#6b7280', fontSize: 15, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
                   {label}
                 </button>
               );
@@ -91,11 +92,11 @@ const TimePicker: React.FC<TimePickerProps> = ({ value, onChange, open, onOpen, 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
             {/* 시 */}
             <div>
-              <div style={{ fontSize: 11, color: '#9ca3af', marginBottom: 6, textAlign: 'center' }}>시</div>
+              <div style={{ fontSize: 13, color: '#9ca3af', marginBottom: 6, textAlign: 'center' }}>시</div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 4 }}>
                 {HOURS.map(h => (
                   <button key={h} onClick={() => apply(h, mm, isPM)}
-                    style={{ padding: '6px 0', borderRadius: 6, border: 'none', background: h12 === h ? '#3b5bdb' : '#f3f4f6', color: h12 === h ? '#fff' : '#374151', fontSize: 12, fontWeight: h12 === h ? 700 : 400, cursor: 'pointer', fontFamily: 'inherit' }}>
+                    style={{ padding: '6px 0', borderRadius: 6, border: 'none', background: h12 === h ? '#3b5bdb' : '#f3f4f6', color: h12 === h ? '#fff' : '#374151', fontSize: 14, fontWeight: h12 === h ? 700 : 400, cursor: 'pointer', fontFamily: 'inherit' }}>
                     {h}
                   </button>
                 ))}
@@ -103,11 +104,11 @@ const TimePicker: React.FC<TimePickerProps> = ({ value, onChange, open, onOpen, 
             </div>
             {/* 분 */}
             <div>
-              <div style={{ fontSize: 11, color: '#9ca3af', marginBottom: 6, textAlign: 'center' }}>분</div>
+              <div style={{ fontSize: 13, color: '#9ca3af', marginBottom: 6, textAlign: 'center' }}>분</div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 4 }}>
                 {MINUTES.map(m => (
                   <button key={m} onClick={() => { apply(h12, m, isPM); onClose(); }}
-                    style={{ padding: '6px 0', borderRadius: 6, border: 'none', background: mm === m ? '#3b5bdb' : '#f3f4f6', color: mm === m ? '#fff' : '#374151', fontSize: 12, fontWeight: mm === m ? 700 : 400, cursor: 'pointer', fontFamily: 'inherit' }}>
+                    style={{ padding: '6px 0', borderRadius: 6, border: 'none', background: mm === m ? '#3b5bdb' : '#f3f4f6', color: mm === m ? '#fff' : '#374151', fontSize: 14, fontWeight: mm === m ? 700 : 400, cursor: 'pointer', fontFamily: 'inherit' }}>
                     {String(m).padStart(2,'0')}
                   </button>
                 ))}
@@ -195,7 +196,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
 
   const iS: React.CSSProperties = {
     width: '100%', padding: '9px 12px', border: '1.5px solid #e5e7eb',
-    borderRadius: 8, fontSize: 13, fontFamily: 'inherit', outline: 'none',
+    borderRadius: 8, fontSize: 15, fontFamily: 'inherit', outline: 'none',
     background: '#fff', boxSizing: 'border-box' as const,
   };
   const selS: React.CSSProperties = {
@@ -203,7 +204,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
     backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")`,
     backgroundRepeat: 'no-repeat', backgroundPosition: 'right 10px center', paddingRight: 28,
   };
-  const lS: React.CSSProperties = { fontSize: 13, fontWeight: 600, color: '#374151', marginBottom: 6, display: 'block' };
+  const lS: React.CSSProperties = { fontSize: 15, fontWeight: 600, color: '#374151', marginBottom: 6, display: 'block' };
 
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
@@ -213,15 +214,15 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '22px 28px 18px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <div style={{ width: 5, height: 22, background: '#3b5bdb', borderRadius: 3 }} />
-            <span style={{ fontSize: 18, fontWeight: 800, color: '#1a1a2e' }}>{editingRecord ? '상담기록 수정' : '상담기록'}</span>
+            <span style={{ fontSize: 20, fontWeight: 800, color: '#1a1a2e' }}>{editingRecord ? '상담기록 수정' : '상담기록'}</span>
           </div>
           <div style={{ display: 'flex', gap: 10 }}>
             <button onClick={handleSave} disabled={saving || !!viewingRecord}
-              style={{ padding: '10px 28px', background: viewingRecord ? '#9ca3af' : '#3b5bdb', color: '#fff', border: 'none', borderRadius: 10, fontSize: 14, fontWeight: 700, cursor: viewingRecord ? 'default' : 'pointer', fontFamily: 'inherit' }}>
+              style={{ padding: '10px 28px', background: viewingRecord ? '#9ca3af' : '#3b5bdb', color: '#fff', border: 'none', borderRadius: 10, fontSize: 16, fontWeight: 700, cursor: viewingRecord ? 'default' : 'pointer', fontFamily: 'inherit' }}>
               {saving ? '저장 중...' : '저장'}
             </button>
             <button onClick={onClose}
-              style={{ padding: '10px 22px', background: '#3b5bdb', color: '#fff', border: 'none', borderRadius: 10, fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
+              style={{ padding: '10px 22px', background: '#3b5bdb', color: '#fff', border: 'none', borderRadius: 10, fontSize: 16, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
               닫기
             </button>
           </div>
@@ -247,11 +248,11 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
                     <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 8, boxShadow: '0 4px 16px rgba(0,0,0,0.1)', zIndex: 50, maxHeight: 220, overflowY: 'auto' }}>
                       {filteredStudents.map(s => (
                         <div key={s.id} onClick={() => selectStudent(s)}
-                          style={{ padding: '9px 14px', fontSize: 13, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 10, borderBottom: '1px solid #f3f4f6' }}
+                          style={{ padding: '9px 14px', fontSize: 15, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 10, borderBottom: '1px solid #f3f4f6' }}
                           onMouseEnter={e => (e.currentTarget.style.background = '#f0f4ff')}
                           onMouseLeave={e => (e.currentTarget.style.background = '')}>
                           <span style={{ fontWeight: 700, color: '#1a1a2e' }}>{s.name}</span>
-                          <span style={{ fontSize: 12, color: '#6b7280' }}>
+                          <span style={{ fontSize: 14, color: '#6b7280' }}>
                             {s.grade}학년 {s.cls}반 {s.num}번
                           </span>
                         </div>
@@ -259,7 +260,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
                     </div>
                   )}
                   {form.grade && (
-                    <div style={{ marginTop: 6, fontSize: 12, color: '#3b5bdb', fontWeight: 600 }}>
+                    <div style={{ marginTop: 6, fontSize: 14, color: '#3b5bdb', fontWeight: 600 }}>
                       {form.grade}학년 {form.classNum}반 {form.number}번
                     </div>
                   )}
@@ -273,8 +274,8 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
                     const active = form.relations.includes(opt.key);
                     return (
                       <button key={opt.key} onClick={() => toggleRelation(opt.key)}
-                        style={{ display: 'flex', alignItems: 'center', gap: 3, padding: '4px 8px', borderRadius: 16, fontSize: 11, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', border: `1.5px solid ${active ? opt.color : '#e5e7eb'}`, background: active ? opt.bg : '#f9fafb', color: active ? opt.color : '#9ca3af', transition: 'all 0.15s', whiteSpace: 'nowrap' as const }}>
-                        <span style={{ width: 13, height: 13, borderRadius: 3, background: opt.bg, color: opt.color, fontSize: 9, fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                        style={{ display: 'flex', alignItems: 'center', gap: 3, padding: '4px 8px', borderRadius: 16, fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', border: `1.5px solid ${active ? opt.color : '#e5e7eb'}`, background: active ? opt.bg : '#f9fafb', color: active ? opt.color : '#9ca3af', transition: 'all 0.15s', whiteSpace: 'nowrap' as const }}>
+                        <span style={{ width: 13, height: 13, borderRadius: 3, background: opt.bg, color: opt.color, fontSize: 11, fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                           {opt.short}
                         </span>
                         {opt.key}
@@ -289,7 +290,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
               <div>
                 <label style={lS}>일시</label>
-                <input type="date" value={form.date} onChange={e => set('date', e.target.value)} style={{ ...iS, marginBottom: 10 }} />
+                <CalendarPicker singleDate value={form.date} onChange={v => set('date', v)} style={{ ...iS, marginBottom: 10 }} />
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   {/* 시작 시간 피커 */}
@@ -301,7 +302,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
                     onClose={() => setOpenPicker(null)}
                     iS={iS}
                   />
-                  <span style={{ fontSize: 12, color: '#6b7280', whiteSpace: 'nowrap' }}>부터</span>
+                  <span style={{ fontSize: 14, color: '#6b7280', whiteSpace: 'nowrap' }}>부터</span>
                   {/* 종료 시간 피커 */}
                   <TimePicker
                     value={form.timeTo}
@@ -311,12 +312,12 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
                     onClose={() => setOpenPicker(null)}
                     iS={iS}
                   />
-                  <span style={{ fontSize: 12, color: '#6b7280', whiteSpace: 'nowrap' }}>까지</span>
+                  <span style={{ fontSize: 14, color: '#6b7280', whiteSpace: 'nowrap' }}>까지</span>
                   {/* 상담 시간 계산 표시 */}
                   {(() => {
                     const dur = calcDuration(form.timeFrom, form.timeTo);
                     return (
-                      <div style={{ padding: '9px 12px', background: dur !== null ? '#3b5bdb' : '#e5e7eb', color: dur !== null ? '#fff' : '#9ca3af', borderRadius: 7, fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0, minWidth: 56, textAlign: 'center' }}>
+                      <div style={{ padding: '9px 12px', background: dur !== null ? '#3b5bdb' : '#e5e7eb', color: dur !== null ? '#fff' : '#9ca3af', borderRadius: 7, fontSize: 14, fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0, minWidth: 56, textAlign: 'center' }}>
                         {dur !== null ? `${dur}분` : '--분'}
                       </div>
                     );
@@ -401,9 +402,9 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
 
             return (
               <div style={{ background: '#fff', borderRadius: 14, padding: '20px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <span style={{ fontSize: 13, fontWeight: 700, color: '#374151', marginBottom: 4 }}>최근 상담일지</span>
+                <span style={{ fontSize: 15, fontWeight: 700, color: '#374151', marginBottom: 4 }}>최근 상담일지</span>
                 {viewingRecord && (
-                  <div style={{ fontSize: 11, color: '#3b5bdb', background: '#eef2ff', borderRadius: 6, padding: '5px 8px' }}>
+                  <div style={{ fontSize: 13, color: '#3b5bdb', background: '#eef2ff', borderRadius: 6, padding: '5px 8px' }}>
                     보는 중 · 다시 누르면 복귀
                   </div>
                 )}
@@ -415,7 +416,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
                       style={{ display: 'flex', alignItems: 'flex-start', gap: 8, cursor: rec ? 'pointer' : 'default' }}>
                       <input type="radio" name="recent" checked={isSelected} readOnly
                         style={{ marginTop: 6, accentColor: '#3b5bdb', flexShrink: 0, cursor: 'inherit', pointerEvents: 'none' }} />
-                      <div style={{ flex: 1, border: `1.5px solid ${isSelected ? '#3b5bdb' : '#e5e7eb'}`, borderRadius: 8, padding: '8px 10px', minHeight: 50, fontSize: 11, lineHeight: 1.5, background: isSelected ? '#eef2ff' : '#fff', transition: 'background 0.15s' }}>
+                      <div style={{ flex: 1, border: `1.5px solid ${isSelected ? '#3b5bdb' : '#e5e7eb'}`, borderRadius: 8, padding: '8px 10px', minHeight: 50, fontSize: 13, lineHeight: 1.5, background: isSelected ? '#eef2ff' : '#fff', transition: 'background 0.15s' }}>
                         {rec && (
                           <>
                             <div style={{ fontWeight: 700, color: '#1a1a2e', marginBottom: 2 }}>{rec.date}</div>

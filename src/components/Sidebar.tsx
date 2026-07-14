@@ -103,11 +103,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 className={`nav-item ${parentActive ? 'active' : ''}`}
                 onClick={() => handleParentClick(item)}
               >
-                <Icon size={18} />
+                <Icon size={20} />
                 <span className="nav-item-label">{item.label}</span>
                 {item.children && (
                   <span className="nav-chevron">
-                    {isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+                    {isOpen ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
                   </span>
                 )}
               </button>
@@ -132,7 +132,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </nav>
 
       <button className="logout-btn" onClick={onLogout}>
-        <LogOut size={16} />
+        <LogOut size={18} />
         <span>Logout</span>
       </button>
     </aside>
