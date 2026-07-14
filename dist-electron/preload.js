@@ -6,6 +6,7 @@ contextBridge.exposeInMainWorld('electron', {
   savePDF:        ()               => ipcRenderer.invoke('save-pdf'),
   saveAttachment: (sourcePath)     => ipcRenderer.invoke('save-attachment', sourcePath),
   openAttachment: (storedPath)     => ipcRenderer.invoke('open-attachment', storedPath),
+  readAttachmentBytes: (storedPath) => ipcRenderer.invoke('read-attachment-bytes', storedPath),
   zoomSet:        (factor)         => ipcRenderer.invoke('zoom-set', factor),
   zoomGet:        ()               => ipcRenderer.invoke('zoom-get'),
 });

@@ -6,6 +6,7 @@ declare global {
       savePDF:        () => Promise<{ success: boolean; filePath?: string; canceled?: boolean; error?: string }>;
       saveAttachment: (sourcePath: string) => Promise<{ name: string; storedPath: string } | null>;
       openAttachment: (storedPath: string) => Promise<void>;
+      readAttachmentBytes: (storedPath: string) => Promise<Uint8Array | null>;
       zoomSet:        (factor: number) => Promise<number | null>;
       zoomGet:        () => Promise<number>;
     };
@@ -42,6 +43,14 @@ export async function openAttachment(storedPath: string): Promise<void> {
     return;
   }
   await window.electron.openAttachment(storedPath);
+}
+
+export async function readAttachmentBytes(storedPath: string): Promise<Uint8Array | null> {
+  if (!window.electron) {
+    console.warn('window.electron이 없습니다. preload.js를 확인하세요.');
+    return null;
+  }
+  return window.electron.readAttachmentBytes(storedPath);
 }
 
 export async function zoomSet(factor: number): Promise<number | null> {

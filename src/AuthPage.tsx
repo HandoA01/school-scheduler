@@ -9,21 +9,21 @@ import { doc, setDoc } from "firebase/firestore";
 
 type Page = "login" | "signup" | "reset";
 interface LoginForm { id: string; password: string; }
-interface SignupForm { name: string; school: string; id: string; email: string; password: string; }
+interface SignupForm { name: string; region: string; school: string; id: string; email: string; password: string; }
 
 async function firebaseLogin(id: string, password: string) {
   return signInWithEmailAndPassword(auth, `${id}@school.app`, password);
 }
 async function firebaseSignup(form: SignupForm, uid: string) {
   await setDoc(doc(db, "users", uid), {
-    uid, name: form.name, school: form.school, id: form.id,
+    uid, name: form.name, region: form.region, school: form.school, id: form.id,
     email: form.email, role: "user", approved: false,
     createdAt: new Date().toISOString(),
   });
 }
 
-function InputField({ label, type = "text", placeholder, value, onChange }: {
-  label: string; type?: string; placeholder: string; value: string; onChange: (v: string) => void;
+function InputField({ label, type = "text", placeholder, value, onChange, onEnter }: {
+  label: string; type?: string; placeholder: string; value: string; onChange: (v: string) => void; onEnter?: () => void;
 }) {
   const [show, setShow] = useState(false);
   const isPassword = type === "password";
@@ -36,6 +36,7 @@ function InputField({ label, type = "text", placeholder, value, onChange }: {
           placeholder={placeholder}
           value={value}
           onChange={(e) => onChange(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter") onEnter?.(); }}
           style={{ ...s.input, paddingRight: isPassword ? 60 : 16 }}
           onFocus={(e) => { e.currentTarget.style.borderColor = "#2A6EF0"; e.currentTarget.style.boxShadow = "0 0 0 3px rgba(42,110,240,0.12)"; }}
           onBlur={(e) => { e.currentTarget.style.borderColor = "#E2E2EC"; e.currentTarget.style.boxShadow = "none"; }}
@@ -60,18 +61,20 @@ function LeftPanel() {
       <div style={{ position: "absolute", top: "30%", right: -60, width: 260, height: 260, borderRadius: "50%", background: "rgba(255,255,255,0.10)", pointerEvents: "none" }} />
       <div style={{ position: "absolute", top: "38%", right: 30, width: 160, height: 160, borderRadius: "50%", background: "rgba(255,255,255,0.07)", pointerEvents: "none" }} />
 
-      {/* 상단: 제목 */}
-      <div style={{ position: "relative", zIndex: 1 }}>
+      {/* 상단: 제목 (목록 위 남은 공간 중 중앙보다 절반만큼 위쪽에 배치) */}
+      <div style={{ position: "relative", zIndex: 1, flex: 1, display: "flex", flexDirection: "column" }}>
+        <div style={{ flexGrow: 1 }} />
         <h1 style={s.leftTitle}>복실이<br />학생관리 시스템</h1>
         <p style={s.leftSub}>
           업무를 더 스마트하게.<br />
           학생 현황부터 예산 업무까지<br />
           한 화면에서 관리하세요.
         </p>
+        <div style={{ flexGrow: 3 }} />
       </div>
 
       {/* 하단: 기능 목록 */}
-      <div style={{ position: "relative", zIndex: 1, marginTop: "auto" }}>
+      <div style={{ position: "relative", zIndex: 1 }}>
         <ul style={s.featureList}>
           {features.map(f => (
             <li key={f} style={s.featureItem}>• {f}</li>
@@ -103,8 +106,8 @@ function LoginPanel({ onGoSignup, onGoReset }: { onGoSignup: () => void; onGoRes
       <h2 style={s.formTitle}>Welcome</h2>
       <p style={s.formSub}>계정에 로그인하여 업무를 시작하세요</p>
       <div style={{ display: "flex", flexDirection: "column", gap: 20, marginTop: 36 }}>
-        <InputField label="아이디" placeholder="Example1234" value={form.id} onChange={set("id")} />
-        <InputField label="비밀번호" type="password" placeholder="Example1234" value={form.password} onChange={set("password")} />
+        <InputField label="아이디" placeholder="Example1234" value={form.id} onChange={set("id")} onEnter={handleLogin} />
+        <InputField label="비밀번호" type="password" placeholder="Example1234" value={form.password} onChange={set("password")} onEnter={handleLogin} />
       </div>
       {error && <p style={s.error}>{error}</p>}
       <button onClick={handleLogin} disabled={loading}
@@ -124,14 +127,14 @@ function LoginPanel({ onGoSignup, onGoReset }: { onGoSignup: () => void; onGoRes
 
 /* ── 회원가입 폼 ── */
 function SignupPanel({ onGoLogin }: { onGoLogin: () => void }) {
-  const [form, setForm] = useState<SignupForm>({ name: "", school: "", id: "", email: "", password: "" });
+  const [form, setForm] = useState<SignupForm>({ name: "", region: "", school: "", id: "", email: "", password: "" });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const set = (k: keyof SignupForm) => (v: string) => setForm(f => ({ ...f, [k]: v }));
 
   const handleSignup = async () => {
     setError("");
-    if (!form.name || !form.school || !form.id || !form.email || !form.password) { setError("모든 항목을 입력해주세요."); return; }
+    if (!form.name || !form.region || !form.school || !form.id || !form.email || !form.password) { setError("모든 항목을 입력해주세요."); return; }
     if (!form.email.includes("@")) { setError("올바른 이메일 형식으로 입력해주세요."); return; }
     if (form.password.length < 6) { setError("비밀번호는 6자 이상이어야 합니다."); return; }
     setLoading(true);
@@ -150,7 +153,14 @@ function SignupPanel({ onGoLogin }: { onGoLogin: () => void }) {
       <p style={s.formSub}>계정을 생성하여 업무를 시작하세요</p>
       <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: 36 }}>
         <InputField label="이름" placeholder="이름을 입력하세요" value={form.name} onChange={set("name")} />
-        <InputField label="학교명" placeholder="OOO학교" value={form.school} onChange={set("school")} />
+        <div style={{ display: "flex", gap: 16 }}>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <InputField label="지역" placeholder="성남" value={form.region} onChange={set("region")} />
+          </div>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <InputField label="학교명" placeholder="OOO학교" value={form.school} onChange={set("school")} />
+          </div>
+        </div>
         <InputField label="아이디" placeholder="Example1234" value={form.id} onChange={set("id")} />
         <InputField label="이메일" type="email" placeholder="example@email.com" value={form.email} onChange={set("email")} />
         <InputField label="비밀번호" type="password" placeholder="6자 이상 입력하세요" value={form.password} onChange={set("password")} />
@@ -253,20 +263,20 @@ const s: Record<string, React.CSSProperties> = {
     padding: "60px 52px",
     display: "flex",
     flexDirection: "column",
-    justifyContent: "flex-start",
+    justifyContent: "center",
     position: "relative",
     overflow: "hidden",
   },
   leftTitle: {
-    fontSize: 40,
+    fontSize: 56,
     fontWeight: 800,
     color: "#fff",
     lineHeight: 1.25,
-    margin: "0 0 20px",
+    margin: "0 0 28px",
     letterSpacing: "-0.5px",
   },
   leftSub: {
-    fontSize: 16,
+    fontSize: 20,
     color: "rgba(255,255,255,0.78)",
     lineHeight: 1.85,
     margin: 0,
@@ -280,7 +290,7 @@ const s: Record<string, React.CSSProperties> = {
     gap: 10,
   },
   featureItem: {
-    fontSize: 15.5,
+    fontSize: 17,
     color: "rgba(255,255,255,0.82)",
     lineHeight: 1.5,
   },

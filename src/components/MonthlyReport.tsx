@@ -7,8 +7,6 @@ export const MonthlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, 
   const { startYear, startMonth, startDay, endYear, endMonth, endDay } = dateRange;
   const stat = useStudentStats();
 
-  // 메모 상태
-  const [memos, setMemos] = useState(['', '', '']);
   const [notesByRow, setNotesByRow] = useState<Record<string, string>>({});
 
   const isSameMonth = startMonth === endMonth && startYear === endYear;
@@ -16,12 +14,6 @@ export const MonthlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, 
     ? `${startYear}학년도 ${startMonth}월`
     : `${startYear}.${String(startMonth).padStart(2,'0')}.${String(startDay).padStart(2,'0')} ~ ${endYear}.${String(endMonth).padStart(2,'0')}.${String(endDay).padStart(2,'0')}`;
   const monthLabel = `${startMonth}월`;
-
-  const memoStyle: React.CSSProperties = {
-    width: '100%', height: '100%', minHeight: 100, border: 'none', resize: 'none',
-    fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif", fontSize: 13,
-    padding: 6, outline: 'none', background: 'transparent', boxSizing: 'border-box',
-  };
 
   const noteStyle: React.CSSProperties = {
     width: '100%', height: '100%', border: 'none', resize: 'none',
@@ -133,53 +125,54 @@ export const MonthlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, 
 
         {/* 3. 네트워크 현황 */}
         <SectionTitle>3. 네트워크 현황</SectionTitle>
-        <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed' }}>
-          <colgroup>
-            <col style={{ width: 48 }} /><col /><col /><col /><col /><col /><col /><col /><col /><col />
-          </colgroup>
-          <thead>
-            <tr>
-              <th rowSpan={2} style={thS()}>구분</th>
-              <th colSpan={2} style={thS()}>교내협의회</th>
-              <th colSpan={2} style={thS()}>교외협의회</th>
-              <th colSpan={2} style={thS()}>공동사업</th>
-              <th rowSpan={2} style={thS()}>{'단순연계\n(인적)'}</th>
-              <th colSpan={2} rowSpan={2} style={thS()}>{'자원연계\n(금전, 물품 등)'}</th>
-            </tr>
-            <tr>
-              <th style={thS()}>소위원회</th><th style={thS()}>기타 협의회</th>
-              <th style={thS()}>{'기관장\n협의회'}</th><th style={thS()}>{'지역\n협의회'}</th>
-              <th style={thS()}>{'공동사업\n협의회'}</th><th style={thS()}>공동추진</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td style={tdS({background:C_ALT,fontWeight:700})}>{monthLabel}</td>
-              {Array.from({length:7},(_,i)=><EmptyTd key={i}/>)}
-              <td style={tdS({color:'#9ca3af'})}>건 / 명</td>
-              <td style={tdS({color:'#9ca3af'})}>만원</td>
-            </tr>
-            <tr>
-              <td style={tdS({background:C_ALT,fontWeight:700})}>누계</td>
-              {Array.from({length:7},(_,i)=><EmptyTd key={i}/>)}
-              <td style={tdS({color:'#9ca3af'})}>건 / 명</td>
-              <td style={tdS({color:'#9ca3af'})}>만원</td>
-            </tr>
-          </tbody>
-        </table>
+        <div style={{ display: 'flex', gap: 0, alignItems: 'flex-start' }}>
+          <table style={{ borderCollapse: 'collapse', flex: 1, tableLayout: 'fixed' }}>
+            <colgroup>
+              <col style={{ width: 48 }} /><col /><col /><col /><col /><col /><col /><col /><col /><col />
+            </colgroup>
+            <thead>
+              <tr>
+                <th rowSpan={2} style={thS()}>구분</th>
+                <th colSpan={2} style={thS()}>교내협의회</th>
+                <th colSpan={2} style={thS()}>교외협의회</th>
+                <th colSpan={2} style={thS()}>공동사업</th>
+                <th rowSpan={2} style={thS()}>{'단순연계\n(인적)'}</th>
+                <th colSpan={2} rowSpan={2} style={thS()}>{'자원연계\n(금전, 물품 등)'}</th>
+              </tr>
+              <tr>
+                <th style={thS()}>소위원회</th><th style={thS()}>기타 협의회</th>
+                <th style={thS()}>{'기관장\n협의회'}</th><th style={thS()}>{'지역\n협의회'}</th>
+                <th style={thS()}>{'공동사업\n협의회'}</th><th style={thS()}>공동추진</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style={tdS({background:C_ALT,fontWeight:700})}>{monthLabel}</td>
+                {Array.from({length:7},(_,i)=><EmptyTd key={i}/>)}
+                <td style={tdS({color:'#9ca3af'})}>건 / 명</td>
+                <td style={tdS({color:'#9ca3af'})}>만원</td>
+              </tr>
+              <tr>
+                <td style={tdS({background:C_ALT,fontWeight:700})}>누계</td>
+                {Array.from({length:7},(_,i)=><EmptyTd key={i}/>)}
+                <td style={tdS({color:'#9ca3af'})}>건 / 명</td>
+                <td style={tdS({color:'#9ca3af'})}>만원</td>
+              </tr>
+            </tbody>
+          </table>
 
-        {/* 메모 박스 3개 — 자유 메모 가능 */}
-        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: 10, marginBottom: 16, marginTop: 20 }}>
-          {memos.map((memo, i) => (
-            <div key={i} style={{ border:`1px solid ${C_BORDER}`, minHeight:110, borderRadius:2 }}>
+          {/* 비고 — 자유 메모 가능 (추후 다른 페이지 데이터와 연동 예정) */}
+          <div style={{ width: 180, flexShrink: 0, display: 'flex', flexDirection: 'column' }}>
+            <div style={thS({ display:'block', borderLeft:`1px solid ${C_BORDER}` })}>비고</div>
+            <div style={{ border:`1px solid ${C_BORDER}`, borderTop:'none', flex:1 }}>
               <textarea
-                value={memo}
-                onChange={e => setMemos(prev => prev.map((m, j) => j === i ? e.target.value : m))}
-                style={memoStyle}
-                placeholder="메모를 입력하세요"
+                value={notesByRow['network'] ?? ''}
+                onChange={e => setNotesByRow(prev => ({ ...prev, network: e.target.value }))}
+                style={{ ...noteStyle, minHeight: 110 }}
+                placeholder="비고를 입력하세요"
               />
             </div>
-          ))}
+          </div>
         </div>
 
         {/* 4. 프로그램 및 예산사용 현황 */}
@@ -220,8 +213,8 @@ export const MonthlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, 
             </tbody>
           </table>
 
-          {/* 비고 — 자유 메모 가능 */}
-          <div style={{ width: 160, flexShrink: 0, display: 'flex', flexDirection: 'column' }}>
+          {/* 비고 — 자유 메모 가능 (추후 다른 페이지 데이터와 연동 예정) */}
+          <div style={{ width: 260, flexShrink: 0, display: 'flex', flexDirection: 'column' }}>
             <div style={thS({ display:'block', borderLeft:`1px solid ${C_BORDER}` })}>비고</div>
             <div style={{ border:`1px solid ${C_BORDER}`, borderTop:'none', flex:1 }}>
               <textarea
