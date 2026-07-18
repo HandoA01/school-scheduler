@@ -81,7 +81,7 @@ export interface GradeInfo {
 
 export interface FamilyMember {
   id: string; name: string; relation: string; age: string; job: string;
-  cohabiting: boolean; contact: string; note: string;
+  cohabiting: boolean; contact: string; note: string; isPrimary: boolean;
 }
 
 export interface SiblingRef {
@@ -105,7 +105,8 @@ export interface StudentDetailExtra {
   siblingRefs: SiblingRef[];
   familyEnvType: '한부모' | '조손' | '일반' | '기타' | '';
   familyEnvSub: string;
-  sleepTime: string;
+  bedTime: string;
+  wakeTime: string;
   meal: MealPlan;
   familyMembers: FamilyMember[];
   housingEnv: string;

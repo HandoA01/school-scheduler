@@ -17,7 +17,7 @@ export const EMPTY_DETAIL = (): StudentDetailExtra => ({
   photoPath: '', guardianRelation: '', scholarshipCount: '',
   statusTags: [], welfareServices: [], migrationCountry: '', siblingRefs: [],
   familyEnvType: '', familyEnvSub: '',
-  sleepTime: '',
+  bedTime: '', wakeTime: '',
   meal: {
     semester: { breakfast: false, lunch: false, dinner: false },
     vacation: { breakfast: false, lunch: false, dinner: false },
