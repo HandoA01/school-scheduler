@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, FileText, Printer, Pencil, Save } from 'lucide-react';
+import { X, FileText } from 'lucide-react';
 import { auth } from '../firebase';
 import { readData, writeData, saveAttachment, readAttachmentBytes } from '../lib/storage';
 import type { Student, StudentFormData, GradeInfo, FamilyMember, CounselingRecord, SiblingRef } from '../types';
@@ -540,12 +540,12 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
               {editMode ? (
                 <>
                   <ActionButton variant="secondary" onClick={cancelEdit}>취소</ActionButton>
-                  <ActionButton variant="primary" onClick={handleSave} disabled={saving}><Save size={14} />{saving ? '저장 중...' : '저장'}</ActionButton>
+                  <ActionButton variant="primary" onClick={handleSave} disabled={saving}>{saving ? '저장 중...' : '저장'}</ActionButton>
                 </>
               ) : (
                 <>
-                  <ActionButton variant="secondary" onClick={handlePrint}><Printer size={14} />프린터</ActionButton>
-                  <ActionButton variant="primary" onClick={startEdit}><Pencil size={14} />수정하기</ActionButton>
+                  <ActionButton variant="primary" onClick={handlePrint}>프린터</ActionButton>
+                  <ActionButton variant="primary" onClick={startEdit}>수정하기</ActionButton>
                 </>
               )}
               <ActionButton variant="secondary" onClick={handleClose}>닫기</ActionButton>
