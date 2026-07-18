@@ -6,7 +6,9 @@ import type { Student, StudentFormData, GradeInfo, FamilyMember, CounselingRecor
 import { EMPTY_GRADE_INFO, EMPTY_DETAIL } from '../constants/student';
 import type { ProgramRecord } from '../constants/program';
 import { RESOURCE_CATEGORIES, type ResourceRecord } from '../constants/resource';
+import { RELATION_OPTIONS } from '../constants/counseling';
 import FilePreviewModal from '../components/FilePreviewModal';
+import LabelBox from '../components/LabelBox';
 
 type FullStudent = Student & Partial<StudentFormData> & { userId?: string };
 
@@ -63,6 +65,7 @@ const thVTall: React.CSSProperties = { ...thV, height: HEADER_H_TALL };
 const thV2Tall: React.CSSProperties = { ...thV2, height: HEADER_H_TALL };
 const tdCompact: React.CSSProperties = { ...tdL, padding: '5px 4px', minWidth: 22 };
 const COL_W = 38;
+const COL_W_QUAL = 32;
 const grayBoxS: React.CSSProperties = { background: '#F4F6FA', border: '1px solid #E7E7ED', borderRadius: 8, padding: '8px 12px', fontSize: 14, color: 'var(--text)' };
 const inputGrayS: React.CSSProperties = { ...inputS, padding: '8px 12px', fontSize: 14, borderRadius: 8 };
 
@@ -410,6 +413,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
           familyUpdatedAt: JSON.stringify(draft.detail?.familyMembers) !== JSON.stringify(record?.detail?.familyMembers) ? now : (draft.detail?.familyUpdatedAt || ''),
           welfareOpinionUpdatedAt: draft.detail?.welfareOpinion !== record?.detail?.welfareOpinion ? now : (draft.detail?.welfareOpinionUpdatedAt || ''),
           teacherOpinionUpdatedAt: draft.detail?.teacherOpinion !== record?.detail?.teacherOpinion ? now : (draft.detail?.teacherOpinionUpdatedAt || ''),
+          schoolOpinionUpdatedAt: draft.detail?.schoolOpinion !== record?.detail?.schoolOpinion ? now : (draft.detail?.schoolOpinionUpdatedAt || ''),
         },
       };
       await writeData('students.json', all.map(s => s.id === studentId ? { ...s, ...merged } : s));
@@ -557,21 +561,21 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
                   {(['전학', '유예', '재학'] as const).map((opt, i) => (
                     <button key={opt} disabled={!editMode}
                       onClick={() => { setField('enrollStatus', opt); setField('enrolled', opt === '재학'); }}
-                      style={{ padding: '6px 22px', border: 'none', borderRight: i < 2 ? '1px solid #E7E7ED' : 'none', background: curEnrollStatus === opt ? '#2A6EF0' : '#fff', color: curEnrollStatus === opt ? '#fff' : 'var(--text-muted)', fontSize: 12.5, fontWeight: 600, cursor: editMode ? 'pointer' : 'default' }}>
+                      style={{ padding: '3px 22px', border: 'none', borderRight: i < 2 ? '1px solid #E7E7ED' : 'none', background: curEnrollStatus === opt ? '#2A6EF0' : '#fff', color: curEnrollStatus === opt ? '#fff' : 'var(--text-muted)', fontSize: 12.5, fontWeight: 600, cursor: editMode ? 'pointer' : 'default' }}>
                       {opt}
                     </button>
                   ))}
                 </div>
                 <div style={{ border: '1px solid #E7E7ED', borderRadius: 7, overflow: 'hidden', minWidth: 240 }}>
-                  <div style={{ display: 'flex', fontSize: 11, color: 'var(--text-muted)', textAlign: 'center', background: '#F4F6FA', whiteSpace: 'nowrap' }}>
-                    <div style={{ flex: 2, padding: '2px 0', borderRight: '1px solid #E7E7ED' }}>사례관리</div>
-                    <div style={{ flex: 1, padding: '2px 0' }}>프로그램 관리</div>
+                  <div style={{ display: 'flex', fontSize: 10, fontWeight: 700, color: 'var(--text-muted)', textAlign: 'center', background: '#F4F6FA', whiteSpace: 'nowrap' }}>
+                    <div style={{ flex: 2, padding: '1px 0', borderRight: '1px solid #E7E7ED' }}>사례관리</div>
+                    <div style={{ flex: 1, padding: '1px 0' }}>프로그램 관리</div>
                   </div>
                   <div style={{ display: 'flex' }}>
                     {roleOptions.map((r, i) => (
                       <button key={r} disabled={!editMode}
                         onClick={() => setGradeField(activeGrade, 'role', r)}
-                        style={{ flex: 1, padding: '6px 12px', border: 'none', borderRight: i < roleOptions.length - 1 ? '1px solid #E7E7ED' : 'none', background: gd.role === r ? '#2A6EF0' : '#fff', color: gd.role === r ? '#fff' : 'var(--text-muted)', fontSize: 12.5, fontWeight: 700, cursor: editMode ? 'pointer' : 'default' }}>
+                        style={{ flex: 1, padding: '3px 12px', border: 'none', borderRight: i < roleOptions.length - 1 ? '1px solid #E7E7ED' : 'none', background: gd.role === r ? '#2A6EF0' : '#fff', color: gd.role === r ? '#fff' : 'var(--text-muted)', fontSize: 11, fontWeight: 700, cursor: editMode ? 'pointer' : 'default' }}>
                         {r}
                       </button>
                     ))}
@@ -617,7 +621,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
                       <div style={{ fontSize: 15, fontWeight: 700 }}>{autoProgramCount}개</div>
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                      <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>장학</div>
+                      <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>장학금</div>
                       <div style={{ fontSize: 15, fontWeight: 700 }}>{autoScholarshipCount}회</div>
                     </div>
                   </div>
@@ -650,27 +654,27 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
                 </div>
 
                 {editMode && (
-                  <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>가구자격/가정유형은 아래 표 체크값, 참여P/G·장학은 자동 집계됩니다</div>
+                  <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>가구자격/가정유형은 아래 표 체크값, 참여P/G·장학금은 자동 집계됩니다</div>
                 )}
 
                 <div style={{ height: 1, background: '#E7E7ED' }} />
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <span style={{ ...labelS, flexShrink: 0 }}>필요 복지서비스</span>
+                  <span style={{ fontSize: 12, fontWeight: 700, flexShrink: 0 }}>필요 복지서비스</span>
                   <PickerTagList tags={detail.welfareServices} editable={editMode} options={WELFARE_SERVICE_OPTIONS} onChange={t => setDetail('welfareServices', t)} />
                 </div>
             </div>
 
             <div style={{ display: 'flex', gap: 10 }}>
-              <div style={{ flex: 0.5, display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <div style={{ flex: 0.6, display: 'flex', flexDirection: 'column', gap: 4 }}>
                 <span style={labelS}>학생 연락처</span>
-                {editMode ? <input value={gd.studentPhone} onChange={e => setGradeField(activeGrade, 'studentPhone', e.target.value)} style={inputGrayS} /> : <div style={grayBoxS}>{gd.studentPhone || '—'}</div>}
+                {editMode ? <input value={gd.studentPhone} onChange={e => setGradeField(activeGrade, 'studentPhone', formatPhone(e.target.value))} style={inputGrayS} /> : <div style={grayBoxS}>{gd.studentPhone || '—'}</div>}
               </div>
-              <div style={{ flex: 0.5, display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <div style={{ flex: 0.6, display: 'flex', flexDirection: 'column', gap: 4 }}>
                 <span style={labelS}>주양육자 연락처</span>
-                {editMode ? <input value={gd.guardianPhone} onChange={e => setGradeField(activeGrade, 'guardianPhone', e.target.value)} style={inputGrayS} /> : <div style={grayBoxS}>{gd.guardianPhone || '—'}</div>}
+                {editMode ? <input value={gd.guardianPhone} onChange={e => setGradeField(activeGrade, 'guardianPhone', formatPhone(e.target.value))} style={inputGrayS} /> : <div style={grayBoxS}>{gd.guardianPhone || '—'}</div>}
               </div>
-              <div style={{ flex: 2.2, display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <div style={{ flex: 2.1, display: 'flex', flexDirection: 'column', gap: 4 }}>
                 <span style={labelS}>주소</span>
                 {editMode ? (
                   <div style={{ display: 'flex', gap: 6 }}>
@@ -683,16 +687,16 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
               </div>
             </div>
 
-            <div style={{ display: 'flex', gap: 14, alignItems: 'stretch' }}>
+            <div style={{ display: 'flex', gap: 14, alignItems: 'stretch', marginTop: 10 }}>
               <ProfilePhoto path={detail.photoPath} editable={editMode} onPick={p => setDetail('photoPath', p)} />
 
               {/* 학생자격 */}
               <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>
+                <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4 }}>
                   학생자격 <span style={{ fontWeight: 700, fontSize: 11.5, color: 'var(--text-muted)' }}>(중위소득: <span style={{ color: 'var(--text)' }}>{cur.incomeRatio || '00'}%</span>)</span>
                 </div>
                 <table style={{ borderCollapse: 'collapse', tableLayout: 'fixed' }}>
-                  <colgroup>{Array.from({ length: 10 }, (_, i) => <col key={i} style={{ width: COL_W }} />)}</colgroup>
+                  <colgroup>{Array.from({ length: 10 }, (_, i) => <col key={i} style={{ width: COL_W_QUAL }} />)}</colgroup>
                   <thead>
                     <tr>
                       <th style={{ ...thL, height: TITLE_H }} colSpan={4}>수급자</th>
@@ -726,7 +730,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
 
               {/* 가정유형: 돌봄취약/이주배경/예우/양육가중 4개 표 */}
               <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <div style={{ fontSize: 13, fontWeight: 700 }}>
+                <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4 }}>
                   가정유형 <span style={{ fontWeight: 400, fontSize: 11, color: 'var(--text-muted)' }}>(일반가정 포함)중복체크 가능</span>
                 </div>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'nowrap' }}>
@@ -770,8 +774,8 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
             </div>
 
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <span style={labelS}>비고</span>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 10, marginBottom: 4 }}>
+                <span style={{ fontSize: 14, fontWeight: 700 }}>비고</span>
                 <UpdatedBadge date={detail.noteUpdatedAt} />
               </div>
               {editMode ? (
@@ -787,7 +791,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
             <CardTitle>1. 가족 영역</CardTitle>
 
             <div>
-              <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>양육환경</div>
+              <div style={{ fontSize: 14, fontWeight: 700, marginTop: 10, marginBottom: 4 }}>양육환경</div>
               <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', fontSize: 13.5, alignItems: 'center' }}>
                 {([
                   { key: '한부모' as const, subs: ['부', '모'] },
@@ -820,8 +824,8 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
               </div>
             </div>
 
-            <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-              <span style={{ fontSize: 13, fontWeight: 700 }}>취침시간</span>
+            <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 10 }}>
+              <span style={{ fontSize: 14, fontWeight: 700 }}>취침시간</span>
               <div style={{ ...grayBoxS, display: 'flex', alignItems: 'center', gap: 5, fontSize: 13.5, flex: 1 }}>
                 {editMode ? (
                   <>
@@ -839,10 +843,10 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
 
             <div style={{ display: 'flex', gap: 20 }}>
               <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>식사 여부</div>
+                <div style={{ fontSize: 14, fontWeight: 700, marginTop: 10, marginBottom: 4 }}>식사 여부</div>
                 {(['semester', 'vacation'] as const).map(period => (
                   <div key={period} style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 4, fontSize: 13, minHeight: 34, boxSizing: 'border-box' }}>
-                    <span style={{ width: 46, fontSize: 12.5, fontWeight: 600, color: 'var(--text-muted)' }}>{period === 'semester' ? '학기 중' : '방학 중'}</span>
+                    <LabelBox width={69}>{period === 'semester' ? '학기 중' : '방학 중'}</LabelBox>
                     {(['breakfast', 'lunch', 'dinner'] as const).map(meal => (
                       <label key={meal} style={{ display: 'flex', alignItems: 'center', gap: 3, cursor: editMode ? 'pointer' : 'default' }}>
                         <input type="checkbox" readOnly={!editMode} tabIndex={editMode ? 0 : -1} checked={detail.meal[period][meal]}
@@ -855,7 +859,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
                 ))}
               </div>
               <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>식사방법</div>
+                <div style={{ fontSize: 14, fontWeight: 700, marginTop: 10, marginBottom: 4 }}>식사방법</div>
                 {(['semester', 'vacation'] as const).map(period => (
                   <div key={period} style={{ marginBottom: 4, minHeight: 34, boxSizing: 'border-box', display: 'flex', alignItems: 'center' }}>
                     {editMode ? (
@@ -943,9 +947,9 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
             </div>
 
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
-                <span style={{ color: '#e11d48', fontSize: 13, fontWeight: 700 }}>*</span>
-                <span style={{ fontSize: 13, fontWeight: 700 }}>가정방문 기록지</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 10, marginBottom: 4 }}>
+                <span style={{ color: '#e11d48', fontSize: 14, fontWeight: 700 }}>*</span>
+                <span style={{ fontSize: 14, fontWeight: 700 }}>가정방문 기록지</span>
                 <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>(양식지 참고)</span>
               </div>
               <FileUploadField
@@ -969,52 +973,85 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
               <SubTabBar tabs={['상담/프로그램 내역', '학교생활', '메모 및 의견']} active={schoolTab} onChange={setSchoolTab} />
               <div style={{ paddingTop: 10 }}>
                 {schoolTab === '상담/프로그램 내역' ? (
-                  counseling.length === 0 ? <div style={{ fontSize: 13.5, color: 'var(--text-muted)' }}>등록된 상담 기록이 없습니다.</div> : (
-                    <table style={{ borderCollapse: 'collapse', width: '100%' }}>
-                      <thead>
-                        <tr><th style={thL}>날짜</th><th style={thL}>관계</th><th style={thL}>상담유형</th><th style={thL}>내용</th></tr>
-                      </thead>
-                      <tbody>
-                        {counseling.sort((a, b) => b.date.localeCompare(a.date)).map(c => (
-                          <tr key={c.id}>
-                            <td style={{ ...tdL, whiteSpace: 'nowrap' }}>{c.date}</td>
-                            <td style={tdL}>{c.relations?.join(', ') || '—'}</td>
-                            <td style={tdL}>{c.counselingType || '—'}</td>
-                            <td style={{ ...tdL, textAlign: 'left' }}>{c.content || '—'}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  )
+                  <div style={{ display: 'flex', gap: 14, marginTop: 10 }}>
+                    <div style={{ flex: 3, minWidth: 0 }}>
+                      <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4 }}>상담 내역</div>
+                      {counseling.length === 0 ? <div style={{ fontSize: 13.5, color: 'var(--text-muted)' }}>등록된 상담 기록이 없습니다.</div> : (
+                        <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed' }}>
+                          <colgroup>
+                            <col style={{ width: 68 }} /><col style={{ width: 34 }} /><col style={{ width: 96 }} /><col />
+                          </colgroup>
+                          <thead>
+                            <tr><th style={thL}>날짜</th><th style={thL}>관계</th><th style={thL}>상담유형</th><th style={thL}>내용</th></tr>
+                          </thead>
+                          <tbody>
+                            {counseling.sort((a, b) => b.date.localeCompare(a.date)).map(c => (
+                              <tr key={c.id}>
+                                <td style={{ ...tdL, whiteSpace: 'nowrap' }}>{c.date.replace(/^20/, '')}</td>
+                                <td style={tdL}>{c.relations?.map(r => RELATION_OPTIONS.find(o => o.key === r)?.short || r).join(',') || '—'}</td>
+                                <td style={tdL}>{c.counselingType || '—'}</td>
+                                <td style={{ ...tdL, textAlign: 'left' }}>{c.content || '—'}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      )}
+                    </div>
+
+                    <div style={{ width: 1, background: '#E7E7ED', flexShrink: 0 }} />
+
+                    <div style={{ flex: 2, minWidth: 0 }}>
+                      <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4 }}>교내 프로그램</div>
+                      {programs.length === 0 ? <div style={{ fontSize: 13.5, color: 'var(--text-muted)' }}>참여 중인 교내 프로그램이 없습니다.</div> : (
+                        <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed' }}>
+                          <colgroup>
+                            <col style={{ width: 42 }} /><col /><col style={{ width: 70 }} /><col style={{ width: 60 }} />
+                          </colgroup>
+                          <thead><tr><th style={thL}>날짜</th><th style={thL}>프로그램 명</th><th style={thL}>횟수</th><th style={thL}>비고</th></tr></thead>
+                          <tbody>
+                            {programs.slice().sort((a, b) => b.year.localeCompare(a.year)).map(p => {
+                              const total = (p.sessionDates || []).filter(Boolean).length;
+                              const attended = (p.attendance?.[studentId] || []).filter(Boolean).length;
+                              return (
+                                <tr key={p.id}>
+                                  <td style={tdL}>{p.year}</td>
+                                  <td style={tdL}>{p.name}</td>
+                                  <td style={tdL}>{total}강/{attended}회</td>
+                                  <td style={tdL}>{p.division || '—'}</td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      )}
+                    </div>
+                  </div>
                 ) : schoolTab === '학교생활' ? (
                   editMode ? <textarea value={detail.schoolLife} onChange={e => setDetail('schoolLife', e.target.value)} style={textareaS} /> : <div style={textDisplayS}>{detail.schoolLife || '—'}</div>
                 ) : (
-                  editMode ? <textarea value={detail.schoolOpinion} onChange={e => setDetail('schoolOpinion', e.target.value)} style={textareaS} /> : <div style={textDisplayS}>{detail.schoolOpinion || '—'}</div>
+                  <div style={{ display: 'flex', gap: 14 }}>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ fontSize: 14, fontWeight: 700, marginTop: 10, marginBottom: 4 }}>메모</div>
+                      {editMode ? (
+                        <textarea value={detail.schoolMemo} onChange={e => setDetail('schoolMemo', e.target.value)} style={{ ...textareaS, ...grayBoxS }} />
+                      ) : (
+                        <div style={{ ...grayBoxS, fontSize: 13.5, whiteSpace: 'pre-wrap', minHeight: 40 }}>{detail.schoolMemo || '—'}</div>
+                      )}
+                    </div>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 10, marginBottom: 4 }}>
+                        <span style={{ fontSize: 14, fontWeight: 700 }}>의견</span>
+                        <UpdatedBadge date={detail.schoolOpinionUpdatedAt} />
+                      </div>
+                      {editMode ? (
+                        <textarea value={detail.schoolOpinion} onChange={e => setDetail('schoolOpinion', e.target.value)} style={{ ...textareaS, ...grayBoxS }} />
+                      ) : (
+                        <div style={{ ...grayBoxS, fontSize: 13.5, whiteSpace: 'pre-wrap', minHeight: 40 }}>{detail.schoolOpinion || '—'}</div>
+                      )}
+                    </div>
+                  </div>
                 )}
               </div>
-            </div>
-
-            <div>
-              <div style={{ ...labelS, marginBottom: 4 }}>교내 프로그램</div>
-              {programs.length === 0 ? <div style={{ fontSize: 13.5, color: 'var(--text-muted)' }}>참여 중인 교내 프로그램이 없습니다.</div> : (
-                <table style={{ borderCollapse: 'collapse', width: '100%' }}>
-                  <thead><tr><th style={thL}>날짜</th><th style={thL}>프로그램 명</th><th style={thL}>횟수</th><th style={thL}>비고</th></tr></thead>
-                  <tbody>
-                    {programs.slice().sort((a, b) => b.year.localeCompare(a.year)).map(p => {
-                      const total = (p.sessionDates || []).filter(Boolean).length;
-                      const attended = (p.attendance?.[studentId] || []).filter(Boolean).length;
-                      return (
-                        <tr key={p.id}>
-                          <td style={tdL}>{p.year}</td>
-                          <td style={tdL}>{p.name}</td>
-                          <td style={tdL}>{total}강/{attended}회</td>
-                          <td style={tdL}>{p.division || '—'}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              )}
             </div>
           </div>
 
@@ -1022,23 +1059,29 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
           <div style={cardS}>
             <CardTitle>3. 지역사회 영역</CardTitle>
 
-            <div>
-              <div style={{ ...labelS, marginBottom: 4 }}>방과후 활동</div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 10 }}>
+              <span style={{ fontSize: 12, fontWeight: 700, flexShrink: 0 }}>방과후 활동</span>
               <TagList tags={detail.afterSchoolTags} editable={editMode} onChange={t => setDetail('afterSchoolTags', t)} />
             </div>
 
             <div>
-              <div style={{ ...labelS, marginBottom: 4 }}>서비스 연계 (기관연계·장학금·긴급지원금 등)</div>
+              <div style={{ fontSize: 14, fontWeight: 700, marginTop: 10, marginBottom: 4 }}>서비스 연계 <span style={{ fontWeight: 400, fontSize: 11, color: 'var(--text-muted)' }}>(기관연계·장학금·긴급지원금 등)</span></div>
               {resources.length === 0 ? <div style={{ fontSize: 13.5, color: 'var(--text-muted)' }}>등록된 서비스 연계 내역이 없습니다.</div> : (
                 <div style={{ overflowX: 'auto' }}>
-                  <table style={{ borderCollapse: 'collapse', width: '100%' }}>
+                  <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed' }}>
+                    <colgroup>
+                      <col style={{ width: 70 }} /><col style={{ width: 46 }} /><col /><col style={{ width: 76 }} /><col style={{ width: 70 }} />
+                    </colgroup>
                     <thead><tr><th style={thL}>신청일</th><th style={thL}>구분</th><th style={thL}>연계내용</th><th style={thL}>금액</th><th style={thL}>비고</th></tr></thead>
                     <tbody>
                       {resources.slice().sort((a, b) => b.appliedDate.localeCompare(a.appliedDate)).map(r => (
                         <tr key={r.id}>
                           <td style={tdL}>{r.appliedDate || '—'}</td>
                           <td style={tdL}>{RESOURCE_CATEGORIES.find(c => c.id === r.categoryId)?.label || '—'}</td>
-                          <td style={tdL}>{[r.orgName, r.content].filter(Boolean).join(' · ') || '—'}</td>
+                          <td style={{ ...tdL, textAlign: 'left', padding: '4px 6px 4px 10px' }}>
+                            {r.orgName && <div style={{ fontSize: 10.5, color: 'var(--text-muted)' }}>{r.orgName}</div>}
+                            <div>{r.content || '—'}</div>
+                          </td>
                           <td style={tdL}>{r.amount ? Number(r.amount).toLocaleString() : '—'}</td>
                           <td style={tdL}>{r.note || '—'}</td>
                         </tr>
@@ -1051,18 +1094,26 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
 
             <div style={{ display: 'flex', gap: 12 }}>
               <div style={{ flex: 1 }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span style={labelS}>교육복지사 의견</span>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 10, marginBottom: 4 }}>
+                  <span style={{ fontSize: 14, fontWeight: 700 }}>교육복지사 의견</span>
                   <UpdatedBadge date={detail.welfareOpinionUpdatedAt} />
                 </div>
-                {editMode ? <textarea value={detail.welfareOpinion} onChange={e => setDetail('welfareOpinion', e.target.value)} style={textareaS} /> : <div style={textDisplayS}>{detail.welfareOpinion || '—'}</div>}
+                {editMode ? (
+                  <textarea value={detail.welfareOpinion} onChange={e => setDetail('welfareOpinion', e.target.value)} style={{ ...textareaS, ...grayBoxS }} />
+                ) : (
+                  <div style={{ ...grayBoxS, fontSize: 13.5, whiteSpace: 'pre-wrap', minHeight: 40 }}>{detail.welfareOpinion || '—'}</div>
+                )}
               </div>
               <div style={{ flex: 1 }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span style={labelS}>담임교사 및 외부담당자 의견</span>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 10, marginBottom: 4 }}>
+                  <span style={{ fontSize: 14, fontWeight: 700 }}>담임교사 및 외부담당자 의견</span>
                   <UpdatedBadge date={detail.teacherOpinionUpdatedAt} />
                 </div>
-                {editMode ? <textarea value={detail.teacherOpinion} onChange={e => setDetail('teacherOpinion', e.target.value)} style={textareaS} /> : <div style={textDisplayS}>{detail.teacherOpinion || '—'}</div>}
+                {editMode ? (
+                  <textarea value={detail.teacherOpinion} onChange={e => setDetail('teacherOpinion', e.target.value)} style={{ ...textareaS, ...grayBoxS }} />
+                ) : (
+                  <div style={{ ...grayBoxS, fontSize: 13.5, whiteSpace: 'pre-wrap', minHeight: 40 }}>{detail.teacherOpinion || '—'}</div>
+                )}
               </div>
             </div>
           </div>

@@ -24,9 +24,9 @@ export const EMPTY_DETAIL = (): StudentDetailExtra => ({
     methodSemester: '', methodVacation: '',
   },
   familyMembers: [], housingEnv: '', familyMemo: '', homeVisitFiles: [],
-  schoolLife: '', schoolOpinion: '', afterSchoolTags: [],
+  schoolLife: '', schoolMemo: '', schoolOpinion: '', afterSchoolTags: [],
   welfareOpinion: '', teacherOpinion: '', note: '',
-  noteUpdatedAt: '', familyUpdatedAt: '', welfareOpinionUpdatedAt: '', teacherOpinionUpdatedAt: '',
+  noteUpdatedAt: '', familyUpdatedAt: '', welfareOpinionUpdatedAt: '', teacherOpinionUpdatedAt: '', schoolOpinionUpdatedAt: '',
 });
 
 export const BOTTOM_TABS = ['소견 및 의견', '상담내역', '과정기록', '프로그램', '가족관계', '가정상황', '가정방문', '진급정보'] as const;
