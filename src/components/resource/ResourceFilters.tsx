@@ -2,6 +2,7 @@ import React from 'react';
 import { Search, User } from 'lucide-react';
 import CalendarPicker from '../CalendarPicker';
 import LabelBox from '../LabelBox';
+import ActionButton from '../ActionButton';
 import { RESOURCE_CATEGORIES, type ResourceCategoryId } from '../../constants/resource';
 
 interface Props {
@@ -62,9 +63,9 @@ const ResourceFilters: React.FC<Props> = ({
   const years = Array.from({ length: 5 }, (_, i) => thisYear - 2 + i);
 
   return (
-    <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: 16 }}>
+    <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '12px 14px 16px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-        <div style={{ width: 4, height: 16, background: '#2A6EF0', borderRadius: 2 }} />
+        <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
         <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>네트워크 검색창</span>
       </div>
 
@@ -90,9 +91,7 @@ const ResourceFilters: React.FC<Props> = ({
             <option value="">년도</option>
             {years.map(y => <option key={y} value={y}>{y}년</option>)}
           </select>
-          <button style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '7px 16px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 7, fontSize: 14, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
-            <Search size={12} /> 조회
-          </button>
+          <ActionButton variant="primary"><Search size={12} /> 조회</ActionButton>
         </div>
       </div>
 

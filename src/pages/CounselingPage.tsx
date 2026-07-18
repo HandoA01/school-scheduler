@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { BarChart3, Users } from 'lucide-react';
 import PageTitle from '../components/PageTitle';
 import LabelBox from '../components/LabelBox';
+import ActionButton from '../components/ActionButton';
 import { auth } from '../firebase';
 import { readData } from '../lib/storage';
 import type { CounselingRecord, Student } from '../types';
@@ -262,10 +263,7 @@ const CounselingPage: React.FC = () => {
             <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
             <span style={{ fontSize: 16, fontWeight: 700 }}>최근 상담내역</span>
           </div>
-          <button onClick={() => setShowModal(true)}
-            style={{ padding: '8px 20px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 8, fontSize: 15, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
-            추가
-          </button>
+          <ActionButton variant="primary" onClick={() => setShowModal(true)}>추가</ActionButton>
         </div>
 
         <div style={{ padding: '12px 14px' }}>

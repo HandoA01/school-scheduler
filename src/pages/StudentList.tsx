@@ -13,6 +13,7 @@ import StudentTable from '../components/student/StudentTable';
 import StudentFormModal from './StudentFormModal';
 import StudentDetail from './StudentDetail';
 import PageTitle from '../components/PageTitle';
+import ActionButton from '../components/ActionButton';
 
 // 가구유형 필터키 → Student 필드명 매핑
 const WELFARE_FIELD_MAP: Record<string, string> = {
@@ -22,12 +23,6 @@ const WELFARE_FIELD_MAP: Record<string, string> = {
 
 // ─── 공통 UI ─────────────────────────────────────────────────────────────────
 
-
-const HeaderBtn: React.FC<{ primary?: boolean; dark?: boolean; onClick?: () => void; children: React.ReactNode }> = ({ primary, dark, onClick, children }) => (
-  <button onClick={onClick} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 16px', borderRadius: 8, fontSize: 15, fontWeight: 500, cursor: 'pointer', border: 'none', background: primary ? '#2A6EF0' : dark ? '#1a1a2e' : 'var(--surface-2)', color: (primary || dark) ? '#fff' : 'var(--text)' }}>
-    {children}
-  </button>
-);
 
 const Section: React.FC<{ title: string; action?: React.ReactNode; children: React.ReactNode }> = ({ title, action, children }) => (
   <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, marginBottom: 14 }}>
@@ -347,9 +342,9 @@ const StudentList: React.FC = () => {
   return (
     <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
       <PageTitle title="학생정보" breadcrumb={['학생관리', '학생정보']} actions={<>
-        <HeaderBtn onClick={() => setShowCreateModal(true)}>+ 신규 입력</HeaderBtn>
-        <HeaderBtn dark onClick={handlePrint}>프린터</HeaderBtn>
-        <HeaderBtn primary onClick={exportExcel}>엑셀저장</HeaderBtn>
+        <ActionButton variant="secondary" onClick={() => setShowCreateModal(true)}>+ 신규 입력</ActionButton>
+        <ActionButton variant="secondary" onClick={handlePrint}>프린터</ActionButton>
+        <ActionButton variant="primary" onClick={exportExcel}>엑셀저장</ActionButton>
       </>} />
 
       {/* 1. 학생현황 */}
@@ -426,21 +421,21 @@ const StudentList: React.FC = () => {
                     </label>
                   ))}
                 </div>
-                <button onClick={() => setColPanelOpen(false)} style={{ width: '100%', marginTop: 10, padding: '6px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 6, fontSize: 14, cursor: 'pointer', fontWeight: 500 }}>닫기</button>
+                <ActionButton variant="secondary" onClick={() => setColPanelOpen(false)} style={{ width: '100%', marginTop: 10, justifyContent: 'center' }}>닫기</ActionButton>
               </div>
             )}
           </div>
           {editMode ? (
             <>
               <button onClick={addRow} style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 12px', border: '0.5px solid var(--border)', borderRadius: 7, fontSize: 14, cursor: 'pointer', background: 'var(--surface-2)', color: 'var(--text)' }}>+ 행 추가</button>
-              <HeaderBtn onClick={cancelEdit}>취소</HeaderBtn>
-              <HeaderBtn primary onClick={saveEdit}>저장</HeaderBtn>
+              <ActionButton variant="secondary" onClick={cancelEdit}>취소</ActionButton>
+              <ActionButton variant="primary" onClick={saveEdit}>저장</ActionButton>
             </>
           ) : (
             <>
               <input ref={importFileRef} type="file" accept=".xlsx,.xls" style={{ display: 'none' }} onChange={handleImportFile} />
-              <HeaderBtn primary onClick={() => importFileRef.current?.click()}>학생 불러오기</HeaderBtn>
-              <HeaderBtn primary onClick={startEdit}>수정</HeaderBtn>
+              <ActionButton variant="primary" onClick={() => importFileRef.current?.click()}>학생 불러오기</ActionButton>
+              <ActionButton variant="primary" onClick={startEdit}>수정</ActionButton>
             </>
           )}
         </div>
