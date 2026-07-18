@@ -539,13 +539,13 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
             <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
               {editMode ? (
                 <>
-                  <ActionButton variant="secondary" onClick={cancelEdit}>취소</ActionButton>
                   <ActionButton variant="primary" onClick={handleSave} disabled={saving}>{saving ? '저장 중...' : '저장'}</ActionButton>
+                  <ActionButton variant="secondary" onClick={cancelEdit}>취소</ActionButton>
                 </>
               ) : (
                 <>
                   <ActionButton variant="primary" onClick={handlePrint}>프린터</ActionButton>
-                  <ActionButton variant="primary" onClick={startEdit}>수정하기</ActionButton>
+                  <ActionButton variant="primary" onClick={startEdit}>수정</ActionButton>
                 </>
               )}
               <ActionButton variant="secondary" onClick={handleClose}>닫기</ActionButton>
