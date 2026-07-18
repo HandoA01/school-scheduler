@@ -421,7 +421,7 @@ const StudentList: React.FC = () => {
                     </label>
                   ))}
                 </div>
-                <button onClick={() => setColPanelOpen(false)} style={{ width: '100%', marginTop: 10, padding: '6px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 6, fontSize: 14, cursor: 'pointer', fontWeight: 500 }}>닫기</button>
+                <ActionButton variant="secondary" onClick={() => setColPanelOpen(false)} style={{ width: '100%', marginTop: 10, justifyContent: 'center' }}>닫기</ActionButton>
               </div>
             )}
           </div>

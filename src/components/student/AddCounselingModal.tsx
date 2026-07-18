@@ -4,6 +4,7 @@ import { readData, writeData } from '../../lib/storage';
 import type { CounselingRecord, Student } from '../../types';
 import { RELATION_OPTIONS, EMPTY_COUNSELING_FORM } from '../../constants/counseling';
 import CalendarPicker from '../CalendarPicker';
+import ActionButton from '../ActionButton';
 
 interface Props {
   onClose: () => void;
@@ -217,14 +218,8 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
             <span style={{ fontSize: 20, fontWeight: 800, color: '#1a1a2e' }}>{editingRecord ? '상담기록 수정' : '상담기록'}</span>
           </div>
           <div style={{ display: 'flex', gap: 10 }}>
-            <button onClick={handleSave} disabled={saving || !!viewingRecord}
-              style={{ padding: '10px 28px', background: viewingRecord ? '#9ca3af' : '#3b5bdb', color: '#fff', border: 'none', borderRadius: 10, fontSize: 16, fontWeight: 700, cursor: viewingRecord ? 'default' : 'pointer', fontFamily: 'inherit' }}>
-              {saving ? '저장 중...' : '저장'}
-            </button>
-            <button onClick={onClose}
-              style={{ padding: '10px 22px', background: '#3b5bdb', color: '#fff', border: 'none', borderRadius: 10, fontSize: 16, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
-              닫기
-            </button>
+            <ActionButton variant="primary" onClick={handleSave} disabled={saving || !!viewingRecord}>{saving ? '저장 중...' : '저장'}</ActionButton>
+            <ActionButton variant="secondary" onClick={onClose}>닫기</ActionButton>
           </div>
         </div>
 

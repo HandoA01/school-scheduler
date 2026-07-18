@@ -2,6 +2,7 @@ import React from 'react';
 import { Search, User } from 'lucide-react';
 import CalendarPicker from '../CalendarPicker';
 import LabelBox from '../LabelBox';
+import ActionButton from '../ActionButton';
 import { RESOURCE_CATEGORIES, type ResourceCategoryId } from '../../constants/resource';
 
 interface Props {
@@ -90,9 +91,7 @@ const ResourceFilters: React.FC<Props> = ({
             <option value="">년도</option>
             {years.map(y => <option key={y} value={y}>{y}년</option>)}
           </select>
-          <button style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '7px 16px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 7, fontSize: 14, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
-            <Search size={12} /> 조회
-          </button>
+          <ActionButton variant="primary"><Search size={12} /> 조회</ActionButton>
         </div>
       </div>
 

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { X, ExternalLink } from 'lucide-react';
 import { readAttachmentBytes, openAttachment } from '../lib/storage';
 import type { ProgramFile } from '../constants/program';
+import ActionButton from './ActionButton';
 
 interface Props {
   file: ProgramFile;
@@ -64,10 +65,7 @@ const FilePreviewModal: React.FC<Props> = ({ file, onClose }) => {
       <div style={{ background: '#fff', borderRadius: 12, width: '100%', maxWidth: 960, height: '90vh', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 18px', borderBottom: '1px solid #E7E7ED', flexShrink: 0 }}>
           <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{file.name}</span>
-          <button onClick={() => openAttachment(file.storedPath)}
-            style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', border: '1px solid #E7E7ED', borderRadius: 7, background: '#fff', color: 'var(--text)', fontSize: 13, cursor: 'pointer', fontFamily: 'inherit' }}>
-            <ExternalLink size={13} />외부 프로그램에서 열기
-          </button>
+          <ActionButton variant="secondary" onClick={() => openAttachment(file.storedPath)}><ExternalLink size={13} />외부 프로그램에서 열기</ActionButton>
           <button onClick={onClose}
             style={{ width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'none', border: '1px solid #E7E7ED', borderRadius: 8, cursor: 'pointer' }}>
             <X size={15} />
@@ -96,10 +94,7 @@ const FilePreviewModal: React.FC<Props> = ({ file, onClose }) => {
                   ? '이 파일 형식은 앱 안에서 미리보기를 지원하지 않습니다 (pdf, docx만 가능해요).'
                   : '파일을 불러오지 못했습니다.'}
               </span>
-              <button onClick={() => openAttachment(file.storedPath)}
-                style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 16px', border: 'none', borderRadius: 8, background: '#2A6EF0', color: '#fff', fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
-                <ExternalLink size={13} />외부 프로그램에서 열기
-              </button>
+              <ActionButton variant="primary" onClick={() => openAttachment(file.storedPath)}><ExternalLink size={13} />외부 프로그램에서 열기</ActionButton>
             </div>
           )}
         </div>
