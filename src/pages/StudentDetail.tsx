@@ -539,8 +539,8 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
             <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
               {editMode ? (
                 <>
-                  <ActionButton variant="primary" onClick={handleSave} disabled={saving}>{saving ? '저장 중...' : '저장'}</ActionButton>
                   <ActionButton variant="secondary" onClick={cancelEdit}>취소</ActionButton>
+                  <ActionButton variant="primary" onClick={handleSave} disabled={saving}>{saving ? '저장 중...' : '저장'}</ActionButton>
                 </>
               ) : (
                 <>
