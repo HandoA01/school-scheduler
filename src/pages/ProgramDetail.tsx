@@ -163,14 +163,14 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
     setCouncilModal({ record: { id: `council-${Date.now()}`, ...EMPTY_COUNCIL() }, isNew: true });
   const handleOpenEditCouncil = (record: CouncilRecord) =>
     setCouncilModal({ record, isNew: false });
-  const handleSaveCouncil = (record: CouncilRecord, keepOpen: boolean) => {
+  const handleSaveCouncil = (record: CouncilRecord) => {
     setDraft(prev => {
       if (!prev) return prev;
       const exists = prev.councils.some(c => c.id === record.id);
       const councils = exists ? prev.councils.map(c => c.id === record.id ? record : c) : [...prev.councils, record];
       return { ...prev, councils };
     });
-    setCouncilModal(keepOpen ? { record, isNew: false } : null);
+    setCouncilModal(null);
   };
   const handleDeleteCouncil = (id: string) => {
     set('councils', (draft?.councils ?? []).filter(c => c.id !== id));
@@ -607,8 +607,14 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
             {/* 오른쪽: 저장/닫기 + 참여자 목록 */}
             <div style={{ width: 260, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
               <div style={{ display: 'flex', gap: 8 }}>
-                <ActionButton variant="primary" onClick={handleSave} style={{ flex: 1 }}>{savedMsg ? '저장됨 ✓' : '저장'}</ActionButton>
-                <ActionButton variant="secondary" onClick={handleClose} style={{ flex: 1 }}>닫기</ActionButton>
+                <button onClick={handleSave}
+                  style={{ flex: 1, padding: '9px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 8, fontSize: 15, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
+                  {savedMsg ? '저장됨 ✓' : '저장'}
+                </button>
+                <button onClick={handleClose}
+                  style={{ flex: 1, padding: '9px', background: '#fff', color: 'var(--text)', border: '1px solid #E7E7ED', borderRadius: 8, fontSize: 15, cursor: 'pointer', fontFamily: 'inherit' }}>
+                  닫기
+                </button>
               </div>
               <div style={{ fontSize: 14, color: 'var(--text-muted)', textAlign: 'right' }}>
                 대상 : <strong style={{ color: '#2A6EF0' }}>{welfareCnt}</strong>&nbsp;&nbsp;일반 : <strong>{regularCnt}</strong>&nbsp;&nbsp;성인 : <strong>{draft.adultParticipants.length}</strong>

@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { X, FileText, Upload } from 'lucide-react';
 import { saveAttachment, openAttachment } from '../lib/storage';
 import CalendarPicker from './CalendarPicker';
+import ActionButton from './ActionButton';
 import {
   COUNCIL_MAJOR_OPTIONS, COUNCIL_MINOR_OPTIONS, COUNCIL_METHOD_OPTIONS,
   COUNCIL_RESULT_OPTIONS, COUNCIL_FOLLOWUP_OPTIONS,
@@ -11,7 +12,7 @@ import type { CouncilRecord, ProgramFile } from '../constants/program';
 interface Props {
   record: CouncilRecord;
   isNew: boolean;
-  onSave: (record: CouncilRecord, keepOpen: boolean) => void;
+  onSave: (record: CouncilRecord) => void;
   onDelete: () => void;
   onClose: () => void;
 }
@@ -60,23 +61,10 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
           <div style={{ flex: 1 }} />
           <div style={{ display: 'flex', gap: 8 }}>
             {!isNew && (
-              <button onClick={onDelete}
-                style={{ padding: '7px 16px', background: '#ef4444', color: '#fff', border: 'none', borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
-                삭제
-              </button>
+              <ActionButton variant="danger" onClick={onDelete}>삭제</ActionButton>
             )}
-            <button onClick={() => onSave(form, true)}
-              style={{ padding: '7px 16px', background: '#E5E7EB', color: '#6B7280', border: 'none', borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
-              임시저장
-            </button>
-            <button onClick={() => onSave(form, false)}
-              style={{ padding: '7px 16px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
-              저장
-            </button>
-            <button onClick={() => window.print()}
-              style={{ padding: '7px 16px', background: '#374151', color: '#fff', border: 'none', borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
-              출력
-            </button>
+            <ActionButton variant="primary" onClick={() => onSave(form)}>저장</ActionButton>
+            <ActionButton variant="secondary" onClick={() => window.print()}>출력</ActionButton>
             <button onClick={onClose}
               style={{ width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'none', border: '1px solid #E7E7ED', borderRadius: 8, cursor: 'pointer' }}>
               <X size={15} />

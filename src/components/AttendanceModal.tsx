@@ -2,6 +2,7 @@ import React, { useState, useMemo, useRef } from 'react';
 import type { Student } from '../types';
 import { CATEGORIES, isWelfare } from '../constants/program';
 import type { ProgramRecord } from '../constants/program';
+import ActionButton from './ActionButton';
 
 interface Props {
   draft: ProgramRecord;
@@ -121,14 +122,8 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
             [{category?.label ?? ''}] {draft.name} 학생 출석부
           </span>
           <div style={{ flex: 1, display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-            <button onClick={handleSave}
-              style={{ padding: '7px 18px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 8, fontSize: 15, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
-              저장
-            </button>
-            <button onClick={onClose}
-              style={{ padding: '7px 16px', background: '#fff', color: '#374151', border: '1px solid #E7E7ED', borderRadius: 8, fontSize: 15, cursor: 'pointer', fontFamily: 'inherit' }}>
-              닫기
-            </button>
+            <ActionButton variant="primary" onClick={handleSave}>저장</ActionButton>
+            <ActionButton variant="secondary" onClick={onClose}>닫기</ActionButton>
           </div>
         </div>
 
