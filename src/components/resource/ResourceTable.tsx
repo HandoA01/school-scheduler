@@ -89,10 +89,10 @@ const ResourceTable: React.FC<Props> = ({ rows, editMode, students, onCellChange
   const rowH = editMode ? ROW_H_EDIT : ROW_H;
 
   return (
-    <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: 16, overflowX: 'auto' }}>
+    <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '12px 14px 16px', overflowX: 'auto' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <div style={{ width: 4, height: 16, background: '#2A6EF0', borderRadius: 2 }} />
+          <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
           <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>대상 학생 및 연계내용</span>
         </div>
         {editMode && onAddRow && (
@@ -104,8 +104,8 @@ const ResourceTable: React.FC<Props> = ({ rows, editMode, students, onCellChange
       <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
         <colgroup>
           <col style={{ width: 40 }} /><col style={{ width: 36 }} /><col style={{ width: 60 }} /><col style={{ width: 70 }} />
-          <col style={{ width: 66 }} /><col style={{ width: 160 }} />
-          <col style={{ width: 84 }} /><col style={{ width: 60 }} /><col style={{ width: 84 }} /><col style={{ width: 84 }} /><col style={{ width: 84 }} /><col style={{ width: 110 }} />
+          <col style={{ width: 50 }} /><col style={{ width: 160 }} />
+          <col style={{ width: 84 }} /><col style={{ width: 60 }} /><col style={{ width: 84 }} /><col style={{ width: 84 }} /><col style={{ width: 100 }} /><col style={{ width: 110 }} />
           <col style={{ width: 70 }} />
           {editMode && <col style={{ width: 30 }} />}
         </colgroup>
@@ -148,12 +148,12 @@ const ResourceTable: React.FC<Props> = ({ rows, editMode, students, onCellChange
               </td>
               <td style={{ ...td, textAlign: 'left' }}>
                 {editMode ? (
-                  <div style={{ height: rowH, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 3, padding: '4px 0' }}>
+                  <div style={{ height: rowH, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 3, padding: '4px 0 4px 8px' }}>
                     <input value={row.orgName} onChange={e => onCellChange(row.id, { orgName: e.target.value })} placeholder="기관명" style={{ ...editInputS, fontSize: 12, textAlign: 'left' }} />
                     <input value={row.content} onChange={e => onCellChange(row.id, { content: e.target.value })} placeholder="연계내용" style={{ ...editInputS, textAlign: 'left' }} />
                   </div>
                 ) : (
-                  <div style={{ height: rowH, display: 'flex', flexDirection: 'column', justifyContent: 'center', overflow: 'hidden', padding: '2px 4px' }}>
+                  <div style={{ height: rowH, display: 'flex', flexDirection: 'column', justifyContent: 'center', overflow: 'hidden', padding: '2px 4px 2px 10px' }}>
                     <span style={{ fontSize: 11, color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.orgName}</span>
                     <span style={{ fontSize: 13, color: 'var(--text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={row.content}>{row.content}</span>
                   </div>

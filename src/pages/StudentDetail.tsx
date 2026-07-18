@@ -8,6 +8,7 @@ import type { ProgramRecord } from '../constants/program';
 import { RESOURCE_CATEGORIES, type ResourceRecord } from '../constants/resource';
 import { RELATION_OPTIONS } from '../constants/counseling';
 import FilePreviewModal from '../components/FilePreviewModal';
+import ActionButton from '../components/ActionButton';
 import LabelBox from '../components/LabelBox';
 
 type FullStudent = Student & Partial<StudentFormData> & { userId?: string };
@@ -72,8 +73,8 @@ const inputGrayS: React.CSSProperties = { ...inputS, padding: '8px 12px', fontSi
 const CardTitle: React.FC<{ children: React.ReactNode; right?: React.ReactNode }> = ({ children, right }) => (
   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-      <div style={{ width: 4, height: 22, background: '#2A6EF0', borderRadius: 2 }} />
-      <span style={{ fontSize: 21, fontWeight: 700, color: 'var(--text)' }}>{children}</span>
+      <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
+      <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>{children}</span>
     </div>
     {right}
   </div>
@@ -528,30 +529,32 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
 
   return (
     <div style={{ position: 'fixed', top: 0, left: 'var(--sidebar-width)', right: 0, bottom: 0, background: 'var(--bg)', zIndex: 100, overflowY: 'auto' }}>
-      <div style={{ padding: '14px 20px 20px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', flexShrink: 0, height: 40 }}>
-          <span onClick={handleClose} style={{ fontSize: 20, fontWeight: 700, color: 'var(--text)', cursor: 'pointer' }}>학생정보</span>
-          <span style={{ fontSize: 13.5, color: 'var(--text-muted)', marginLeft: 12 }}>
-            <span onClick={handleClose} style={{ cursor: 'pointer' }}>학생관리</span> {'>'} <span onClick={handleClose} style={{ cursor: 'pointer' }}>학생정보</span> {'>'} {cur.name}
-          </span>
-          <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
-            {editMode ? (
-              <>
-                <button onClick={cancelEdit} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '6px 14px', borderRadius: 8, fontSize: 13.5, fontWeight: 500, cursor: 'pointer', border: 'none', background: 'var(--surface-2)', color: 'var(--text)' }}>취소</button>
-                <button onClick={handleSave} disabled={saving} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '6px 14px', borderRadius: 8, fontSize: 13.5, fontWeight: 600, cursor: 'pointer', border: 'none', background: '#2A6EF0', color: '#fff', opacity: saving ? 0.7 : 1 }}><Save size={13} />{saving ? '저장 중...' : '저장'}</button>
-              </>
-            ) : (
-              <>
-                <button onClick={handlePrint} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '6px 14px', borderRadius: 8, fontSize: 13.5, fontWeight: 500, cursor: 'pointer', border: 'none', background: 'var(--surface-2)', color: 'var(--text)' }}><Printer size={13} />프린터</button>
-                <button onClick={startEdit} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '6px 14px', borderRadius: 8, fontSize: 13.5, fontWeight: 600, cursor: 'pointer', border: 'none', background: '#2A6EF0', color: '#fff' }}><Pencil size={13} />수정하기</button>
-              </>
-            )}
-            <button onClick={handleClose} style={{ padding: '6px 14px', background: '#fff', color: 'var(--text)', border: '1px solid #E7E7ED', borderRadius: 8, fontSize: 13.5, cursor: 'pointer', fontFamily: 'inherit', marginLeft: 4 }}>닫기</button>
+      <div style={{ padding: '24px 28px 20px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', flexShrink: 0, height: 60, boxSizing: 'border-box' }}>
+          <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
+            <span onClick={handleClose} style={{ fontSize: 22, fontWeight: 700, color: 'var(--text)', cursor: 'pointer', lineHeight: 1 }}>학생세부정보</span>
+            <span style={{ fontSize: 14, color: 'var(--text-muted)', marginLeft: 12, lineHeight: 1 }}>
+              <span onClick={handleClose} style={{ cursor: 'pointer' }}>학생관리</span> {'>'} <span onClick={handleClose} style={{ cursor: 'pointer' }}>학생정보</span> {'>'} {cur.name}
+            </span>
+            <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
+              {editMode ? (
+                <>
+                  <ActionButton variant="secondary" onClick={cancelEdit}>취소</ActionButton>
+                  <ActionButton variant="primary" onClick={handleSave} disabled={saving}><Save size={14} />{saving ? '저장 중...' : '저장'}</ActionButton>
+                </>
+              ) : (
+                <>
+                  <ActionButton variant="secondary" onClick={handlePrint}><Printer size={14} />프린터</ActionButton>
+                  <ActionButton variant="primary" onClick={startEdit}><Pencil size={14} />수정하기</ActionButton>
+                </>
+              )}
+              <ActionButton variant="secondary" onClick={handleClose}>닫기</ActionButton>
+            </div>
           </div>
+          <div style={{ height: 1, background: 'var(--border)' }} />
         </div>
-        <div style={{ height: 1, background: 'var(--border)', margin: '10px 0 12px' }} />
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gridAutoRows: 'auto', gap: 14 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gridAutoRows: 'auto', gap: 14, marginTop: 12 }}>
 
           {/* ── 기본정보 영역 ── */}
           <div style={cardS}>

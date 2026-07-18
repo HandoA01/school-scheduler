@@ -124,9 +124,9 @@ const ResourceLinkagePage: React.FC = () => {
       } />
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.6fr', gap: 16, marginBottom: 16, alignItems: 'start' }}>
-        <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: 16 }}>
+        <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '12px 14px 16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-            <div style={{ width: 4, height: 16, background: '#2A6EF0', borderRadius: 2 }} />
+            <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
             <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>{new Date().getFullYear()}년도 자원연계 지원금</span>
           </div>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
