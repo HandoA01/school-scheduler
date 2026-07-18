@@ -11,7 +11,7 @@ import { auth } from '../firebase';
 import StudentFilters, { FilterState } from '../components/student/StudentFilters';
 import StudentTable from '../components/student/StudentTable';
 import StudentFormModal from './StudentFormModal';
-import type { StudentFormData } from '../types';
+import StudentDetail from './StudentDetail';
 import PageTitle from '../components/PageTitle';
 
 // 가구유형 필터키 → Student 필드명 매핑
@@ -103,7 +103,7 @@ const StudentList: React.FC = () => {
   const [statusTab, setStatusTab] = useState<'enrolled' | 'transfer' | 'all'>('enrolled');
   const [colPanelOpen, setColPanelOpen] = useState(false);
   const [visibleCols, setVisibleCols]   = useState<Set<string>>(new Set(ALL_COLS.map(c => c.key)));
-  const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
+  const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
 
   const [filters, setFilters] = useState<FilterState>({
@@ -218,6 +218,7 @@ const StudentList: React.FC = () => {
     welfare_다문화: false, welfare_조손: false, welfare_특수: false, welfare_기타: false,
     welfare_다자녀: false, welfare_탈북: false, welfare_소년소녀: false,
     welfare_보훈대상: false, welfare_난민: false,
+    welfare_위탁: false, welfare_외국인: false,
     risk_미달: false, risk_정서: false, risk_스마트폰: false, risk_인터넷: false,
     risk_가족수: '', risk_형제수: '', risk_SR: false, risk_기타: false,
     siblings: '', scholarship: false, programCount: '',
@@ -340,7 +341,6 @@ const StudentList: React.FC = () => {
 
   const handleSaved = () => {
     loadStudents();
-    setSelectedStudent(null);
     setShowCreateModal(false);
   };
 
@@ -451,31 +451,17 @@ const StudentList: React.FC = () => {
           editMode={editMode}
           onCellChange={handleCellChange}
           onDeleteRow={deleteRow}
-          onRowClick={s => setSelectedStudent(s)}
+          onRowClick={s => setSelectedStudentId(s.id)}
         />
       </Section>
 
-
-      {/* 모달 */}
-      {selectedStudent && (() => {
-        const s = selectedStudent;
-        return (
-          <StudentFormModal
-            mode="edit"
-            initialData={{ id: s.id, name: s.name, gender: s.gender, birthDate: '', guardianType: '', familyType: '', currentGrade: Number(s.grade), gradeData: { [Number(s.grade)]: { class: Number(s.cls), number: Number(s.num), householdQualification: s.householdQual, caseManagement: false, contact: '', guardianPhone: '', studentPhone: '', address: '', riskLevel: '', strengths: '', difficulties: '', scholarships: '', opinion: '', memo: '' } } } as StudentFormData}
-            onClose={() => setSelectedStudent(null)}
-            onSaved={handleSaved}
-            onDelete={async () => {
-              const uid = auth.currentUser?.uid;
-              if (!uid) return;
-              const all = await readData<Student & { userId: string }>('students.json');
-              await writeData('students.json', all.filter(st => st.id !== s.id));
-              loadStudents();
-              setSelectedStudent(null);
-            }}
-          />
-        );
-      })()}
+      {selectedStudentId && (
+        <StudentDetail
+          studentId={selectedStudentId}
+          onBack={() => setSelectedStudentId(null)}
+          onUpdated={loadStudents}
+        />
+      )}
       {showCreateModal && (
         <StudentFormModal mode="create" onClose={() => setShowCreateModal(false)} onSaved={handleSaved} />
       )}

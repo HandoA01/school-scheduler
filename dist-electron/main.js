@@ -49,6 +49,14 @@ function registerIPC() {
     shell.openPath(path.join(dataDir, storedPath));
   });
 
+  // 첨부파일 내용 읽기 (미리보기용)
+  ipcMain.handle('read-attachment-bytes', (_, storedPath) => {
+    if (!storedPath) return null;
+    const filePath = path.join(dataDir, storedPath);
+    if (!fs.existsSync(filePath)) return null;
+    return fs.readFileSync(filePath);
+  });
+
   // 화면 확대/축소 (Chromium 네이티브 줌 — 레이아웃까지 다시 계산되어 화면을 꽉 채움)
   ipcMain.handle('zoom-set', (event, factor) => {
     const win = BrowserWindow.fromWebContents(event.sender);

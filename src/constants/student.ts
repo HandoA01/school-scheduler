@@ -1,4 +1,4 @@
-import type { GradeInfo } from '../types';
+import type { GradeInfo, StudentDetailExtra } from '../types';
 
 // ─── StudentFormModal 상수 ────────────────────────────────────────────────────
 
@@ -8,7 +8,26 @@ export const EMPTY_GRADE_INFO: GradeInfo = {
   contact: '', guardianPhone: '', studentPhone: '',
   zipCode: '', address: '', riskLevel: '', strengths: '',
   difficulties: '', scholarships: '', opinion: '', memo: '',
+  teacher: '', role: '',
 };
+
+// ─── StudentDetail 상수 ───────────────────────────────────────────────────────
+
+export const EMPTY_DETAIL = (): StudentDetailExtra => ({
+  photoPath: '', guardianRelation: '', scholarshipCount: '',
+  statusTags: [], welfareServices: [], migrationCountry: '', siblingRefs: [],
+  familyEnvType: '', familyEnvSub: '',
+  sleepTime: '',
+  meal: {
+    semester: { breakfast: false, lunch: false, dinner: false },
+    vacation: { breakfast: false, lunch: false, dinner: false },
+    methodSemester: '', methodVacation: '',
+  },
+  familyMembers: [], housingEnv: '', familyMemo: '', homeVisitFiles: [],
+  schoolLife: '', schoolOpinion: '', afterSchoolTags: [],
+  welfareOpinion: '', teacherOpinion: '', note: '',
+  noteUpdatedAt: '', familyUpdatedAt: '', welfareOpinionUpdatedAt: '', teacherOpinionUpdatedAt: '',
+});
 
 export const BOTTOM_TABS = ['소견 및 의견', '상담내역', '과정기록', '프로그램', '가족관계', '가정상황', '가정방문', '진급정보'] as const;
 export type BottomTab = (typeof BOTTOM_TABS)[number];
