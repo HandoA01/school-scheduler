@@ -113,6 +113,7 @@ export interface StudentDetailExtra {
   familyMemo: string;
   homeVisitFiles: { id: string; name: string; storedPath: string }[];
   schoolLife: string;
+  schoolMemo: string;
   schoolOpinion: string;
   afterSchoolTags: string[];
   welfareOpinion: string;
@@ -122,6 +123,7 @@ export interface StudentDetailExtra {
   familyUpdatedAt: string;
   welfareOpinionUpdatedAt: string;
   teacherOpinionUpdatedAt: string;
+  schoolOpinionUpdatedAt: string;
 }
 
 export interface StudentFormData {
