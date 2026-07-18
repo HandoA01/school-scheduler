@@ -1,5 +1,6 @@
 import React from 'react';
 import type { DateRange } from '../../types';
+import ActionButton from '../ActionButton';
 
 // ─── 공통 색상 상수 ───────────────────────────────────────────────────────────
 
@@ -46,10 +47,7 @@ export const PdfSaveButton: React.FC = () => {
 
   return (
     <div style={{ position: 'absolute', top: 0, right: 0 }}>
-      <button onClick={handleSavePDF}
-        style={{ padding: '9px 18px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 8, fontSize: 15, fontWeight: 600, cursor: 'pointer' }}>
-        📄 PDF로 저장
-      </button>
+      <ActionButton variant="primary" onClick={handleSavePDF}>📄 PDF로 저장</ActionButton>
     </div>
   );
 };

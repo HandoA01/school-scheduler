@@ -8,6 +8,7 @@ import type { ProgramRecord, ProgramFile, AdultParticipant, CouncilRecord } from
 import AttendanceModal from '../components/AttendanceModal';
 import CouncilModal from '../components/CouncilModal';
 import CalendarPicker from '../components/CalendarPicker';
+import ActionButton from '../components/ActionButton';
 
 interface Props {
   programs: ProgramRecord[];
@@ -427,8 +428,8 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
             })}
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
-            <button style={{ padding: '6px 16px', border: 'none', borderRadius: 8, fontSize: 15, cursor: 'pointer', background: '#2A6EF0', color: '#fff', fontFamily: 'inherit', fontWeight: 600 }}>프린터</button>
-            <button style={{ padding: '6px 16px', border: 'none', borderRadius: 8, fontSize: 15, cursor: 'pointer', background: '#2A6EF0', color: '#fff', fontFamily: 'inherit', fontWeight: 600 }}>엑셀저장</button>
+            <ActionButton variant="secondary">프린터</ActionButton>
+            <ActionButton variant="primary">엑셀저장</ActionButton>
           </div>
         </div>
 
@@ -437,12 +438,9 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
           <div style={{ background: '#fff7ed', borderBottom: '1px solid #fed7aa', padding: '10px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
             <span style={{ fontSize: 15, color: '#c2410c', fontWeight: 600 }}>⚠️ 저장되지 않은 변경 사항이 있습니다!</span>
             <div style={{ display: 'flex', gap: 8 }}>
-              <button onClick={async () => { await handleSave(); handleForceClose(); }}
-                style={{ padding: '5px 14px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 6, fontSize: 14, cursor: 'pointer', fontFamily: 'inherit', fontWeight: 600 }}>저장 후 닫기</button>
-              <button onClick={handleForceClose}
-                style={{ padding: '5px 14px', background: '#fff', color: '#c2410c', border: '1px solid #fed7aa', borderRadius: 6, fontSize: 14, cursor: 'pointer', fontFamily: 'inherit' }}>그냥 닫기</button>
-              <button onClick={() => setShowUnsavedWarn(false)}
-                style={{ padding: '5px 10px', background: 'none', color: 'var(--text-muted)', border: '1px solid #E7E7ED', borderRadius: 6, fontSize: 14, cursor: 'pointer', fontFamily: 'inherit' }}>취소</button>
+              <ActionButton variant="primary" onClick={async () => { await handleSave(); handleForceClose(); }}>저장 후 닫기</ActionButton>
+              <ActionButton variant="warning" onClick={handleForceClose}>그냥 닫기</ActionButton>
+              <ActionButton variant="secondary" onClick={() => setShowUnsavedWarn(false)}>취소</ActionButton>
             </div>
           </div>
         )}
@@ -565,10 +563,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                 {activeSubTab === 'council' && (
                   <div>
                     <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
-                      <button onClick={handleOpenNewCouncil}
-                        style={{ padding: '7px 16px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
-                        협의회 추가
-                      </button>
+                      <ActionButton variant="primary" onClick={handleOpenNewCouncil}>협의회 추가</ActionButton>
                     </div>
                     <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                       <thead>
@@ -612,14 +607,8 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
             {/* 오른쪽: 저장/닫기 + 참여자 목록 */}
             <div style={{ width: 260, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
               <div style={{ display: 'flex', gap: 8 }}>
-                <button onClick={handleSave}
-                  style={{ flex: 1, padding: '9px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 8, fontSize: 15, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
-                  {savedMsg ? '저장됨 ✓' : '저장'}
-                </button>
-                <button onClick={handleClose}
-                  style={{ flex: 1, padding: '9px', background: '#fff', color: 'var(--text)', border: '1px solid #E7E7ED', borderRadius: 8, fontSize: 15, cursor: 'pointer', fontFamily: 'inherit' }}>
-                  닫기
-                </button>
+                <ActionButton variant="primary" onClick={handleSave} style={{ flex: 1 }}>{savedMsg ? '저장됨 ✓' : '저장'}</ActionButton>
+                <ActionButton variant="secondary" onClick={handleClose} style={{ flex: 1 }}>닫기</ActionButton>
               </div>
               <div style={{ fontSize: 14, color: 'var(--text-muted)', textAlign: 'right' }}>
                 대상 : <strong style={{ color: '#2A6EF0' }}>{welfareCnt}</strong>&nbsp;&nbsp;일반 : <strong>{regularCnt}</strong>&nbsp;&nbsp;성인 : <strong>{draft.adultParticipants.length}</strong>
@@ -693,8 +682,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                       <input value={adultNameInput} onChange={e => setAdultNameInput(e.target.value)}
                         onKeyDown={e => { if (e.key === 'Enter') handleAddAdult(); }}
                         placeholder="이름 입력 후 추가" style={{ ...inputS, fontSize: 14, flex: 1 }} />
-                      <button onClick={handleAddAdult}
-                        style={{ padding: '0 12px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 7, fontSize: 14, cursor: 'pointer', fontFamily: 'inherit', fontWeight: 600 }}>추가</button>
+                      <ActionButton variant="primary" onClick={handleAddAdult}>추가</ActionButton>
                     </div>
                     <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
                       {draft.adultParticipants.length === 0 ? (
@@ -719,11 +707,8 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                 )}
               </div>
 
-              <button onClick={() => setShowAttendance(true)} style={{ width: '100%', flexShrink: 0, padding: '9px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 8, fontSize: 15, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>출석부</button>
-              <button onClick={() => handleDeleteProgram(draft.id)}
-                style={{ width: '100%', padding: '7px', background: 'none', border: '1px solid #fecaca', borderRadius: 8, fontSize: 14, cursor: 'pointer', color: '#ef4444', fontFamily: 'inherit', flexShrink: 0 }}>
-                프로그램 삭제
-              </button>
+              <ActionButton variant="primary" onClick={() => setShowAttendance(true)} style={{ width: '100%', flexShrink: 0 }}>출석부</ActionButton>
+              <ActionButton variant="danger" onClick={() => handleDeleteProgram(draft.id)} style={{ width: '100%', flexShrink: 0 }}>프로그램 삭제</ActionButton>
             </div>
           </div>
         </div>

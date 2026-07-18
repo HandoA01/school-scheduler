@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { db } from '../firebase';
 import { collection, getDocs, updateDoc, deleteDoc, doc } from 'firebase/firestore';
+import ActionButton from '../components/ActionButton';
 
 interface UserRecord {
   uid: string;
@@ -71,7 +72,7 @@ const AdminPage: React.FC = () => {
           <h1 style={s.title}>어드민</h1>
           <p style={s.subtitle}>사용자 계정을 관리하세요</p>
         </div>
-        <button onClick={fetchUsers} style={s.refreshBtn}>새로고침</button>
+        <ActionButton variant="secondary" onClick={fetchUsers}>새로고침</ActionButton>
       </div>
 
       <div style={s.statsRow}>
@@ -148,17 +149,17 @@ const AdminPage: React.FC = () => {
                     <div style={s.actionRow}>
                       {tab === 'pending' ? (
                         <>
-                          <button style={s.approveBtn} onClick={() => handleApprove(user.uid)} disabled={!!actionLoading}>
+                          <ActionButton variant="primary" onClick={() => handleApprove(user.uid)} disabled={!!actionLoading}>
                             {actionLoading === user.uid + '_approve' ? '처리 중...' : '승인'}
-                          </button>
-                          <button style={s.rejectBtn} onClick={() => handleReject(user.uid)} disabled={!!actionLoading}>
+                          </ActionButton>
+                          <ActionButton variant="danger" onClick={() => handleReject(user.uid)} disabled={!!actionLoading}>
                             {actionLoading === user.uid + '_reject' ? '처리 중...' : '거절'}
-                          </button>
+                          </ActionButton>
                         </>
                       ) : (
-                        <button style={s.deleteBtn} onClick={() => handleDelete(user.uid, user.name)} disabled={!!actionLoading}>
+                        <ActionButton variant="danger" onClick={() => handleDelete(user.uid, user.name)} disabled={!!actionLoading}>
                           {actionLoading === user.uid + '_delete' ? '삭제 중...' : '삭제'}
-                        </button>
+                        </ActionButton>
                       )}
                     </div>
                   </td>
@@ -179,7 +180,6 @@ const s: Record<string, React.CSSProperties> = {
   header: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 28 },
   title: { fontSize: 24, fontWeight: 700, color: '#1a1d23', marginBottom: 4 },
   subtitle: { fontSize: 15, color: '#868e96' },
-  refreshBtn: { padding: '8px 16px', background: '#fff', border: '1px solid #e8eaed', borderRadius: 8, fontSize: 15, cursor: 'pointer', color: '#495057', fontFamily: 'inherit' },
   statsRow: { display: 'flex', gap: 16, marginBottom: 28 },
   statCard: { background: '#fff', borderRadius: 12, padding: '16px 24px', display: 'flex', flexDirection: 'column', gap: 4, border: '1px solid #e8eaed', minWidth: 120 },
   statNum: { fontSize: 28, fontWeight: 700, color: '#1a1d23', letterSpacing: '-0.5px' },
@@ -200,8 +200,5 @@ const s: Record<string, React.CSSProperties> = {
   roleBadge: { padding: '3px 10px', borderRadius: 6, fontSize: 14, fontWeight: 600 },
   select: { padding: '5px 10px', border: '1px solid #e8eaed', borderRadius: 6, fontSize: 15, fontFamily: 'inherit', cursor: 'pointer', background: '#fff' },
   actionRow: { display: 'flex', gap: 8 },
-  approveBtn: { padding: '6px 14px', background: '#3b5bdb', color: '#fff', border: 'none', borderRadius: 7, fontSize: 15, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
-  rejectBtn: { padding: '6px 14px', background: '#fff', color: '#e03131', border: '1px solid #ffc9c9', borderRadius: 7, fontSize: 15, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
-  deleteBtn: { padding: '6px 14px', background: '#fff5f5', color: '#e03131', border: '1px solid #ffc9c9', borderRadius: 7, fontSize: 15, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   empty: { padding: '48px', textAlign: 'center', color: '#868e96', fontSize: 16 },
 };

@@ -15,21 +15,23 @@ interface Props {
   disabled?: boolean;
   type?: 'button' | 'submit';
   title?: string;
+  style?: React.CSSProperties;
   children: React.ReactNode;
 }
 
-export const ActionButton: React.FC<Props> = ({ variant = 'secondary', onClick, disabled, type = 'button', title, children }) => (
+export const ActionButton: React.FC<Props> = ({ variant = 'secondary', onClick, disabled, type = 'button', title, style, children }) => (
   <button
     type={type}
     onClick={onClick}
     disabled={disabled}
     title={title}
     style={{
-      display: 'flex', alignItems: 'center', gap: 5,
+      display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5,
       padding: '7px 16px', borderRadius: 8, fontSize: 14, fontWeight: 600,
       cursor: disabled ? 'default' : 'pointer', fontFamily: 'inherit',
       opacity: disabled ? 0.6 : 1,
       ...VARIANT_STYLES[variant],
+      ...style,
     }}>
     {children}
   </button>

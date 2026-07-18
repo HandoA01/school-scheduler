@@ -56,26 +56,26 @@
 .grade-tab--active { background: #2A6EF0; color: #fff; border-color: #2A6EF0; }
 
 .btn-save {
-  display: flex; align-items: center; gap: 6px;
-  padding: 9px 20px; background: var(--dark); color: #fff;
-  border-radius: var(--radius-sm); font-size: 16px; font-weight: 700; transition: background 0.15s;
+  display: flex; align-items: center; gap: 5px;
+  padding: 7px 16px; background: #2A6EF0; color: #fff;
+  border-radius: 8px; font-size: 14px; font-weight: 600; transition: background 0.15s;
 }
-.btn-save:hover { background: var(--dark-hover); }
+.btn-save:hover { background: #1d5ee0; }
 .btn-save:disabled { opacity: 0.6; cursor: not-allowed; }
 
 .btn-close {
-  display: flex; align-items: center; gap: 6px;
-  padding: 9px 18px; background: #fff; color: var(--text-sub);
-  border: 1.5px solid var(--border); border-radius: var(--radius-sm);
-  font-size: 16px; font-weight: 600; transition: background 0.15s;
+  display: flex; align-items: center; gap: 5px;
+  padding: 7px 16px; background: #fff; color: var(--text-sub);
+  border: 1px solid #E7E7ED; border-radius: 8px;
+  font-size: 14px; font-weight: 600; transition: background 0.15s;
 }
 .btn-close:hover { background: #f3f4f6; }
 
 .btn-delete {
-  display: flex; align-items: center; gap: 6px;
-  padding: 9px 18px; background: #fff; color: #ef4444;
-  border: 1.5px solid #ef4444; border-radius: var(--radius-sm);
-  font-size: 16px; font-weight: 600; transition: background 0.15s;
+  display: flex; align-items: center; gap: 5px;
+  padding: 7px 16px; background: #fff; color: #ef4444;
+  border: 1px solid #fecaca; border-radius: 8px;
+  font-size: 14px; font-weight: 600; transition: background 0.15s;
 }
 .btn-delete:hover { background: #fef2f2; }
 

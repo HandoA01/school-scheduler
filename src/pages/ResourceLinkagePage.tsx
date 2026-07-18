@@ -8,12 +8,7 @@ import { byGradeClsNumName } from '../lib/sortOrder';
 import PageTitle from '../components/PageTitle';
 import ResourceFilters from '../components/resource/ResourceFilters';
 import ResourceTable from '../components/resource/ResourceTable';
-
-const HeaderBtn: React.FC<{ primary?: boolean; onClick?: () => void; children: React.ReactNode }> = ({ primary, onClick, children }) => (
-  <button onClick={onClick} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 16px', borderRadius: 8, fontSize: 15, fontWeight: 500, cursor: 'pointer', border: 'none', background: primary ? '#2A6EF0' : 'var(--surface-2)', color: primary ? '#fff' : 'var(--text)' }}>
-    {children}
-  </button>
-);
+import ActionButton from '../components/ActionButton';
 
 const statTh: React.CSSProperties = {
   padding: '8px 12px', background: '#F4F6FA', border: '1px solid #E7E7ED',
@@ -115,11 +110,11 @@ const ResourceLinkagePage: React.FC = () => {
       <PageTitle title="자원연계" breadcrumb={['학생관리', '자원연계']} actions={
         editMode ? (
           <>
-            <HeaderBtn onClick={cancelEdit}>취소</HeaderBtn>
-            <HeaderBtn primary onClick={saveEdit}>저장</HeaderBtn>
+            <ActionButton variant="secondary" onClick={cancelEdit}>취소</ActionButton>
+            <ActionButton variant="primary" onClick={saveEdit}>저장</ActionButton>
           </>
         ) : (
-          <HeaderBtn primary onClick={startEdit}>수정</HeaderBtn>
+          <ActionButton variant="primary" onClick={startEdit}>수정</ActionButton>
         )
       } />
 
