@@ -7,7 +7,7 @@ import ActionButton from './ActionButton';
 import {
   COUNCIL_MAJOR_OPTIONS, COUNCIL_MAJOR_LABELS, COUNCIL_MIDDLE_OPTIONS,
   SUBCATEGORY_COLORS, SUBCATEGORY_DEFAULT_COLOR, COUNCIL_METHOD_OPTIONS,
-  COUNCIL_MEETING_TYPE_OPTIONS, COUNCIL_RESULT_OPTIONS, COUNCIL_FOLLOWUP_OPTIONS,
+  COUNCIL_MEETING_TYPE_OPTIONS, COUNCIL_RESULT_OPTIONS,
 } from '../constants/program';
 import type { CouncilRecord, CouncilSubCategory, ProgramFile } from '../constants/program';
 
@@ -273,14 +273,10 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
                   </label>
                 ))}
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
-                <span style={{ fontSize: 13, fontWeight: 600, color: '#374151' }}>후속 조치여부</span>
-                {COUNCIL_FOLLOWUP_OPTIONS.map(opt => (
-                  <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: '#374151', cursor: 'pointer' }}>
-                    <input type="checkbox" checked={form.followUp === opt} onChange={() => set('followUp', opt)} />
-                    {opt}
-                  </label>
-                ))}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%' }}>
+                <span style={{ fontSize: 13, fontWeight: 600, color: '#374151', flexShrink: 0 }}>후속 조치여부</span>
+                <input value={form.followUp} onChange={e => set('followUp', e.target.value)} placeholder="입력"
+                  style={{ flex: 1, padding: '6px 10px', border: '1px solid #E7E7ED', borderRadius: 7, fontSize: 13, fontFamily: 'inherit', outline: 'none' }} />
               </div>
             </div>
           </div>

@@ -101,13 +101,12 @@ export const SUBCATEGORY_DEFAULT_COLOR = '#C4CAD4';
 export const COUNCIL_METHOD_OPTIONS = ['대면', '화상'];
 export const COUNCIL_MEETING_TYPE_OPTIONS: string[] = [];
 export const COUNCIL_RESULT_OPTIONS = ['학습능력', '학생지원', '공동사업', '협력관계형성'];
-export const COUNCIL_FOLLOWUP_OPTIONS = ['없음', '추가회의', '사례관리', '기타'];
 
 export const EMPTY_COUNCIL = (): Omit<CouncilRecord, 'id'> => ({
   date: '', majorCategory: COUNCIL_MAJOR_OPTIONS[0], minorCategory: COUNCIL_MIDDLE_OPTIONS[COUNCIL_MAJOR_OPTIONS[0]][0],
   subCategory: '', meetingType: '',
   topic: '', location: '', method: COUNCIL_METHOD_OPTIONS[0], participants: '', content: '',
-  results: [], followUp: COUNCIL_FOLLOWUP_OPTIONS[0],
+  results: [], followUp: '',
   relatedStudent: '', orgInfo: '', relatedDoc: '', note: '', files: [],
 });
 
