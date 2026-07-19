@@ -549,7 +549,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                             <td style={{ ...tdLight, background: '#F8F9FB' }} />
                             {months.map(m => (
                               <td key={m} style={{ ...tdLight, background: m === curMonth ? '#f0f4ff' : '#fff' }}>
-                                <input value={draft.monthlyExpenses[m] || ''} onChange={e => setExp(m, e.target.value)}
+                                <input value={draft.monthlyExpenses[m] ? Number(draft.monthlyExpenses[m]).toLocaleString() : ''} onChange={e => setExp(m, e.target.value.replace(/[^0-9]/g, ''))}
                                   style={{ width: '100%', border: 'none', background: 'transparent', fontSize: 15, fontWeight: 700, textAlign: 'center', outline: 'none', fontFamily: 'inherit', color: 'var(--text)', padding: '20px 4px', boxSizing: 'border-box' }} placeholder="0" />
                               </td>
                             ))}
@@ -565,7 +565,11 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                     <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
                       <ActionButton variant="primary" onClick={handleOpenNewCouncil}>협의회 추가</ActionButton>
                     </div>
-                    <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
+                      <colgroup>
+                        <col style={{ width: 64 }} /><col style={{ width: 70 }} /><col style={{ width: 70 }} /><col style={{ width: 90 }} />
+                        <col /><col style={{ width: 70 }} /><col style={{ width: 90 }} />
+                      </colgroup>
                       <thead>
                         <tr>
                           {['날짜', '대분류', '중분류', '소분류', '회의 주제', '참여인원', '장소'].map(h => (
