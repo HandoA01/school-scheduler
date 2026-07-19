@@ -53,12 +53,6 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
   const toggleResult = (opt: string) =>
     setForm(prev => ({ ...prev, results: prev.results.includes(opt) ? prev.results.filter(r => r !== opt) : [...prev.results, opt] }));
 
-  const changeMajor = (major: string) => {
-    const mid = COUNCIL_MIDDLE_OPTIONS[major][0];
-    setForm(prev => ({ ...prev, majorCategory: major, minorCategory: mid, subCategory: '' }));
-  };
-  const changeMiddle = (mid: string) => setForm(prev => ({ ...prev, minorCategory: mid, subCategory: '' }));
-
   const selectSub = (entry: CouncilSubCategory) =>
     setForm(prev => ({ ...prev, majorCategory: entry.majorCategory, minorCategory: entry.middleCategory, subCategory: entry.label }));
 
@@ -98,7 +92,7 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
 
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.55)', zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
-      <div style={{ background: '#fff', borderRadius: 12, width: '100%', maxWidth: 900, maxHeight: '92vh', overflowY: 'auto', padding: '20px 28px', fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif" }}>
+      <div style={{ background: '#fff', borderRadius: 12, width: '100%', maxWidth: 1080, maxHeight: '96vh', overflowY: 'auto', padding: '20px 28px', fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif" }}>
 
         <div style={{ display: 'flex', alignItems: 'center', marginBottom: 18 }}>
           <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2, marginRight: 8 }} />
@@ -126,7 +120,6 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
             {COUNCIL_MAJOR_OPTIONS.flatMap(major => {
               const mids = COUNCIL_MIDDLE_OPTIONS[major];
               return mids.map((mid, mi) => {
-                const isActiveRow = form.majorCategory === major && form.minorCategory === mid;
                 const tags = subCategories.filter(s => s.majorCategory === major && s.middleCategory === mid);
                 return (
                   <tr key={`${major}-${mid}`}>
@@ -147,20 +140,18 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
                     <td style={{ padding: '8px 10px', border: '1px solid #E7E7ED' }}>
                       {tags.length === 0 ? (
                         <span style={{ color: 'var(--text-muted)', fontSize: 12.5 }}>—</span>
-                      ) : isActiveRow ? (
+                      ) : (
                         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                           {tags.map(t => {
-                            const selected = form.subCategory === t.label;
+                            const selected = form.majorCategory === major && form.minorCategory === mid && form.subCategory === t.label;
                             return (
                               <button key={t.id} onClick={() => selectSub(t)}
-                                style={{ padding: '3px 10px', borderRadius: 10, fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', border: 'none', background: selected ? t.color : '#F0F2F5', color: selected ? '#fff' : 'var(--text-muted)' }}>
+                                style={{ padding: '3px 10px', borderRadius: 10, fontSize: 12, fontWeight: selected ? 700 : 500, cursor: 'pointer', fontFamily: 'inherit', border: 'none', background: t.color, color: '#fff', opacity: selected ? 1 : 0.85 }}>
                                 {t.label}
                               </button>
                             );
                           })}
                         </div>
-                      ) : (
-                        <span style={{ color: 'var(--text-muted)', fontSize: 12.5 }}>{tags.map(t => `[${t.label}]`).join(', ')}</span>
                       )}
                     </td>
                   </tr>
@@ -193,11 +184,11 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
               <tbody>
                 <tr>
                   <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#F4F6FA', fontWeight: 600, color: '#374151', textAlign: 'center', width: 80 }}>대분류</td>
-                  <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#F4F6FA', textAlign: 'center' }}>{COUNCIL_MAJOR_LABELS[addSubTarget.major]}</td>
+                  <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#fff', textAlign: 'center' }}>{COUNCIL_MAJOR_LABELS[addSubTarget.major]}</td>
                   <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#F4F6FA', fontWeight: 600, color: '#374151', textAlign: 'center', width: 80 }}>중분류</td>
-                  <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#F4F6FA', textAlign: 'center' }}>{addSubTarget.mid}</td>
+                  <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#fff', textAlign: 'center' }}>{addSubTarget.mid}</td>
                   <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#F4F6FA', fontWeight: 600, color: '#374151', textAlign: 'center', width: 110 }}>소분류<br />(협의회명)</td>
-                  <td style={{ padding: '4px 12px', border: '1px solid #E7E7ED', background: '#F4F6FA' }}>
+                  <td style={{ padding: '4px 12px', border: '1px solid #E7E7ED', background: '#fff' }}>
                     <input value={newSubLabel} onChange={e => setNewSubLabel(e.target.value)} placeholder="입력"
                       style={{ width: '100%', padding: '6px 0', border: 'none', outline: 'none', fontSize: 13, fontFamily: 'inherit', background: 'transparent', textAlign: 'center' }} />
                   </td>
@@ -215,25 +206,16 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
               <CalendarPicker singleDate value={form.date} onChange={v => set('date', v)} style={bareInputS} />
             </div>
             <div style={gridLabelS}>대분류</div>
-            <div style={{ ...gridCellS, flex: 1, borderRight: '1px solid #E7E7ED' }}>
-              <select value={form.majorCategory} onChange={e => changeMajor(e.target.value)} style={{ ...bareInputS, cursor: 'pointer' }}>
-                {COUNCIL_MAJOR_OPTIONS.map(o => <option key={o} value={o}>{COUNCIL_MAJOR_LABELS[o]}</option>)}
-              </select>
+            <div style={{ ...gridCellS, flex: 1, borderRight: '1px solid #E7E7ED', color: '#374151', fontWeight: 600 }}>
+              {COUNCIL_MAJOR_LABELS[form.majorCategory]}
             </div>
             <div style={gridLabelS}>중분류</div>
-            <div style={{ ...gridCellS, flex: 1, borderRight: '1px solid #E7E7ED' }}>
-              <select value={form.minorCategory} onChange={e => changeMiddle(e.target.value)} style={{ ...bareInputS, cursor: 'pointer' }}>
-                {COUNCIL_MIDDLE_OPTIONS[form.majorCategory].map(o => <option key={o} value={o}>{o}</option>)}
-              </select>
+            <div style={{ ...gridCellS, flex: 1, borderRight: '1px solid #E7E7ED', color: '#374151', fontWeight: 600 }}>
+              {form.minorCategory}
             </div>
             <div style={gridLabelS}>소분류</div>
-            <div style={{ ...gridCellS, flex: 1 }}>
-              <select value={form.subCategory} onChange={e => set('subCategory', e.target.value)} style={{ ...bareInputS, cursor: 'pointer' }}>
-                <option value="">소분류</option>
-                {subCategories.filter(s => s.majorCategory === form.majorCategory && s.middleCategory === form.minorCategory).map(s => (
-                  <option key={s.id} value={s.label}>{s.label}</option>
-                ))}
-              </select>
+            <div style={{ ...gridCellS, flex: 1, color: '#374151', fontWeight: 600 }}>
+              {form.subCategory || <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>위 표에서 선택</span>}
             </div>
           </div>
 
