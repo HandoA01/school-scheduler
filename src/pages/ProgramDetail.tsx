@@ -601,7 +601,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                               <tr key={c.id} onClick={() => handleOpenEditCouncil(c)} style={{ cursor: 'pointer' }}>
                                 <td style={{ ...tdLight, padding: '10px 8px' }}>{c.date}</td>
                                 <td style={{ ...tdLight, padding: '10px 8px' }}>
-                                  <span style={{ display: 'inline-block', padding: '2px 10px', borderRadius: 10, fontSize: 12, fontWeight: 600, background: majorColor.bg, color: majorColor.color }}>{c.majorCategory}</span>
+                                  <span style={{ display: 'inline-block', padding: '2px 10px', borderRadius: 10, fontSize: 12, fontWeight: 600, background: majorColor.color, color: '#fff' }}>{c.majorCategory}</span>
                                 </td>
                                 <td style={{ ...tdLight, padding: '10px 8px' }}>
                                   {c.minorCategory && (

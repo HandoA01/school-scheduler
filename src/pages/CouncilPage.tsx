@@ -111,26 +111,15 @@ const CouncilPage: React.FC = () => {
   const toggleResult = (opt: string) =>
     setSelected(prev => ({ ...prev, results: prev.results.includes(opt) ? prev.results.filter(r => r !== opt) : [...prev.results, opt] }));
 
-  const persist = async (record: CouncilRecord) => {
+  const handleSave = async () => {
     const uid = auth.currentUser?.uid;
     if (!uid) return;
     const all = await readData<CouncilRecord & { userId: string }>('councils.json');
-    const rest = all.filter(r => r.id !== record.id);
-    await writeData('councils.json', [...rest, { ...record, userId: uid }]);
-    setRecords(prev => {
-      const exists = prev.some(r => r.id === record.id);
-      return exists ? prev.map(r => r.id === record.id ? record : r) : [...prev, record];
-    });
+    const rest = all.filter(r => r.id !== selected.id);
+    await writeData('councils.json', [...rest, { ...selected, userId: uid }]);
+    await load();
+    setSelected(blankCouncil());
   };
-
-  // 입력 내용이 생기면 자동 저장 (버튼 없이)
-  useEffect(() => {
-    const hasContent = selected.date || selected.topic || selected.majorCategory || selected.location || selected.content;
-    if (!hasContent) return;
-    const t = setTimeout(() => { persist(selected); }, 700);
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selected]);
 
   const handleDelete = async () => {
     const uid = auth.currentUser?.uid;
@@ -197,7 +186,7 @@ const CouncilPage: React.FC = () => {
             <tr>
               <td style={{ ...statTd, fontWeight: 600 }}>{curMonthLabel}</td>
               {COUNCIL_MAJOR_OPTIONS.flatMap(major => COUNCIL_MIDDLE_OPTIONS[major].map(mid => (
-                <td key={`${major}-${mid}`} style={statTd}>{countFor(major, mid) || ''}</td>
+                <td key={`${major}-${mid}`} style={statTd}>{countFor(major, mid)}</td>
               )))}
             </tr>
           </tbody>
@@ -212,6 +201,7 @@ const CouncilPage: React.FC = () => {
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: '0 1 320px' }}>
             <CalendarPicker split value={periodRange} onChange={setPeriodRange} style={{ ...inputS, fontSize: 13 }} />
           </div>
+          <div style={{ width: 284, flexShrink: 0 }} />
           <LabelBox width={90}>네트워크 유형</LabelBox>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             {COUNCIL_MAJOR_OPTIONS.map(major => (
@@ -233,7 +223,7 @@ const CouncilPage: React.FC = () => {
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
               <colgroup>
-                <col style={{ width: 62 }} /><col style={{ width: 54 }} /><col style={{ width: 54 }} /><col style={{ width: 70 }} /><col />
+                <col style={{ width: 93 }} /><col style={{ width: 81 }} /><col style={{ width: 81 }} /><col style={{ width: 105 }} /><col />
               </colgroup>
               <thead>
                 <tr>
@@ -250,7 +240,7 @@ const CouncilPage: React.FC = () => {
                       <tr key={r.id} onClick={() => openEdit(r)} style={{ cursor: 'pointer', background: selected.id === r.id ? '#F5F8FF' : undefined }}>
                         <td style={listTd}>{shortDate(r.date)}</td>
                         <td style={listTd}>
-                          <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 10, fontSize: 11.5, fontWeight: 600, background: majorColor.bg, color: majorColor.color }}>{r.majorCategory}</span>
+                          <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 10, fontSize: 11.5, fontWeight: 600, background: majorColor.color, color: '#fff' }}>{r.majorCategory}</span>
                         </td>
                         <td style={listTd}>
                           {r.minorCategory && (
@@ -306,8 +296,8 @@ const CouncilPage: React.FC = () => {
                   <div style={{ ...gridCellS, flex: 3, borderRight: '1px solid #E7E7ED' }}>
                     <input value={selected.topic} onChange={e => set('topic', e.target.value)} placeholder="입력" style={bareInputS} />
                   </div>
-                  <div style={gridLabelS}>회의구분(선택)</div>
-                  <div style={{ ...gridCellS, flex: 2 }}>
+                  <div style={{ ...gridLabelS, width: 135 }}>회의구분(선택)</div>
+                  <div style={{ ...gridCellS, flex: 1.3 }}>
                     <select value={selected.meetingType} onChange={e => set('meetingType', e.target.value)} style={{ ...bareInputS, cursor: 'pointer' }}>
                       <option value="">회의구분</option>
                       {COUNCIL_MEETING_TYPE_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
@@ -320,8 +310,8 @@ const CouncilPage: React.FC = () => {
                   <div style={{ ...gridCellS, flex: 3, borderRight: '1px solid #E7E7ED' }}>
                     <input value={selected.location} onChange={e => set('location', e.target.value)} placeholder="입력" style={bareInputS} />
                   </div>
-                  <div style={gridLabelS}>회의방식</div>
-                  <div style={{ ...gridCellS, flex: 2 }}>
+                  <div style={{ ...gridLabelS, width: 135 }}>회의방식</div>
+                  <div style={{ ...gridCellS, flex: 1.3 }}>
                     <select value={selected.method} onChange={e => set('method', e.target.value)} style={{ ...bareInputS, cursor: 'pointer' }}>
                       {COUNCIL_METHOD_OPTIONS.map(o => <option key={o}>{o}</option>)}
                     </select>
@@ -408,9 +398,12 @@ const CouncilPage: React.FC = () => {
             </div>
 
             <div style={{ width: 260, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {!records.some(r => r.id === selected.id) ? null : (
-                <ActionButton variant="danger" onClick={handleDelete}>삭제</ActionButton>
-              )}
+              <div style={{ display: 'flex', gap: 8 }}>
+                <ActionButton variant="primary" onClick={handleSave} style={{ flex: 1 }}>저장</ActionButton>
+                {records.some(r => r.id === selected.id) && (
+                  <ActionButton variant="danger" onClick={handleDelete} style={{ flex: 1 }}>삭제</ActionButton>
+                )}
+              </div>
 
               <div style={{ border: '1px solid #E7E7ED', borderRadius: 12, background: '#fff', padding: '14px 14px 8px', display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
