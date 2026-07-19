@@ -195,10 +195,10 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
         )}
 
         <div style={{ border: '1px solid #E7E7ED', borderRadius: 12, overflow: 'hidden' }}>
-          {/* 일자 / 대분류 / 중분류 */}
+          {/* 일자 / 대분류 / 중분류 / 소분류 */}
           <div style={gridRowS}>
             <div style={gridLabelS}>일자</div>
-            <div style={{ ...gridCellS, flex: 2, borderRight: '1px solid #E7E7ED' }}>
+            <div style={{ ...gridCellS, flex: 1.3, borderRight: '1px solid #E7E7ED' }}>
               <CalendarPicker singleDate value={form.date} onChange={v => set('date', v)} style={bareInputS} />
             </div>
             <div style={gridLabelS}>대분류</div>
@@ -208,9 +208,18 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
               </select>
             </div>
             <div style={gridLabelS}>중분류</div>
-            <div style={{ ...gridCellS, flex: 1 }}>
+            <div style={{ ...gridCellS, flex: 1, borderRight: '1px solid #E7E7ED' }}>
               <select value={form.minorCategory} onChange={e => changeMiddle(e.target.value)} style={{ ...bareInputS, cursor: 'pointer' }}>
                 {COUNCIL_MIDDLE_OPTIONS[form.majorCategory].map(o => <option key={o} value={o}>{o}</option>)}
+              </select>
+            </div>
+            <div style={gridLabelS}>소분류</div>
+            <div style={{ ...gridCellS, flex: 1 }}>
+              <select value={form.subCategory} onChange={e => set('subCategory', e.target.value)} style={{ ...bareInputS, cursor: 'pointer' }}>
+                <option value="">소분류</option>
+                {subCategories.filter(s => s.majorCategory === form.majorCategory && s.middleCategory === form.minorCategory).map(s => (
+                  <option key={s.id} value={s.label}>{s.label}</option>
+                ))}
               </select>
             </div>
           </div>
@@ -218,11 +227,11 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
           {/* 주제 / 회의구분 */}
           <div style={gridRowS}>
             <div style={gridLabelS}>주제</div>
-            <div style={{ ...gridCellS, borderRight: '1px solid #E7E7ED' }}>
+            <div style={{ ...gridCellS, flex: 3, borderRight: '1px solid #E7E7ED' }}>
               <input value={form.topic} onChange={e => set('topic', e.target.value)} placeholder="입력" style={bareInputS} />
             </div>
             <div style={gridLabelS}>회의구분(선택)</div>
-            <div style={{ ...gridCellS, flex: 1 }}>
+            <div style={{ ...gridCellS, flex: 2 }}>
               <select value={form.meetingType} onChange={e => set('meetingType', e.target.value)} style={{ ...bareInputS, cursor: 'pointer' }}>
                 <option value="">회의구분</option>
                 {COUNCIL_MEETING_TYPE_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
@@ -233,22 +242,14 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
           {/* 장소 / 회의방식 */}
           <div style={gridRowS}>
             <div style={gridLabelS}>장소</div>
-            <div style={{ ...gridCellS, borderRight: '1px solid #E7E7ED' }}>
+            <div style={{ ...gridCellS, flex: 3, borderRight: '1px solid #E7E7ED' }}>
               <input value={form.location} onChange={e => set('location', e.target.value)} placeholder="입력" style={bareInputS} />
             </div>
             <div style={gridLabelS}>회의방식</div>
-            <div style={{ ...gridCellS, flex: 1 }}>
+            <div style={{ ...gridCellS, flex: 2 }}>
               <select value={form.method} onChange={e => set('method', e.target.value)} style={{ ...bareInputS, cursor: 'pointer' }}>
                 {COUNCIL_METHOD_OPTIONS.map(o => <option key={o}>{o}</option>)}
               </select>
-            </div>
-          </div>
-
-          {/* 참가자 */}
-          <div style={gridRowS}>
-            <div style={gridLabelS}>참가자</div>
-            <div style={gridCellS}>
-              <input value={form.participants} onChange={e => set('participants', e.target.value)} placeholder="이름을 쉼표로 구분해 입력" style={bareInputS} />
             </div>
           </div>
 
