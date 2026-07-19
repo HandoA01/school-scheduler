@@ -95,6 +95,12 @@ export const COUNCIL_MIDDLE_OPTIONS: Record<string, string[]> = {
   '교외': ['기관장협의회', '지역협의회'],
   '공동': ['공동사업협의회', '공동추진'],
 };
+// 목록 표에서 중분류를 축약해서 보여줄 때 사용
+export const COUNCIL_MIDDLE_SHORT: Record<string, string> = {
+  '소위원회': '소', '기타협의회': '기타',
+  '기관장협의회': '기관장', '지역협의회': '지역',
+  '공동사업협의회': '공동사업', '공동추진': '공동추진',
+};
 // 소분류 색상 팔레트 (사용자가 소분류 추가 시 선택, 미선택 시 기본 회색)
 export const SUBCATEGORY_COLORS = ['#0169FE', '#FF6B6B', '#FFD93D', '#6BCB77', '#A78BFA'];
 export const SUBCATEGORY_DEFAULT_COLOR = '#C4CAD4';

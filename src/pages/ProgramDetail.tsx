@@ -3,7 +3,7 @@ import { ChevronDown, ChevronRight, Plus, X, Search, User, FileText } from 'luci
 import { readData, writeData, saveAttachment, openAttachment } from '../lib/storage';
 import { auth } from '../firebase';
 import type { Student } from '../types';
-import { CATEGORIES, DIVISION_OPTIONS, S1, S2, EMPTY_FORM, EMPTY_COUNCIL, COUNCIL_MAJOR_COLORS, isWelfare, isExpiredFromList } from '../constants/program';
+import { CATEGORIES, DIVISION_OPTIONS, S1, S2, EMPTY_FORM, EMPTY_COUNCIL, COUNCIL_MAJOR_COLORS, COUNCIL_MIDDLE_SHORT, isWelfare, isExpiredFromList } from '../constants/program';
 import type { ProgramRecord, ProgramFile, AdultParticipant, CouncilRecord } from '../constants/program';
 import AttendanceModal from '../components/AttendanceModal';
 import CouncilModal from '../components/CouncilModal';
@@ -568,14 +568,14 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                     <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                       <thead>
                         <tr>
-                          {['날짜', '대분류', '소분류', '회의 주제', '참여인원', '장소'].map(h => (
+                          {['날짜', '대분류', '중분류', '소분류', '회의 주제', '참여인원', '장소'].map(h => (
                             <th key={h} style={thLight}>{h}</th>
                           ))}
                         </tr>
                       </thead>
                       <tbody>
                         {draft.councils.length === 0 ? (
-                          <tr><td colSpan={6} style={{ ...tdLight, padding: '28px 0', color: 'var(--text-muted)' }}>등록된 협의회가 없습니다</td></tr>
+                          <tr><td colSpan={7} style={{ ...tdLight, padding: '28px 0', color: 'var(--text-muted)' }}>등록된 협의회가 없습니다</td></tr>
                         ) : (
                           draft.councils.map(c => {
                             const majorColor = COUNCIL_MAJOR_COLORS[c.majorCategory] ?? { bg: '#F0F2F5', color: 'var(--text-muted)' };
@@ -587,9 +587,14 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                                   <span style={{ display: 'inline-block', padding: '2px 10px', borderRadius: 10, fontSize: 12, fontWeight: 600, background: majorColor.bg, color: majorColor.color }}>{c.majorCategory}</span>
                                 </td>
                                 <td style={{ ...tdLight, padding: '10px 8px' }}>
-                                  <span style={{ display: 'inline-block', padding: '2px 10px', borderRadius: 10, fontSize: 12, border: '1px solid #E7E7ED', color: 'var(--text)' }}>{c.minorCategory}</span>
+                                  {c.minorCategory && (
+                                    <span style={{ display: 'inline-block', padding: '2px 10px', borderRadius: 10, fontSize: 12, fontWeight: 600, background: '#fff', border: `1px solid ${majorColor.color}`, color: majorColor.color }}>
+                                      {COUNCIL_MIDDLE_SHORT[c.minorCategory] ?? c.minorCategory}
+                                    </span>
+                                  )}
                                 </td>
-                                <td style={{ ...tdLight, padding: '10px 8px', textAlign: 'left' }}>{c.topic || '-'}</td>
+                                <td style={{ ...tdLight, padding: '10px 8px' }}>{c.subCategory}</td>
+                                <td style={{ ...tdLight, padding: '10px 8px', textAlign: 'left' }}>{c.topic}</td>
                                 <td style={{ ...tdLight, padding: '10px 8px' }}>{participantCount > 0 ? `${participantCount}명` : '-'}</td>
                                 <td style={{ ...tdLight, padding: '10px 8px' }}>{c.location || '-'}</td>
                               </tr>
