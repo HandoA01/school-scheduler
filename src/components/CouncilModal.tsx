@@ -183,11 +183,11 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
               <tbody>
                 <tr>
-                  <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#F4F6FA', fontWeight: 600, color: '#374151', textAlign: 'center', width: 80 }}>대분류</td>
-                  <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#fff', textAlign: 'center' }}>{COUNCIL_MAJOR_LABELS[addSubTarget.major]}</td>
-                  <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#F4F6FA', fontWeight: 600, color: '#374151', textAlign: 'center', width: 80 }}>중분류</td>
-                  <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#fff', textAlign: 'center' }}>{addSubTarget.mid}</td>
-                  <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#F4F6FA', fontWeight: 600, color: '#374151', textAlign: 'center', width: 110 }}>소분류<br />(협의회명)</td>
+                  <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#F4F6FA', fontWeight: 600, color: '#374151', textAlign: 'center', width: 70 }}>대분류</td>
+                  <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#fff', textAlign: 'center', width: 90 }}>{COUNCIL_MAJOR_LABELS[addSubTarget.major]}</td>
+                  <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#F4F6FA', fontWeight: 600, color: '#374151', textAlign: 'center', width: 70 }}>중분류</td>
+                  <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#fff', textAlign: 'center', width: 90 }}>{addSubTarget.mid}</td>
+                  <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#F4F6FA', fontWeight: 600, color: '#374151', textAlign: 'center', width: 150, whiteSpace: 'nowrap' }}>소분류 (협의회명)</td>
                   <td style={{ padding: '4px 12px', border: '1px solid #E7E7ED', background: '#fff' }}>
                     <input value={newSubLabel} onChange={e => setNewSubLabel(e.target.value)} placeholder="입력"
                       style={{ width: '100%', padding: '6px 0', border: 'none', outline: 'none', fontSize: 13, fontFamily: 'inherit', background: 'transparent', textAlign: 'center' }} />
@@ -207,15 +207,15 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
             </div>
             <div style={gridLabelS}>대분류</div>
             <div style={{ ...gridCellS, flex: 1, borderRight: '1px solid #E7E7ED', color: '#374151', fontWeight: 600 }}>
-              {COUNCIL_MAJOR_LABELS[form.majorCategory]}
+              {form.majorCategory ? COUNCIL_MAJOR_LABELS[form.majorCategory] : '-'}
             </div>
             <div style={gridLabelS}>중분류</div>
             <div style={{ ...gridCellS, flex: 1, borderRight: '1px solid #E7E7ED', color: '#374151', fontWeight: 600 }}>
-              {form.minorCategory}
+              {form.minorCategory || '-'}
             </div>
             <div style={gridLabelS}>소분류</div>
             <div style={{ ...gridCellS, flex: 1, color: '#374151', fontWeight: 600 }}>
-              {form.subCategory || <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>위 표에서 선택</span>}
+              {form.subCategory || '-'}
             </div>
           </div>
 
@@ -269,11 +269,8 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
                   </label>
                 ))}
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%' }}>
-                <span style={{ fontSize: 13, fontWeight: 600, color: '#374151', flexShrink: 0 }}>후속 조치여부</span>
-                <input value={form.followUp} onChange={e => set('followUp', e.target.value)} placeholder="입력"
-                  style={{ flex: 1, padding: '6px 10px', border: '1px solid #E7E7ED', borderRadius: 7, fontSize: 13, fontFamily: 'inherit', outline: 'none' }} />
-              </div>
+              <input value={form.followUp} onChange={e => set('followUp', e.target.value)} placeholder="후속 조치여부"
+                style={{ width: '100%', padding: '6px 10px', border: '1px solid #E7E7ED', borderRadius: 7, fontSize: 13, fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box' }} />
             </div>
           </div>
 

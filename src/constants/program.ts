@@ -103,7 +103,7 @@ export const COUNCIL_MEETING_TYPE_OPTIONS: string[] = [];
 export const COUNCIL_RESULT_OPTIONS = ['학습능력', '학생지원', '공동사업', '협력관계형성'];
 
 export const EMPTY_COUNCIL = (): Omit<CouncilRecord, 'id'> => ({
-  date: '', majorCategory: COUNCIL_MAJOR_OPTIONS[0], minorCategory: COUNCIL_MIDDLE_OPTIONS[COUNCIL_MAJOR_OPTIONS[0]][0],
+  date: '', majorCategory: '', minorCategory: '',
   subCategory: '', meetingType: '',
   topic: '', location: '', method: COUNCIL_METHOD_OPTIONS[0], participants: '', content: '',
   results: [], followUp: '',
