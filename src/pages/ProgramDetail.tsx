@@ -535,7 +535,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                         집행률&nbsp;<strong style={{ fontSize: 15, color: '#16a34a' }}>{budgetNum > 0 ? `${execRate}%` : '-'}</strong>
                       </span>
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 14px', border: '1px solid #E7E7ED', background: '#fff', borderRadius: 8, fontSize: 13.5, color: 'var(--text)' }}>
-                        잔액&nbsp;<strong style={{ fontSize: 15, color: '#2A6EF0' }}>{budgetNum > 0 ? balance : '-'}</strong>
+                        잔액&nbsp;<strong style={{ fontSize: 15, color: '#2A6EF0' }}>{budgetNum > 0 ? balance.toLocaleString() : '-'}</strong>
                       </span>
                     </div>
                     {[{ label: '1학기', months: S1 }, { label: '2학기', months: S2 }].map(({ label, months }) => (
@@ -567,8 +567,8 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                     </div>
                     <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
                       <colgroup>
-                        <col style={{ width: 64 }} /><col style={{ width: 70 }} /><col style={{ width: 70 }} /><col style={{ width: 90 }} />
-                        <col /><col style={{ width: 70 }} /><col style={{ width: 90 }} />
+                        <col style={{ width: 128 }} /><col style={{ width: 140 }} /><col style={{ width: 140 }} /><col style={{ width: 135 }} />
+                        <col /><col style={{ width: 140 }} /><col style={{ width: 135 }} />
                       </colgroup>
                       <thead>
                         <tr>
