@@ -125,7 +125,9 @@ export const isExpiredFromList = (operationPeriod: string): boolean => {
   return nowYM > endYM;
 };
 
-export const isWelfare = (s: Student) =>
-  !!(s.welfare_생계 || s.welfare_한부모 || s.welfare_차상위 || s.welfare_의료 ||
-     s.welfare_주거 || s.welfare_교육 || s.welfare_학교장 || s.welfare_국가유형 ||
-     s.welfare_다문화 || s.welfare_조손 || s.welfare_특수 || s.welfare_기타);
+// 대상(법정/중위60 이하) vs 일반(학교장·잠재적 등 비법정) — 가구자격(householdQual) 기준
+const TARGET_QUAL_KEYWORDS = ['생계', '의료', '주거', '교육', '한부모', '차상위', '중위'];
+export const isWelfare = (s: Student) => {
+  const hq = s.householdQual || '';
+  return TARGET_QUAL_KEYWORDS.some(k => hq.includes(k));
+};
