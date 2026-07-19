@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Search, User, X, FileText, Upload } from 'lucide-react';
+import { Search, User, X, FileText, Upload, Plus } from 'lucide-react';
 import { readData, writeData, saveAttachment, openAttachment } from '../lib/storage';
 import { auth } from '../firebase';
 import type { Student } from '../types';
@@ -10,6 +10,7 @@ import ActionButton from '../components/ActionButton';
 import {
   COUNCIL_MAJOR_OPTIONS, COUNCIL_MAJOR_LABELS, COUNCIL_MAJOR_COLORS,
   COUNCIL_MIDDLE_OPTIONS, COUNCIL_MIDDLE_SHORT,
+  SUBCATEGORY_COLORS, SUBCATEGORY_DEFAULT_COLOR,
   COUNCIL_METHOD_OPTIONS, COUNCIL_MEETING_TYPE_OPTIONS, COUNCIL_RESULT_OPTIONS,
   EMPTY_COUNCIL, isWelfare,
 } from '../constants/program';
@@ -61,6 +62,11 @@ const CouncilPage: React.FC = () => {
   const [adultNameInput, setAdultNameInput] = useState('');
   const [editParticipants, setEditParticipants] = useState(false);
 
+  const [showTaxonomy, setShowTaxonomy] = useState(false);
+  const [addSubTarget, setAddSubTarget] = useState<{ major: string; mid: string } | null>(null);
+  const [newSubLabel, setNewSubLabel] = useState('');
+  const [newSubColor, setNewSubColor] = useState('');
+
   const load = async () => {
     const uid = auth.currentUser?.uid;
     if (!uid) return;
@@ -98,6 +104,25 @@ const CouncilPage: React.FC = () => {
     records.filter(r => r.majorCategory === major && r.minorCategory === mid && r.date.startsWith(curYM)).length;
 
   const openEdit = (r: CouncilRecord) => { setSelected(r); setEditParticipants(false); };
+
+  const openAddSub = (major: string, mid: string) => {
+    setAddSubTarget({ major, mid });
+    setNewSubLabel('');
+    setNewSubColor('');
+  };
+  const saveNewSub = async () => {
+    const uid = auth.currentUser?.uid;
+    if (!uid || !addSubTarget || !newSubLabel.trim()) return;
+    const entry: CouncilSubCategory = {
+      id: `sub-${Date.now()}`, userId: uid,
+      majorCategory: addSubTarget.major, middleCategory: addSubTarget.mid,
+      label: newSubLabel.trim(), color: newSubColor || SUBCATEGORY_DEFAULT_COLOR,
+    };
+    const all = await readData<CouncilSubCategory>('councilSubCategories.json');
+    await writeData('councilSubCategories.json', [...all, entry]);
+    setSubCategories(prev => [...prev, entry]);
+    setAddSubTarget(null);
+  };
 
   const set = <K extends keyof CouncilRecord>(key: K, value: CouncilRecord[K]) =>
     setSelected(prev => ({ ...prev, [key]: value }));
@@ -165,33 +190,127 @@ const CouncilPage: React.FC = () => {
     <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
       <PageTitle title="협의회" breadcrumb={['협의회', '협의회']} />
 
-      {/* 네트워크 실적 현황 */}
+      {/* 네트워크 실적 현황 / 소분류 관리 */}
       <div style={{ ...cardS, marginTop: 16, marginBottom: 16 }}>
-        <BlueBar title="네트워크 실적 현황" />
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <thead>
-            <tr>
-              <th style={{ ...statTh, width: 70 }} rowSpan={2}>구분</th>
-              {COUNCIL_MAJOR_OPTIONS.map(major => (
-                <th key={major} style={statTh} colSpan={COUNCIL_MIDDLE_OPTIONS[major].length}>{COUNCIL_MAJOR_LABELS[major]}</th>
-              ))}
-            </tr>
-            <tr>
-              {COUNCIL_MAJOR_OPTIONS.flatMap(major => COUNCIL_MIDDLE_OPTIONS[major].map(mid => (
-                <th key={`${major}-${mid}`} style={statTh}>{mid}</th>
-              )))}
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td style={{ ...statTd, fontWeight: 600 }}>{curMonthLabel}</td>
-              {COUNCIL_MAJOR_OPTIONS.flatMap(major => COUNCIL_MIDDLE_OPTIONS[major].map(mid => (
-                <td key={`${major}-${mid}`} style={statTd}>{countFor(major, mid)}</td>
-              )))}
-            </tr>
-          </tbody>
-        </table>
+        <div onClick={() => setShowTaxonomy(v => !v)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', marginBottom: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
+            <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>{showTaxonomy ? '소분류 관리' : '네트워크 실적 현황'}</span>
+          </div>
+          <span style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>{showTaxonomy ? '◂ 실적 현황 보기' : '소분류 관리 ▸'}</span>
+        </div>
+
+        {showTaxonomy ? (
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, tableLayout: 'fixed' }}>
+            <colgroup>
+              <col style={{ width: 90 }} /><col style={{ width: 160 }} /><col />
+            </colgroup>
+            <tbody>
+              {COUNCIL_MAJOR_OPTIONS.flatMap(major => {
+                const mids = COUNCIL_MIDDLE_OPTIONS[major];
+                return mids.map((mid, mi) => {
+                  const tags = subCategories.filter(s => s.majorCategory === major && s.middleCategory === mid);
+                  return (
+                    <tr key={`${major}-${mid}`}>
+                      {mi === 0 && (
+                        <td rowSpan={mids.length} style={{ width: 90, padding: '10px 8px', border: '1px solid #E7E7ED', background: '#F8F9FB', fontSize: 13, fontWeight: 600, color: '#374151', textAlign: 'center', verticalAlign: 'middle' }}>
+                          {COUNCIL_MAJOR_LABELS[major]}
+                        </td>
+                      )}
+                      <td style={{ padding: '8px 10px', border: '1px solid #E7E7ED', background: '#F8F9FB', width: 160 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                          {mid}
+                          <button onClick={() => openAddSub(major, mid)} title="소분류 추가"
+                            style={{ width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #E7E7ED', borderRadius: 4, background: '#fff', cursor: 'pointer', color: 'var(--text-muted)' }}>
+                            <Plus size={11} />
+                          </button>
+                        </div>
+                      </td>
+                      <td style={{ padding: '8px 10px', border: '1px solid #E7E7ED' }}>
+                        {tags.length === 0 ? (
+                          <span style={{ color: 'var(--text-muted)', fontSize: 12.5 }}>—</span>
+                        ) : (
+                          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                            {tags.map(t => (
+                              <span key={t.id} style={{ padding: '3px 10px', borderRadius: 10, fontSize: 12, fontWeight: 600, background: t.color, color: '#fff' }}>
+                                {t.label}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                });
+              })}
+            </tbody>
+          </table>
+        ) : (
+          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <thead>
+              <tr>
+                <th style={{ ...statTh, width: 70 }} rowSpan={2}>구분</th>
+                {COUNCIL_MAJOR_OPTIONS.map(major => (
+                  <th key={major} style={statTh} colSpan={COUNCIL_MIDDLE_OPTIONS[major].length}>{COUNCIL_MAJOR_LABELS[major]}</th>
+                ))}
+              </tr>
+              <tr>
+                {COUNCIL_MAJOR_OPTIONS.flatMap(major => COUNCIL_MIDDLE_OPTIONS[major].map(mid => (
+                  <th key={`${major}-${mid}`} style={statTh}>{mid}</th>
+                )))}
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style={{ ...statTd, fontWeight: 600 }}>{curMonthLabel}</td>
+                {COUNCIL_MAJOR_OPTIONS.flatMap(major => COUNCIL_MIDDLE_OPTIONS[major].map(mid => (
+                  <td key={`${major}-${mid}`} style={statTd}>{countFor(major, mid)}</td>
+                )))}
+              </tr>
+            </tbody>
+          </table>
+        )}
       </div>
+
+      {addSubTarget && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.35)', zIndex: 500, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+          onClick={() => setAddSubTarget(null)}>
+          <div onClick={e => e.stopPropagation()} style={{ background: '#fff', borderRadius: 12, padding: 20, width: '100%', maxWidth: 620, boxShadow: '0 12px 40px rgba(0,0,0,.18)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14, flexWrap: 'wrap', gap: 10 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <div style={{ width: 4, height: 16, background: '#2A6EF0', borderRadius: 2 }} />
+                <span style={{ fontWeight: 700, fontSize: 15 }}>소분류 추가</span>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>색상선택</span>
+                {SUBCATEGORY_COLORS.map(c => (
+                  <button key={c} onClick={() => setNewSubColor(c)}
+                    style={{ width: 20, height: 20, borderRadius: '50%', background: c, border: newSubColor === c ? '2px solid #1a1a2e' : '2px solid transparent', cursor: 'pointer', padding: 0 }} />
+                ))}
+                <button key="default" onClick={() => setNewSubColor('')}
+                  style={{ width: 20, height: 20, borderRadius: '50%', background: SUBCATEGORY_DEFAULT_COLOR, border: newSubColor === '' ? '2px solid #1a1a2e' : '2px solid transparent', cursor: 'pointer', padding: 0 }} />
+                <ActionButton variant="primary" onClick={saveNewSub} disabled={!newSubLabel.trim()}>저장</ActionButton>
+                <ActionButton variant="secondary" onClick={() => setAddSubTarget(null)}>취소</ActionButton>
+              </div>
+            </div>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+              <tbody>
+                <tr>
+                  <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#F4F6FA', fontWeight: 600, color: '#374151', textAlign: 'center', width: 70 }}>대분류</td>
+                  <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#fff', textAlign: 'center', width: 90 }}>{COUNCIL_MAJOR_LABELS[addSubTarget.major]}</td>
+                  <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#F4F6FA', fontWeight: 600, color: '#374151', textAlign: 'center', width: 70 }}>중분류</td>
+                  <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#fff', textAlign: 'center', width: 140 }}>{addSubTarget.mid}</td>
+                  <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#F4F6FA', fontWeight: 600, color: '#374151', textAlign: 'center', width: 150, whiteSpace: 'nowrap' }}>소분류 (협의회명)</td>
+                  <td style={{ padding: '4px 12px', border: '1px solid #E7E7ED', background: '#fff' }}>
+                    <input value={newSubLabel} onChange={e => setNewSubLabel(e.target.value)} placeholder="입력"
+                      style={{ width: '100%', padding: '6px 0', border: 'none', outline: 'none', fontSize: 13, fontFamily: 'inherit', background: 'transparent', textAlign: 'center' }} />
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       {/* 네트워크 검색 */}
       <div style={{ ...cardS, marginBottom: 16 }}>
