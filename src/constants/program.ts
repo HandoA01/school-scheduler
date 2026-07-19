@@ -16,6 +16,8 @@ export interface CouncilRecord {
   date: string;
   majorCategory: string;
   minorCategory: string;
+  subCategory: string;
+  meetingType: string;
   topic: string;
   location: string;
   method: string;
@@ -28,6 +30,16 @@ export interface CouncilRecord {
   relatedDoc: string;
   note: string;
   files: ProgramFile[];
+}
+
+// 협의회 소분류(사용자 정의 태그) — 앱 전체(로그인 사용자 기준) 공용, councilSubCategories.json에 저장
+export interface CouncilSubCategory {
+  id: string;
+  userId: string;
+  majorCategory: string;
+  middleCategory: string;
+  label: string;
+  color: string;
 }
 
 export interface ProgramRecord {
@@ -69,18 +81,31 @@ export const S1 = ['3', '4', '5', '6', '7', '8'];
 export const S2 = ['9', '10', '11', '12', '1', '2'];
 
 export const COUNCIL_MAJOR_OPTIONS = ['교내', '교외', '공동'];
+export const COUNCIL_MAJOR_LABELS: Record<string, string> = {
+  '교내': '교내협의회', '교외': '교외협의회', '공동': '공동사업',
+};
 export const COUNCIL_MAJOR_COLORS: Record<string, { bg: string; color: string }> = {
   '교내': { bg: '#dcfce7', color: '#16a34a' },
   '교외': { bg: '#dbeafe', color: '#2A6EF0' },
   '공동': { bg: '#fce7f3', color: '#9d174d' },
 };
-export const COUNCIL_MINOR_OPTIONS = ['소', '기타', '기관장', '지역', '사업'];
+// 중분류: 대분류에 종속된 고정 선택지
+export const COUNCIL_MIDDLE_OPTIONS: Record<string, string[]> = {
+  '교내': ['소위원회', '기타협의회'],
+  '교외': ['기관장협의회', '지역협의회'],
+  '공동': ['공동사업협의회', '공동추진'],
+};
+// 소분류 색상 팔레트 (사용자가 소분류 추가 시 선택, 미선택 시 기본 회색)
+export const SUBCATEGORY_COLORS = ['#0169FE', '#FF6B6B', '#FFD93D', '#6BCB77', '#A78BFA'];
+export const SUBCATEGORY_DEFAULT_COLOR = '#C4CAD4';
 export const COUNCIL_METHOD_OPTIONS = ['대면', '화상'];
+export const COUNCIL_MEETING_TYPE_OPTIONS: string[] = [];
 export const COUNCIL_RESULT_OPTIONS = ['학습능력', '학생지원', '공동사업', '협력관계형성'];
 export const COUNCIL_FOLLOWUP_OPTIONS = ['없음', '추가회의', '사례관리', '기타'];
 
 export const EMPTY_COUNCIL = (): Omit<CouncilRecord, 'id'> => ({
-  date: '', majorCategory: COUNCIL_MAJOR_OPTIONS[0], minorCategory: COUNCIL_MINOR_OPTIONS[0],
+  date: '', majorCategory: COUNCIL_MAJOR_OPTIONS[0], minorCategory: COUNCIL_MIDDLE_OPTIONS[COUNCIL_MAJOR_OPTIONS[0]][0],
+  subCategory: '', meetingType: '',
   topic: '', location: '', method: COUNCIL_METHOD_OPTIONS[0], participants: '', content: '',
   results: [], followUp: COUNCIL_FOLLOWUP_OPTIONS[0],
   relatedStudent: '', orgInfo: '', relatedDoc: '', note: '', files: [],

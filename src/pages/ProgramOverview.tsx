@@ -153,8 +153,9 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram 
                 const bNum  = parseFloat(prog.budget || '0') || 0;
                 const spent = Object.values(prog.monthlyExpenses).reduce((s, v) => s + (parseFloat(v) || 0), 0);
                 const rate  = bNum > 0 ? `${Math.round(spent / bNum * 100)}%` : '';
-                const bal   = bNum > 0 ? String(bNum - spent) : '';
+                const bal   = bNum > 0 ? (bNum - spent).toLocaleString() : '';
                 const curExp = prog.monthlyExpenses[ovMonth] || '';
+                const curExpFmt = curExp ? Number(curExp).toLocaleString() : '';
                 return (
                   <tr key={prog.id} onClick={() => onSelectProgram(prog.id)} style={{ cursor: 'pointer' }}>
                     {pi === 0 && (
@@ -165,9 +166,9 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram 
                     <td style={{ ...ovTd, textAlign: 'left' }}>{prog.name}</td>
                     <td style={ovTd}>{prog.participantStudentIds.length || ''}</td>
                     <td style={ovTd}>{curExp ? prog.participantStudentIds.length : ''}</td>
-                    <td style={ovTd}>{prog.budget}</td>
+                    <td style={ovTd}>{bNum ? bNum.toLocaleString() : ''}</td>
                     <td style={ovTd}>{rate}</td>
-                    <td style={ovTd}>{curExp}</td>
+                    <td style={ovTd}>{curExpFmt}</td>
                     <td style={ovTd}>{bal}</td>
                     <td style={ovTd} />
                     <td style={ovTd} />
