@@ -204,7 +204,7 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
           <div style={gridRowS}>
             <div style={{ ...gridLabelS, width: 90 }}>일자</div>
             <div style={{ ...gridCellS, flex: 1, borderRight: '1px solid #E7E7ED' }}>
-              <CalendarPicker singleDate value={form.date} onChange={v => set('date', v)} style={{ ...bareInputS, fontSize: 14 }} />
+              <CalendarPicker singleDate value={form.date} onChange={v => set('date', v)} style={{ ...bareInputS, fontSize: 16 }} />
             </div>
             <div style={gridLabelS}>대분류</div>
             <div style={{ ...gridCellS, flex: 1, borderRight: '1px solid #E7E7ED', color: '#374151', fontWeight: 600 }}>
@@ -270,14 +270,14 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
                   </label>
                 ))}
               </div>
-              <input value={form.followUp} onChange={e => set('followUp', e.target.value)} placeholder="후속 조치여부"
+              <input value={form.followUp} onChange={e => set('followUp', e.target.value)} placeholder="입력"
                 style={{ width: '100%', padding: '6px 10px', border: '1px solid #E7E7ED', borderRadius: 7, fontSize: 13, fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box' }} />
             </div>
           </div>
 
           {/* 추가 입력 */}
           <div style={{ display: 'flex' }}>
-            <div style={{ ...gridLabelS, width: 90, borderBottom: 'none', lineHeight: 1.4 }}>추가 입력<br />(선택입력사항)</div>
+            <div style={{ ...gridLabelS, width: 90, borderBottom: 'none', lineHeight: 1.4 }}>추가 입력<br />(선택)</div>
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
               <div style={{ display: 'flex', borderBottom: '1px solid #E7E7ED' }}>
                 <div style={{ ...gridLabelS, width: 100, fontWeight: 500 }}>관련 학생</div>
