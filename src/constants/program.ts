@@ -30,6 +30,8 @@ export interface CouncilRecord {
   relatedDoc: string;
   note: string;
   files: ProgramFile[];
+  participantStudentIds: string[];
+  adultParticipants: AdultParticipant[];
 }
 
 // 협의회 소분류(사용자 정의 태그) — 앱 전체(로그인 사용자 기준) 공용, councilSubCategories.json에 저장
@@ -89,17 +91,17 @@ export const COUNCIL_MAJOR_COLORS: Record<string, { bg: string; color: string }>
   '교외': { bg: '#dbeafe', color: '#2A6EF0' },
   '공동': { bg: '#fce7f3', color: '#9d174d' },
 };
-// 중분류: 대분류에 종속된 고정 선택지
+// 중분류: 대분류에 종속된 고정 선택지 (2026-07-19 재구성, 추후 변경 가능)
 export const COUNCIL_MIDDLE_OPTIONS: Record<string, string[]> = {
   '교내': ['소위원회', '기타협의회'],
-  '교외': ['기관장협의회', '지역협의회'],
-  '공동': ['공동사업협의회', '공동추진'],
+  '교외': ['기관장협의회', '공동사업협의회', '지역협의회'],
+  '공동': ['단순연계', '공동추진'],
 };
 // 목록 표에서 중분류를 축약해서 보여줄 때 사용
 export const COUNCIL_MIDDLE_SHORT: Record<string, string> = {
   '소위원회': '소', '기타협의회': '기타',
-  '기관장협의회': '기관장', '지역협의회': '지역',
-  '공동사업협의회': '공동사업', '공동추진': '공동추진',
+  '기관장협의회': '기관장', '공동사업협의회': '사업', '지역협의회': '지역',
+  '단순연계': '단순', '공동추진': '추진',
 };
 // 소분류 색상 팔레트 (사용자가 소분류 추가 시 선택, 미선택 시 기본 회색)
 export const SUBCATEGORY_COLORS = ['#0169FE', '#FF6B6B', '#FFD93D', '#6BCB77', '#A78BFA'];
@@ -114,6 +116,7 @@ export const EMPTY_COUNCIL = (): Omit<CouncilRecord, 'id'> => ({
   topic: '', location: '', method: COUNCIL_METHOD_OPTIONS[0], participants: '', content: '',
   results: [], followUp: '',
   relatedStudent: '', orgInfo: '', relatedDoc: '', note: '', files: [],
+  participantStudentIds: [], adultParticipants: [],
 });
 
 export const EMPTY_FORM = (): Omit<ProgramRecord, 'id' | 'userId' | 'categoryId'> => ({
