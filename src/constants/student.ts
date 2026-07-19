@@ -14,7 +14,7 @@ export const EMPTY_GRADE_INFO: GradeInfo = {
 // ─── StudentDetail 상수 ───────────────────────────────────────────────────────
 
 export const EMPTY_DETAIL = (): StudentDetailExtra => ({
-  photoPath: '', guardianRelation: '', scholarshipCount: '',
+  photoPath: '', scholarshipCount: '',
   statusTags: [], welfareServices: [], migrationCountry: '', siblingRefs: [],
   familyEnvType: '', familyEnvSub: '',
   bedTime: '', wakeTime: '',
