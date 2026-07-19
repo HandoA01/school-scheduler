@@ -48,7 +48,7 @@ const Donut: React.FC<{ percent: number }> = ({ percent }) => {
 };
 
 const budgetRowLabelS: React.CSSProperties = { fontSize: 14, color: 'var(--text-muted)', flexShrink: 0 };
-const budgetRowValueS: React.CSSProperties = { fontSize: 18, fontWeight: 700, color: 'var(--text)' };
+const budgetRowValueS: React.CSSProperties = { fontSize: 14.5, fontWeight: 700, color: 'var(--text)' };
 
 const FileUploadField: React.FC<{
   label: string;
@@ -479,7 +479,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                         </div>
                       </div>
                     </div>
-                    <div style={{ ...fieldBox(), minHeight: 0, maxWidth: '92%' }}><label style={labelS}>메모</label><FillTextarea value={draft.memo} onChange={v => set('memo', v)} /></div>
+                    <div style={{ ...fieldBox(), minHeight: 90, maxWidth: '92%' }}><label style={labelS}>메모</label><FillTextarea value={draft.memo} onChange={v => set('memo', v)} /></div>
                   </div>
                 </div>
 
@@ -537,8 +537,6 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 14px', border: '1px solid #E7E7ED', background: '#fff', borderRadius: 8, fontSize: 13.5, color: 'var(--text)' }}>
                         잔액&nbsp;<strong style={{ fontSize: 15, color: '#2A6EF0' }}>{budgetNum > 0 ? balance : '-'}</strong>
                       </span>
-                      <span style={{ flex: 1 }} />
-                      <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>단위 : 천원</span>
                     </div>
                     {[{ label: '1학기', months: S1 }, { label: '2학기', months: S2 }].map(({ label, months }) => (
                       <table key={label} style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 6 }}>
@@ -632,12 +630,13 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                 </div>
                 <div style={{ fontSize: 12.5, color: 'var(--text-muted)', marginBottom: 10 }}>대상 {welfareCnt}명 · 일반 {regularCnt}명</div>
 
-                <div style={{ display: 'flex', background: '#F4F6FA', borderRadius: 8, padding: 2, marginBottom: 10 }}>
+                <div onClick={() => setParticipantView(v => v === 'adult' ? 'student' : 'adult')}
+                  style={{ display: 'flex', background: '#F4F6FA', borderRadius: 8, padding: 2, marginBottom: 10, cursor: 'pointer' }}>
                   {([['adult', '성인'], ['student', '학생']] as const).map(([v, lbl]) => (
-                    <button key={v} onClick={() => setParticipantView(v)}
-                      style={{ flex: 1, padding: '5px 0', fontSize: 14, fontWeight: participantView === v ? 700 : 400, borderRadius: 6, border: 'none', cursor: 'pointer', fontFamily: 'inherit', background: participantView === v ? '#fff' : 'transparent', color: participantView === v ? '#2A6EF0' : '#4B5563' }}>
+                    <div key={v}
+                      style={{ flex: 1, padding: '5px 0', fontSize: 14, fontWeight: participantView === v ? 700 : 400, borderRadius: 6, textAlign: 'center', fontFamily: 'inherit', background: participantView === v ? '#fff' : 'transparent', color: participantView === v ? '#2A6EF0' : '#4B5563' }}>
                       {lbl}
-                    </button>
+                    </div>
                   ))}
                 </div>
 
