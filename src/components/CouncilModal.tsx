@@ -129,14 +129,12 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
                         {COUNCIL_MAJOR_LABELS[major]}
                       </td>
                     )}
-                    <td style={{ padding: '8px 10px', border: '1px solid #E7E7ED', background: '#F8F9FB', width: 160 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        {mid}
-                        <button onClick={() => openAddSub(major, mid)} title="소분류 추가"
-                          style={{ width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #E7E7ED', borderRadius: 4, background: '#fff', cursor: 'pointer', color: 'var(--text-muted)' }}>
-                          <Plus size={11} />
-                        </button>
-                      </div>
+                    <td style={{ padding: '8px 10px', border: '1px solid #E7E7ED', background: '#F8F9FB', width: 160, position: 'relative' }}>
+                      <div style={{ textAlign: 'center' }}>{mid}</div>
+                      <button onClick={() => openAddSub(major, mid)} title="소분류 추가"
+                        style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #E7E7ED', borderRadius: 4, background: '#fff', cursor: 'pointer', color: 'var(--text-muted)' }}>
+                        <Plus size={11} />
+                      </button>
                     </td>
                     <td style={{ padding: '8px 10px', border: '1px solid #E7E7ED' }}>
                       {tags.length === 0 ? (

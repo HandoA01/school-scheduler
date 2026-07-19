@@ -97,6 +97,12 @@ const CouncilPage: React.FC = () => {
     setAppliedPeriod(periodRange);
     setAppliedMajors(COUNCIL_MAJOR_OPTIONS.filter(m => typeFilter[m]));
   };
+  const cancelSearch = () => {
+    setPeriodRange('');
+    setTypeFilter({ '교내': false, '교외': false, '공동': false });
+    setAppliedPeriod('');
+    setAppliedMajors([]);
+  };
 
   const curYM = `${new Date().getFullYear()}.${String(new Date().getMonth() + 1).padStart(2, '0')}`;
   const curMonthLabel = `${new Date().getMonth() + 1}월`;
@@ -217,14 +223,12 @@ const CouncilPage: React.FC = () => {
                           {COUNCIL_MAJOR_LABELS[major]}
                         </td>
                       )}
-                      <td style={{ padding: '8px 10px', border: '1px solid #E7E7ED', background: '#F8F9FB', width: 160 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                          {mid}
-                          <button onClick={() => openAddSub(major, mid)} title="소분류 추가"
-                            style={{ width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #E7E7ED', borderRadius: 4, background: '#fff', cursor: 'pointer', color: 'var(--text-muted)' }}>
-                            <Plus size={11} />
-                          </button>
-                        </div>
+                      <td style={{ padding: '8px 10px', border: '1px solid #E7E7ED', background: '#F8F9FB', width: 160, position: 'relative' }}>
+                        <div style={{ textAlign: 'center' }}>{mid}</div>
+                        <button onClick={() => openAddSub(major, mid)} title="소분류 추가"
+                          style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #E7E7ED', borderRadius: 4, background: '#fff', cursor: 'pointer', color: 'var(--text-muted)' }}>
+                          <Plus size={11} />
+                        </button>
                       </td>
                       <td style={{ padding: '8px 10px', border: '1px solid #E7E7ED' }}>
                         {tags.length === 0 ? (
@@ -332,6 +336,7 @@ const CouncilPage: React.FC = () => {
           </div>
           <div style={{ flex: 1 }} />
           <ActionButton variant="primary" onClick={runSearch}>조회</ActionButton>
+          <ActionButton variant="secondary" onClick={cancelSearch}>취소</ActionButton>
         </div>
       </div>
 
@@ -518,12 +523,19 @@ const CouncilPage: React.FC = () => {
             </div>
 
             <div style={{ width: 260, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <div style={{ display: 'flex', gap: 8 }}>
-                <ActionButton variant="primary" onClick={handleSave} style={{ flex: 1 }}>저장</ActionButton>
-                {records.some(r => r.id === selected.id) && (
-                  <ActionButton variant="danger" onClick={handleDelete} style={{ flex: 1 }}>삭제</ActionButton>
-                )}
-              </div>
+              {(() => {
+                const isExisting = records.some(r => r.id === selected.id);
+                const hasContent = !!(selected.date || selected.topic || selected.majorCategory || selected.location || selected.content);
+                if (!isExisting && !hasContent) return null;
+                return (
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <ActionButton variant="primary" onClick={handleSave} style={{ flex: 1 }}>저장</ActionButton>
+                    {isExisting && (
+                      <ActionButton variant="danger" onClick={handleDelete} style={{ flex: 1 }}>삭제</ActionButton>
+                    )}
+                  </div>
+                );
+              })()}
 
               <div style={{ border: '1px solid #E7E7ED', borderRadius: 12, background: '#fff', padding: '14px 14px 8px', display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
