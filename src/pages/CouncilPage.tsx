@@ -196,10 +196,10 @@ const CouncilPage: React.FC = () => {
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: '0 1 320px' }}>
             <CalendarPicker split value={periodRange} onChange={setPeriodRange} style={{ ...inputS, fontSize: 13 }} />
           </div>
-          <span style={{ fontSize: 13, color: 'var(--text-muted)', marginLeft: 8 }}>네트워크 유형</span>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+          <LabelBox width={90}>네트워크 유형</LabelBox>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             {COUNCIL_MAJOR_OPTIONS.map(major => (
-              <label key={major} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 13, color: 'var(--text)', cursor: 'pointer' }}>
+              <label key={major} style={{ ...inputS, width: 'auto', display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: 'var(--text)', cursor: 'pointer', padding: '7px 12px' }}>
                 <input type="checkbox" checked={typeFilter[major]} onChange={() => setTypeFilter(prev => ({ ...prev, [major]: !prev[major] }))} style={{ accentColor: '#2A6EF0' }} />
                 {COUNCIL_MAJOR_LABELS[major]}
               </label>

@@ -32,6 +32,8 @@ export interface CouncilRecord {
   files: ProgramFile[];
   participantStudentIds: string[];
   adultParticipants: AdultParticipant[];
+  // 특정 프로그램에 연결된 협의회면 그 프로그램 id, 없으면 빈 문자열(협의회 페이지 전용)
+  programId: string;
 }
 
 // 협의회 소분류(사용자 정의 태그) — 앱 전체(로그인 사용자 기준) 공용, councilSubCategories.json에 저장
@@ -62,7 +64,6 @@ export interface ProgramRecord {
   adultParticipants: AdultParticipant[];
   planFiles: ProgramFile[];
   resultFiles: ProgramFile[];
-  councils: CouncilRecord[];
   sessionDates: string[];
   attendance: Record<string, boolean[]>;
   attendanceNotes: Record<string, string>;
@@ -116,7 +117,7 @@ export const EMPTY_COUNCIL = (): Omit<CouncilRecord, 'id'> => ({
   topic: '', location: '', method: COUNCIL_METHOD_OPTIONS[0], participants: '', content: '',
   results: [], followUp: '',
   relatedStudent: '', orgInfo: '', relatedDoc: '', note: '', files: [],
-  participantStudentIds: [], adultParticipants: [],
+  participantStudentIds: [], adultParticipants: [], programId: '',
 });
 
 export const EMPTY_FORM = (): Omit<ProgramRecord, 'id' | 'userId' | 'categoryId'> => ({
@@ -125,7 +126,7 @@ export const EMPTY_FORM = (): Omit<ProgramRecord, 'id' | 'userId' | 'categoryId'
   instructor: '', instructorContact: '', instructorFee: '',
   operationPeriod: '', operationSessions: '',
   memo: '', budget: '', monthlyExpenses: {}, participantStudentIds: [],
-  adultParticipants: [], planFiles: [], resultFiles: [], councils: [],
+  adultParticipants: [], planFiles: [], resultFiles: [],
   sessionDates: Array(12).fill(''), attendance: {}, attendanceNotes: {},
 });
 
