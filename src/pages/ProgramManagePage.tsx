@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { readData } from '../lib/storage';
+import { readData, writeData } from '../lib/storage';
 import { auth } from '../firebase';
 import type { Student } from '../types';
-import type { ProgramRecord } from '../constants/program';
+import type { ProgramRecord, CouncilRecord } from '../constants/program';
 import ProgramOverview from './ProgramOverview';
 import ProgramDetail from './ProgramDetail';
 
@@ -21,6 +21,30 @@ const ProgramManagePage: React.FC = () => {
       ]);
       setPrograms(allProgs.filter(p => p.userId === uid || p.userId === ''));
       setStudents(allStudents.filter(s => s.userId === uid || s.userId === ''));
+
+      // 예전에 프로그램 안에 중첩되어 저장되던 협의회 기록을 전역 councils.json으로 1회 이관
+      const existingCouncils = await readData<CouncilRecord & { userId: string }>('councils.json');
+      const existingIds = new Set(existingCouncils.map(c => c.id));
+      const toMigrate: (CouncilRecord & { userId: string })[] = [];
+      allProgs.forEach(p => {
+        const nested = (p as any).councils as CouncilRecord[] | undefined;
+        if (Array.isArray(nested)) {
+          nested.forEach(c => {
+            if (!existingIds.has(c.id)) {
+              toMigrate.push({
+                ...c,
+                programId: p.id,
+                userId: (p as any).userId || uid,
+                participantStudentIds: c.participantStudentIds ?? [],
+                adultParticipants: c.adultParticipants ?? [],
+              });
+            }
+          });
+        }
+      });
+      if (toMigrate.length > 0) {
+        await writeData('councils.json', [...existingCouncils, ...toMigrate]);
+      }
     };
     loadData();
   }, []);

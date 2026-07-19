@@ -42,14 +42,18 @@ const BlueBar: React.FC<{ title: string }> = ({ title }) => (
 
 const shortDate = (d: string) => d.replace(/^20/, '').replace(/\./g, '-');
 
+const blankCouncil = (): CouncilRecord => ({ id: `council-${Date.now()}`, ...EMPTY_COUNCIL() });
+
 const CouncilPage: React.FC = () => {
   const [records, setRecords] = useState<CouncilRecord[]>([]);
   const [subCategories, setSubCategories] = useState<CouncilSubCategory[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
-  const [selected, setSelected] = useState<CouncilRecord | null>(null);
+  const [selected, setSelected] = useState<CouncilRecord>(blankCouncil);
 
   const [periodRange, setPeriodRange] = useState('');
   const [typeFilter, setTypeFilter] = useState<Record<string, boolean>>({ '교내': false, '교외': false, '공동': false });
+  const [appliedPeriod, setAppliedPeriod] = useState('');
+  const [appliedMajors, setAppliedMajors] = useState<string[]>([]);
 
   const [participantView, setParticipantView] = useState<'student' | 'adult'>('student');
   const [stuSearch, setStuSearch] = useState('');
@@ -71,58 +75,58 @@ const CouncilPage: React.FC = () => {
   };
   useEffect(() => { load(); }, []);
 
-  const activeMajors = COUNCIL_MAJOR_OPTIONS.filter(m => typeFilter[m]);
   const filtered = useMemo(() => {
-    const [fromRaw, toRaw] = periodRange.split('~').map(s => s.trim());
+    const [fromRaw, toRaw] = appliedPeriod.split('~').map(s => s.trim());
     const from = fromRaw || '';
     const to = toRaw || '';
     return records.filter(r => {
-      if (activeMajors.length > 0 && !activeMajors.includes(r.majorCategory)) return false;
+      if (appliedMajors.length > 0 && !appliedMajors.includes(r.majorCategory)) return false;
       if (from && r.date < from) return false;
       if (to && r.date > to) return false;
       return true;
     }).sort((a, b) => b.date.localeCompare(a.date));
-  }, [records, activeMajors, periodRange]);
+  }, [records, appliedMajors, appliedPeriod]);
+
+  const runSearch = () => {
+    setAppliedPeriod(periodRange);
+    setAppliedMajors(COUNCIL_MAJOR_OPTIONS.filter(m => typeFilter[m]));
+  };
 
   const curYM = `${new Date().getFullYear()}.${String(new Date().getMonth() + 1).padStart(2, '0')}`;
   const curMonthLabel = `${new Date().getMonth() + 1}월`;
   const countFor = (major: string, mid: string) =>
     records.filter(r => r.majorCategory === major && r.minorCategory === mid && r.date.startsWith(curYM)).length;
 
-  const openNew = () => { setSelected({ id: `council-${Date.now()}`, ...EMPTY_COUNCIL() } as CouncilRecord); setEditParticipants(false); };
   const openEdit = (r: CouncilRecord) => { setSelected(r); setEditParticipants(false); };
-  const closeForm = () => setSelected(null);
 
   const set = <K extends keyof CouncilRecord>(key: K, value: CouncilRecord[K]) =>
-    setSelected(prev => prev ? { ...prev, [key]: value } : prev);
+    setSelected(prev => ({ ...prev, [key]: value }));
 
   const changeMajor = (major: string) => {
     const mid = COUNCIL_MIDDLE_OPTIONS[major][0];
-    setSelected(prev => prev ? { ...prev, majorCategory: major, minorCategory: mid, subCategory: '' } : prev);
+    setSelected(prev => ({ ...prev, majorCategory: major, minorCategory: mid, subCategory: '' }));
   };
-  const changeMiddle = (mid: string) => setSelected(prev => prev ? { ...prev, minorCategory: mid, subCategory: '' } : prev);
+  const changeMiddle = (mid: string) => setSelected(prev => ({ ...prev, minorCategory: mid, subCategory: '' }));
 
   const toggleResult = (opt: string) =>
-    setSelected(prev => prev ? { ...prev, results: prev.results.includes(opt) ? prev.results.filter(r => r !== opt) : [...prev.results, opt] } : prev);
+    setSelected(prev => ({ ...prev, results: prev.results.includes(opt) ? prev.results.filter(r => r !== opt) : [...prev.results, opt] }));
 
   const handleSave = async () => {
-    if (!selected) return;
     const uid = auth.currentUser?.uid;
     if (!uid) return;
     const all = await readData<CouncilRecord & { userId: string }>('councils.json');
     const rest = all.filter(r => r.id !== selected.id);
     await writeData('councils.json', [...rest, { ...selected, userId: uid }]);
     await load();
-    setSelected(null);
+    setSelected(blankCouncil());
   };
   const handleDelete = async () => {
-    if (!selected) return;
     const uid = auth.currentUser?.uid;
     if (!uid) return;
     const all = await readData<CouncilRecord & { userId: string }>('councils.json');
     await writeData('councils.json', all.filter(r => r.id !== selected.id));
     await load();
-    setSelected(null);
+    setSelected(blankCouncil());
   };
 
   const handleFiles = async (fileList: FileList | null) => {
@@ -134,31 +138,31 @@ const CouncilPage: React.FC = () => {
       const saved = await saveAttachment(p);
       if (saved) added.push({ id: `file-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, name: saved.name, storedPath: saved.storedPath });
     }
-    if (added.length) set('files', [...(selected?.files ?? []), ...added]);
+    if (added.length) set('files', [...selected.files, ...added]);
   };
-  const removeFile = (id: string) => set('files', (selected?.files ?? []).filter(f => f.id !== id));
+  const removeFile = (id: string) => set('files', selected.files.filter(f => f.id !== id));
 
-  const participants = useMemo(() => students.filter(s => (selected?.participantStudentIds ?? []).includes(s.id)), [students, selected]);
+  const participants = useMemo(() => students.filter(s => selected.participantStudentIds.includes(s.id)), [students, selected]);
   const welfareCnt = participants.filter(s => isWelfare(s)).length;
   const regularCnt = participants.length - welfareCnt;
   const searchResults = useMemo(() => {
-    if (!stuSearch.trim() || !selected) return [];
+    if (!stuSearch.trim()) return [];
     return students.filter(s => s.name.includes(stuSearch) && !selected.participantStudentIds.includes(s.id)).slice(0, 8);
   }, [stuSearch, students, selected]);
-  const addParticipant = (id: string) => { set('participantStudentIds', [...(selected?.participantStudentIds ?? []), id]); setStuSearch(''); setShowStuDrop(false); };
-  const removeParticipant = (id: string) => set('participantStudentIds', (selected?.participantStudentIds ?? []).filter(x => x !== id));
+  const addParticipant = (id: string) => { set('participantStudentIds', [...selected.participantStudentIds, id]); setStuSearch(''); setShowStuDrop(false); };
+  const removeParticipant = (id: string) => set('participantStudentIds', selected.participantStudentIds.filter(x => x !== id));
   const handleAddAdult = () => {
     const name = adultNameInput.trim();
     if (!name) return;
     const newAdult: AdultParticipant = { id: `adult-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, name };
-    set('adultParticipants', [...(selected?.adultParticipants ?? []), newAdult]);
+    set('adultParticipants', [...selected.adultParticipants, newAdult]);
     setAdultNameInput('');
   };
-  const handleRemoveAdult = (id: string) => set('adultParticipants', (selected?.adultParticipants ?? []).filter(a => a.id !== id));
+  const handleRemoveAdult = (id: string) => set('adultParticipants', selected.adultParticipants.filter(a => a.id !== id));
 
   return (
     <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
-      <PageTitle title="협의회" breadcrumb={['협의회', '협의회']} actions={<ActionButton variant="primary" onClick={openNew}>협의회 추가</ActionButton>} />
+      <PageTitle title="협의회" breadcrumb={['협의회', '협의회']} />
 
       {/* 네트워크 실적 현황 */}
       <div style={{ ...cardS, marginTop: 16, marginBottom: 16 }}>
@@ -206,13 +210,13 @@ const CouncilPage: React.FC = () => {
             ))}
           </div>
           <div style={{ flex: 1 }} />
-          <ActionButton variant="primary">조회</ActionButton>
+          <ActionButton variant="primary" onClick={runSearch}>조회</ActionButton>
         </div>
       </div>
 
       {/* 하단: 검색조회목록 / 네트워크목록 / 참여자목록 */}
       <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
-        <div style={{ ...cardS, flex: selected ? 1 : 1.6, minWidth: 0 }}>
+        <div style={{ ...cardS, flex: 1, minWidth: 0 }}>
           <BlueBar title="검색 조회 목록" />
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
@@ -231,7 +235,7 @@ const CouncilPage: React.FC = () => {
                   filtered.map(r => {
                     const majorColor = COUNCIL_MAJOR_COLORS[r.majorCategory] ?? { bg: '#F0F2F5', color: 'var(--text-muted)' };
                     return (
-                      <tr key={r.id} onClick={() => openEdit(r)} style={{ cursor: 'pointer', background: selected?.id === r.id ? '#F5F8FF' : undefined }}>
+                      <tr key={r.id} onClick={() => openEdit(r)} style={{ cursor: 'pointer', background: selected.id === r.id ? '#F5F8FF' : undefined }}>
                         <td style={listTd}>{shortDate(r.date)}</td>
                         <td style={listTd}>
                           <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 10, fontSize: 11.5, fontWeight: 600, background: majorColor.bg, color: majorColor.color }}>{r.majorCategory}</span>
@@ -254,9 +258,7 @@ const CouncilPage: React.FC = () => {
           </div>
         </div>
 
-        {selected && (
-          <>
-            <div style={{ ...cardS, flex: 1.6, minWidth: 0 }}>
+        <div style={{ ...cardS, flex: 1.6, minWidth: 0 }}>
               <BlueBar title="네트워크 목록" />
               <div style={{ border: '1px solid #E7E7ED', borderRadius: 12, overflow: 'hidden' }}>
                 <div style={gridRowS}>
@@ -394,10 +396,7 @@ const CouncilPage: React.FC = () => {
             </div>
 
             <div style={{ width: 260, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <div style={{ display: 'flex', gap: 8 }}>
-                <ActionButton variant="primary" onClick={handleSave} style={{ flex: 1 }}>저장</ActionButton>
-                <ActionButton variant="secondary" onClick={closeForm} style={{ flex: 1 }}>닫기</ActionButton>
-              </div>
+              <ActionButton variant="primary" onClick={handleSave}>저장</ActionButton>
               {!records.some(r => r.id === selected.id) ? null : (
                 <ActionButton variant="danger" onClick={handleDelete}>삭제</ActionButton>
               )}
@@ -499,8 +498,6 @@ const CouncilPage: React.FC = () => {
                 )}
               </div>
             </div>
-          </>
-        )}
       </div>
     </div>
   );
