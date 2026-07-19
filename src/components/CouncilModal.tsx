@@ -101,6 +101,7 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
       <div style={{ background: '#fff', borderRadius: 12, width: '100%', maxWidth: 900, maxHeight: '92vh', overflowY: 'auto', padding: '20px 28px', fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif" }}>
 
         <div style={{ display: 'flex', alignItems: 'center', marginBottom: 18 }}>
+          <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2, marginRight: 8 }} />
           <span style={{ fontSize: 17, fontWeight: 700, color: '#1a1a2e' }}>[네트워크 정보]</span>
           <div style={{ flex: 1 }} />
           <div style={{ display: 'flex', gap: 8 }}>
@@ -170,9 +171,12 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
         </table>
 
         {addSubTarget && (
-          <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: 14, marginBottom: 16, background: '#F8F9FB' }}>
+          <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: 14, marginBottom: 16, background: '#fff' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10, flexWrap: 'wrap', gap: 8 }}>
-              <span style={{ fontWeight: 700, fontSize: 14 }}>소분류 추가</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <div style={{ width: 4, height: 16, background: '#2A6EF0', borderRadius: 2 }} />
+                <span style={{ fontWeight: 700, fontSize: 14 }}>소분류 추가</span>
+              </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>색상선택</span>
                 {SUBCATEGORY_COLORS.map(c => (
@@ -185,12 +189,21 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
                 <ActionButton variant="secondary" onClick={() => setAddSubTarget(null)}>취소</ActionButton>
               </div>
             </div>
-            <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-              <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>대분류 <strong style={{ color: 'var(--text)' }}>{COUNCIL_MAJOR_LABELS[addSubTarget.major]}</strong></span>
-              <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>중분류 <strong style={{ color: 'var(--text)' }}>{addSubTarget.mid}</strong></span>
-              <input value={newSubLabel} onChange={e => setNewSubLabel(e.target.value)} placeholder="소분류(협의회명)"
-                style={{ flex: 1, padding: '6px 10px', border: '1px solid #E7E7ED', borderRadius: 7, fontSize: 13, fontFamily: 'inherit', outline: 'none' }} />
-            </div>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+              <tbody>
+                <tr>
+                  <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#F4F6FA', fontWeight: 600, color: '#374151', textAlign: 'center', width: 80 }}>대분류</td>
+                  <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#F4F6FA', textAlign: 'center' }}>{COUNCIL_MAJOR_LABELS[addSubTarget.major]}</td>
+                  <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#F4F6FA', fontWeight: 600, color: '#374151', textAlign: 'center', width: 80 }}>중분류</td>
+                  <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#F4F6FA', textAlign: 'center' }}>{addSubTarget.mid}</td>
+                  <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#F4F6FA', fontWeight: 600, color: '#374151', textAlign: 'center', width: 110 }}>소분류<br />(협의회명)</td>
+                  <td style={{ padding: '4px 12px', border: '1px solid #E7E7ED', background: '#F4F6FA' }}>
+                    <input value={newSubLabel} onChange={e => setNewSubLabel(e.target.value)} placeholder="입력"
+                      style={{ width: '100%', padding: '6px 0', border: 'none', outline: 'none', fontSize: 13, fontFamily: 'inherit', background: 'transparent', textAlign: 'center' }} />
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         )}
 
