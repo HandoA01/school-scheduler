@@ -111,15 +111,27 @@ const CouncilPage: React.FC = () => {
   const toggleResult = (opt: string) =>
     setSelected(prev => ({ ...prev, results: prev.results.includes(opt) ? prev.results.filter(r => r !== opt) : [...prev.results, opt] }));
 
-  const handleSave = async () => {
+  const persist = async (record: CouncilRecord) => {
     const uid = auth.currentUser?.uid;
     if (!uid) return;
     const all = await readData<CouncilRecord & { userId: string }>('councils.json');
-    const rest = all.filter(r => r.id !== selected.id);
-    await writeData('councils.json', [...rest, { ...selected, userId: uid }]);
-    await load();
-    setSelected(blankCouncil());
+    const rest = all.filter(r => r.id !== record.id);
+    await writeData('councils.json', [...rest, { ...record, userId: uid }]);
+    setRecords(prev => {
+      const exists = prev.some(r => r.id === record.id);
+      return exists ? prev.map(r => r.id === record.id ? record : r) : [...prev, record];
+    });
   };
+
+  // 입력 내용이 생기면 자동 저장 (버튼 없이)
+  useEffect(() => {
+    const hasContent = selected.date || selected.topic || selected.majorCategory || selected.location || selected.content;
+    if (!hasContent) return;
+    const t = setTimeout(() => { persist(selected); }, 700);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected]);
+
   const handleDelete = async () => {
     const uid = auth.currentUser?.uid;
     if (!uid) return;
@@ -396,7 +408,6 @@ const CouncilPage: React.FC = () => {
             </div>
 
             <div style={{ width: 260, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <ActionButton variant="primary" onClick={handleSave}>저장</ActionButton>
               {!records.some(r => r.id === selected.id) ? null : (
                 <ActionButton variant="danger" onClick={handleDelete}>삭제</ActionButton>
               )}
