@@ -275,35 +275,35 @@ const CouncilPage: React.FC = () => {
       {addSubTarget && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.35)', zIndex: 500, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
           onClick={() => setAddSubTarget(null)}>
-          <div onClick={e => e.stopPropagation()} style={{ background: '#fff', borderRadius: 12, padding: 20, width: '100%', maxWidth: 620, boxShadow: '0 12px 40px rgba(0,0,0,.18)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14, flexWrap: 'wrap', gap: 10 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <div style={{ width: 4, height: 16, background: '#2A6EF0', borderRadius: 2 }} />
-                <span style={{ fontWeight: 700, fontSize: 15 }}>소분류 추가</span>
+          <div onClick={e => e.stopPropagation()} style={{ background: '#fff', borderRadius: 14, padding: 32, width: '100%', maxWidth: 920, boxShadow: '0 12px 40px rgba(0,0,0,.18)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 22, flexWrap: 'wrap', gap: 12 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <div style={{ width: 5, height: 22, background: '#2A6EF0', borderRadius: 2 }} />
+                <span style={{ fontWeight: 700, fontSize: 20 }}>소분류 추가</span>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>색상선택</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <span style={{ fontSize: 15, color: 'var(--text-muted)' }}>색상선택</span>
                 {SUBCATEGORY_COLORS.map(c => (
                   <button key={c} onClick={() => setNewSubColor(c)}
-                    style={{ width: 20, height: 20, borderRadius: '50%', background: c, border: newSubColor === c ? '2px solid #1a1a2e' : '2px solid transparent', cursor: 'pointer', padding: 0 }} />
+                    style={{ width: 28, height: 28, borderRadius: '50%', background: c, border: newSubColor === c ? '2.5px solid #1a1a2e' : '2.5px solid transparent', cursor: 'pointer', padding: 0 }} />
                 ))}
                 <button key="default" onClick={() => setNewSubColor('')}
-                  style={{ width: 20, height: 20, borderRadius: '50%', background: SUBCATEGORY_DEFAULT_COLOR, border: newSubColor === '' ? '2px solid #1a1a2e' : '2px solid transparent', cursor: 'pointer', padding: 0 }} />
+                  style={{ width: 28, height: 28, borderRadius: '50%', background: SUBCATEGORY_DEFAULT_COLOR, border: newSubColor === '' ? '2.5px solid #1a1a2e' : '2.5px solid transparent', cursor: 'pointer', padding: 0 }} />
                 <ActionButton variant="primary" onClick={saveNewSub} disabled={!newSubLabel.trim()}>저장</ActionButton>
                 <ActionButton variant="secondary" onClick={() => setAddSubTarget(null)}>취소</ActionButton>
               </div>
             </div>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 16 }}>
               <tbody>
                 <tr>
-                  <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#F4F6FA', fontWeight: 600, color: '#374151', textAlign: 'center', width: 70 }}>대분류</td>
-                  <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#fff', textAlign: 'center', width: 90 }}>{COUNCIL_MAJOR_LABELS[addSubTarget.major]}</td>
-                  <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#F4F6FA', fontWeight: 600, color: '#374151', textAlign: 'center', width: 70 }}>중분류</td>
-                  <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#fff', textAlign: 'center', width: 140 }}>{addSubTarget.mid}</td>
-                  <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#F4F6FA', fontWeight: 600, color: '#374151', textAlign: 'center', width: 150, whiteSpace: 'nowrap' }}>소분류 (협의회명)</td>
-                  <td style={{ padding: '4px 12px', border: '1px solid #E7E7ED', background: '#fff' }}>
+                  <td style={{ padding: '16px 14px', border: '1px solid #E7E7ED', background: '#F4F6FA', fontWeight: 600, color: '#374151', textAlign: 'center', width: 90 }}>대분류</td>
+                  <td style={{ padding: '16px 14px', border: '1px solid #E7E7ED', background: '#fff', textAlign: 'center', width: 120 }}>{COUNCIL_MAJOR_LABELS[addSubTarget.major]}</td>
+                  <td style={{ padding: '16px 14px', border: '1px solid #E7E7ED', background: '#F4F6FA', fontWeight: 600, color: '#374151', textAlign: 'center', width: 90 }}>중분류</td>
+                  <td style={{ padding: '16px 14px', border: '1px solid #E7E7ED', background: '#fff', textAlign: 'center', width: 170 }}>{addSubTarget.mid}</td>
+                  <td style={{ padding: '16px 14px', border: '1px solid #E7E7ED', background: '#F4F6FA', fontWeight: 600, color: '#374151', textAlign: 'center', width: 180, whiteSpace: 'nowrap' }}>소분류 (협의회명)</td>
+                  <td style={{ padding: '6px 14px', border: '1px solid #E7E7ED', background: '#fff' }}>
                     <input value={newSubLabel} onChange={e => setNewSubLabel(e.target.value)} placeholder="입력"
-                      style={{ width: '100%', padding: '6px 0', border: 'none', outline: 'none', fontSize: 13, fontFamily: 'inherit', background: 'transparent', textAlign: 'center' }} />
+                      style={{ width: '100%', padding: '8px 0', border: 'none', outline: 'none', fontSize: 16, fontFamily: 'inherit', background: 'transparent', textAlign: 'center' }} />
                   </td>
                 </tr>
               </tbody>
