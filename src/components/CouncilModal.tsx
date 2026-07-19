@@ -186,9 +186,9 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
                   <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#F4F6FA', fontWeight: 600, color: '#374151', textAlign: 'center', width: 70 }}>대분류</td>
                   <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#fff', textAlign: 'center', width: 90 }}>{COUNCIL_MAJOR_LABELS[addSubTarget.major]}</td>
                   <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#F4F6FA', fontWeight: 600, color: '#374151', textAlign: 'center', width: 70 }}>중분류</td>
-                  <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#fff', textAlign: 'center', width: 90 }}>{addSubTarget.mid}</td>
+                  <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#fff', textAlign: 'center', width: 140 }}>{addSubTarget.mid}</td>
                   <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#F4F6FA', fontWeight: 600, color: '#374151', textAlign: 'center', width: 150, whiteSpace: 'nowrap' }}>소분류 (협의회명)</td>
-                  <td style={{ padding: '4px 12px', border: '1px solid #E7E7ED', background: '#fff' }}>
+                  <td style={{ padding: '4px 12px', border: '1px solid #E7E7ED', background: '#fff', width: 220 }}>
                     <input value={newSubLabel} onChange={e => setNewSubLabel(e.target.value)} placeholder="입력"
                       style={{ width: '100%', padding: '6px 0', border: 'none', outline: 'none', fontSize: 13, fontFamily: 'inherit', background: 'transparent', textAlign: 'center' }} />
                   </td>
