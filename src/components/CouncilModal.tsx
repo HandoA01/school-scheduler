@@ -119,7 +119,7 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
         {/* 대분류 → 중분류 → 소분류 관리/선택 */}
         <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 16, fontSize: 13, tableLayout: 'fixed' }}>
           <colgroup>
-            <col style={{ width: 90 }} /><col style={{ width: 130 }} /><col />
+            <col style={{ width: 90 }} /><col style={{ width: 160 }} /><col />
           </colgroup>
           <tbody>
             {COUNCIL_MAJOR_OPTIONS.flatMap(major => {
@@ -134,7 +134,7 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
                         {COUNCIL_MAJOR_LABELS[major]}
                       </td>
                     )}
-                    <td style={{ padding: '8px 10px', border: '1px solid #E7E7ED', background: '#F8F9FB', width: 130 }}>
+                    <td style={{ padding: '8px 10px', border: '1px solid #E7E7ED', background: '#F8F9FB', width: 160 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                         {mid}
                         <button onClick={() => openAddSub(major, mid)} title="소분류 추가"
