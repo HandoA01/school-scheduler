@@ -103,7 +103,7 @@ const CouncilPage: React.FC = () => {
     setSelected(prev => ({ ...prev, [key]: value }));
 
   const changeMajor = (major: string) => {
-    const mid = COUNCIL_MIDDLE_OPTIONS[major][0];
+    const mid = COUNCIL_MIDDLE_OPTIONS[major]?.[0] ?? '';
     setSelected(prev => ({ ...prev, majorCategory: major, minorCategory: mid, subCategory: '' }));
   };
   const changeMiddle = (mid: string) => setSelected(prev => ({ ...prev, minorCategory: mid, subCategory: '' }));
@@ -271,19 +271,20 @@ const CouncilPage: React.FC = () => {
                   <div style={gridLabelS}>대분류</div>
                   <div style={{ ...gridCellS, flex: 1, borderRight: '1px solid #E7E7ED' }}>
                     <select value={selected.majorCategory} onChange={e => changeMajor(e.target.value)} style={{ ...bareInputS, cursor: 'pointer' }}>
+                      <option value=""></option>
                       {COUNCIL_MAJOR_OPTIONS.map(o => <option key={o} value={o}>{COUNCIL_MAJOR_LABELS[o]}</option>)}
                     </select>
                   </div>
                   <div style={gridLabelS}>중분류</div>
                   <div style={{ ...gridCellS, flex: 1, borderRight: '1px solid #E7E7ED' }}>
                     <select value={selected.minorCategory} onChange={e => changeMiddle(e.target.value)} style={{ ...bareInputS, cursor: 'pointer' }}>
-                      {COUNCIL_MIDDLE_OPTIONS[selected.majorCategory]?.map(o => <option key={o} value={o}>{o}</option>)}
+                      {(COUNCIL_MIDDLE_OPTIONS[selected.majorCategory] ?? []).map(o => <option key={o} value={o}>{o}</option>)}
                     </select>
                   </div>
                   <div style={gridLabelS}>소분류</div>
                   <div style={{ ...gridCellS, flex: 1 }}>
                     <select value={selected.subCategory} onChange={e => set('subCategory', e.target.value)} style={{ ...bareInputS, cursor: 'pointer' }}>
-                      <option value="">소분류</option>
+                      <option value=""></option>
                       {subCategories.filter(s => s.majorCategory === selected.majorCategory && s.middleCategory === selected.minorCategory).map(s => (
                         <option key={s.id} value={s.label}>{s.label}</option>
                       ))}
