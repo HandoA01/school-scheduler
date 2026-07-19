@@ -23,6 +23,7 @@ const gridRowS: React.CSSProperties = { display: 'flex', borderBottom: '1px soli
 const gridLabelS: React.CSSProperties = {
   width: 130, flexShrink: 0, padding: '14px 16px', fontSize: 13, fontWeight: 600, color: '#374151',
   background: '#F8F9FB', borderRight: '1px solid #E7E7ED', display: 'flex', alignItems: 'center',
+  justifyContent: 'center', textAlign: 'center',
 };
 const gridCellS: React.CSSProperties = { flex: 1, padding: '10px 16px', display: 'flex', alignItems: 'center', minWidth: 0 };
 const bareInputS: React.CSSProperties = {
@@ -201,16 +202,16 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
         <div style={{ border: '1px solid #E7E7ED', borderRadius: 12, overflow: 'hidden' }}>
           {/* 일자 / 대분류 / 중분류 / 소분류 */}
           <div style={gridRowS}>
-            <div style={gridLabelS}>일자</div>
-            <div style={{ ...gridCellS, flex: 1.3, borderRight: '1px solid #E7E7ED' }}>
-              <CalendarPicker singleDate value={form.date} onChange={v => set('date', v)} style={bareInputS} />
+            <div style={{ ...gridLabelS, width: 90 }}>일자</div>
+            <div style={{ ...gridCellS, flex: 1, borderRight: '1px solid #E7E7ED' }}>
+              <CalendarPicker singleDate value={form.date} onChange={v => set('date', v)} style={{ ...bareInputS, fontSize: 14 }} />
             </div>
             <div style={gridLabelS}>대분류</div>
             <div style={{ ...gridCellS, flex: 1, borderRight: '1px solid #E7E7ED', color: '#374151', fontWeight: 600 }}>
               {form.majorCategory ? COUNCIL_MAJOR_LABELS[form.majorCategory] : '-'}
             </div>
             <div style={gridLabelS}>중분류</div>
-            <div style={{ ...gridCellS, flex: 1, borderRight: '1px solid #E7E7ED', color: '#374151', fontWeight: 600 }}>
+            <div style={{ ...gridCellS, flex: 1.3, borderRight: '1px solid #E7E7ED', color: '#374151', fontWeight: 600 }}>
               {form.minorCategory || '-'}
             </div>
             <div style={gridLabelS}>소분류</div>
@@ -221,7 +222,7 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
 
           {/* 주제 / 회의구분 */}
           <div style={gridRowS}>
-            <div style={gridLabelS}>주제</div>
+            <div style={{ ...gridLabelS, width: 90 }}>주제</div>
             <div style={{ ...gridCellS, flex: 3, borderRight: '1px solid #E7E7ED' }}>
               <input value={form.topic} onChange={e => set('topic', e.target.value)} placeholder="입력" style={bareInputS} />
             </div>
@@ -236,7 +237,7 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
 
           {/* 장소 / 회의방식 */}
           <div style={gridRowS}>
-            <div style={gridLabelS}>장소</div>
+            <div style={{ ...gridLabelS, width: 90 }}>장소</div>
             <div style={{ ...gridCellS, flex: 3, borderRight: '1px solid #E7E7ED' }}>
               <input value={form.location} onChange={e => set('location', e.target.value)} placeholder="입력" style={bareInputS} />
             </div>
@@ -250,7 +251,7 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
 
           {/* 주요 내용 */}
           <div style={gridRowS}>
-            <div style={gridLabelS}>주요 내용</div>
+            <div style={{ ...gridLabelS, width: 90 }}>주요 내용</div>
             <div style={{ ...gridCellS, alignItems: 'flex-start', padding: '10px 16px' }}>
               <textarea value={form.content} onChange={e => set('content', e.target.value)} rows={4}
                 style={{ ...bareInputS, resize: 'vertical', lineHeight: 1.6 }} placeholder="입력" />
@@ -259,7 +260,7 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
 
           {/* 회의 결과 / 후속 조치여부 */}
           <div style={gridRowS}>
-            <div style={gridLabelS}>회의 결과</div>
+            <div style={{ ...gridLabelS, width: 90 }}>회의 결과</div>
             <div style={{ ...gridCellS, flexDirection: 'column', alignItems: 'flex-start', gap: 10, padding: '12px 16px' }}>
               <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap' }}>
                 {COUNCIL_RESULT_OPTIONS.map(opt => (
@@ -276,7 +277,7 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
 
           {/* 추가 입력 */}
           <div style={{ display: 'flex' }}>
-            <div style={{ ...gridLabelS, borderBottom: 'none', textAlign: 'center', lineHeight: 1.4 }}>추가 입력<br />(선택입력사항)</div>
+            <div style={{ ...gridLabelS, width: 90, borderBottom: 'none', lineHeight: 1.4 }}>추가 입력<br />(선택입력사항)</div>
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
               <div style={{ display: 'flex', borderBottom: '1px solid #E7E7ED' }}>
                 <div style={{ ...gridLabelS, width: 100, fontWeight: 500 }}>관련 학생</div>
