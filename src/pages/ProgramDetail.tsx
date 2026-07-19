@@ -47,8 +47,8 @@ const Donut: React.FC<{ percent: number }> = ({ percent }) => {
   );
 };
 
-const budgetRowLabelS: React.CSSProperties = { fontSize: 12.5, color: 'var(--text-muted)' };
-const budgetRowValueS: React.CSSProperties = { fontSize: 15, fontWeight: 700, color: 'var(--text)' };
+const budgetRowLabelS: React.CSSProperties = { fontSize: 14, color: 'var(--text-muted)', flexShrink: 0 };
+const budgetRowValueS: React.CSSProperties = { fontSize: 18, fontWeight: 700, color: 'var(--text)' };
 
 const FileUploadField: React.FC<{
   label: string;
@@ -465,13 +465,13 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                       <div style={fieldBox(0.7)}><label style={labelS}>년도</label><input value={draft.year} onChange={e => set('year', e.target.value)} style={inputS} /></div>
                     </div>
                     <div style={{ display: 'flex', gap: 10 }}>
-                      <div style={fieldBox(1.5)}><label style={labelS}>운영기간</label><CalendarPicker value={draft.operationPeriod} onChange={v => set('operationPeriod', v)} style={inputS} /></div>
+                      <div style={fieldBox(1.3)}><label style={labelS}>운영기간</label><CalendarPicker value={draft.operationPeriod} onChange={v => set('operationPeriod', v)} style={inputS} /></div>
                       <div style={{ ...fieldBox(), flex: '0 0 70px' }}><label style={labelS}>운영회기</label><input value={draft.operationSessions} onChange={e => set('operationSessions', e.target.value)} style={inputS} /></div>
-                      <div style={fieldBox(2)}>
+                      <div style={fieldBox(2.6)}>
                         <label style={labelS}>참여인원(실인원)</label>
-                        <div style={{ display: 'flex', border: '1px solid #E7E7ED', borderRadius: 7, overflow: 'hidden' }}>
+                        <div style={{ display: 'flex', minWidth: 0, border: '1px solid #E7E7ED', borderRadius: 7, overflow: 'hidden' }}>
                           {[['대상', welfareCnt], ['일반', regularCnt], ['성인', draft.adultParticipants.length]].map(([lbl, n], i) => (
-                            <div key={lbl as string} style={{ flex: 1, textAlign: 'center', padding: '8px 4px', borderLeft: i > 0 ? '1px solid #E7E7ED' : 'none' }}>
+                            <div key={lbl as string} style={{ flex: 1, minWidth: 0, textAlign: 'center', padding: '8px 2px', borderLeft: i > 0 ? '1px solid #E7E7ED' : 'none' }}>
                               <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>{lbl}</div>
                               <div style={{ fontSize: 17, fontWeight: 700, color: 'var(--text)' }}>{n}명</div>
                             </div>
@@ -485,17 +485,23 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
 
                 <div style={{ width: 280, flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, border: '1px solid #E7E7ED', borderRadius: 12, padding: 16 }}>
                   <Donut percent={budgetNum > 0 ? execRate : 0} />
-                  <div style={{ width: '100%', display: 'flex', border: '1px solid #E7E7ED', borderRadius: 10 }}>
-                    {[
-                      { label: '예산', node: <input value={draft.budget} onChange={e => set('budget', e.target.value)} placeholder="0" style={{ ...budgetRowValueS, border: 'none', outline: 'none', fontFamily: 'inherit', width: '100%', minWidth: 0, padding: 0 }} /> },
-                      { label: '집행액', node: <span style={budgetRowValueS}>{totalExp.toLocaleString()}원</span> },
-                      { label: '잔액', node: <span style={{ ...budgetRowValueS, color: '#2A6EF0' }}>{(budgetNum > 0 ? balance : 0).toLocaleString()}원</span> },
-                    ].map((item, i) => (
-                      <div key={item.label} style={{ flex: 1, minWidth: 0, padding: '10px 12px', borderLeft: i > 0 ? '1px solid #E7E7ED' : 'none', display: 'flex', flexDirection: 'column', gap: 4 }}>
-                        <span style={budgetRowLabelS}>{item.label}</span>
-                        {item.node}
-                      </div>
-                    ))}
+                  <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, border: '1px solid #E7E7ED', borderRadius: 10, padding: '10px 14px', background: '#fff' }}>
+                      <span style={budgetRowLabelS}>예산</span>
+                      <span style={{ display: 'flex', alignItems: 'baseline', gap: 2 }}>
+                        <input value={budgetNum.toLocaleString()} onChange={e => set('budget', e.target.value.replace(/[^0-9]/g, ''))} placeholder="0"
+                          style={{ ...budgetRowValueS, border: 'none', outline: 'none', fontFamily: 'inherit', width: 100, textAlign: 'right', padding: 0 }} />
+                        <span style={budgetRowValueS}>원</span>
+                      </span>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, border: '1px solid #E7E7ED', borderRadius: 10, padding: '10px 14px', background: '#fff' }}>
+                      <span style={budgetRowLabelS}>집행액</span>
+                      <span style={budgetRowValueS}>{totalExp.toLocaleString()}원</span>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, border: '1px solid #E7E7ED', borderRadius: 10, padding: '10px 14px', background: '#fff' }}>
+                      <span style={budgetRowLabelS}>잔액</span>
+                      <span style={{ ...budgetRowValueS, color: '#2A6EF0' }}>{(budgetNum > 0 ? balance : 0).toLocaleString()}원</span>
+                    </div>
                   </div>
                 </div>
               </div>
