@@ -117,7 +117,10 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
         </div>
 
         {/* 대분류 → 중분류 → 소분류 관리/선택 */}
-        <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 16, fontSize: 13 }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 16, fontSize: 13, tableLayout: 'fixed' }}>
+          <colgroup>
+            <col style={{ width: 90 }} /><col style={{ width: 130 }} /><col />
+          </colgroup>
           <tbody>
             {COUNCIL_MAJOR_OPTIONS.flatMap(major => {
               const mids = COUNCIL_MIDDLE_OPTIONS[major];
@@ -127,7 +130,7 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
                 return (
                   <tr key={`${major}-${mid}`}>
                     {mi === 0 && (
-                      <td rowSpan={mids.length} style={{ ...gridLabelS, width: 90, textAlign: 'center', justifyContent: 'center', verticalAlign: 'middle' }}>
+                      <td rowSpan={mids.length} style={{ width: 90, padding: '10px 8px', border: '1px solid #E7E7ED', background: '#F8F9FB', fontSize: 13, fontWeight: 600, color: '#374151', textAlign: 'center', verticalAlign: 'middle' }}>
                         {COUNCIL_MAJOR_LABELS[major]}
                       </td>
                     )}
