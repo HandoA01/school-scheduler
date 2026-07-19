@@ -567,7 +567,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                     </div>
                     <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
                       <colgroup>
-                        <col style={{ width: 128 }} /><col style={{ width: 140 }} /><col style={{ width: 140 }} /><col style={{ width: 135 }} />
+                        <col style={{ width: 128 }} /><col style={{ width: 105 }} /><col style={{ width: 140 }} /><col style={{ width: 135 }} />
                         <col /><col style={{ width: 140 }} /><col style={{ width: 135 }} />
                       </colgroup>
                       <thead>
