@@ -98,6 +98,13 @@ const ResourceTable: React.FC<Props> = ({ rows, editMode, students, onCellChange
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
           <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>대상 학생 및 연계내용</span>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          {editMode && onAddRow && (
+            <button onClick={onAddRow} style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 12px', border: '0.5px solid var(--border)', borderRadius: 7, fontSize: 14, cursor: 'pointer', background: 'var(--surface-2)', color: 'var(--text)' }}>
+              + 행 추가
+            </button>
+          )}
           {editMode ? (
             <>
               <ActionButton variant="secondary" onClick={onCancelEdit}>취소</ActionButton>
@@ -107,11 +114,6 @@ const ResourceTable: React.FC<Props> = ({ rows, editMode, students, onCellChange
             <ActionButton variant="primary" onClick={onStartEdit}>수정</ActionButton>
           )}
         </div>
-        {editMode && onAddRow && (
-          <button onClick={onAddRow} style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 12px', border: '0.5px solid var(--border)', borderRadius: 7, fontSize: 14, cursor: 'pointer', background: 'var(--surface-2)', color: 'var(--text)' }}>
-            + 행 추가
-          </button>
-        )}
       </div>
       <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
         <colgroup>
