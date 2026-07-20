@@ -4,6 +4,7 @@ import { X } from 'lucide-react';
 import type { Student } from '../../types';
 import { RESOURCE_CATEGORIES, type ResourceRecord } from '../../constants/resource';
 import ToggleSwitch from '../ToggleSwitch';
+import ActionButton from '../ActionButton';
 
 const ROW_H = 40;
 const ROW_H_EDIT = 64;
@@ -32,6 +33,9 @@ interface Props {
   onTogglePerformance: (id: string, next: boolean) => void;
   onDeleteRow: (id: string) => void;
   onAddRow?: () => void;
+  onStartEdit: () => void;
+  onCancelEdit: () => void;
+  onSaveEdit: () => void;
 }
 
 const StudentNameCell: React.FC<{
@@ -84,7 +88,7 @@ const StudentNameCell: React.FC<{
   );
 };
 
-const ResourceTable: React.FC<Props> = ({ rows, editMode, students, onCellChange, onTogglePerformance, onDeleteRow, onAddRow }) => {
+const ResourceTable: React.FC<Props> = ({ rows, editMode, students, onCellChange, onTogglePerformance, onDeleteRow, onAddRow, onStartEdit, onCancelEdit, onSaveEdit }) => {
   const catLabel = (id: string) => RESOURCE_CATEGORIES.find(c => c.id === id)?.label ?? id;
   const rowH = editMode ? ROW_H_EDIT : ROW_H;
 
@@ -94,6 +98,14 @@ const ResourceTable: React.FC<Props> = ({ rows, editMode, students, onCellChange
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
           <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>대상 학생 및 연계내용</span>
+          {editMode ? (
+            <>
+              <ActionButton variant="secondary" onClick={onCancelEdit}>취소</ActionButton>
+              <ActionButton variant="primary" onClick={onSaveEdit}>저장</ActionButton>
+            </>
+          ) : (
+            <ActionButton variant="primary" onClick={onStartEdit}>수정</ActionButton>
+          )}
         </div>
         {editMode && onAddRow && (
           <button onClick={onAddRow} style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 12px', border: '0.5px solid var(--border)', borderRadius: 7, fontSize: 14, cursor: 'pointer', background: 'var(--surface-2)', color: 'var(--text)' }}>
