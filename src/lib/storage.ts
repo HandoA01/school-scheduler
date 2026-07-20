@@ -9,6 +9,8 @@ declare global {
       readAttachmentBytes: (storedPath: string) => Promise<Uint8Array | null>;
       zoomSet:        (factor: number) => Promise<number | null>;
       zoomGet:        () => Promise<number>;
+      getAutoLaunch:  () => Promise<boolean>;
+      setAutoLaunch:  (enabled: boolean) => Promise<boolean>;
     };
   }
 }
@@ -61,4 +63,14 @@ export async function zoomSet(factor: number): Promise<number | null> {
 export async function zoomGet(): Promise<number> {
   if (!window.electron) return 1;
   return window.electron.zoomGet();
+}
+
+export async function getAutoLaunch(): Promise<boolean> {
+  if (!window.electron) return false;
+  return window.electron.getAutoLaunch();
+}
+
+export async function setAutoLaunch(enabled: boolean): Promise<boolean> {
+  if (!window.electron) return false;
+  return window.electron.setAutoLaunch(enabled);
 }

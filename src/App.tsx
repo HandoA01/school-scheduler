@@ -10,6 +10,7 @@ import CounselingPage from "./pages/CounselingPage";
 import AdminPage from "./pages/AdminPage";
 import ProgramManagePage from "./pages/ProgramManagePage";
 import ResourceLinkagePage from "./pages/ResourceLinkagePage";
+import SettingsPage from "./pages/SettingsPage";
 import { useScheduleStore } from "./store/scheduleStore";
 import { useZoomControl } from "./hooks/useZoomControl";
 import type { UserProfile } from "./types";
@@ -22,7 +23,6 @@ const placeholderPages: Record<string, string> = {
   'program-attend':    '출석부 관리',
   'program-budget':    '예산 관리',
   'duty':              '복무',
-  'settings':          '설정',
 };
 
 function App() {
@@ -94,6 +94,10 @@ function App() {
       // 어드민
       case 'admin':
         return profile.role === 'admin' ? <AdminPage /> : null;
+
+      // 설정
+      case 'settings':
+        return <SettingsPage />;
 
       // 준비중 페이지
       default:
