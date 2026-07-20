@@ -97,7 +97,6 @@ export interface MealPlan {
 
 export interface StudentDetailExtra {
   photoPath: string;
-  guardianRelation: string;
   scholarshipCount: string;
   statusTags: string[];
   welfareServices: string[];

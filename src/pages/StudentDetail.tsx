@@ -523,6 +523,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
     ] },
   ];
   const computedFamilyType = familyTypeGroups.flatMap(g => g.cols).find(c => boolField(c.key))?.label.replace('\n', '') || '—';
+  const computedGuardianRelation = detail.familyMembers.find(m => m.isPrimary)?.relation || '—';
 
   const autoProgramCount = programs.length;
   const autoScholarshipCount = resources.filter(r => (r.content || '').includes('장학') || (r.orgName || '').includes('장학')).length;
@@ -613,11 +614,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                       <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>주양육자</div>
-                      {editMode ? (
-                        <input value={detail.guardianRelation} onChange={e => setDetail('guardianRelation', e.target.value)} style={{ ...inputS, fontSize: 15, fontWeight: 700, padding: 0, border: 'none', width: 44 }} />
-                      ) : (
-                        <div style={{ fontSize: 15, fontWeight: 700 }}>{detail.guardianRelation || '—'}</div>
-                      )}
+                      <div style={{ fontSize: 15, fontWeight: 700 }}>{computedGuardianRelation}</div>
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                       <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>참여P/G</div>
@@ -657,7 +654,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
                 </div>
 
                 {editMode && (
-                  <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>가구자격/가정유형은 아래 표 체크값, 참여P/G·장학금은 자동 집계됩니다</div>
+                  <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>가구자격/가정유형은 아래 표 체크값, 주양육자는 가족 영역 가족관계 표 체크값, 참여P/G·장학금은 자동 집계됩니다</div>
                 )}
 
                 <div style={{ height: 1, background: '#E7E7ED' }} />
