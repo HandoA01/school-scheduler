@@ -16,6 +16,8 @@ export interface CouncilRecord {
   date: string;
   majorCategory: string;
   minorCategory: string;
+  subCategory: string;
+  meetingType: string;
   topic: string;
   location: string;
   method: string;
@@ -28,6 +30,16 @@ export interface CouncilRecord {
   relatedDoc: string;
   note: string;
   files: ProgramFile[];
+}
+
+// 협의회 소분류(사용자 정의 태그) — 앱 전체(로그인 사용자 기준) 공용, councilSubCategories.json에 저장
+export interface CouncilSubCategory {
+  id: string;
+  userId: string;
+  majorCategory: string;
+  middleCategory: string;
+  label: string;
+  color: string;
 }
 
 export interface ProgramRecord {
@@ -69,20 +81,38 @@ export const S1 = ['3', '4', '5', '6', '7', '8'];
 export const S2 = ['9', '10', '11', '12', '1', '2'];
 
 export const COUNCIL_MAJOR_OPTIONS = ['교내', '교외', '공동'];
+export const COUNCIL_MAJOR_LABELS: Record<string, string> = {
+  '교내': '교내협의회', '교외': '교외협의회', '공동': '공동사업',
+};
 export const COUNCIL_MAJOR_COLORS: Record<string, { bg: string; color: string }> = {
   '교내': { bg: '#dcfce7', color: '#16a34a' },
   '교외': { bg: '#dbeafe', color: '#2A6EF0' },
   '공동': { bg: '#fce7f3', color: '#9d174d' },
 };
-export const COUNCIL_MINOR_OPTIONS = ['소', '기타', '기관장', '지역', '사업'];
+// 중분류: 대분류에 종속된 고정 선택지
+export const COUNCIL_MIDDLE_OPTIONS: Record<string, string[]> = {
+  '교내': ['소위원회', '기타협의회'],
+  '교외': ['기관장협의회', '지역협의회'],
+  '공동': ['공동사업협의회', '공동추진'],
+};
+// 목록 표에서 중분류를 축약해서 보여줄 때 사용
+export const COUNCIL_MIDDLE_SHORT: Record<string, string> = {
+  '소위원회': '소', '기타협의회': '기타',
+  '기관장협의회': '기관장', '지역협의회': '지역',
+  '공동사업협의회': '공동사업', '공동추진': '공동추진',
+};
+// 소분류 색상 팔레트 (사용자가 소분류 추가 시 선택, 미선택 시 기본 회색)
+export const SUBCATEGORY_COLORS = ['#0169FE', '#FF6B6B', '#FFD93D', '#6BCB77', '#A78BFA'];
+export const SUBCATEGORY_DEFAULT_COLOR = '#C4CAD4';
 export const COUNCIL_METHOD_OPTIONS = ['대면', '화상'];
+export const COUNCIL_MEETING_TYPE_OPTIONS: string[] = [];
 export const COUNCIL_RESULT_OPTIONS = ['학습능력', '학생지원', '공동사업', '협력관계형성'];
-export const COUNCIL_FOLLOWUP_OPTIONS = ['없음', '추가회의', '사례관리', '기타'];
 
 export const EMPTY_COUNCIL = (): Omit<CouncilRecord, 'id'> => ({
-  date: '', majorCategory: COUNCIL_MAJOR_OPTIONS[0], minorCategory: COUNCIL_MINOR_OPTIONS[0],
+  date: '', majorCategory: '', minorCategory: '',
+  subCategory: '', meetingType: '',
   topic: '', location: '', method: COUNCIL_METHOD_OPTIONS[0], participants: '', content: '',
-  results: [], followUp: COUNCIL_FOLLOWUP_OPTIONS[0],
+  results: [], followUp: '',
   relatedStudent: '', orgInfo: '', relatedDoc: '', note: '', files: [],
 });
 
@@ -125,7 +155,9 @@ export const isExpiredFromList = (operationPeriod: string): boolean => {
   return nowYM > endYM;
 };
 
-export const isWelfare = (s: Student) =>
-  !!(s.welfare_생계 || s.welfare_한부모 || s.welfare_차상위 || s.welfare_의료 ||
-     s.welfare_주거 || s.welfare_교육 || s.welfare_학교장 || s.welfare_국가유형 ||
-     s.welfare_다문화 || s.welfare_조손 || s.welfare_특수 || s.welfare_기타);
+// 대상(법정/중위60 이하) vs 일반(학교장·잠재적 등 비법정) — 가구자격(householdQual) 기준
+const TARGET_QUAL_KEYWORDS = ['생계', '의료', '주거', '교육', '한부모', '차상위', '중위'];
+export const isWelfare = (s: Student) => {
+  const hq = s.householdQual || '';
+  return TARGET_QUAL_KEYWORDS.some(k => hq.includes(k));
+};

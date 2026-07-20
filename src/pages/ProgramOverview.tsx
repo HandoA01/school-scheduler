@@ -1,9 +1,8 @@
-import React, { useState, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import type { Student } from '../types';
-import { CATEGORIES, STATUS_OPTIONS, S1, S2, isWelfare, getComputedStatus } from '../constants/program';
+import { CATEGORIES, isWelfare, getComputedStatus } from '../constants/program';
 import type { ProgramRecord } from '../constants/program';
 import PageTitle from '../components/PageTitle';
-import LabelBox from '../components/LabelBox';
 
 interface Props {
   programs: ProgramRecord[];
@@ -20,34 +19,10 @@ const ovTd: React.CSSProperties = {
   fontSize: 14, textAlign: 'center', color: 'var(--text)', background: '#fff',
 };
 
-const CheckBtn: React.FC<{ active: boolean; onClick: () => void; children: React.ReactNode }> = ({ active, onClick, children }) => (
-  <button onClick={onClick} style={{
-    display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 12px',
-    borderRadius: 6, fontSize: 14, cursor: 'pointer', fontFamily: 'inherit',
-    border: `1.5px solid ${active ? '#2A6EF0' : 'rgba(17,17,17,0.32)'}`,
-    background: '#fff', color: 'var(--text)',
-  }}>
-    <span style={{
-      display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-      width: 12, height: 12, borderRadius: 2, flexShrink: 0,
-      background: active ? '#2A6EF0' : 'transparent',
-      border: `1.5px solid ${active ? '#2A6EF0' : 'rgba(17,17,17,0.32)'}`,
-    }}>
-      {active && (
-        <svg width="8" height="6" viewBox="0 0 8 6" fill="none">
-          <path d="M1 3L2.8 5L7 1" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      )}
-    </span>
-    {children}
-  </button>
-);
-
 const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram }) => {
-  const [ovYear, setOvYear]   = useState(new Date().getFullYear());
-  const [ovMonth, setOvMonth] = useState((new Date().getMonth() + 1).toString());
-  const [filterCats, setFilterCats]     = useState<Record<string, boolean>>({ '프로그램': true, '사례관리': true, '네트워크': true, '운영지원': true });
-  const [filterStatus, setFilterStatus] = useState<Record<string, boolean>>({ '진행중': true, '계획중': true, '종료': false });
+  const ovMonth = (new Date().getMonth() + 1).toString();
+  const filterCats: Record<string, boolean> = { '프로그램': true, '사례관리': true, '네트워크': true, '운영지원': true };
+  const filterStatus: Record<string, boolean> = { '진행중': true, '계획중': true, '종료': false };
 
   const catPrograms = (catId: string) => programs.filter(p => p.categoryId === catId);
 
@@ -75,8 +50,8 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram 
     <div style={{ flex: 1, overflowY: 'auto', padding: '24px 28px' }}>
       <PageTitle title="프로그램 관리" breadcrumb={['프로그램', '프로그램 관리']} />
 
-      {/* 상단 2열: 참여율 + 월 캘린더 */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16, alignItems: 'start' }}>
+      {/* 참여율 + 구분별 현황 (1:2 비율) */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 16, marginBottom: 16, alignItems: 'start' }}>
         <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '12px 14px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
             <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
@@ -98,27 +73,6 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram 
           </table>
         </div>
 
-        <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '14px 16px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16, marginBottom: 12 }}>
-            <button onClick={() => setOvYear(y => y - 1)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 20, lineHeight: 1, padding: '4px 8px' }}>‹</button>
-            <span style={{ fontSize: 18, fontWeight: 700, color: 'var(--text)' }}>{ovYear}년</span>
-            <button onClick={() => setOvYear(y => y + 1)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 20, lineHeight: 1, padding: '4px 8px' }}>›</button>
-          </div>
-          {[S1, S2].map((row, ri) => (
-            <div key={ri} style={{ display: 'flex', gap: 6, marginBottom: ri === 0 ? 6 : 0 }}>
-              {row.map(m => (
-                <button key={m} onClick={() => setOvMonth(m)}
-                  style={{ flex: 1, padding: '7px 4px', borderRadius: 7, border: '1px solid', fontSize: 14, cursor: 'pointer', fontFamily: 'inherit', fontWeight: ovMonth === m ? 600 : 400, borderColor: ovMonth === m ? '#2A6EF0' : '#E7E7ED', background: ovMonth === m ? '#2A6EF0' : '#fff', color: ovMonth === m ? '#fff' : 'var(--text)' }}>
-                  {m}월
-                </button>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* 중단 2열: 구분별 현황 + 조건검색 */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16, alignItems: 'start' }}>
         <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '12px 14px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
             <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
@@ -152,37 +106,6 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram 
               ))}
             </tbody>
           </table>
-        </div>
-
-        <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '12px 14px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-            <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
-            <span style={{ fontSize: 16, fontWeight: 700 }}>조건검색</span>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 10 }}>
-            <LabelBox>구분</LabelBox>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-              {CATEGORIES.map(cat => {
-                const active = filterCats[cat.label];
-                return (
-                  <button key={cat.id} onClick={() => setFilterCats(p => ({ ...p, [cat.label]: !p[cat.label] }))}
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 12px', borderRadius: 6, fontSize: 14, cursor: 'pointer', fontFamily: 'inherit', border: `1.5px solid ${active ? cat.color : 'rgba(17,17,17,0.32)'}`, background: active ? cat.bg : '#fff', color: active ? cat.color : 'var(--text)' }}>
-                    {cat.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <LabelBox>상태</LabelBox>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              {STATUS_OPTIONS.map(s => (
-                <CheckBtn key={s} active={filterStatus[s]} onClick={() => setFilterStatus(p => ({ ...p, [s]: !p[s] }))}>
-                  {s}
-                </CheckBtn>
-              ))}
-            </div>
-          </div>
         </div>
       </div>
 
@@ -230,8 +153,9 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram 
                 const bNum  = parseFloat(prog.budget || '0') || 0;
                 const spent = Object.values(prog.monthlyExpenses).reduce((s, v) => s + (parseFloat(v) || 0), 0);
                 const rate  = bNum > 0 ? `${Math.round(spent / bNum * 100)}%` : '';
-                const bal   = bNum > 0 ? String(bNum - spent) : '';
+                const bal   = bNum > 0 ? (bNum - spent).toLocaleString() : '';
                 const curExp = prog.monthlyExpenses[ovMonth] || '';
+                const curExpFmt = curExp ? Number(curExp).toLocaleString() : '';
                 return (
                   <tr key={prog.id} onClick={() => onSelectProgram(prog.id)} style={{ cursor: 'pointer' }}>
                     {pi === 0 && (
@@ -242,9 +166,9 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram 
                     <td style={{ ...ovTd, textAlign: 'left' }}>{prog.name}</td>
                     <td style={ovTd}>{prog.participantStudentIds.length || ''}</td>
                     <td style={ovTd}>{curExp ? prog.participantStudentIds.length : ''}</td>
-                    <td style={ovTd}>{prog.budget}</td>
+                    <td style={ovTd}>{bNum ? bNum.toLocaleString() : ''}</td>
                     <td style={ovTd}>{rate}</td>
-                    <td style={ovTd}>{curExp}</td>
+                    <td style={ovTd}>{curExpFmt}</td>
                     <td style={ovTd}>{bal}</td>
                     <td style={ovTd} />
                     <td style={ovTd} />

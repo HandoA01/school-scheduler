@@ -3,7 +3,7 @@ import { ChevronDown, ChevronRight, Plus, X, Search, User, FileText } from 'luci
 import { readData, writeData, saveAttachment, openAttachment } from '../lib/storage';
 import { auth } from '../firebase';
 import type { Student } from '../types';
-import { CATEGORIES, DIVISION_OPTIONS, S1, S2, EMPTY_FORM, EMPTY_COUNCIL, COUNCIL_MAJOR_COLORS, isWelfare, isExpiredFromList } from '../constants/program';
+import { CATEGORIES, DIVISION_OPTIONS, S1, S2, EMPTY_FORM, EMPTY_COUNCIL, COUNCIL_MAJOR_COLORS, COUNCIL_MIDDLE_SHORT, isWelfare, isExpiredFromList } from '../constants/program';
 import type { ProgramRecord, ProgramFile, AdultParticipant, CouncilRecord } from '../constants/program';
 import AttendanceModal from '../components/AttendanceModal';
 import CouncilModal from '../components/CouncilModal';
@@ -47,9 +47,8 @@ const Donut: React.FC<{ percent: number }> = ({ percent }) => {
   );
 };
 
-const budgetRowS: React.CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, border: '1px solid #E7E7ED', borderRadius: 10, padding: '10px 14px', background: '#fff' };
-const budgetRowLabelS: React.CSSProperties = { fontSize: 15, color: 'var(--text-muted)', flexShrink: 0 };
-const budgetRowValueS: React.CSSProperties = { fontSize: 20, fontWeight: 700, color: 'var(--text)', textAlign: 'right' };
+const budgetRowLabelS: React.CSSProperties = { fontSize: 14, color: 'var(--text-muted)', flexShrink: 0 };
+const budgetRowValueS: React.CSSProperties = { fontSize: 14.5, fontWeight: 700, color: 'var(--text)' };
 
 const FileUploadField: React.FC<{
   label: string;
@@ -463,16 +462,16 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                     <div style={{ display: 'flex', gap: 10 }}>
                       <div style={fieldBox(3)}><label style={labelS}>프로그램 명</label><input value={draft.name} onChange={e => set('name', e.target.value)} style={inputS} /></div>
                       <div style={fieldBox(1)}><label style={labelS}>구분</label><select value={CATEGORIES.find(c => c.id === draft.categoryId)?.label ?? ''} onChange={e => handleDivisionChange(e.target.value)} style={{ ...inputS, cursor: 'pointer' }}>{DIVISION_OPTIONS.map(o => <option key={o}>{o}</option>)}</select></div>
-                      <div style={fieldBox(1)}><label style={labelS}>년도</label><input value={draft.year} onChange={e => set('year', e.target.value)} style={inputS} /></div>
+                      <div style={fieldBox(0.7)}><label style={labelS}>년도</label><input value={draft.year} onChange={e => set('year', e.target.value)} style={inputS} /></div>
                     </div>
                     <div style={{ display: 'flex', gap: 10 }}>
-                      <div style={fieldBox(2)}><label style={labelS}>운영기간</label><CalendarPicker value={draft.operationPeriod} onChange={v => set('operationPeriod', v)} style={inputS} /></div>
+                      <div style={fieldBox(1.3)}><label style={labelS}>운영기간</label><CalendarPicker value={draft.operationPeriod} onChange={v => set('operationPeriod', v)} style={inputS} /></div>
                       <div style={{ ...fieldBox(), flex: '0 0 70px' }}><label style={labelS}>운영회기</label><input value={draft.operationSessions} onChange={e => set('operationSessions', e.target.value)} style={inputS} /></div>
-                      <div style={fieldBox(2)}>
+                      <div style={fieldBox(2.6)}>
                         <label style={labelS}>참여인원(실인원)</label>
-                        <div style={{ display: 'flex', border: '1px solid #E7E7ED', borderRadius: 7, overflow: 'hidden' }}>
+                        <div style={{ display: 'flex', minWidth: 0, border: '1px solid #E7E7ED', borderRadius: 7, overflow: 'hidden' }}>
                           {[['대상', welfareCnt], ['일반', regularCnt], ['성인', draft.adultParticipants.length]].map(([lbl, n], i) => (
-                            <div key={lbl as string} style={{ flex: 1, textAlign: 'center', padding: '8px 4px', borderLeft: i > 0 ? '1px solid #E7E7ED' : 'none' }}>
+                            <div key={lbl as string} style={{ flex: 1, minWidth: 0, textAlign: 'center', padding: '8px 2px', borderLeft: i > 0 ? '1px solid #E7E7ED' : 'none' }}>
                               <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>{lbl}</div>
                               <div style={{ fontSize: 17, fontWeight: 700, color: 'var(--text)' }}>{n}명</div>
                             </div>
@@ -480,25 +479,28 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                         </div>
                       </div>
                     </div>
-                    <div style={{ ...fieldBox(), minHeight: 0 }}><label style={labelS}>메모</label><FillTextarea value={draft.memo} onChange={v => set('memo', v)} /></div>
+                    <div style={{ ...fieldBox(), minHeight: 90, maxWidth: '92%' }}><label style={labelS}>메모</label><FillTextarea value={draft.memo} onChange={v => set('memo', v)} /></div>
                   </div>
                 </div>
 
-                <div style={{ width: 220, flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, border: '1px solid #E7E7ED', borderRadius: 12, padding: 16 }}>
+                <div style={{ width: 280, flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, border: '1px solid #E7E7ED', borderRadius: 12, padding: 16 }}>
                   <Donut percent={budgetNum > 0 ? execRate : 0} />
                   <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                    <div style={budgetRowS}>
-                      <span style={budgetRowLabelS}>예산 (천원)</span>
-                      <input value={draft.budget} onChange={e => set('budget', e.target.value)} placeholder="0"
-                        style={{ ...budgetRowValueS, border: 'none', outline: 'none', fontFamily: 'inherit', width: 80, minWidth: 0 }} />
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, border: '1px solid #E7E7ED', borderRadius: 10, padding: '10px 14px', background: '#fff' }}>
+                      <span style={budgetRowLabelS}>예산</span>
+                      <span style={{ display: 'flex', alignItems: 'baseline', gap: 2 }}>
+                        <input value={budgetNum.toLocaleString()} onChange={e => set('budget', e.target.value.replace(/[^0-9]/g, ''))} placeholder="0"
+                          style={{ ...budgetRowValueS, border: 'none', outline: 'none', fontFamily: 'inherit', width: 100, textAlign: 'right', padding: 0 }} />
+                        <span style={budgetRowValueS}>원</span>
+                      </span>
                     </div>
-                    <div style={budgetRowS}>
-                      <span style={budgetRowLabelS}>집행액 (천원)</span>
-                      <span style={budgetRowValueS}>{totalExp || 0}</span>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, border: '1px solid #E7E7ED', borderRadius: 10, padding: '10px 14px', background: '#fff' }}>
+                      <span style={budgetRowLabelS}>집행액</span>
+                      <span style={budgetRowValueS}>{totalExp.toLocaleString()}원</span>
                     </div>
-                    <div style={budgetRowS}>
-                      <span style={budgetRowLabelS}>잔액 (천원)</span>
-                      <span style={{ ...budgetRowValueS, color: '#2A6EF0' }}>{budgetNum > 0 ? balance : 0}</span>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, border: '1px solid #E7E7ED', borderRadius: 10, padding: '10px 14px', background: '#fff' }}>
+                      <span style={budgetRowLabelS}>잔액</span>
+                      <span style={{ ...budgetRowValueS, color: '#2A6EF0' }}>{(budgetNum > 0 ? balance : 0).toLocaleString()}원</span>
                     </div>
                   </div>
                 </div>
@@ -529,14 +531,12 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                 {activeSubTab === 'budget' && (
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '10px 20px', border: '1px solid #bbf7d0', background: '#f0fdf4', borderRadius: 12, fontSize: 16, color: 'var(--text)' }}>
-                        집행률&nbsp;<strong style={{ fontSize: 20, color: '#16a34a' }}>{budgetNum > 0 ? `${execRate}%` : '-'}</strong>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 14px', border: '1px solid #E7E7ED', background: '#fff', borderRadius: 8, fontSize: 13.5, color: 'var(--text)' }}>
+                        집행률&nbsp;<strong style={{ fontSize: 15, color: '#16a34a' }}>{budgetNum > 0 ? `${execRate}%` : '-'}</strong>
                       </span>
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '10px 20px', border: '1px solid #bfdbfe', background: '#eff6ff', borderRadius: 12, fontSize: 16, color: 'var(--text)' }}>
-                        잔액&nbsp;<strong style={{ fontSize: 20, color: '#2A6EF0' }}>{budgetNum > 0 ? balance : '-'}</strong>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 14px', border: '1px solid #E7E7ED', background: '#fff', borderRadius: 8, fontSize: 13.5, color: 'var(--text)' }}>
+                        잔액&nbsp;<strong style={{ fontSize: 15, color: '#2A6EF0' }}>{budgetNum > 0 ? balance.toLocaleString() : '-'}</strong>
                       </span>
-                      <span style={{ flex: 1 }} />
-                      <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>단위 : 천원</span>
                     </div>
                     {[{ label: '1학기', months: S1 }, { label: '2학기', months: S2 }].map(({ label, months }) => (
                       <table key={label} style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 6 }}>
@@ -549,7 +549,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                             <td style={{ ...tdLight, background: '#F8F9FB' }} />
                             {months.map(m => (
                               <td key={m} style={{ ...tdLight, background: m === curMonth ? '#f0f4ff' : '#fff' }}>
-                                <input value={draft.monthlyExpenses[m] || ''} onChange={e => setExp(m, e.target.value)}
+                                <input value={draft.monthlyExpenses[m] ? Number(draft.monthlyExpenses[m]).toLocaleString() : ''} onChange={e => setExp(m, e.target.value.replace(/[^0-9]/g, ''))}
                                   style={{ width: '100%', border: 'none', background: 'transparent', fontSize: 15, fontWeight: 700, textAlign: 'center', outline: 'none', fontFamily: 'inherit', color: 'var(--text)', padding: '20px 4px', boxSizing: 'border-box' }} placeholder="0" />
                               </td>
                             ))}
@@ -565,17 +565,21 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                     <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
                       <ActionButton variant="primary" onClick={handleOpenNewCouncil}>협의회 추가</ActionButton>
                     </div>
-                    <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
+                      <colgroup>
+                        <col style={{ width: 128 }} /><col style={{ width: 105 }} /><col style={{ width: 140 }} /><col style={{ width: 135 }} />
+                        <col /><col style={{ width: 140 }} /><col style={{ width: 135 }} />
+                      </colgroup>
                       <thead>
                         <tr>
-                          {['날짜', '대분류', '소분류', '회의 주제', '참여인원', '장소'].map(h => (
+                          {['날짜', '대분류', '중분류', '소분류', '회의 주제', '참여인원', '장소'].map(h => (
                             <th key={h} style={thLight}>{h}</th>
                           ))}
                         </tr>
                       </thead>
                       <tbody>
                         {draft.councils.length === 0 ? (
-                          <tr><td colSpan={6} style={{ ...tdLight, padding: '28px 0', color: 'var(--text-muted)' }}>등록된 협의회가 없습니다</td></tr>
+                          <tr><td colSpan={7} style={{ ...tdLight, padding: '28px 0', color: 'var(--text-muted)' }}>등록된 협의회가 없습니다</td></tr>
                         ) : (
                           draft.councils.map(c => {
                             const majorColor = COUNCIL_MAJOR_COLORS[c.majorCategory] ?? { bg: '#F0F2F5', color: 'var(--text-muted)' };
@@ -587,9 +591,14 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                                   <span style={{ display: 'inline-block', padding: '2px 10px', borderRadius: 10, fontSize: 12, fontWeight: 600, background: majorColor.bg, color: majorColor.color }}>{c.majorCategory}</span>
                                 </td>
                                 <td style={{ ...tdLight, padding: '10px 8px' }}>
-                                  <span style={{ display: 'inline-block', padding: '2px 10px', borderRadius: 10, fontSize: 12, border: '1px solid #E7E7ED', color: 'var(--text)' }}>{c.minorCategory}</span>
+                                  {c.minorCategory && (
+                                    <span style={{ display: 'inline-block', padding: '2px 10px', borderRadius: 10, fontSize: 12, fontWeight: 600, background: '#fff', border: `1px solid ${majorColor.color}`, color: majorColor.color }}>
+                                      {COUNCIL_MIDDLE_SHORT[c.minorCategory] ?? c.minorCategory}
+                                    </span>
+                                  )}
                                 </td>
-                                <td style={{ ...tdLight, padding: '10px 8px', textAlign: 'left' }}>{c.topic || '-'}</td>
+                                <td style={{ ...tdLight, padding: '10px 8px' }}>{c.subCategory}</td>
+                                <td style={{ ...tdLight, padding: '10px 8px', textAlign: 'left' }}>{c.topic}</td>
                                 <td style={{ ...tdLight, padding: '10px 8px' }}>{participantCount > 0 ? `${participantCount}명` : '-'}</td>
                                 <td style={{ ...tdLight, padding: '10px 8px' }}>{c.location || '-'}</td>
                               </tr>
@@ -621,20 +630,22 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
               </div>
 
               <div style={{ border: '1px solid #E7E7ED', borderRadius: 12, background: '#fff', padding: '14px 14px 8px', display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>참여자 목록</span>
                   <button onClick={() => setEditParticipants(p => !p)}
                     style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '4px 10px', border: '1px solid #E7E7ED', borderRadius: 7, fontSize: 14, background: editParticipants ? '#EBF2FF' : '#fff', color: editParticipants ? '#2A6EF0' : 'var(--text)', cursor: 'pointer', fontFamily: 'inherit' }}>
                     <User size={12} />수정
                   </button>
                 </div>
+                <div style={{ fontSize: 12.5, color: 'var(--text-muted)', marginBottom: 10 }}>대상 {welfareCnt}명 · 일반 {regularCnt}명</div>
 
-                <div style={{ display: 'flex', border: '1px solid #E7E7ED', borderRadius: 8, padding: 2, marginBottom: 10 }}>
+                <div onClick={() => setParticipantView(v => v === 'adult' ? 'student' : 'adult')}
+                  style={{ display: 'flex', background: '#F4F6FA', borderRadius: 8, padding: 2, marginBottom: 10, cursor: 'pointer' }}>
                   {([['adult', '성인'], ['student', '학생']] as const).map(([v, lbl]) => (
-                    <button key={v} onClick={() => setParticipantView(v)}
-                      style={{ flex: 1, padding: '5px 0', fontSize: 14, fontWeight: participantView === v ? 700 : 400, borderRadius: 6, border: 'none', cursor: 'pointer', fontFamily: 'inherit', background: participantView === v ? '#2A6EF0' : 'transparent', color: participantView === v ? '#fff' : 'var(--text-muted)' }}>
+                    <div key={v}
+                      style={{ flex: 1, padding: '5px 0', fontSize: 14, fontWeight: participantView === v ? 700 : 400, borderRadius: 6, textAlign: 'center', fontFamily: 'inherit', background: participantView === v ? '#fff' : 'transparent', color: participantView === v ? '#2A6EF0' : '#4B5563' }}>
                       {lbl}
-                    </button>
+                    </div>
                   ))}
                 </div>
 
@@ -643,7 +654,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                     <div style={{ position: 'relative', marginBottom: 10 }}>
                       <Search size={12} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
                       <input value={stuSearch} onChange={e => { setStuSearch(e.target.value); setShowStuDrop(true); }} onFocus={() => setShowStuDrop(true)}
-                        placeholder="이름 검색..." style={{ ...inputS, paddingLeft: 30, fontSize: 14 }} />
+                        placeholder="이름 검색..." style={{ ...inputS, background: '#F4F6FA', border: '1px solid #F4F6FA', paddingLeft: 30, fontSize: 14 }} />
                       {showStuDrop && searchResults.length > 0 && (
                         <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, marginTop: 2, background: '#fff', border: '1px solid #E7E7ED', borderRadius: 8, zIndex: 30, boxShadow: '0 4px 12px rgba(0,0,0,.1)', overflow: 'hidden' }}>
                           {searchResults.map(s => (
@@ -671,6 +682,9 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                               <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)' }}>{s.name}</div>
                               <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>{s.grade}-{s.cls}</div>
                             </div>
+                            <span style={{ flexShrink: 0, padding: '2px 10px', borderRadius: 10, fontSize: 12, fontWeight: 600, background: isWelfare(s) ? '#EBF2FF' : '#F0F2F5', color: isWelfare(s) ? '#2A6EF0' : 'var(--text-muted)' }}>
+                              {isWelfare(s) ? '대상' : '일반'}
+                            </span>
                             {(s as any).contact && <span style={{ fontSize: 13, color: 'var(--text-muted)', flexShrink: 0 }}>{(s as any).contact}</span>}
                             {editParticipants && (
                               <button onClick={() => removeParticipant(s.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#bbb', padding: '2px', display: 'flex', alignItems: 'center', flexShrink: 0 }}>
