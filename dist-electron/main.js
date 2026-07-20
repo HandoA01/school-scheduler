@@ -70,6 +70,15 @@ function registerIPC() {
     return win ? win.webContents.getZoomFactor() : 1;
   });
 
+  // PC 부팅 시 자동 실행 설정
+  ipcMain.handle('get-auto-launch', () => {
+    return app.getLoginItemSettings().openAtLogin;
+  });
+  ipcMain.handle('set-auto-launch', (_, enabled) => {
+    app.setLoginItemSettings({ openAtLogin: enabled });
+    return app.getLoginItemSettings().openAtLogin;
+  });
+
   // PDF 저장
   ipcMain.handle('save-pdf', async (event) => {
     const win = BrowserWindow.fromWebContents(event.sender);
