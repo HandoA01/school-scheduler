@@ -9,4 +9,6 @@ contextBridge.exposeInMainWorld('electron', {
   readAttachmentBytes: (storedPath) => ipcRenderer.invoke('read-attachment-bytes', storedPath),
   zoomSet:        (factor)         => ipcRenderer.invoke('zoom-set', factor),
   zoomGet:        ()               => ipcRenderer.invoke('zoom-get'),
+  getAutoLaunch:  ()               => ipcRenderer.invoke('get-auto-launch'),
+  setAutoLaunch:  (enabled)        => ipcRenderer.invoke('set-auto-launch', enabled),
 });
