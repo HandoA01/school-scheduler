@@ -8,7 +8,6 @@ import { byGradeClsNumName } from '../lib/sortOrder';
 import PageTitle from '../components/PageTitle';
 import ResourceFilters from '../components/resource/ResourceFilters';
 import ResourceTable from '../components/resource/ResourceTable';
-import ActionButton from '../components/ActionButton';
 
 const statTh: React.CSSProperties = {
   padding: '8px 12px', background: '#F4F6FA', border: '1px solid #E7E7ED',
@@ -107,16 +106,7 @@ const ResourceLinkagePage: React.FC = () => {
 
   return (
     <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
-      <PageTitle title="자원연계" breadcrumb={['학생관리', '자원연계']} actions={
-        editMode ? (
-          <>
-            <ActionButton variant="secondary" onClick={cancelEdit}>취소</ActionButton>
-            <ActionButton variant="primary" onClick={saveEdit}>저장</ActionButton>
-          </>
-        ) : (
-          <ActionButton variant="primary" onClick={startEdit}>수정</ActionButton>
-        )
-      } />
+      <PageTitle title="자원연계" breadcrumb={['학생관리', '자원연계']} />
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.6fr', gap: 16, marginBottom: 16, alignItems: 'start' }}>
         <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '12px 14px 16px' }}>
@@ -163,6 +153,9 @@ const ResourceLinkagePage: React.FC = () => {
         onTogglePerformance={togglePerformance}
         onDeleteRow={deleteRow}
         onAddRow={addRow}
+        onStartEdit={startEdit}
+        onCancelEdit={cancelEdit}
+        onSaveEdit={saveEdit}
       />
     </div>
   );

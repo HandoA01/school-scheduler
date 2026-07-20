@@ -1,13 +1,15 @@
-import React, { useState, useRef } from 'react';
-import { X, FileText, Upload } from 'lucide-react';
-import { saveAttachment, openAttachment } from '../lib/storage';
+import React, { useState, useRef, useEffect } from 'react';
+import { X, FileText, Upload, Plus } from 'lucide-react';
+import { saveAttachment, openAttachment, readData, writeData } from '../lib/storage';
+import { auth } from '../firebase';
 import CalendarPicker from './CalendarPicker';
 import ActionButton from './ActionButton';
 import {
-  COUNCIL_MAJOR_OPTIONS, COUNCIL_MINOR_OPTIONS, COUNCIL_METHOD_OPTIONS,
-  COUNCIL_RESULT_OPTIONS, COUNCIL_FOLLOWUP_OPTIONS,
+  COUNCIL_MAJOR_OPTIONS, COUNCIL_MAJOR_LABELS, COUNCIL_MIDDLE_OPTIONS,
+  SUBCATEGORY_COLORS, SUBCATEGORY_DEFAULT_COLOR, COUNCIL_METHOD_OPTIONS,
+  COUNCIL_MEETING_TYPE_OPTIONS, COUNCIL_RESULT_OPTIONS,
 } from '../constants/program';
-import type { CouncilRecord, ProgramFile } from '../constants/program';
+import type { CouncilRecord, CouncilSubCategory, ProgramFile } from '../constants/program';
 
 interface Props {
   record: CouncilRecord;
@@ -21,6 +23,7 @@ const gridRowS: React.CSSProperties = { display: 'flex', borderBottom: '1px soli
 const gridLabelS: React.CSSProperties = {
   width: 130, flexShrink: 0, padding: '14px 16px', fontSize: 13, fontWeight: 600, color: '#374151',
   background: '#F8F9FB', borderRight: '1px solid #E7E7ED', display: 'flex', alignItems: 'center',
+  justifyContent: 'center', textAlign: 'center',
 };
 const gridCellS: React.CSSProperties = { flex: 1, padding: '10px 16px', display: 'flex', alignItems: 'center', minWidth: 0 };
 const bareInputS: React.CSSProperties = {
@@ -32,11 +35,47 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
   const [form, setForm] = useState<CouncilRecord>(record);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  const [subCategories, setSubCategories] = useState<CouncilSubCategory[]>([]);
+  const [addSubTarget, setAddSubTarget] = useState<{ major: string; mid: string } | null>(null);
+  const [newSubLabel, setNewSubLabel] = useState('');
+  const [newSubColor, setNewSubColor] = useState('');
+
+  useEffect(() => {
+    const uid = auth.currentUser?.uid;
+    if (!uid) return;
+    readData<CouncilSubCategory>('councilSubCategories.json').then(all => {
+      setSubCategories(all.filter(s => s.userId === uid));
+    });
+  }, []);
+
   const set = <K extends keyof CouncilRecord>(key: K, value: CouncilRecord[K]) =>
     setForm(prev => ({ ...prev, [key]: value }));
 
   const toggleResult = (opt: string) =>
     setForm(prev => ({ ...prev, results: prev.results.includes(opt) ? prev.results.filter(r => r !== opt) : [...prev.results, opt] }));
+
+  const selectSub = (entry: CouncilSubCategory) =>
+    setForm(prev => ({ ...prev, majorCategory: entry.majorCategory, minorCategory: entry.middleCategory, subCategory: entry.label }));
+
+  const openAddSub = (major: string, mid: string) => {
+    setAddSubTarget({ major, mid });
+    setNewSubLabel('');
+    setNewSubColor('');
+  };
+
+  const saveNewSub = async () => {
+    const uid = auth.currentUser?.uid;
+    if (!uid || !addSubTarget || !newSubLabel.trim()) return;
+    const entry: CouncilSubCategory = {
+      id: `sub-${Date.now()}`, userId: uid,
+      majorCategory: addSubTarget.major, middleCategory: addSubTarget.mid,
+      label: newSubLabel.trim(), color: newSubColor || SUBCATEGORY_DEFAULT_COLOR,
+    };
+    const all = await readData<CouncilSubCategory>('councilSubCategories.json');
+    await writeData('councilSubCategories.json', [...all, entry]);
+    setSubCategories(prev => [...prev, entry]);
+    setAddSubTarget(null);
+  };
 
   const handleFiles = async (fileList: FileList | null) => {
     if (!fileList) return;
@@ -54,9 +93,10 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
 
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.55)', zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
-      <div style={{ background: '#fff', borderRadius: 12, width: '100%', maxWidth: 900, maxHeight: '92vh', overflowY: 'auto', padding: '20px 28px', fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif" }}>
+      <div style={{ background: '#fff', borderRadius: 12, width: '100%', maxWidth: 1080, maxHeight: '96vh', overflowY: 'auto', padding: '20px 28px', fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif" }}>
 
         <div style={{ display: 'flex', alignItems: 'center', marginBottom: 18 }}>
+          <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2, marginRight: 8 }} />
           <span style={{ fontSize: 17, fontWeight: 700, color: '#1a1a2e' }}>[네트워크 정보]</span>
           <div style={{ flex: 1 }} />
           <div style={{ display: 'flex', gap: 8 }}>
@@ -72,60 +112,144 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
           </div>
         </div>
 
+        {/* 대분류 → 중분류 → 소분류 관리/선택 */}
+        <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 16, fontSize: 13, tableLayout: 'fixed' }}>
+          <colgroup>
+            <col style={{ width: 90 }} /><col style={{ width: 160 }} /><col />
+          </colgroup>
+          <tbody>
+            {COUNCIL_MAJOR_OPTIONS.flatMap(major => {
+              const mids = COUNCIL_MIDDLE_OPTIONS[major];
+              return mids.map((mid, mi) => {
+                const tags = subCategories.filter(s => s.majorCategory === major && s.middleCategory === mid);
+                return (
+                  <tr key={`${major}-${mid}`}>
+                    {mi === 0 && (
+                      <td rowSpan={mids.length} style={{ width: 90, padding: '10px 8px', border: '1px solid #E7E7ED', background: '#F8F9FB', fontSize: 13, fontWeight: 600, color: '#374151', textAlign: 'center', verticalAlign: 'middle' }}>
+                        {COUNCIL_MAJOR_LABELS[major]}
+                      </td>
+                    )}
+                    <td style={{ padding: '8px 10px', border: '1px solid #E7E7ED', background: '#F8F9FB', width: 160, position: 'relative' }}>
+                      <div style={{ textAlign: 'center' }}>{mid}</div>
+                      <button onClick={() => openAddSub(major, mid)} title="소분류 추가"
+                        style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #E7E7ED', borderRadius: 4, background: '#fff', cursor: 'pointer', color: 'var(--text-muted)' }}>
+                        <Plus size={11} />
+                      </button>
+                    </td>
+                    <td style={{ padding: '8px 10px', border: '1px solid #E7E7ED' }}>
+                      {tags.length === 0 ? (
+                        <span style={{ color: 'var(--text-muted)', fontSize: 12.5 }}>—</span>
+                      ) : (
+                        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                          {tags.map(t => {
+                            const selected = form.majorCategory === major && form.minorCategory === mid && form.subCategory === t.label;
+                            return (
+                              <button key={t.id} onClick={() => selectSub(t)}
+                                style={{ padding: '3px 10px', borderRadius: 10, fontSize: 12, fontWeight: selected ? 700 : 500, cursor: 'pointer', fontFamily: 'inherit', border: 'none', background: t.color, color: '#fff', opacity: selected ? 1 : 0.85 }}>
+                                {t.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                );
+              });
+            })}
+          </tbody>
+        </table>
+
+        {addSubTarget && (
+          <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: 14, marginBottom: 16, background: '#fff' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10, flexWrap: 'wrap', gap: 8 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <div style={{ width: 4, height: 16, background: '#2A6EF0', borderRadius: 2 }} />
+                <span style={{ fontWeight: 700, fontSize: 14 }}>소분류 추가</span>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>색상선택</span>
+                {SUBCATEGORY_COLORS.map(c => (
+                  <button key={c} onClick={() => setNewSubColor(c)}
+                    style={{ width: 20, height: 20, borderRadius: '50%', background: c, border: newSubColor === c ? '2px solid #1a1a2e' : '2px solid transparent', cursor: 'pointer', padding: 0 }} />
+                ))}
+                <button key="default" onClick={() => setNewSubColor('')}
+                  style={{ width: 20, height: 20, borderRadius: '50%', background: SUBCATEGORY_DEFAULT_COLOR, border: newSubColor === '' ? '2px solid #1a1a2e' : '2px solid transparent', cursor: 'pointer', padding: 0 }} />
+                <ActionButton variant="primary" onClick={saveNewSub} disabled={!newSubLabel.trim()}>저장</ActionButton>
+                <ActionButton variant="secondary" onClick={() => setAddSubTarget(null)}>취소</ActionButton>
+              </div>
+            </div>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+              <tbody>
+                <tr>
+                  <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#F4F6FA', fontWeight: 600, color: '#374151', textAlign: 'center', width: 70 }}>대분류</td>
+                  <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#fff', textAlign: 'center', width: 90 }}>{COUNCIL_MAJOR_LABELS[addSubTarget.major]}</td>
+                  <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#F4F6FA', fontWeight: 600, color: '#374151', textAlign: 'center', width: 70 }}>중분류</td>
+                  <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#fff', textAlign: 'center', width: 140 }}>{addSubTarget.mid}</td>
+                  <td style={{ padding: '10px 12px', border: '1px solid #E7E7ED', background: '#F4F6FA', fontWeight: 600, color: '#374151', textAlign: 'center', width: 150, whiteSpace: 'nowrap' }}>소분류 (협의회명)</td>
+                  <td style={{ padding: '4px 12px', border: '1px solid #E7E7ED', background: '#fff', width: 220 }}>
+                    <input value={newSubLabel} onChange={e => setNewSubLabel(e.target.value)} placeholder="입력"
+                      style={{ width: '100%', padding: '6px 0', border: 'none', outline: 'none', fontSize: 13, fontFamily: 'inherit', background: 'transparent', textAlign: 'center' }} />
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        )}
+
         <div style={{ border: '1px solid #E7E7ED', borderRadius: 12, overflow: 'hidden' }}>
-          {/* 일자 / 대분류 / 소분류 */}
+          {/* 일자 / 대분류 / 중분류 / 소분류 */}
           <div style={gridRowS}>
-            <div style={gridLabelS}>일자</div>
-            <div style={{ ...gridCellS, flex: 2, borderRight: '1px solid #E7E7ED' }}>
-              <CalendarPicker singleDate value={form.date} onChange={v => set('date', v)} style={bareInputS} />
+            <div style={{ ...gridLabelS, width: 90 }}>일자</div>
+            <div style={{ ...gridCellS, flex: 1, borderRight: '1px solid #E7E7ED' }}>
+              <CalendarPicker singleDate value={form.date} onChange={v => set('date', v)} style={{ ...bareInputS, fontSize: 16 }} />
             </div>
             <div style={gridLabelS}>대분류</div>
-            <div style={{ ...gridCellS, flex: 1, borderRight: '1px solid #E7E7ED' }}>
-              <select value={form.majorCategory} onChange={e => set('majorCategory', e.target.value)} style={{ ...bareInputS, cursor: 'pointer' }}>
-                {COUNCIL_MAJOR_OPTIONS.map(o => <option key={o}>{o}</option>)}
-              </select>
+            <div style={{ ...gridCellS, flex: 1, borderRight: '1px solid #E7E7ED', color: '#374151', fontWeight: 600 }}>
+              {form.majorCategory ? COUNCIL_MAJOR_LABELS[form.majorCategory] : '-'}
+            </div>
+            <div style={gridLabelS}>중분류</div>
+            <div style={{ ...gridCellS, flex: 1.3, borderRight: '1px solid #E7E7ED', color: '#374151', fontWeight: 600 }}>
+              {form.minorCategory || '-'}
             </div>
             <div style={gridLabelS}>소분류</div>
-            <div style={{ ...gridCellS, flex: 1 }}>
-              <select value={form.minorCategory} onChange={e => set('minorCategory', e.target.value)} style={{ ...bareInputS, cursor: 'pointer' }}>
-                {COUNCIL_MINOR_OPTIONS.map(o => <option key={o}>{o}</option>)}
-              </select>
+            <div style={{ ...gridCellS, flex: 1, color: '#374151', fontWeight: 600 }}>
+              {form.subCategory || '-'}
             </div>
           </div>
 
-          {/* 주제 */}
+          {/* 주제 / 회의구분 */}
           <div style={gridRowS}>
-            <div style={gridLabelS}>주제</div>
-            <div style={gridCellS}>
+            <div style={{ ...gridLabelS, width: 90 }}>주제</div>
+            <div style={{ ...gridCellS, flex: 3, borderRight: '1px solid #E7E7ED' }}>
               <input value={form.topic} onChange={e => set('topic', e.target.value)} placeholder="입력" style={bareInputS} />
+            </div>
+            <div style={gridLabelS}>회의구분(선택)</div>
+            <div style={{ ...gridCellS, flex: 2 }}>
+              <select value={form.meetingType} onChange={e => set('meetingType', e.target.value)} style={{ ...bareInputS, cursor: 'pointer' }}>
+                <option value="">회의구분</option>
+                {COUNCIL_MEETING_TYPE_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
+              </select>
             </div>
           </div>
 
           {/* 장소 / 회의방식 */}
           <div style={gridRowS}>
-            <div style={gridLabelS}>장소</div>
-            <div style={{ ...gridCellS, borderRight: '1px solid #E7E7ED' }}>
+            <div style={{ ...gridLabelS, width: 90 }}>장소</div>
+            <div style={{ ...gridCellS, flex: 3, borderRight: '1px solid #E7E7ED' }}>
               <input value={form.location} onChange={e => set('location', e.target.value)} placeholder="입력" style={bareInputS} />
             </div>
             <div style={gridLabelS}>회의방식</div>
-            <div style={{ ...gridCellS, flex: 1 }}>
+            <div style={{ ...gridCellS, flex: 2 }}>
               <select value={form.method} onChange={e => set('method', e.target.value)} style={{ ...bareInputS, cursor: 'pointer' }}>
                 {COUNCIL_METHOD_OPTIONS.map(o => <option key={o}>{o}</option>)}
               </select>
             </div>
           </div>
 
-          {/* 참가자 */}
-          <div style={gridRowS}>
-            <div style={gridLabelS}>참가자</div>
-            <div style={gridCellS}>
-              <input value={form.participants} onChange={e => set('participants', e.target.value)} placeholder="이름을 쉼표로 구분해 입력" style={bareInputS} />
-            </div>
-          </div>
-
           {/* 주요 내용 */}
           <div style={gridRowS}>
-            <div style={gridLabelS}>주요 내용</div>
+            <div style={{ ...gridLabelS, width: 90 }}>주요 내용</div>
             <div style={{ ...gridCellS, alignItems: 'flex-start', padding: '10px 16px' }}>
               <textarea value={form.content} onChange={e => set('content', e.target.value)} rows={4}
                 style={{ ...bareInputS, resize: 'vertical', lineHeight: 1.6 }} placeholder="입력" />
@@ -134,7 +258,7 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
 
           {/* 회의 결과 / 후속 조치여부 */}
           <div style={gridRowS}>
-            <div style={gridLabelS}>회의 결과</div>
+            <div style={{ ...gridLabelS, width: 90 }}>회의 결과</div>
             <div style={{ ...gridCellS, flexDirection: 'column', alignItems: 'flex-start', gap: 10, padding: '12px 16px' }}>
               <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap' }}>
                 {COUNCIL_RESULT_OPTIONS.map(opt => (
@@ -144,21 +268,14 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
                   </label>
                 ))}
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
-                <span style={{ fontSize: 13, fontWeight: 600, color: '#374151' }}>후속 조치여부</span>
-                {COUNCIL_FOLLOWUP_OPTIONS.map(opt => (
-                  <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: '#374151', cursor: 'pointer' }}>
-                    <input type="checkbox" checked={form.followUp === opt} onChange={() => set('followUp', opt)} />
-                    {opt}
-                  </label>
-                ))}
-              </div>
+              <input value={form.followUp} onChange={e => set('followUp', e.target.value)} placeholder="입력"
+                style={{ width: '100%', padding: '6px 10px', border: '1px solid #E7E7ED', borderRadius: 7, fontSize: 13, fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box' }} />
             </div>
           </div>
 
           {/* 추가 입력 */}
           <div style={{ display: 'flex' }}>
-            <div style={{ ...gridLabelS, borderBottom: 'none', textAlign: 'center', lineHeight: 1.4 }}>추가 입력<br />(선택입력사항)</div>
+            <div style={{ ...gridLabelS, width: 90, borderBottom: 'none', lineHeight: 1.4 }}>추가 입력<br />(선택)</div>
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
               <div style={{ display: 'flex', borderBottom: '1px solid #E7E7ED' }}>
                 <div style={{ ...gridLabelS, width: 100, fontWeight: 500 }}>관련 학생</div>

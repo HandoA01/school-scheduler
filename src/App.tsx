@@ -11,6 +11,7 @@ import AdminPage from "./pages/AdminPage";
 import ProgramManagePage from "./pages/ProgramManagePage";
 import ResourceLinkagePage from "./pages/ResourceLinkagePage";
 import SettingsPage from "./pages/SettingsPage";
+import CouncilPage from "./pages/CouncilPage";
 import { useScheduleStore } from "./store/scheduleStore";
 import { useZoomControl } from "./hooks/useZoomControl";
 import type { UserProfile } from "./types";
@@ -18,7 +19,6 @@ import type { UserProfile } from "./types";
 const placeholderPages: Record<string, string> = {
   'students-case':     '사례관리',
   'students-visit':    '가정방문',
-  'network-meeting':   '협의회',
   'network-local':     '지역자원',
   'program-attend':    '출석부 관리',
   'program-budget':    '예산 관리',
@@ -85,6 +85,11 @@ function App() {
         return <CounselingPage />;
       case 'students-resource':
         return <ResourceLinkagePage />;
+
+      // 협의회
+      case 'network':
+      case 'network-meeting':
+        return <CouncilPage />;
 
       // 프로그램
       case 'program':
