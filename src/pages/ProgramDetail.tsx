@@ -119,10 +119,19 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
   const [participantView, setParticipantView] = useState<'student' | 'adult'>('student');
   const [adultNameInput, setAdultNameInput] = useState('');
   const [councilModal, setCouncilModal] = useState<{ record: CouncilRecord; isNew: boolean } | null>(null);
+  const [councils, setCouncils] = useState<CouncilRecord[]>([]);
+
+  const loadCouncils = async () => {
+    const uid = auth.currentUser?.uid;
+    if (!uid || !selectedId) return;
+    const all = await readData<CouncilRecord & { userId: string }>('councils.json');
+    setCouncils(all.filter(c => (c.userId === uid || c.userId === '') && c.programId === selectedId));
+  };
 
   useEffect(() => {
     const p = programs.find(x => x.id === selectedId);
     if (p) { setDraft({ ...EMPTY_FORM(), ...p }); setShowUnsavedWarn(false); }
+    loadCouncils();
   }, [selectedId]);
 
   const isDirty = useMemo(() => {
@@ -159,20 +168,24 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
     set('adultParticipants', (draft?.adultParticipants ?? []).filter(a => a.id !== id));
 
   const handleOpenNewCouncil = () =>
-    setCouncilModal({ record: { id: `council-${Date.now()}`, ...EMPTY_COUNCIL() }, isNew: true });
+    setCouncilModal({ record: { id: `council-${Date.now()}`, ...EMPTY_COUNCIL(), programId: selectedId }, isNew: true });
   const handleOpenEditCouncil = (record: CouncilRecord) =>
     setCouncilModal({ record, isNew: false });
-  const handleSaveCouncil = (record: CouncilRecord) => {
-    setDraft(prev => {
-      if (!prev) return prev;
-      const exists = prev.councils.some(c => c.id === record.id);
-      const councils = exists ? prev.councils.map(c => c.id === record.id ? record : c) : [...prev.councils, record];
-      return { ...prev, councils };
-    });
+  const handleSaveCouncil = async (record: CouncilRecord) => {
+    const uid = auth.currentUser?.uid;
+    if (!uid) return;
+    const all = await readData<CouncilRecord & { userId: string }>('councils.json');
+    const rest = all.filter(c => c.id !== record.id);
+    await writeData('councils.json', [...rest, { ...record, userId: uid }]);
+    await loadCouncils();
     setCouncilModal(null);
   };
-  const handleDeleteCouncil = (id: string) => {
-    set('councils', (draft?.councils ?? []).filter(c => c.id !== id));
+  const handleDeleteCouncil = async (id: string) => {
+    const uid = auth.currentUser?.uid;
+    if (!uid) return;
+    const all = await readData<CouncilRecord & { userId: string }>('councils.json');
+    await writeData('councils.json', all.filter(c => c.id !== id));
+    await loadCouncils();
     setCouncilModal(null);
   };
 
@@ -578,17 +591,17 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                         </tr>
                       </thead>
                       <tbody>
-                        {draft.councils.length === 0 ? (
+                        {councils.length === 0 ? (
                           <tr><td colSpan={7} style={{ ...tdLight, padding: '28px 0', color: 'var(--text-muted)' }}>등록된 협의회가 없습니다</td></tr>
                         ) : (
-                          draft.councils.map(c => {
+                          councils.map(c => {
                             const majorColor = COUNCIL_MAJOR_COLORS[c.majorCategory] ?? { bg: '#F0F2F5', color: 'var(--text-muted)' };
                             const participantCount = c.participants.split(/[,、\s]+/).filter(Boolean).length;
                             return (
                               <tr key={c.id} onClick={() => handleOpenEditCouncil(c)} style={{ cursor: 'pointer' }}>
                                 <td style={{ ...tdLight, padding: '10px 8px' }}>{c.date}</td>
                                 <td style={{ ...tdLight, padding: '10px 8px' }}>
-                                  <span style={{ display: 'inline-block', padding: '2px 10px', borderRadius: 10, fontSize: 12, fontWeight: 600, background: majorColor.bg, color: majorColor.color }}>{c.majorCategory}</span>
+                                  <span style={{ display: 'inline-block', padding: '2px 10px', borderRadius: 10, fontSize: 12, fontWeight: 600, background: majorColor.color, color: '#fff' }}>{c.majorCategory}</span>
                                 </td>
                                 <td style={{ ...tdLight, padding: '10px 8px' }}>
                                   {c.minorCategory && (
