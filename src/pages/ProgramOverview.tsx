@@ -75,7 +75,7 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram,
         actions={
           <>
             <ActionButton variant="secondary" onClick={onOpenDetail}>프로그램 상세정보</ActionButton>
-            <CalendarPicker value={periodFilter} onChange={setPeriodFilter} placeholder="기간 선택"
+            <CalendarPicker align="right" value={periodFilter} onChange={setPeriodFilter} placeholder="기간 선택"
               style={{ width: 190, padding: '7px 12px', border: '1px solid #E7E7ED', borderRadius: 8, fontSize: 14, color: 'var(--text)', background: '#fff', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
           </>
         } />
