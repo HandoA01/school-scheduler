@@ -342,6 +342,16 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
   const welfareCnt = participants.filter(s => isWelfare(s)).length;
   const regularCnt = participants.length - welfareCnt;
 
+  // 학생/보호자 연락처: 최신 값은 currentGrade의 gradeData에 있고, 목록 저장용으로 평탄화된 최상위 필드는 예전 데이터엔 없을 수 있어 둘 다 확인
+  const studentTel = (s: Student) => {
+    const gd = (s as any).gradeData?.[(s as any).currentGrade];
+    return gd?.studentPhone || s.studentPhone || '';
+  };
+  const guardianTel = (s: Student) => {
+    const gd = (s as any).gradeData?.[(s as any).currentGrade];
+    return gd?.guardianPhone || s.contact || '';
+  };
+
   const totalExp  = useMemo(() => Object.values(draft?.monthlyExpenses ?? {}).reduce((s, v) => s + (parseFloat(v) || 0), 0), [draft]);
   const budgetNum = parseFloat(draft?.budget || '0') || 0;
   const execRate  = budgetNum > 0 ? Math.round((totalExp / budgetNum) * 100) : 0;
@@ -731,16 +741,16 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                               <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)' }}>{s.name}</div>
                               <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>{s.grade}-{s.cls}</div>
                             </div>
-                            {(s.studentPhone || s.contact) && (
+                            {(studentTel(s) || guardianTel(s)) && (
                               <div style={{ flexShrink: 0, textAlign: 'right', fontSize: 12 }}>
-                                {s.studentPhone && (
+                                {studentTel(s) && (
                                   <div style={{ color: 'var(--text-muted)' }}>
-                                    <span style={{ display: 'inline-block', width: 36, textAlign: 'right' }}>학생</span> : <span style={{ color: 'var(--text)' }}>{s.studentPhone}</span>
+                                    <span style={{ display: 'inline-block', width: 36, textAlign: 'right' }}>학생</span> : <span style={{ color: 'var(--text)' }}>{studentTel(s)}</span>
                                   </div>
                                 )}
-                                {s.contact && (
+                                {guardianTel(s) && (
                                   <div style={{ color: 'var(--text-muted)' }}>
-                                    <span style={{ display: 'inline-block', width: 36, textAlign: 'right' }}>보호자</span> : <span style={{ color: 'var(--text)' }}>{s.contact}</span>
+                                    <span style={{ display: 'inline-block', width: 36, textAlign: 'right' }}>보호자</span> : <span style={{ color: 'var(--text)' }}>{guardianTel(s)}</span>
                                   </div>
                                 )}
                               </div>
