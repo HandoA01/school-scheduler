@@ -120,6 +120,8 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
   const [adultNameInput, setAdultNameInput] = useState('');
   const [councilModal, setCouncilModal] = useState<{ record: CouncilRecord; isNew: boolean } | null>(null);
   const [councils, setCouncils] = useState<CouncilRecord[]>([]);
+  const [councilSelectMode, setCouncilSelectMode] = useState(false);
+  const [selectedCouncilIds, setSelectedCouncilIds] = useState<string[]>([]);
 
   const loadCouncils = async () => {
     const uid = auth.currentUser?.uid;
@@ -131,6 +133,8 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
   useEffect(() => {
     const p = programs.find(x => x.id === selectedId);
     if (p) { setDraft({ ...EMPTY_FORM(), ...p }); setShowUnsavedWarn(false); }
+    setCouncilSelectMode(false);
+    setSelectedCouncilIds([]);
     loadCouncils();
   }, [selectedId]);
 
@@ -187,6 +191,19 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
     await writeData('councils.json', all.filter(c => c.id !== id));
     await loadCouncils();
     setCouncilModal(null);
+  };
+  const toggleCouncilSelect = (id: string) =>
+    setSelectedCouncilIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
+  const handleDeleteSelectedCouncils = async () => {
+    if (selectedCouncilIds.length === 0) return;
+    if (!confirm(`선택한 협의회 ${selectedCouncilIds.length}건을 삭제할까요?`)) return;
+    const uid = auth.currentUser?.uid;
+    if (!uid) return;
+    const all = await readData<CouncilRecord & { userId: string }>('councils.json');
+    await writeData('councils.json', all.filter(c => !selectedCouncilIds.includes(c.id)));
+    await loadCouncils();
+    setSelectedCouncilIds([]);
+    setCouncilSelectMode(false);
   };
 
   const handleSave = async () => {
@@ -575,16 +592,30 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
 
                 {activeSubTab === 'council' && (
                   <div>
-                    <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
-                      <ActionButton variant="primary" onClick={handleOpenNewCouncil}>협의회 추가</ActionButton>
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginBottom: 12 }}>
+                      {councilSelectMode ? (
+                        <>
+                          <ActionButton variant="secondary" onClick={() => { setCouncilSelectMode(false); setSelectedCouncilIds([]); }}>취소</ActionButton>
+                          <ActionButton variant="danger" onClick={handleDeleteSelectedCouncils} disabled={selectedCouncilIds.length === 0}>
+                            선택 삭제{selectedCouncilIds.length > 0 ? ` (${selectedCouncilIds.length})` : ''}
+                          </ActionButton>
+                        </>
+                      ) : (
+                        <>
+                          <ActionButton variant="primary" onClick={handleOpenNewCouncil}>협의회 추가</ActionButton>
+                          <ActionButton variant="secondary" onClick={() => setCouncilSelectMode(true)}>삭제</ActionButton>
+                        </>
+                      )}
                     </div>
                     <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
                       <colgroup>
+                        {councilSelectMode && <col style={{ width: 36 }} />}
                         <col style={{ width: 128 }} /><col style={{ width: 105 }} /><col style={{ width: 140 }} /><col style={{ width: 135 }} />
                         <col /><col style={{ width: 140 }} /><col style={{ width: 135 }} />
                       </colgroup>
                       <thead>
                         <tr>
+                          {councilSelectMode && <th style={thLight} />}
                           {['날짜', '대분류', '중분류', '소분류', '회의 주제', '참여인원', '장소'].map(h => (
                             <th key={h} style={thLight}>{h}</th>
                           ))}
@@ -592,13 +623,18 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                       </thead>
                       <tbody>
                         {councils.length === 0 ? (
-                          <tr><td colSpan={7} style={{ ...tdLight, padding: '28px 0', color: 'var(--text-muted)' }}>등록된 협의회가 없습니다</td></tr>
+                          <tr><td colSpan={councilSelectMode ? 8 : 7} style={{ ...tdLight, padding: '28px 0', color: 'var(--text-muted)' }}>등록된 협의회가 없습니다</td></tr>
                         ) : (
                           councils.map(c => {
                             const majorColor = COUNCIL_MAJOR_COLORS[c.majorCategory] ?? { bg: '#F0F2F5', color: 'var(--text-muted)' };
                             const participantCount = c.participants.split(/[,、\s]+/).filter(Boolean).length;
                             return (
-                              <tr key={c.id} onClick={() => handleOpenEditCouncil(c)} style={{ cursor: 'pointer' }}>
+                              <tr key={c.id} onClick={() => councilSelectMode ? toggleCouncilSelect(c.id) : handleOpenEditCouncil(c)} style={{ cursor: 'pointer' }}>
+                                {councilSelectMode && (
+                                  <td style={{ ...tdLight, padding: '10px 8px', textAlign: 'center' }}>
+                                    <input type="checkbox" checked={selectedCouncilIds.includes(c.id)} onChange={() => toggleCouncilSelect(c.id)} onClick={e => e.stopPropagation()} style={{ accentColor: '#2A6EF0' }} />
+                                  </td>
+                                )}
                                 <td style={{ ...tdLight, padding: '10px 8px' }}>{c.date}</td>
                                 <td style={{ ...tdLight, padding: '10px 8px' }}>
                                   <span style={{ display: 'inline-block', padding: '2px 10px', borderRadius: 10, fontSize: 12, fontWeight: 600, background: majorColor.color, color: '#fff' }}>{c.majorCategory}</span>
