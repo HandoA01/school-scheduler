@@ -405,8 +405,12 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
     try {
       const all = await readData<FullStudent>('students.json');
       const now = new Date().toISOString().slice(0, 10);
+      const curGrade = draft.currentGrade ?? activeGrade;
+      const curGd = draft.gradeData?.[curGrade] ?? EMPTY_GRADE_INFO;
       const merged: FullStudent = {
         ...draft,
+        contact: curGd.guardianPhone ?? '',
+        studentPhone: curGd.studentPhone ?? '',
         detail: {
           ...EMPTY_DETAIL(),
           ...draft.detail,
