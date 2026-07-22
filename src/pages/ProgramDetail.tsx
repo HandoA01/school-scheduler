@@ -602,8 +602,8 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                         </>
                       ) : (
                         <>
-                          <ActionButton variant="secondary" onClick={() => setCouncilSelectMode(true)}>협의회 삭제</ActionButton>
                           <ActionButton variant="primary" onClick={handleOpenNewCouncil}>협의회 추가</ActionButton>
+                          <ActionButton variant="secondary" onClick={() => setCouncilSelectMode(true)}>삭제</ActionButton>
                         </>
                       )}
                     </div>
