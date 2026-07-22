@@ -509,9 +509,9 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                       <div style={{ ...fieldBox(), flex: '0 0 70px' }}><label style={labelS}>운영회기</label><input value={draft.operationSessions} onChange={e => set('operationSessions', e.target.value)} style={inputS} /></div>
                       <div style={fieldBox(2.6)}>
                         <label style={labelS}>참여인원(실인원)</label>
-                        <div style={{ display: 'flex', minWidth: 0, border: '1px solid #E7E7ED', borderRadius: 7, overflow: 'hidden' }}>
-                          {[['대상', welfareCnt], ['일반', regularCnt], ['성인', draft.adultParticipants.length]].map(([lbl, n], i) => (
-                            <div key={lbl as string} style={{ flex: 1, minWidth: 0, textAlign: 'center', padding: '8px 2px', borderLeft: i > 0 ? '1px solid #E7E7ED' : 'none' }}>
+                        <div style={{ display: 'flex', gap: 8, minWidth: 0 }}>
+                          {[['대상', welfareCnt], ['일반', regularCnt], ['성인', draft.adultParticipants.length]].map(([lbl, n]) => (
+                            <div key={lbl as string} style={{ flex: '0 1 72px', minWidth: 0, textAlign: 'center', padding: '8px 2px', border: '1px solid #E7E7ED', borderRadius: 7 }}>
                               <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>{lbl}</div>
                               <div style={{ fontSize: 17, fontWeight: 700, color: 'var(--text)' }}>{n}명</div>
                             </div>
@@ -673,7 +673,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
             </div>
 
             {/* 오른쪽: 저장/닫기 + 참여자 목록 */}
-            <div style={{ width: 260, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div style={{ width: 340, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
               <div style={{ display: 'flex', gap: 8 }}>
                 <button onClick={handleSave}
                   style={{ flex: 1, padding: '9px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 8, fontSize: 15, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
