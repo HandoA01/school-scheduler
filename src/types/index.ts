@@ -53,6 +53,8 @@ export interface Student {
   siblings: string; scholarship: boolean; programCount: string;
   afterSchool: string; homeVisit: string; summary: string;
   enrolled: boolean;
+  // 연락처 (현재 학년 GradeInfo에서 평탄화되어 저장됨 - 목록/참여자 표시용)
+  contact?: string; studentPhone?: string;
 }
 
 // ─── 학생 상세 (StudentFormModal) ────────────────────────────────────────────

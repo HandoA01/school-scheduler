@@ -698,7 +698,12 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                             <span style={{ flexShrink: 0, padding: '2px 10px', borderRadius: 10, fontSize: 12, fontWeight: 600, background: isWelfare(s) ? '#EBF2FF' : '#F0F2F5', color: isWelfare(s) ? '#2A6EF0' : 'var(--text-muted)' }}>
                               {isWelfare(s) ? '대상' : '일반'}
                             </span>
-                            {(s as any).contact && <span style={{ fontSize: 13, color: 'var(--text-muted)', flexShrink: 0 }}>{(s as any).contact}</span>}
+                            {(s.studentPhone || s.contact) && (
+                              <div style={{ flexShrink: 0, textAlign: 'right' }}>
+                                {s.studentPhone && <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>학생 : {s.studentPhone}</div>}
+                                {s.contact && <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>부모 : {s.contact}</div>}
+                              </div>
+                            )}
                             {editParticipants && (
                               <button onClick={() => removeParticipant(s.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#bbb', padding: '2px', display: 'flex', alignItems: 'center', flexShrink: 0 }}>
                                 <X size={13} />
