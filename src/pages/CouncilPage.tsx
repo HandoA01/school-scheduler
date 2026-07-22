@@ -14,7 +14,7 @@ import {
   COUNCIL_METHOD_OPTIONS, COUNCIL_MEETING_TYPE_OPTIONS, COUNCIL_RESULT_OPTIONS,
   EMPTY_COUNCIL, isWelfare,
 } from '../constants/program';
-import type { CouncilRecord, CouncilSubCategory, ProgramFile, AdultParticipant } from '../constants/program';
+import type { CouncilRecord, CouncilSubCategory, ProgramFile, AdultParticipant, ProgramRecord } from '../constants/program';
 
 const cardS: React.CSSProperties = { background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '12px 14px' };
 const statTh: React.CSSProperties = { padding: '8px 10px', background: '#F4F6FA', border: '1px solid #E7E7ED', fontSize: 13, color: 'var(--text-muted)', fontWeight: 600, textAlign: 'center' };
@@ -49,6 +49,7 @@ const CouncilPage: React.FC = () => {
   const [records, setRecords] = useState<CouncilRecord[]>([]);
   const [subCategories, setSubCategories] = useState<CouncilSubCategory[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
+  const [programs, setPrograms] = useState<ProgramRecord[]>([]);
   const [selected, setSelected] = useState<CouncilRecord>(blankCouncil);
 
   const [periodRange, setPeriodRange] = useState('');
@@ -70,14 +71,16 @@ const CouncilPage: React.FC = () => {
   const load = async () => {
     const uid = auth.currentUser?.uid;
     if (!uid) return;
-    const [allCouncils, allSubs, allStudents] = await Promise.all([
+    const [allCouncils, allSubs, allStudents, allPrograms] = await Promise.all([
       readData<CouncilRecord & { userId: string }>('councils.json'),
       readData<CouncilSubCategory>('councilSubCategories.json'),
       readData<Student & { userId: string }>('students.json'),
+      readData<ProgramRecord & { userId: string }>('programs.json'),
     ]);
     setRecords(allCouncils.filter(c => c.userId === uid || c.userId === ''));
     setSubCategories(allSubs.filter(s => s.userId === uid));
     setStudents(allStudents.filter(s => s.userId === uid || s.userId === ''));
+    setPrograms(allPrograms.filter(p => p.userId === uid || p.userId === ''));
   };
   useEffect(() => { load(); }, []);
 
@@ -174,23 +177,49 @@ const CouncilPage: React.FC = () => {
   };
   const removeFile = (id: string) => set('files', selected.files.filter(f => f.id !== id));
 
-  const participants = useMemo(() => students.filter(s => selected.participantStudentIds.includes(s.id)), [students, selected]);
+  // 프로그램에서 만든 협의회(programId 있음)는 그 프로그램의 참여자 목록을 그대로 보여줌
+  const linkedProgram = useMemo(() => programs.find(p => p.id === selected.programId) || null, [programs, selected.programId]);
+  const activeStudentIds = linkedProgram ? linkedProgram.participantStudentIds : selected.participantStudentIds;
+  const activeAdults = linkedProgram ? linkedProgram.adultParticipants : selected.adultParticipants;
+
+  const updateProgramParticipants = async (patch: Partial<Pick<ProgramRecord, 'participantStudentIds' | 'adultParticipants'>>) => {
+    if (!linkedProgram) return;
+    const uid = auth.currentUser?.uid;
+    if (!uid) return;
+    const all = await readData<ProgramRecord & { userId: string }>('programs.json');
+    const updated = all.map(p => p.id === linkedProgram.id ? { ...p, ...patch } : p);
+    await writeData('programs.json', updated);
+    setPrograms(prev => prev.map(p => p.id === linkedProgram.id ? { ...p, ...patch } : p));
+  };
+
+  const participants = useMemo(() => students.filter(s => activeStudentIds.includes(s.id)), [students, activeStudentIds]);
   const welfareCnt = participants.filter(s => isWelfare(s)).length;
   const regularCnt = participants.length - welfareCnt;
   const searchResults = useMemo(() => {
     if (!stuSearch.trim()) return [];
-    return students.filter(s => s.name.includes(stuSearch) && !selected.participantStudentIds.includes(s.id)).slice(0, 8);
-  }, [stuSearch, students, selected]);
-  const addParticipant = (id: string) => { set('participantStudentIds', [...selected.participantStudentIds, id]); setStuSearch(''); setShowStuDrop(false); };
-  const removeParticipant = (id: string) => set('participantStudentIds', selected.participantStudentIds.filter(x => x !== id));
+    return students.filter(s => s.name.includes(stuSearch) && !activeStudentIds.includes(s.id)).slice(0, 8);
+  }, [stuSearch, students, activeStudentIds]);
+  const addParticipant = (id: string) => {
+    if (linkedProgram) updateProgramParticipants({ participantStudentIds: [...activeStudentIds, id] });
+    else set('participantStudentIds', [...activeStudentIds, id]);
+    setStuSearch(''); setShowStuDrop(false);
+  };
+  const removeParticipant = (id: string) => {
+    if (linkedProgram) updateProgramParticipants({ participantStudentIds: activeStudentIds.filter(x => x !== id) });
+    else set('participantStudentIds', activeStudentIds.filter(x => x !== id));
+  };
   const handleAddAdult = () => {
     const name = adultNameInput.trim();
     if (!name) return;
     const newAdult: AdultParticipant = { id: `adult-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, name };
-    set('adultParticipants', [...selected.adultParticipants, newAdult]);
+    if (linkedProgram) updateProgramParticipants({ adultParticipants: [...activeAdults, newAdult] });
+    else set('adultParticipants', [...activeAdults, newAdult]);
     setAdultNameInput('');
   };
-  const handleRemoveAdult = (id: string) => set('adultParticipants', selected.adultParticipants.filter(a => a.id !== id));
+  const handleRemoveAdult = (id: string) => {
+    if (linkedProgram) updateProgramParticipants({ adultParticipants: activeAdults.filter(a => a.id !== id) });
+    else set('adultParticipants', activeAdults.filter(a => a.id !== id));
+  };
 
   return (
     <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
@@ -608,14 +637,14 @@ const CouncilPage: React.FC = () => {
                     <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
                       <input value={adultNameInput} onChange={e => setAdultNameInput(e.target.value)}
                         onKeyDown={e => { if (e.key === 'Enter') handleAddAdult(); }}
-                        placeholder="이름 입력 후 추가" style={{ ...inputS, fontSize: 14, flex: 1 }} />
+                        placeholder="이름 입력 후 추가" style={{ ...inputS, background: '#F4F6FA', border: '1px solid #F4F6FA', fontSize: 14, flex: 1 }} />
                       <ActionButton variant="primary" onClick={handleAddAdult}>추가</ActionButton>
                     </div>
                     <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
-                      {selected.adultParticipants.length === 0 ? (
+                      {activeAdults.length === 0 ? (
                         <div style={{ fontSize: 14, color: 'var(--text-muted)', textAlign: 'center', padding: '16px 0' }}>참여 성인 없음</div>
                       ) : (
-                        selected.adultParticipants.map(a => (
+                        activeAdults.map(a => (
                           <div key={a.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 2px', borderBottom: '1px solid #F5F5F5' }}>
                             <div style={{ width: 36, height: 36, borderRadius: '50%', background: '#9EB3C8', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                               <User size={18} color="#fff" />

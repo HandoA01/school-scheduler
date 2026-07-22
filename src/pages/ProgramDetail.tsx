@@ -714,7 +714,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                     <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
                       <input value={adultNameInput} onChange={e => setAdultNameInput(e.target.value)}
                         onKeyDown={e => { if (e.key === 'Enter') handleAddAdult(); }}
-                        placeholder="이름 입력 후 추가" style={{ ...inputS, fontSize: 14, flex: 1 }} />
+                        placeholder="이름 입력 후 추가" style={{ ...inputS, background: '#F4F6FA', border: '1px solid #F4F6FA', fontSize: 14, flex: 1 }} />
                       <ActionButton variant="primary" onClick={handleAddAdult}>추가</ActionButton>
                     </div>
                     <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
