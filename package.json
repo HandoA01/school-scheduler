@@ -2,11 +2,33 @@
   "name": "boksil-v4",
   "version": "1.0.0",
   "description": "School Teacher Dashboard",
+  "author": "gaeun1961",
   "main": "dist-electron/main.js",
   "scripts": {
     "dev": "concurrently \"vite\" \"timeout 3 > nul & electron .\"",
     "build": "tsc && vite build && electron-builder",
     "preview": "vite preview"
+  },
+  "build": {
+    "appId": "com.boksil.dashboard",
+    "productName": "복실이",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*"
+    ],
+    "win": {
+      "target": "nsis",
+      "executableName": "boksil"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "artifactName": "${productName}-Setup-${version}.${ext}"
+    }
   },
   "dependencies": {
     "date-fns": "^2.30.0",
