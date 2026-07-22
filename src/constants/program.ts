@@ -46,6 +46,14 @@ export interface CouncilSubCategory {
   color: string;
 }
 
+export interface InstructorLogRow {
+  date: string;
+  timeFrom: string;
+  timeTo: string;
+  hours: string;
+  content: string;
+}
+
 export interface ProgramRecord {
   id: string;
   categoryId: string;
@@ -67,6 +75,7 @@ export interface ProgramRecord {
   sessionDates: string[];
   attendance: Record<string, boolean[]>;
   attendanceNotes: Record<string, string>;
+  instructorLog: InstructorLogRow[];
   userId: string;
 }
 
@@ -128,6 +137,7 @@ export const EMPTY_FORM = (): Omit<ProgramRecord, 'id' | 'userId' | 'categoryId'
   memo: '', budget: '', monthlyExpenses: {}, participantStudentIds: [],
   adultParticipants: [], planFiles: [], resultFiles: [],
   sessionDates: Array(12).fill(''), attendance: {}, attendanceNotes: {},
+  instructorLog: Array.from({ length: 12 }, () => ({ date: '', timeFrom: '', timeTo: '', hours: '', content: '' })),
 });
 
 const parseOperationDate = (s: string): Date | null => {

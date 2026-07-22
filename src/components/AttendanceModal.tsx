@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useRef } from 'react';
 import type { Student } from '../types';
 import { CATEGORIES, isWelfare } from '../constants/program';
-import type { ProgramRecord } from '../constants/program';
+import type { ProgramRecord, InstructorLogRow } from '../constants/program';
 import ActionButton from './ActionButton';
 
 interface Props {
@@ -101,13 +101,27 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
   const [instructorContact, setInstructorContact] = useState(draft.instructorContact ?? '');
   const [instructorFee, setInstructorFee] = useState(draft.instructorFee ?? '');
 
+  const [activeTab, setActiveTab] = useState<'student' | 'instructor'>('student');
+  const [instructorLog, setInstructorLog] = useState<InstructorLogRow[]>(() => {
+    const d = draft.instructorLog ?? [];
+    const empty = (): InstructorLogRow => ({ date: '', timeFrom: '', timeTo: '', hours: '', content: '' });
+    return [...d, ...Array.from({ length: Math.max(0, MAX - d.length) }, empty)].slice(0, MAX);
+  });
+  const setLogField = (i: number, key: keyof InstructorLogRow, value: string) =>
+    setInstructorLog(prev => prev.map((r, j) => j === i ? { ...r, [key]: value } : r));
+  const totalHours = instructorLog.reduce((sum, r) => sum + (parseFloat(r.hours) || 0), 0);
+  const totalHoursLabel = totalHours ? (Number.isInteger(totalHours) ? String(totalHours) : totalHours.toFixed(1)) : '';
+
   const category = CATEGORIES.find(c => c.id === draft.categoryId);
+  const titleText = activeTab === 'student'
+    ? `[${category?.label ?? ''}] ${draft.name} 학생 출석부`
+    : `[${category?.label ?? ''}] ${draft.name} [강사 출근부 및 일지]`;
 
   const toggle = (rid: string, i: number) =>
     setAttendance(prev => ({ ...prev, [rid]: prev[rid].map((v, j) => j === i ? !v : v) }));
 
   const handleSave = () => {
-    onChange({ ...draft, sessionDates, attendance, attendanceNotes: notes, instructor, instructorContact, instructorFee });
+    onChange({ ...draft, sessionDates, attendance, attendanceNotes: notes, instructor, instructorContact, instructorFee, instructorLog });
     onClose();
   };
 
@@ -117,9 +131,18 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
 
         {/* 제목 + 저장/닫기 버튼 */}
         <div style={{ display: 'flex', alignItems: 'center', marginBottom: 14 }}>
-          <div style={{ flex: 1 }} />
+          <div style={{ flex: 1, display: 'flex' }}>
+            <div style={{ display: 'flex', background: '#F4F6FA', borderRadius: 8, padding: 2 }}>
+              {(['student', 'instructor'] as const).map(t => (
+                <button key={t} onClick={() => setActiveTab(t)}
+                  style={{ padding: '6px 14px', fontSize: 13, fontWeight: activeTab === t ? 700 : 400, borderRadius: 6, border: 'none', cursor: 'pointer', fontFamily: 'inherit', background: activeTab === t ? '#fff' : 'transparent', color: activeTab === t ? '#2A6EF0' : '#4B5563' }}>
+                  {t === 'student' ? '학생 출석부' : '강사 출석부'}
+                </button>
+              ))}
+            </div>
+          </div>
           <span style={{ fontSize: 19, fontWeight: 700, color: '#1a1a2e' }}>
-            [{category?.label ?? ''}] {draft.name} 학생 출석부
+            {titleText}
           </span>
           <div style={{ flex: 1, display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
             <ActionButton variant="primary" onClick={handleSave}>저장</ActionButton>
@@ -127,26 +150,38 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
           </div>
         </div>
 
-        {/* 강사 정보 박스 */}
-        <div style={{ display: 'flex', gap: 12, marginBottom: 14 }}>
-          <div style={{ flex: 1 }}>
-            <div style={{ fontSize: 13, fontWeight: 600, color: '#6B7280', marginBottom: 4 }}>강사명</div>
-            <input value={instructor} onChange={e => setInstructor(e.target.value)}
-              style={{ width: '100%', padding: '6px 10px', border: '1px solid #E7E7ED', borderRadius: 6, fontSize: 14, color: '#374151', background: '#fff', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
+        {activeTab === 'student' ? (
+          /* 강사 정보 박스 */
+          <div style={{ display: 'flex', gap: 12, marginBottom: 14 }}>
+            <div style={{ flex: 1 }}>
+              <div style={{ fontSize: 13, fontWeight: 600, color: '#6B7280', marginBottom: 4 }}>강사명</div>
+              <input value={instructor} onChange={e => setInstructor(e.target.value)}
+                style={{ width: '100%', padding: '6px 10px', border: '1px solid #E7E7ED', borderRadius: 6, fontSize: 14, color: '#374151', background: '#fff', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
+            </div>
+            <div style={{ flex: 1 }}>
+              <div style={{ fontSize: 13, fontWeight: 600, color: '#6B7280', marginBottom: 4 }}>강사 연락처</div>
+              <input value={instructorContact} onChange={e => setInstructorContact(e.target.value)} placeholder="010-0000-0000"
+                style={{ width: '100%', padding: '6px 10px', border: '1px solid #E7E7ED', borderRadius: 6, fontSize: 14, color: '#374151', background: '#fff', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
+            </div>
+            <div style={{ flex: 1 }}>
+              <div style={{ fontSize: 13, fontWeight: 600, color: '#6B7280', marginBottom: 4 }}>강사비</div>
+              <input value={instructorFee} onChange={e => setInstructorFee(e.target.value)} placeholder="1회기 당 00,000원"
+                style={{ width: '100%', padding: '6px 10px', border: '1px solid #E7E7ED', borderRadius: 6, fontSize: 14, color: '#374151', background: '#fff', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
+            </div>
           </div>
-          <div style={{ flex: 1 }}>
-            <div style={{ fontSize: 13, fontWeight: 600, color: '#6B7280', marginBottom: 4 }}>강사 연락처</div>
-            <input value={instructorContact} onChange={e => setInstructorContact(e.target.value)} placeholder="010-0000-0000"
-              style={{ width: '100%', padding: '6px 10px', border: '1px solid #E7E7ED', borderRadius: 6, fontSize: 14, color: '#374151', background: '#fff', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
+        ) : (
+          /* 표 제목 + 강사명 */
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
+              <span style={{ fontSize: 15, fontWeight: 700, color: '#1a1a2e' }}>{titleText}</span>
+            </div>
+            <span style={{ fontSize: 14, color: '#374151' }}>강사 : {instructor || '-'}</span>
           </div>
-          <div style={{ flex: 1 }}>
-            <div style={{ fontSize: 13, fontWeight: 600, color: '#6B7280', marginBottom: 4 }}>강사비</div>
-            <input value={instructorFee} onChange={e => setInstructorFee(e.target.value)} placeholder="1회기 당 00,000원"
-              style={{ width: '100%', padding: '6px 10px', border: '1px solid #E7E7ED', borderRadius: 6, fontSize: 14, color: '#374151', background: '#fff', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
-          </div>
-        </div>
+        )}
 
         {/* 테이블 */}
+        {activeTab === 'student' ? (
         <div style={{ overflowX: 'auto' }}>
           <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed', minWidth: 700 }}>
             <colgroup>
@@ -215,6 +250,78 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
             </tbody>
           </table>
         </div>
+        ) : (
+        <div style={{ overflowX: 'auto' }}>
+          <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed', minWidth: 900 }}>
+            <colgroup>
+              <col style={{ width: 50 }} />
+              <col style={{ width: 130 }} />
+              <col style={{ width: 80 }} />
+              <col style={{ width: 80 }} />
+              <col style={{ width: 70 }} />
+              <col />
+              <col style={{ width: 90 }} />
+              <col style={{ width: 90 }} />
+            </colgroup>
+            <thead>
+              <tr>
+                <th style={thS} rowSpan={2}>순번</th>
+                <th style={thS} rowSpan={2}>날짜(요일)</th>
+                <th style={thS} colSpan={3}>근무시간</th>
+                <th style={thS} rowSpan={2}>활동내용</th>
+                <th style={thS} colSpan={2}>확인 (싸인)</th>
+              </tr>
+              <tr>
+                <th style={{ ...thS, background: '#EBEDF0' }}>시작</th>
+                <th style={{ ...thS, background: '#EBEDF0' }}>종료</th>
+                <th style={{ ...thS, background: '#EBEDF0' }}>총시수</th>
+                <th style={{ ...thS, background: '#EBEDF0' }}>본인(강사)</th>
+                <th style={{ ...thS, background: '#EBEDF0' }}>담당자</th>
+              </tr>
+            </thead>
+            <tbody>
+              {instructorLog.slice(pageStart, pageStart + pageLen).map((row, i) => {
+                const idx = pageStart + i;
+                return (
+                  <tr key={idx}>
+                    <td style={tdS}>{idx + 1}</td>
+                    <td style={{ ...tdS, padding: 0 }}>
+                      <input value={row.date} onChange={e => setLogField(idx, 'date', e.target.value)} placeholder="00.0.00.(요일)"
+                        style={{ width: '100%', border: 'none', background: 'transparent', textAlign: 'center', fontSize: 13, fontWeight: 600, outline: 'none', fontFamily: 'inherit', padding: '5px 3px', color: '#2A6EF0', boxSizing: 'border-box' }} />
+                    </td>
+                    <td style={{ ...tdS, padding: 0 }}>
+                      <input value={row.timeFrom} onChange={e => setLogField(idx, 'timeFrom', e.target.value)} placeholder="00:00"
+                        style={{ width: '100%', border: 'none', background: 'transparent', textAlign: 'center', fontSize: 13, fontWeight: 600, outline: 'none', fontFamily: 'inherit', padding: '5px 3px', color: '#2A6EF0', boxSizing: 'border-box' }} />
+                    </td>
+                    <td style={{ ...tdS, padding: 0 }}>
+                      <input value={row.timeTo} onChange={e => setLogField(idx, 'timeTo', e.target.value)} placeholder="00:00"
+                        style={{ width: '100%', border: 'none', background: 'transparent', textAlign: 'center', fontSize: 13, fontWeight: 600, outline: 'none', fontFamily: 'inherit', padding: '5px 3px', color: '#2A6EF0', boxSizing: 'border-box' }} />
+                    </td>
+                    <td style={{ ...tdS, padding: 0 }}>
+                      <input value={row.hours} onChange={e => setLogField(idx, 'hours', e.target.value)} placeholder="0"
+                        style={{ width: '100%', border: 'none', background: 'transparent', textAlign: 'center', fontSize: 13, fontWeight: 700, outline: 'none', fontFamily: 'inherit', padding: '5px 3px', color: '#2A6EF0', boxSizing: 'border-box' }} />
+                    </td>
+                    <td style={{ ...tdS, padding: 0, textAlign: 'left' }}>
+                      <input value={row.content} onChange={e => setLogField(idx, 'content', e.target.value)} placeholder="활동내용 입력"
+                        style={{ width: '100%', border: 'none', background: 'transparent', textAlign: 'left', fontSize: 13, outline: 'none', fontFamily: 'inherit', padding: '5px 8px', color: '#2A6EF0', boxSizing: 'border-box' }} />
+                    </td>
+                    <td style={tdS} />
+                    <td style={tdS} />
+                  </tr>
+                );
+              })}
+              <tr>
+                <td style={{ ...tdS, fontWeight: 700, background: '#F8F9FB' }} colSpan={2}>계</td>
+                <td style={{ ...tdS, background: '#F8F9FB' }} />
+                <td style={{ ...tdS, background: '#F8F9FB' }} />
+                <td style={{ ...tdS, fontWeight: 700, background: '#F8F9FB', color: '#2A6EF0' }}>{totalHoursLabel}</td>
+                <td style={{ ...tdS, background: '#F8F9FB' }} />
+                <td style={{ ...tdS, background: '#F8F9FB' }} />
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        )}
 
         {totalPages > 1 && (
           <div style={{ display: 'flex', justifyContent: 'center', gap: 6, marginTop: 12 }}>
