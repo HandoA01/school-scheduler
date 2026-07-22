@@ -342,6 +342,16 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
   const welfareCnt = participants.filter(s => isWelfare(s)).length;
   const regularCnt = participants.length - welfareCnt;
 
+  // 학생/보호자 연락처: 최신 값은 currentGrade의 gradeData에 있고, 목록 저장용으로 평탄화된 최상위 필드는 예전 데이터엔 없을 수 있어 둘 다 확인
+  const studentTel = (s: Student) => {
+    const gd = (s as any).gradeData?.[(s as any).currentGrade];
+    return gd?.studentPhone || s.studentPhone || '';
+  };
+  const guardianTel = (s: Student) => {
+    const gd = (s as any).gradeData?.[(s as any).currentGrade];
+    return gd?.guardianPhone || s.contact || '';
+  };
+
   const totalExp  = useMemo(() => Object.values(draft?.monthlyExpenses ?? {}).reduce((s, v) => s + (parseFloat(v) || 0), 0), [draft]);
   const budgetNum = parseFloat(draft?.budget || '0') || 0;
   const execRate  = budgetNum > 0 ? Math.round((totalExp / budgetNum) * 100) : 0;
@@ -494,14 +504,14 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                       <div style={fieldBox(1)}><label style={labelS}>구분</label><select value={CATEGORIES.find(c => c.id === draft.categoryId)?.label ?? ''} onChange={e => handleDivisionChange(e.target.value)} style={{ ...inputS, cursor: 'pointer' }}>{DIVISION_OPTIONS.map(o => <option key={o}>{o}</option>)}</select></div>
                       <div style={fieldBox(0.7)}><label style={labelS}>년도</label><input value={draft.year} onChange={e => set('year', e.target.value)} style={inputS} /></div>
                     </div>
-                    <div style={{ display: 'flex', gap: 10 }}>
-                      <div style={fieldBox(1.3)}><label style={labelS}>운영기간</label><CalendarPicker value={draft.operationPeriod} onChange={v => set('operationPeriod', v)} style={inputS} /></div>
+                    <div style={{ display: 'flex', gap: 24 }}>
+                      <div style={fieldBox(1.7)}><label style={labelS}>운영기간</label><CalendarPicker value={draft.operationPeriod} onChange={v => set('operationPeriod', v)} style={inputS} /></div>
                       <div style={{ ...fieldBox(), flex: '0 0 70px' }}><label style={labelS}>운영회기</label><input value={draft.operationSessions} onChange={e => set('operationSessions', e.target.value)} style={inputS} /></div>
                       <div style={fieldBox(2.6)}>
                         <label style={labelS}>참여인원(실인원)</label>
-                        <div style={{ display: 'flex', minWidth: 0, border: '1px solid #E7E7ED', borderRadius: 7, overflow: 'hidden' }}>
-                          {[['대상', welfareCnt], ['일반', regularCnt], ['성인', draft.adultParticipants.length]].map(([lbl, n], i) => (
-                            <div key={lbl as string} style={{ flex: 1, minWidth: 0, textAlign: 'center', padding: '8px 2px', borderLeft: i > 0 ? '1px solid #E7E7ED' : 'none' }}>
+                        <div style={{ display: 'flex', gap: 8, minWidth: 0 }}>
+                          {[['대상', welfareCnt], ['일반', regularCnt], ['성인', draft.adultParticipants.length]].map(([lbl, n]) => (
+                            <div key={lbl as string} style={{ flex: '0 1 72px', minWidth: 0, textAlign: 'center', padding: '8px 2px', border: '1px solid #E7E7ED', borderRadius: 7 }}>
                               <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>{lbl}</div>
                               <div style={{ fontSize: 17, fontWeight: 700, color: 'var(--text)' }}>{n}명</div>
                             </div>
@@ -663,7 +673,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
             </div>
 
             {/* 오른쪽: 저장/닫기 + 참여자 목록 */}
-            <div style={{ width: 260, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div style={{ width: 340, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
               <div style={{ display: 'flex', gap: 8 }}>
                 <button onClick={handleSave}
                   style={{ flex: 1, padding: '9px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 8, fontSize: 15, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
@@ -731,15 +741,23 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                               <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)' }}>{s.name}</div>
                               <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>{s.grade}-{s.cls}</div>
                             </div>
+                            {(studentTel(s) || guardianTel(s)) && (
+                              <div style={{ flexShrink: 0, textAlign: 'right', fontSize: 12 }}>
+                                {studentTel(s) && (
+                                  <div style={{ color: 'var(--text-muted)' }}>
+                                    <span style={{ display: 'inline-block', width: 36, textAlign: 'right' }}>학생</span> : <span style={{ color: 'var(--text)' }}>{studentTel(s)}</span>
+                                  </div>
+                                )}
+                                {guardianTel(s) && (
+                                  <div style={{ color: 'var(--text-muted)' }}>
+                                    <span style={{ display: 'inline-block', width: 36, textAlign: 'right' }}>보호자</span> : <span style={{ color: 'var(--text)' }}>{guardianTel(s)}</span>
+                                  </div>
+                                )}
+                              </div>
+                            )}
                             <span style={{ flexShrink: 0, padding: '2px 10px', borderRadius: 10, fontSize: 12, fontWeight: 600, background: isWelfare(s) ? '#EBF2FF' : '#F0F2F5', color: isWelfare(s) ? '#2A6EF0' : 'var(--text-muted)' }}>
                               {isWelfare(s) ? '대상' : '일반'}
                             </span>
-                            {(s.studentPhone || s.contact) && (
-                              <div style={{ flexShrink: 0, textAlign: 'right' }}>
-                                {s.studentPhone && <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>학생 : {s.studentPhone}</div>}
-                                {s.contact && <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>부모 : {s.contact}</div>}
-                              </div>
-                            )}
                             {editParticipants && (
                               <button onClick={() => removeParticipant(s.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#bbb', padding: '2px', display: 'flex', alignItems: 'center', flexShrink: 0 }}>
                                 <X size={13} />
