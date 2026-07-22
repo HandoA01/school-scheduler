@@ -145,7 +145,11 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
             {titleText}
           </span>
           <div style={{ flex: 1, display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-            <ActionButton variant="primary" onClick={handleSave}>저장</ActionButton>
+            {activeTab === 'instructor' ? (
+              <ActionButton variant="primary" onClick={() => window.print()}>프린트</ActionButton>
+            ) : (
+              <ActionButton variant="primary" onClick={handleSave}>저장</ActionButton>
+            )}
             <ActionButton variant="secondary" onClick={onClose}>닫기</ActionButton>
           </div>
         </div>
@@ -265,21 +269,24 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
             </colgroup>
             <thead>
               <tr>
-                <th style={thS} rowSpan={2}>순번</th>
-                <th style={thS} rowSpan={2}>날짜(요일)</th>
+                <th style={thS}>순번</th>
+                <th style={thS}>날짜(요일)</th>
                 <th style={thS} colSpan={3}>근무시간</th>
-                <th style={thS} rowSpan={2}>활동내용</th>
+                <th style={thS}>활동내용</th>
                 <th style={thS} colSpan={2}>확인 (싸인)</th>
-              </tr>
-              <tr>
-                <th style={{ ...thS, background: '#EBEDF0' }}>시작</th>
-                <th style={{ ...thS, background: '#EBEDF0' }}>종료</th>
-                <th style={{ ...thS, background: '#EBEDF0' }}>총시수</th>
-                <th style={{ ...thS, background: '#EBEDF0' }}>본인(강사)</th>
-                <th style={{ ...thS, background: '#EBEDF0' }}>담당자</th>
               </tr>
             </thead>
             <tbody>
+              <tr>
+                <td style={{ ...tdS, fontStyle: 'italic', color: '#9CA3AF' }}>예시</td>
+                <td style={{ ...tdS, color: '#9CA3AF' }}>24. 7. 23. (화)</td>
+                <td style={{ ...tdS, color: '#9CA3AF' }}>시작</td>
+                <td style={{ ...tdS, color: '#9CA3AF' }}>종료</td>
+                <td style={{ ...tdS, color: '#9CA3AF' }}>총시수</td>
+                <td style={{ ...tdS, textAlign: 'left', paddingLeft: 8, color: '#9CA3AF' }}>삼각형의 외심, 일반 삼각형의 변의 길이</td>
+                <td style={{ ...tdS, color: '#9CA3AF' }}>본인(강사)</td>
+                <td style={{ ...tdS, color: '#9CA3AF' }}>담당자</td>
+              </tr>
               {instructorLog.slice(pageStart, pageStart + pageLen).map((row, i) => {
                 const idx = pageStart + i;
                 return (
