@@ -278,14 +278,14 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
             </thead>
             <tbody>
               <tr>
-                <td style={{ ...tdS, fontStyle: 'italic', color: '#6B7280', fontWeight: 600 }}>예시</td>
-                <td style={{ ...tdS, color: '#6B7280', fontWeight: 600 }}>24. 7. 23. (화)</td>
-                <td style={{ ...tdS, color: '#6B7280', fontWeight: 600 }}>시작</td>
-                <td style={{ ...tdS, color: '#6B7280', fontWeight: 600 }}>종료</td>
-                <td style={{ ...tdS, color: '#6B7280', fontWeight: 600 }}>총시수</td>
-                <td style={{ ...tdS, textAlign: 'left', paddingLeft: 8, color: '#6B7280', fontWeight: 600 }}>삼각형의 외심, 일반 삼각형의 변의 길이</td>
-                <td style={{ ...tdS, color: '#6B7280', fontWeight: 600 }}>본인(강사)</td>
-                <td style={{ ...tdS, color: '#6B7280', fontWeight: 600 }}>담당자</td>
+                <td style={{ ...tdS, fontStyle: 'italic', color: '#6B7280', fontWeight: 600, background: '#F4F6FA' }}>예시</td>
+                <td style={{ ...tdS, color: '#6B7280', fontWeight: 600, background: '#F4F6FA' }}>24. 7. 23. (화)</td>
+                <td style={{ ...tdS, color: '#6B7280', fontWeight: 600, background: '#F4F6FA' }}>시작</td>
+                <td style={{ ...tdS, color: '#6B7280', fontWeight: 600, background: '#F4F6FA' }}>종료</td>
+                <td style={{ ...tdS, color: '#6B7280', fontWeight: 600, background: '#F4F6FA' }}>총시수</td>
+                <td style={{ ...tdS, textAlign: 'left', paddingLeft: 8, color: '#6B7280', fontWeight: 600, background: '#F4F6FA' }}>삼각형의 외심, 일반 삼각형의 변의 길이</td>
+                <td style={{ ...tdS, color: '#6B7280', fontWeight: 600, background: '#F4F6FA' }}>본인(강사)</td>
+                <td style={{ ...tdS, color: '#6B7280', fontWeight: 600, background: '#F4F6FA' }}>담당자</td>
               </tr>
               {instructorLog.slice(pageStart, pageStart + pageLen).map((row, i) => {
                 const idx = pageStart + i;
