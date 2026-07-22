@@ -278,14 +278,14 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
             </thead>
             <tbody>
               <tr>
-                <td style={{ ...tdS, fontStyle: 'italic', color: '#9CA3AF' }}>예시</td>
-                <td style={{ ...tdS, color: '#9CA3AF' }}>24. 7. 23. (화)</td>
-                <td style={{ ...tdS, color: '#9CA3AF' }}>시작</td>
-                <td style={{ ...tdS, color: '#9CA3AF' }}>종료</td>
-                <td style={{ ...tdS, color: '#9CA3AF' }}>총시수</td>
-                <td style={{ ...tdS, textAlign: 'left', paddingLeft: 8, color: '#9CA3AF' }}>삼각형의 외심, 일반 삼각형의 변의 길이</td>
-                <td style={{ ...tdS, color: '#9CA3AF' }}>본인(강사)</td>
-                <td style={{ ...tdS, color: '#9CA3AF' }}>담당자</td>
+                <td style={{ ...tdS, fontStyle: 'italic', color: '#6B7280', fontWeight: 600 }}>예시</td>
+                <td style={{ ...tdS, color: '#6B7280', fontWeight: 600 }}>24. 7. 23. (화)</td>
+                <td style={{ ...tdS, color: '#6B7280', fontWeight: 600 }}>시작</td>
+                <td style={{ ...tdS, color: '#6B7280', fontWeight: 600 }}>종료</td>
+                <td style={{ ...tdS, color: '#6B7280', fontWeight: 600 }}>총시수</td>
+                <td style={{ ...tdS, textAlign: 'left', paddingLeft: 8, color: '#6B7280', fontWeight: 600 }}>삼각형의 외심, 일반 삼각형의 변의 길이</td>
+                <td style={{ ...tdS, color: '#6B7280', fontWeight: 600 }}>본인(강사)</td>
+                <td style={{ ...tdS, color: '#6B7280', fontWeight: 600 }}>담당자</td>
               </tr>
               {instructorLog.slice(pageStart, pageStart + pageLen).map((row, i) => {
                 const idx = pageStart + i;
@@ -293,23 +293,23 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
                   <tr key={idx}>
                     <td style={tdS}>{idx + 1}</td>
                     <td style={{ ...tdS, padding: 0 }}>
-                      <input value={row.date} onChange={e => setLogField(idx, 'date', e.target.value)} placeholder="00.0.00.(요일)"
+                      <input value={row.date} onChange={e => setLogField(idx, 'date', e.target.value)}
                         style={{ width: '100%', border: 'none', background: 'transparent', textAlign: 'center', fontSize: 13, fontWeight: 600, outline: 'none', fontFamily: 'inherit', padding: '5px 3px', color: '#2A6EF0', boxSizing: 'border-box' }} />
                     </td>
                     <td style={{ ...tdS, padding: 0 }}>
-                      <input value={row.timeFrom} onChange={e => setLogField(idx, 'timeFrom', e.target.value)} placeholder="00:00"
+                      <input value={row.timeFrom} onChange={e => setLogField(idx, 'timeFrom', e.target.value)}
                         style={{ width: '100%', border: 'none', background: 'transparent', textAlign: 'center', fontSize: 13, fontWeight: 600, outline: 'none', fontFamily: 'inherit', padding: '5px 3px', color: '#2A6EF0', boxSizing: 'border-box' }} />
                     </td>
                     <td style={{ ...tdS, padding: 0 }}>
-                      <input value={row.timeTo} onChange={e => setLogField(idx, 'timeTo', e.target.value)} placeholder="00:00"
+                      <input value={row.timeTo} onChange={e => setLogField(idx, 'timeTo', e.target.value)}
                         style={{ width: '100%', border: 'none', background: 'transparent', textAlign: 'center', fontSize: 13, fontWeight: 600, outline: 'none', fontFamily: 'inherit', padding: '5px 3px', color: '#2A6EF0', boxSizing: 'border-box' }} />
                     </td>
                     <td style={{ ...tdS, padding: 0 }}>
-                      <input value={row.hours} onChange={e => setLogField(idx, 'hours', e.target.value)} placeholder="0"
+                      <input value={row.hours} onChange={e => setLogField(idx, 'hours', e.target.value)}
                         style={{ width: '100%', border: 'none', background: 'transparent', textAlign: 'center', fontSize: 13, fontWeight: 700, outline: 'none', fontFamily: 'inherit', padding: '5px 3px', color: '#2A6EF0', boxSizing: 'border-box' }} />
                     </td>
                     <td style={{ ...tdS, padding: 0, textAlign: 'left' }}>
-                      <input value={row.content} onChange={e => setLogField(idx, 'content', e.target.value)} placeholder="활동내용 입력"
+                      <input value={row.content} onChange={e => setLogField(idx, 'content', e.target.value)}
                         style={{ width: '100%', border: 'none', background: 'transparent', textAlign: 'left', fontSize: 13, outline: 'none', fontFamily: 'inherit', padding: '5px 8px', color: '#2A6EF0', boxSizing: 'border-box' }} />
                     </td>
                     <td style={tdS} />
