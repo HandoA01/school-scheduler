@@ -3,10 +3,11 @@ import React from 'react';
 interface Props {
   title: string;
   breadcrumb: string[];
+  extra?: React.ReactNode;
   actions?: React.ReactNode;
 }
 
-const PageTitle: React.FC<Props> = ({ title, breadcrumb, actions }) => (
+const PageTitle: React.FC<Props> = ({ title, breadcrumb, extra, actions }) => (
   <div style={{ display: 'flex', flexDirection: 'column', flexShrink: 0, height: 60, boxSizing: 'border-box' }}>
     <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
       <span style={{ fontSize: 22, fontWeight: 700, color: 'var(--text)', lineHeight: 1 }}>{title}</span>
@@ -18,6 +19,7 @@ const PageTitle: React.FC<Props> = ({ title, breadcrumb, actions }) => (
           </React.Fragment>
         ))}
       </span>
+      {extra}
       {actions && <div style={{ marginLeft: 'auto', display: 'flex', gap: 8, alignItems: 'center' }}>{actions}</div>}
     </div>
     <div style={{ height: 1, background: 'var(--border)' }} />

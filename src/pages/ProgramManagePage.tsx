@@ -9,6 +9,8 @@ import ProgramDetail from './ProgramDetail';
 const ProgramManagePage: React.FC = () => {
   const [programs, setPrograms] = useState<ProgramRecord[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
+  const [view, setView] = useState<'overview' | 'detail'>('overview');
+  // 마지막으로 열어본 프로그램 id — 목록에서 "프로그램 상세정보"로 다시 들어오면 이걸 이어서 보여줌
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -51,19 +53,21 @@ const ProgramManagePage: React.FC = () => {
 
   return (
     <div style={{ display: 'flex', height: '100%', background: '#F4F6FA', overflow: 'hidden' }}>
-      {selectedId ? (
+      {view === 'detail' ? (
         <ProgramDetail
           programs={programs}
           students={students}
-          selectedId={selectedId}
+          selectedId={selectedId ?? ''}
           onSelectId={setSelectedId}
           onProgramsChange={setPrograms}
+          onClose={() => setView('overview')}
         />
       ) : (
         <ProgramOverview
           programs={programs}
           students={students}
-          onSelectProgram={setSelectedId}
+          onSelectProgram={id => { setSelectedId(id); setView('detail'); }}
+          onOpenDetail={() => setView('detail')}
         />
       )}
     </div>

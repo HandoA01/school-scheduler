@@ -8,6 +8,7 @@ interface Props {
   programs: ProgramRecord[];
   students: Student[];
   onSelectProgram: (id: string) => void;
+  onOpenDetail: () => void;
 }
 
 const ovTh: React.CSSProperties = {
@@ -19,7 +20,7 @@ const ovTd: React.CSSProperties = {
   fontSize: 14, textAlign: 'center', color: 'var(--text)', background: '#fff',
 };
 
-const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram }) => {
+const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram, onOpenDetail }) => {
   const ovMonth = (new Date().getMonth() + 1).toString();
   const filterCats: Record<string, boolean> = { '프로그램': true, '사례관리': true, '네트워크': true, '운영지원': true };
   const filterStatus: Record<string, boolean> = { '진행중': true, '계획중': true, '종료': false };
@@ -48,7 +49,15 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram 
 
   return (
     <div style={{ flex: 1, overflowY: 'auto', padding: '24px 28px' }}>
-      <PageTitle title="프로그램 관리" breadcrumb={['프로그램', '프로그램 관리']} />
+      <PageTitle title="프로그램 관리" breadcrumb={['프로그램', '프로그램 관리']}
+        extra={
+          <button onClick={onOpenDetail}
+            style={{ marginLeft: 14, background: 'none', border: 'none', padding: 0, fontSize: 14, color: 'var(--text-muted)', cursor: 'pointer', fontFamily: 'inherit' }}
+            onMouseEnter={e => (e.currentTarget as HTMLButtonElement).style.color = '#2A6EF0'}
+            onMouseLeave={e => (e.currentTarget as HTMLButtonElement).style.color = 'var(--text-muted)'}>
+            프로그램 상세정보
+          </button>
+        } />
 
       {/* 참여율 + 구분별 현황 (1:2 비율) */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 16, marginBottom: 16, alignItems: 'start' }}>
