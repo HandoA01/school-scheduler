@@ -781,7 +781,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                 )}
               </div>
 
-              <ActionButton variant="primary" onClick={() => setShowAttendance(true)} style={{ width: '100%', flexShrink: 0 }}>출석부</ActionButton>
+              <ActionButton variant="primary" onClick={() => setShowAttendance(true)} style={{ width: '100%', flexShrink: 0, padding: '13px 16px' }}>출석부</ActionButton>
               <ActionButton variant="danger" onClick={() => handleDeleteProgram(draft.id)} style={{ width: '100%', flexShrink: 0 }}>프로그램 삭제</ActionButton>
             </div>
           </div>
