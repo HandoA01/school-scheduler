@@ -505,7 +505,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                       <div style={fieldBox(0.7)}><label style={labelS}>년도</label><input value={draft.year} onChange={e => set('year', e.target.value)} style={inputS} /></div>
                     </div>
                     <div style={{ display: 'flex', gap: 10 }}>
-                      <div style={fieldBox(1.3)}><label style={labelS}>운영기간</label><CalendarPicker value={draft.operationPeriod} onChange={v => set('operationPeriod', v)} style={inputS} /></div>
+                      <div style={fieldBox(1.7)}><label style={labelS}>운영기간</label><CalendarPicker value={draft.operationPeriod} onChange={v => set('operationPeriod', v)} style={inputS} /></div>
                       <div style={{ ...fieldBox(), flex: '0 0 70px' }}><label style={labelS}>운영회기</label><input value={draft.operationSessions} onChange={e => set('operationSessions', e.target.value)} style={inputS} /></div>
                       <div style={fieldBox(2.6)}>
                         <label style={labelS}>참여인원(실인원)</label>
