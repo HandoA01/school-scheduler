@@ -68,7 +68,7 @@ const FileUploadField: React.FC<{
   return (
     <div style={{ flex: 1, minWidth: 0 }}>
       <label style={{ ...labelS, fontSize: 14 }}><span style={{ color: '#ef4444' }}>*</span>{label}</label>
-      <div style={{ border: '1px solid #E7E7ED', borderRadius: 8, overflow: 'hidden' }}>
+      <div style={{ border: '1px solid #E7E7ED', borderRadius: 8, overflow: 'hidden', background: '#F7F9FC' }}>
         {files.length === 0 ? (
           <div
             onDragOver={e => e.preventDefault()}
