@@ -731,15 +731,23 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                               <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)' }}>{s.name}</div>
                               <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>{s.grade}-{s.cls}</div>
                             </div>
+                            {(s.studentPhone || s.contact) && (
+                              <div style={{ flexShrink: 0, textAlign: 'right', fontSize: 12 }}>
+                                {s.studentPhone && (
+                                  <div style={{ color: 'var(--text-muted)' }}>
+                                    <span style={{ display: 'inline-block', width: 36, textAlign: 'right' }}>학생</span> : <span style={{ color: 'var(--text)' }}>{s.studentPhone}</span>
+                                  </div>
+                                )}
+                                {s.contact && (
+                                  <div style={{ color: 'var(--text-muted)' }}>
+                                    <span style={{ display: 'inline-block', width: 36, textAlign: 'right' }}>보호자</span> : <span style={{ color: 'var(--text)' }}>{s.contact}</span>
+                                  </div>
+                                )}
+                              </div>
+                            )}
                             <span style={{ flexShrink: 0, padding: '2px 10px', borderRadius: 10, fontSize: 12, fontWeight: 600, background: isWelfare(s) ? '#EBF2FF' : '#F0F2F5', color: isWelfare(s) ? '#2A6EF0' : 'var(--text-muted)' }}>
                               {isWelfare(s) ? '대상' : '일반'}
                             </span>
-                            {(s.studentPhone || s.contact) && (
-                              <div style={{ flexShrink: 0, textAlign: 'right' }}>
-                                {s.studentPhone && <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>학생 : {s.studentPhone}</div>}
-                                {s.contact && <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>부모 : {s.contact}</div>}
-                              </div>
-                            )}
                             {editParticipants && (
                               <button onClick={() => removeParticipant(s.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#bbb', padding: '2px', display: 'flex', alignItems: 'center', flexShrink: 0 }}>
                                 <X size={13} />
