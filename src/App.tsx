@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { auth, db } from "./firebase";
 import { onAuthStateChanged, User, signOut } from "firebase/auth";
-import { doc, getDoc } from "firebase/firestore";
+import { doc, getDoc, updateDoc } from "firebase/firestore";
 import AuthPage from "./AuthPage";
 import { Sidebar } from "./components/Sidebar";
 import { HomePage } from "./pages/HomePage";
@@ -14,6 +14,7 @@ import SettingsPage from "./pages/SettingsPage";
 import CouncilPage from "./pages/CouncilPage";
 import { useScheduleStore } from "./store/scheduleStore";
 import { useZoomControl } from "./hooks/useZoomControl";
+import { completeApprovedHandovers } from "./lib/handover";
 import type { UserProfile } from "./types";
 
 const placeholderPages: Record<string, string> = {
@@ -40,8 +41,19 @@ function App() {
         const snap = await getDoc(doc(db, 'users', u.uid));
         if (snap.exists()) {
           const data = snap.data() as UserProfile;
-          setProfile(data);
-          if (data.approved) loadSchedules(u.uid);
+          if (data.approved) {
+            const expired = data.role !== 'admin' && !!data.expiresAt && new Date(data.expiresAt).getTime() < Date.now();
+            if (expired) {
+              try { await updateDoc(doc(db, 'users', u.uid), { approved: false }); } catch { /* 규칙이 아직 안 맞아도 로그인 자체는 안 깨지도록 무시 */ }
+              setProfile({ ...data, approved: false });
+            } else {
+              setProfile(data);
+              loadSchedules(u.uid);
+              completeApprovedHandovers(u.uid);
+            }
+          } else {
+            setProfile(data);
+          }
         }
       }
       setLoading(false);
@@ -102,7 +114,7 @@ function App() {
 
       // 설정
       case 'settings':
-        return <SettingsPage />;
+        return <SettingsPage profile={profile} onProfileUpdate={setProfile} />;
 
       // 준비중 페이지
       default:

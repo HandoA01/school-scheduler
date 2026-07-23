@@ -4,15 +4,40 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   sendPasswordResetEmail,
+  updateEmail,
 } from "firebase/auth";
-import { doc, setDoc } from "firebase/firestore";
+import { doc, setDoc, getDoc } from "firebase/firestore";
 
 type Page = "login" | "signup" | "reset";
 interface LoginForm { id: string; password: string; }
 interface SignupForm { name: string; region: string; school: string; id: string; email: string; password: string; }
 
+// 구버전(아이디@school.app 가짜 이메일) 계정으로 로그인 성공 시, 비밀번호 찾기가 실제로 동작하도록
+// Auth 계정 이메일을 가입 당시 저장해둔 실제 이메일로 전환하고 아이디→이메일 매핑을 만들어둔다.
+async function migrateLegacyEmail(id: string) {
+  try {
+    const user = auth.currentUser;
+    if (!user) return;
+    const profileSnap = await getDoc(doc(db, "users", user.uid));
+    const realEmail = profileSnap.exists() ? (profileSnap.data() as { email?: string }).email : undefined;
+    if (!realEmail) return;
+    await updateEmail(user, realEmail);
+    await setDoc(doc(db, "usernames", id), { email: realEmail });
+  } catch {
+    // 전환 실패해도 이번 로그인 자체는 이미 성공했으니 무시 (다음 로그인 때 다시 시도됨)
+  }
+}
+
 async function firebaseLogin(id: string, password: string) {
-  return signInWithEmailAndPassword(auth, `${id}@school.app`, password);
+  const mapSnap = await getDoc(doc(db, "usernames", id));
+  if (mapSnap.exists()) {
+    const { email } = mapSnap.data() as { email: string };
+    return signInWithEmailAndPassword(auth, email, password);
+  }
+  // usernames 매핑이 없는 구버전 계정: 예전 방식으로 로그인 후 실제 이메일로 전환
+  const cred = await signInWithEmailAndPassword(auth, `${id}@school.app`, password);
+  await migrateLegacyEmail(id);
+  return cred;
 }
 async function firebaseSignup(form: SignupForm, uid: string) {
   await setDoc(doc(db, "users", uid), {
@@ -20,6 +45,7 @@ async function firebaseSignup(form: SignupForm, uid: string) {
     email: form.email, role: "user", approved: false,
     createdAt: new Date().toISOString(),
   });
+  await setDoc(doc(db, "usernames", form.id), { email: form.email });
 }
 
 function InputField({ label, type = "text", placeholder, value, onChange, onEnter }: {
@@ -139,7 +165,9 @@ function SignupPanel({ onGoLogin }: { onGoLogin: () => void }) {
     if (form.password.length < 6) { setError("비밀번호는 6자 이상이어야 합니다."); return; }
     setLoading(true);
     try {
-      const cred = await createUserWithEmailAndPassword(auth, `${form.id}@school.app`, form.password);
+      const idTaken = await getDoc(doc(db, "usernames", form.id));
+      if (idTaken.exists()) { setError("이미 사용 중인 아이디입니다."); setLoading(false); return; }
+      const cred = await createUserWithEmailAndPassword(auth, form.email, form.password);
       await firebaseSignup(form, cred.user.uid);
       alert(`회원가입 완료! ${form.name} 선생님, 환영합니다 🎉\n관리자 승인 후 이용 가능합니다.`);
       onGoLogin();
