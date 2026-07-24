@@ -209,7 +209,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
 
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-      <div style={{ background: '#f4f5f7', borderRadius: 20, width: '100%', maxWidth: 1000, maxHeight: '92vh', overflowY: 'auto', boxShadow: '0 24px 64px rgba(0,0,0,0.3)', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ background: '#fff', borderRadius: 20, width: '100%', maxWidth: 1200, height: '82.8vh', overflowY: 'auto', boxShadow: '0 24px 64px rgba(0,0,0,0.3)', display: 'flex', flexDirection: 'column' }}>
 
         {/* 헤더 */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '22px 28px 18px' }}>
@@ -224,7 +224,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
         </div>
 
         {/* 바디 */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 220px', gap: 16, padding: '0 24px 24px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 330px', gap: 16, padding: '0 24px 24px' }}>
           <div style={{ background: '#fff', borderRadius: 14, padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: 20 }}>
 
             {/* 학생명 검색 + 상담대상 */}
