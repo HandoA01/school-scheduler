@@ -11,9 +11,12 @@ export interface UserProfile {
   uid: string;
   name: string;
   school: string;
+  region?: string;
+  email?: string;
   id: string;
   role: string;
   approved: boolean;
+  expiresAt?: string;
 }
 
 export interface Schedule {

@@ -1,25 +1,33 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { db } from '../firebase';
 import { collection, getDocs, updateDoc, deleteDoc, doc } from 'firebase/firestore';
 import ActionButton from '../components/ActionButton';
+import {
+  listAllPendingClaims, listPendingApprovals, listCompletedHandovers,
+  approveHandover, rejectHandover, type HandoverRecord,
+} from '../lib/handover';
+import { s } from './admin/adminStyles';
+import { isEffectivelyApproved, daysLeft, type UserRecord } from './admin/adminLogic';
+import UsersSection from './admin/UsersSection';
+import HandoverSection from './admin/HandoverSection';
+import DeletionSection from './admin/DeletionSection';
+import PageTitle from '../components/PageTitle';
 
-interface UserRecord {
-  uid: string;
-  name: string;
-  school: string;
-  id: string;
-  role: string;
-  approved: boolean;
-  createdAt?: string;
-}
+type Tab = 'pending' | 'approved' | 'handoverRequests' | 'handoverCompleted' | 'deletion';
 
-type Tab = 'pending' | 'approved';
+const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
 
 const AdminPage: React.FC = () => {
   const [users, setUsers] = useState<UserRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<Tab>('pending');
   const [actionLoading, setActionLoading] = useState<string | null>(null);
+
+  const [pendingClaims, setPendingClaims] = useState<HandoverRecord[]>([]);
+  const [pendingApprovals, setPendingApprovals] = useState<HandoverRecord[]>([]);
+  const [completedHandovers, setCompletedHandovers] = useState<HandoverRecord[]>([]);
+  const [handoverLoading, setHandoverLoading] = useState(true);
+  const [handoverActionId, setHandoverActionId] = useState<string | null>(null);
 
   const fetchUsers = async () => {
     setLoading(true);
@@ -29,11 +37,35 @@ const AdminPage: React.FC = () => {
     setLoading(false);
   };
 
-  useEffect(() => { fetchUsers(); }, []);
+  const fetchHandovers = async () => {
+    setHandoverLoading(true);
+    const [claims, approvals, done] = await Promise.all([
+      listAllPendingClaims(), listPendingApprovals(), listCompletedHandovers(),
+    ]);
+    setPendingClaims(claims);
+    setPendingApprovals(approvals);
+    setCompletedHandovers(done);
+    setHandoverLoading(false);
+  };
+
+  const refreshAll = () => { fetchUsers(); fetchHandovers(); };
+
+  useEffect(() => { refreshAll(); }, []);
+
+  const usersByUid = useMemo(() => new Map(users.map(u => [u.uid, u])), [users]);
+  const pendingRows = useMemo(() => users.filter(u => !u.deleted && !isEffectivelyApproved(u)), [users]);
+  const approvedRows = useMemo(() => users.filter(u => !u.deleted && isEffectivelyApproved(u)), [users]);
+  const deletionRows = useMemo(() => users.filter(u => u.deleted), [users]);
+  const imminentCount = useMemo(
+    () => approvedRows.filter(u => u.expiresAt && daysLeft(u.expiresAt) <= 30).length,
+    [approvedRows],
+  );
+  const inFlightDepartureCount = pendingClaims.length + pendingApprovals.length;
 
   const handleApprove = async (uid: string) => {
     setActionLoading(uid + '_approve');
-    await updateDoc(doc(db, 'users', uid), { approved: true });
+    const expiresAt = new Date(Date.now() + ONE_YEAR_MS).toISOString();
+    await updateDoc(doc(db, 'users', uid), { approved: true, expiresAt });
     await fetchUsers();
     setActionLoading(null);
   };
@@ -46,14 +78,6 @@ const AdminPage: React.FC = () => {
     setActionLoading(null);
   };
 
-  const handleDelete = async (uid: string, name: string) => {
-    if (!confirm(`${name} 계정을 삭제할까요?`)) return;
-    setActionLoading(uid + '_delete');
-    await deleteDoc(doc(db, 'users', uid));
-    await fetchUsers();
-    setActionLoading(null);
-  };
-
   const handleRoleChange = async (uid: string, newRole: string) => {
     setActionLoading(uid + '_role');
     await updateDoc(doc(db, 'users', uid), { role: newRole });
@@ -61,144 +85,118 @@ const AdminPage: React.FC = () => {
     setActionLoading(null);
   };
 
-  const pendingUsers = users.filter(u => !u.approved);
-  const approvedUsers = users.filter(u => u.approved);
-  const displayList = tab === 'pending' ? pendingUsers : approvedUsers;
+  const handleExtend = async (uid: string, currentExpiresAt?: string) => {
+    setActionLoading(uid + '_extend');
+    const base = currentExpiresAt ? Math.max(Date.now(), new Date(currentExpiresAt).getTime()) : Date.now();
+    const next = new Date(base);
+    next.setFullYear(next.getFullYear() + 1);
+    await updateDoc(doc(db, 'users', uid), { expiresAt: next.toISOString() });
+    await fetchUsers();
+    setActionLoading(null);
+  };
+
+  const handleSoftDelete = async (uid: string, name: string) => {
+    if (!confirm(`${name} 계정을 삭제 처리할까요? 계정 정보는 데이터 무결성을 위해 보관되며, 목록에서만 제외됩니다.`)) return;
+    setActionLoading(uid + '_softdelete');
+    await updateDoc(doc(db, 'users', uid), { deleted: true, deletedAt: new Date().toISOString(), approved: false });
+    await fetchUsers();
+    setActionLoading(null);
+  };
+
+  const handleHardDelete = async (uid: string, name: string) => {
+    if (!confirm(`${name} 계정을 완전히 삭제할까요? 이 작업은 되돌릴 수 없습니다.`)) return;
+    setActionLoading(uid + '_harddelete');
+    await deleteDoc(doc(db, 'users', uid));
+    await fetchUsers();
+    setActionLoading(null);
+  };
+
+  const handleApproveHandover = async (id: string) => {
+    setHandoverActionId(id + '_approve');
+    await approveHandover(id);
+    await fetchHandovers();
+    setHandoverActionId(null);
+  };
+
+  const handleRejectHandover = async (id: string) => {
+    if (!confirm('이 인수인계 요청을 반려할까요? 다시 받기 대기 상태로 돌아갑니다.')) return;
+    setHandoverActionId(id + '_reject');
+    await rejectHandover(id);
+    await fetchHandovers();
+    setHandoverActionId(null);
+  };
+
+  const tabs: { key: Tab; label: string; count: number }[] = [
+    { key: 'pending', label: '승인 대기', count: pendingRows.length },
+    { key: 'approved', label: '승인된 유저', count: imminentCount },
+    { key: 'handoverRequests', label: '인수인계 요청', count: pendingApprovals.length },
+    { key: 'handoverCompleted', label: '인수인계 완료', count: completedHandovers.length },
+    { key: 'deletion', label: '삭제 관리', count: deletionRows.length },
+  ];
 
   return (
-    <div style={s.page}>
-      <div style={s.header}>
-        <div>
-          <h1 style={s.title}>어드민</h1>
-          <p style={s.subtitle}>사용자 계정을 관리하세요</p>
-        </div>
-        <ActionButton variant="secondary" onClick={fetchUsers}>새로고침</ActionButton>
-      </div>
+    <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
+      <PageTitle title="어드민" breadcrumb={['어드민']} actions={
+        <ActionButton variant="secondary" onClick={refreshAll}>새로고침</ActionButton>
+      } />
 
-      <div style={s.statsRow}>
+      <div style={{ ...s.statsRow, marginTop: 20 }}>
         <div style={s.statCard}>
-          <span style={s.statNum}>{pendingUsers.length}</span>
+          <span style={s.statNum}>{pendingRows.length}</span>
           <span style={s.statLabel}>승인 대기</span>
         </div>
         <div style={s.statCard}>
-          <span style={s.statNum}>{approvedUsers.length}</span>
+          <span style={s.statNum}>{approvedRows.length}</span>
           <span style={s.statLabel}>승인된 계정</span>
         </div>
         <div style={s.statCard}>
-          <span style={s.statNum}>{users.length}</span>
-          <span style={s.statLabel}>전체 계정</span>
+          <span style={s.statNum}>{imminentCount}</span>
+          <span style={s.statLabel}>권한 만료 임박</span>
+        </div>
+        <div style={s.statCard}>
+          <span style={s.statNum}>{inFlightDepartureCount}</span>
+          <span style={s.statLabel}>인계 미완료 퇴사</span>
         </div>
       </div>
 
       <div style={s.tabRow}>
-        <button style={{ ...s.tab, ...(tab === 'pending' ? s.tabActive : {}) }} onClick={() => setTab('pending')}>
-          승인 대기{pendingUsers.length > 0 && <span style={s.badge}>{pendingUsers.length}</span>}
-        </button>
-        <button style={{ ...s.tab, ...(tab === 'approved' ? s.tabActive : {}) }} onClick={() => setTab('approved')}>
-          승인된 유저
-        </button>
+        {tabs.map(t => (
+          <button key={t.key} style={{ ...s.tab, ...(tab === t.key ? s.tabActive : {}) }} onClick={() => setTab(t.key)}>
+            {t.label}{t.count > 0 && <span style={s.badge}>{t.count}</span>}
+          </button>
+        ))}
       </div>
 
-      <div style={s.tableWrap}>
-        {loading ? (
-          <div style={s.empty}>불러오는 중...</div>
-        ) : displayList.length === 0 ? (
-          <div style={s.empty}>
-            {tab === 'pending' ? '승인 대기 중인 계정이 없어요 ✅' : '승인된 계정이 없어요'}
-          </div>
-        ) : (
-          <table style={s.table}>
-            <thead>
-              <tr style={s.thead}>
-                <th style={s.th}>이름</th>
-                <th style={s.th}>학교</th>
-                <th style={s.th}>아이디</th>
-                <th style={s.th}>권한</th>
-                <th style={s.th}>작업</th>
-              </tr>
-            </thead>
-            <tbody>
-              {displayList.map(user => (
-                <tr key={user.uid} style={s.tr}>
-                  <td style={s.td}>
-                    <div style={s.nameCell}>
-                      <div style={s.avatar}>{user.name?.charAt(0) ?? '?'}</div>
-                      <span>{user.name}</span>
-                    </div>
-                  </td>
-                  <td style={s.td}>{user.school}</td>
-                  <td style={s.td}><span style={s.idBadge}>{user.id}</span></td>
-                  <td style={s.td}>
-                    {tab === 'approved' ? (
-                      <select
-                        value={user.role}
-                        onChange={e => handleRoleChange(user.uid, e.target.value)}
-                        disabled={actionLoading === user.uid + '_role'}
-                        style={{ ...s.select, color: user.role === 'admin' ? '#3b5bdb' : '#495057' }}
-                      >
-                        <option value="user">user</option>
-                        <option value="admin">admin</option>
-                      </select>
-                    ) : (
-                      <span style={{ ...s.roleBadge, background: user.role === 'admin' ? '#e7f5ff' : '#f8f9fa', color: user.role === 'admin' ? '#1971c2' : '#868e96' }}>
-                        {user.role ?? 'user'}
-                      </span>
-                    )}
-                  </td>
-                  <td style={s.td}>
-                    <div style={s.actionRow}>
-                      {tab === 'pending' ? (
-                        <>
-                          <ActionButton variant="primary" onClick={() => handleApprove(user.uid)} disabled={!!actionLoading}>
-                            {actionLoading === user.uid + '_approve' ? '처리 중...' : '승인'}
-                          </ActionButton>
-                          <ActionButton variant="danger" onClick={() => handleReject(user.uid)} disabled={!!actionLoading}>
-                            {actionLoading === user.uid + '_reject' ? '처리 중...' : '거절'}
-                          </ActionButton>
-                        </>
-                      ) : (
-                        <ActionButton variant="danger" onClick={() => handleDelete(user.uid, user.name)} disabled={!!actionLoading}>
-                          {actionLoading === user.uid + '_delete' ? '삭제 중...' : '삭제'}
-                        </ActionButton>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
+      {loading || handoverLoading ? (
+        <div style={s.tableWrap}><div style={s.empty}>불러오는 중...</div></div>
+      ) : tab === 'pending' || tab === 'approved' ? (
+        <UsersSection
+          sub={tab}
+          pendingRows={pendingRows}
+          approvedRows={approvedRows}
+          actionLoading={actionLoading}
+          onApprove={handleApprove}
+          onReject={handleReject}
+          onRoleChange={handleRoleChange}
+          onExtend={handleExtend}
+          onSoftDelete={handleSoftDelete}
+        />
+      ) : tab === 'handoverRequests' || tab === 'handoverCompleted' ? (
+        <HandoverSection
+          sub={tab === 'handoverRequests' ? 'requests' : 'completed'}
+          pendingClaims={pendingClaims}
+          pendingApprovals={pendingApprovals}
+          completed={completedHandovers}
+          usersByUid={usersByUid}
+          handoverActionId={handoverActionId}
+          onApprove={handleApproveHandover}
+          onReject={handleRejectHandover}
+        />
+      ) : (
+        <DeletionSection rows={deletionRows} actionLoading={actionLoading} onHardDelete={handleHardDelete} />
+      )}
     </div>
   );
 };
 
 export default AdminPage;
-
-const s: Record<string, React.CSSProperties> = {
-  page: { padding: '32px 36px', minHeight: '100%', fontFamily: "'Noto Sans KR', sans-serif", background: '#f0f2f5' },
-  header: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 28 },
-  title: { fontSize: 24, fontWeight: 700, color: '#1a1d23', marginBottom: 4 },
-  subtitle: { fontSize: 15, color: '#868e96' },
-  statsRow: { display: 'flex', gap: 16, marginBottom: 28 },
-  statCard: { background: '#fff', borderRadius: 12, padding: '16px 24px', display: 'flex', flexDirection: 'column', gap: 4, border: '1px solid #e8eaed', minWidth: 120 },
-  statNum: { fontSize: 28, fontWeight: 700, color: '#1a1d23', letterSpacing: '-0.5px' },
-  statLabel: { fontSize: 14, color: '#868e96' },
-  tabRow: { display: 'flex', gap: 4, marginBottom: 16, borderBottom: '2px solid #e8eaed' },
-  tab: { padding: '10px 20px', background: 'none', border: 'none', borderBottom: '2px solid transparent', marginBottom: -2, cursor: 'pointer', fontSize: 16, fontWeight: 500, color: '#868e96', fontFamily: 'inherit', display: 'flex', alignItems: 'center', gap: 8 },
-  tabActive: { color: '#3b5bdb', borderBottomColor: '#3b5bdb', fontWeight: 700 },
-  badge: { background: '#ff6b6b', color: '#fff', borderRadius: 10, padding: '1px 7px', fontSize: 13, fontWeight: 700 },
-  tableWrap: { background: '#fff', borderRadius: 14, border: '1px solid #e8eaed', overflow: 'hidden' },
-  table: { width: '100%', borderCollapse: 'collapse' },
-  thead: { background: '#f8f9fa' },
-  th: { padding: '12px 16px', textAlign: 'left' as const, fontSize: 14, fontWeight: 600, color: '#868e96', letterSpacing: '0.3px', textTransform: 'uppercase' as const, borderBottom: '1px solid #e8eaed' },
-  tr: { borderBottom: '1px solid #f1f3f5' },
-  td: { padding: '14px 16px', fontSize: 16, color: '#1a1d23', verticalAlign: 'middle' as const },
-  nameCell: { display: 'flex', alignItems: 'center', gap: 10 },
-  avatar: { width: 32, height: 32, borderRadius: '50%', background: '#3b5bdb', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 15, fontWeight: 700, flexShrink: 0 },
-  idBadge: { background: '#f1f3f5', color: '#495057', padding: '3px 10px', borderRadius: 6, fontSize: 14, fontFamily: 'monospace' },
-  roleBadge: { padding: '3px 10px', borderRadius: 6, fontSize: 14, fontWeight: 600 },
-  select: { padding: '5px 10px', border: '1px solid #e8eaed', borderRadius: 6, fontSize: 15, fontFamily: 'inherit', cursor: 'pointer', background: '#fff' },
-  actionRow: { display: 'flex', gap: 8 },
-  empty: { padding: '48px', textAlign: 'center', color: '#868e96', fontSize: 16 },
-};
