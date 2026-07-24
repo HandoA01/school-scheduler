@@ -7,6 +7,7 @@ import { Sidebar } from "./components/Sidebar";
 import { HomePage } from "./pages/HomePage";
 import StudentList from "./pages/StudentList";
 import CounselingPage from "./pages/CounselingPage";
+import HomeVisitPage from "./pages/HomeVisitPage";
 import AdminPage from "./pages/AdminPage";
 import ProgramManagePage from "./pages/ProgramManagePage";
 import ResourceLinkagePage from "./pages/ResourceLinkagePage";
@@ -19,7 +20,6 @@ import type { UserProfile } from "./types";
 
 const placeholderPages: Record<string, string> = {
   'students-case':     '사례관리',
-  'students-visit':    '가정방문',
   'network-local':     '지역자원',
   'program-attend':    '출석부 관리',
   'program-budget':    '예산 관리',
@@ -97,6 +97,8 @@ function App() {
         return <CounselingPage />;
       case 'students-resource':
         return <ResourceLinkagePage />;
+      case 'students-visit':
+        return <HomeVisitPage />;
 
       // 협의회
       case 'network':
