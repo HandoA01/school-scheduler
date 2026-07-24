@@ -115,7 +115,6 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
   const [stuSearch, setStuSearch]     = useState('');
   const [showStuDrop, setShowStuDrop] = useState(false);
   const [editParticipants, setEditParticipants] = useState(false);
-  const [activeTab, setActiveTab]     = useState<'detail' | 'sub'>('detail');
   const [showAttendance, setShowAttendance] = useState(false);
   const [activeSubTab, setActiveSubTab] = useState<'budget' | 'council'>('budget');
   const [participantView, setParticipantView] = useState<'student' | 'adult'>('student');
@@ -464,17 +463,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
         {/* 상단: 제목 + 탭 */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px', borderBottom: '1px solid #E7E7ED', flexShrink: 0, height: 48 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 0 }}>
-            <span style={{ fontSize: 20, fontWeight: 700, color: 'var(--text)', paddingRight: 20 }}>프로그램</span>
-            {(['detail', 'sub'] as const).map((tab, i) => {
-              const labels = ['프로그램 상세정보', '세부 프로그램'];
-              const active = activeTab === tab;
-              return (
-                <button key={tab} onClick={() => setActiveTab(tab)}
-                  style={{ padding: '0 16px', height: 48, fontSize: 15, fontWeight: active ? 600 : 400, cursor: 'pointer', background: 'none', border: 'none', color: active ? '#2A6EF0' : 'var(--text-muted)', borderBottom: active ? '2px solid #2A6EF0' : '2px solid transparent', fontFamily: 'inherit' }}>
-                  {labels[i]}
-                </button>
-              );
-            })}
+            <span style={{ fontSize: 20, fontWeight: 700, color: 'var(--text)', paddingRight: 20 }}>프로그램 상세정보</span>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
             <ActionButton variant="secondary" onClick={() => printSections(['program-basic-print', 'program-budget-council-print', 'program-participants-print'], `프로그램 - ${draft.name}`)}>프린터</ActionButton>
