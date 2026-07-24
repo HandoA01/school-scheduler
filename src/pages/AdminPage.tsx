@@ -11,6 +11,7 @@ import { isEffectivelyApproved, daysLeft, type UserRecord } from './admin/adminL
 import UsersSection from './admin/UsersSection';
 import HandoverSection from './admin/HandoverSection';
 import DeletionSection from './admin/DeletionSection';
+import PageTitle from '../components/PageTitle';
 
 type Tab = 'pending' | 'approved' | 'handoverRequests' | 'handoverCompleted' | 'deletion';
 
@@ -127,23 +128,19 @@ const AdminPage: React.FC = () => {
 
   const tabs: { key: Tab; label: string; count: number }[] = [
     { key: 'pending', label: '승인 대기', count: pendingRows.length },
-    { key: 'approved', label: '승인된 유저', count: approvedRows.length },
-    { key: 'handoverRequests', label: '인수인계 요청', count: inFlightDepartureCount },
+    { key: 'approved', label: '승인된 유저', count: imminentCount },
+    { key: 'handoverRequests', label: '인수인계 요청', count: pendingApprovals.length },
     { key: 'handoverCompleted', label: '인수인계 완료', count: completedHandovers.length },
     { key: 'deletion', label: '삭제 관리', count: deletionRows.length },
   ];
 
   return (
-    <div style={s.page}>
-      <div style={s.header}>
-        <div>
-          <h1 style={s.title}>어드민</h1>
-          <p style={s.subtitle}>사용자 계정과 권한, 인수인계, 퇴사 계정을 관리하세요.</p>
-        </div>
+    <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
+      <PageTitle title="어드민" breadcrumb={['어드민']} actions={
         <ActionButton variant="secondary" onClick={refreshAll}>새로고침</ActionButton>
-      </div>
+      } />
 
-      <div style={s.statsRow}>
+      <div style={{ ...s.statsRow, marginTop: 20 }}>
         <div style={s.statCard}>
           <span style={s.statNum}>{pendingRows.length}</span>
           <span style={s.statLabel}>승인 대기</span>

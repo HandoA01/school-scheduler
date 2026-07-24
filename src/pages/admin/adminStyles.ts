@@ -1,17 +1,13 @@
 import type React from 'react';
 
 export const s: Record<string, React.CSSProperties> = {
-  page: { padding: '32px 36px', minHeight: '100%', fontFamily: "'Noto Sans KR', sans-serif", background: '#f0f2f5' },
-  header: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 28 },
-  title: { fontSize: 24, fontWeight: 700, color: '#1a1d23', marginBottom: 4 },
-  subtitle: { fontSize: 15, color: '#868e96' },
   statsRow: { display: 'flex', gap: 16, marginBottom: 28 },
   statCard: { background: '#fff', borderRadius: 12, padding: '16px 24px', display: 'flex', flexDirection: 'column', gap: 4, border: '1px solid #e8eaed', minWidth: 120 },
   statNum: { fontSize: 28, fontWeight: 700, color: '#1a1d23', letterSpacing: '-0.5px' },
   statLabel: { fontSize: 14, color: '#868e96' },
   tabRow: { display: 'flex', gap: 4, marginBottom: 16, borderBottom: '2px solid #e8eaed' },
-  tab: { padding: '10px 20px', background: 'none', border: 'none', borderBottom: '2px solid transparent', marginBottom: -2, cursor: 'pointer', fontSize: 16, fontWeight: 500, color: '#868e96', fontFamily: 'inherit', display: 'flex', alignItems: 'center', gap: 8 },
-  tabActive: { color: '#3b5bdb', borderBottomColor: '#3b5bdb', fontWeight: 700 },
+  tab: { padding: '10px 20px', background: 'none', border: 'none', outline: 'none', borderBottom: '2px solid transparent', marginBottom: -2, cursor: 'pointer', fontSize: 16, fontWeight: 500, color: '#868e96', fontFamily: 'inherit', display: 'flex', alignItems: 'center', gap: 8 },
+  tabActive: { color: '#2A6EF0', borderBottomColor: '#2A6EF0', fontWeight: 700 },
   badge: { background: '#ff6b6b', color: '#fff', borderRadius: 10, padding: '1px 7px', fontSize: 13, fontWeight: 700 },
   tableWrap: { background: '#fff', borderRadius: 14, border: '1px solid #e8eaed', overflow: 'hidden' },
   table: { width: '100%', borderCollapse: 'collapse' },
