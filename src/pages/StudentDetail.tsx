@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { X, FileText } from 'lucide-react';
 import { auth } from '../firebase';
 import { readData, writeData, saveAttachment, readAttachmentBytes } from '../lib/storage';
+import { printSection } from '../lib/print';
 import type { Student, StudentFormData, GradeInfo, FamilyMember, CounselingRecord, SiblingRef } from '../types';
 import { EMPTY_GRADE_INFO, EMPTY_DETAIL } from '../constants/student';
 import type { ProgramRecord } from '../constants/program';
@@ -431,11 +432,8 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
     }
   };
 
-  const handlePrint = async () => {
-    if (!(window as any).electron?.savePDF) { alert('PDF 저장은 앱에서만 지원됩니다.'); return; }
-    const result = await (window as any).electron.savePDF();
-    if (result?.success) alert(`PDF 저장 완료!\n${result.filePath}`);
-    else if (!result?.canceled) alert('PDF 저장 실패: ' + result?.error);
+  const handlePrint = () => {
+    printSection('student-detail-print-area', `학생세부정보 - ${cur?.name ?? ''}`);
   };
 
   const cur = editMode ? draft : record;
@@ -534,7 +532,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
 
   return (
     <div style={{ position: 'fixed', top: 0, left: 'var(--sidebar-width)', right: 0, bottom: 0, background: 'var(--bg)', zIndex: 100, overflowY: 'auto' }}>
-      <div style={{ padding: '24px 28px 20px' }}>
+      <div id="student-detail-print-area" style={{ padding: '24px 28px 20px' }}>
         <div style={{ display: 'flex', flexDirection: 'column', flexShrink: 0, height: 60, boxSizing: 'border-box' }}>
           <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
             <span onClick={handleClose} style={{ fontSize: 22, fontWeight: 700, color: 'var(--text)', cursor: 'pointer', lineHeight: 1 }}>학생세부정보</span>

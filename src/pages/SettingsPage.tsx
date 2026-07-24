@@ -6,6 +6,7 @@ import {
   startHandover, cancelHandover, getMyPendingHandover,
   listClaimableHandovers, claimHandover, type HandoverRecord, type HandoverReason,
 } from '../lib/handover';
+import { normalizeSchool } from '../lib/normalize';
 import PageTitle from '../components/PageTitle';
 import ToggleSwitch from '../components/ToggleSwitch';
 import ActionButton from '../components/ActionButton';
@@ -53,7 +54,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
     setHandoverLoading(true);
     const [mine, list] = await Promise.all([
       getMyPendingHandover(uid),
-      listClaimableHandovers(profile.school),
+      listClaimableHandovers(normalizeSchool(profile.school)),
     ]);
     setMyHandover(mine);
     setClaimable(list.filter(h => h.fromUid !== uid));
@@ -68,7 +69,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
     if (!reason) { setFormError('상태(퇴사/인사이동)를 선택해주세요.'); return; }
     setFormError('');
     setHandoverBusy(true);
-    await startHandover(uid, profile.name, profile.school, profile.id, reason, successorName.trim() || undefined);
+    await startHandover(uid, profile.name, normalizeSchool(profile.school), profile.id, reason, successorName.trim() || undefined);
     setShowHandoverForm(false);
     setReason('');
     setSuccessorName('');
@@ -106,7 +107,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
     if (!uid) return;
     setSaving(true);
     setSaved(false);
-    const updates = { name, region, school, email };
+    const updates = { name, region, school: normalizeSchool(school), email };
     await updateDoc(doc(db, 'users', uid), updates);
     onProfileUpdate({ ...profile, ...updates });
     setSaving(false);
