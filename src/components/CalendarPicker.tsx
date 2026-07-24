@@ -7,6 +7,7 @@ interface Props {
   placeholder?: string;
   split?: boolean;
   singleDate?: boolean;
+  align?: 'left' | 'right';
 }
 
 const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
@@ -20,7 +21,7 @@ const parseD = (s: string): Date | null => {
   return isNaN(d.getTime()) ? null : d;
 };
 
-const CalendarPicker: React.FC<Props> = ({ value, onChange, style, placeholder, split, singleDate }) => {
+const CalendarPicker: React.FC<Props> = ({ value, onChange, style, placeholder, split, singleDate, align = 'left' }) => {
   const [show, setShow] = useState(false);
   const [vy, setVy] = useState(new Date().getFullYear());
   const [vm, setVm] = useState(new Date().getMonth());
@@ -132,7 +133,7 @@ const CalendarPicker: React.FC<Props> = ({ value, onChange, style, placeholder, 
       )}
       {show && (
         <div style={{
-          position: 'absolute', top: '100%', left: 0, zIndex: 200, marginTop: 4,
+          position: 'absolute', top: '100%', ...(align === 'right' ? { right: 0 } : { left: 0 }), zIndex: 200, marginTop: 4,
           background: '#fff', borderRadius: 12, padding: '16px 14px',
           boxShadow: '0 6px 24px rgba(0,0,0,0.13)', border: '1px solid #E7E7ED',
           width: 268, userSelect: 'none', fontFamily: 'inherit'

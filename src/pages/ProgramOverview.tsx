@@ -1,13 +1,16 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import type { Student } from '../types';
 import { CATEGORIES, isWelfare, getComputedStatus } from '../constants/program';
 import type { ProgramRecord } from '../constants/program';
 import PageTitle from '../components/PageTitle';
+import ActionButton from '../components/ActionButton';
+import CalendarPicker from '../components/CalendarPicker';
 
 interface Props {
   programs: ProgramRecord[];
   students: Student[];
   onSelectProgram: (id: string) => void;
+  onOpenDetail: () => void;
 }
 
 const ovTh: React.CSSProperties = {
@@ -19,10 +22,17 @@ const ovTd: React.CSSProperties = {
   fontSize: 14, textAlign: 'center', color: 'var(--text)', background: '#fff',
 };
 
-const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram }) => {
+const parseDate = (s: string): Date | null => {
+  const cleaned = s.trim().replace(/\./g, '-');
+  const d = new Date(cleaned);
+  return isNaN(d.getTime()) ? null : d;
+};
+
+const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram, onOpenDetail }) => {
   const ovMonth = (new Date().getMonth() + 1).toString();
   const filterCats: Record<string, boolean> = { '프로그램': true, '사례관리': true, '네트워크': true, '운영지원': true };
   const filterStatus: Record<string, boolean> = { '진행중': true, '계획중': true, '종료': false };
+  const [periodFilter, setPeriodFilter] = useState('');
 
   const catPrograms = (catId: string) => programs.filter(p => p.categoryId === catId);
 
@@ -40,15 +50,35 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram 
 
   const pct = (n: number, d: number) => d > 0 ? `${(n / d * 100).toFixed(1)}% (${d}/${n})` : '-';
 
+  const [filterFrom, filterTo] = periodFilter.split('~').map(s => s.trim());
+
   const filteredProgs = useMemo(() =>
     programs.filter(p => {
       const cat = CATEGORIES.find(c => c.id === p.categoryId);
-      return cat && filterCats[cat.label] && filterStatus[getComputedStatus(p.operationPeriod)];
-    }), [programs, filterCats, filterStatus]);
+      if (!cat || !filterCats[cat.label] || !filterStatus[getComputedStatus(p.operationPeriod)]) return false;
+      if (filterFrom || filterTo) {
+        const parts = (p.operationPeriod || '').split('~').map(s => s.trim());
+        const progStart = parseDate(parts[0] || '');
+        const progEnd = parts[1] ? parseDate(parts[1]) : progStart;
+        if (!progStart) return false;
+        const rangeFrom = filterFrom ? parseDate(filterFrom) : null;
+        const rangeTo = filterTo ? parseDate(filterTo) : rangeFrom;
+        if (rangeFrom && progEnd && progEnd < rangeFrom) return false;
+        if (rangeTo && progStart > rangeTo) return false;
+      }
+      return true;
+    }), [programs, filterCats, filterStatus, filterFrom, filterTo]);
 
   return (
     <div style={{ flex: 1, overflowY: 'auto', padding: '24px 28px' }}>
-      <PageTitle title="프로그램 관리" breadcrumb={['프로그램', '프로그램 관리']} />
+      <PageTitle title="프로그램 관리" breadcrumb={['프로그램', '프로그램 관리']}
+        actions={
+          <>
+            <ActionButton variant="secondary" onClick={onOpenDetail}>프로그램 상세정보</ActionButton>
+            <CalendarPicker align="right" value={periodFilter} onChange={setPeriodFilter} placeholder="기간 선택"
+              style={{ width: 190, padding: '7px 12px', border: '1px solid #E7E7ED', borderRadius: 8, fontSize: 14, color: 'var(--text)', background: '#fff', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
+          </>
+        } />
 
       {/* 참여율 + 구분별 현황 (1:2 비율) */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 16, marginBottom: 16, alignItems: 'start' }}>

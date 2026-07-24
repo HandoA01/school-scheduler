@@ -17,6 +17,7 @@ interface Props {
   selectedId: string;
   onSelectId: (id: string | null) => void;
   onProgramsChange: (programs: ProgramRecord[]) => void;
+  onClose: () => void;
 }
 
 const inputS: React.CSSProperties = {
@@ -104,7 +105,7 @@ const FileUploadField: React.FC<{
   );
 };
 
-const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSelectId, onProgramsChange }) => {
+const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSelectId, onProgramsChange, onClose }) => {
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set(CATEGORIES.map(c => c.id)));
   const [addingCatId, setAddingCatId] = useState<string | null>(null);
   const [newName, setNewName]         = useState('');
@@ -228,11 +229,13 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
 
   const handleClose = () => {
     if (isDirty) { setShowUnsavedWarn(true); return; }
-    onSelectId(null); setDraft(null); setShowUnsavedWarn(false);
+    setDraft(null); setShowUnsavedWarn(false);
+    onClose();
   };
 
   const handleForceClose = () => {
-    onSelectId(null); setDraft(null); setShowUnsavedWarn(false);
+    setDraft(null); setShowUnsavedWarn(false);
+    onClose();
   };
 
   const handleAddProgram = async (catId: string) => {
@@ -257,6 +260,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
     await writeData('programs.json', all.filter(p => p.id !== id));
     onProgramsChange(programs.filter(p => p.id !== id));
     onSelectId(null); setDraft(null);
+    onClose();
   };
 
   const toggleExpand = (id: string) =>
@@ -359,8 +363,6 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
   const balance   = budgetNum - totalExp;
   const curMonth  = (new Date().getMonth() + 1).toString();
 
-  if (!draft) return null;
-
   return (
     <>
       {/* 사이드바 */}
@@ -450,6 +452,13 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
         </div>
       </aside>
 
+      {!draft ? (
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10, background: '#F4F6FA' }}>
+          <span style={{ fontSize: 16, fontWeight: 600, color: 'var(--text-muted)' }}>선택된 프로그램이 없습니다</span>
+          <span style={{ fontSize: 14, color: 'var(--text-light)' }}>왼쪽 목록에서 프로그램을 선택하거나 + 버튼으로 새 프로그램을 추가해주세요</span>
+        </div>
+      ) : (
+      <>
       {/* 폼 영역 */}
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', background: '#F4F6FA', paddingTop: 24 }}>
         {/* 상단: 제목 + 탭 */}
@@ -829,6 +838,8 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
           onDelete={() => handleDeleteCouncil(councilModal.record.id)}
           onClose={() => setCouncilModal(null)}
         />
+      )}
+      </>
       )}
     </>
   );
