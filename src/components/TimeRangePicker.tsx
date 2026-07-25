@@ -49,8 +49,8 @@ const TimeRangePicker: React.FC<Props> = ({ value, onChange, open, onOpen, onClo
   return (
     <div ref={ref} style={{ position: 'relative', flex: '0 1 56px', minWidth: 56 }}>
       <button onClick={onOpen}
-        style={{ ...iS, padding: '4px 6px', cursor: 'pointer', textAlign: 'left', background: open ? '#eef2ff' : '#fff', borderColor: open ? '#3b5bdb' : '#e5e7eb' }}>
-        <span style={{ fontSize: 12, color: value ? '#1a1a2e' : '#9ca3af', whiteSpace: 'nowrap' }}>{display}</span>
+        style={{ ...iS, padding: '4px 6px', cursor: 'pointer', textAlign: 'left', background: open ? '#eef2ff' : iS.background, borderColor: open ? '#3b5bdb' : '#e5e7eb' }}>
+        <span style={{ fontSize: 14, color: value ? '#1a1a2e' : '#9ca3af', whiteSpace: 'nowrap' }}>{display}</span>
       </button>
       {open && (
         <div style={{ position: 'absolute', top: 'calc(100% + 4px)', left: 0, background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 12, boxShadow: '0 8px 24px rgba(0,0,0,0.12)', zIndex: 200, padding: 14, width: 220 }}>

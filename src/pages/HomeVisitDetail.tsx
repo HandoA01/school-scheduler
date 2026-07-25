@@ -9,20 +9,30 @@ import ActionButton from '../components/ActionButton';
 import {
   AttachmentsField, HousingSection, SitePhotosField,
   AfterSchoolSection, MealSection, FamilySection, OpinionSection, ResultActionsSection,
+  grayInputStyle,
 } from '../components/student/homevisit/InitialVisitSection';
+import {
+  RevisitPurposeSection, ServiceCheckSection, addServiceCheck, removeServiceCheck,
+  ChangeComparisonSection, ConsultSection, EvaluationSection,
+} from '../components/student/homevisit/RevisitSection';
+import {
+  CheckStatusSection, AbsenceReasonSection, LongTermResultSection,
+} from '../components/student/homevisit/LongTermAbsenceSection';
 
 interface Props {
   onClose: () => void;
   onSaved: () => void;
   students: Student[];
+  allRecords: HomeVisitRecord[];
   editingRecord?: HomeVisitRecord;
 }
 
-const Box: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
+const Box: React.FC<{ title: string; right?: React.ReactNode; children: React.ReactNode }> = ({ title, right, children }) => (
   <div style={{ background: '#fff', border: '1px solid var(--border)', borderRadius: 12, padding: '14px 16px' }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
       <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
       <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>{title}</span>
+      {right && <div style={{ marginLeft: 'auto', display: 'flex', gap: 6 }}>{right}</div>}
     </div>
     {children}
   </div>
@@ -50,7 +60,7 @@ function addressOf(s: Student): string {
   return gd?.address || '';
 }
 
-export default function HomeVisitDetail({ onClose, onSaved, students, editingRecord }: Props) {
+export default function HomeVisitDetail({ onClose, onSaved, students, allRecords, editingRecord }: Props) {
   const [form, setForm] = useState({ ...(editingRecord ?? EMPTY_HOME_VISIT_FORM) });
   const [saving, setSaving] = useState(false);
 
@@ -74,12 +84,14 @@ export default function HomeVisitDetail({ onClose, onSaved, students, editingRec
     setForm(prev => ({ ...prev, [key]: value }));
 
   const selectStudent = (s: Student) => {
+    const hasInitialVisit = allRecords.some(r => r.studentName === s.name && r.visitType === '초기방문' && r.id !== editingRecord?.id);
     setForm(prev => ({
       ...prev,
       studentName: s.name, grade: String(s.grade ?? ''), classNum: String(s.cls ?? ''), number: String(s.num ?? ''),
       studentPhone: studentPhoneOf(s) || prev.studentPhone,
       guardianPhone: guardianPhoneOf(s) || prev.guardianPhone,
       address: addressOf(s) || prev.address,
+      visitType: hasInitialVisit ? '재방문' : prev.visitType,
     }));
     setSearchQuery(s.name);
     setShowDropdown(false);
@@ -191,13 +203,13 @@ export default function HomeVisitDetail({ onClose, onSaved, students, editingRec
                     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,2fr) minmax(0,5fr)', gap: 10 }}>
                       <div>
                         <label style={lS}>방문구분</label>
-                        <select value={form.visitType} onChange={e => set('visitType', e.target.value as HomeVisitRecord['visitType'])} style={{ ...iS, cursor: 'pointer' }}>
+                        <select value={form.visitType} onChange={e => set('visitType', e.target.value as HomeVisitRecord['visitType'])} style={{ ...iS, cursor: 'pointer', background: '#e7edff', color: '#3b5bdb', fontWeight: 700 }}>
                           {VISIT_TYPE_OPTIONS.map(v => <option key={v} value={v}>{v}</option>)}
                         </select>
                       </div>
                       <div>
                         <label style={lS}>방문목적</label>
-                        <input value={form.purpose} onChange={e => set('purpose', e.target.value)} placeholder="입력" style={iS} />
+                        <input value={form.purpose} onChange={e => set('purpose', e.target.value)} placeholder="입력" style={{ ...iS, ...grayInputStyle }} />
                       </div>
                     </div>
                   </div>
@@ -208,11 +220,11 @@ export default function HomeVisitDetail({ onClose, onSaved, students, editingRec
                       <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                           <label style={{ fontSize: 12, fontWeight: 600, color: '#374151', flexShrink: 0 }}>학생</label>
-                          <input value={form.studentPhone} onChange={e => set('studentPhone', e.target.value)} placeholder="010-0000-0000" style={{ ...iS, fontSize: 12, width: 120 }} />
+                          <input value={form.studentPhone} onChange={e => set('studentPhone', e.target.value)} placeholder="010-0000-0000" style={{ ...iS, ...grayInputStyle, fontSize: 13, width: 120 }} />
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                           <label style={{ fontSize: 12, fontWeight: 600, color: '#374151', flexShrink: 0 }}>주양육자</label>
-                          <input value={form.guardianPhone} onChange={e => set('guardianPhone', e.target.value)} placeholder="010-0000-0000" style={{ ...iS, fontSize: 12, width: 120 }} />
+                          <input value={form.guardianPhone} onChange={e => set('guardianPhone', e.target.value)} placeholder="010-0000-0000" style={{ ...iS, ...grayInputStyle, fontSize: 13, width: 120 }} />
                         </div>
                       </div>
 
@@ -230,7 +242,7 @@ export default function HomeVisitDetail({ onClose, onSaved, students, editingRec
                           })}
                           {form.interviewTargets.includes('기타') && (
                             <input value={form.interviewTargetOther} onChange={e => set('interviewTargetOther', e.target.value)} placeholder="기타 입력"
-                              style={{ ...iS, width: 160 }} />
+                              style={{ ...iS, ...grayInputStyle, width: 160 }} />
                           )}
                         </div>
                       </div>
@@ -249,7 +261,7 @@ export default function HomeVisitDetail({ onClose, onSaved, students, editingRec
                           })}
                           {form.location === '기타' && (
                             <input value={form.locationOther} onChange={e => set('locationOther', e.target.value)} placeholder="기타 입력"
-                              style={{ ...iS, width: 200 }} />
+                              style={{ ...iS, ...grayInputStyle, width: 200 }} />
                           )}
                         </div>
                       </div>
@@ -259,12 +271,12 @@ export default function HomeVisitDetail({ onClose, onSaved, students, editingRec
                       <div>
                         <label style={lS}>방문일시</label>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                          <CalendarPicker singleDate value={form.date} onChange={v => set('date', v)} style={{ ...iS, padding: '5px 8px', width: 100, flexShrink: 0, fontSize: 12 }} />
+                          <CalendarPicker singleDate value={form.date} onChange={v => set('date', v)} style={{ ...iS, ...grayInputStyle, padding: '5px 8px', width: 100, flexShrink: 0, fontSize: 14 }} />
                           <TimeRangePicker value={form.timeFrom} onChange={v => set('timeFrom', v)}
-                            open={openPicker === 'from'} onOpen={() => setOpenPicker(openPicker === 'from' ? null : 'from')} onClose={() => setOpenPicker(null)} iS={iS} />
+                            open={openPicker === 'from'} onOpen={() => setOpenPicker(openPicker === 'from' ? null : 'from')} onClose={() => setOpenPicker(null)} iS={{ ...iS, ...grayInputStyle }} />
                           <span style={{ fontSize: 13, color: '#6b7280', whiteSpace: 'nowrap', flexShrink: 0 }}>부터</span>
                           <TimeRangePicker value={form.timeTo} onChange={v => set('timeTo', v)}
-                            open={openPicker === 'to'} onOpen={() => setOpenPicker(openPicker === 'to' ? null : 'to')} onClose={() => setOpenPicker(null)} iS={iS} />
+                            open={openPicker === 'to'} onOpen={() => setOpenPicker(openPicker === 'to' ? null : 'to')} onClose={() => setOpenPicker(null)} iS={{ ...iS, ...grayInputStyle }} />
                           <span style={{ fontSize: 13, color: '#6b7280', whiteSpace: 'nowrap', flexShrink: 0 }}>까지</span>
                           <div style={{ padding: '5px 8px', background: duration !== null ? '#3b5bdb' : '#e5e7eb', color: duration !== null ? '#fff' : '#9ca3af', borderRadius: 7, fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0, minWidth: 40, textAlign: 'center' }}>
                             {duration !== null ? `${duration}분` : '--분'}
@@ -275,8 +287,8 @@ export default function HomeVisitDetail({ onClose, onSaved, students, editingRec
                       <div>
                         <label style={lS}>동행자 (복지사를 제외한 인원)</label>
                         <div style={{ display: 'flex', gap: 8 }}>
-                          <input value={form.companionCount} onChange={e => set('companionCount', e.target.value)} placeholder="인원" style={{ ...iS, width: 80, fontSize: 13.5, padding: '4px 10px' }} />
-                          <input value={form.companionNames} onChange={e => set('companionNames', e.target.value)} placeholder="예) 담임교사, 1학년 부장" style={{ ...iS, fontSize: 13.5, padding: '4px 10px' }} />
+                          <input value={form.companionCount} onChange={e => set('companionCount', e.target.value)} placeholder="인원" style={{ ...iS, ...grayInputStyle, width: 80, fontSize: 15.5, padding: '4px 10px' }} />
+                          <input value={form.companionNames} onChange={e => set('companionNames', e.target.value)} placeholder="예) 담임교사, 1학년 부장" style={{ ...iS, ...grayInputStyle, fontSize: 15.5, padding: '4px 10px' }} />
                         </div>
                       </div>
                     </div>
@@ -285,7 +297,7 @@ export default function HomeVisitDetail({ onClose, onSaved, students, editingRec
                   {/* 주소 (학생 선택 시 자동 입력, 필요하면 직접 수정 가능) */}
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                     <label style={{ fontSize: 15, fontWeight: 600, color: '#374151', flexShrink: 0 }}>주소</label>
-                    <input value={form.address} onChange={e => set('address', e.target.value)} placeholder="입력" style={{ ...iS, flex: 1 }} />
+                    <input value={form.address} onChange={e => set('address', e.target.value)} placeholder="입력" style={{ ...iS, ...grayInputStyle, flex: 1 }} />
                   </div>
                 </div>
               </Box>
@@ -296,6 +308,24 @@ export default function HomeVisitDetail({ onClose, onSaved, students, editingRec
                   <Box title="2. 주거환경"><HousingSection form={form} set={set} /></Box>
                   <Box title="현장 사진"><SitePhotosField form={form} set={set} /></Box>
                 </>
+              )}
+
+              {form.visitType === '재방문' && (
+                <>
+                  <Box title="1. 재방문 목적 및 점검 사항"><RevisitPurposeSection form={form} set={set} /></Box>
+                  <Box title="2. 서비스 점검" right={
+                    <>
+                      <ActionButton variant="primary" onClick={() => addServiceCheck(form, set)} style={{ padding: '4px 12px', fontSize: 13 }}>추가</ActionButton>
+                      <ActionButton variant="secondary" onClick={() => removeServiceCheck(form, set)} style={{ padding: '4px 12px', fontSize: 13 }}>삭제</ActionButton>
+                    </>
+                  }>
+                    <ServiceCheckSection form={form} set={set} />
+                  </Box>
+                </>
+              )}
+
+              {form.visitType === '장기결석' && (
+                <Box title="2. 점검 결과"><CheckStatusSection form={form} set={set} /></Box>
               )}
             </div>
 
@@ -308,6 +338,24 @@ export default function HomeVisitDetail({ onClose, onSaved, students, editingRec
                   <Box title="5. 가정 내 생활 모습 및 보호자 요청사항"><FamilySection form={form} set={set} /></Box>
                   <Box title="6. 방문자 의견 (종합소견 및 향후계획)"><OpinionSection form={form} set={set} /></Box>
                   <Box title="가정방문 결과 조치사항"><ResultActionsSection form={form} set={set} /></Box>
+                </>
+              )}
+
+              {form.visitType === '재방문' && (
+                <>
+                  <Box title="3. 지난 방문 대비 변화 (이전 방문 시점과 비교)"><ChangeComparisonSection form={form} set={set} /></Box>
+                  <Box title="4. 금회 상담 및 개입내용"><ConsultSection form={form} set={set} /></Box>
+                  <Box title="5. 평가 및 향후 모니터링 계획"><EvaluationSection form={form} set={set} /></Box>
+                  <Box title="현장 사진"><SitePhotosField form={form} set={set} /></Box>
+                </>
+              )}
+
+              {form.visitType === '장기결석' && (
+                <>
+                  <Box title="결석사유 ※주된 사유에 체크"><AbsenceReasonSection form={form} set={set} /></Box>
+                  <Box title="가정방문 결과 조치사항"><LongTermResultSection form={form} set={set} /></Box>
+                  <Box title="현장 사진"><SitePhotosField form={form} set={set} /></Box>
+                  <Box title="첨부파일"><AttachmentsField form={form} set={set} /></Box>
                 </>
               )}
             </div>

@@ -226,4 +226,47 @@ export interface HomeVisitRecord {
   resultActions?: string[];        // 가정방문 결과 조치사항
   nextVisitDate?: string;          // 추후 재방문 예정일
   noNextVisitPlanned?: boolean;    // 재방문 계획 없음
+
+  // ─── 재방문 전용 ───────────────────────────────────────────────
+  revisitPurpose?: string[];       // 재방문 목적 및 점검 사항 (중복 가능)
+  revisitPurposeOther?: string;    // '기타' 선택 시 자유입력
+
+  serviceChecks?: { type: string; status: string; reason: string }[]; // 서비스 점검 목록
+
+  changeHousing?: string;          // 가. 주거/위생환경 변화
+  changeHousingDetail?: string;
+  changeParenting?: string;        // 나. 보호자 양육 태도 및 분위기 변화
+  changeParentingDetail?: string;
+  changeStudent?: string;          // 다. 학생 생활태도 변화
+  changeStudentDetail?: string;
+  changeAfterschool?: string;      // 라. 방과후/식사 환경 변화
+  changeAfterschoolDetail?: string;
+
+  consultSupportContent?: string;  // 제공 및 지원 내용
+  consultInterview?: string;       // 보호자/학생 면담
+
+  goalAchievement?: string;        // 목표 달성도 평가
+  futureActions?: string[];        // 향후 조치사항 (중복 가능)
+  futureActionReason?: string;     // '개입 변경 및 수정' 이유
+  nextVisitPlanDate?: string;      // '차기 재방문 계획' 예정일
+  nextVisitPlanReason?: string;    // '차기 재방문 계획' 사유
+
+  // ─── 장기결석 전용 ───────────────────────────────────────────────
+  absenceStartDate?: string;       // 무단결석 시작일
+  studentResiding?: string;        // 학생 거주 여부: 주소지에 거주하고 있음/거주하지 않음
+  homeEnvironmentNote?: string;    // 가정 환경 (방문자가 확인한 가정환경)
+  studentInterviewNote?: string;   // 학생 면담 (학생의 신체 발달 등 외관)
+  guardianInterviewNote?: string;  // 보호자 면담 (향후 계획)
+
+  absenceReasonHome?: string[];         // 결석사유 - 가사
+  absenceReasonHomeOther?: string;
+  absenceReasonConduct?: string[];      // 결석사유 - 품행
+  absenceReasonConductOther?: string;
+  absenceReasonMaladapt?: string[];     // 결석사유 - 부적응
+  absenceReasonMaladaptOther?: string;
+  absenceReasonEtc?: string[];          // 결석사유 - 기타
+  absenceReasonEtcOther?: string;
+
+  longTermResultActions?: string[];     // 가정방문 결과 조치사항
+  longTermResultNote?: string;          // 기타 조치사항 기재
 }

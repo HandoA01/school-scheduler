@@ -304,6 +304,7 @@ const HomeVisitPage: React.FC = () => {
           onClose={closeModal}
           onSaved={loadData}
           students={students}
+          allRecords={records}
           editingRecord={editingRecord ?? undefined}
         />
       )}

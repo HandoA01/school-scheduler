@@ -16,15 +16,18 @@ export interface SectionProps {
   set: <K extends keyof HomeVisitForm>(key: K, value: HomeVisitForm[K]) => void;
 }
 
-const lS: React.CSSProperties = { fontSize: 15, fontWeight: 600, color: '#374151', marginBottom: 6, display: 'block' };
-const iS: React.CSSProperties = {
+export const lS: React.CSSProperties = { fontSize: 15, fontWeight: 600, color: '#374151', marginBottom: 6, display: 'block' };
+export const iS: React.CSSProperties = {
   width: '100%', padding: '5px 12px', border: '1.5px solid #e5e7eb',
   borderRadius: 8, fontSize: 15, fontFamily: 'inherit', outline: 'none',
   background: '#fff', boxSizing: 'border-box' as const,
 };
-const taS: React.CSSProperties = { ...iS, padding: '4px 10px', fontSize: 13.5, minHeight: 64, resize: 'vertical', lineHeight: 1.5 };
+export const taS: React.CSSProperties = { ...iS, padding: '4px 10px', fontSize: 13.5, minHeight: 64, resize: 'vertical', lineHeight: 1.5 };
 
-const chipStyle = (active: boolean, danger: boolean): React.CSSProperties => ({
+// 사람이 직접 타이핑하는 입력칸(선택형 칩의 비활성 배경색과 동일하게 맞춤) — iS/taS와 함께 스프레드해서 사용
+export const grayInputStyle: React.CSSProperties = { background: '#f9fafb', border: '1.5px solid #e5e7eb' };
+
+export const chipStyle = (active: boolean, danger: boolean): React.CSSProperties => ({
   padding: '5px 10px', borderRadius: 14, fontSize: 13.5, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit',
   whiteSpace: 'nowrap',
   border: `1.5px solid ${active ? (danger ? '#ef4444' : '#3b5bdb') : '#e5e7eb'}`,
@@ -32,7 +35,7 @@ const chipStyle = (active: boolean, danger: boolean): React.CSSProperties => ({
   color: active ? (danger ? '#ef4444' : '#3b5bdb') : '#9ca3af',
 });
 
-const MultiToggle: React.FC<{ options: string[]; value: string[]; onChange: (v: string[]) => void; danger?: string[] }> = ({ options, value, onChange, danger = [] }) => (
+export const MultiToggle: React.FC<{ options: string[]; value: string[]; onChange: (v: string[]) => void; danger?: string[] }> = ({ options, value, onChange, danger = [] }) => (
   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
     {options.map(opt => {
       const active = value.includes(opt);
@@ -45,7 +48,7 @@ const MultiToggle: React.FC<{ options: string[]; value: string[]; onChange: (v: 
   </div>
 );
 
-const SingleToggle: React.FC<{ options: string[]; value: string; onChange: (v: string) => void }> = ({ options, value, onChange }) => (
+export const SingleToggle: React.FC<{ options: string[]; value: string; onChange: (v: string) => void }> = ({ options, value, onChange }) => (
   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
     {options.map(opt => {
       const active = value === opt;
@@ -60,7 +63,7 @@ const SingleToggle: React.FC<{ options: string[]; value: string; onChange: (v: s
 
 // 선택항목(칩) 앞에 라벨을 같은 줄 왼쪽에 붙여서 보여주는 행
 // 라벨을 고정폭으로 줘야 줄마다 글자수가 달라도 그 뒤 선택칸 그리드가 항상 같은 x좌표에서 시작한다
-const LabeledRow: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
+export const LabeledRow: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
   <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
     <span style={{ fontSize: 15, fontWeight: 600, color: '#374151', flexShrink: 0, width: 150, whiteSpace: 'nowrap' as const }}>{label}</span>
     <div style={{ flex: 1 }}>{children}</div>
@@ -135,11 +138,11 @@ export const HousingSection: React.FC<SectionProps> = ({ form, set }) => (
       <label style={lS}>주거시설</label>
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
         <span style={{ fontSize: 14, color: '#6b7280' }}>평수(약)</span>
-        <input value={form.housingPyeong ?? ''} onChange={e => set('housingPyeong', e.target.value)} placeholder="00" style={{ ...iS, width: 70, fontSize: 13.5, padding: '4px 10px' }} />
+        <input value={form.housingPyeong ?? ''} onChange={e => set('housingPyeong', e.target.value)} placeholder="00" style={{ ...iS, ...grayInputStyle, width: 70, fontSize: 13.5, padding: '4px 10px' }} />
         <span style={{ fontSize: 14, color: '#6b7280' }}>평 · 방</span>
-        <input value={form.housingRoomCount ?? ''} onChange={e => set('housingRoomCount', e.target.value)} placeholder="0" style={{ ...iS, width: 60, fontSize: 13.5, padding: '4px 10px' }} />
+        <input value={form.housingRoomCount ?? ''} onChange={e => set('housingRoomCount', e.target.value)} placeholder="0" style={{ ...iS, ...grayInputStyle, width: 60, fontSize: 13.5, padding: '4px 10px' }} />
         <span style={{ fontSize: 14, color: '#6b7280' }}>개</span>
-        <input value={form.housingRoomDetail ?? ''} onChange={e => set('housingRoomDetail', e.target.value)} placeholder="예) 주방,거실 각 1개 / 거실 없는 주방" style={{ ...iS, flex: 1, minWidth: 160, fontSize: 13.5, padding: '4px 10px' }} />
+        <input value={form.housingRoomDetail ?? ''} onChange={e => set('housingRoomDetail', e.target.value)} placeholder="예) 주방,거실 각 1개 / 거실 없는 주방" style={{ ...iS, ...grayInputStyle, flex: 1, minWidth: 160, fontSize: 13.5, padding: '4px 10px' }} />
       </div>
       <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', marginTop: 10 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -157,7 +160,7 @@ export const HousingSection: React.FC<SectionProps> = ({ form, set }) => (
       </div>
     </div>
     <LabeledRow label="특이사항">
-      <input value={form.housingNote ?? ''} onChange={e => set('housingNote', e.target.value)} placeholder="가정 내 특이한 점, 주변환경, 대중교통 접근성 등 기술" style={{ ...iS, fontSize: 13.5, padding: '4px 10px' }} />
+      <input value={form.housingNote ?? ''} onChange={e => set('housingNote', e.target.value)} placeholder="가정 내 특이한 점, 주변환경, 대중교통 접근성 등 기술" style={{ ...iS, ...grayInputStyle, fontSize: 13.5, padding: '4px 10px' }} />
     </LabeledRow>
   </div>
 );
@@ -250,7 +253,7 @@ export const FamilySection: React.FC<SectionProps> = ({ form, set }) => (
   <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
     <div>
       <label style={lS}>가정 내 학생의 모습, 표현하는 감정</label>
-      <textarea value={form.familyMood ?? ''} onChange={e => set('familyMood', e.target.value)} rows={1} style={{ ...taS, minHeight: 0 }} />
+      <textarea value={form.familyMood ?? ''} onChange={e => set('familyMood', e.target.value)} rows={1} style={{ ...taS, ...grayInputStyle, minHeight: 0 }} />
     </div>
     <div>
       <label style={lS}>
@@ -262,7 +265,7 @@ export const FamilySection: React.FC<SectionProps> = ({ form, set }) => (
         상세 서술: <span style={{ color: '#9ca3af' }}>(위 체크된 내용을 바탕으로 구체적인 상황 및 보호자의 주요 발언 기재)</span>
       </div>
       <textarea value={form.familyNeedsDetail ?? ''} onChange={e => set('familyNeedsDetail', e.target.value)}
-        style={{ ...taS, minHeight: 54 }} />
+        style={{ ...taS, ...grayInputStyle, minHeight: 54 }} />
     </div>
   </div>
 );
@@ -270,7 +273,7 @@ export const FamilySection: React.FC<SectionProps> = ({ form, set }) => (
 // ─── 6. 방문자 의견 ───────────────────────────────────────────────────────────
 
 export const OpinionSection: React.FC<SectionProps> = ({ form, set }) => (
-  <textarea value={form.visitorOpinion ?? ''} onChange={e => set('visitorOpinion', e.target.value)} style={{ ...taS, minHeight: 54 }} />
+  <textarea value={form.visitorOpinion ?? ''} onChange={e => set('visitorOpinion', e.target.value)} style={{ ...taS, ...grayInputStyle, minHeight: 54 }} />
 );
 
 // ─── 가정방문 결과 조치사항 ───────────────────────────────────────────────────
@@ -281,7 +284,7 @@ export const ResultActionsSection: React.FC<SectionProps> = ({ form, set }) => (
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
       <span style={{ fontSize: 14, color: '#6b7280' }}>추후 재방문 예정일</span>
       <input type="date" value={form.nextVisitDate ?? ''} onChange={e => { set('nextVisitDate', e.target.value); set('noNextVisitPlanned', false); }}
-        style={{ ...iS, width: 170 }} disabled={!!form.noNextVisitPlanned} />
+        style={{ ...iS, ...grayInputStyle, width: 170 }} disabled={!!form.noNextVisitPlanned} />
       <button onClick={() => { set('noNextVisitPlanned', !form.noNextVisitPlanned); if (!form.noNextVisitPlanned) set('nextVisitDate', ''); }}
         style={chipStyle(!!form.noNextVisitPlanned, false)}>
         재방문 계획 없음

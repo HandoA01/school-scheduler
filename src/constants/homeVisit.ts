@@ -33,6 +33,35 @@ export const FAMILY_NEEDS_OPTIONS = [
 
 export const INITIAL_RESULT_ACTION_OPTIONS = ['사례관리 대상 등록 추천', '교내외 긴급지원 신청(식비, 장학금, 생필품 등)', '외부 기관 연계'];
 
+// ─── 재방문 전용 옵션 ─────────────────────────────────────────────────
+
+export const REVISIT_PURPOSE_OPTIONS = ['연계 서비스/지원물품 제공 및 점검', '주거환경 개선 현황 확인', '보호자 상담 및 양육 지렛대 역할 강화', '모니터링 및 변화 관찰', '기타'];
+
+export const SERVICE_TYPE_OPTIONS = ['지아센', '복지관', '수련관', '병원치료', '심리상담', '기타'];
+export const SERVICE_STATUS_OPTIONS = ['적극 이용 중', '불규칙적 이용', '이용중단', '거부'];
+
+export const CHANGE_HOUSING_OPTIONS = ['현저히 개선', '변화없음', '악화됨'];
+export const CHANGE_PARENTING_OPTIONS = ['협조 및 양육태도 개선', '변화없음', '비협조 심화'];
+export const CHANGE_STUDENT_OPTIONS = ['등교/학업태도 향상', '정서적 안정', '변화없음'];
+export const CHANGE_AFTERSCHOOL_OPTIONS = ['크게 개선 됨', '약간 개선 됨', '변화없음', '오히려 악화'];
+
+export const GOAL_ACHIEVEMENT_OPTIONS = ['상 (80% 이상)', '중 (80%~50%)', '하 (50%미만)'];
+export const FUTURE_ACTION_OPTIONS = ['서비스 유지', '사례 종결 논의', '개입 변경 및 수정', '차기 재방문 계획'];
+
+// ─── 장기결석 전용 옵션 ───────────────────────────────────────────────
+
+export const RESIDING_OPTIONS = ['주소지에 거주하고 있음', '주소지에 거주하지 않음'];
+
+export const ABSENCE_REASON_HOME_OPTIONS = ['경제사정', '가정불화', '주거불안정', '기타'];
+export const ABSENCE_REASON_CONDUCT_OPTIONS = ['폭행(가해)·절도 등', '이성교제', '기타'];
+export const ABSENCE_REASON_MALADAPT_OPTIONS = ['엄격한 교칙 등', '학습부진/학업기피', '인간관계악화', '기타'];
+export const ABSENCE_REASON_ETC_OPTIONS = ['미인정 해외출국', '가출', '행방불명', '대안교육', '종교', '방송활동', '기타'];
+
+export const LONG_TERM_RESULT_ACTION_OPTIONS = [
+  '소재/안전이 파악되지 않거나 아동학대 징후가 보여 경찰에 수사 의뢰',
+  '출석독려',
+];
+
 export const EMPTY_HOME_VISIT_FORM: Omit<HomeVisitRecord, 'id' | 'userId'> = {
   visitType: '초기방문',
   studentName: '', grade: '', classNum: '', number: '',
@@ -59,4 +88,22 @@ export const EMPTY_HOME_VISIT_FORM: Omit<HomeVisitRecord, 'id' | 'userId'> = {
   visitorOpinion: '',
 
   resultActions: [], nextVisitDate: '', noNextVisitPlanned: false,
+
+  revisitPurpose: [], revisitPurposeOther: '',
+  serviceChecks: [{ type: '', status: '', reason: '' }],
+  changeHousing: '', changeHousingDetail: '',
+  changeParenting: '', changeParentingDetail: '',
+  changeStudent: '', changeStudentDetail: '',
+  changeAfterschool: '', changeAfterschoolDetail: '',
+  consultSupportContent: '', consultInterview: '',
+  goalAchievement: '', futureActions: [], futureActionReason: '',
+  nextVisitPlanDate: '', nextVisitPlanReason: '',
+
+  absenceStartDate: '', studentResiding: '',
+  homeEnvironmentNote: '', studentInterviewNote: '', guardianInterviewNote: '',
+  absenceReasonHome: [], absenceReasonHomeOther: '',
+  absenceReasonConduct: [], absenceReasonConductOther: '',
+  absenceReasonMaladapt: [], absenceReasonMaladaptOther: '',
+  absenceReasonEtc: [], absenceReasonEtcOther: '',
+  longTermResultActions: [], longTermResultNote: '',
 };
