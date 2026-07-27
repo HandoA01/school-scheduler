@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { ChevronDown, ChevronRight, Plus, X, Search, User, FileText } from 'lucide-react';
 import { readData, writeData, saveAttachment, openAttachment } from '../lib/storage';
+import { printSections } from '../lib/print';
 import { auth } from '../firebase';
 import type { Student } from '../types';
 import { CATEGORIES, DIVISION_OPTIONS, S1, S2, EMPTY_FORM, EMPTY_COUNCIL, COUNCIL_MAJOR_COLORS, COUNCIL_MIDDLE_SHORT, isWelfare, isExpiredFromList } from '../constants/program';
@@ -114,7 +115,6 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
   const [stuSearch, setStuSearch]     = useState('');
   const [showStuDrop, setShowStuDrop] = useState(false);
   const [editParticipants, setEditParticipants] = useState(false);
-  const [activeTab, setActiveTab]     = useState<'detail' | 'sub'>('detail');
   const [showAttendance, setShowAttendance] = useState(false);
   const [activeSubTab, setActiveSubTab] = useState<'budget' | 'council'>('budget');
   const [participantView, setParticipantView] = useState<'student' | 'adult'>('student');
@@ -463,20 +463,10 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
         {/* 상단: 제목 + 탭 */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px', borderBottom: '1px solid #E7E7ED', flexShrink: 0, height: 48 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 0 }}>
-            <span style={{ fontSize: 20, fontWeight: 700, color: 'var(--text)', paddingRight: 20 }}>프로그램</span>
-            {(['detail', 'sub'] as const).map((tab, i) => {
-              const labels = ['프로그램 상세정보', '세부 프로그램'];
-              const active = activeTab === tab;
-              return (
-                <button key={tab} onClick={() => setActiveTab(tab)}
-                  style={{ padding: '0 16px', height: 48, fontSize: 15, fontWeight: active ? 600 : 400, cursor: 'pointer', background: 'none', border: 'none', color: active ? '#2A6EF0' : 'var(--text-muted)', borderBottom: active ? '2px solid #2A6EF0' : '2px solid transparent', fontFamily: 'inherit' }}>
-                  {labels[i]}
-                </button>
-              );
-            })}
+            <span style={{ fontSize: 20, fontWeight: 700, color: 'var(--text)', paddingRight: 20 }}>프로그램 상세정보</span>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
-            <ActionButton variant="secondary">프린터</ActionButton>
+            <ActionButton variant="secondary" onClick={() => printSections(['program-basic-print', 'program-budget-council-print', 'program-participants-print'], `프로그램 - ${draft.name}`)}>프린터</ActionButton>
             <ActionButton variant="primary">엑셀저장</ActionButton>
           </div>
         </div>
@@ -500,7 +490,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
             {/* 왼쪽 */}
             <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 20 }}>
               {/* 기본 정보 + 예산 현황 카드 */}
-              <div style={{ background: '#fff', borderRadius: 12, padding: 20 }}>
+              <div id="program-basic-print" style={{ background: '#fff', borderRadius: 12, padding: 20 }}>
               <div style={{ display: 'flex', gap: 20, alignItems: 'stretch' }}>
                 <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
@@ -563,7 +553,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
               </div>
 
               {/* 예산 / 협의회 카드 */}
-              <div style={{ background: '#fff', borderRadius: 12, padding: 20 }}>
+              <div id="program-budget-council-print" style={{ background: '#fff', borderRadius: 12, padding: 20 }}>
               <div>
                 <div style={{ display: 'flex', gap: 4, borderBottom: '1px solid #E7E7ED', marginBottom: 16 }}>
                   {([['budget', '예산'], ['council', '협의회']] as const).map(([tab, label]) => {
@@ -697,7 +687,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                 대상 : <strong style={{ color: '#2A6EF0' }}>{welfareCnt}</strong>&nbsp;&nbsp;일반 : <strong>{regularCnt}</strong>&nbsp;&nbsp;성인 : <strong>{draft.adultParticipants.length}</strong>
               </div>
 
-              <div style={{ border: '1px solid #E7E7ED', borderRadius: 12, background: '#fff', padding: '14px 14px 8px', display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
+              <div id="program-participants-print" style={{ border: '1px solid #E7E7ED', borderRadius: 12, background: '#fff', padding: '14px 14px 8px', display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>참여자 목록</span>
                   <button onClick={() => setEditParticipants(p => !p)}

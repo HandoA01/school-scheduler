@@ -21,6 +21,7 @@ const tdS: React.CSSProperties = {
 };
 
 const PAGE_SIZE = 12;
+const INSTRUCTOR_SESSIONS = 20; // 강사 출근부는 운영회기와 무관하게 20회 고정
 
 // 숫자만 입력된 경우 자동으로 "월/일" 형태로 슬래시 삽입 (앞 2자리 월, 뒤 2자리 일 고정)
 const formatSessionDate = (raw: string) => {
@@ -40,10 +41,12 @@ interface Row {
 
 const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChange }) => {
   const MAX = Math.max(1, Math.min(60, parseInt(draft.operationSessions || '') || 12));
-  const totalPages = Math.max(1, Math.ceil(MAX / PAGE_SIZE));
+  const [activeTab, setActiveTab] = useState<'student' | 'instructor'>('student');
+  const effectiveMax = activeTab === 'instructor' ? INSTRUCTOR_SESSIONS : MAX;
+  const totalPages = Math.max(1, Math.ceil(effectiveMax / PAGE_SIZE));
   const [page, setPage] = useState(0);
   const pageStart = page * PAGE_SIZE;
-  const pageLen = Math.min(PAGE_SIZE, MAX - pageStart);
+  const pageLen = Math.min(PAGE_SIZE, effectiveMax - pageStart);
 
   const [sessionDates, setSessionDates] = useState<string[]>(() => {
     const d = draft.sessionDates ?? [];
@@ -101,11 +104,10 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
   const [instructorContact, setInstructorContact] = useState(draft.instructorContact ?? '');
   const [instructorFee, setInstructorFee] = useState(draft.instructorFee ?? '');
 
-  const [activeTab, setActiveTab] = useState<'student' | 'instructor'>('student');
   const [instructorLog, setInstructorLog] = useState<InstructorLogRow[]>(() => {
     const d = draft.instructorLog ?? [];
     const empty = (): InstructorLogRow => ({ date: '', timeFrom: '', timeTo: '', hours: '', content: '' });
-    return [...d, ...Array.from({ length: Math.max(0, MAX - d.length) }, empty)].slice(0, MAX);
+    return [...d, ...Array.from({ length: Math.max(0, INSTRUCTOR_SESSIONS - d.length) }, empty)].slice(0, INSTRUCTOR_SESSIONS);
   });
   const setLogField = (i: number, key: keyof InstructorLogRow, value: string) =>
     setInstructorLog(prev => prev.map((r, j) => j === i ? { ...r, [key]: value } : r));
@@ -127,30 +129,36 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
 
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.55)', zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
-      <div style={{ background: '#fff', borderRadius: 12, width: '100%', maxWidth: 1400, maxHeight: '95vh', overflowY: 'auto', padding: '20px 28px', fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif" }}>
+      <div style={{ background: '#fff', borderRadius: 20, width: '100%', maxWidth: 1200, height: '82.8vh', overflowY: 'auto', boxShadow: '0 24px 64px rgba(0,0,0,0.3)', display: 'flex', flexDirection: 'column', fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif" }}>
 
-        {/* 제목 + 저장/닫기 버튼 */}
-        <div style={{ display: 'flex', alignItems: 'center', marginBottom: 14 }}>
-          <div style={{ flex: 1, display: 'flex' }}>
-            <div style={{ display: 'flex', background: '#F4F6FA', borderRadius: 8, padding: 2 }}>
-              {(['student', 'instructor'] as const).map(t => (
-                <button key={t} onClick={() => setActiveTab(t)}
-                  style={{ padding: '6px 14px', fontSize: 13, fontWeight: activeTab === t ? 700 : 400, borderRadius: 6, border: 'none', cursor: 'pointer', fontFamily: 'inherit', background: activeTab === t ? '#fff' : 'transparent', color: activeTab === t ? '#2A6EF0' : '#4B5563' }}>
-                  {t === 'student' ? '학생 출석부' : '강사 출석부'}
-                </button>
-              ))}
-            </div>
+        {/* 헤더 */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '22px 28px 18px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div style={{ width: 5, height: 22, background: '#3b5bdb', borderRadius: 3 }} />
+            <span style={{ fontSize: 20, fontWeight: 800, color: '#1a1a2e' }}>{titleText}</span>
           </div>
-          <span style={{ fontSize: 19, fontWeight: 700, color: '#1a1a2e' }}>
-            {titleText}
-          </span>
-          <div style={{ flex: 1, display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+          <div style={{ display: 'flex', gap: 10 }}>
             {activeTab === 'instructor' ? (
               <ActionButton variant="primary" onClick={() => window.print()}>프린트</ActionButton>
             ) : (
               <ActionButton variant="primary" onClick={handleSave}>저장</ActionButton>
             )}
             <ActionButton variant="secondary" onClick={onClose}>닫기</ActionButton>
+          </div>
+        </div>
+
+        {/* 바디 */}
+        <div style={{ background: '#fff', borderRadius: 14, padding: '20px 24px 24px', margin: '0 24px 24px' }}>
+
+        {/* 학생출석부 / 강사출석부 탭 */}
+        <div style={{ display: 'flex', marginBottom: 14 }}>
+          <div style={{ display: 'flex', background: '#F4F6FA', borderRadius: 8, padding: 2 }}>
+            {(['student', 'instructor'] as const).map(t => (
+              <button key={t} onClick={() => { setActiveTab(t); setPage(0); }}
+                style={{ padding: '6px 14px', fontSize: 13, fontWeight: activeTab === t ? 700 : 400, borderRadius: 6, border: 'none', cursor: 'pointer', fontFamily: 'inherit', background: activeTab === t ? '#fff' : 'transparent', color: activeTab === t ? '#2A6EF0' : '#4B5563' }}>
+                {t === 'student' ? '학생 출석부' : '강사 출석부'}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -287,8 +295,7 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
                 <td style={{ ...tdS, color: '#6B7280', fontWeight: 600, background: '#F4F6FA' }}>본인(강사)</td>
                 <td style={{ ...tdS, color: '#6B7280', fontWeight: 600, background: '#F4F6FA' }}>담당자</td>
               </tr>
-              {instructorLog.slice(pageStart, pageStart + pageLen).map((row, i) => {
-                const idx = pageStart + i;
+              {instructorLog.map((row, idx) => {
                 return (
                   <tr key={idx}>
                     <td style={tdS}>{idx + 1}</td>
@@ -330,7 +337,7 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
         </div>
         )}
 
-        {totalPages > 1 && (
+        {activeTab === 'student' && totalPages > 1 && (
           <div style={{ display: 'flex', justifyContent: 'center', gap: 6, marginTop: 12 }}>
             {Array.from({ length: totalPages }, (_, i) => {
               const from = i * PAGE_SIZE + 1;
@@ -346,6 +353,7 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
           </div>
         )}
 
+        </div>
       </div>
     </div>
   );
