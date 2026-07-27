@@ -7,6 +7,7 @@ import {
   updateEmail,
 } from "firebase/auth";
 import { doc, setDoc, getDoc } from "firebase/firestore";
+import { normalizeSchool } from "./lib/normalize";
 
 type Page = "login" | "signup" | "reset";
 interface LoginForm { id: string; password: string; }
@@ -41,7 +42,7 @@ async function firebaseLogin(id: string, password: string) {
 }
 async function firebaseSignup(form: SignupForm, uid: string) {
   await setDoc(doc(db, "users", uid), {
-    uid, name: form.name, region: form.region, school: form.school, id: form.id,
+    uid, name: form.name, region: form.region, school: normalizeSchool(form.school), id: form.id,
     email: form.email, role: "user", approved: false,
     createdAt: new Date().toISOString(),
   });

@@ -6,6 +6,7 @@ import { ALL_COLS } from '../constants/student';
 import { readData, writeData } from '../lib/storage';
 import { computeStudentStats } from '../lib/studentStats';
 import { byGradeClsNumName } from '../lib/sortOrder';
+import { printSections } from '../lib/print';
 import { parseStudentWorkbook, parsePromotionWorkbook, detectWorkbookKind, buildStudentExportRows } from '../lib/importStudentExcel';
 import { auth } from '../firebase';
 import StudentFilters, { FilterState } from '../components/student/StudentFilters';
@@ -326,12 +327,7 @@ const StudentList: React.FC = () => {
   };
 
   const handlePrint = () => {
-    const el = document.getElementById('student-print-area');
-    if (!el) return;
-    const win = window.open('', '_blank');
-    if (!win) return;
-    win.document.write(`<html><head><title>학생목록</title><style>body{font-family:'Noto Sans KR',sans-serif;font-size:10px}table{border-collapse:collapse;width:100%}th,td{border:0.5px solid #999;padding:4px 3px;text-align:center}th{background:#EBF2FF;color:#0C447C}@page{size:A4 landscape;margin:10mm}</style></head><body><h3 style="margin-bottom:8px">학생 목록</h3>${el.innerHTML}</body></html>`);
-    win.document.close(); win.focus(); win.print(); win.close();
+    printSections(['student-status-print', 'student-table-print'], '학생 목록');
   };
 
   const handleSaved = () => {
@@ -348,6 +344,7 @@ const StudentList: React.FC = () => {
       </>} />
 
       {/* 1. 학생현황 */}
+      <div id="student-status-print">
       <Section title="2026학년도 학생현황">
         <div style={{ display: 'flex', gap: 6, alignItems: 'stretch', justifyContent: 'flex-start', overflowX: 'auto', overflowY: 'hidden' }}>
           {/* 우선지원학생수 */}
@@ -384,6 +381,7 @@ const StudentList: React.FC = () => {
           </StatGroup>
         </div>
       </Section>
+      </div>
 
       {/* 2. 조건검색 */}
       <Section title="조건검색">
@@ -404,6 +402,7 @@ const StudentList: React.FC = () => {
       </div>
 
       {/* 3. 학생 목록 */}
+      <div id="student-table-print">
       <Section title="학생 목록" action={
         <div style={{ display: 'flex', gap: 6, alignItems: 'center', paddingRight: 14 }}>
           <div style={{ position: 'relative' }}>
@@ -449,6 +448,7 @@ const StudentList: React.FC = () => {
           onRowClick={s => setSelectedStudentId(s.id)}
         />
       </Section>
+      </div>
 
       {selectedStudentId && (
         <StudentDetail

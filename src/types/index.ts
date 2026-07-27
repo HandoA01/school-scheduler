@@ -166,3 +166,107 @@ export interface CounselingRecord {
   note: string;
   enrolled: boolean;
 }
+
+// ─── 가정방문 ─────────────────────────────────────────────────────────────────
+
+export interface HomeVisitRecord {
+  id: string;
+  userId: string;
+  visitType: '초기방문' | '재방문' | '장기결석';
+  studentName: string;
+  grade: string;
+  classNum: string;
+  number: string;
+  purpose: string;              // 방문목적
+  studentPhone: string;
+  guardianPhone: string;
+  interviewTargets: string[];   // 면담대상 중복체크: 부/모/학생/조부/조모/기타
+  interviewTargetOther: string; // '기타' 선택 시 자유입력
+  location: string;             // 면담장소: 자택/집앞/기타
+  locationOther: string;
+  date: string;
+  timeFrom: string;
+  timeTo: string;
+  companionCount: string;       // 동행자 인원수
+  companionNames: string;       // 동행자(직책/이름)
+  address: string;
+  enrolled: boolean;
+
+  // ─── 초기방문 전용 ───────────────────────────────────────────────
+  attachments?: { id: string; name: string; storedPath: string }[];
+  sitePhotos?: ({ id: string; name: string; storedPath: string } | null)[]; // 현장 사진 4슬롯
+
+  housingOwnership?: string;       // 소유형태
+  housingType?: string;            // 주택유형
+  housingCleanliness?: string[];   // 청결상태 (중복 가능)
+  studyEnvironment?: string[];     // 공부환경 (중복 가능)
+  housingPyeong?: string;          // 평수(약)
+  housingRoomCount?: string;       // 방 개수
+  housingRoomDetail?: string;      // 방 구성 세부설명
+  kitchenLocation?: string;        // 주방: 내부/외부
+  bathLocation?: string;           // 욕실: 내부/외부
+  toiletLocation?: string;         // 화장실: 내부/외부
+  housingNote?: string;            // 특이사항
+
+  afterSchoolPrimary?: string;     // 방과후 주 이용기관 1순위
+  afterSchoolSecondary?: string;   // 2순위
+  homeAloneCompanion?: string;     // 자택 체류 시 동반자
+
+  mealWeekday?: string;            // 평일 저녁 식사 해결방식
+  mealWeekend?: string;            // 주말 식사 해결방식
+  mealVacation?: string;           // 방학중 식사 해결방식
+  mealType?: string;               // 메뉴형태
+
+  familyMood?: string;             // 가정 내 학생의 모습, 표현하는 감정
+  familyNeeds?: string[];          // 가족이 원하는 도움 (중복 가능)
+  familyNeedsDetail?: string;      // 상세 서술
+
+  visitorOpinion?: string;         // 방문자 의견(종합소견 및 향후계획)
+
+  resultActions?: string[];        // 가정방문 결과 조치사항
+  nextVisitDate?: string;          // 추후 재방문 예정일
+  noNextVisitPlanned?: boolean;    // 재방문 계획 없음
+
+  // ─── 재방문 전용 ───────────────────────────────────────────────
+  revisitPurpose?: string[];       // 재방문 목적 및 점검 사항 (중복 가능)
+  revisitPurposeOther?: string;    // '기타' 선택 시 자유입력
+
+  serviceChecks?: { type: string; status: string; reason: string }[]; // 서비스 점검 목록
+
+  changeHousing?: string;          // 가. 주거/위생환경 변화
+  changeHousingDetail?: string;
+  changeParenting?: string;        // 나. 보호자 양육 태도 및 분위기 변화
+  changeParentingDetail?: string;
+  changeStudent?: string;          // 다. 학생 생활태도 변화
+  changeStudentDetail?: string;
+  changeAfterschool?: string;      // 라. 방과후/식사 환경 변화
+  changeAfterschoolDetail?: string;
+
+  consultSupportContent?: string;  // 제공 및 지원 내용
+  consultInterview?: string;       // 보호자/학생 면담
+
+  goalAchievement?: string;        // 목표 달성도 평가
+  futureActions?: string[];        // 향후 조치사항 (중복 가능)
+  futureActionReason?: string;     // '개입 변경 및 수정' 이유
+  nextVisitPlanDate?: string;      // '차기 재방문 계획' 예정일
+  nextVisitPlanReason?: string;    // '차기 재방문 계획' 사유
+
+  // ─── 장기결석 전용 ───────────────────────────────────────────────
+  absenceStartDate?: string;       // 무단결석 시작일
+  studentResiding?: string;        // 학생 거주 여부: 주소지에 거주하고 있음/거주하지 않음
+  homeEnvironmentNote?: string;    // 가정 환경 (방문자가 확인한 가정환경)
+  studentInterviewNote?: string;   // 학생 면담 (학생의 신체 발달 등 외관)
+  guardianInterviewNote?: string;  // 보호자 면담 (향후 계획)
+
+  absenceReasonHome?: string[];         // 결석사유 - 가사
+  absenceReasonHomeOther?: string;
+  absenceReasonConduct?: string[];      // 결석사유 - 품행
+  absenceReasonConductOther?: string;
+  absenceReasonMaladapt?: string[];     // 결석사유 - 부적응
+  absenceReasonMaladaptOther?: string;
+  absenceReasonEtc?: string[];          // 결석사유 - 기타
+  absenceReasonEtcOther?: string;
+
+  longTermResultActions?: string[];     // 가정방문 결과 조치사항
+  longTermResultNote?: string;          // 기타 조치사항 기재
+}
