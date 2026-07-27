@@ -67,7 +67,7 @@ const thV2Tall: React.CSSProperties = { ...thV2, height: HEADER_H_TALL };
 const tdCompact: React.CSSProperties = { ...tdL, padding: '5px 4px', minWidth: 22 };
 const COL_W = 38;
 const COL_W_QUAL = 32;
-const grayBoxS: React.CSSProperties = { background: '#F4F6FA', border: '1px solid #E7E7ED', borderRadius: 8, padding: '8px 12px', fontSize: 14, color: 'var(--text)' };
+const grayBoxS: React.CSSProperties = { background: '#f9fafb', border: '1px solid #E7E7ED', borderRadius: 8, padding: '8px 12px', fontSize: 14, color: 'var(--text)' };
 const inputGrayS: React.CSSProperties = { ...inputS, padding: '8px 12px', fontSize: 14, borderRadius: 8 };
 
 const CardTitle: React.FC<{ children: React.ReactNode; right?: React.ReactNode }> = ({ children, right }) => (
@@ -372,6 +372,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
   const [activeGrade, setActiveGrade]     = useState(1);
   const [familyTab, setFamilyTab]         = useState('가족관계');
   const [schoolTab, setSchoolTab]         = useState('상담/프로그램 내역');
+  const [pageTab, setPageTab]             = useState<'basic' | 'assessment'>('basic');
   const [previewFile, setPreviewFile]     = useState<{ id: string; name: string; storedPath: string } | null>(null);
 
   const load = async () => {
@@ -534,8 +535,28 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
 
   return (
     <div style={{ position: 'fixed', top: 0, left: 'var(--sidebar-width)', right: 0, bottom: 0, background: 'var(--bg)', zIndex: 100, overflowY: 'auto' }}>
-      <div style={{ padding: '24px 28px 20px' }}>
-        <div style={{ display: 'flex', flexDirection: 'column', flexShrink: 0, height: 60, boxSizing: 'border-box' }}>
+      <div style={{ position: 'fixed', top: 100, right: 10, zIndex: -1, display: 'flex', flexDirection: 'column' }}>
+        <button onClick={() => setPageTab('basic')} style={{
+          writingMode: 'vertical-rl', textOrientation: 'upright', letterSpacing: 2,
+          padding: '16px 10px', minHeight: 140, border: 'none', borderRadius: '0 10px 10px 0',
+          fontSize: 15, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer',
+          background: pageTab === 'basic' ? '#2A6EF0' : '#EEF1F8',
+          color: pageTab === 'basic' ? '#fff' : '#9aa3b5',
+        }}>
+          기본정보
+        </button>
+        <button onClick={() => setPageTab('assessment')} style={{
+          writingMode: 'vertical-rl', textOrientation: 'upright', letterSpacing: 2,
+          padding: '16px 10px', minHeight: 200, border: 'none', borderRadius: '0 10px 10px 0',
+          fontSize: 15, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer',
+          background: pageTab === 'assessment' ? '#2A6EF0' : '#EEF1F8',
+          color: pageTab === 'assessment' ? '#fff' : '#9aa3b5',
+        }}>
+          사정Assessment
+        </button>
+      </div>
+      <div style={{ padding: '24px 52px 20px 28px', pointerEvents: 'none' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', flexShrink: 0, height: 60, boxSizing: 'border-box', pointerEvents: 'auto' }}>
           <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
             <span onClick={handleClose} style={{ fontSize: 22, fontWeight: 700, color: 'var(--text)', cursor: 'pointer', lineHeight: 1 }}>학생세부정보</span>
             <span style={{ fontSize: 14, color: 'var(--text-muted)', marginLeft: 12, lineHeight: 1 }}>
@@ -559,7 +580,8 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
           <div style={{ height: 1, background: 'var(--border)' }} />
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gridAutoRows: 'auto', gap: 14, marginTop: 12 }}>
+        {pageTab === 'basic' && (
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gridAutoRows: 'auto', gap: 14, marginTop: 12, pointerEvents: 'auto' }}>
 
           {/* ── 기본정보 영역 ── */}
           <div style={cardS}>
@@ -1123,6 +1145,13 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
           </div>
 
         </div>
+        )}
+
+        {pageTab === 'assessment' && (
+          <div style={{ ...cardS, marginTop: 12, alignItems: 'center', justifyContent: 'center', minHeight: 300, color: 'var(--text-muted)', fontSize: 15, pointerEvents: 'auto' }}>
+            사정 Assessment 영역은 준비 중입니다.
+          </div>
+        )}
       </div>
 
       {previewFile && <FilePreviewModal file={previewFile as any} onClose={() => setPreviewFile(null)} />}
