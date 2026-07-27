@@ -31,7 +31,7 @@ export const chipStyle = (active: boolean, danger: boolean): React.CSSProperties
   padding: '5px 10px', borderRadius: 14, fontSize: 13.5, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit',
   whiteSpace: 'nowrap',
   border: `1.5px solid ${active ? (danger ? '#ef4444' : '#3b5bdb') : '#e5e7eb'}`,
-  background: active ? (danger ? '#fef2f2' : '#e7edff') : '#f9fafb',
+  background: active ? (danger ? '#fef2f2' : '#e7edff') : '#fff',
   color: active ? (danger ? '#ef4444' : '#3b5bdb') : '#9ca3af',
 });
 
@@ -200,7 +200,7 @@ export const SitePhotosField: React.FC<SectionProps> = ({ form, set }) => {
             </div>
           ) : (
             <div onClick={() => photoInputRefs.current[i]?.click()}
-              style={{ flex: 1, border: '1px dashed #E7E7ED', borderRadius: 10, textAlign: 'center', cursor: 'pointer', color: '#9ca3af', fontSize: 13, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              style={{ flex: 1, background: '#f9fafb', border: '1px dashed #E7E7ED', borderRadius: 10, textAlign: 'center', cursor: 'pointer', color: '#9ca3af', fontSize: 13, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               사진 {i + 1}
             </div>
           )}

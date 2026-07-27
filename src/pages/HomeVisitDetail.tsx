@@ -235,7 +235,7 @@ export default function HomeVisitDetail({ onClose, onSaved, students, allRecords
                             const active = form.interviewTargets.includes(opt);
                             return (
                               <button key={opt} onClick={() => toggleTarget(opt)}
-                                style={{ padding: '5px 10px', borderRadius: 16, fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', border: `1.5px solid ${active ? '#3b5bdb' : '#e5e7eb'}`, background: active ? '#e7edff' : '#f9fafb', color: active ? '#3b5bdb' : '#9ca3af' }}>
+                                style={{ padding: '5px 10px', borderRadius: 16, fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', border: `1.5px solid ${active ? '#3b5bdb' : '#e5e7eb'}`, background: active ? '#e7edff' : '#fff', color: active ? '#3b5bdb' : '#9ca3af' }}>
                                 {opt}
                               </button>
                             );
@@ -254,7 +254,7 @@ export default function HomeVisitDetail({ onClose, onSaved, students, allRecords
                             const active = form.location === opt;
                             return (
                               <button key={opt} onClick={() => set('location', opt)}
-                                style={{ padding: '5px 10px', borderRadius: 16, fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', border: `1.5px solid ${active ? '#3b5bdb' : '#e5e7eb'}`, background: active ? '#e7edff' : '#f9fafb', color: active ? '#3b5bdb' : '#9ca3af' }}>
+                                style={{ padding: '5px 10px', borderRadius: 16, fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', border: `1.5px solid ${active ? '#3b5bdb' : '#e5e7eb'}`, background: active ? '#e7edff' : '#fff', color: active ? '#3b5bdb' : '#9ca3af' }}>
                                 {opt}
                               </button>
                             );
