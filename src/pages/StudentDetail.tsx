@@ -1,10 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, FileText } from 'lucide-react';
+import { X, FileText, Check } from 'lucide-react';
 import { auth } from '../firebase';
 import { readData, writeData, saveAttachment, readAttachmentBytes } from '../lib/storage';
 import { printSection } from '../lib/print';
-import type { Student, StudentFormData, GradeInfo, FamilyMember, CounselingRecord, SiblingRef } from '../types';
-import { EMPTY_GRADE_INFO, EMPTY_DETAIL } from '../constants/student';
+import type { Student, StudentFormData, GradeInfo, FamilyMember, CounselingRecord, SiblingRef, StudentDetailExtra } from '../types';
+import {
+  EMPTY_GRADE_INFO, EMPTY_DETAIL, ASSESSMENT_TYPE_OPTIONS, NEEDED_SUPPORT_OPTIONS, ASSESS_FUTURE_ACTION_OPTIONS,
+  REFERRAL_PATH_OPTIONS, MEAL_RATING_OPTIONS, ASSESS_MEAL_METHOD_OPTIONS, ASSESS_MEAL_MENU_OUTSIDE_OPTIONS,
+  ASSESS_MEAL_MENU_HOME_OPTIONS, ASSESS_AFTER_SCHOOL_OPTIONS, ASSESS_HOME_ALONE_COMPANION_OPTIONS,
+} from '../constants/student';
 import type { ProgramRecord } from '../constants/program';
 import { RESOURCE_CATEGORIES, type ResourceRecord } from '../constants/resource';
 import { RELATION_OPTIONS } from '../constants/counseling';
@@ -57,6 +61,8 @@ const textareaS: React.CSSProperties = { ...inputS, width: '100%', minHeight: 40
 const textDisplayS: React.CSSProperties = { ...textareaS, border: '1px solid transparent', background: 'transparent', whiteSpace: 'pre-wrap' };
 const thL: React.CSSProperties = { padding: '4px 6px', background: '#F4F6FA', border: '1px solid #E7E7ED', fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, textAlign: 'center', whiteSpace: 'nowrap' };
 const tdL: React.CSSProperties = { padding: '4px 6px', border: '1px solid #E7E7ED', fontSize: 12.5, textAlign: 'center', color: 'var(--text)' };
+// 사정Assessment 드롭다운(가형/나형과 동일한 하늘색 알약 스타일)
+const pillSelectS: React.CSSProperties = { padding: '4px 10px', fontSize: 12.5, fontWeight: 600, border: 'none', borderRadius: 8, background: '#EFF4FF', color: '#2A6EF0', cursor: 'pointer', fontFamily: 'inherit', outline: 'none' };
 const TITLE_H = 24;
 const SUB_H = 18;
 const HEADER_H = 46;
@@ -79,6 +85,37 @@ const CardTitle: React.FC<{ children: React.ReactNode; right?: React.ReactNode }
     </div>
     {right}
   </div>
+);
+
+// 종합 사정(나형) 표의 서술형 행 — 렌더링마다 재정의되면 편집 중 IME 조합이 끊기므로 모듈 스코프에 고정
+const assessLabelCellS: React.CSSProperties = { ...tdL, background: '#F9FAFB', fontWeight: 700 };
+const assessContentTdS: React.CSSProperties = { ...tdL, textAlign: 'left', padding: '6px 10px', verticalAlign: 'top' };
+const ASSESS_ROW_MIN_H = 90;
+const assessRowTaS: React.CSSProperties = { ...inputS, width: '100%', minHeight: ASSESS_ROW_MIN_H, overflow: 'hidden', lineHeight: 1.5, fontSize: 13, border: '1px solid transparent', background: 'transparent', boxSizing: 'border-box' };
+const assessRowDisplayS: React.CSSProperties = { fontSize: 13, lineHeight: 1.5, whiteSpace: 'pre-wrap', color: 'var(--text)', minHeight: ASSESS_ROW_MIN_H, boxSizing: 'border-box' };
+
+// 내용이 minHeight를 넘으면 스크롤 대신 textarea 자체 높이를 늘림
+const autoGrowTextarea = (el: HTMLTextAreaElement | null) => {
+  if (!el) return;
+  el.style.height = 'auto';
+  el.style.height = `${el.scrollHeight}px`;
+};
+
+const AssessRow: React.FC<{ mainLabel: string; subLabel?: string; value: string; onChange: (v: string) => void; bold?: boolean; editMode: boolean }> = ({ mainLabel, subLabel, value, onChange, bold, editMode }) => (
+  <tr>
+    <td colSpan={2} style={{ ...assessLabelCellS, textAlign: 'center' }}>
+      {mainLabel}
+      {subLabel && <div style={{ fontSize: 10.5, color: 'var(--text-muted)', fontWeight: 400 }}>({subLabel})</div>}
+    </td>
+    <td style={assessContentTdS}>
+      {editMode ? (
+        <textarea ref={autoGrowTextarea} value={value} onChange={e => { onChange(e.target.value); autoGrowTextarea(e.target); }}
+          style={{ ...assessRowTaS, fontWeight: bold ? 700 : 400 }} placeholder="(예) 내용을 서술해주세요." />
+      ) : (
+        <div style={{ ...assessRowDisplayS, fontWeight: bold ? 700 : 400 }}>{value || <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>—</span>}</div>
+      )}
+    </td>
+  </tr>
 );
 
 const UpdatedBadge: React.FC<{ date: string }> = ({ date }) => !date ? null : (
@@ -356,6 +393,379 @@ const ProfilePhoto: React.FC<{ path: string; editable: boolean; onPick: (path: s
   );
 };
 
+// ─── 사정Assessment - 2. 의뢰 및 접수 경위 ─────────────────────────────────────
+
+interface AssessmentSectionProps {
+  detail: StudentDetailExtra;
+  editMode: boolean;
+  setDetail: <K extends keyof StudentDetailExtra>(key: K, value: StudentDetailExtra[K]) => void;
+}
+
+const ReferralSection: React.FC<AssessmentSectionProps> = ({ detail, editMode, setDetail }) => {
+  const toggleReferralPath = (opt: string) => {
+    const arr = detail.assessReferralPath;
+    setDetail('assessReferralPath', arr.includes(opt) ? arr.filter(v => v !== opt) : [...arr, opt]);
+  };
+
+  const priorSupportItems: Array<{ label: string; checked: boolean; onToggle: () => void; detail: string; onDetailChange: (v: string) => void }> = [
+    { label: '교내 상담', checked: detail.assessPriorSupportSchoolCounsel, onToggle: () => setDetail('assessPriorSupportSchoolCounsel', !detail.assessPriorSupportSchoolCounsel), detail: detail.assessPriorSupportSchoolCounselDetail, onDetailChange: v => setDetail('assessPriorSupportSchoolCounselDetail', v) },
+    { label: '교내 프로그램', checked: detail.assessPriorSupportSchoolProgram, onToggle: () => setDetail('assessPriorSupportSchoolProgram', !detail.assessPriorSupportSchoolProgram), detail: detail.assessPriorSupportSchoolProgramDetail, onDetailChange: v => setDetail('assessPriorSupportSchoolProgramDetail', v) },
+    { label: '전문기관 치료', checked: detail.assessPriorSupportSpecialistTreatment, onToggle: () => setDetail('assessPriorSupportSpecialistTreatment', !detail.assessPriorSupportSpecialistTreatment), detail: detail.assessPriorSupportSpecialistTreatmentDetail, onDetailChange: v => setDetail('assessPriorSupportSpecialistTreatmentDetail', v) },
+    { label: '긴급 복지지원', checked: detail.assessPriorSupportEmergencyWelfare, onToggle: () => setDetail('assessPriorSupportEmergencyWelfare', !detail.assessPriorSupportEmergencyWelfare), detail: detail.assessPriorSupportEmergencyWelfareDetail, onDetailChange: v => setDetail('assessPriorSupportEmergencyWelfareDetail', v) },
+  ];
+
+  return (
+    <>
+      <div style={{ height: 1, background: '#E7E7ED', margin: '4px 0 8px' }} />
+      <CardTitle>2. 의뢰 및 접수 경위</CardTitle>
+
+      <div>
+        <div style={{ ...labelS, fontWeight: 700, fontSize: 13, color: 'var(--text)', marginBottom: 6 }}>의뢰 경위</div>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+          {REFERRAL_PATH_OPTIONS.map(opt => {
+            const active = detail.assessReferralPath.includes(opt);
+            return (
+              <button key={opt} disabled={!editMode} onClick={() => toggleReferralPath(opt)}
+                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 12px', borderRadius: 16, fontSize: 12.5, fontWeight: 700, cursor: editMode ? 'pointer' : 'default', fontFamily: 'inherit', border: `1.5px solid ${active ? '#2A6EF0' : '#e5e7eb'}`, background: active ? '#EFF4FF' : '#fff', color: active ? '#2A6EF0' : 'var(--text-muted)' }}>
+                {active && <Check size={12} />}
+                {opt}
+              </button>
+            );
+          })}
+          {detail.assessReferralPath.includes('기타') && (
+            <input value={detail.assessReferralPathOther} onChange={e => setDetail('assessReferralPathOther', e.target.value)} disabled={!editMode}
+              style={{ ...inputS, width: 140 }} placeholder="직접 입력" />
+          )}
+        </div>
+      </div>
+
+      <div>
+        <div style={{ ...labelS, fontWeight: 700, fontSize: 13, color: 'var(--text)', marginBottom: 6 }}>주 호소 문제</div>
+        <input value={detail.assessChiefComplaint} onChange={e => setDetail('assessChiefComplaint', e.target.value)} disabled={!editMode}
+          style={{ ...inputS, width: '100%', background: '#f9fafb' }} placeholder="ex) 학생/의뢰인이 진술한 가장 시급한 어려움을 그대로 기술" />
+      </div>
+
+      <div>
+        <div style={{ ...labelS, fontWeight: 700, fontSize: 13, color: 'var(--text)', marginBottom: 6 }}>의뢰 전 지원내용</div>
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14 }}>
+          <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: '10px 14px', background: '#F9FAFB', display: 'flex', gap: 16, width: 'fit-content', flexShrink: 0 }}>
+            {(['유', '무'] as const).map(opt => (
+              <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 13, cursor: editMode ? 'pointer' : 'default' }}>
+                <input type="checkbox" readOnly={!editMode} tabIndex={editMode ? 0 : -1}
+                  checked={detail.assessPriorSupportStatus === opt}
+                  onChange={() => editMode && setDetail('assessPriorSupportStatus', detail.assessPriorSupportStatus === opt ? '' : opt)}
+                  style={{ accentColor: '#2A6EF0', pointerEvents: editMode ? 'auto' : 'none' }} />
+                {opt}
+              </label>
+            ))}
+          </div>
+          <div style={{ flex: 1, minWidth: 0, border: '1px solid #E7E7ED', borderRadius: 10, padding: '10px 14px', background: '#fff', display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: '8px 16px', marginTop: -20 }}>
+            {priorSupportItems.map(item => (
+              <label key={item.label} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, cursor: editMode ? 'pointer' : 'default', minWidth: 0 }}>
+                <input type="checkbox" readOnly={!editMode} tabIndex={editMode ? 0 : -1}
+                  checked={item.checked} onChange={() => editMode && item.onToggle()}
+                  style={{ accentColor: '#2A6EF0', pointerEvents: editMode ? 'auto' : 'none', flexShrink: 0 }} />
+                <span style={{ whiteSpace: 'nowrap', flexShrink: 0, fontWeight: item.checked ? 700 : 400 }}>{item.label}</span>
+                <span style={{ color: 'var(--text-muted)', flexShrink: 0, fontWeight: item.checked ? 700 : 400 }}>(내용:</span>
+                <input value={item.detail} onChange={e => item.onDetailChange(e.target.value)} disabled={!editMode}
+                  style={{ ...inputS, flex: '1 1 0%', minWidth: 0, padding: '3px 8px', fontWeight: item.checked ? 700 : 400 }} />
+                <span style={{ color: 'var(--text-muted)', flexShrink: 0, fontWeight: item.checked ? 700 : 400 }}>)</span>
+              </label>
+            ))}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+
+// ─── 사정Assessment - 3. 가족 및 방과후 생활 ───────────────────────────────────
+
+const FamilyAfterSchoolSection: React.FC<AssessmentSectionProps> = ({ detail, editMode, setDetail }) => (
+  <div style={cardS}>
+    <CardTitle>3. 가족 및 방과후 생활</CardTitle>
+
+    <div>
+      <div style={{ ...labelS, fontWeight: 700, fontSize: 13, color: 'var(--text)', marginBottom: 6 }}>가족관계</div>
+      <div style={{ overflowX: 'auto' }}>
+        <table style={{ borderCollapse: 'collapse', width: '100%' }}>
+          <colgroup>
+            <col style={{ width: 44 }} /><col style={{ width: 70 }} /><col style={{ width: 64 }} /><col style={{ width: 50 }} />
+            <col style={{ width: 70 }} /><col style={{ width: 40 }} /><col style={{ width: 125 }} /><col />
+            {editMode && <col style={{ width: 28 }} />}
+          </colgroup>
+          <thead>
+            <tr>
+              <th style={thL}>주양육자</th>
+              <th style={thL}>성명</th><th style={thL}>관계</th><th style={thL}>연령</th><th style={thL}>직업</th>
+              <th style={thL}>동거</th><th style={thL}>연락처</th><th style={thL}>비고 (건강·국적·형제)</th>
+              {editMode && <th style={thL} />}
+            </tr>
+          </thead>
+          <tbody>
+            {detail.familyMembers.length === 0 && !editMode && (
+              <tr><td style={tdL} colSpan={8}>등록된 가족관계가 없습니다.</td></tr>
+            )}
+            {detail.familyMembers.map((m, i) => (
+              <tr key={m.id}>
+                <td style={tdL}>
+                  <CheckCell checked={m.isPrimary} editable={editMode} onToggle={() => setDetail('familyMembers', detail.familyMembers.map((x, j) => ({ ...x, isPrimary: j === i })))} />
+                </td>
+                {(['name', 'relation', 'age', 'job'] as const).map(k => (
+                  <td key={k} style={tdL}>
+                    {editMode ? <input value={m[k]} onChange={e => setDetail('familyMembers', detail.familyMembers.map((x, j) => j === i ? { ...x, [k]: e.target.value } : x))} style={{ ...inputS, width: '100%', textAlign: 'center' }} /> : m[k] || '—'}
+                  </td>
+                ))}
+                <td style={tdL}>
+                  <span onClick={() => editMode && setDetail('familyMembers', detail.familyMembers.map((x, j) => j === i ? { ...x, cohabiting: !x.cohabiting } : x))} style={{ cursor: editMode ? 'pointer' : 'default' }}>
+                    {m.cohabiting ? 'O' : 'X'}
+                  </span>
+                </td>
+                <td style={tdL}>
+                  {editMode ? <input value={m.contact} onChange={e => setDetail('familyMembers', detail.familyMembers.map((x, j) => j === i ? { ...x, contact: formatPhone(e.target.value) } : x))} style={{ ...inputS, width: '100%', textAlign: 'center' }} /> : m.contact || '—'}
+                </td>
+                <td style={{ ...tdL, textAlign: 'left' }}>
+                  {editMode ? <input value={m.note} onChange={e => setDetail('familyMembers', detail.familyMembers.map((x, j) => j === i ? { ...x, note: e.target.value } : x))} style={{ ...inputS, width: '100%' }} /> : m.note || '—'}
+                </td>
+                {editMode && (
+                  <td style={tdL}>
+                    <button onClick={() => setDetail('familyMembers', detail.familyMembers.filter((_, j) => j !== i))} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#bbb' }}><X size={13} /></button>
+                  </td>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {editMode && (
+          <button onClick={() => setDetail('familyMembers', [...detail.familyMembers, { id: `fm-${Date.now()}`, name: '', relation: '', age: '', job: '', cohabiting: false, contact: '', note: '', isPrimary: detail.familyMembers.length === 0 } as FamilyMember])}
+            style={{ marginTop: 6, padding: '5px 12px', border: '1px dashed #C7CBD6', borderRadius: 6, background: 'none', cursor: 'pointer', fontSize: 12.5, color: 'var(--text-muted)' }}>+ 가족 추가</button>
+        )}
+      </div>
+    </div>
+
+    <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: 12, display: 'flex', gap: 6, alignItems: 'center' }}>
+      <span style={{ fontSize: 13, fontWeight: 700 }}>취침시간</span>
+      <div style={{ ...grayBoxS, fontSize: 13, flex: 1 }}>
+        {detail.bedTime || detail.wakeTime ? `취침 ${detail.bedTime || '—'} ~ 기상 ${detail.wakeTime || '—'}` : '—'}
+      </div>
+    </div>
+
+    <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: 12 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+        <span style={{ fontSize: 13, fontWeight: 700 }}>식사 해결 방법</span>
+        <div style={{ display: 'flex', gap: 8 }}>
+          {MEAL_RATING_OPTIONS.map(opt => {
+            const active = detail.assessMealRating === opt;
+            return (
+              <button key={opt} disabled={!editMode} onClick={() => setDetail('assessMealRating', active ? '' : opt as StudentDetailExtra['assessMealRating'])}
+                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 12px', borderRadius: 16, fontSize: 12.5, fontWeight: 700, cursor: editMode ? 'pointer' : 'default', fontFamily: 'inherit', border: `1.5px solid ${active ? '#2A6EF0' : '#e5e7eb'}`, background: active ? '#EFF4FF' : '#fff', color: active ? '#2A6EF0' : 'var(--text-muted)' }}>
+                {active && <Check size={12} />}
+                {opt}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <div style={{ display: 'flex', gap: 20 }}>
+        {([
+          { label: '평일 저녁', value: detail.assessMealWeekday, key: 'assessMealWeekday' as const, menuValue: detail.assessMealWeekdayMenuType, menuKey: 'assessMealWeekdayMenuType' as const },
+          { label: '주말', value: detail.assessMealWeekend, key: 'assessMealWeekend' as const, menuValue: detail.assessMealWeekendMenuType, menuKey: 'assessMealWeekendMenuType' as const },
+          { label: '방학중', value: detail.assessMealVacation, key: 'assessMealVacation' as const, menuValue: detail.assessMealVacationMenuType, menuKey: 'assessMealVacationMenuType' as const },
+        ]).map(({ label, value, key, menuValue, menuKey }, idx) => {
+          const menuOptions = value === '외부기관 해결' ? ASSESS_MEAL_MENU_OUTSIDE_OPTIONS
+            : value === '가정 내 식사' ? ASSESS_MEAL_MENU_HOME_OPTIONS : [];
+          return (
+            <div key={key} style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span style={{ fontSize: 12, color: 'var(--text-muted)', width: 52, flexShrink: 0 }}>{label}</span>
+                <select value={value} onChange={e => { setDetail(key, e.target.value); setDetail(menuKey, ''); }} style={{ ...pillSelectS, flex: 1, minWidth: 0 }}>
+                  <option value="">선택</option>
+                  {ASSESS_MEAL_METHOD_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
+                </select>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span style={{ fontSize: 12, color: 'var(--text-muted)', width: 52, flexShrink: 0 }}>{idx === 0 ? '메뉴형태' : ''}</span>
+                <select value={menuValue} onChange={e => setDetail(menuKey, e.target.value)} disabled={menuOptions.length === 0} style={{ ...pillSelectS, flex: 1, minWidth: 0, opacity: menuOptions.length === 0 ? 0.5 : 1 }}>
+                  <option value="">선택</option>
+                  {menuOptions.map(o => <option key={o} value={o}>{o}</option>)}
+                </select>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+
+    <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: 12 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+        <span style={{ fontSize: 13, fontWeight: 700, flexShrink: 0 }}>방과후 보호</span>
+        <div style={{ display: 'flex', gap: 12, flex: 1 }}>
+          <span style={{ flex: 2, textAlign: 'center', padding: '4px 10px', borderRadius: 8, background: '#EFF4FF', color: '#2A6EF0', fontSize: 12, fontWeight: 700 }}>외부 기관 보호</span>
+          <span style={{ flex: 1, textAlign: 'center', padding: '4px 10px', borderRadius: 8, background: '#EFF4FF', color: '#2A6EF0', fontSize: 12, fontWeight: 700 }}>자택 체류</span>
+        </div>
+      </div>
+      <div style={{ display: 'flex', gap: 12 }}>
+        <div style={{ flex: 2, minWidth: 0, display: 'flex', gap: 16 }}>
+          <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ fontSize: 11, color: 'var(--text-muted)', flexShrink: 0, whiteSpace: 'nowrap' }}>주 이용기관(1순위)</span>
+            <select value={detail.assessAfterSchoolPrimary} onChange={e => setDetail('assessAfterSchoolPrimary', e.target.value)} style={{ ...pillSelectS, flex: 1, minWidth: 0 }}>
+              <option value="">선택</option>
+              {ASSESS_AFTER_SCHOOL_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
+            </select>
+          </div>
+          <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ fontSize: 11, color: 'var(--text-muted)', flexShrink: 0, whiteSpace: 'nowrap' }}>주 이용기관(2순위)</span>
+            <select value={detail.assessAfterSchoolSecondary} onChange={e => setDetail('assessAfterSchoolSecondary', e.target.value)} style={{ ...pillSelectS, flex: 1, minWidth: 0 }}>
+              <option value="">선택</option>
+              {ASSESS_AFTER_SCHOOL_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
+            </select>
+          </div>
+        </div>
+        <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span style={{ fontSize: 11, color: 'var(--text-muted)', flexShrink: 0, whiteSpace: 'nowrap' }}>자택 체류시 동반자</span>
+          <select value={detail.assessHomeAloneCompanion} onChange={e => setDetail('assessHomeAloneCompanion', e.target.value)} style={{ ...pillSelectS, flex: 1, minWidth: 0 }}>
+            <option value="">선택</option>
+            {ASSESS_HOME_ALONE_COMPANION_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+// ─── 사정Assessment - 4. 종합 사정(나형) ───────────────────────────────────────
+
+interface ComprehensiveAssessmentSectionProps extends AssessmentSectionProps {
+  onTypeChange: (v: StudentDetailExtra['assessmentType']) => void;
+}
+
+const ComprehensiveAssessmentSection: React.FC<ComprehensiveAssessmentSectionProps> = ({ detail, editMode, setDetail, onTypeChange }) => {
+  const toggleNeededSupport = (opt: string) => {
+    if (!editMode) return;
+    const has = detail.assessNeededSupport.includes(opt);
+    setDetail('assessNeededSupport', has ? detail.assessNeededSupport.filter(v => v !== opt) : [...detail.assessNeededSupport, opt]);
+  };
+
+  return (
+    <div style={cardS}>
+      <CardTitle right={
+        <select value={detail.assessmentType} onChange={e => onTypeChange(e.target.value as StudentDetailExtra['assessmentType'])} style={pillSelectS}>
+          {ASSESSMENT_TYPE_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
+        </select>
+      }>4. 종합 사정</CardTitle>
+
+      {detail.assessmentType === '가형' ? (
+        <div style={{ ...grayBoxS, textAlign: 'center', color: 'var(--text-muted)' }}>가형 서식은 준비 중입니다.</div>
+      ) : (
+        <>
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed' }}>
+              <colgroup><col style={{ width: 70 }} /><col style={{ width: 90 }} /><col /></colgroup>
+              <thead>
+                <tr>
+                  <th colSpan={2} style={{ ...thL, background: '#D6D9DE' }}>영역별 문제 및 욕구</th>
+                  <th style={{ ...thL, background: '#D6D9DE' }}>내용</th>
+                </tr>
+              </thead>
+              <tbody>
+                <AssessRow editMode={editMode} mainLabel="개인" subLabel="심리/건강 등" value={detail.assessIndividual} onChange={v => setDetail('assessIndividual', v)} />
+                <AssessRow editMode={editMode} mainLabel="가족" subLabel="가족관계/경제" value={detail.assessFamily} onChange={v => setDetail('assessFamily', v)} />
+                <AssessRow editMode={editMode} mainLabel="학교생활" subLabel="교우/출석" value={detail.assessSchoolLife} onChange={v => setDetail('assessSchoolLife', v)} />
+                <AssessRow editMode={editMode} mainLabel="지역사회" subLabel="자원" value={detail.assessCommunity} onChange={v => setDetail('assessCommunity', v)} />
+                <tr>
+                  <td rowSpan={2} style={{ ...assessLabelCellS, textAlign: 'center' }}>강점 및<br />자원 파악</td>
+                  <td style={{ ...assessLabelCellS, textAlign: 'center' }}>학생 내적 강점</td>
+                  <td style={assessContentTdS}>
+                    {editMode ? (
+                      <textarea ref={autoGrowTextarea} value={detail.assessStudentStrength} onChange={e => { setDetail('assessStudentStrength', e.target.value); autoGrowTextarea(e.target); }} style={assessRowTaS} placeholder="(예) 내용을 서술해주세요." />
+                    ) : (
+                      <div style={assessRowDisplayS}>{detail.assessStudentStrength || '—'}</div>
+                    )}
+                  </td>
+                </tr>
+                <tr>
+                  <td style={{ ...assessLabelCellS, textAlign: 'center' }}>환경적 자원</td>
+                  <td style={assessContentTdS}>
+                    {editMode ? (
+                      <textarea ref={autoGrowTextarea} value={detail.assessEnvResource} onChange={e => { setDetail('assessEnvResource', e.target.value); autoGrowTextarea(e.target); }} style={assessRowTaS} placeholder="(예) 내용을 서술해주세요." />
+                    ) : (
+                      <div style={assessRowDisplayS}>{detail.assessEnvResource || '—'}</div>
+                    )}
+                  </td>
+                </tr>
+                <AssessRow editMode={editMode} mainLabel="사정 종합의견" value={detail.assessSummary} onChange={v => setDetail('assessSummary', v)} bold />
+              </tbody>
+            </table>
+          </div>
+
+          <div style={{ background: '#F9FAFB', border: '1px solid #E7E7ED', borderRadius: 10, marginTop: 4, padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
+              <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)' }}>판정</span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+              <span style={{ fontSize: 13, fontWeight: 700, flexShrink: 0, whiteSpace: 'nowrap' }}>학생에게 필요한 지원</span>
+              <div style={{ flex: 1, background: '#fff', border: '1px solid #E7E7ED', borderRadius: 8, padding: '8px 12px', display: 'flex', flexWrap: 'wrap', gap: '6px 16px' }}>
+                {NEEDED_SUPPORT_OPTIONS.map(opt => (
+                  <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12.5, cursor: editMode ? 'pointer' : 'default' }}>
+                    <input type="checkbox" readOnly={!editMode} tabIndex={editMode ? 0 : -1}
+                      checked={detail.assessNeededSupport.includes(opt)} onChange={() => toggleNeededSupport(opt)}
+                      style={{ accentColor: '#2A6EF0', pointerEvents: editMode ? 'auto' : 'none' }} />
+                    {opt}
+                    {opt === '기타' && detail.assessNeededSupport.includes('기타') && (
+                      <input value={detail.assessNeededSupportOther} onChange={e => setDetail('assessNeededSupportOther', e.target.value)} disabled={!editMode}
+                        style={{ ...inputS, width: 120, fontSize: 12, padding: '2px 6px' }} placeholder="직접 입력" />
+                    )}
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span style={{ fontSize: 13, fontWeight: 700, flexShrink: 0, width: 110 }}>향후 조치사항</span>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                {ASSESS_FUTURE_ACTION_OPTIONS.map(opt => {
+                  const active = detail.assessFutureAction === opt;
+                  return (
+                    <button key={opt} disabled={!editMode} onClick={() => setDetail('assessFutureAction', active ? '' : opt)}
+                      style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 12px', borderRadius: 16, fontSize: 12.5, fontWeight: 700, cursor: editMode ? 'pointer' : 'default', fontFamily: 'inherit', border: `1.5px solid ${active ? '#2A6EF0' : '#e5e7eb'}`, background: active ? '#EFF4FF' : '#fff', color: active ? '#2A6EF0' : 'var(--text-muted)' }}>
+                      {active && <Check size={12} />}
+                      {opt}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 24, fontSize: 13, borderTop: '1px solid #E7E7ED', paddingTop: 10 }}>
+              {editMode ? (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <span style={{ color: 'var(--text-muted)' }}>작성일</span>
+                  <input type="date" value={detail.assessDate} onChange={e => setDetail('assessDate', e.target.value)} style={{ ...inputS, width: 140 }} />
+                </div>
+              ) : (
+                <div style={{ display: 'flex', alignItems: 'baseline' }}>
+                  <span style={{ marginRight: 6 }}>{detail.assessDate ? `20${detail.assessDate.slice(2, 4)}` : '20  '}</span><span style={{ marginRight: 3 }}>년</span>
+                  <span style={{ minWidth: 14, textAlign: 'center', marginRight: 3 }}>{detail.assessDate ? detail.assessDate.slice(5, 7) : '  '}</span><span style={{ marginRight: 3 }}>월</span>
+                  <span style={{ minWidth: 14, textAlign: 'center', marginRight: 3 }}>{detail.assessDate ? detail.assessDate.slice(8, 10) : '  '}</span><span>일</span>
+                </div>
+              )}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <span style={{ color: 'var(--text-muted)' }}>작성자:</span>
+                {editMode ? (
+                  <input value={detail.assessAuthor} onChange={e => setDetail('assessAuthor', e.target.value)} style={{ ...inputS, width: 100 }} placeholder="이름" />
+                ) : (
+                  <span>{detail.assessAuthor || '   '}<span style={{ marginLeft: 12 }}>(인)</span></span>
+                )}
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+};
+
 // ─── 메인 컴포넌트 ───────────────────────────────────────────────────────────────
 
 export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
@@ -441,6 +851,16 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
 
   const setDetail = <K extends keyof NonNullable<FullStudent['detail']>>(key: K, value: NonNullable<FullStudent['detail']>[K]) => {
     setDraft(prev => prev ? { ...prev, detail: { ...EMPTY_DETAIL(), ...prev.detail, [key]: value } } : prev);
+  };
+
+  // 수정 모드와 무관하게 즉시 저장 — 종합 사정 가형/나형 드롭다운 전용
+  const handleAssessmentTypeChange = async (value: StudentDetailExtra['assessmentType']) => {
+    if (!record) return;
+    const merged: FullStudent = { ...record, detail: { ...EMPTY_DETAIL(), ...record.detail, assessmentType: value } };
+    setRecord(merged);
+    if (draft) setDraft(prev => prev ? { ...prev, detail: { ...EMPTY_DETAIL(), ...prev.detail, assessmentType: value } } : prev);
+    const all = await readData<FullStudent>('students.json');
+    await writeData('students.json', all.map(s => s.id === studentId ? merged : s));
   };
   const setField = <K extends keyof FullStudent>(key: K, value: FullStudent[K]) => {
     setDraft(prev => prev ? { ...prev, [key]: value } : prev);
@@ -1146,8 +1566,93 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
         )}
 
         {pageTab === 'assessment' && (
-          <div style={{ ...cardS, marginTop: 12, alignItems: 'center', justifyContent: 'center', minHeight: 300, color: 'var(--text-muted)', fontSize: 15, pointerEvents: 'auto' }}>
-            사정 Assessment 영역은 준비 중입니다.
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gridAutoRows: 'auto', gap: 14, marginTop: 12, pointerEvents: 'auto' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <div style={cardS}>
+                <CardTitle>1. 기본 학생정보</CardTitle>
+                <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  <div style={{ display: 'flex', gap: 14 }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 4, justifyContent: 'center', minWidth: 100, flexShrink: 0 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <span style={{ fontSize: 20, fontWeight: 800 }}>{cur.name}</span>
+                        {gd.role && <span style={{ padding: '2px 9px', borderRadius: 6, fontSize: 11.5, fontWeight: 700, background: '#2A6EF0', color: '#fff' }}>{gd.role}</span>}
+                      </div>
+                      <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{cur.gender} · {age !== null ? `${age}세` : '나이 미상'}{cur.birthDate ? `(${cur.birthDate})` : ''}</span>
+                      <div style={{ height: 8 }} />
+                      <SiblingPicker refs={detail.siblingRefs} editable={false} students={studentDirectory} selfId={studentId} onChange={() => {}} />
+                    </div>
+
+                    <div style={{ width: 1, background: '#E7E7ED', flexShrink: 0 }} />
+
+                    <div style={{ flex: 1, display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: 22 }}>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                        <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>가구자격</div>
+                        <div style={{ fontSize: 15, fontWeight: 700 }}>{computedHouseholdQual}</div>
+                        {cur.incomeRatio && <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text)' }}>({cur.incomeRatio}%)</div>}
+                      </div>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                        <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>가정유형</div>
+                        <div style={{ fontSize: 15, fontWeight: 700 }}>{computedFamilyType}</div>
+                      </div>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                        <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>주양육자</div>
+                        <div style={{ fontSize: 15, fontWeight: 700 }}>{computedGuardianRelation}</div>
+                      </div>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                        <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>참여P/G</div>
+                        <div style={{ fontSize: 15, fontWeight: 700 }}>{autoProgramCount}개</div>
+                      </div>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                        <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>장학금</div>
+                        <div style={{ fontSize: 15, fontWeight: 700 }}>{autoScholarshipCount}회</div>
+                      </div>
+                    </div>
+
+                    <table style={{ borderCollapse: 'collapse', flex: 1.1, height: 'fit-content', border: '1px solid #E7E7ED' }}>
+                      <thead>
+                        <tr>
+                          <th style={{ ...thL, width: 68 }} rowSpan={2}>학년도</th>
+                          <th style={{ ...thL, width: 68 }} rowSpan={2}>학년·반</th>
+                          <th style={{ ...thL, width: 68 }} rowSpan={2}>담임교사</th>
+                          <th style={{ ...thL, width: 68 }} rowSpan={2}>가구자격</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {gradeNums.slice().reverse().map(g => {
+                          const row = gradeData[g] ?? EMPTY_GRADE_INFO;
+                          return (
+                            <tr key={g}>
+                              <td style={tdL}>{gradeYear(g)}</td>
+                              <td style={tdL}>{g}-{row.class ?? '—'}</td>
+                              <td style={tdL}>{row.teacher || '—'}</td>
+                              <td style={tdL}>{row.householdQualification || cur.householdQual || '—'}</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  {detail.statusTags.length > 0 && (
+                    <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                      {detail.statusTags.map((t, i) => (
+                        <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12, color: 'var(--text-muted)' }}>
+                          <span style={{ width: 6, height: 6, borderRadius: '50%', background: ['#ef4444', '#9ca3af', '#f59e0b', '#3b82f6'][i % 4] }} />
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <ReferralSection detail={detail} editMode={editMode} setDetail={setDetail} />
+              </div>
+
+              <FamilyAfterSchoolSection detail={detail} editMode={editMode} setDetail={setDetail} />
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <ComprehensiveAssessmentSection detail={detail} editMode={editMode} setDetail={setDetail} onTypeChange={handleAssessmentTypeChange} />
+            </div>
           </div>
         )}
       </div>

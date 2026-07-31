@@ -27,7 +27,52 @@ export const EMPTY_DETAIL = (): StudentDetailExtra => ({
   schoolLife: '', schoolMemo: '', schoolOpinion: '', afterSchoolTags: [],
   welfareOpinion: '', teacherOpinion: '', note: '',
   noteUpdatedAt: '', familyUpdatedAt: '', welfareOpinionUpdatedAt: '', teacherOpinionUpdatedAt: '', schoolOpinionUpdatedAt: '',
+
+  assessReferralPath: [], assessReferralPathOther: '',
+  assessChiefComplaint: '',
+  assessPriorSupportStatus: '',
+  assessPriorSupportSchoolCounsel: false, assessPriorSupportSchoolCounselDetail: '',
+  assessPriorSupportSchoolProgram: false, assessPriorSupportSchoolProgramDetail: '',
+  assessPriorSupportSpecialistTreatment: false, assessPriorSupportSpecialistTreatmentDetail: '',
+  assessPriorSupportEmergencyWelfare: false, assessPriorSupportEmergencyWelfareDetail: '',
+
+  assessMealRating: '',
+  assessMealWeekday: '', assessMealWeekend: '', assessMealVacation: '',
+  assessMealWeekdayMenuType: '', assessMealWeekendMenuType: '', assessMealVacationMenuType: '',
+  assessAfterSchoolPrimary: '', assessAfterSchoolSecondary: '', assessHomeAloneCompanion: '',
+
+  assessmentType: '나형',
+  assessIndividual: '', assessFamily: '', assessSchoolLife: '', assessCommunity: '',
+  assessStudentStrength: '', assessEnvResource: '', assessSummary: '',
+  assessNeededSupport: [], assessNeededSupportOther: '',
+  assessFutureAction: '', assessDate: '', assessAuthor: '',
 });
+
+// ─── 사정Assessment - 2. 의뢰 및 접수 경위 상수 ───────────────────────────────
+
+export const REFERRAL_PATH_OPTIONS = ['자체발굴', '담임교사', '보호자', '외부기관', '자발적 방문', '기타'];
+
+// ─── 사정Assessment - 3. 가족 및 방과후 생활 상수 ─────────────────────────────
+
+export const MEAL_RATING_OPTIONS = ['잘함', '보통', '못함'];
+
+export const ASSESS_MEAL_METHOD_OPTIONS = ['외부기관 해결', '가정 내 식사', '굶거나 간식대체', '기타'];
+export const ASSESS_MEAL_MENU_OUTSIDE_OPTIONS = ['지역아동센터', '복지관/복지회관', '청소년수련관', '기타'];
+export const ASSESS_MEAL_MENU_HOME_OPTIONS = ['일반 가정식', '인스턴트/편의점식', '배달음식', '기타'];
+
+export const ASSESS_AFTER_SCHOOL_OPTIONS = ['지역아동센터', '복지관', '청소년 수련관', '학원', '자택', '기타'];
+export const ASSESS_HOME_ALONE_COMPANION_OPTIONS = ['조부모', '부모', '형제/자매', '친척', '혼자 있음', '기타'];
+
+// ─── 사정Assessment - 4. 종합 사정(나형) 상수 ─────────────────────────────────
+
+export const ASSESSMENT_TYPE_OPTIONS = ['가형', '나형'] as const;
+
+export const NEEDED_SUPPORT_OPTIONS = [
+  '학습 및 교육지원', '문화, 진로체험', '심리정서(상담및치료)', '보건의료(안경,치과,진료)',
+  '일상생활지원(생필품,의료,식사)', '경제지원(긴급복지,장학금)', '방과후 돌봄', '가족지원(복지관 의뢰 및 연계)', '기타',
+];
+
+export const ASSESS_FUTURE_ACTION_OPTIONS = ['사례회의 개최', '가정방문 필요', '별도 조치 불요'];
 
 export const BOTTOM_TABS = ['소견 및 의견', '상담내역', '과정기록', '프로그램', '가족관계', '가정상황', '가정방문', '진급정보'] as const;
 export type BottomTab = (typeof BOTTOM_TABS)[number];
