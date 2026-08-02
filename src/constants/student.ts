@@ -27,7 +27,84 @@ export const EMPTY_DETAIL = (): StudentDetailExtra => ({
   schoolLife: '', schoolMemo: '', schoolOpinion: '', afterSchoolTags: [],
   welfareOpinion: '', teacherOpinion: '', note: '',
   noteUpdatedAt: '', familyUpdatedAt: '', welfareOpinionUpdatedAt: '', teacherOpinionUpdatedAt: '', schoolOpinionUpdatedAt: '',
+
+  assessReferralPath: [], assessReferralPathOther: '',
+  assessChiefComplaint: '',
+  assessPriorSupportStatus: '',
+  assessPriorSupportSchoolCounsel: false, assessPriorSupportSchoolCounselDetail: '',
+  assessPriorSupportSchoolProgram: false, assessPriorSupportSchoolProgramDetail: '',
+  assessPriorSupportSpecialistTreatment: false, assessPriorSupportSpecialistTreatmentDetail: '',
+  assessPriorSupportEmergencyWelfare: false, assessPriorSupportEmergencyWelfareDetail: '',
+
+  assessMealRating: '',
+  assessMealWeekday: '', assessMealWeekend: '', assessMealVacation: '',
+  assessMealWeekdayMenuType: '', assessMealWeekendMenuType: '', assessMealVacationMenuType: '',
+  assessAfterSchoolPrimary: '', assessAfterSchoolSecondary: '', assessHomeAloneCompanion: '',
+
+  assessmentType: '나형',
+  assessIndividual: '', assessFamily: '', assessSchoolLife: '', assessCommunity: '',
+  assessStudentStrength: '', assessEnvResource: '', assessSummary: '',
+
+  assessAAttendance: '', assessAPeerRelation: '', assessADisciplinary: '', assessAAcademic: '',
+  assessAPsychTest: [], assessAPsychTestOther: '',
+  assessADifficulty: [], assessADifficultyOther: '',
+  assessASchoolLifeContent: '',
+  assessAFamilyIssue: [], assessAFamilyIssueOther: '',
+  assessAWelfareNeed: [], assessAWelfareNeedOther: '',
+  assessAFamilyContent: '',
+  assessAStudentStrength: [], assessAStudentStrengthContent: '',
+  assessAEnvResource: [], assessAEnvResourceOther: '', assessAEnvResourceContent: '',
+  assessASummary: '',
+
+  assessNeededSupport: [], assessNeededSupportOther: '',
+  assessFutureAction: '', assessDate: '', assessAuthor: '',
 });
+
+// ─── 사정Assessment - 2. 의뢰 및 접수 경위 상수 ───────────────────────────────
+
+export const REFERRAL_PATH_OPTIONS = ['자체발굴', '담임교사', '보호자', '외부기관', '자발적 방문', '기타'];
+
+// ─── 사정Assessment - 3. 가족 및 방과후 생활 상수 ─────────────────────────────
+
+export const MEAL_RATING_OPTIONS = ['잘함', '보통', '못함'];
+
+export const ASSESS_MEAL_METHOD_OPTIONS = ['외부기관 해결', '가정 내 식사', '굶거나 간식대체', '기타'];
+export const ASSESS_MEAL_MENU_OUTSIDE_OPTIONS = ['지역아동센터', '복지관/복지회관', '청소년수련관', '기타'];
+export const ASSESS_MEAL_MENU_HOME_OPTIONS = ['일반 가정식', '인스턴트/편의점식', '배달음식', '기타'];
+
+export const ASSESS_AFTER_SCHOOL_OPTIONS = ['지역아동센터', '복지관', '청소년 수련관', '학원', '자택', '기타'];
+export const ASSESS_HOME_ALONE_COMPANION_OPTIONS = ['조부모', '부모', '형제/자매', '친척', '혼자 있음', '기타'];
+
+// ─── 사정Assessment - 4. 종합 사정(가형) 상수 ─────────────────────────────────
+
+export const ASSESS_A_ATTENDANCE_OPTIONS = ['잘함', '잦은 결석/지각'];
+export const ASSESS_A_PEER_RELATION_OPTIONS = ['잘함', '보통', '못함'];
+export const ASSESS_A_DISCIPLINARY_OPTIONS = ['유', '무'];
+export const ASSESS_A_ACADEMIC_OPTIONS = ['우수', '보통', '교과부진', '기초학력부진', '3RS 미도달'];
+export const ASSESS_A_PSYCH_TEST_OPTIONS = ['정서행동 문제', '스마트폰 중독', '인터넷 중독', '기타'];
+export const ASSESS_A_DIFFICULTY_OPTIONS = [
+  '자해·자살시도', '음주·흡연·약물', '가출·도벽', 'ADHD', '이성문제',
+  '내재화 문제 (우울·불안·자아존중감 저하 등)', '의사소통 부족', '무기력', '애정결핍',
+  '외현화 문제 (분노·공격·폭력성 등)', '사회성 부족', '기타',
+];
+export const ASSESS_A_FAMILY_ISSUE_OPTIONS = ['가족갈등', '학대(방임)', '가정폭력', '식습관불량', '기타'];
+export const ASSESS_A_WELFARE_NEED_OPTIONS = [
+  '생계비(기초생계 유지 관련)', '주거비(월세, 전기세, 난방비 등)', '의료비(상담 및 치료)',
+  '교육비(학원 및 교재)', '기타 긴급비',
+];
+export const ASSESS_A_STUDENT_STRENGTH_OPTIONS = ['회복탄력성 및 낙관성', '문제 해결 의지', '성실성 및 책임감', '공감 및 경청능력', '고마움 표현'];
+export const ASSESS_A_ENV_RESOURCE_OPTIONS = ['보호자의 긍정적 태도', '담임교사의 적극적 도움', '지역기관의 지원', '주변이웃의 협조', '기타'];
+
+// ─── 사정Assessment - 4. 종합 사정(나형) 상수 ─────────────────────────────────
+
+export const ASSESSMENT_TYPE_OPTIONS = ['가형', '나형'] as const;
+
+export const NEEDED_SUPPORT_OPTIONS = [
+  '학습 및 교육지원', '문화, 진로체험', '심리정서(상담및치료)', '보건의료(안경,치과,진료)',
+  '일상생활지원(생필품,의료,식사)', '경제지원(긴급복지,장학금)', '방과후 돌봄', '가족지원(복지관 의뢰 및 연계)', '기타',
+];
+
+export const ASSESS_FUTURE_ACTION_OPTIONS = ['사례회의 개최', '가정방문 필요', '별도 조치 불요'];
 
 export const BOTTOM_TABS = ['소견 및 의견', '상담내역', '과정기록', '프로그램', '가족관계', '가정상황', '가정방문', '진급정보'] as const;
 export type BottomTab = (typeof BOTTOM_TABS)[number];

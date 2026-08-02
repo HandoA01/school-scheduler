@@ -128,6 +128,71 @@ export interface StudentDetailExtra {
   welfareOpinionUpdatedAt: string;
   teacherOpinionUpdatedAt: string;
   schoolOpinionUpdatedAt: string;
+
+  // ─── 사정Assessment - 2. 의뢰 및 접수 경위 ──────────────────────────────────
+  assessReferralPath: string[];        // 자체발굴/담임교사/보호자/외부기관/자발적 방문/기타 (중복)
+  assessReferralPathOther: string;
+  assessChiefComplaint: string;        // 주 호소 문제
+  assessPriorSupportStatus: '유' | '무' | '';
+  assessPriorSupportSchoolCounsel: boolean;             // 교내 상담
+  assessPriorSupportSchoolCounselDetail: string;
+  assessPriorSupportSchoolProgram: boolean;             // 교내 프로그램
+  assessPriorSupportSchoolProgramDetail: string;
+  assessPriorSupportSpecialistTreatment: boolean;       // 전문기관 치료
+  assessPriorSupportSpecialistTreatmentDetail: string;
+  assessPriorSupportEmergencyWelfare: boolean;          // 긴급 복지지원
+  assessPriorSupportEmergencyWelfareDetail: string;
+
+  // ─── 사정Assessment - 3. 가족 및 방과후 생활 ────────────────────────────────
+  assessMealRating: '잘함' | '보통' | '못함' | '';
+  assessMealWeekday: string;           // 평일 저녁 해결방식
+  assessMealWeekend: string;           // 주말 해결방식
+  assessMealVacation: string;          // 방학중 해결방식
+  assessMealWeekdayMenuType: string;   // 평일 저녁 메뉴형태
+  assessMealWeekendMenuType: string;   // 주말 메뉴형태
+  assessMealVacationMenuType: string;  // 방학중 메뉴형태
+  assessAfterSchoolPrimary: string;    // 주 이용기관(1순위)
+  assessAfterSchoolSecondary: string;  // 주 이용기관(2순위)
+  assessHomeAloneCompanion: string;    // 자택 체류시 동반자
+
+  // ─── 사정Assessment - 4. 종합 사정(나형) ───────────────────────────────────
+  assessmentType: '가형' | '나형' | '';
+  assessIndividual: string;        // 개인(심리/건강 등)
+  assessFamily: string;            // 가족(가족관계/경제)
+  assessSchoolLife: string;        // 학교생활(교우/출석)
+  assessCommunity: string;         // 지역사회(자원)
+  assessStudentStrength: string;   // 강점 및 자원파악 - 학생 내적 강점
+  assessEnvResource: string;       // 강점 및 자원파악 - 환경적 자원
+  assessSummary: string;           // 사정 종합의견
+
+  // ─── 사정Assessment - 4. 종합 사정(가형) ───────────────────────────────────
+  assessAAttendance: string;           // 출결상황: 잘함/잦은 결석·지각
+  assessAPeerRelation: string;         // 교우관계: 잘함/보통/못함
+  assessADisciplinary: string;         // 징계여부: 유/무
+  assessAAcademic: string;             // 학업성취도
+  assessAPsychTest: string[];          // 학기초 심리검사결과 (중복)
+  assessAPsychTestOther: string;
+  assessADifficulty: string[];         // 관찰된 어려움 (중복)
+  assessADifficultyOther: string;
+  assessASchoolLifeContent: string;    // 학교생활/심리정서 - 내용 서술
+  assessAFamilyIssue: string[];        // 가족관계 어려움 (중복)
+  assessAFamilyIssueOther: string;
+  assessAWelfareNeed: string[];        // 복지적 어려움 (중복)
+  assessAWelfareNeedOther: string;     // '기타 긴급비' 상세
+  assessAFamilyContent: string;        // 가족/복지 - 내용 서술
+  assessAStudentStrength: string[];    // 학생 내적 강점 (중복)
+  assessAStudentStrengthContent: string;
+  assessAEnvResource: string[];        // 환경적 자원 (중복)
+  assessAEnvResourceOther: string;
+  assessAEnvResourceContent: string;
+  assessASummary: string;              // 사정 종합의견(가형)
+
+  // ─── 사정Assessment - 4. 판정 (가형/나형 공용) ─────────────────────────────
+  assessNeededSupport: string[];   // 학생에게 필요한 지원 (중복)
+  assessNeededSupportOther: string;
+  assessFutureAction: string;      // 향후 조치사항
+  assessDate: string;              // 작성일
+  assessAuthor: string;            // 작성자
 }
 
 export interface StudentFormData {
