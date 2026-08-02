@@ -44,6 +44,18 @@ export const EMPTY_DETAIL = (): StudentDetailExtra => ({
   assessmentType: '나형',
   assessIndividual: '', assessFamily: '', assessSchoolLife: '', assessCommunity: '',
   assessStudentStrength: '', assessEnvResource: '', assessSummary: '',
+
+  assessAAttendance: '', assessAPeerRelation: '', assessADisciplinary: '', assessAAcademic: '',
+  assessAPsychTest: [], assessAPsychTestOther: '',
+  assessADifficulty: [], assessADifficultyOther: '',
+  assessASchoolLifeContent: '',
+  assessAFamilyIssue: [], assessAFamilyIssueOther: '',
+  assessAWelfareNeed: [], assessAWelfareNeedOther: '',
+  assessAFamilyContent: '',
+  assessAStudentStrength: [], assessAStudentStrengthContent: '',
+  assessAEnvResource: [], assessAEnvResourceOther: '', assessAEnvResourceContent: '',
+  assessASummary: '',
+
   assessNeededSupport: [], assessNeededSupportOther: '',
   assessFutureAction: '', assessDate: '', assessAuthor: '',
 });
@@ -62,6 +74,26 @@ export const ASSESS_MEAL_MENU_HOME_OPTIONS = ['일반 가정식', '인스턴트/
 
 export const ASSESS_AFTER_SCHOOL_OPTIONS = ['지역아동센터', '복지관', '청소년 수련관', '학원', '자택', '기타'];
 export const ASSESS_HOME_ALONE_COMPANION_OPTIONS = ['조부모', '부모', '형제/자매', '친척', '혼자 있음', '기타'];
+
+// ─── 사정Assessment - 4. 종합 사정(가형) 상수 ─────────────────────────────────
+
+export const ASSESS_A_ATTENDANCE_OPTIONS = ['잘함', '잦은 결석/지각'];
+export const ASSESS_A_PEER_RELATION_OPTIONS = ['잘함', '보통', '못함'];
+export const ASSESS_A_DISCIPLINARY_OPTIONS = ['유', '무'];
+export const ASSESS_A_ACADEMIC_OPTIONS = ['우수', '보통', '교과부진', '기초학력부진', '3RS 미도달'];
+export const ASSESS_A_PSYCH_TEST_OPTIONS = ['정서행동 문제', '스마트폰 중독', '인터넷 중독', '기타'];
+export const ASSESS_A_DIFFICULTY_OPTIONS = [
+  '자해·자살시도', '음주·흡연·약물', '가출·도벽', 'ADHD', '이성문제',
+  '내재화 문제 (우울·불안·자아존중감 저하 등)', '의사소통 부족', '무기력', '애정결핍',
+  '외현화 문제 (분노·공격·폭력성 등)', '사회성 부족', '기타',
+];
+export const ASSESS_A_FAMILY_ISSUE_OPTIONS = ['가족갈등', '학대(방임)', '가정폭력', '식습관불량', '기타'];
+export const ASSESS_A_WELFARE_NEED_OPTIONS = [
+  '생계비(기초생계 유지 관련)', '주거비(월세, 전기세, 난방비 등)', '의료비(상담 및 치료)',
+  '교육비(학원 및 교재)', '기타 긴급비',
+];
+export const ASSESS_A_STUDENT_STRENGTH_OPTIONS = ['회복탄력성 및 낙관성', '문제 해결 의지', '성실성 및 책임감', '공감 및 경청능력', '고마움 표현'];
+export const ASSESS_A_ENV_RESOURCE_OPTIONS = ['보호자의 긍정적 태도', '담임교사의 적극적 도움', '지역기관의 지원', '주변이웃의 협조', '기타'];
 
 // ─── 사정Assessment - 4. 종합 사정(나형) 상수 ─────────────────────────────────
 
