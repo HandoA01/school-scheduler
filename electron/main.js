@@ -110,7 +110,7 @@ function registerIPC() {
 function createWindow() {
   const win = new BrowserWindow({
     title: 'boksil v4',
-    width: 1280, height: 800,
+    width: 1920, height: 1080,
     minWidth: 900, minHeight: 600,
     webPreferences: {
       nodeIntegration: false,
