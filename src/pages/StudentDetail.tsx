@@ -280,7 +280,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
           </button>
         ))}
       </div>
-      <div id="student-detail-print-area" style={{ padding: '24px 35px 20px 28px', pointerEvents: 'none' }}>
+      <div id="student-detail-print-area" style={{ padding: '24px 40px 20px 28px', pointerEvents: 'none' }}>
         <div style={{ display: 'flex', flexDirection: 'column', flexShrink: 0, height: 60, boxSizing: 'border-box', pointerEvents: 'auto' }}>
           <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
             <span onClick={handleClose} style={{ fontSize: 22, fontWeight: 700, color: 'var(--text)', cursor: 'pointer', lineHeight: 1 }}>학생세부정보</span>
