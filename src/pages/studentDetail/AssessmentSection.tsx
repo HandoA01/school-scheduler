@@ -494,7 +494,7 @@ const TypeATable: React.FC<AssessmentSectionProps> = ({ detail, editMode, setDet
           <tr>
             <td rowSpan={3} style={{ ...assessLabelCellS, textAlign: 'center', fontSize: 12 }}>
               가족<br />
-              <span style={{ fontSize: 12 }}>(가족관계/경제)</span><br />
+              <span style={{ fontSize: 12 }}>(가족관계<br />/경제)</span><br />
               및<br />
               복지적<br />
               어려움
