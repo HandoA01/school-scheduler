@@ -271,7 +271,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
         {(gd.role ? [...BASE_PAGE_TABS, ...ROLE_PAGE_TABS] : BASE_PAGE_TABS).map(t => (
           <button key={t.key} onClick={() => setPageTab(t.key)} style={{
             writingMode: 'vertical-rl', textOrientation: 'upright', letterSpacing: 2,
-            padding: '16px 10px', minHeight: t.minHeight, border: 'none', borderRadius: '0 10px 10px 0',
+            padding: '16px 8px', minHeight: t.minHeight, border: 'none', borderRadius: '0 10px 10px 0',
             fontSize: 15, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer',
             background: pageTab === t.key ? '#2A6EF0' : '#C7CBD6',
             color: pageTab === t.key ? '#fff' : '#5b6270',

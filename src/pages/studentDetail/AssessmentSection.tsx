@@ -54,7 +54,7 @@ const AssessCheckGroup: React.FC<{
     {options.map(opt => {
       const checked = selected.includes(opt);
       return (
-        <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 12, cursor: editMode ? 'pointer' : 'default', whiteSpace: 'nowrap' }}>
+        <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 12, fontWeight: checked ? 700 : 400, cursor: editMode ? 'pointer' : 'default', whiteSpace: 'nowrap' }}>
           <input type="checkbox" readOnly={!editMode} tabIndex={editMode ? 0 : -1}
             checked={checked} onChange={() => editMode && onToggle(opt)}
             style={{ accentColor: '#2A6EF0', pointerEvents: editMode ? 'auto' : 'none' }} />
@@ -79,7 +79,7 @@ const AssessRadioGroup: React.FC<{ options: string[]; value: string; editMode: b
     {options.map(opt => {
       const checked = value === opt;
       return (
-        <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 12, cursor: editMode ? 'pointer' : 'default', whiteSpace: 'nowrap' }}>
+        <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 12, fontWeight: checked ? 700 : 400, cursor: editMode ? 'pointer' : 'default', whiteSpace: 'nowrap' }}>
           <input type="checkbox" readOnly={!editMode} tabIndex={editMode ? 0 : -1}
             checked={checked} onChange={() => editMode && onChange(checked ? '' : opt)}
             style={{ accentColor: '#2A6EF0', pointerEvents: editMode ? 'auto' : 'none' }} />
@@ -365,7 +365,7 @@ const VerdictBlock: React.FC<AssessmentSectionProps> = ({ detail, editMode, setD
         <span style={{ fontSize: 13, fontWeight: 700, flexShrink: 0, whiteSpace: 'nowrap' }}>학생에게 필요한 지원</span>
         <div style={{ flex: 1, background: '#fff', border: '1px solid #E7E7ED', borderRadius: 8, padding: '8px 12px', display: 'flex', flexWrap: 'wrap', gap: '6px 16px' }}>
           {NEEDED_SUPPORT_OPTIONS.map(opt => (
-            <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12.5, cursor: editMode ? 'pointer' : 'default' }}>
+            <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12.5, fontWeight: detail.assessNeededSupport.includes(opt) ? 700 : 400, cursor: editMode ? 'pointer' : 'default' }}>
               <input type="checkbox" readOnly={!editMode} tabIndex={editMode ? 0 : -1}
                 checked={detail.assessNeededSupport.includes(opt)} onChange={() => toggleNeededSupport(opt)}
                 style={{ accentColor: '#2A6EF0', pointerEvents: editMode ? 'auto' : 'none' }} />
@@ -557,18 +557,9 @@ const TypeATable: React.FC<AssessmentSectionProps> = ({ detail, editMode, setDet
 export const ComprehensiveAssessmentSection: React.FC<ComprehensiveAssessmentSectionProps> = ({ detail, editMode, setDetail, onTypeChange }) => (
   <div style={cardS}>
     <CardTitle right={
-      <div style={{ display: 'flex', border: '1px solid #E7E7ED', borderRadius: 8, overflow: 'hidden' }}>
-        {ASSESSMENT_TYPE_OPTIONS.map((o, i) => {
-          const active = detail.assessmentType === o;
-          return (
-            <button key={o} onClick={() => onTypeChange(o)}
-              style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '4px 10px 4px 6px', border: 'none', borderRight: i < ASSESSMENT_TYPE_OPTIONS.length - 1 ? '1px solid #E7E7ED' : 'none', background: active ? '#2A6EF0' : '#fff', color: active ? '#fff' : 'var(--text-muted)', fontSize: 12.5, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 18, height: 18, borderRadius: '50%', background: '#fff', color: '#2A6EF0', fontWeight: 700, fontSize: 11, flexShrink: 0 }}>{o[0]}</span>
-              {o}
-            </button>
-          );
-        })}
-      </div>
+      <select value={detail.assessmentType} onChange={e => onTypeChange(e.target.value as StudentDetailExtra['assessmentType'])} style={pillSelectS}>
+        {ASSESSMENT_TYPE_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
+      </select>
     }>4. 종합 사정</CardTitle>
 
     {detail.assessmentType === '가형' ? (
