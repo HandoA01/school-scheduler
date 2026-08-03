@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Home, Users, Radio, Layout, Briefcase,
-  Settings, Shield, LogOut, ChevronDown, ChevronRight
+  Settings, Shield, LogOut, ChevronDown, ChevronRight, X
 } from 'lucide-react';
+import { auth } from '../firebase';
 
 interface SidebarProps {
   activePage: string;
@@ -57,6 +58,29 @@ const menuItems: MenuItem[] = [
   { id: 'admin',   label: '어드민', icon: Shield },
 ];
 
+// 사이드바에 노출되는 모든 페이지 id → 라벨 (최근 방문 목록 표시용)
+const pageLabels: Record<string, string> = {};
+menuItems.forEach(item => {
+  pageLabels[item.id] = item.label;
+  item.children?.forEach(c => { pageLabels[c.id] = c.label; });
+});
+
+const RECENT_VISITS_MAX = 5;
+const recentVisitsKey = (uid: string | undefined) => `recent-visits-${uid ?? 'anon'}`;
+
+function loadRecentVisits(): string[] {
+  try {
+    const raw = localStorage.getItem(recentVisitsKey(auth.currentUser?.uid));
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveRecentVisits(ids: string[]) {
+  try { localStorage.setItem(recentVisitsKey(auth.currentUser?.uid), JSON.stringify(ids)); } catch { /* 저장 실패는 무시 */ }
+}
+
 export const Sidebar: React.FC<SidebarProps> = ({
   activePage, onNavigate, teacherName, schoolName, onLogout
 }) => {
@@ -68,6 +92,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
   };
 
   const [openMenu, setOpenMenu] = useState<string | null>(getDefaultOpen);
+  const [recentVisits, setRecentVisits] = useState<string[]>(loadRecentVisits);
+
+  useEffect(() => {
+    if (activePage === 'home' || !pageLabels[activePage]) return;
+    setRecentVisits(prev => {
+      const next = [activePage, ...prev.filter(id => id !== activePage)].slice(0, RECENT_VISITS_MAX);
+      saveRecentVisits(next);
+      return next;
+    });
+  }, [activePage]);
+
+  const removeRecentVisit = (id: string) => {
+    setRecentVisits(prev => {
+      const next = prev.filter(v => v !== id);
+      saveRecentVisits(next);
+      return next;
+    });
+  };
 
   const handleParentClick = (item: MenuItem) => {
     if (!item.children) {
@@ -130,6 +172,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
           );
         })}
       </nav>
+
+      {recentVisits.length > 0 && (
+        <div className="recent-visits">
+          <div className="recent-visits-title">최근 방문</div>
+          {recentVisits.map(id => (
+            <div key={id} className="recent-visit-item">
+              <button className="recent-visit-link" onClick={() => onNavigate(id)}>
+                {pageLabels[id] ?? id}
+              </button>
+              <button className="recent-visit-remove" onClick={() => removeRecentVisit(id)} title="목록에서 삭제">
+                <X size={14} />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
 
       <button className="logout-btn" onClick={onLogout}>
         <LogOut size={18} />
