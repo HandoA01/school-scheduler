@@ -450,11 +450,11 @@ const TypeATable: React.FC<AssessmentSectionProps> = ({ detail, editMode, setDet
                 <tbody>
                   <tr>
                     <td style={{ ...assessLabelCellS, width: 64 }}>출결상황</td>
-                    <td style={{ ...assessContentTdS, width: 130 }}><AssessRadioGroup options={ASSESS_A_ATTENDANCE_OPTIONS} value={detail.assessAAttendance} editMode={editMode} onChange={v => setDetail('assessAAttendance', v)} /></td>
+                    <td style={{ ...assessContentTdS, width: 140 }}><AssessRadioGroup options={ASSESS_A_ATTENDANCE_OPTIONS} value={detail.assessAAttendance} editMode={editMode} onChange={v => setDetail('assessAAttendance', v)} /></td>
                     <td style={{ ...assessLabelCellS, width: 64 }}>교우관계</td>
-                    <td style={{ ...assessContentTdS, width: 100 }}><AssessRadioGroup options={ASSESS_A_PEER_RELATION_OPTIONS} value={detail.assessAPeerRelation} editMode={editMode} onChange={v => setDetail('assessAPeerRelation', v)} /></td>
+                    <td style={{ ...assessContentTdS, width: 110 }}><AssessRadioGroup options={ASSESS_A_PEER_RELATION_OPTIONS} value={detail.assessAPeerRelation} editMode={editMode} onChange={v => setDetail('assessAPeerRelation', v)} /></td>
                     <td style={{ ...assessLabelCellS, width: 64 }}>징계여부</td>
-                    <td style={{ ...assessContentTdS, width: 100 }}><AssessRadioGroup options={ASSESS_A_DISCIPLINARY_OPTIONS} value={detail.assessADisciplinary} editMode={editMode} onChange={v => setDetail('assessADisciplinary', v)} /></td>
+                    <td style={{ ...assessContentTdS, width: 90 }}><AssessRadioGroup options={ASSESS_A_DISCIPLINARY_OPTIONS} value={detail.assessADisciplinary} editMode={editMode} onChange={v => setDetail('assessADisciplinary', v)} /></td>
                   </tr>
                   <tr>
                     <td style={{ ...assessLabelCellS, width: 80 }}>학업성취도</td>
