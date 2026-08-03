@@ -446,23 +446,28 @@ const TypeATable: React.FC<AssessmentSectionProps> = ({ detail, editMode, setDet
               상황
             </td>
             <td colSpan={2} style={{ ...assessContentTdS, padding: 0, border: 'none' }}>
-              <table style={{ borderCollapse: 'collapse', width: '100%', borderRight: '1px solid #E7E7ED' }}>
+              <table style={{ borderCollapse: 'collapse', width: '100%', borderRight: '1px solid #E7E7ED', tableLayout: 'fixed' }}>
+                <colgroup>
+                  <col style={{ width: 64 }} /><col style={{ width: 150 }} />
+                  <col style={{ width: 64 }} /><col style={{ width: 120 }} />
+                  <col style={{ width: 64 }} /><col style={{ width: 85 }} />
+                </colgroup>
                 <tbody>
                   <tr>
-                    <td style={{ ...assessLabelCellS, width: 64 }}>출결상황</td>
-                    <td style={{ ...assessContentTdS, width: 140 }}><AssessRadioGroup options={ASSESS_A_ATTENDANCE_OPTIONS} value={detail.assessAAttendance} editMode={editMode} onChange={v => setDetail('assessAAttendance', v)} /></td>
-                    <td style={{ ...assessLabelCellS, width: 64 }}>교우관계</td>
-                    <td style={{ ...assessContentTdS, width: 110 }}><AssessRadioGroup options={ASSESS_A_PEER_RELATION_OPTIONS} value={detail.assessAPeerRelation} editMode={editMode} onChange={v => setDetail('assessAPeerRelation', v)} /></td>
-                    <td style={{ ...assessLabelCellS, width: 64 }}>징계여부</td>
-                    <td style={{ ...assessContentTdS, width: 90 }}><AssessRadioGroup options={ASSESS_A_DISCIPLINARY_OPTIONS} value={detail.assessADisciplinary} editMode={editMode} onChange={v => setDetail('assessADisciplinary', v)} /></td>
+                    <td style={assessLabelCellS}>출결상황</td>
+                    <td style={assessContentTdS}><AssessRadioGroup options={ASSESS_A_ATTENDANCE_OPTIONS} value={detail.assessAAttendance} editMode={editMode} onChange={v => setDetail('assessAAttendance', v)} /></td>
+                    <td style={assessLabelCellS}>교우관계</td>
+                    <td style={assessContentTdS}><AssessRadioGroup options={ASSESS_A_PEER_RELATION_OPTIONS} value={detail.assessAPeerRelation} editMode={editMode} onChange={v => setDetail('assessAPeerRelation', v)} /></td>
+                    <td style={assessLabelCellS}>징계여부</td>
+                    <td style={assessContentTdS}><AssessRadioGroup options={ASSESS_A_DISCIPLINARY_OPTIONS} value={detail.assessADisciplinary} editMode={editMode} onChange={v => setDetail('assessADisciplinary', v)} /></td>
                   </tr>
                   <tr>
-                    <td style={{ ...assessLabelCellS, width: 80 }}>학업성취도</td>
+                    <td style={assessLabelCellS}>학업성취도</td>
                     <td colSpan={5} style={assessContentTdS}><AssessRadioGroup options={ASSESS_A_ACADEMIC_OPTIONS} value={detail.assessAAcademic} editMode={editMode} onChange={v => setDetail('assessAAcademic', v)} /></td>
                   </tr>
                   <tr>
-                    <td rowSpan={2} style={{ ...assessLabelCellS, width: 80 }}>관찰된<br />어려움<br />(중복체크)</td>
-                    <td style={{ ...assessLabelCellS, width: 100 }}>학기초<br />심리검사 결과</td>
+                    <td rowSpan={2} style={assessLabelCellS}>관찰된<br />어려움<br />(중복체크)</td>
+                    <td style={assessLabelCellS}>학기초<br />심리검사 결과</td>
                     <td colSpan={4} style={assessContentTdS}>
                       <AssessCheckGroup options={ASSESS_A_PSYCH_TEST_OPTIONS} selected={detail.assessAPsychTest} editMode={editMode}
                         onToggle={opt => toggle('assessAPsychTest', detail.assessAPsychTest, opt)}
