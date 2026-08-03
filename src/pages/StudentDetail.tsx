@@ -329,7 +329,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
                   <div style={{ display: 'flex' }}>
                     {roleOptions.map((r, i) => (
                       <button key={r} disabled={!editMode}
-                        onClick={() => setGradeField(activeGrade, 'role', r)}
+                        onClick={() => setGradeField(activeGrade, 'role', gd.role === r ? '' : r)}
                         style={{ flex: 1, padding: '3px 12px', border: 'none', borderRight: i < roleOptions.length - 1 ? '1px solid #E7E7ED' : 'none', background: gd.role === r ? '#2A6EF0' : '#fff', color: gd.role === r ? '#fff' : 'var(--text-muted)', fontSize: 11, fontWeight: 700, cursor: editMode ? 'pointer' : 'default' }}>
                         {r}
                       </button>
