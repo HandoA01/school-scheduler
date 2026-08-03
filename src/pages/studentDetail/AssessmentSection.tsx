@@ -20,7 +20,7 @@ const AssessTypeDropdown: React.FC<{ value: string; onChange: (v: '가형' | '�
   const renderLabel = (o: string) => (
     <>
       <span style={{ fontWeight: 700 }}>{o[0]}</span>
-      {o.slice(1)}
+      <span style={{ fontWeight: 400 }}>{o.slice(1)}</span>
     </>
   );
   return (
@@ -36,7 +36,7 @@ const AssessTypeDropdown: React.FC<{ value: string; onChange: (v: '가형' | '�
           <div style={{ position: 'absolute', top: '110%', right: 0, zIndex: 16, background: '#fff', border: '1px solid #E7E7ED', borderRadius: 8, boxShadow: '0 4px 12px rgba(0,0,0,0.08)', padding: 4, display: 'flex', flexDirection: 'column', gap: 2, minWidth: 70 }}>
             {ASSESSMENT_TYPE_OPTIONS.map(o => (
               <button key={o} onClick={() => { onChange(o); setOpen(false); }}
-                style={{ padding: '6px 10px', border: 'none', borderRadius: 6, background: o === value ? '#EFF4FF' : 'transparent', color: o === value ? '#2A6EF0' : 'var(--text)', fontSize: 12.5, fontWeight: 600, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit' }}>
+                style={{ padding: '6px 10px', border: 'none', borderRadius: 6, background: o === value ? '#EFF4FF' : 'transparent', color: o === value ? '#2A6EF0' : 'var(--text)', fontSize: 12.5, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit' }}>
                 {renderLabel(o)}
               </button>
             ))}
@@ -284,14 +284,16 @@ export const FamilyAfterSchoolSection: React.FC<AssessmentSectionProps> = ({ det
       </div>
     </div>
 
-    <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: 12, display: 'flex', gap: 6, alignItems: 'center' }}>
-      <span style={{ fontSize: 13, fontWeight: 700 }}>취침시간</span>
-      <div style={{ ...grayBoxS, fontSize: 13, flex: 1 }}>
-        {detail.bedTime || detail.wakeTime ? `취침 ${detail.bedTime || '—'} ~ 기상 ${detail.wakeTime || '—'}` : '—'}
+    <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+        <span style={{ fontSize: 13, fontWeight: 700 }}>취침시간</span>
+        <div style={{ ...grayBoxS, fontSize: 13, flex: 1 }}>
+          {detail.bedTime || detail.wakeTime ? `취침 ${detail.bedTime || '—'} ~ 기상 ${detail.wakeTime || '—'}` : '—'}
+        </div>
       </div>
-    </div>
 
-    <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: 12 }}>
+      <div style={{ height: 1, background: '#E7E7ED' }} />
+
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
         <span style={{ fontSize: 13, fontWeight: 700 }}>식사 해결 방법</span>
         <div style={{ display: 'flex', gap: 8 }}>
@@ -473,7 +475,7 @@ const TypeATable: React.FC<AssessmentSectionProps> = ({ detail, editMode, setDet
           <tr>
             <td rowSpan={2} style={{ ...assessLabelCellS, textAlign: 'center', fontSize: 12 }}>
               학교생활<br />
-              <span style={{ fontSize: 12 }}>(교우/출석)</span><br />
+              <span style={{ fontSize: 10 }}>(교우/출석)</span><br />
               및<br />
               <span style={{ fontSize: 12 }}>심리/정서적</span><br />
               상황
@@ -527,7 +529,7 @@ const TypeATable: React.FC<AssessmentSectionProps> = ({ detail, editMode, setDet
           <tr>
             <td rowSpan={3} style={{ ...assessLabelCellS, textAlign: 'center', fontSize: 12 }}>
               가족<br />
-              <span style={{ fontSize: 12 }}>(가족관계<br />/경제)</span><br />
+              <span style={{ fontSize: 10 }}>(가족관계<br />/경제)</span><br />
               및<br />
               복지적<br />
               어려움
