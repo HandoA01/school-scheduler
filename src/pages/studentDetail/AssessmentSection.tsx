@@ -79,7 +79,7 @@ const AssessRadioGroup: React.FC<{ options: string[]; value: string; editMode: b
     {options.map(opt => {
       const checked = value === opt;
       return (
-        <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12.5, cursor: editMode ? 'pointer' : 'default', whiteSpace: 'nowrap' }}>
+        <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, cursor: editMode ? 'pointer' : 'default', whiteSpace: 'nowrap' }}>
           <input type="checkbox" readOnly={!editMode} tabIndex={editMode ? 0 : -1}
             checked={checked} onChange={() => editMode && onChange(checked ? '' : opt)}
             style={{ accentColor: '#2A6EF0', pointerEvents: editMode ? 'auto' : 'none' }} />
@@ -454,15 +454,15 @@ const TypeATable: React.FC<AssessmentSectionProps> = ({ detail, editMode, setDet
                 </colgroup>
                 <tbody>
                   <tr>
-                    <td style={assessLabelCellS}>출결상황</td>
+                    <td style={{ ...assessLabelCellS, fontSize: 12 }}>출결상황</td>
                     <td style={assessContentTdS}><AssessRadioGroup options={ASSESS_A_ATTENDANCE_OPTIONS} value={detail.assessAAttendance} editMode={editMode} onChange={v => setDetail('assessAAttendance', v)} /></td>
-                    <td style={assessLabelCellS}>교우관계</td>
+                    <td style={{ ...assessLabelCellS, fontSize: 12 }}>교우관계</td>
                     <td style={assessContentTdS}><AssessRadioGroup options={ASSESS_A_PEER_RELATION_OPTIONS} value={detail.assessAPeerRelation} editMode={editMode} onChange={v => setDetail('assessAPeerRelation', v)} /></td>
-                    <td style={assessLabelCellS}>징계여부</td>
+                    <td style={{ ...assessLabelCellS, fontSize: 12 }}>징계여부</td>
                     <td style={assessContentTdS}><AssessRadioGroup options={ASSESS_A_DISCIPLINARY_OPTIONS} value={detail.assessADisciplinary} editMode={editMode} onChange={v => setDetail('assessADisciplinary', v)} /></td>
                   </tr>
                   <tr>
-                    <td style={assessLabelCellS}>학업성취도</td>
+                    <td style={{ ...assessLabelCellS, fontSize: 12 }}>학업성취도</td>
                     <td colSpan={5} style={assessContentTdS}><AssessRadioGroup options={ASSESS_A_ACADEMIC_OPTIONS} value={detail.assessAAcademic} editMode={editMode} onChange={v => setDetail('assessAAcademic', v)} /></td>
                   </tr>
                   <tr>
