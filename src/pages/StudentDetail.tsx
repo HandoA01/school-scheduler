@@ -28,13 +28,13 @@ interface Props {
 
 // 사례관리(W'er/Agt) 또는 프로그램관리(PM) 역할이 선택된 경우에만 계획/중간점검/평가 탭 노출
 const BASE_PAGE_TABS: Array<{ key: PageTab; label: string; minHeight: number }> = [
-  { key: 'basic', label: '기본정보', minHeight: 90 },
-  { key: 'assessment', label: '사정Assessment', minHeight: 150 },
+  { key: 'basic', label: '기본정보', minHeight: 140 },
+  { key: 'assessment', label: '사정Assessment', minHeight: 200 },
 ];
 const ROLE_PAGE_TABS: Array<{ key: PageTab; label: string; minHeight: number }> = [
-  { key: 'plan', label: '계획·모니터링', minHeight: 110 },
-  { key: 'midcheck', label: '중간점검', minHeight: 80 },
-  { key: 'eval', label: '평가·종결', minHeight: 90 },
+  { key: 'plan', label: '계획·모니터링', minHeight: 160 },
+  { key: 'midcheck', label: '중간점검', minHeight: 120 },
+  { key: 'eval', label: '평가·종결', minHeight: 140 },
 ];
 
 const formatTime = (v: string) => {
@@ -270,9 +270,9 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
       <div style={{ position: 'fixed', top: 100, right: 10, zIndex: -1, display: 'flex', flexDirection: 'column' }}>
         {(gd.role ? [...BASE_PAGE_TABS, ...ROLE_PAGE_TABS] : BASE_PAGE_TABS).map(t => (
           <button key={t.key} onClick={() => setPageTab(t.key)} style={{
-            writingMode: 'vertical-rl', textOrientation: 'upright', letterSpacing: 1,
-            padding: '10px 6px', minHeight: t.minHeight, border: 'none', borderRadius: '0 8px 8px 0',
-            fontSize: 12.5, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer',
+            writingMode: 'vertical-rl', textOrientation: 'upright', letterSpacing: 2,
+            padding: '16px 10px', minHeight: t.minHeight, border: 'none', borderRadius: '0 10px 10px 0',
+            fontSize: 15, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer',
             background: pageTab === t.key ? '#2A6EF0' : '#EEF1F8',
             color: pageTab === t.key ? '#fff' : '#9aa3b5',
           }}>
