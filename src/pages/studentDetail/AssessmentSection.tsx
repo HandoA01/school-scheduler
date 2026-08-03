@@ -1,5 +1,5 @@
-import React from 'react';
-import { X, Check } from 'lucide-react';
+import React, { useState } from 'react';
+import { X, Check, ChevronDown } from 'lucide-react';
 import type { FamilyMember, StudentDetailExtra } from '../../types';
 import {
   ASSESSMENT_TYPE_OPTIONS, NEEDED_SUPPORT_OPTIONS, ASSESS_FUTURE_ACTION_OPTIONS,
@@ -13,6 +13,39 @@ import { cardS, inputS, labelS, thL, tdL, grayBoxS, formatPhone, CardTitle, Chec
 
 // 사정Assessment 드롭다운(가형/나형과 동일한 하늘색 알약 스타일)
 const pillSelectS: React.CSSProperties = { padding: '4px 10px', fontSize: 12.5, fontWeight: 600, border: 'none', borderRadius: 8, background: '#EFF4FF', color: '#2A6EF0', cursor: 'pointer', fontFamily: 'inherit', outline: 'none' };
+
+// 가형/나형 커스텀 드롭다운 - 옵션 첫 글자(가/나)만 볼드로 강조 (native select는 글자 단위 스타일 불가)
+const AssessTypeDropdown: React.FC<{ value: string; onChange: (v: '가형' | '나형') => void }> = ({ value, onChange }) => {
+  const [open, setOpen] = useState(false);
+  const renderLabel = (o: string) => (
+    <>
+      <span style={{ fontWeight: 700 }}>{o[0]}</span>
+      {o.slice(1)}
+    </>
+  );
+  return (
+    <div style={{ position: 'relative' }}>
+      <button onClick={() => setOpen(p => !p)}
+        style={{ ...pillSelectS, display: 'flex', alignItems: 'center', gap: 4 }}>
+        {renderLabel(value)}
+        <ChevronDown size={13} />
+      </button>
+      {open && (
+        <>
+          <div style={{ position: 'fixed', inset: 0, zIndex: 15 }} onClick={() => setOpen(false)} />
+          <div style={{ position: 'absolute', top: '110%', right: 0, zIndex: 16, background: '#fff', border: '1px solid #E7E7ED', borderRadius: 8, boxShadow: '0 4px 12px rgba(0,0,0,0.08)', padding: 4, display: 'flex', flexDirection: 'column', gap: 2, minWidth: 70 }}>
+            {ASSESSMENT_TYPE_OPTIONS.map(o => (
+              <button key={o} onClick={() => { onChange(o); setOpen(false); }}
+                style={{ padding: '6px 10px', border: 'none', borderRadius: 6, background: o === value ? '#EFF4FF' : 'transparent', color: o === value ? '#2A6EF0' : 'var(--text)', fontSize: 12.5, fontWeight: 600, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit' }}>
+                {renderLabel(o)}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+};
 
 // 종합 사정(나형) 표의 서술형 행 — 렌더링마다 재정의되면 편집 중 IME 조합이 끊기므로 모듈 스코프에 고정
 const assessLabelCellS: React.CSSProperties = { ...tdL, background: '#F9FAFB', fontWeight: 700 };
@@ -557,9 +590,7 @@ const TypeATable: React.FC<AssessmentSectionProps> = ({ detail, editMode, setDet
 export const ComprehensiveAssessmentSection: React.FC<ComprehensiveAssessmentSectionProps> = ({ detail, editMode, setDetail, onTypeChange }) => (
   <div style={cardS}>
     <CardTitle right={
-      <select value={detail.assessmentType} onChange={e => onTypeChange(e.target.value as StudentDetailExtra['assessmentType'])} style={pillSelectS}>
-        {ASSESSMENT_TYPE_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
-      </select>
+      <AssessTypeDropdown value={detail.assessmentType || '나형'} onChange={onTypeChange} />
     }>4. 종합 사정</CardTitle>
 
     {detail.assessmentType === '가형' ? (
