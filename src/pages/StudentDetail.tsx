@@ -273,8 +273,8 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
             writingMode: 'vertical-rl', textOrientation: 'upright', letterSpacing: 2,
             padding: '16px 10px', minHeight: t.minHeight, border: 'none', borderRadius: '0 10px 10px 0',
             fontSize: 15, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer',
-            background: pageTab === t.key ? '#2A6EF0' : '#EEF1F8',
-            color: pageTab === t.key ? '#fff' : '#9aa3b5',
+            background: pageTab === t.key ? '#2A6EF0' : '#C7CBD6',
+            color: pageTab === t.key ? '#fff' : '#5b6270',
           }}>
             {t.label}
           </button>
