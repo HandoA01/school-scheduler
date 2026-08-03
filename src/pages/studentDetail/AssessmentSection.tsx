@@ -448,7 +448,7 @@ const TypeATable: React.FC<AssessmentSectionProps> = ({ detail, editMode, setDet
             <td colSpan={2} style={{ ...assessContentTdS, padding: 0, border: 'none' }}>
               <table style={{ borderCollapse: 'collapse', width: '100%', borderRight: '1px solid #E7E7ED', tableLayout: 'fixed' }}>
                 <colgroup>
-                  <col style={{ width: 60 }} /><col style={{ width: 115 }} />
+                  <col style={{ width: 50 }} /><col style={{ width: 115 }} />
                   <col style={{ width: 54 }} /><col style={{ width: 115 }} />
                   <col style={{ width: 54 }} /><col style={{ width: 60 }} />
                 </colgroup>
