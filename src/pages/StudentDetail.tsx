@@ -266,7 +266,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
   const autoScholarshipCount = resources.filter(r => (r.content || '').includes('장학') || (r.orgName || '').includes('장학')).length;
 
   return (
-    <div style={{ position: 'fixed', top: 0, left: 'var(--sidebar-width)', right: 0, bottom: 0, background: 'var(--bg)', zIndex: 100, overflowY: 'auto' }}>
+    <div style={{ position: 'fixed', top: 0, left: 'var(--sidebar-width)', right: 0, bottom: 0, background: 'var(--bg)', zIndex: 100, overflowY: 'auto', scrollbarGutter: 'stable' }}>
       <div style={{ position: 'fixed', top: 100, right: 10, zIndex: -1, display: 'flex', flexDirection: 'column' }}>
         {(gd.role ? [...BASE_PAGE_TABS, ...ROLE_PAGE_TABS] : BASE_PAGE_TABS).map(t => (
           <button key={t.key} onClick={() => setPageTab(t.key)} style={{
