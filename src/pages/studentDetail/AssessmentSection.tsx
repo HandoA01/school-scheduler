@@ -1,5 +1,5 @@
-import React from 'react';
-import { X, Check } from 'lucide-react';
+import React, { useState } from 'react';
+import { X, Check, ChevronDown } from 'lucide-react';
 import type { FamilyMember, StudentDetailExtra } from '../../types';
 import {
   ASSESSMENT_TYPE_OPTIONS, NEEDED_SUPPORT_OPTIONS, ASSESS_FUTURE_ACTION_OPTIONS,
@@ -13,6 +13,39 @@ import { cardS, inputS, labelS, thL, tdL, grayBoxS, formatPhone, CardTitle, Chec
 
 // 사정Assessment 드롭다운(가형/나형과 동일한 하늘색 알약 스타일)
 const pillSelectS: React.CSSProperties = { padding: '4px 10px', fontSize: 12.5, fontWeight: 600, border: 'none', borderRadius: 8, background: '#EFF4FF', color: '#2A6EF0', cursor: 'pointer', fontFamily: 'inherit', outline: 'none' };
+
+// 가형/나형 커스텀 드롭다운 - 옵션 첫 글자(가/나)만 볼드로 강조 (native select는 글자 단위 스타일 불가)
+const AssessTypeDropdown: React.FC<{ value: string; onChange: (v: '가형' | '나형') => void }> = ({ value, onChange }) => {
+  const [open, setOpen] = useState(false);
+  const renderLabel = (o: string) => (
+    <>
+      <span style={{ fontWeight: 700 }}>{o[0]}</span>
+      <span style={{ fontWeight: 400 }}>{o.slice(1)}</span>
+    </>
+  );
+  return (
+    <div style={{ position: 'relative' }}>
+      <button onClick={() => setOpen(p => !p)}
+        style={{ ...pillSelectS, display: 'flex', alignItems: 'center', gap: 4 }}>
+        {renderLabel(value)}
+        <ChevronDown size={13} />
+      </button>
+      {open && (
+        <>
+          <div style={{ position: 'fixed', inset: 0, zIndex: 15 }} onClick={() => setOpen(false)} />
+          <div style={{ position: 'absolute', top: '110%', right: 0, zIndex: 16, background: '#fff', border: '1px solid #E7E7ED', borderRadius: 8, boxShadow: '0 4px 12px rgba(0,0,0,0.08)', padding: 4, display: 'flex', flexDirection: 'column', gap: 2, minWidth: 70 }}>
+            {ASSESSMENT_TYPE_OPTIONS.map(o => (
+              <button key={o} onClick={() => { onChange(o); setOpen(false); }}
+                style={{ padding: '6px 10px', border: 'none', borderRadius: 6, background: o === value ? '#EFF4FF' : 'transparent', color: o === value ? '#2A6EF0' : 'var(--text)', fontSize: 12.5, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit' }}>
+                {renderLabel(o)}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+};
 
 // 종합 사정(나형) 표의 서술형 행 — 렌더링마다 재정의되면 편집 중 IME 조합이 끊기므로 모듈 스코프에 고정
 const assessLabelCellS: React.CSSProperties = { ...tdL, background: '#F9FAFB', fontWeight: 700 };
@@ -54,7 +87,7 @@ const AssessCheckGroup: React.FC<{
     {options.map(opt => {
       const checked = selected.includes(opt);
       return (
-        <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12.5, cursor: editMode ? 'pointer' : 'default', whiteSpace: 'nowrap' }}>
+        <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 12, fontWeight: checked ? 700 : 400, cursor: editMode ? 'pointer' : 'default', whiteSpace: 'nowrap' }}>
           <input type="checkbox" readOnly={!editMode} tabIndex={editMode ? 0 : -1}
             checked={checked} onChange={() => editMode && onToggle(opt)}
             style={{ accentColor: '#2A6EF0', pointerEvents: editMode ? 'auto' : 'none' }} />
@@ -75,11 +108,11 @@ const AssessCheckGroup: React.FC<{
 
 // 가형 표 - 단일선택 체크그룹
 const AssessRadioGroup: React.FC<{ options: string[]; value: string; editMode: boolean; onChange: (v: string) => void }> = ({ options, value, editMode, onChange }) => (
-  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px 14px' }}>
+  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px 10px' }}>
     {options.map(opt => {
       const checked = value === opt;
       return (
-        <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12.5, cursor: editMode ? 'pointer' : 'default', whiteSpace: 'nowrap' }}>
+        <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 12, fontWeight: checked ? 700 : 400, cursor: editMode ? 'pointer' : 'default', whiteSpace: 'nowrap' }}>
           <input type="checkbox" readOnly={!editMode} tabIndex={editMode ? 0 : -1}
             checked={checked} onChange={() => editMode && onChange(checked ? '' : opt)}
             style={{ accentColor: '#2A6EF0', pointerEvents: editMode ? 'auto' : 'none' }} />
@@ -95,9 +128,9 @@ const ASSESS_A_CONTENT_MIN_H = 50;
 const AssessTextBlock: React.FC<{ value: string; editMode: boolean; onChange: (v: string) => void; bold?: boolean; minHeight?: number }> = ({ value, editMode, onChange, bold, minHeight = ASSESS_ROW_MIN_H }) => (
   editMode ? (
     <textarea ref={autoGrowTextarea} value={value} onChange={e => { onChange(e.target.value); autoGrowTextarea(e.target); }}
-      style={{ ...assessRowTaS, minHeight, fontWeight: bold ? 700 : 400 }} placeholder="(예) 내용을 서술해주세요." />
+      style={{ ...assessRowTaS, minHeight, fontSize: 12, fontWeight: bold ? 700 : 400 }} placeholder="(예) 내용을 서술해주세요." />
   ) : (
-    <div style={{ ...assessRowDisplayS, minHeight, fontWeight: bold ? 700 : 400 }}>{value || <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>—</span>}</div>
+    <div style={{ ...assessRowDisplayS, minHeight, fontSize: 12, fontWeight: bold ? 700 : 400 }}>{value || <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>—</span>}</div>
   )
 );
 
@@ -251,14 +284,16 @@ export const FamilyAfterSchoolSection: React.FC<AssessmentSectionProps> = ({ det
       </div>
     </div>
 
-    <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: 12, display: 'flex', gap: 6, alignItems: 'center' }}>
-      <span style={{ fontSize: 13, fontWeight: 700 }}>취침시간</span>
-      <div style={{ ...grayBoxS, fontSize: 13, flex: 1 }}>
-        {detail.bedTime || detail.wakeTime ? `취침 ${detail.bedTime || '—'} ~ 기상 ${detail.wakeTime || '—'}` : '—'}
+    <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+        <span style={{ fontSize: 13, fontWeight: 700 }}>취침시간</span>
+        <div style={{ ...grayBoxS, fontSize: 13, flex: 1 }}>
+          {detail.bedTime || detail.wakeTime ? `취침 ${detail.bedTime || '—'} ~ 기상 ${detail.wakeTime || '—'}` : '—'}
+        </div>
       </div>
-    </div>
 
-    <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: 12 }}>
+      <div style={{ height: 1, background: '#E7E7ED' }} />
+
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
         <span style={{ fontSize: 13, fontWeight: 700 }}>식사 해결 방법</span>
         <div style={{ display: 'flex', gap: 8 }}>
@@ -365,7 +400,7 @@ const VerdictBlock: React.FC<AssessmentSectionProps> = ({ detail, editMode, setD
         <span style={{ fontSize: 13, fontWeight: 700, flexShrink: 0, whiteSpace: 'nowrap' }}>학생에게 필요한 지원</span>
         <div style={{ flex: 1, background: '#fff', border: '1px solid #E7E7ED', borderRadius: 8, padding: '8px 12px', display: 'flex', flexWrap: 'wrap', gap: '6px 16px' }}>
           {NEEDED_SUPPORT_OPTIONS.map(opt => (
-            <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12.5, cursor: editMode ? 'pointer' : 'default' }}>
+            <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12.5, fontWeight: detail.assessNeededSupport.includes(opt) ? 700 : 400, cursor: editMode ? 'pointer' : 'default' }}>
               <input type="checkbox" readOnly={!editMode} tabIndex={editMode ? 0 : -1}
                 checked={detail.assessNeededSupport.includes(opt)} onChange={() => toggleNeededSupport(opt)}
                 style={{ accentColor: '#2A6EF0', pointerEvents: editMode ? 'auto' : 'none' }} />
@@ -438,31 +473,36 @@ const TypeATable: React.FC<AssessmentSectionProps> = ({ detail, editMode, setDet
         </thead>
         <tbody>
           <tr>
-            <td rowSpan={2} style={{ ...assessLabelCellS, textAlign: 'center' }}>
+            <td rowSpan={2} style={{ ...assessLabelCellS, textAlign: 'center', fontSize: 12 }}>
               학교생활<br />
-              <span style={{ fontSize: 10.5 }}>(교우/출석)</span><br />
+              <span style={{ fontSize: 10 }}>(교우/출석)</span><br />
               및<br />
-              <span style={{ fontSize: 10.5 }}>심리/정서적</span><br />
+              <span style={{ fontSize: 12 }}>심리/정서적</span><br />
               상황
             </td>
             <td colSpan={2} style={{ ...assessContentTdS, padding: 0, border: 'none' }}>
-              <table style={{ borderCollapse: 'collapse', width: '100%', borderRight: '1px solid #E7E7ED' }}>
+              <table style={{ borderCollapse: 'collapse', width: '100%', borderRight: '1px solid #E7E7ED', tableLayout: 'fixed' }}>
+                <colgroup>
+                  <col style={{ width: 50 }} /><col style={{ width: 115 }} />
+                  <col style={{ width: 54 }} /><col style={{ width: 115 }} />
+                  <col style={{ width: 54 }} /><col style={{ width: 60 }} />
+                </colgroup>
                 <tbody>
                   <tr>
-                    <td style={{ ...assessLabelCellS, width: 64 }}>출결상황</td>
+                    <td style={{ ...assessLabelCellS, fontSize: 12, padding: '4px 4px' }}>출결상황</td>
                     <td style={assessContentTdS}><AssessRadioGroup options={ASSESS_A_ATTENDANCE_OPTIONS} value={detail.assessAAttendance} editMode={editMode} onChange={v => setDetail('assessAAttendance', v)} /></td>
-                    <td style={{ ...assessLabelCellS, width: 64 }}>교우관계</td>
+                    <td style={{ ...assessLabelCellS, fontSize: 12, padding: '4px 4px' }}>교우관계</td>
                     <td style={assessContentTdS}><AssessRadioGroup options={ASSESS_A_PEER_RELATION_OPTIONS} value={detail.assessAPeerRelation} editMode={editMode} onChange={v => setDetail('assessAPeerRelation', v)} /></td>
-                    <td style={{ ...assessLabelCellS, width: 64 }}>징계여부</td>
+                    <td style={{ ...assessLabelCellS, fontSize: 12, padding: '4px 4px' }}>징계여부</td>
                     <td style={assessContentTdS}><AssessRadioGroup options={ASSESS_A_DISCIPLINARY_OPTIONS} value={detail.assessADisciplinary} editMode={editMode} onChange={v => setDetail('assessADisciplinary', v)} /></td>
                   </tr>
                   <tr>
-                    <td style={{ ...assessLabelCellS, width: 80 }}>학업성취도</td>
+                    <td style={{ ...assessLabelCellS, fontSize: 12, padding: '4px 4px' }}>학업성취도</td>
                     <td colSpan={5} style={assessContentTdS}><AssessRadioGroup options={ASSESS_A_ACADEMIC_OPTIONS} value={detail.assessAAcademic} editMode={editMode} onChange={v => setDetail('assessAAcademic', v)} /></td>
                   </tr>
                   <tr>
-                    <td rowSpan={2} style={{ ...assessLabelCellS, width: 80 }}>관찰된<br />어려움<br />(중복체크)</td>
-                    <td style={{ ...assessLabelCellS, width: 100 }}>학기초<br />심리검사 결과</td>
+                    <td rowSpan={2} style={{ ...assessLabelCellS, fontSize: 12, padding: '4px 4px' }}>관찰된<br />어려움<br /><span style={{ fontSize: 10 }}>(중복체크)</span></td>
+                    <td style={{ ...assessLabelCellS, fontSize: 12, padding: '4px 4px' }}>학기초<br />심리검사 결과</td>
                     <td colSpan={4} style={assessContentTdS}>
                       <AssessCheckGroup options={ASSESS_A_PSYCH_TEST_OPTIONS} selected={detail.assessAPsychTest} editMode={editMode}
                         onToggle={opt => toggle('assessAPsychTest', detail.assessAPsychTest, opt)}
@@ -487,9 +527,9 @@ const TypeATable: React.FC<AssessmentSectionProps> = ({ detail, editMode, setDet
           </tr>
 
           <tr>
-            <td rowSpan={3} style={{ ...assessLabelCellS, textAlign: 'center' }}>
+            <td rowSpan={3} style={{ ...assessLabelCellS, textAlign: 'center', fontSize: 12 }}>
               가족<br />
-              <span style={{ fontSize: 10.5 }}>(가족관계/경제)</span><br />
+              <span style={{ fontSize: 10 }}>(가족관계<br />/경제)</span><br />
               및<br />
               복지적<br />
               어려움
@@ -514,8 +554,8 @@ const TypeATable: React.FC<AssessmentSectionProps> = ({ detail, editMode, setDet
           </tr>
 
           <tr>
-            <td rowSpan={2} style={{ ...assessLabelCellS, textAlign: 'center' }}>강점 및<br />자원 파악</td>
-            <td style={{ ...assessLabelCellS, textAlign: 'center' }}>학생<br />내적 강점</td>
+            <td rowSpan={2} style={{ ...assessLabelCellS, textAlign: 'center', fontSize: 12 }}>강점 및<br />자원 파악</td>
+            <td style={{ ...assessLabelCellS, textAlign: 'center', fontSize: 12 }}>학생<br />내적 강점</td>
             <td style={assessContentTdS}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <AssessCheckGroup options={ASSESS_A_STUDENT_STRENGTH_OPTIONS} selected={detail.assessAStudentStrength} editMode={editMode}
@@ -526,7 +566,7 @@ const TypeATable: React.FC<AssessmentSectionProps> = ({ detail, editMode, setDet
             </td>
           </tr>
           <tr>
-            <td style={{ ...assessLabelCellS, textAlign: 'center' }}>환경적<br />자원</td>
+            <td style={{ ...assessLabelCellS, textAlign: 'center', fontSize: 12 }}>환경적<br />자원</td>
             <td style={assessContentTdS}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <AssessCheckGroup options={ASSESS_A_ENV_RESOURCE_OPTIONS} selected={detail.assessAEnvResource} editMode={editMode}
@@ -538,7 +578,7 @@ const TypeATable: React.FC<AssessmentSectionProps> = ({ detail, editMode, setDet
           </tr>
 
           <tr>
-            <td colSpan={2} style={{ ...assessLabelCellS, textAlign: 'center' }}>사정<br />종합의견</td>
+            <td colSpan={2} style={{ ...assessLabelCellS, textAlign: 'center', fontSize: 12 }}>사정<br />종합의견</td>
             <td style={assessContentTdS}>
               <AssessTextBlock value={detail.assessASummary} editMode={editMode} onChange={v => setDetail('assessASummary', v)} bold />
             </td>
@@ -552,9 +592,7 @@ const TypeATable: React.FC<AssessmentSectionProps> = ({ detail, editMode, setDet
 export const ComprehensiveAssessmentSection: React.FC<ComprehensiveAssessmentSectionProps> = ({ detail, editMode, setDetail, onTypeChange }) => (
   <div style={cardS}>
     <CardTitle right={
-      <select value={detail.assessmentType} onChange={e => onTypeChange(e.target.value as StudentDetailExtra['assessmentType'])} style={pillSelectS}>
-        {ASSESSMENT_TYPE_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
-      </select>
+      <AssessTypeDropdown value={detail.assessmentType || '나형'} onChange={onTypeChange} />
     }>4. 종합 사정</CardTitle>
 
     {detail.assessmentType === '가형' ? (
