@@ -18,12 +18,24 @@ import ActionButton from '../components/ActionButton';
 import LabelBox from '../components/LabelBox';
 
 type FullStudent = Student & Partial<StudentFormData> & { userId?: string };
+type PageTab = 'basic' | 'assessment' | 'plan' | 'midcheck' | 'eval';
 
 interface Props {
   studentId: string;
   onBack: () => void;
   onUpdated: () => void;
 }
+
+// 사례관리(W'er/Agt) 또는 프로그램관리(PM) 역할이 선택된 경우에만 계획/중간점검/평가 탭 노출
+const BASE_PAGE_TABS: Array<{ key: PageTab; label: string; minHeight: number }> = [
+  { key: 'basic', label: '기본정보', minHeight: 90 },
+  { key: 'assessment', label: '사정Assessment', minHeight: 150 },
+];
+const ROLE_PAGE_TABS: Array<{ key: PageTab; label: string; minHeight: number }> = [
+  { key: 'plan', label: '계획·모니터링', minHeight: 110 },
+  { key: 'midcheck', label: '중간점검', minHeight: 80 },
+  { key: 'eval', label: '평가·종결', minHeight: 90 },
+];
 
 const formatTime = (v: string) => {
   const d = v.replace(/\D/g, '').slice(0, 4);
@@ -80,7 +92,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
   const [activeGrade, setActiveGrade]     = useState(1);
   const [familyTab, setFamilyTab]         = useState('가족관계');
   const [schoolTab, setSchoolTab]         = useState('상담/프로그램 내역');
-  const [pageTab, setPageTab]             = useState<'basic' | 'assessment'>('basic');
+  const [pageTab, setPageTab]             = useState<PageTab>('basic');
   const [previewFile, setPreviewFile]     = useState<{ id: string; name: string; storedPath: string } | null>(null);
 
   const load = async () => {
@@ -104,6 +116,11 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
   };
 
   useEffect(() => { load(); }, [studentId]);
+
+  useEffect(() => {
+    const gd = (record?.gradeData ?? {})[activeGrade];
+    if (!gd?.role && (pageTab === 'plan' || pageTab === 'midcheck' || pageTab === 'eval')) setPageTab('basic');
+  }, [record, activeGrade, pageTab]);
 
   const startEdit = () => { setDraft(record ? JSON.parse(JSON.stringify(record)) : null); setEditMode(true); };
   const cancelEdit = () => { setDraft(null); setEditMode(false); };
@@ -251,24 +268,17 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
   return (
     <div style={{ position: 'fixed', top: 0, left: 'var(--sidebar-width)', right: 0, bottom: 0, background: 'var(--bg)', zIndex: 100, overflowY: 'auto' }}>
       <div style={{ position: 'fixed', top: 100, right: 10, zIndex: -1, display: 'flex', flexDirection: 'column' }}>
-        <button onClick={() => setPageTab('basic')} style={{
-          writingMode: 'vertical-rl', textOrientation: 'upright', letterSpacing: 2,
-          padding: '16px 10px', minHeight: 140, border: 'none', borderRadius: '0 10px 10px 0',
-          fontSize: 15, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer',
-          background: pageTab === 'basic' ? '#2A6EF0' : '#EEF1F8',
-          color: pageTab === 'basic' ? '#fff' : '#9aa3b5',
-        }}>
-          기본정보
-        </button>
-        <button onClick={() => setPageTab('assessment')} style={{
-          writingMode: 'vertical-rl', textOrientation: 'upright', letterSpacing: 2,
-          padding: '16px 10px', minHeight: 200, border: 'none', borderRadius: '0 10px 10px 0',
-          fontSize: 15, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer',
-          background: pageTab === 'assessment' ? '#2A6EF0' : '#EEF1F8',
-          color: pageTab === 'assessment' ? '#fff' : '#9aa3b5',
-        }}>
-          사정Assessment
-        </button>
+        {(gd.role ? [...BASE_PAGE_TABS, ...ROLE_PAGE_TABS] : BASE_PAGE_TABS).map(t => (
+          <button key={t.key} onClick={() => setPageTab(t.key)} style={{
+            writingMode: 'vertical-rl', textOrientation: 'upright', letterSpacing: 1,
+            padding: '10px 6px', minHeight: t.minHeight, border: 'none', borderRadius: '0 8px 8px 0',
+            fontSize: 12.5, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer',
+            background: pageTab === t.key ? '#2A6EF0' : '#EEF1F8',
+            color: pageTab === t.key ? '#fff' : '#9aa3b5',
+          }}>
+            {t.label}
+          </button>
+        ))}
       </div>
       <div id="student-detail-print-area" style={{ padding: '24px 52px 20px 28px', pointerEvents: 'none' }}>
         <div style={{ display: 'flex', flexDirection: 'column', flexShrink: 0, height: 60, boxSizing: 'border-box', pointerEvents: 'auto' }}>
@@ -949,6 +959,14 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <ComprehensiveAssessmentSection detail={detail} editMode={editMode} setDetail={setDetail} onTypeChange={handleAssessmentTypeChange} />
+            </div>
+          </div>
+        )}
+
+        {(pageTab === 'plan' || pageTab === 'midcheck' || pageTab === 'eval') && (
+          <div style={{ marginTop: 12, pointerEvents: 'auto' }}>
+            <div style={{ ...cardS, alignItems: 'center', color: 'var(--text-muted)', padding: '60px 0' }}>
+              {ROLE_PAGE_TABS.find(t => t.key === pageTab)?.label} 서식은 준비 중입니다.
             </div>
           </div>
         )}
