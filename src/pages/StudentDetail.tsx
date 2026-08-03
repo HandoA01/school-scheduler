@@ -267,11 +267,11 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
 
   return (
     <div style={{ position: 'fixed', top: 0, left: 'var(--sidebar-width)', right: 0, bottom: 0, background: 'var(--bg)', zIndex: 100, overflowY: 'auto', scrollbarGutter: 'stable' }}>
-      <div style={{ position: 'fixed', top: 100, right: 5, zIndex: -1, display: 'flex', flexDirection: 'column', gap: 7 }}>
+      <div style={{ position: 'fixed', top: 100, right: 9, zIndex: -1, display: 'flex', flexDirection: 'column', gap: 7 }}>
         {(gd.role ? [...BASE_PAGE_TABS, ...ROLE_PAGE_TABS] : BASE_PAGE_TABS).map(t => (
           <button key={t.key} onClick={() => setPageTab(t.key)} style={{
             writingMode: 'vertical-rl', textOrientation: 'upright', letterSpacing: 2,
-            padding: '16px 8px', minHeight: t.minHeight, border: 'none', borderRadius: '0 10px 10px 0',
+            padding: '16px 6px', minHeight: t.minHeight, border: 'none', borderRadius: '0 10px 10px 0',
             fontSize: 15, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer',
             background: pageTab === t.key ? '#2A6EF0' : '#C7CBD6',
             color: pageTab === t.key ? '#fff' : '#5b6270',
