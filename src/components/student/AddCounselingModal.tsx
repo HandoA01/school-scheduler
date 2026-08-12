@@ -5,6 +5,7 @@ import type { CounselingRecord, Student } from '../../types';
 import {
   RELATION_OPTIONS, EMPTY_COUNSELING_FORM,
   COUNSELING_TYPE_OPTIONS, TYPE_DETAIL_PARENT, COUNSELING_TYPE_DETAIL_OPTIONS,
+  PERIOD_OPTIONS, PERIOD_CUSTOM,
 } from '../../constants/counseling';
 import CalendarPicker from '../CalendarPicker';
 import ActionButton from '../ActionButton';
@@ -16,6 +17,9 @@ interface Props {
   students: Student[];
   editingRecord?: CounselingRecord;
 }
+
+// 목록에 없는 교시 값 = 직접입력으로 저장된 것
+const isCustomPeriod = (p: string) => !!p && !PERIOD_OPTIONS.includes(p);
 
 // HH:MM → 총 분
 const toMins = (t: string) => {
@@ -164,6 +168,19 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
   };
 
   const set = (key: string, value: any) => setForm(prev => ({ ...prev, [key]: value }));
+
+  // 교시 직접입력 모드 (period에는 입력한 문자열이 그대로 저장된다)
+  const [periodCustom, setPeriodCustom] = useState(isCustomPeriod(editingRecord?.period ?? ''));
+
+  const changePeriod = (value: string) => {
+    if (value === PERIOD_CUSTOM) {
+      setPeriodCustom(true);
+      set('period', '');
+    } else {
+      setPeriodCustom(false);
+      set('period', value);
+    }
+  };
 
   // 서비스연계가 아닌 유형으로 바꾸면 구분내용은 의미가 없으므로 함께 비운다
   const changeCounselingType = (value: string) => {
@@ -335,10 +352,20 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
 
               <div>
                 <label style={lS}>교시</label>
-                <select value={form.period} onChange={e => set('period', e.target.value)} style={selS}>
-                  <option value="" />
-                  {['1교시','2교시','3교시','4교시','5교시','6교시','7교시','방과후'].map(p => <option key={p}>{p}</option>)}
-                </select>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <select
+                    value={periodCustom ? PERIOD_CUSTOM : form.period}
+                    onChange={e => changePeriod(e.target.value)}
+                    style={{ ...selS, flex: periodCustom ? '0 0 45%' : '1 1 auto' }}>
+                    <option value="" />
+                    {PERIOD_OPTIONS.map(p => <option key={p}>{p}</option>)}
+                    <option>{PERIOD_CUSTOM}</option>
+                  </select>
+                  {periodCustom && (
+                    <input value={form.period} onChange={e => set('period', e.target.value)}
+                      placeholder="시간입력" style={{ ...iS, flex: 1 }} />
+                  )}
+                </div>
               </div>
             </div>
 
@@ -389,7 +416,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
             const handleSelectRecent = (rec: CounselingRecord) => {
               if (viewingRecord?.id === rec.id) {
                 setViewingRecord(null);
-                if (savedForm) setForm(savedForm);
+                if (savedForm) { setForm(savedForm); setPeriodCustom(isCustomPeriod(savedForm.period)); }
                 if (savedSearchQuery !== null) setSearchQuery(savedSearchQuery);
                 setSavedForm(null);
                 setSavedSearchQuery(null);
@@ -400,6 +427,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
                 }
                 setViewingRecord(rec);
                 setForm({ ...EMPTY_COUNSELING_FORM, ...rec });
+                setPeriodCustom(isCustomPeriod(rec.period));
                 setSearchQuery(rec.studentName);
               }
             };
