@@ -18,9 +18,6 @@ interface Props {
   editingRecord?: CounselingRecord;
 }
 
-// 목록에 없는 교시 값 = 직접입력으로 저장된 것
-const isCustomPeriod = (p: string) => !!p && !PERIOD_OPTIONS.includes(p);
-
 // HH:MM → 총 분
 const toMins = (t: string) => {
   if (!t) return null;
@@ -169,17 +166,18 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
 
   const set = (key: string, value: any) => setForm(prev => ({ ...prev, [key]: value }));
 
-  // 교시 직접입력 모드 (period에는 입력한 문자열이 그대로 저장된다)
-  const [periodCustom, setPeriodCustom] = useState(isCustomPeriod(editingRecord?.period ?? ''));
+  // 직접입력이면 교시 대신 시간 범위로 기록한다.
+  // 교시 없이 시간만 저장된 기존 레코드도 시간이 가려지지 않도록 함께 펼친다.
+  const periodCustom =
+    form.period === PERIOD_CUSTOM || (!form.period && !!(form.timeFrom || form.timeTo));
 
   const changePeriod = (value: string) => {
-    if (value === PERIOD_CUSTOM) {
-      setPeriodCustom(true);
-      set('period', '');
-    } else {
-      setPeriodCustom(false);
-      set('period', value);
-    }
+    setForm(prev => ({
+      ...prev,
+      period: value,
+      // 교시를 고르면 시간 입력이 숨겨지므로, 보이지 않는 값이 저장되지 않게 비운다
+      ...(value === PERIOD_CUSTOM ? {} : { timeFrom: '', timeTo: '' }),
+    }));
   };
 
   // 서비스연계가 아닌 유형으로 바꾸면 구분내용은 의미가 없으므로 함께 비운다
@@ -312,58 +310,53 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
             </div>
 
             {/* 일시 + 교시 */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '0.7fr 1.3fr', gap: 24 }}>
               <div>
                 <label style={lS}>일시</label>
-                <CalendarPicker singleDate value={form.date} onChange={v => set('date', v)} style={{ ...iS, marginBottom: 10 }} />
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  {/* 시작 시간 피커 */}
-                  <TimePicker
-                    value={form.timeFrom}
-                    onChange={v => set('timeFrom', v)}
-                    open={openPicker === 'from'}
-                    onOpen={() => setOpenPicker(openPicker === 'from' ? null : 'from')}
-                    onClose={() => setOpenPicker(null)}
-                    iS={iS}
-                  />
-                  <span style={{ fontSize: 14, color: '#6b7280', whiteSpace: 'nowrap' }}>부터</span>
-                  {/* 종료 시간 피커 */}
-                  <TimePicker
-                    value={form.timeTo}
-                    onChange={v => set('timeTo', v)}
-                    open={openPicker === 'to'}
-                    onOpen={() => setOpenPicker(openPicker === 'to' ? null : 'to')}
-                    onClose={() => setOpenPicker(null)}
-                    iS={iS}
-                  />
-                  <span style={{ fontSize: 14, color: '#6b7280', whiteSpace: 'nowrap' }}>까지</span>
-                  {/* 상담 시간 계산 표시 */}
-                  {(() => {
-                    const dur = calcDuration(form.timeFrom, form.timeTo);
-                    return (
-                      <div style={{ padding: '9px 12px', background: dur !== null ? '#3b5bdb' : '#e5e7eb', color: dur !== null ? '#fff' : '#9ca3af', borderRadius: 7, fontSize: 14, fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0, minWidth: 56, textAlign: 'center' }}>
-                        {dur !== null ? `${dur}분` : '--분'}
-                      </div>
-                    );
-                  })()}
-                </div>
+                <CalendarPicker singleDate value={form.date} onChange={v => set('date', v)} style={iS} />
               </div>
 
               <div>
                 <label style={lS}>교시</label>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <select
-                    value={periodCustom ? PERIOD_CUSTOM : form.period}
-                    onChange={e => changePeriod(e.target.value)}
-                    style={{ ...selS, flex: periodCustom ? '0 0 45%' : '1 1 auto' }}>
+                  <select value={form.period} onChange={e => changePeriod(e.target.value)}
+                    style={{ ...selS, flex: periodCustom ? '0 0 150px' : '1 1 auto' }}>
                     <option value="" />
                     {PERIOD_OPTIONS.map(p => <option key={p}>{p}</option>)}
                     <option>{PERIOD_CUSTOM}</option>
                   </select>
+
+                  {/* 직접입력일 때만 시간 입력 노출 */}
                   {periodCustom && (
-                    <input value={form.period} onChange={e => set('period', e.target.value)}
-                      placeholder="시간입력" style={{ ...iS, flex: 1 }} />
+                    <>
+                      <TimePicker
+                        value={form.timeFrom}
+                        onChange={v => set('timeFrom', v)}
+                        open={openPicker === 'from'}
+                        onOpen={() => setOpenPicker(openPicker === 'from' ? null : 'from')}
+                        onClose={() => setOpenPicker(null)}
+                        iS={iS}
+                      />
+                      <span style={{ fontSize: 14, color: '#6b7280', whiteSpace: 'nowrap' }}>부터</span>
+                      <TimePicker
+                        value={form.timeTo}
+                        onChange={v => set('timeTo', v)}
+                        open={openPicker === 'to'}
+                        onOpen={() => setOpenPicker(openPicker === 'to' ? null : 'to')}
+                        onClose={() => setOpenPicker(null)}
+                        iS={iS}
+                      />
+                      <span style={{ fontSize: 14, color: '#6b7280', whiteSpace: 'nowrap' }}>까지</span>
+                      {/* 상담 시간 계산 표시 */}
+                      {(() => {
+                        const dur = calcDuration(form.timeFrom, form.timeTo);
+                        return (
+                          <div style={{ padding: '9px 12px', background: dur !== null ? '#3b5bdb' : '#e5e7eb', color: dur !== null ? '#fff' : '#9ca3af', borderRadius: 7, fontSize: 14, fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0, minWidth: 56, textAlign: 'center' }}>
+                            {dur !== null ? `${dur}분` : '--분'}
+                          </div>
+                        );
+                      })()}
+                    </>
                   )}
                 </div>
               </div>
@@ -416,7 +409,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
             const handleSelectRecent = (rec: CounselingRecord) => {
               if (viewingRecord?.id === rec.id) {
                 setViewingRecord(null);
-                if (savedForm) { setForm(savedForm); setPeriodCustom(isCustomPeriod(savedForm.period)); }
+                if (savedForm) setForm(savedForm);
                 if (savedSearchQuery !== null) setSearchQuery(savedSearchQuery);
                 setSavedForm(null);
                 setSavedSearchQuery(null);
@@ -427,7 +420,6 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
                 }
                 setViewingRecord(rec);
                 setForm({ ...EMPTY_COUNSELING_FORM, ...rec });
-                setPeriodCustom(isCustomPeriod(rec.period));
                 setSearchQuery(rec.studentName);
               }
             };
