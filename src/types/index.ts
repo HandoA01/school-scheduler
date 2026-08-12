@@ -225,8 +225,7 @@ export interface CounselingRecord {
   targetDetail: string;
   method: string;
   counselingType: string;
-  category: string;
-  subCategory: string;
+  typeDetail: string;       // 상담유형이 '[사례관리]서비스연계'일 때만 사용
   content: string;
   note: string;
   enrolled: boolean;

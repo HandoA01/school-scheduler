@@ -2,7 +2,10 @@ import React, { useState, useEffect, useRef } from 'react';
 import { auth } from '../../firebase';
 import { readData, writeData } from '../../lib/storage';
 import type { CounselingRecord, Student } from '../../types';
-import { RELATION_OPTIONS, EMPTY_COUNSELING_FORM } from '../../constants/counseling';
+import {
+  RELATION_OPTIONS, EMPTY_COUNSELING_FORM,
+  COUNSELING_TYPE_OPTIONS, TYPE_DETAIL_PARENT, COUNSELING_TYPE_DETAIL_OPTIONS,
+} from '../../constants/counseling';
 import CalendarPicker from '../CalendarPicker';
 import ActionButton from '../ActionButton';
 
@@ -123,7 +126,8 @@ const TimePicker: React.FC<TimePickerProps> = ({ value, onChange, open, onOpen, 
 };
 
 export default function AddCounselingModal({ onClose, onSaved, allRecords, students, editingRecord }: Props) {
-  const [form, setForm] = useState({ ...(editingRecord ?? EMPTY_COUNSELING_FORM) });
+  // 기존 레코드에는 typeDetail이 없을 수 있으므로 빈 폼 위에 덮어써 기본값을 채운다
+  const [form, setForm] = useState({ ...EMPTY_COUNSELING_FORM, ...editingRecord });
   const [saving, setSaving] = useState(false);
   const [viewingRecord, setViewingRecord] = useState<CounselingRecord | null>(null);
   const [savedForm, setSavedForm] = useState<typeof form | null>(null);
@@ -160,6 +164,15 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
   };
 
   const set = (key: string, value: any) => setForm(prev => ({ ...prev, [key]: value }));
+
+  // 서비스연계가 아닌 유형으로 바꾸면 구분내용은 의미가 없으므로 함께 비운다
+  const changeCounselingType = (value: string) => {
+    setForm(prev => ({
+      ...prev,
+      counselingType: value,
+      typeDetail: value === TYPE_DETAIL_PARENT ? prev.typeDetail : '',
+    }));
+  };
 
   const toggleRelation = (key: string) => {
     setForm(prev => ({
@@ -329,26 +342,22 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
               </div>
             </div>
 
-            {/* 대분류 / 중분류 / 상담구분 / 상담매치 */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
-              <div>
-                <label style={lS}>대분류</label>
-                <select value={form.category} onChange={e => set('category', e.target.value)} style={selS}>
-                  <option value="" /><option>학습</option><option>정서/행동</option>
-                  <option>가족</option><option>복지</option><option>진로</option><option>기타</option>
-                </select>
-              </div>
-              <div>
-                <label style={lS}>중분류</label>
-                <select value={form.subCategory} onChange={e => set('subCategory', e.target.value)} style={selS}>
-                  <option value="" /><option>개인</option><option>가족</option><option>학교</option><option>기타</option>
-                </select>
-              </div>
+            {/* 상담유형 / 상담방법 */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16, alignItems: 'start' }}>
               <div>
                 <label style={lS}>상담유형</label>
-                <select value={form.counselingType} onChange={e => set('counselingType', e.target.value)} style={selS}>
-                  <option value="" /><option>프로그램 안내</option><option>정보제공</option><option>경제적지원</option>
+                <select value={form.counselingType} onChange={e => changeCounselingType(e.target.value)} style={selS}>
+                  <option value="" />
+                  {COUNSELING_TYPE_OPTIONS.map(t => <option key={t}>{t}</option>)}
                 </select>
+                {/* 서비스연계일 때만 구분내용 노출 */}
+                {form.counselingType === TYPE_DETAIL_PARENT && (
+                  <select value={form.typeDetail} onChange={e => set('typeDetail', e.target.value)}
+                    style={{ ...selS, width: '75%', marginTop: 8, marginLeft: '25%' }}>
+                    <option value="" />
+                    {COUNSELING_TYPE_DETAIL_OPTIONS.map(t => <option key={t}>{t}</option>)}
+                  </select>
+                )}
               </div>
               <div>
                 <label style={lS}>상담방법</label>
@@ -390,7 +399,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
                   setSavedSearchQuery(searchQuery);
                 }
                 setViewingRecord(rec);
-                setForm({ ...rec } as any);
+                setForm({ ...EMPTY_COUNSELING_FORM, ...rec });
                 setSearchQuery(rec.studentName);
               }
             };
