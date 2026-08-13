@@ -8,7 +8,7 @@ import TimeRangePicker, { calcDuration } from '../components/TimeRangePicker';
 import ActionButton from '../components/ActionButton';
 import {
   AttachmentsField, HousingSection, SitePhotosField, BedtimeSection,
-  AfterSchoolSection, AfterSchoolBadges, MealSection, MealRatingChips, FamilySection, OpinionSection, ResultActionsSection,
+  AfterSchoolSection, MealSection, MealRatingChips, FamilySection, OpinionSection, ResultActionsSection,
   grayInputStyle,
 } from '../components/student/homevisit/InitialVisitSection';
 import {
@@ -350,7 +350,7 @@ export default function HomeVisitDetail({ onClose, onSaved, students, allRecords
                 <>
                   <Box title="취침시간"><BedtimeSection form={form} set={set} /></Box>
                   <Box title="식사 해결 방법" titleExtra={<MealRatingChips form={form} set={set} />}><MealSection form={form} set={set} /></Box>
-                  <Box title="방과후 보호" titleExtra={<AfterSchoolBadges />}><AfterSchoolSection form={form} set={set} /></Box>
+                  <Box title="방과후 보호"><AfterSchoolSection form={form} set={set} /></Box>
                   <Box title="가정 내 생활 모습 및 보호자 요청사항"><FamilySection form={form} set={set} /></Box>
                   <Box title="방문자 의견 (종합소견 및 향후계획)"><OpinionSection form={form} set={set} /></Box>
                   <Box title="가정방문 결과 조치사항"><ResultActionsSection form={form} set={set} /></Box>
