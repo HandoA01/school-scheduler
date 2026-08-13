@@ -113,10 +113,11 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
   const handleCellChange = async (id: string, patch: Partial<RegionResourceRecord>) => {
     const current = records.find(r => r.id === id);
     if (!current) return;
-    const full: Partial<RegionResourceRecord> = { ...patch, updatedAt: new Date().toISOString(), updatedBy: profile.name };
-    if (patch.content !== undefined && patch.content !== current.content) {
-      full.contentUpdatedAt = new Date().toISOString();
-    }
+    const now = new Date().toISOString();
+    const full: Partial<RegionResourceRecord> = { ...patch, updatedAt: now, updatedBy: profile.name };
+    if (patch.content !== undefined && patch.content !== current.content) full.contentUpdatedAt = now;
+    if (patch.status !== undefined && patch.status !== current.status) full.statusUpdatedAt = now;
+    if (patch.lastCheckedDate !== undefined && patch.lastCheckedDate !== current.lastCheckedDate) full.lastCheckedDateUpdatedAt = now;
     await updateRegionResource(id, full);
   };
 

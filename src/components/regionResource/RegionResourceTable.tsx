@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import ActionButton from '../ActionButton';
 import {
-  RESOURCE_STATUS_OPTIONS, CONTENT_CHANGE_HIGHLIGHT_MS,
+  RESOURCE_STATUS_OPTIONS, isRecentlyChanged,
   type RegionResourceCategory, type RegionResourceRecord, type RegionResourceStatus,
 } from '../../constants/regionResource';
 
@@ -100,15 +100,16 @@ const RegionResourceTable: React.FC<Props> = ({ rows, categories, editMode, onTo
         </thead>
         <tbody>
           {rows.map((row, i) => {
-            const highlight = row.contentUpdatedAt
-              && (Date.now() - new Date(row.contentUpdatedAt).getTime()) < CONTENT_CHANGE_HIGHLIGHT_MS;
+            const contentHighlight = isRecentlyChanged(row.contentUpdatedAt);
+            const statusHighlight = isRecentlyChanged(row.statusUpdatedAt);
+            const lastCheckedHighlight = isRecentlyChanged(row.lastCheckedDateUpdatedAt);
             return (
               <tr key={row.id} style={{ height: ROW_H }}>
                 <td style={td}><div style={cellBox}>{i + 1}</div></td>
                 <td style={td}>
                   <div style={cellBox}>
                     {editMode
-                      ? <BlurTextInput value={row.period} onCommit={v => onCellChange(row.id, { period: v })} placeholder="3월" />
+                      ? <BlurTextInput value={row.period} onCommit={v => onCellChange(row.id, { period: v })} />
                       : row.period}
                   </div>
                 </td>
@@ -140,7 +141,7 @@ const RegionResourceTable: React.FC<Props> = ({ rows, categories, editMode, onTo
                     {editMode ? (
                       <BlurTextInput value={row.content} onCommit={v => onCellChange(row.id, { content: v })} placeholder="조건 및 지원내용" style={{ textAlign: 'left' }} />
                     ) : (
-                      <span style={{ color: highlight ? '#D94F4F' : 'var(--text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={row.content}>
+                      <span style={{ color: contentHighlight ? '#D94F4F' : 'var(--text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={row.content}>
                         {row.content}
                       </span>
                     )}
@@ -152,14 +153,14 @@ const RegionResourceTable: React.FC<Props> = ({ rows, categories, editMode, onTo
                       <select value={row.status} onChange={e => onCellChange(row.id, { status: e.target.value as RegionResourceStatus })} style={{ ...editInputS, cursor: 'pointer' }}>
                         {RESOURCE_STATUS_OPTIONS.map(s => <option key={s} value={s}>{s}</option>)}
                       </select>
-                    ) : row.status}
+                    ) : <span style={{ color: statusHighlight ? '#D94F4F' : 'var(--text)' }}>{row.status}</span>}
                   </div>
                 </td>
                 <td style={td}>
                   <div style={cellBox}>
                     {editMode
                       ? <BlurTextInput value={row.lastCheckedDate} onCommit={v => onCellChange(row.id, { lastCheckedDate: v })} placeholder="YYYY-MM-DD" />
-                      : row.lastCheckedDate}
+                      : <span style={{ color: lastCheckedHighlight ? '#D94F4F' : 'var(--text)' }}>{row.lastCheckedDate}</span>}
                   </div>
                 </td>
                 <td style={td}>

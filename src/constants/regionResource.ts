@@ -28,7 +28,9 @@ export interface RegionResourceRecord {
   content: string;            // 조건 및 지원내용
   contentUpdatedAt: string;   // content가 마지막으로 바뀐 시각 (1년간 강조색 표시용)
   status: RegionResourceStatus; // 운영여부
+  statusUpdatedAt: string;    // status가 마지막으로 바뀐 시각 (1년간 강조색 표시용)
   lastCheckedDate: string;    // 최근 확인일
+  lastCheckedDateUpdatedAt: string; // lastCheckedDate가 마지막으로 바뀐 시각 (1년간 강조색 표시용)
   managerName: string;        // 담당자
   managerContact: string;     // 연락처
   createdAt: string;          // 일자(등록일)
@@ -41,14 +43,19 @@ export const EMPTY_REGION_RESOURCE = (region: string, author: string): Omit<Regi
   const now = new Date().toISOString();
   return {
     region, period: '', orgName: '', projectName: '', categoryId: '',
-    content: '', contentUpdatedAt: now, status: '진행중', lastCheckedDate: '',
+    content: '', contentUpdatedAt: now, status: '진행중', statusUpdatedAt: now,
+    lastCheckedDate: '', lastCheckedDateUpdatedAt: now,
     managerName: '', managerContact: '', createdAt: now, createdBy: author,
     updatedAt: now, updatedBy: author,
   };
 };
 
-// "조건 및 지원내용"이 바뀐 지 1년 안이면 강조색으로 보여준다.
+// 조건 및 지원내용 / 운영여부 / 최근 확인일이 바뀐 지 1년 안이면 강조색으로 보여준다.
 export const CONTENT_CHANGE_HIGHLIGHT_MS = 365 * 24 * 60 * 60 * 1000;
+
+export function isRecentlyChanged(updatedAtIso: string): boolean {
+  return !!updatedAtIso && (Date.now() - new Date(updatedAtIso).getTime()) < CONTENT_CHANGE_HIGHLIGHT_MS;
+}
 
 // 시기 문자열(예: "3월", "12월,1월,2월", "수시", "연중")에 특정 월이 포함되는지 판단.
 // "수시"/"연중"은 상시 가능으로 간주해 모든 달에 포함되는 것으로 취급한다.
