@@ -8,6 +8,7 @@ import { readData } from '../lib/storage';
 import type { CounselingRecord, Student } from '../types';
 import { RELATION_OPTIONS } from '../constants/counseling';
 import AddCounselingModal from '../components/student/AddCounselingModal';
+import { CheckBtn, SearchInput } from '../components/search/SearchControls';
 
 // ─── 서브 컴포넌트 ────────────────────────────────────────────────────────────
 
@@ -33,28 +34,6 @@ const RelationBadge: React.FC<{ rel: string }> = ({ rel }) => {
   );
 };
 
-const CbBtn: React.FC<{ active: boolean; onClick: () => void; children: React.ReactNode }> = ({ active, onClick, children }) => (
-  <button onClick={onClick} style={{
-    display: 'inline-flex', alignItems: 'center', gap: 6,
-    padding: '3px 10px', borderRadius: 6, fontSize: 13, cursor: 'pointer', fontFamily: 'inherit',
-    border: '1px solid rgba(17,17,17,0.32)', background: '#FFFFFF', color: 'var(--text)', whiteSpace: 'nowrap' as const,
-  }}>
-    <span style={{
-      display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-      width: 12, height: 12, borderRadius: 2, flexShrink: 0,
-      background: active ? '#2A6EF0' : 'rgba(17,17,17,0.32)',
-      border: 'none',
-    }}>
-      {active && (
-        <svg width="8" height="6" viewBox="0 0 8 6" fill="none">
-          <path d="M1 3L2.8 5L7 1" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      )}
-    </span>
-    {children}
-  </button>
-);
-
 // ─── 상수 ────────────────────────────────────────────────────────────────────
 
 const MONTHS = ['3월','4월','5월','6월','7월','8월','9월','10월','11월','12월','1월','2월'];
@@ -69,10 +48,10 @@ const CounselingPage: React.FC = () => {
   const [editingRecord, setEditingRecord] = useState<CounselingRecord | null>(null);
   const [statusTab, setStatusTab] = useState<'enrolled' | 'transfer' | 'all'>('enrolled');
 
-  const [filterGrade, setFilterGrade]       = useState<Record<string, boolean>>({ '1': false, '2': false, '3': false });
+  const [filterGrade, setFilterGrade]       = useState<Record<string, boolean>>({ '1': true, '2': true, '3': true });
   const [filterName, setFilterName]         = useState('');
   const [filterRelations, setFilterRelations] = useState<Record<string, boolean>>(
-    Object.fromEntries(RELATION_OPTIONS.map(o => [o.key, false]))
+    Object.fromEntries(RELATION_OPTIONS.map(o => [o.key, true]))
   );
   const [filterMonth, setFilterMonth] = useState<number | null>(null);
 
@@ -167,16 +146,17 @@ const CounselingPage: React.FC = () => {
                 <LabelBox>학년</LabelBox>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   {['1','2','3'].map(g => (
-                    <CbBtn key={g} active={filterGrade[g]} onClick={() => setFilterGrade(p => ({ ...p, [g]: !p[g] }))}>
+                    <CheckBtn key={g} active={filterGrade[g]} onClick={() => setFilterGrade(p => ({ ...p, [g]: !p[g] }))}>
                       {g}학년
-                    </CbBtn>
+                    </CheckBtn>
                   ))}
                 </div>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <LabelBox>이름</LabelBox>
-                <input value={filterName} onChange={e => setFilterName(e.target.value)} placeholder="이름"
-                  style={{ padding: '5px 10px', border: '1px solid rgba(17,17,17,0.32)', borderRadius: 7, fontSize: 14, background: '#FFFFFF', fontFamily: 'inherit', outline: 'none', width: 120 }} />
+                <div style={{ width: 120 }}>
+                  <SearchInput value={filterName} onChange={setFilterName} placeholder="이름" />
+                </div>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' as const }}>
                 <LabelBox>대상</LabelBox>

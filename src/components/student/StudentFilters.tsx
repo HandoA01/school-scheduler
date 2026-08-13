@@ -1,5 +1,6 @@
 import React from 'react';
 import LabelBox from '../LabelBox';
+import { CheckBtn, SearchInput } from '../search/SearchControls';
 
 export interface FilterState {
   grade: string;
@@ -17,37 +18,6 @@ interface Props {
   filters: FilterState;
   onChange: (patch: Partial<FilterState>) => void;
 }
-
-const CheckBox: React.FC<{ active: boolean }> = ({ active }) => (
-  <span style={{
-    display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-    width: 12, height: 12, borderRadius: 2, flexShrink: 0,
-    background: active ? '#2A6EF0' : 'rgba(17,17,17,0.32)',
-    border: 'none',
-    transition: 'all 0.12s',
-  }}>
-    {active && (
-      <svg width="8" height="6" viewBox="0 0 8 6" fill="none">
-        <path d="M1 3L2.8 5L7 1" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    )}
-  </span>
-);
-
-const ToggleBtn: React.FC<{ active: boolean; onClick: () => void; wide?: boolean; children: React.ReactNode }> = ({ active, onClick, wide, children }) => (
-  <button onClick={onClick} style={{
-    display: 'inline-flex', alignItems: 'center', gap: wide ? 8 : 5,
-    padding: wide ? '3px 18px' : '3px 8px',
-    minWidth: wide ? 58 : undefined,
-    borderRadius: 6, fontSize: 13, cursor: 'pointer',
-    border: `1px solid ${active ? '#2A6EF0' : 'rgba(17,17,17,0.32)'}`,
-    background: '#FFFFFF',
-    color: 'var(--text)', whiteSpace: 'nowrap' as const,
-  }}>
-    <CheckBox active={active} />
-    {children}
-  </button>
-);
 
 const selectStyle: React.CSSProperties = {
   padding: '5px 8px', border: '0.5px solid var(--border)', borderRadius: 7,
@@ -73,15 +43,16 @@ export default function StudentFilters({ filters, onChange }: Props) {
               <option value="">반 선택</option>
               {['1반', '2반', '3반', '4반', '5반'].map(c => <option key={c}>{c}</option>)}
             </select>
-            <input value={name} onChange={e => onChange({ name: e.target.value })} placeholder="이름"
-              style={{ ...selectStyle, width: 90 }} />
+            <div style={{ width: 120 }}>
+              <SearchInput value={name} onChange={v => onChange({ name: v })} placeholder="이름" />
+            </div>
           </div>
         </div>
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 10 }}>
           <LabelBox>성별</LabelBox>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <ToggleBtn wide active={genderM} onClick={() => onChange({ genderM: !genderM })}>남</ToggleBtn>
-            <ToggleBtn wide active={genderF} onClick={() => onChange({ genderF: !genderF })}>여</ToggleBtn>
+            <CheckBtn active={genderM} onClick={() => onChange({ genderM: !genderM })}>남</CheckBtn>
+            <CheckBtn active={genderF} onClick={() => onChange({ genderF: !genderF })}>여</CheckBtn>
           </div>
         </div>
       </div>
@@ -91,16 +62,16 @@ export default function StudentFilters({ filters, onChange }: Props) {
         <LabelBox>가구유형</LabelBox>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
           {(Object.keys(household) as Array<keyof typeof household>).map(k => (
-            <ToggleBtn key={k} active={household[k]} onClick={() => onChange({ household: { ...household, [k]: !household[k] } })}>
+            <CheckBtn key={k} active={household[k]} onClick={() => onChange({ household: { ...household, [k]: !household[k] } })}>
               {k === '기타60이하' ? '기타 60%이하' : k === '기타60이상' ? '기타 60%이상' : k}
-            </ToggleBtn>
+            </CheckBtn>
           ))}
         </div>
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 10 }}>
           <LabelBox>장학금</LabelBox>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <ToggleBtn wide active={scholarship.yes} onClick={() => onChange({ scholarship: { ...scholarship, yes: !scholarship.yes } })}>유</ToggleBtn>
-            <ToggleBtn wide active={scholarship.no}  onClick={() => onChange({ scholarship: { ...scholarship, no: !scholarship.no } })}>무</ToggleBtn>
+            <CheckBtn active={scholarship.yes} onClick={() => onChange({ scholarship: { ...scholarship, yes: !scholarship.yes } })}>유</CheckBtn>
+            <CheckBtn active={scholarship.no}  onClick={() => onChange({ scholarship: { ...scholarship, no: !scholarship.no } })}>무</CheckBtn>
           </div>
         </div>
       </div>
@@ -109,15 +80,15 @@ export default function StudentFilters({ filters, onChange }: Props) {
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
         <LabelBox>관리유형</LabelBox>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-          <ToggleBtn active={manage.wer} onClick={() => onChange({ manage: { ...manage, wer: !manage.wer } })}>W'er</ToggleBtn>
-          <ToggleBtn active={manage.agt} onClick={() => onChange({ manage: { ...manage, agt: !manage.agt } })}>Agt (기관연계)</ToggleBtn>
-          <ToggleBtn active={manage.pm}  onClick={() => onChange({ manage: { ...manage, pm: !manage.pm } })}>PM (프로그램 관리)</ToggleBtn>
+          <CheckBtn active={manage.wer} onClick={() => onChange({ manage: { ...manage, wer: !manage.wer } })}>W'er</CheckBtn>
+          <CheckBtn active={manage.agt} onClick={() => onChange({ manage: { ...manage, agt: !manage.agt } })}>Agt (기관연계)</CheckBtn>
+          <CheckBtn active={manage.pm}  onClick={() => onChange({ manage: { ...manage, pm: !manage.pm } })}>PM (프로그램 관리)</CheckBtn>
         </div>
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 10 }}>
           <LabelBox>사례관리</LabelBox>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <ToggleBtn wide active={casecare.yes} onClick={() => onChange({ casecare: { ...casecare, yes: !casecare.yes } })}>유</ToggleBtn>
-            <ToggleBtn wide active={casecare.no}  onClick={() => onChange({ casecare: { ...casecare, no: !casecare.no } })}>무</ToggleBtn>
+            <CheckBtn active={casecare.yes} onClick={() => onChange({ casecare: { ...casecare, yes: !casecare.yes } })}>유</CheckBtn>
+            <CheckBtn active={casecare.no}  onClick={() => onChange({ casecare: { ...casecare, no: !casecare.no } })}>무</CheckBtn>
           </div>
         </div>
       </div>

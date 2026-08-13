@@ -43,7 +43,7 @@ const HomeVisitPage: React.FC = () => {
   const [editingRecord, setEditingRecord] = useState<HomeVisitRecord | null>(null);
   const [statusTab, setStatusTab] = useState<'enrolled' | 'transfer' | 'all'>('enrolled');
 
-  const [filterGrade, setFilterGrade] = useState<Record<string, boolean>>({ '1': false, '2': false, '3': false });
+  const [filterGrade, setFilterGrade] = useState<Record<string, boolean>>({ '1': true, '2': true, '3': true });
   const [filterName, setFilterName]   = useState('');
   const [filterMonth, setFilterMonth] = useState<number | null>(null);
 
