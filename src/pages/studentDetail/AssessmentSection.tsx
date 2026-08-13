@@ -285,29 +285,25 @@ export const FamilyAfterSchoolSection: React.FC<AssessmentSectionProps> = ({ det
     </div>
 
     <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
-      <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-        <span style={{ fontSize: 13, fontWeight: 700 }}>취침시간</span>
-        <div style={{ ...grayBoxS, fontSize: 13, flex: 1 }}>
-          {detail.bedTime || detail.wakeTime ? `취침 ${detail.bedTime || '—'} ~ 기상 ${detail.wakeTime || '—'}` : '—'}
-        </div>
+      <CardTitle>취침시간</CardTitle>
+      <div style={{ ...grayBoxS, fontSize: 13 }}>
+        {detail.bedTime || detail.wakeTime ? `취침 ${detail.bedTime || '—'} ~ 기상 ${detail.wakeTime || '—'}` : '—'}
       </div>
 
       <div style={{ height: 1, background: '#E7E7ED' }} />
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-        <span style={{ fontSize: 13, fontWeight: 700 }}>식사 해결 방법</span>
-        <div style={{ display: 'flex', gap: 8 }}>
-          {MEAL_RATING_OPTIONS.map(opt => {
-            const active = detail.assessMealRating === opt;
-            return (
-              <button key={opt} disabled={!editMode} onClick={() => setDetail('assessMealRating', active ? '' : opt as StudentDetailExtra['assessMealRating'])}
-                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 12px', borderRadius: 16, fontSize: 12.5, fontWeight: 700, cursor: editMode ? 'pointer' : 'default', fontFamily: 'inherit', border: `1.5px solid ${active ? '#2A6EF0' : '#e5e7eb'}`, background: active ? '#EFF4FF' : '#fff', color: active ? '#2A6EF0' : 'var(--text-muted)' }}>
-                {active && <Check size={12} />}
-                {opt}
-              </button>
-            );
-          })}
-        </div>
+      <CardTitle>식사 해결 방법</CardTitle>
+      <div style={{ display: 'flex', gap: 8 }}>
+        {MEAL_RATING_OPTIONS.map(opt => {
+          const active = detail.assessMealRating === opt;
+          return (
+            <button key={opt} disabled={!editMode} onClick={() => setDetail('assessMealRating', active ? '' : opt as StudentDetailExtra['assessMealRating'])}
+              style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 12px', borderRadius: 16, fontSize: 12.5, fontWeight: 700, cursor: editMode ? 'pointer' : 'default', fontFamily: 'inherit', border: `1.5px solid ${active ? '#2A6EF0' : '#e5e7eb'}`, background: active ? '#EFF4FF' : '#fff', color: active ? '#2A6EF0' : 'var(--text-muted)' }}>
+              {active && <Check size={12} />}
+              {opt}
+            </button>
+          );
+        })}
       </div>
       <div style={{ display: 'flex', gap: 20 }}>
         {([
@@ -339,13 +335,11 @@ export const FamilyAfterSchoolSection: React.FC<AssessmentSectionProps> = ({ det
       </div>
     </div>
 
-    <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: 12 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-        <span style={{ fontSize: 13, fontWeight: 700, flexShrink: 0 }}>방과후 보호</span>
-        <div style={{ display: 'flex', gap: 12, flex: 1 }}>
-          <span style={{ flex: 2, textAlign: 'center', padding: '4px 10px', borderRadius: 8, background: '#EFF4FF', color: '#2A6EF0', fontSize: 12, fontWeight: 700 }}>외부 기관 보호</span>
-          <span style={{ flex: 1, textAlign: 'center', padding: '4px 10px', borderRadius: 8, background: '#EFF4FF', color: '#2A6EF0', fontSize: 12, fontWeight: 700 }}>자택 체류</span>
-        </div>
+    <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <CardTitle>방과후 보호</CardTitle>
+      <div style={{ display: 'flex', gap: 12 }}>
+        <span style={{ flex: 2, textAlign: 'center', padding: '4px 10px', borderRadius: 8, background: '#EFF4FF', color: '#2A6EF0', fontSize: 12, fontWeight: 700 }}>외부 기관 보호</span>
+        <span style={{ flex: 1, textAlign: 'center', padding: '4px 10px', borderRadius: 8, background: '#EFF4FF', color: '#2A6EF0', fontSize: 12, fontWeight: 700 }}>자택 체류</span>
       </div>
       <div style={{ display: 'flex', gap: 12 }}>
         <div style={{ flex: 2, minWidth: 0, display: 'flex', gap: 16 }}>
