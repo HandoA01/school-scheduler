@@ -1,5 +1,5 @@
-import React, { useRef, useState } from 'react';
-import { FileText, X } from 'lucide-react';
+import React, { useRef, useState, useEffect } from 'react';
+import { FileText, X, ChevronDown } from 'lucide-react';
 import { saveAttachment, openAttachment } from '../../../lib/storage';
 import { EMPTY_HOME_VISIT_FORM } from '../../../constants/homeVisit';
 import {
@@ -94,28 +94,45 @@ export const LabeledRow: React.FC<{ label: string; children: React.ReactNode; wi
   </div>
 );
 
-// 내부/외부처럼 옵션이 2개뿐인 선택을 select로 받되, 겉모습은 SingleToggle 칩과 같게(내부=파랑, 외부=빨강)
-// + 오른쪽에 작은 화살표를 넣어 드롭다운이라는 것만 구분되게 한다.
-const chevronBg = (color: string) =>
-  `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='${encodeURIComponent(color)}' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")`;
-
+// 내부/외부처럼 옵션이 2개뿐인 선택 — 겉모습은 SingleToggle 칩과 같게(내부=파랑, 외부=빨강) 하되
+// 네이티브 select의 브라우저 기본 화살표가 커스텀 화살표와 겹쳐 보이는 문제를 피하려고 직접 만든 드롭다운을 쓴다.
 export const RoomLocationSelect: React.FC<{ value: string; onChange: (v: string) => void }> = ({ value, onChange }) => {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const handler = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, [open]);
+
   const isInside = value === '내부';
   const isOutside = value === '외부';
   const color = isInside ? '#3b5bdb' : isOutside ? '#ef4444' : '#9ca3af';
+  const border = isInside ? '#3b5bdb' : isOutside ? '#ef4444' : '#e5e7eb';
+  const bg = isInside ? '#e7edff' : isOutside ? '#fef2f2' : '#fff';
+
   return (
-    <select value={value} onChange={e => onChange(e.target.value)}
-      style={{
-        appearance: 'none' as const, WebkitAppearance: 'none' as const,
-        padding: '5px 24px 5px 10px', borderRadius: 14, fontSize: 13.5, fontWeight: 700, fontFamily: 'inherit',
-        border: `1.5px solid ${isInside ? '#3b5bdb' : isOutside ? '#ef4444' : '#e5e7eb'}`,
-        background: isInside ? '#e7edff' : isOutside ? '#fef2f2' : '#fff',
-        color, cursor: 'pointer', outline: 'none',
-        backgroundImage: chevronBg(color), backgroundRepeat: 'no-repeat', backgroundPosition: 'right 8px center', backgroundSize: '11px',
-      }}>
-      <option value="">선택</option>
-      {ROOM_LOCATION_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
-    </select>
+    <div ref={ref} style={{ position: 'relative', display: 'inline-block' }}>
+      <button type="button" onClick={() => setOpen(p => !p)}
+        style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '5px 8px 5px 10px', borderRadius: 14, fontSize: 13.5, fontWeight: 700, fontFamily: 'inherit', border: `1.5px solid ${border}`, background: bg, color, cursor: 'pointer' }}>
+        {value || '선택'}
+        <ChevronDown size={12} />
+      </button>
+      {open && (
+        <div style={{ position: 'absolute', top: 'calc(100% + 4px)', left: 0, zIndex: 30, background: '#fff', border: '1px solid #e5e7eb', borderRadius: 10, boxShadow: '0 4px 12px rgba(0,0,0,0.12)', overflow: 'hidden', minWidth: 68 }}>
+          {ROOM_LOCATION_OPTIONS.map(o => (
+            <div key={o} onClick={() => { onChange(o); setOpen(false); }}
+              style={{ padding: '7px 12px', fontSize: 13, fontWeight: 600, cursor: 'pointer', color: o === '내부' ? '#3b5bdb' : '#ef4444' }}
+              onMouseEnter={e => { e.currentTarget.style.background = '#f5f5f7'; }}
+              onMouseLeave={e => { e.currentTarget.style.background = '#fff'; }}>
+              {o}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   );
 };
 
