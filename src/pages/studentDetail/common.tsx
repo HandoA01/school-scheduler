@@ -21,11 +21,12 @@ export const formatPhone = (v: string) => {
 
 // ─── 학생세부정보 공용 컴포넌트 ──────────────────────────────────────────────
 
-export const CardTitle: React.FC<{ children: React.ReactNode; right?: React.ReactNode }> = ({ children, right }) => (
+export const CardTitle: React.FC<{ children: React.ReactNode; titleExtra?: React.ReactNode; right?: React.ReactNode }> = ({ children, titleExtra, right }) => (
   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
       <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
       <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>{children}</span>
+      {titleExtra}
     </div>
     {right}
   </div>

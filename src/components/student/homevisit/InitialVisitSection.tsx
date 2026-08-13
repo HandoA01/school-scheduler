@@ -332,18 +332,22 @@ const MEAL_ROWS = [
   { label: '방학중', key: 'mealVacation' as const, menuKey: 'mealVacationMenuType' as const },
 ];
 
+// Box의 titleExtra로 넘겨서 "식사 해결 방법" 글자 바로 옆에 붙인다
+export const MealRatingChips: React.FC<SectionProps> = ({ form, set }) => (
+  <div style={{ display: 'flex', gap: 6 }}>
+    {MEAL_RATING_OPTIONS.map(opt => {
+      const active = form.mealRating === opt;
+      return (
+        <button key={opt} onClick={() => set('mealRating', active ? '' : opt)} style={{ ...chipStyle(active, false), padding: '3px 10px', fontSize: 12.5 }}>
+          {opt}
+        </button>
+      );
+    })}
+  </div>
+);
+
 export const MealSection: React.FC<SectionProps> = ({ form, set }) => (
   <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-    <div style={{ display: 'flex', gap: 8 }}>
-      {MEAL_RATING_OPTIONS.map(opt => {
-        const active = form.mealRating === opt;
-        return (
-          <button key={opt} onClick={() => set('mealRating', active ? '' : opt)} style={chipStyle(active, false)}>
-            {opt}
-          </button>
-        );
-      })}
-    </div>
     <div style={{ display: 'flex', gap: 20 }}>
       {MEAL_ROWS.map(({ label, key, menuKey }, idx) => {
         const value = form[key] ?? '';

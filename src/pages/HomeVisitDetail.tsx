@@ -8,7 +8,7 @@ import TimeRangePicker, { calcDuration } from '../components/TimeRangePicker';
 import ActionButton from '../components/ActionButton';
 import {
   AttachmentsField, HousingSection, SitePhotosField, BedtimeSection,
-  AfterSchoolSection, MealSection, FamilySection, OpinionSection, ResultActionsSection,
+  AfterSchoolSection, MealSection, MealRatingChips, FamilySection, OpinionSection, ResultActionsSection,
   grayInputStyle,
 } from '../components/student/homevisit/InitialVisitSection';
 import {
@@ -27,11 +27,12 @@ interface Props {
   editingRecord?: HomeVisitRecord;
 }
 
-const Box: React.FC<{ title: string; right?: React.ReactNode; children: React.ReactNode }> = ({ title, right, children }) => (
+const Box: React.FC<{ title: string; titleExtra?: React.ReactNode; right?: React.ReactNode; children: React.ReactNode }> = ({ title, titleExtra, right, children }) => (
   <div style={{ background: '#fff', border: '1px solid var(--border)', borderRadius: 12, padding: '14px 16px' }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
       <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
       <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>{title}</span>
+      {titleExtra}
       {right && <div style={{ marginLeft: 'auto', display: 'flex', gap: 6 }}>{right}</div>}
     </div>
     {children}
@@ -348,7 +349,7 @@ export default function HomeVisitDetail({ onClose, onSaved, students, allRecords
               {form.visitType === '초기방문' && (
                 <>
                   <Box title="취침시간"><BedtimeSection form={form} set={set} /></Box>
-                  <Box title="식사 해결 방법"><MealSection form={form} set={set} /></Box>
+                  <Box title="식사 해결 방법" titleExtra={<MealRatingChips form={form} set={set} />}><MealSection form={form} set={set} /></Box>
                   <Box title="방과후 보호"><AfterSchoolSection form={form} set={set} /></Box>
                   <Box title="가정 내 생활 모습 및 보호자 요청사항"><FamilySection form={form} set={set} /></Box>
                   <Box title="방문자 의견 (종합소견 및 향후계획)"><OpinionSection form={form} set={set} /></Box>

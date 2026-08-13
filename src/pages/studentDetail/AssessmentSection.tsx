@@ -292,19 +292,20 @@ export const FamilyAfterSchoolSection: React.FC<AssessmentSectionProps> = ({ det
 
       <div style={{ height: 1, background: '#E7E7ED' }} />
 
-      <CardTitle>식사 해결 방법</CardTitle>
-      <div style={{ display: 'flex', gap: 8 }}>
-        {MEAL_RATING_OPTIONS.map(opt => {
-          const active = detail.assessMealRating === opt;
-          return (
-            <button key={opt} disabled={!editMode} onClick={() => setDetail('assessMealRating', active ? '' : opt as StudentDetailExtra['assessMealRating'])}
-              style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 12px', borderRadius: 16, fontSize: 12.5, fontWeight: 700, cursor: editMode ? 'pointer' : 'default', fontFamily: 'inherit', border: `1.5px solid ${active ? '#2A6EF0' : '#e5e7eb'}`, background: active ? '#EFF4FF' : '#fff', color: active ? '#2A6EF0' : 'var(--text-muted)' }}>
-              {active && <Check size={12} />}
-              {opt}
-            </button>
-          );
-        })}
-      </div>
+      <CardTitle titleExtra={
+        <div style={{ display: 'flex', gap: 6 }}>
+          {MEAL_RATING_OPTIONS.map(opt => {
+            const active = detail.assessMealRating === opt;
+            return (
+              <button key={opt} disabled={!editMode} onClick={() => setDetail('assessMealRating', active ? '' : opt as StudentDetailExtra['assessMealRating'])}
+                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '3px 10px', borderRadius: 16, fontSize: 12, fontWeight: 700, cursor: editMode ? 'pointer' : 'default', fontFamily: 'inherit', border: `1.5px solid ${active ? '#2A6EF0' : '#e5e7eb'}`, background: active ? '#EFF4FF' : '#fff', color: active ? '#2A6EF0' : 'var(--text-muted)' }}>
+                {active && <Check size={11} />}
+                {opt}
+              </button>
+            );
+          })}
+        </div>
+      }>식사 해결 방법</CardTitle>
       <div style={{ display: 'flex', gap: 20 }}>
         {([
           { label: '평일 저녁', value: detail.assessMealWeekday, key: 'assessMealWeekday' as const, menuValue: detail.assessMealWeekdayMenuType, menuKey: 'assessMealWeekdayMenuType' as const },
