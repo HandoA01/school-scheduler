@@ -10,7 +10,7 @@ const HANDOVER_FILES = [
   'resources.json', 'counseling.json', 'schedules.json',
 ];
 
-export type HandoverStatus = 'pending_claim' | 'pending_approval' | 'approved' | 'completed' | 'cancelled';
+export type HandoverStatus = 'scheduled' | 'pending_claim' | 'pending_approval' | 'approved' | 'completed' | 'cancelled';
 export type HandoverReason = '퇴사' | '인사이동';
 
 export interface HandoverRecord {
@@ -21,7 +21,8 @@ export interface HandoverRecord {
   fromId?: string;
   reason: HandoverReason;
   successorName?: string;
-  token: string;
+  scheduledAt?: string;
+  token?: string;
   status: HandoverStatus;
   toUid?: string;
   toName?: string;
@@ -44,35 +45,59 @@ async function reassignUserId(fromValue: string, toValue: string): Promise<void>
   }
 }
 
-// 넘기는 사람: 내 uid로 된 로컬 데이터를 아무에게도 안 보이는 임시 토큰으로 즉시 숨기고, 인계 요청을 등록한다.
+// 넘기는 사람: 인계를 등록한다. 예정일이 오늘 이전/당일이면 지금 즉시 데이터를 숨기고,
+// 미래 날짜면 '예약' 상태로만 등록해 그 사이엔 평소처럼 데이터를 계속 쓸 수 있게 한다.
 export async function startHandover(
   fromUid: string, fromName: string, fromSchool: string, fromId: string,
-  reason: HandoverReason, successorName?: string,
+  reason: HandoverReason, scheduledAt: string, successorName?: string,
 ): Promise<string> {
+  const base = {
+    fromUid, fromName, fromSchool, fromId, reason, scheduledAt,
+    ...(successorName ? { successorName } : {}),
+    createdAt: new Date().toISOString(),
+  };
+  const activateNow = new Date(scheduledAt).getTime() <= Date.now();
+  if (!activateNow) {
+    const docRef = await addDoc(collection(db, 'handovers'), { ...base, status: 'scheduled' as HandoverStatus });
+    return docRef.id;
+  }
   const token = `handover_${crypto.randomUUID()}`;
   await reassignUserId(fromUid, token);
-  const docRef = await addDoc(collection(db, 'handovers'), {
-    fromUid, fromName, fromSchool, fromId, token, reason,
-    ...(successorName ? { successorName } : {}),
-    status: 'pending_claim' as HandoverStatus,
-    createdAt: new Date().toISOString(),
-  });
+  const docRef = await addDoc(collection(db, 'handovers'), { ...base, token, status: 'pending_claim' as HandoverStatus });
   return docRef.id;
 }
 
-// 넘기는 사람: 아직 아무도 받아가지 않은 인계 요청을 취소하고 내 데이터를 되돌린다.
+// 넘기는 사람 로그인 시 호출: 예약해둔 인계 중 예정일이 지난 것이 있으면 지금 데이터를 숨기고 활성화한다.
+export async function activateDueHandovers(fromUid: string): Promise<void> {
+  const q = query(collection(db, 'handovers'), where('fromUid', '==', fromUid), where('status', '==', 'scheduled'));
+  const snap = await getDocs(q);
+  const now = Date.now();
+  for (const d of snap.docs) {
+    const h = d.data() as HandoverRecord;
+    if (!h.scheduledAt || new Date(h.scheduledAt).getTime() > now) continue;
+    const token = `handover_${crypto.randomUUID()}`;
+    await reassignUserId(fromUid, token);
+    await updateDoc(doc(db, 'handovers', d.id), { token, status: 'pending_claim' as HandoverStatus });
+  }
+}
+
+// 넘기는 사람: 아직 취소 가능한(예약됨/아직 아무도 안 받아간) 인계 요청을 취소하고 내 데이터를 되돌린다.
 export async function cancelHandover(handoverId: string): Promise<void> {
   const snap = await getDoc(doc(db, 'handovers', handoverId));
   if (!snap.exists()) return;
   const h = snap.data() as HandoverRecord;
-  if (h.status !== 'pending_claim') return;
+  if (h.status === 'scheduled') {
+    await updateDoc(doc(db, 'handovers', handoverId), { status: 'cancelled' });
+    return;
+  }
+  if (h.status !== 'pending_claim' || !h.token) return;
   await reassignUserId(h.token, h.fromUid);
   await updateDoc(doc(db, 'handovers', handoverId), { status: 'cancelled' });
 }
 
-// 내가 넘긴(아직 취소/승인 안 된) 인계 요청 조회
+// 내가 넘긴(아직 취소/승인 안 된) 인계 요청 조회 — 예약됨/대기중 모두 포함
 export async function getMyPendingHandover(fromUid: string): Promise<HandoverRecord | null> {
-  const q = query(collection(db, 'handovers'), where('fromUid', '==', fromUid), where('status', '==', 'pending_claim'));
+  const q = query(collection(db, 'handovers'), where('fromUid', '==', fromUid), where('status', 'in', ['scheduled', 'pending_claim']));
   const snap = await getDocs(q);
   if (snap.empty) return null;
   const d = snap.docs[0];
@@ -132,6 +157,7 @@ export async function completeApprovedHandovers(toUid: string): Promise<void> {
   const snap = await getDocs(q);
   for (const d of snap.docs) {
     const h = d.data() as HandoverRecord;
+    if (!h.token) continue;
     await reassignUserId(h.token, toUid);
     await updateDoc(doc(db, 'handovers', d.id), { status: 'completed' as HandoverStatus, completedAt: new Date().toISOString() });
   }

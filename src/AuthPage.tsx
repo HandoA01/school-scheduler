@@ -117,12 +117,29 @@ function LeftPanel() {
   );
 }
 
+/* ── 로그인 실패 안내 모달 ── */
+function LoginFailModal({ onClose }: { onClose: () => void }) {
+  return (
+    <div style={s.modalOverlay}>
+      <div style={s.modalCard}>
+        <h3 style={s.modalTitle}>로그인할 수 없어요</h3>
+        <p style={s.modalBody}>
+          아이디와 비밀번호를 다시 확인해주세요.<br />
+          회원가입 후 방금 관리자 승인을 받으셨다면, 프로그램을 완전히 종료했다가 다시 실행한 뒤 로그인해주세요.
+        </p>
+        <button onClick={onClose} style={s.primaryBtn}>확인</button>
+      </div>
+    </div>
+  );
+}
+
 /* ── 로그인 폼 ── */
 function LoginPanel({ onGoSignup, onGoReset }: { onGoSignup: () => void; onGoReset: () => void }) {
   const [form, setForm] = useState<LoginForm>({ id: "", password: "" });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [autoLogin, setAutoLoginState] = useState(getAutoLogin);
+  const [showFailModal, setShowFailModal] = useState(false);
   const set = (k: keyof LoginForm) => (v: string) => setForm(f => ({ ...f, [k]: v }));
 
   const toggleAutoLogin = () => {
@@ -140,7 +157,7 @@ function LoginPanel({ onGoSignup, onGoReset }: { onGoSignup: () => void; onGoRes
       await applyAutoLoginPersistence(autoLogin);
       await firebaseLogin(form.id, form.password);
     }
-    catch { setError("아이디 또는 비밀번호가 올바르지 않습니다."); }
+    catch { setShowFailModal(true); }
     finally { setLoading(false); }
   };
 
@@ -175,6 +192,7 @@ function LoginPanel({ onGoSignup, onGoReset }: { onGoSignup: () => void; onGoRes
         <span style={s.switchLabel}>비밀번호를 잊으셨나요?</span>
         <span onClick={onGoReset} style={s.link}>비밀번호 찾기</span>
       </div>
+      {showFailModal && <LoginFailModal onClose={() => setShowFailModal(false)} />}
     </div>
   );
 }
@@ -211,7 +229,7 @@ function SignupPanel({ onGoLogin }: { onGoLogin: () => void }) {
         <InputField label="이름" placeholder="이름을 입력하세요" value={form.name} onChange={set("name")} />
         <div style={{ display: "flex", gap: 16 }}>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <InputField label="지역" placeholder="성남" value={form.region} onChange={set("region")} />
+            <InputField label="지역" placeholder="" value={form.region} onChange={set("region")} />
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
             <InputField label="학교명" placeholder="OOO학교" value={form.school} onChange={set("school")} />
@@ -500,5 +518,37 @@ const s: Record<string, React.CSSProperties> = {
     fontWeight: 700,
     fontSize: 15,
     cursor: "pointer",
+  },
+
+  /* 로그인 실패 안내 모달 */
+  modalOverlay: {
+    position: "fixed",
+    inset: 0,
+    background: "rgba(0,0,0,0.55)",
+    zIndex: 2000,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 20,
+  },
+  modalCard: {
+    background: "#fff",
+    borderRadius: 16,
+    width: "100%",
+    maxWidth: 400,
+    padding: "28px 28px 24px",
+    boxShadow: "0 24px 64px rgba(0,0,0,0.3)",
+  },
+  modalTitle: {
+    fontSize: 19,
+    fontWeight: 800,
+    color: "#1A1A2E",
+    margin: "0 0 12px",
+  },
+  modalBody: {
+    fontSize: 14.5,
+    color: "#5A5A70",
+    lineHeight: 1.7,
+    margin: "0 0 22px",
   },
 };

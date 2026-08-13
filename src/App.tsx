@@ -15,7 +15,7 @@ import SettingsPage from "./pages/SettingsPage";
 import CouncilPage from "./pages/CouncilPage";
 import { useScheduleStore } from "./store/scheduleStore";
 import { useZoomControl } from "./hooks/useZoomControl";
-import { completeApprovedHandovers } from "./lib/handover";
+import { completeApprovedHandovers, activateDueHandovers } from "./lib/handover";
 import type { UserProfile } from "./types";
 
 const placeholderPages: Record<string, string> = {
@@ -50,6 +50,7 @@ function App() {
               setProfile(data);
               loadSchedules(u.uid);
               completeApprovedHandovers(u.uid);
+              activateDueHandovers(u.uid);
             }
           } else {
             setProfile(data);
