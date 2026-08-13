@@ -5,3 +5,9 @@ export function normalizeSchool(school: string): string {
   if (!noSpaces || noSpaces.endsWith('학교')) return noSpaces;
   return `${noSpaces}학교`;
 }
+
+// 지역 공유자원처럼 같은 시(지역) 사용자끼리 데이터를 공유할 때, 공백 차이로 다른 그룹으로
+// 갈라지지 않도록 저장/조회 양쪽에서 항상 이 함수를 거친 값으로 비교한다.
+export function normalizeRegion(region: string): string {
+  return region.replace(/\s+/g, '');
+}
