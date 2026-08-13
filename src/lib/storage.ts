@@ -11,6 +11,10 @@ declare global {
       zoomGet:        () => Promise<number>;
       getAutoLaunch:  () => Promise<boolean>;
       setAutoLaunch:  (enabled: boolean) => Promise<boolean>;
+      selectFolder:   (title?: string) => Promise<string | null>;
+      backupData:     (destDir: string) => Promise<{ success: boolean; path?: string; error?: string }>;
+      restoreData:    (sourceDir: string) => Promise<{ success: boolean; error?: string }>;
+      openFolder:     (folderPath: string) => Promise<void>;
     };
   }
 }
@@ -73,4 +77,24 @@ export async function getAutoLaunch(): Promise<boolean> {
 export async function setAutoLaunch(enabled: boolean): Promise<boolean> {
   if (!window.electron) return false;
   return window.electron.setAutoLaunch(enabled);
+}
+
+export async function selectFolder(title?: string): Promise<string | null> {
+  if (!window.electron) return null;
+  return window.electron.selectFolder(title);
+}
+
+export async function backupData(destDir: string): Promise<{ success: boolean; path?: string; error?: string }> {
+  if (!window.electron) return { success: false, error: 'electron 환경이 아닙니다.' };
+  return window.electron.backupData(destDir);
+}
+
+export async function restoreData(sourceDir: string): Promise<{ success: boolean; error?: string }> {
+  if (!window.electron) return { success: false, error: 'electron 환경이 아닙니다.' };
+  return window.electron.restoreData(sourceDir);
+}
+
+export async function openFolder(folderPath: string): Promise<void> {
+  if (!window.electron) return;
+  await window.electron.openFolder(folderPath);
 }

@@ -37,6 +37,15 @@ const calcDuration = (from: string, to: string) => {
 const HOURS   = Array.from({ length: 12 }, (_, i) => i + 1); // 1~12
 const MINUTES = Array.from({ length: 12 }, (_, i) => i * 5); // 0,5,...55
 
+// 지금 시각을 5분 단위로 반올림한 "HH:MM" (24h, 분 선택 그리드가 5분 단위라 여기에 맞춘다)
+function nowHHMM(): string {
+  const d = new Date();
+  const h = d.getHours();
+  const m = Math.round(d.getMinutes() / 5) * 5;
+  const carry = m === 60;
+  return `${String(carry ? (h + 1) % 24 : h).padStart(2, '0')}:${String(carry ? 0 : m).padStart(2, '0')}`;
+}
+
 interface TimePickerProps {
   value: string;
   onChange: (v: string) => void;
@@ -75,7 +84,7 @@ const TimePicker: React.FC<TimePickerProps> = ({ value, onChange, open, onOpen, 
 
   return (
     <div ref={ref} style={{ position: 'relative', flex: 1 }}>
-      <button onClick={onOpen}
+      <button onClick={() => { if (!open && !value) onChange(nowHHMM()); onOpen(); }}
         style={{ ...iS, cursor: 'pointer', textAlign: 'left', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: open ? '#eef2ff' : '#fff', borderColor: open ? '#3b5bdb' : '#e5e7eb' }}>
         <span style={{ fontSize: 15, color: value ? '#1a1a2e' : '#9ca3af' }}>{display}</span>
         <span style={{ fontSize: 14, color: '#9ca3af' }}>🕐</span>
