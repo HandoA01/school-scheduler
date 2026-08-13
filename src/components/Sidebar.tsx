@@ -131,7 +131,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <div className="sidebar-header">
         <h1 className="school-name">{schoolName || '학교명'}</h1>
         <p className="teacher-name">{teacherName ? `${teacherName} 선생님` : '선생님'}</p>
-        <p className="role-badge">Host</p>
       </div>
 
       <nav className="sidebar-nav">

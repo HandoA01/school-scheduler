@@ -21,7 +21,6 @@
 
 .school-name  { font-size: 22px; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
 .teacher-name { font-size: 16px; color: var(--text-muted); font-weight: 500; }
-.role-badge   { font-size: 15px; color: var(--text-light); margin-top: 2px; }
 
 .sidebar-nav {
   flex: 1;
