@@ -7,6 +7,7 @@ import PageTitle from '../components/PageTitle';
 import LabelBox from '../components/LabelBox';
 import CalendarPicker from '../components/CalendarPicker';
 import ActionButton from '../components/ActionButton';
+import { CheckBtn } from '../components/search/SearchControls';
 import {
   COUNCIL_MAJOR_OPTIONS, COUNCIL_MAJOR_LABELS, COUNCIL_MAJOR_COLORS,
   COUNCIL_MIDDLE_OPTIONS, COUNCIL_MIDDLE_SHORT,
@@ -100,12 +101,6 @@ const CouncilPage: React.FC = () => {
     setAppliedPeriod(periodRange);
     setAppliedMajors(COUNCIL_MAJOR_OPTIONS.filter(m => typeFilter[m]));
   };
-  const cancelSearch = () => {
-    setPeriodRange('');
-    setTypeFilter({ '교내': false, '교외': false, '공동': false });
-    setAppliedPeriod('');
-    setAppliedMajors([]);
-  };
 
   const curYM = `${new Date().getFullYear()}.${String(new Date().getMonth() + 1).padStart(2, '0')}`;
   const curMonthLabel = `${new Date().getMonth() + 1}월`;
@@ -156,6 +151,7 @@ const CouncilPage: React.FC = () => {
   };
 
   const handleDelete = async () => {
+    if (!confirm('정말 삭제하시겠습니까?')) return;
     const uid = auth.currentUser?.uid;
     if (!uid) return;
     const all = await readData<CouncilRecord & { userId: string }>('councils.json');
@@ -205,8 +201,11 @@ const CouncilPage: React.FC = () => {
     setStuSearch(''); setShowStuDrop(false);
   };
   const removeParticipant = (id: string) => {
-    if (linkedProgram) updateProgramParticipants({ participantStudentIds: activeStudentIds.filter(x => x !== id) });
-    else set('participantStudentIds', activeStudentIds.filter(x => x !== id));
+    // 프로그램에 연결된 협의회는 바로 저장되므로, 되돌릴 수 없는 삭제 전에 한 번 확인한다
+    if (linkedProgram) {
+      if (!confirm('정말 삭제하시겠습니까?')) return;
+      updateProgramParticipants({ participantStudentIds: activeStudentIds.filter(x => x !== id) });
+    } else set('participantStudentIds', activeStudentIds.filter(x => x !== id));
   };
   const handleAddAdult = () => {
     const name = adultNameInput.trim();
@@ -217,15 +216,17 @@ const CouncilPage: React.FC = () => {
     setAdultNameInput('');
   };
   const handleRemoveAdult = (id: string) => {
-    if (linkedProgram) updateProgramParticipants({ adultParticipants: activeAdults.filter(a => a.id !== id) });
-    else set('adultParticipants', activeAdults.filter(a => a.id !== id));
+    if (linkedProgram) {
+      if (!confirm('정말 삭제하시겠습니까?')) return;
+      updateProgramParticipants({ adultParticipants: activeAdults.filter(a => a.id !== id) });
+    } else set('adultParticipants', activeAdults.filter(a => a.id !== id));
   };
 
   return (
     <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
-      <PageTitle title="협의회" breadcrumb={['협의회', '협의회']} />
+      <PageTitle title="협의회" breadcrumb={['네트워크', '협의회']} />
 
-      {/* 네트워크 실적 현황 / 소분류 관리 */}
+      {/* 네트워크 실적 현황 / 소분류 관리 + 네트워크 검색 (하나의 카드) */}
       <div style={{ ...cardS, marginTop: 16, marginBottom: 16 }}>
         <div onClick={() => setShowTaxonomy(v => !v)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', marginBottom: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -303,6 +304,27 @@ const CouncilPage: React.FC = () => {
             </tbody>
           </table>
         )}
+
+        <div style={{ height: 1, background: '#E7E7ED', margin: '18px 0 16px' }} />
+
+        <BlueBar title="네트워크 검색" />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <LabelBox>기간</LabelBox>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: '0 1 320px' }}>
+            <CalendarPicker split value={periodRange} onChange={setPeriodRange} style={{ ...inputS, fontSize: 13 }} />
+          </div>
+          <div style={{ width: 284, flexShrink: 0 }} />
+          <LabelBox width={90}>네트워크 유형</LabelBox>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            {COUNCIL_MAJOR_OPTIONS.map(major => (
+              <CheckBtn key={major} active={typeFilter[major]} onClick={() => setTypeFilter(prev => ({ ...prev, [major]: !prev[major] }))}>
+                {COUNCIL_MAJOR_LABELS[major]}
+              </CheckBtn>
+            ))}
+          </div>
+          <div style={{ flex: 1 }} />
+          <ActionButton variant="primary" onClick={runSearch}><Search size={13} /> 조회</ActionButton>
+        </div>
       </div>
 
       {addSubTarget && (
@@ -344,30 +366,6 @@ const CouncilPage: React.FC = () => {
           </div>
         </div>
       )}
-
-      {/* 네트워크 검색 */}
-      <div style={{ ...cardS, marginBottom: 16 }}>
-        <BlueBar title="네트워크 검색" />
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-          <LabelBox>기간</LabelBox>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: '0 1 320px' }}>
-            <CalendarPicker split value={periodRange} onChange={setPeriodRange} style={{ ...inputS, fontSize: 13 }} />
-          </div>
-          <div style={{ width: 284, flexShrink: 0 }} />
-          <LabelBox width={90}>네트워크 유형</LabelBox>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            {COUNCIL_MAJOR_OPTIONS.map(major => (
-              <label key={major} style={{ ...inputS, width: 'auto', display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: 'var(--text)', cursor: 'pointer', padding: '7px 12px' }}>
-                <input type="checkbox" checked={typeFilter[major]} onChange={() => setTypeFilter(prev => ({ ...prev, [major]: !prev[major] }))} style={{ accentColor: '#2A6EF0' }} />
-                {COUNCIL_MAJOR_LABELS[major]}
-              </label>
-            ))}
-          </div>
-          <div style={{ flex: 1 }} />
-          <ActionButton variant="primary" onClick={runSearch}>조회</ActionButton>
-          <ActionButton variant="secondary" onClick={cancelSearch}>취소</ActionButton>
-        </div>
-      </div>
 
       {/* 하단: 검색조회목록 / 네트워크목록 / 참여자목록 */}
       <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>

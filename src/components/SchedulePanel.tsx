@@ -59,7 +59,7 @@ export const SchedulePanel: React.FC<SchedulePanelProps> = ({ date, onClose }) =
                 items.map((s) => (
                   <div key={s.id} className="schedule-item">
                     <span className="schedule-title">{s.title}</span>
-                    <button className="delete-btn" onClick={() => removeSchedule(s.id)}>
+                    <button className="delete-btn" onClick={() => { if (confirm('정말 삭제하시겠습니까?')) removeSchedule(s.id); }}>
                       <Trash2 size={13} />
                     </button>
                   </div>

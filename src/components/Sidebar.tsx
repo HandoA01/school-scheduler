@@ -36,11 +36,11 @@ const menuItems: MenuItem[] = [
   },
   {
     id: 'network',
-    label: '협의회',       // 네트워크 → 협의회
+    label: '네트워크',
     icon: Radio,
     children: [
       { id: 'network-meeting',  label: '협의회' },
-      { id: 'network-local',    label: '지역자원' },
+      { id: 'network-local',    label: '지역 공유자원' },
     ],
   },
   {
