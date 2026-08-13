@@ -21,7 +21,8 @@
     ],
     "win": {
       "target": "nsis",
-      "executableName": "boksil"
+      "executableName": "boksil",
+      "icon": "src/assets/boksil-icon.png"
     },
     "nsis": {
       "oneClick": false,
