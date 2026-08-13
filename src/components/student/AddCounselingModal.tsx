@@ -2,7 +2,11 @@ import React, { useState, useEffect, useRef } from 'react';
 import { auth } from '../../firebase';
 import { readData, writeData } from '../../lib/storage';
 import type { CounselingRecord, Student } from '../../types';
-import { RELATION_OPTIONS, EMPTY_COUNSELING_FORM } from '../../constants/counseling';
+import {
+  RELATION_OPTIONS, EMPTY_COUNSELING_FORM,
+  COUNSELING_TYPE_OPTIONS, TYPE_DETAIL_PARENT, COUNSELING_TYPE_DETAIL_OPTIONS,
+  PERIOD_OPTIONS, PERIOD_CUSTOM,
+} from '../../constants/counseling';
 import CalendarPicker from '../CalendarPicker';
 import ActionButton from '../ActionButton';
 
@@ -123,7 +127,8 @@ const TimePicker: React.FC<TimePickerProps> = ({ value, onChange, open, onOpen, 
 };
 
 export default function AddCounselingModal({ onClose, onSaved, allRecords, students, editingRecord }: Props) {
-  const [form, setForm] = useState({ ...(editingRecord ?? EMPTY_COUNSELING_FORM) });
+  // 기존 레코드에는 typeDetail이 없을 수 있으므로 빈 폼 위에 덮어써 기본값을 채운다
+  const [form, setForm] = useState({ ...EMPTY_COUNSELING_FORM, ...editingRecord });
   const [saving, setSaving] = useState(false);
   const [viewingRecord, setViewingRecord] = useState<CounselingRecord | null>(null);
   const [savedForm, setSavedForm] = useState<typeof form | null>(null);
@@ -160,6 +165,29 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
   };
 
   const set = (key: string, value: any) => setForm(prev => ({ ...prev, [key]: value }));
+
+  // 직접입력이면 교시 대신 시간 범위로 기록한다.
+  // 교시 없이 시간만 저장된 기존 레코드도 시간이 가려지지 않도록 함께 펼친다.
+  const periodCustom =
+    form.period === PERIOD_CUSTOM || (!form.period && !!(form.timeFrom || form.timeTo));
+
+  const changePeriod = (value: string) => {
+    setForm(prev => ({
+      ...prev,
+      period: value,
+      // 교시를 고르면 시간 입력이 숨겨지므로, 보이지 않는 값이 저장되지 않게 비운다
+      ...(value === PERIOD_CUSTOM ? {} : { timeFrom: '', timeTo: '' }),
+    }));
+  };
+
+  // 서비스연계가 아닌 유형으로 바꾸면 구분내용은 의미가 없으므로 함께 비운다
+  const changeCounselingType = (value: string) => {
+    setForm(prev => ({
+      ...prev,
+      counselingType: value,
+      typeDetail: value === TYPE_DETAIL_PARENT ? prev.typeDetail : '',
+    }));
+  };
 
   const toggleRelation = (key: string) => {
     setForm(prev => ({
@@ -282,73 +310,74 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
             </div>
 
             {/* 일시 + 교시 */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '0.7fr 1.3fr', gap: 24 }}>
               <div>
                 <label style={lS}>일시</label>
-                <CalendarPicker singleDate value={form.date} onChange={v => set('date', v)} style={{ ...iS, marginBottom: 10 }} />
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  {/* 시작 시간 피커 */}
-                  <TimePicker
-                    value={form.timeFrom}
-                    onChange={v => set('timeFrom', v)}
-                    open={openPicker === 'from'}
-                    onOpen={() => setOpenPicker(openPicker === 'from' ? null : 'from')}
-                    onClose={() => setOpenPicker(null)}
-                    iS={iS}
-                  />
-                  <span style={{ fontSize: 14, color: '#6b7280', whiteSpace: 'nowrap' }}>부터</span>
-                  {/* 종료 시간 피커 */}
-                  <TimePicker
-                    value={form.timeTo}
-                    onChange={v => set('timeTo', v)}
-                    open={openPicker === 'to'}
-                    onOpen={() => setOpenPicker(openPicker === 'to' ? null : 'to')}
-                    onClose={() => setOpenPicker(null)}
-                    iS={iS}
-                  />
-                  <span style={{ fontSize: 14, color: '#6b7280', whiteSpace: 'nowrap' }}>까지</span>
-                  {/* 상담 시간 계산 표시 */}
-                  {(() => {
-                    const dur = calcDuration(form.timeFrom, form.timeTo);
-                    return (
-                      <div style={{ padding: '9px 12px', background: dur !== null ? '#3b5bdb' : '#e5e7eb', color: dur !== null ? '#fff' : '#9ca3af', borderRadius: 7, fontSize: 14, fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0, minWidth: 56, textAlign: 'center' }}>
-                        {dur !== null ? `${dur}분` : '--분'}
-                      </div>
-                    );
-                  })()}
-                </div>
+                <CalendarPicker singleDate value={form.date} onChange={v => set('date', v)} style={iS} />
               </div>
 
               <div>
                 <label style={lS}>교시</label>
-                <select value={form.period} onChange={e => set('period', e.target.value)} style={selS}>
-                  <option value="" />
-                  {['1교시','2교시','3교시','4교시','5교시','6교시','7교시','방과후'].map(p => <option key={p}>{p}</option>)}
-                </select>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <select value={form.period} onChange={e => changePeriod(e.target.value)}
+                    style={{ ...selS, flex: periodCustom ? '0 0 150px' : '1 1 auto' }}>
+                    <option value="" />
+                    {PERIOD_OPTIONS.map(p => <option key={p}>{p}</option>)}
+                    <option>{PERIOD_CUSTOM}</option>
+                  </select>
+
+                  {/* 직접입력일 때만 시간 입력 노출 */}
+                  {periodCustom && (
+                    <>
+                      <TimePicker
+                        value={form.timeFrom}
+                        onChange={v => set('timeFrom', v)}
+                        open={openPicker === 'from'}
+                        onOpen={() => setOpenPicker(openPicker === 'from' ? null : 'from')}
+                        onClose={() => setOpenPicker(null)}
+                        iS={iS}
+                      />
+                      <span style={{ fontSize: 14, color: '#6b7280', whiteSpace: 'nowrap' }}>부터</span>
+                      <TimePicker
+                        value={form.timeTo}
+                        onChange={v => set('timeTo', v)}
+                        open={openPicker === 'to'}
+                        onOpen={() => setOpenPicker(openPicker === 'to' ? null : 'to')}
+                        onClose={() => setOpenPicker(null)}
+                        iS={iS}
+                      />
+                      <span style={{ fontSize: 14, color: '#6b7280', whiteSpace: 'nowrap' }}>까지</span>
+                      {/* 상담 시간 계산 표시 */}
+                      {(() => {
+                        const dur = calcDuration(form.timeFrom, form.timeTo);
+                        return (
+                          <div style={{ padding: '9px 12px', background: dur !== null ? '#3b5bdb' : '#e5e7eb', color: dur !== null ? '#fff' : '#9ca3af', borderRadius: 7, fontSize: 14, fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0, minWidth: 56, textAlign: 'center' }}>
+                            {dur !== null ? `${dur}분` : '--분'}
+                          </div>
+                        );
+                      })()}
+                    </>
+                  )}
+                </div>
               </div>
             </div>
 
-            {/* 대분류 / 중분류 / 상담구분 / 상담매치 */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
-              <div>
-                <label style={lS}>대분류</label>
-                <select value={form.category} onChange={e => set('category', e.target.value)} style={selS}>
-                  <option value="" /><option>학습</option><option>정서/행동</option>
-                  <option>가족</option><option>복지</option><option>진로</option><option>기타</option>
-                </select>
-              </div>
-              <div>
-                <label style={lS}>중분류</label>
-                <select value={form.subCategory} onChange={e => set('subCategory', e.target.value)} style={selS}>
-                  <option value="" /><option>개인</option><option>가족</option><option>학교</option><option>기타</option>
-                </select>
-              </div>
+            {/* 상담유형 / 상담방법 */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16, alignItems: 'start' }}>
               <div>
                 <label style={lS}>상담유형</label>
-                <select value={form.counselingType} onChange={e => set('counselingType', e.target.value)} style={selS}>
-                  <option value="" /><option>프로그램 안내</option><option>정보제공</option><option>경제적지원</option>
+                <select value={form.counselingType} onChange={e => changeCounselingType(e.target.value)} style={selS}>
+                  <option value="" />
+                  {COUNSELING_TYPE_OPTIONS.map(t => <option key={t}>{t}</option>)}
                 </select>
+                {/* 서비스연계일 때만 구분내용 노출 */}
+                {form.counselingType === TYPE_DETAIL_PARENT && (
+                  <select value={form.typeDetail} onChange={e => set('typeDetail', e.target.value)}
+                    style={{ ...selS, width: '75%', marginTop: 8, marginLeft: '25%' }}>
+                    <option value="" />
+                    {COUNSELING_TYPE_DETAIL_OPTIONS.map(t => <option key={t}>{t}</option>)}
+                  </select>
+                )}
               </div>
               <div>
                 <label style={lS}>상담방법</label>
@@ -390,7 +419,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
                   setSavedSearchQuery(searchQuery);
                 }
                 setViewingRecord(rec);
-                setForm({ ...rec } as any);
+                setForm({ ...EMPTY_COUNSELING_FORM, ...rec });
                 setSearchQuery(rec.studentName);
               }
             };
