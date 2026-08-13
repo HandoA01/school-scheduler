@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import ActionButton from '../ActionButton';
 import CalendarPicker from '../CalendarPicker';
 import {
@@ -31,6 +31,15 @@ const ResourceModal: React.FC<Props> = ({ record, isNew, students, onSave, onDel
   const [showDropdown, setShowDropdown] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
   const results = searchQuery.trim() ? students.filter(s => s.name?.includes(searchQuery)).slice(0, 8) : [];
+
+  const noteRef = useRef<HTMLTextAreaElement>(null);
+  const autoResizeNote = () => {
+    const el = noteRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight}px`;
+  };
+  useEffect(() => { autoResizeNote(); }, []);
 
   const selectStudent = (s: Student) => {
     setForm(prev => ({
@@ -150,8 +159,10 @@ const ResourceModal: React.FC<Props> = ({ record, isNew, students, onSave, onDel
 
           <div>
             <label style={lS}>비고</label>
-            <textarea value={form.note} onChange={e => set('note', e.target.value)} placeholder="입력"
-              style={{ ...iS, height: 60, resize: 'vertical' as const, lineHeight: 1.5, fontFamily: 'inherit' }} />
+            <textarea ref={noteRef} value={form.note}
+              onChange={e => { set('note', e.target.value); autoResizeNote(); }}
+              placeholder="입력"
+              style={{ ...iS, minHeight: 88, resize: 'none' as const, overflow: 'hidden', lineHeight: 1.5, fontFamily: 'inherit' }} />
           </div>
         </div>
       </div>
