@@ -36,17 +36,56 @@ export const UpdatedBadge: React.FC<{ date: string }> = ({ date }) => !date ? nu
   <span style={{ fontSize: 11, color: 'var(--text-muted)', background: '#F4F6FA', padding: '2px 8px', borderRadius: 10 }}>최신 변경일 {date}</span>
 );
 
+// 클릭해서 열고(다시 누르면 닫힘), 열린 안내창은 드래그로 옮길 수 있다.
 export const Tooltip: React.FC<{ text: string; placement?: 'default' | 'top-left' }> = ({ text, placement = 'default' }) => {
   const [show, setShow] = useState(false);
+  const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
+
+  useEffect(() => {
+    if (!show) return;
+    const onMove = (e: MouseEvent) => {
+      if (!dragRef.current) return;
+      const { startX, startY, origX, origY } = dragRef.current;
+      setOffset({ x: origX + (e.clientX - startX), y: origY + (e.clientY - startY) });
+    };
+    const onUp = () => { dragRef.current = null; };
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onUp);
+    return () => {
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseup', onUp);
+    };
+  }, [show]);
+
+  const startDrag = (e: React.MouseEvent) => {
+    e.preventDefault();
+    dragRef.current = { startX: e.clientX, startY: e.clientY, origX: offset.x, origY: offset.y };
+  };
+
+  const toggle = () => {
+    setShow(p => !p);
+    setOffset({ x: 0, y: 0 });
+  };
+
   const boxPos: React.CSSProperties = placement === 'top-left'
     ? { bottom: '130%', right: 0 }
     : { top: '130%', left: 0 };
+
   return (
-    <span style={{ position: 'relative', display: 'inline-flex' }}
-      onMouseEnter={() => setShow(true)} onMouseLeave={() => setShow(false)}>
-      <span style={{ fontSize: 11, color: 'var(--text-muted)', cursor: 'help' }}>(?)</span>
+    <span style={{ position: 'relative', display: 'inline-flex' }}>
+      <button type="button" onClick={toggle}
+        style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-muted)', cursor: 'pointer', background: 'none', border: 'none', padding: 0, fontFamily: 'inherit' }}>
+        (?)
+      </button>
       {show && (
-        <div style={{ position: 'absolute', ...boxPos, zIndex: 20, width: 210, background: '#1A1A2E', color: '#fff', fontSize: 11.5, lineHeight: 1.5, padding: '8px 10px', borderRadius: 8, boxShadow: '0 4px 12px rgba(0,0,0,0.18)', whiteSpace: 'normal' }}>
+        <div onMouseDown={startDrag}
+          style={{
+            position: 'absolute', ...boxPos, transform: `translate(${offset.x}px, ${offset.y}px)`,
+            zIndex: 20, width: 240, background: '#F4F6FA', color: '#1A1A2E', fontSize: 13, lineHeight: 1.6,
+            padding: '10px 12px', borderRadius: 8, border: '1px solid #E7E7ED', boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+            whiteSpace: 'normal', cursor: 'move', userSelect: 'none' as const,
+          }}>
           {text}
         </div>
       )}

@@ -3,6 +3,7 @@ import { BarChart3, Users } from 'lucide-react';
 import PageTitle from '../components/PageTitle';
 import LabelBox from '../components/LabelBox';
 import ActionButton from '../components/ActionButton';
+import { CheckBtn, SearchInput } from '../components/search/SearchControls';
 import { auth } from '../firebase';
 import { readData } from '../lib/storage';
 import type { HomeVisitRecord, Student } from '../types';
@@ -26,28 +27,6 @@ const TargetBadge: React.FC<{ target: string }> = ({ target }) => (
   <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: '2px 8px', borderRadius: 6, fontSize: 12, fontWeight: 700, background: '#e7edff', color: '#3b5bdb' }}>
     {target}
   </span>
-);
-
-const CbBtn: React.FC<{ active: boolean; onClick: () => void; children: React.ReactNode }> = ({ active, onClick, children }) => (
-  <button onClick={onClick} style={{
-    display: 'inline-flex', alignItems: 'center', gap: 6,
-    padding: '3px 10px', borderRadius: 6, fontSize: 13, cursor: 'pointer', fontFamily: 'inherit',
-    border: '1px solid rgba(17,17,17,0.32)', background: '#FFFFFF', color: 'var(--text)', whiteSpace: 'nowrap' as const,
-  }}>
-    <span style={{
-      display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-      width: 12, height: 12, borderRadius: 2, flexShrink: 0,
-      background: active ? '#2A6EF0' : 'rgba(17,17,17,0.32)',
-      border: 'none',
-    }}>
-      {active && (
-        <svg width="8" height="6" viewBox="0 0 8 6" fill="none">
-          <path d="M1 3L2.8 5L7 1" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      )}
-    </span>
-    {children}
-  </button>
 );
 
 // ─── 상수 ────────────────────────────────────────────────────────────────────
@@ -153,16 +132,17 @@ const HomeVisitPage: React.FC = () => {
                 <LabelBox>학년</LabelBox>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   {['1', '2', '3'].map(g => (
-                    <CbBtn key={g} active={filterGrade[g]} onClick={() => setFilterGrade(p => ({ ...p, [g]: !p[g] }))}>
+                    <CheckBtn key={g} active={filterGrade[g]} onClick={() => setFilterGrade(p => ({ ...p, [g]: !p[g] }))}>
                       {g}학년
-                    </CbBtn>
+                    </CheckBtn>
                   ))}
                 </div>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <LabelBox>이름</LabelBox>
-                <input value={filterName} onChange={e => setFilterName(e.target.value)} placeholder="이름"
-                  style={{ padding: '5px 10px', border: '1px solid rgba(17,17,17,0.32)', borderRadius: 7, fontSize: 14, background: '#FFFFFF', fontFamily: 'inherit', outline: 'none', width: 120 }} />
+                <div style={{ maxWidth: 160 }}>
+                  <SearchInput value={filterName} onChange={setFilterName} placeholder="이름" />
+                </div>
               </div>
             </div>
           </div>
