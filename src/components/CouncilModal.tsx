@@ -57,6 +57,12 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
   const selectSub = (entry: CouncilSubCategory) =>
     setForm(prev => ({ ...prev, majorCategory: entry.majorCategory, minorCategory: entry.middleCategory, subCategory: entry.label }));
 
+  const changeMajor = (major: string) => {
+    const mid = COUNCIL_MIDDLE_OPTIONS[major]?.[0] ?? '';
+    setForm(prev => ({ ...prev, majorCategory: major, minorCategory: mid, subCategory: '' }));
+  };
+  const changeMiddle = (mid: string) => setForm(prev => ({ ...prev, minorCategory: mid, subCategory: '' }));
+
   const openAddSub = (major: string, mid: string) => {
     setAddSubTarget({ major, mid });
     setNewSubLabel('');
@@ -209,16 +215,26 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
               <CalendarPicker singleDate value={form.date} onChange={v => set('date', v)} style={{ ...bareInputS, fontSize: 16 }} />
             </div>
             <div style={gridLabelS}>대분류</div>
-            <div style={{ ...gridCellS, flex: 1, borderRight: '1px solid #E7E7ED', color: '#374151', fontWeight: 600 }}>
-              {form.majorCategory ? COUNCIL_MAJOR_LABELS[form.majorCategory] : '-'}
+            <div style={{ ...gridCellS, flex: 1, borderRight: '1px solid #E7E7ED' }}>
+              <select value={form.majorCategory} onChange={e => changeMajor(e.target.value)} style={{ ...bareInputS, cursor: 'pointer', fontWeight: 600, color: '#374151' }}>
+                <option value=""></option>
+                {COUNCIL_MAJOR_OPTIONS.map(o => <option key={o} value={o}>{COUNCIL_MAJOR_LABELS[o]}</option>)}
+              </select>
             </div>
             <div style={gridLabelS}>중분류</div>
-            <div style={{ ...gridCellS, flex: 1.3, borderRight: '1px solid #E7E7ED', color: '#374151', fontWeight: 600 }}>
-              {form.minorCategory || '-'}
+            <div style={{ ...gridCellS, flex: 1.3, borderRight: '1px solid #E7E7ED' }}>
+              <select value={form.minorCategory} onChange={e => changeMiddle(e.target.value)} style={{ ...bareInputS, cursor: 'pointer', fontWeight: 600, color: '#374151' }}>
+                {(COUNCIL_MIDDLE_OPTIONS[form.majorCategory] ?? []).map(o => <option key={o} value={o}>{o}</option>)}
+              </select>
             </div>
             <div style={gridLabelS}>소분류</div>
-            <div style={{ ...gridCellS, flex: 1, color: '#374151', fontWeight: 600 }}>
-              {form.subCategory || '-'}
+            <div style={{ ...gridCellS, flex: 1 }}>
+              <select value={form.subCategory} onChange={e => set('subCategory', e.target.value)} style={{ ...bareInputS, cursor: 'pointer', fontWeight: 600, color: '#374151' }}>
+                <option value=""></option>
+                {subCategories.filter(s => s.majorCategory === form.majorCategory && s.middleCategory === form.minorCategory).map(s => (
+                  <option key={s.id} value={s.label}>{s.label}</option>
+                ))}
+              </select>
             </div>
           </div>
 
