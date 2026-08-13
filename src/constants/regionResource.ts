@@ -1,6 +1,7 @@
 // 지역 공유자원 - 검색창의 "구분" 체크박스 (자원 종류, 고정 4종)
-// "구분 구성"에서 새 태그(장학금 등)를 만들 때 이 4종 중 하나를 골라 태그에 붙여두고,
-// 검색창에서는 이 kind로 필터링한다. 표에 보이는 "구분"은 태그(label) 자체다.
+// 원래는 "구분 구성"에서 새 태그를 만들 때 이 4종 중 하나를 함께 골라두는 방식이었지만,
+// 태그 추가 화면을 단순화하면서 일단 뺐다. kind는 옵셔널로 남겨두고(기존 데이터 호환),
+// kind가 없는 태그/기록은 구분 필터와 무관하게 항상 보여준다.
 export type RegionResourceKind = '현금' | '현물' | '대응투자' | '기관연계';
 export const RESOURCE_KIND_OPTIONS: RegionResourceKind[] = ['현금', '현물', '대응투자', '기관연계'];
 
@@ -12,7 +13,7 @@ export interface RegionResourceCategory {
   id: string;
   region: string;
   label: string;
-  kind: RegionResourceKind;
+  kind?: RegionResourceKind;
   createdAt: string;
 }
 

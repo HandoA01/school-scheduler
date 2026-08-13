@@ -93,14 +93,12 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
   // 구분 구성
   const [showAddCategory, setShowAddCategory] = useState(false);
   const [newCategoryLabel, setNewCategoryLabel] = useState('');
-  const [newCategoryKind, setNewCategoryKind] = useState<RegionResourceKind>('현금');
 
   const handleAddCategory = async () => {
     const label = newCategoryLabel.trim();
     if (!label || !region) return;
-    await addRegionCategory(region, label, newCategoryKind);
+    await addRegionCategory(region, label);
     setNewCategoryLabel('');
-    setNewCategoryKind('현금');
     setShowAddCategory(false);
   };
 
@@ -220,9 +218,6 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
         {showAddCategory && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', borderTop: '1px solid #E7E7ED', paddingTop: 10, marginTop: 4 }}>
             <input value={newCategoryLabel} onChange={e => setNewCategoryLabel(e.target.value)} placeholder="새 구분 이름 (예: 장학금)" style={{ ...inputS, width: 180 }} />
-            <select value={newCategoryKind} onChange={e => setNewCategoryKind(e.target.value as RegionResourceKind)} style={{ ...inputS, cursor: 'pointer' }}>
-              {RESOURCE_KIND_OPTIONS.map(k => <option key={k} value={k}>{k}</option>)}
-            </select>
             <ActionButton variant="primary" onClick={handleAddCategory} disabled={!newCategoryLabel.trim()}>추가</ActionButton>
             <ActionButton variant="secondary" onClick={() => { setShowAddCategory(false); setNewCategoryLabel(''); }}>취소</ActionButton>
           </div>

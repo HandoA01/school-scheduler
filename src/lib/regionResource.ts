@@ -2,7 +2,7 @@ import { db } from '../firebase';
 import {
   collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, where,
 } from 'firebase/firestore';
-import type { RegionResourceCategory, RegionResourceKind, RegionResourceRecord } from '../constants/regionResource';
+import type { RegionResourceCategory, RegionResourceRecord } from '../constants/regionResource';
 
 // 로컬 파일이 아니라 Firestore를 직접 써서, 같은 지역(region) 사용자끼리 실시간으로 공유·공동편집한다.
 const CATEGORIES_COL = 'regionResourceCategories';
@@ -15,8 +15,8 @@ export function subscribeRegionCategories(region: string, cb: (items: RegionReso
   });
 }
 
-export async function addRegionCategory(region: string, label: string, kind: RegionResourceKind): Promise<void> {
-  await addDoc(collection(db, CATEGORIES_COL), { region, label, kind, createdAt: new Date().toISOString() });
+export async function addRegionCategory(region: string, label: string): Promise<void> {
+  await addDoc(collection(db, CATEGORIES_COL), { region, label, createdAt: new Date().toISOString() });
 }
 
 export async function deleteRegionCategory(id: string): Promise<void> {
