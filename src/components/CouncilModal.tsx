@@ -114,7 +114,8 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
         {/* 바디 */}
         <div style={{ background: '#fff', borderRadius: 14, padding: '24px 28px', margin: '0 24px 24px' }}>
 
-        {/* 대분류 → 중분류 → 소분류 관리/선택 */}
+        {/* 대분류 → 중분류 → 소분류 관리/선택 (새로 추가할 때만 표시 — 이미 있는 항목은 아래 그리드에 값이 그대로 보임) */}
+        {isNew && (
         <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 16, fontSize: 13, tableLayout: 'fixed' }}>
           <colgroup>
             <col style={{ width: 90 }} /><col style={{ width: 160 }} /><col />
@@ -161,8 +162,9 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
             })}
           </tbody>
         </table>
+        )}
 
-        {addSubTarget && (
+        {isNew && addSubTarget && (
           <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: 14, marginBottom: 16, background: '#fff' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10, flexWrap: 'wrap', gap: 8 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
