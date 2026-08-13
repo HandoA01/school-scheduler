@@ -8,6 +8,8 @@ import {
 } from "firebase/auth";
 import { doc, setDoc, getDoc } from "firebase/firestore";
 import { normalizeSchool } from "./lib/normalize";
+import { getAutoLogin, setAutoLogin, applyAutoLoginPersistence } from "./lib/autoLogin";
+import boksilLogo from "./assets/boksil_logo.svg";
 
 type Page = "login" | "signup" | "reset";
 interface LoginForm { id: string; password: string; }
@@ -85,8 +87,11 @@ function LeftPanel() {
   return (
     <div style={s.left}>
       {/* 반투명 원 장식 */}
-      <div style={{ position: "absolute", top: "30%", right: -60, width: 260, height: 260, borderRadius: "50%", background: "rgba(255,255,255,0.10)", pointerEvents: "none" }} />
-      <div style={{ position: "absolute", top: "38%", right: 30, width: 160, height: 160, borderRadius: "50%", background: "rgba(255,255,255,0.07)", pointerEvents: "none" }} />
+      <div style={{ position: "absolute", top: -110, left: "34%", width: 580, height: 580, borderRadius: "50%", background: "rgba(255,255,255,0.10)", pointerEvents: "none" }} />
+      <div style={{ position: "absolute", bottom: -90, left: -105, width: 290, height: 290, borderRadius: "50%", background: "rgba(255,255,255,0.08)", pointerEvents: "none" }} />
+
+      {/* 복실이 로고 - 기능 목록 오른쪽 아래 */}
+      <img src={boksilLogo} alt="복실이" style={s.logo} />
 
       {/* 상단: 제목 (목록 위 남은 공간 중 중앙보다 절반만큼 위쪽에 배치) */}
       <div style={{ position: "relative", zIndex: 1, flex: 1, display: "flex", flexDirection: "column" }}>
@@ -117,13 +122,24 @@ function LoginPanel({ onGoSignup, onGoReset }: { onGoSignup: () => void; onGoRes
   const [form, setForm] = useState<LoginForm>({ id: "", password: "" });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [autoLogin, setAutoLoginState] = useState(getAutoLogin);
   const set = (k: keyof LoginForm) => (v: string) => setForm(f => ({ ...f, [k]: v }));
+
+  const toggleAutoLogin = () => {
+    const next = !autoLogin;
+    setAutoLoginState(next);
+    setAutoLogin(next);
+  };
 
   const handleLogin = async () => {
     setError("");
     if (!form.id || !form.password) { setError("아이디와 비밀번호를 모두 입력해주세요."); return; }
     setLoading(true);
-    try { await firebaseLogin(form.id, form.password); }
+    try {
+      // 지속성은 로그인 전에 정해둬야 이번 로그인부터 적용된다
+      await applyAutoLoginPersistence(autoLogin);
+      await firebaseLogin(form.id, form.password);
+    }
     catch { setError("아이디 또는 비밀번호가 올바르지 않습니다."); }
     finally { setLoading(false); }
   };
@@ -143,11 +159,22 @@ function LoginPanel({ onGoSignup, onGoReset }: { onGoSignup: () => void; onGoRes
         onMouseLeave={e => { e.currentTarget.style.background = "#2A6EF0"; }}>
         {loading ? "로그인 중..." : "로그인"}
       </button>
+
+      {/* 자동로그인 - 체크 시 앱을 껐다 켜도 로그인 유지 */}
+      <label style={s.autoLoginRow}>
+        <input type="checkbox" checked={autoLogin} onChange={toggleAutoLogin} style={s.checkbox} />
+        <span style={s.autoLoginText}>자동로그인</span>
+      </label>
+
       <div style={s.dividerRow}>
         <div style={s.dividerLine} /><span style={s.dividerText}>또는</span><div style={s.dividerLine} />
       </div>
-      <p style={s.switchText}>계정이 없으신가요?&nbsp;<span onClick={onGoSignup} style={s.link}>회원가입</span></p>
-      <p style={s.switchText}>비밀번호를 잊으셨나요?&nbsp;<span onClick={onGoReset} style={s.link}>비밀번호 찾기</span></p>
+      <div style={s.switchGrid}>
+        <span style={s.switchLabel}>계정이 없으신가요?</span>
+        <span onClick={onGoSignup} style={s.link}>회원가입</span>
+        <span style={s.switchLabel}>비밀번호를 잊으셨나요?</span>
+        <span onClick={onGoReset} style={s.link}>비밀번호 찾기</span>
+      </div>
     </div>
   );
 }
@@ -272,7 +299,11 @@ export default function AuthPage() {
   return (
     <div style={s.layout}>
       <LeftPanel />
-      <div style={s.right}>{content()}</div>
+      <div style={s.right}>
+        {content()}
+        {/* 회원가입은 입력칸이 많아 폼 오른쪽이 비므로 로고로 채운다 */}
+        {page === "signup" && <img src={boksilLogo} alt="복실이" style={s.signupLogo} />}
+      </div>
     </div>
   );
 }
@@ -310,6 +341,15 @@ const s: Record<string, React.CSSProperties> = {
     lineHeight: 1.85,
     margin: 0,
   },
+  logo: {
+    position: "absolute" as const,
+    right: 24,
+    bottom: 48,
+    width: "min(340px, 52%)",
+    height: "auto",
+    pointerEvents: "none" as const,
+    userSelect: "none" as const,
+  },
   featureList: {
     listStyle: "none",
     padding: 0,
@@ -332,6 +372,17 @@ const s: Record<string, React.CSSProperties> = {
     alignItems: "center",
     justifyContent: "center",
     padding: "48px 32px",
+    position: "relative",
+    overflow: "hidden",
+  },
+  signupLogo: {
+    position: "absolute" as const,
+    right: 40,
+    bottom: 40,
+    width: "min(300px, 26%)",
+    height: "auto",
+    pointerEvents: "none" as const,
+    userSelect: "none" as const,
   },
   formWrap: {
     width: "100%",
@@ -394,6 +445,41 @@ const s: Record<string, React.CSSProperties> = {
     borderRadius: 8,
     padding: "8px 12px",
   },
+  autoLoginRow: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    marginTop: 16,
+    cursor: "pointer",
+    userSelect: "none" as const,
+  },
+  checkbox: {
+    width: 17,
+    height: 17,
+    accentColor: "#2A6EF0",
+    cursor: "pointer",
+    margin: 0,
+  },
+  autoLoginText: {
+    fontSize: 15,
+    color: "#3A3A55",
+    fontWeight: 500,
+  },
+  switchGrid: {
+    display: "grid",
+    gridTemplateColumns: "1fr auto",
+    columnGap: 40,
+    rowGap: 14,
+    justifyContent: "center",
+    alignItems: "center",
+    marginTop: 20,
+  },
+  switchLabel: {
+    fontSize: 15,
+    color: "#888899",
+    textAlign: "right" as const,
+  },
   dividerRow: {
     display: "flex",
     alignItems: "center",
@@ -411,8 +497,7 @@ const s: Record<string, React.CSSProperties> = {
   link: {
     color: "#2A6EF0",
     fontWeight: 700,
+    fontSize: 15,
     cursor: "pointer",
-    textDecoration: "underline",
-    textUnderlineOffset: 3,
   },
 };

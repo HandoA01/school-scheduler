@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { getAutoLaunch, setAutoLaunch } from '../lib/storage';
+import { getAutoLogin, setAutoLogin, applyAutoLoginPersistence } from '../lib/autoLogin';
 import { auth, db } from '../firebase';
 import { doc, updateDoc } from 'firebase/firestore';
 import {
@@ -26,6 +27,7 @@ const labelStyle: React.CSSProperties = { fontSize: 13, fontWeight: 600, color: 
 const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
   const [autoLaunch, setAutoLaunchState] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [autoLogin, setAutoLoginState] = useState(getAutoLogin);
 
   const [name, setName]     = useState(profile.name ?? '');
   const [region, setRegion] = useState(profile.region ?? '');
@@ -47,6 +49,14 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
   useEffect(() => {
     getAutoLaunch().then(v => { setAutoLaunchState(v); setLoading(false); });
   }, []);
+
+  // 지금 로그인된 세션에도 바로 반영된다. 끄면 앱을 닫는 순간 로그인이 풀린다.
+  const toggleAutoLogin = async (next: boolean) => {
+    setAutoLoginState(next);
+    setAutoLogin(next);
+    try { await applyAutoLoginPersistence(next); }
+    catch { /* 지속성 전환 실패해도 저장된 선택값은 다음 로그인에 적용된다 */ }
+  };
 
   const loadHandoverState = async () => {
     const uid = auth.currentUser?.uid;
@@ -220,6 +230,18 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
             <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 2 }}>컴퓨터를 켜면 이 프로그램이 자동으로 실행됩니다.</div>
           </div>
           <ToggleSwitch checked={autoLaunch} onChange={toggle} disabled={loading} />
+        </div>
+      </div>
+
+      <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '16px 18px', marginTop: 16, maxWidth: 520 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div>
+            <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)' }}>자동로그인</div>
+            <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 2 }}>
+              끄면 프로그램을 종료할 때 로그인이 풀려, 다음 실행 시 다시 로그인해야 합니다.
+            </div>
+          </div>
+          <ToggleSwitch checked={autoLogin} onChange={toggleAutoLogin} />
         </div>
       </div>
     </div>
