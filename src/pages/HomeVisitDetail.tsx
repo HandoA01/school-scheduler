@@ -1,13 +1,13 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { auth } from '../firebase';
 import { readData, writeData } from '../lib/storage';
-import type { HomeVisitRecord, Student } from '../types';
+import type { HomeVisitRecord, Student, StudentDetailExtra } from '../types';
 import { VISIT_TYPE_OPTIONS, INTERVIEW_TARGET_OPTIONS, VISIT_LOCATION_OPTIONS, EMPTY_HOME_VISIT_FORM } from '../constants/homeVisit';
 import CalendarPicker from '../components/CalendarPicker';
 import TimeRangePicker, { calcDuration } from '../components/TimeRangePicker';
 import ActionButton from '../components/ActionButton';
 import {
-  AttachmentsField, HousingSection, SitePhotosField,
+  AttachmentsField, HousingSection, SitePhotosField, BedtimeSection,
   AfterSchoolSection, MealSection, FamilySection, OpinionSection, ResultActionsSection,
   grayInputStyle,
 } from '../components/student/homevisit/InitialVisitSection';
@@ -85,6 +85,7 @@ export default function HomeVisitDetail({ onClose, onSaved, students, allRecords
 
   const selectStudent = (s: Student) => {
     const hasInitialVisit = allRecords.some(r => r.studentName === s.name && r.visitType === '초기방문' && r.id !== editingRecord?.id);
+    const d = (s as any).detail as StudentDetailExtra | undefined;
     setForm(prev => ({
       ...prev,
       studentName: s.name, grade: String(s.grade ?? ''), classNum: String(s.cls ?? ''), number: String(s.num ?? ''),
@@ -92,6 +93,19 @@ export default function HomeVisitDetail({ onClose, onSaved, students, allRecords
       guardianPhone: guardianPhoneOf(s) || prev.guardianPhone,
       address: addressOf(s) || prev.address,
       visitType: hasInitialVisit ? '재방문' : prev.visitType,
+      // 학생 상세정보(사정 섹션)의 값을 초기값으로 채운다 — 이 방문기록에서 따로 수정해도 학생 데이터엔 영향 없음
+      bedTime: d?.bedTime || prev.bedTime,
+      wakeTime: d?.wakeTime || prev.wakeTime,
+      mealRating: d?.assessMealRating || prev.mealRating,
+      mealWeekday: d?.assessMealWeekday || prev.mealWeekday,
+      mealWeekend: d?.assessMealWeekend || prev.mealWeekend,
+      mealVacation: d?.assessMealVacation || prev.mealVacation,
+      mealWeekdayMenuType: d?.assessMealWeekdayMenuType || prev.mealWeekdayMenuType,
+      mealWeekendMenuType: d?.assessMealWeekendMenuType || prev.mealWeekendMenuType,
+      mealVacationMenuType: d?.assessMealVacationMenuType || prev.mealVacationMenuType,
+      afterSchoolPrimary: d?.assessAfterSchoolPrimary || prev.afterSchoolPrimary,
+      afterSchoolSecondary: d?.assessAfterSchoolSecondary || prev.afterSchoolSecondary,
+      homeAloneCompanion: d?.assessHomeAloneCompanion || prev.homeAloneCompanion,
     }));
     setSearchQuery(s.name);
     setShowDropdown(false);
@@ -159,7 +173,7 @@ export default function HomeVisitDetail({ onClose, onSaved, students, allRecords
 
             {/* 왼쪽 */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <Box title="1. 방문 개요">
+              <Box title="방문 개요">
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
 
                   {/* 학년/반/이름 / 방문구분 + 방문목적 */}
@@ -181,7 +195,7 @@ export default function HomeVisitDetail({ onClose, onSaved, students, allRecords
                             onChange={e => { setSearchQuery(e.target.value); setShowDropdown(true); set('studentName', e.target.value); }}
                             onFocus={() => setShowDropdown(true)}
                             placeholder="이름으로 검색"
-                            style={iS}
+                            style={{ ...iS, fontWeight: 700 }}
                           />
                           {showDropdown && filteredStudents.length > 0 && (
                             <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 8, boxShadow: '0 4px 16px rgba(0,0,0,0.1)', zIndex: 50, maxHeight: 220, overflowY: 'auto' }}>
@@ -305,15 +319,15 @@ export default function HomeVisitDetail({ onClose, onSaved, students, allRecords
               {form.visitType === '초기방문' && (
                 <>
                   <Box title="첨부파일"><AttachmentsField form={form} set={set} /></Box>
-                  <Box title="2. 주거환경"><HousingSection form={form} set={set} /></Box>
+                  <Box title="주거환경"><HousingSection form={form} set={set} /></Box>
                   <Box title="현장 사진"><SitePhotosField form={form} set={set} /></Box>
                 </>
               )}
 
               {form.visitType === '재방문' && (
                 <>
-                  <Box title="1. 재방문 목적 및 점검 사항"><RevisitPurposeSection form={form} set={set} /></Box>
-                  <Box title="2. 서비스 점검" right={
+                  <Box title="재방문 목적 및 점검 사항"><RevisitPurposeSection form={form} set={set} /></Box>
+                  <Box title="서비스 점검" right={
                     <>
                       <ActionButton variant="primary" onClick={() => addServiceCheck(form, set)} style={{ padding: '4px 12px', fontSize: 13 }}>추가</ActionButton>
                       <ActionButton variant="secondary" onClick={() => removeServiceCheck(form, set)} style={{ padding: '4px 12px', fontSize: 13 }}>삭제</ActionButton>
@@ -325,7 +339,7 @@ export default function HomeVisitDetail({ onClose, onSaved, students, allRecords
               )}
 
               {form.visitType === '장기결석' && (
-                <Box title="2. 점검 결과"><CheckStatusSection form={form} set={set} /></Box>
+                <Box title="점검 결과"><CheckStatusSection form={form} set={set} /></Box>
               )}
             </div>
 
@@ -333,19 +347,20 @@ export default function HomeVisitDetail({ onClose, onSaved, students, allRecords
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               {form.visitType === '초기방문' && (
                 <>
-                  <Box title="3. 방과후 보호"><AfterSchoolSection form={form} set={set} /></Box>
-                  <Box title="4. 식사 해결 방법"><MealSection form={form} set={set} /></Box>
-                  <Box title="5. 가정 내 생활 모습 및 보호자 요청사항"><FamilySection form={form} set={set} /></Box>
-                  <Box title="6. 방문자 의견 (종합소견 및 향후계획)"><OpinionSection form={form} set={set} /></Box>
+                  <Box title="취침시간"><BedtimeSection form={form} set={set} /></Box>
+                  <Box title="식사 해결 방법"><MealSection form={form} set={set} /></Box>
+                  <Box title="방과후 보호"><AfterSchoolSection form={form} set={set} /></Box>
+                  <Box title="가정 내 생활 모습 및 보호자 요청사항"><FamilySection form={form} set={set} /></Box>
+                  <Box title="방문자 의견 (종합소견 및 향후계획)"><OpinionSection form={form} set={set} /></Box>
                   <Box title="가정방문 결과 조치사항"><ResultActionsSection form={form} set={set} /></Box>
                 </>
               )}
 
               {form.visitType === '재방문' && (
                 <>
-                  <Box title="3. 지난 방문 대비 변화 (이전 방문 시점과 비교)"><ChangeComparisonSection form={form} set={set} /></Box>
-                  <Box title="4. 금회 상담 및 개입내용"><ConsultSection form={form} set={set} /></Box>
-                  <Box title="5. 평가 및 향후 모니터링 계획"><EvaluationSection form={form} set={set} /></Box>
+                  <Box title="지난 방문 대비 변화 (이전 방문 시점과 비교)"><ChangeComparisonSection form={form} set={set} /></Box>
+                  <Box title="금회 상담 및 개입내용"><ConsultSection form={form} set={set} /></Box>
+                  <Box title="평가 및 향후 모니터링 계획"><EvaluationSection form={form} set={set} /></Box>
                   <Box title="현장 사진"><SitePhotosField form={form} set={set} /></Box>
                 </>
               )}

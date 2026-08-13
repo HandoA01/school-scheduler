@@ -262,24 +262,31 @@ export interface HomeVisitRecord {
 
   housingOwnership?: string;       // 소유형태
   housingType?: string;            // 주택유형
-  housingCleanliness?: string[];   // 청결상태 (중복 가능)
+  housingCleanliness?: string;     // 청결상태 (단일 선택)
+  housingCleanlinessDetail?: string; // 청결상태 "불량" 선택 시 상세 서술
   studyEnvironment?: string[];     // 공부환경 (중복 가능)
   housingPyeong?: string;          // 평수(약)
   housingRoomCount?: string;       // 방 개수
-  housingRoomDetail?: string;      // 방 구성 세부설명
   kitchenLocation?: string;        // 주방: 내부/외부
   bathLocation?: string;           // 욕실: 내부/외부
   toiletLocation?: string;         // 화장실: 내부/외부
   housingNote?: string;            // 특이사항
 
+  // 학생 상세정보(사정 섹션)의 값을 초기값으로 가져오되, 이 방문기록 안에서는 독립적으로 수정 가능
+  bedTime?: string;                // 취침시간
+  wakeTime?: string;                // 기상시간
+
   afterSchoolPrimary?: string;     // 방과후 주 이용기관 1순위
   afterSchoolSecondary?: string;   // 2순위
   homeAloneCompanion?: string;     // 자택 체류 시 동반자
 
+  mealRating?: string;             // 식사 해결 방법 평가: 잘함/보통/못함
   mealWeekday?: string;            // 평일 저녁 식사 해결방식
   mealWeekend?: string;            // 주말 식사 해결방식
   mealVacation?: string;           // 방학중 식사 해결방식
-  mealType?: string;               // 메뉴형태
+  mealWeekdayMenuType?: string;    // 평일 저녁 메뉴형태
+  mealWeekendMenuType?: string;    // 주말 메뉴형태
+  mealVacationMenuType?: string;   // 방학중 메뉴형태
 
   familyMood?: string;             // 가정 내 학생의 모습, 표현하는 감정
   familyNeeds?: string[];          // 가족이 원하는 도움 (중복 가능)
