@@ -7,14 +7,14 @@ export const CheckBtn: React.FC<{ active: boolean; onClick: () => void; children
   <button onClick={onClick} style={{
     display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 10px',
     borderRadius: 6, fontSize: 14, cursor: 'pointer', fontFamily: 'inherit',
-    border: `1.5px solid ${active ? '#2A6EF0' : 'rgba(17,17,17,0.32)'}`,
+    border: `1.5px solid ${active ? '#2A6EF0' : 'rgba(17,17,17,0.14)'}`,
     background: '#fff', color: 'var(--text)',
   }}>
     <span style={{
       display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
       width: 12, height: 12, borderRadius: 2, flexShrink: 0,
       background: active ? '#2A6EF0' : 'transparent',
-      border: `1.5px solid ${active ? '#2A6EF0' : 'rgba(17,17,17,0.32)'}`,
+      border: `1.5px solid ${active ? '#2A6EF0' : 'rgba(17,17,17,0.14)'}`,
     }}>
       {active && (
         <svg width="8" height="6" viewBox="0 0 8 6" fill="none">

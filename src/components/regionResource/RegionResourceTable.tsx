@@ -14,6 +14,8 @@ const td: React.CSSProperties = {
   border: '1px solid #E7E7ED', fontSize: 13, textAlign: 'center', color: 'var(--text)', padding: '0 6px',
 };
 const ROW_H = 42;
+// 데이터가 없어도 표 모양이 보이도록 최소 이만큼은 빈 행으로 채워둔다.
+const MIN_VISIBLE_ROWS = 3;
 const cellBox: React.CSSProperties = {
   height: ROW_H, display: 'flex', alignItems: 'center', justifyContent: 'center',
   overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis',
@@ -189,6 +191,11 @@ const RegionResourceTable: React.FC<Props> = ({ rows, categories, editMode, onTo
               </tr>
             );
           })}
+          {Array.from({ length: Math.max(0, MIN_VISIBLE_ROWS - rows.length) }, (_, i) => (
+            <tr key={`placeholder-${i}`} style={{ height: ROW_H, background: '#FAFBFC' }}>
+              {Array.from({ length: editMode ? 13 : 12 }, (_, ci) => <td key={ci} style={td} />)}
+            </tr>
+          ))}
         </tbody>
       </table>
     </div>

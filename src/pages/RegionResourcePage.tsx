@@ -48,8 +48,8 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
     return () => { unsubCats(); unsubRecs(); };
   }, [region]);
 
-  // 검색
-  const [kindFilter, setKindFilter] = useState<Set<RegionResourceKind>>(new Set());
+  // 검색 - 구분 체크박스는 기본값이 전체 선택, 사용자가 안 보고 싶은 것만 해제하는 방식
+  const [kindFilter, setKindFilter] = useState<Set<RegionResourceKind>>(new Set(RESOURCE_KIND_OPTIONS));
   const [orgQuery, setOrgQuery] = useState('');
   const [authorQuery, setAuthorQuery] = useState('');
   const [yearQuery, setYearQuery] = useState('');
@@ -63,7 +63,9 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
   const kindOf = (categoryId: string) => categories.find(c => c.id === categoryId)?.kind;
 
   const filtered = useMemo(() => records.filter(r => {
-    if (kindFilter.size > 0 && !kindFilter.has(kindOf(r.categoryId) as RegionResourceKind)) return false;
+    // 아직 구분(카테고리)을 안 고른 새 행은 필터와 무관하게 항상 보여준다
+    const kind = kindOf(r.categoryId);
+    if (kind && !kindFilter.has(kind)) return false;
     if (orgQuery.trim() && !r.orgName.includes(orgQuery.trim())) return false;
     if (authorQuery.trim() && !r.createdBy.includes(authorQuery.trim())) return false;
     if (yearQuery && !r.createdAt.startsWith(yearQuery)) return false;
@@ -183,12 +185,13 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <LabelBox>세부검색</LabelBox>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1 }}>
-                <span style={{ fontSize: 14, color: 'var(--text-muted)', flexShrink: 0 }}>기관명</span>
+                <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', flexShrink: 0 }}>기관명</span>
                 <SearchInput value={orgQuery} onChange={setOrgQuery} />
-                <span style={{ fontSize: 14, color: 'var(--text-muted)', flexShrink: 0 }}>입력자</span>
+                <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', flexShrink: 0 }}>입력자</span>
                 <SearchInput value={authorQuery} onChange={setAuthorQuery} />
+                <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', flexShrink: 0 }}>년도</span>
                 <select value={yearQuery} onChange={e => setYearQuery(e.target.value)} style={{ ...inputS, cursor: 'pointer', flexShrink: 0 }}>
-                  <option value="">년도</option>
+                  <option value="">전체</option>
                   {yearOptions.map(y => <option key={y} value={y}>{y}년</option>)}
                 </select>
                 <ActionButton variant="primary" onClick={() => { /* 필터는 실시간 반영됨 */ }} style={{ flexShrink: 0 }}>
