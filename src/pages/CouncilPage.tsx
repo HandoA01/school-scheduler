@@ -151,6 +151,7 @@ const CouncilPage: React.FC = () => {
   };
 
   const handleDelete = async () => {
+    if (!confirm('정말 삭제하시겠습니까?')) return;
     const uid = auth.currentUser?.uid;
     if (!uid) return;
     const all = await readData<CouncilRecord & { userId: string }>('councils.json');
@@ -200,8 +201,11 @@ const CouncilPage: React.FC = () => {
     setStuSearch(''); setShowStuDrop(false);
   };
   const removeParticipant = (id: string) => {
-    if (linkedProgram) updateProgramParticipants({ participantStudentIds: activeStudentIds.filter(x => x !== id) });
-    else set('participantStudentIds', activeStudentIds.filter(x => x !== id));
+    // 프로그램에 연결된 협의회는 바로 저장되므로, 되돌릴 수 없는 삭제 전에 한 번 확인한다
+    if (linkedProgram) {
+      if (!confirm('정말 삭제하시겠습니까?')) return;
+      updateProgramParticipants({ participantStudentIds: activeStudentIds.filter(x => x !== id) });
+    } else set('participantStudentIds', activeStudentIds.filter(x => x !== id));
   };
   const handleAddAdult = () => {
     const name = adultNameInput.trim();
@@ -212,8 +216,10 @@ const CouncilPage: React.FC = () => {
     setAdultNameInput('');
   };
   const handleRemoveAdult = (id: string) => {
-    if (linkedProgram) updateProgramParticipants({ adultParticipants: activeAdults.filter(a => a.id !== id) });
-    else set('adultParticipants', activeAdults.filter(a => a.id !== id));
+    if (linkedProgram) {
+      if (!confirm('정말 삭제하시겠습니까?')) return;
+      updateProgramParticipants({ adultParticipants: activeAdults.filter(a => a.id !== id) });
+    } else set('adultParticipants', activeAdults.filter(a => a.id !== id));
   };
 
   return (

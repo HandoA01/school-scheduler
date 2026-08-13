@@ -109,7 +109,7 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
           </div>
           <div style={{ display: 'flex', gap: 10 }}>
             {!isNew && (
-              <ActionButton variant="danger" onClick={onDelete}>삭제</ActionButton>
+              <ActionButton variant="danger" onClick={() => { if (confirm('정말 삭제하시겠습니까?')) onDelete(); }}>삭제</ActionButton>
             )}
             <ActionButton variant="primary" onClick={() => onSave(form)}>저장</ActionButton>
             <ActionButton variant="secondary" onClick={() => window.print()}>출력</ActionButton>
