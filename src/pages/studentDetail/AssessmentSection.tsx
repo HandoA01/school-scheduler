@@ -337,11 +337,12 @@ export const FamilyAfterSchoolSection: React.FC<AssessmentSectionProps> = ({ det
     </div>
 
     <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
-      <CardTitle>방과후 보호</CardTitle>
-      <div style={{ display: 'flex', gap: 12 }}>
-        <span style={{ flex: 2, textAlign: 'center', padding: '4px 10px', borderRadius: 8, background: '#EFF4FF', color: '#2A6EF0', fontSize: 12, fontWeight: 700 }}>외부 기관 보호</span>
-        <span style={{ flex: 1, textAlign: 'center', padding: '4px 10px', borderRadius: 8, background: '#EFF4FF', color: '#2A6EF0', fontSize: 12, fontWeight: 700 }}>자택 체류</span>
-      </div>
+      <CardTitle titleExtra={
+        <div style={{ display: 'flex', gap: 6 }}>
+          <span style={{ padding: '3px 10px', borderRadius: 16, background: '#EFF4FF', color: '#2A6EF0', fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' }}>외부 기관 보호</span>
+          <span style={{ padding: '3px 10px', borderRadius: 16, background: '#EFF4FF', color: '#2A6EF0', fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' }}>자택 체류</span>
+        </div>
+      }>방과후 보호</CardTitle>
       <div style={{ display: 'flex', gap: 12 }}>
         <div style={{ flex: 2, minWidth: 0, display: 'flex', gap: 16 }}>
           <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
