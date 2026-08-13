@@ -7,6 +7,15 @@ export const RESOURCE_CATEGORIES = [
 
 export type ResourceCategoryId = (typeof RESOURCE_CATEGORIES)[number]['id'];
 
+// 연계 여부: 한 사업에 여러 명이 신청해 일부만 선정되는 경우가 있어 O/X 2단계로는 부족해서 3단계로 관리한다.
+export const LINK_STATUS_OPTIONS = ['심사중', '선정', '탈락'] as const;
+export type LinkStatus = (typeof LINK_STATUS_OPTIONS)[number] | '';
+
+// 서비스 구분 - "교내, 교외 서비스 지원 횟수" 집계 기준. 각 구분 안에 세부 서비스 목록(체크박스)을
+// 협의회 소분류처럼 직접 추가/관리하는 화면은 아직 디자인 전이라 나중에 붙인다. 지금은 구분만 고정 5종.
+export const SERVICE_CATEGORY_OPTIONS = ['경제,생활지원', '의료,건강지원', '교육,학습지원', '심리정서,가족지원', '문화,체험지원'] as const;
+export type ServiceCategory = (typeof SERVICE_CATEGORY_OPTIONS)[number] | '';
+
 export interface ResourceRecord {
   id: string;
   userId: string;
@@ -16,13 +25,14 @@ export interface ResourceRecord {
   cls: string;
   name: string;
   householdQual: string;
-  // 구분 + 기관명/연계내용
+  // 구분 + 서비스 구분 + 기관명/연계내용
   categoryId: ResourceCategoryId;
+  serviceCategory: ServiceCategory;
   orgName: string;
   content: string;
   // 지원내용
   appliedDate: string;
-  linked: '' | 'O' | 'X';
+  linked: LinkStatus;
   linkStart: string;
   linkEnd: string;
   amount: string;
@@ -33,7 +43,8 @@ export interface ResourceRecord {
 
 export const EMPTY_RESOURCE_FORM = (): Omit<ResourceRecord, 'id' | 'userId'> => ({
   studentId: '', grade: '', cls: '', name: '', householdQual: '',
-  categoryId: 'cat-network', orgName: '', content: '',
+  categoryId: 'cat-network', serviceCategory: '',
+  orgName: '', content: '',
   appliedDate: '', linked: '', linkStart: '', linkEnd: '', amount: '', note: '',
   countsForPerformance: false,
 });

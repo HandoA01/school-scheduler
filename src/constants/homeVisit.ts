@@ -1,4 +1,14 @@
 import type { HomeVisitRecord } from '../types';
+import {
+  MEAL_RATING_OPTIONS, ASSESS_MEAL_METHOD_OPTIONS, ASSESS_MEAL_MENU_OUTSIDE_OPTIONS, ASSESS_MEAL_MENU_HOME_OPTIONS,
+  ASSESS_AFTER_SCHOOL_OPTIONS, ASSESS_HOME_ALONE_COMPANION_OPTIONS,
+} from './student';
+
+// 학생 상세정보(사정 섹션)와 같은 선택지를 써야, 학생 데이터로 초기값을 채웠을 때 값이 그대로 매칭된다.
+export {
+  MEAL_RATING_OPTIONS, ASSESS_MEAL_METHOD_OPTIONS, ASSESS_MEAL_MENU_OUTSIDE_OPTIONS, ASSESS_MEAL_MENU_HOME_OPTIONS,
+  ASSESS_AFTER_SCHOOL_OPTIONS, ASSESS_HOME_ALONE_COMPANION_OPTIONS,
+};
 
 export const VISIT_TYPE_OPTIONS: HomeVisitRecord['visitType'][] = ['초기방문', '재방문', '장기결석'];
 
@@ -10,17 +20,11 @@ export const VISIT_LOCATION_OPTIONS = ['자택', '집앞', '기타'];
 
 export const HOUSING_OWNERSHIP_OPTIONS = ['자가', '전세', '월세', '영구임대(LH)', '무상임대(회사)', '기타'];
 export const HOUSING_TYPE_OPTIONS = ['아파트', '연립빌라', '다세대주택', '단독주택', '기타(고시원 등)'];
-export const HOUSING_CLEANLINESS_OPTIONS = ['양호', '보통', '불량', '곰팡이, 쓰레기더미'];
-export const HOUSING_CLEANLINESS_DANGER = ['불량', '곰팡이, 쓰레기더미']; // 빨간색으로 강조 표시
+export const HOUSING_CLEANLINESS_OPTIONS = ['양호', '보통', '불량'];
+export const HOUSING_CLEANLINESS_DANGER = ['불량']; // 빨간색으로 강조 표시, 선택 시 상세 입력칸 노출
 export const STUDY_ENV_OPTIONS = ['독립된 방/책상 있음', '공용 공간 사용', '없음'];
 export const STUDY_ENV_DANGER = ['없음'];
 export const ROOM_LOCATION_OPTIONS = ['내부', '외부'];
-
-export const AFTER_SCHOOL_OPTIONS = ['지역아동센터', '복지관', '청소년수련관', '학원', '자택', '기타'];
-export const HOME_ALONE_COMPANION_OPTIONS = ['조부모', '부모', '형제자매', '친척', '혼자 있음', '기타'];
-
-export const MEAL_OPTIONS = ['지역아동센터', '복지관/수련관', '편의점', '식당', '자택', '기타'];
-export const MEAL_TYPE_OPTIONS = ['일반 가정식', '인스턴트/편의점식', '배달음식', '기타'];
 
 export const FAMILY_NEEDS_OPTIONS = [
   '돌봄 및 학습연계(방과후돌봄,기초학습지도)',
@@ -75,13 +79,16 @@ export const EMPTY_HOME_VISIT_FORM: Omit<HomeVisitRecord, 'id' | 'userId'> = {
   attachments: [],
   sitePhotos: [null, null, null, null],
 
-  housingOwnership: '', housingType: '', housingCleanliness: [], studyEnvironment: [],
-  housingPyeong: '', housingRoomCount: '', housingRoomDetail: '',
+  housingOwnership: '', housingType: '', housingCleanliness: '', housingCleanlinessDetail: '', studyEnvironment: [],
+  housingPyeong: '', housingRoomCount: '',
   kitchenLocation: '', bathLocation: '', toiletLocation: '', housingNote: '',
+
+  bedTime: '', wakeTime: '',
 
   afterSchoolPrimary: '', afterSchoolSecondary: '', homeAloneCompanion: '',
 
-  mealWeekday: '', mealWeekend: '', mealVacation: '', mealType: '',
+  mealRating: '', mealWeekday: '', mealWeekend: '', mealVacation: '',
+  mealWeekdayMenuType: '', mealWeekendMenuType: '', mealVacationMenuType: '',
 
   familyMood: '', familyNeeds: [], familyNeedsDetail: '',
 

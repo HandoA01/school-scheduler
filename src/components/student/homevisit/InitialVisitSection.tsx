@@ -1,12 +1,13 @@
-import React, { useRef } from 'react';
-import { FileText, X } from 'lucide-react';
+import React, { useRef, useState, useEffect } from 'react';
+import { FileText, X, ChevronDown } from 'lucide-react';
 import { saveAttachment, openAttachment } from '../../../lib/storage';
 import { EMPTY_HOME_VISIT_FORM } from '../../../constants/homeVisit';
 import {
   HOUSING_OWNERSHIP_OPTIONS, HOUSING_TYPE_OPTIONS, HOUSING_CLEANLINESS_OPTIONS, HOUSING_CLEANLINESS_DANGER,
   STUDY_ENV_OPTIONS, STUDY_ENV_DANGER, ROOM_LOCATION_OPTIONS,
-  AFTER_SCHOOL_OPTIONS, HOME_ALONE_COMPANION_OPTIONS,
-  MEAL_OPTIONS, MEAL_TYPE_OPTIONS, FAMILY_NEEDS_OPTIONS, INITIAL_RESULT_ACTION_OPTIONS,
+  MEAL_RATING_OPTIONS, ASSESS_MEAL_METHOD_OPTIONS, ASSESS_MEAL_MENU_OUTSIDE_OPTIONS, ASSESS_MEAL_MENU_HOME_OPTIONS,
+  ASSESS_AFTER_SCHOOL_OPTIONS, ASSESS_HOME_ALONE_COMPANION_OPTIONS,
+  FAMILY_NEEDS_OPTIONS, INITIAL_RESULT_ACTION_OPTIONS,
 } from '../../../constants/homeVisit';
 
 export type HomeVisitForm = typeof EMPTY_HOME_VISIT_FORM;
@@ -26,6 +27,9 @@ export const taS: React.CSSProperties = { ...iS, padding: '4px 10px', fontSize: 
 
 // 사람이 직접 타이핑하는 입력칸(선택형 칩의 비활성 배경색과 동일하게 맞춤) — iS/taS와 함께 스프레드해서 사용
 export const grayInputStyle: React.CSSProperties = { background: '#f9fafb', border: '1.5px solid #e5e7eb' };
+
+// 학생 상세정보(사정 섹션)와 동일한 하늘색 알약 드롭다운 스타일
+export const pillSelectS: React.CSSProperties = { padding: '4px 10px', fontSize: 12.5, fontWeight: 600, border: 'none', borderRadius: 8, background: '#EFF4FF', color: '#2A6EF0', cursor: 'pointer', fontFamily: 'inherit', outline: 'none' };
 
 export const chipStyle = (active: boolean, danger: boolean): React.CSSProperties => ({
   padding: '5px 10px', borderRadius: 14, fontSize: 13.5, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit',
@@ -48,12 +52,12 @@ export const MultiToggle: React.FC<{ options: string[]; value: string[]; onChang
   </div>
 );
 
-export const SingleToggle: React.FC<{ options: string[]; value: string; onChange: (v: string) => void }> = ({ options, value, onChange }) => (
+export const SingleToggle: React.FC<{ options: string[]; value: string; onChange: (v: string) => void; danger?: string[] }> = ({ options, value, onChange, danger = [] }) => (
   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
     {options.map(opt => {
       const active = value === opt;
       return (
-        <button key={opt} onClick={() => onChange(active ? '' : opt)} style={chipStyle(active, false)}>
+        <button key={opt} onClick={() => onChange(active ? '' : opt)} style={chipStyle(active, danger.includes(opt))}>
           {opt}
         </button>
       );
@@ -61,14 +65,76 @@ export const SingleToggle: React.FC<{ options: string[]; value: string; onChange
   </div>
 );
 
+// 라벨 옆 "?" 아이콘을 누르면 설명이 뜨는 툴팁 (예: 주방 내부/외부 구분 기준 설명)
+export const InfoTooltip: React.FC<{ text: string }> = ({ text }) => {
+  const [show, setShow] = useState(false);
+  return (
+    <span style={{ position: 'relative', display: 'inline-flex' }}>
+      <button type="button" onClick={() => setShow(p => !p)} onBlur={() => setShow(false)}
+        style={{ width: 16, height: 16, borderRadius: '50%', border: '1px solid #9ca3af', background: '#fff', color: '#9ca3af', fontSize: 10, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, lineHeight: 1, fontFamily: 'inherit' }}>
+        ?
+      </button>
+      {show && (
+        <div style={{ position: 'absolute', top: '130%', left: 0, zIndex: 50, background: '#1a1a2e', color: '#fff', fontSize: 12, padding: '6px 10px', borderRadius: 6, whiteSpace: 'nowrap', boxShadow: '0 4px 12px rgba(0,0,0,0.15)' }}>
+          {text}
+        </div>
+      )}
+    </span>
+  );
+};
+
 // 선택항목(칩) 앞에 라벨을 같은 줄 왼쪽에 붙여서 보여주는 행
-// 라벨을 고정폭으로 줘야 줄마다 글자수가 달라도 그 뒤 선택칸 그리드가 항상 같은 x좌표에서 시작한다
-export const LabeledRow: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
+// 라벨을 고정폭으로 줘야 줄마다 글자수가 달라도 그 뒤 선택칸 그리드가 항상 같은 x좌표에서 시작한다.
+// width는 한 구역 안에서 라벨 길이가 들쭉날쭉할 때만 넓게 주면 되고(기본 150),
+// 주거환경처럼 라벨이 전부 4글자로 고정폭이면 폭을 줄여야 라벨-버튼 간격이 벌어져 보이지 않는다.
+export const LabeledRow: React.FC<{ label: string; children: React.ReactNode; width?: number }> = ({ label, children, width = 150 }) => (
   <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-    <span style={{ fontSize: 15, fontWeight: 600, color: '#374151', flexShrink: 0, width: 150, whiteSpace: 'nowrap' as const }}>{label}</span>
+    <span style={{ fontSize: 15, fontWeight: 600, color: '#374151', flexShrink: 0, width, whiteSpace: 'nowrap' as const }}>{label}</span>
     <div style={{ flex: 1 }}>{children}</div>
   </div>
 );
+
+// 내부/외부처럼 옵션이 2개뿐인 선택 — 겉모습은 SingleToggle 칩과 같게(내부=파랑, 외부=빨강) 하되
+// 네이티브 select의 브라우저 기본 화살표가 커스텀 화살표와 겹쳐 보이는 문제를 피하려고 직접 만든 드롭다운을 쓴다.
+export const RoomLocationSelect: React.FC<{ value: string; onChange: (v: string) => void }> = ({ value, onChange }) => {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const handler = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, [open]);
+
+  const isInside = value === '내부';
+  const isOutside = value === '외부';
+  const color = isInside ? '#3b5bdb' : isOutside ? '#ef4444' : '#9ca3af';
+  const border = isInside ? '#3b5bdb' : isOutside ? '#ef4444' : '#e5e7eb';
+  const bg = isInside ? '#e7edff' : isOutside ? '#fef2f2' : '#fff';
+
+  return (
+    <div ref={ref} style={{ position: 'relative', display: 'inline-block' }}>
+      <button type="button" onClick={() => setOpen(p => !p)}
+        style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '5px 8px 5px 10px', borderRadius: 14, fontSize: 13.5, fontWeight: 700, fontFamily: 'inherit', border: `1.5px solid ${border}`, background: bg, color, cursor: 'pointer' }}>
+        {value || '선택'}
+        <ChevronDown size={12} />
+      </button>
+      {open && (
+        <div style={{ position: 'absolute', top: 'calc(100% + 4px)', left: 0, zIndex: 30, background: '#fff', border: '1px solid #e5e7eb', borderRadius: 10, boxShadow: '0 4px 12px rgba(0,0,0,0.12)', overflow: 'hidden', minWidth: 68 }}>
+          {ROOM_LOCATION_OPTIONS.map(o => (
+            <div key={o} onClick={() => { onChange(o); setOpen(false); }}
+              style={{ padding: '7px 12px', fontSize: 13, fontWeight: 600, cursor: 'pointer', color: o === '내부' ? '#3b5bdb' : '#ef4444' }}
+              onMouseEnter={e => { e.currentTarget.style.background = '#f5f5f7'; }}
+              onMouseLeave={e => { e.currentTarget.style.background = '#fff'; }}>
+              {o}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
 
 // ─── 첨부파일 ─────────────────────────────────────────────────────────────────
 
@@ -122,44 +188,42 @@ export const AttachmentsField: React.FC<SectionProps> = ({ form, set }) => {
 
 export const HousingSection: React.FC<SectionProps> = ({ form, set }) => (
   <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-    <LabeledRow label="소유형태">
+    <LabeledRow label="소유형태" width={76}>
       <SingleToggle options={HOUSING_OWNERSHIP_OPTIONS} value={form.housingOwnership ?? ''} onChange={v => set('housingOwnership', v)} />
     </LabeledRow>
-    <LabeledRow label="주택유형">
+    <LabeledRow label="주택유형" width={76}>
       <SingleToggle options={HOUSING_TYPE_OPTIONS} value={form.housingType ?? ''} onChange={v => set('housingType', v)} />
     </LabeledRow>
-    <LabeledRow label="청결상태">
-      <MultiToggle options={HOUSING_CLEANLINESS_OPTIONS} value={form.housingCleanliness ?? []} onChange={v => set('housingCleanliness', v)} danger={HOUSING_CLEANLINESS_DANGER} />
+    <LabeledRow label="주거시설" width={76}>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+        <span style={{ fontSize: 14, color: '#6b7280' }}>평수(약)</span>
+        <input value={form.housingPyeong ?? ''} onChange={e => set('housingPyeong', e.target.value)} placeholder="00" style={{ ...iS, ...grayInputStyle, width: 60, fontSize: 13.5, padding: '4px 10px' }} />
+        <span style={{ fontSize: 14, color: '#6b7280' }}>평</span>
+        <InfoTooltip text="1. 거실 겸 주방   2. 거실, 주방 독립" />
+        <span style={{ fontSize: 14, color: '#6b7280' }}>방</span>
+        <input value={form.housingRoomCount ?? ''} onChange={e => set('housingRoomCount', e.target.value)} placeholder="0" style={{ ...iS, ...grayInputStyle, width: 50, fontSize: 13.5, padding: '4px 10px' }} />
+        <span style={{ fontSize: 14, color: '#6b7280' }}>개</span>
+        <span style={{ fontSize: 14, color: '#6b7280', marginLeft: 8 }}>주방</span>
+        <RoomLocationSelect value={form.kitchenLocation ?? ''} onChange={v => set('kitchenLocation', v)} />
+        <span style={{ fontSize: 14, color: '#6b7280' }}>욕실</span>
+        <RoomLocationSelect value={form.bathLocation ?? ''} onChange={v => set('bathLocation', v)} />
+        <span style={{ fontSize: 14, color: '#6b7280' }}>화장실</span>
+        <RoomLocationSelect value={form.toiletLocation ?? ''} onChange={v => set('toiletLocation', v)} />
+      </div>
     </LabeledRow>
-    <LabeledRow label="공부환경">
+    <LabeledRow label="청결상태" width={76}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+        <SingleToggle options={HOUSING_CLEANLINESS_OPTIONS} value={form.housingCleanliness ?? ''} onChange={v => set('housingCleanliness', v)} danger={HOUSING_CLEANLINESS_DANGER} />
+        {form.housingCleanliness === '불량' && (
+          <input value={form.housingCleanlinessDetail ?? ''} onChange={e => set('housingCleanlinessDetail', e.target.value)}
+            placeholder="불량 상태작성: 곰팡이, 쓰레기더미" style={{ ...iS, ...grayInputStyle, flex: 1, minWidth: 200, fontSize: 13.5, padding: '4px 10px' }} />
+        )}
+      </div>
+    </LabeledRow>
+    <LabeledRow label="공부환경" width={76}>
       <MultiToggle options={STUDY_ENV_OPTIONS} value={form.studyEnvironment ?? []} onChange={v => set('studyEnvironment', v)} danger={STUDY_ENV_DANGER} />
     </LabeledRow>
-    <div>
-      <label style={lS}>주거시설</label>
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-        <span style={{ fontSize: 14, color: '#6b7280' }}>평수(약)</span>
-        <input value={form.housingPyeong ?? ''} onChange={e => set('housingPyeong', e.target.value)} placeholder="00" style={{ ...iS, ...grayInputStyle, width: 70, fontSize: 13.5, padding: '4px 10px' }} />
-        <span style={{ fontSize: 14, color: '#6b7280' }}>평 · 방</span>
-        <input value={form.housingRoomCount ?? ''} onChange={e => set('housingRoomCount', e.target.value)} placeholder="0" style={{ ...iS, ...grayInputStyle, width: 60, fontSize: 13.5, padding: '4px 10px' }} />
-        <span style={{ fontSize: 14, color: '#6b7280' }}>개</span>
-        <input value={form.housingRoomDetail ?? ''} onChange={e => set('housingRoomDetail', e.target.value)} placeholder="예) 주방,거실 각 1개 / 거실 없는 주방" style={{ ...iS, ...grayInputStyle, flex: 1, minWidth: 160, fontSize: 13.5, padding: '4px 10px' }} />
-      </div>
-      <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', marginTop: 10 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontSize: 14, color: '#6b7280' }}>주방</span>
-          <SingleToggle options={ROOM_LOCATION_OPTIONS} value={form.kitchenLocation ?? ''} onChange={v => set('kitchenLocation', v)} />
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontSize: 14, color: '#6b7280' }}>욕실</span>
-          <SingleToggle options={ROOM_LOCATION_OPTIONS} value={form.bathLocation ?? ''} onChange={v => set('bathLocation', v)} />
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontSize: 14, color: '#6b7280' }}>화장실</span>
-          <SingleToggle options={ROOM_LOCATION_OPTIONS} value={form.toiletLocation ?? ''} onChange={v => set('toiletLocation', v)} />
-        </div>
-      </div>
-    </div>
-    <LabeledRow label="특이사항">
+    <LabeledRow label="특이사항" width={76}>
       <input value={form.housingNote ?? ''} onChange={e => set('housingNote', e.target.value)} placeholder="가정 내 특이한 점, 주변환경, 대중교통 접근성 등 기술" style={{ ...iS, ...grayInputStyle, fontSize: 13.5, padding: '4px 10px' }} />
     </LabeledRow>
   </div>
@@ -212,38 +276,105 @@ export const SitePhotosField: React.FC<SectionProps> = ({ form, set }) => {
   );
 };
 
-// ─── 3. 방과후 보호 ───────────────────────────────────────────────────────────
+// ─── 취침시간 ─────────────────────────────────────────────────────────────────
+// 학생 상세정보 값을 초기값으로 채우되(HomeVisitDetail.tsx의 selectStudent 참고), 이 방문기록 안에서는 독립적으로 수정 가능
 
-export const AfterSchoolSection: React.FC<SectionProps> = ({ form, set }) => (
-  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-    <LabeledRow label="주 이용기관(1순위)">
-      <SingleToggle options={AFTER_SCHOOL_OPTIONS} value={form.afterSchoolPrimary ?? ''} onChange={v => set('afterSchoolPrimary', v)} />
-    </LabeledRow>
-    <LabeledRow label="주 이용기관(2순위)">
-      <SingleToggle options={AFTER_SCHOOL_OPTIONS} value={form.afterSchoolSecondary ?? ''} onChange={v => set('afterSchoolSecondary', v)} />
-    </LabeledRow>
-    <LabeledRow label="자택 체류 시 동반자">
-      <SingleToggle options={HOME_ALONE_COMPANION_OPTIONS} value={form.homeAloneCompanion ?? ''} onChange={v => set('homeAloneCompanion', v)} />
-    </LabeledRow>
+export const BedtimeSection: React.FC<SectionProps> = ({ form, set }) => (
+  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+    <span style={{ fontSize: 14, color: '#6b7280' }}>취침</span>
+    <input value={form.bedTime ?? ''} onChange={e => set('bedTime', e.target.value)} placeholder="23:30" style={{ ...iS, ...grayInputStyle, width: 90, fontSize: 13.5, padding: '4px 10px', textAlign: 'center' }} />
+    <span style={{ fontSize: 14, color: '#6b7280' }}>~ 기상</span>
+    <input value={form.wakeTime ?? ''} onChange={e => set('wakeTime', e.target.value)} placeholder="07:00" style={{ ...iS, ...grayInputStyle, width: 90, fontSize: 13.5, padding: '4px 10px', textAlign: 'center' }} />
   </div>
 );
 
-// ─── 4. 식사 해결 방법 ─────────────────────────────────────────────────────────
+// ─── 방과후 보호 ───────────────────────────────────────────────────────────────
+
+export const AfterSchoolSection: React.FC<SectionProps> = ({ form, set }) => (
+  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <div style={{ display: 'flex', gap: 12 }}>
+      <span style={{ flex: 2, textAlign: 'center', padding: '4px 10px', borderRadius: 8, background: '#EFF4FF', color: '#2A6EF0', fontSize: 12.5, fontWeight: 700 }}>외부 기관 보호</span>
+      <span style={{ flex: 1, textAlign: 'center', padding: '4px 10px', borderRadius: 8, background: '#EFF4FF', color: '#2A6EF0', fontSize: 12.5, fontWeight: 700 }}>자택 체류</span>
+    </div>
+    <div style={{ display: 'flex', gap: 12 }}>
+      <div style={{ flex: 2, minWidth: 0, display: 'flex', gap: 16 }}>
+        <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span style={{ fontSize: 11, color: 'var(--text-muted)', flexShrink: 0, whiteSpace: 'nowrap' }}>주 이용기관(1순위)</span>
+          <select value={form.afterSchoolPrimary ?? ''} onChange={e => set('afterSchoolPrimary', e.target.value)} style={{ ...pillSelectS, flex: 1, minWidth: 0 }}>
+            <option value="">선택</option>
+            {ASSESS_AFTER_SCHOOL_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
+          </select>
+        </div>
+        <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span style={{ fontSize: 11, color: 'var(--text-muted)', flexShrink: 0, whiteSpace: 'nowrap' }}>주 이용기관(2순위)</span>
+          <select value={form.afterSchoolSecondary ?? ''} onChange={e => set('afterSchoolSecondary', e.target.value)} style={{ ...pillSelectS, flex: 1, minWidth: 0 }}>
+            <option value="">선택</option>
+            {ASSESS_AFTER_SCHOOL_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
+          </select>
+        </div>
+      </div>
+      <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+        <span style={{ fontSize: 11, color: 'var(--text-muted)', flexShrink: 0, whiteSpace: 'nowrap' }}>자택 체류시 동반자</span>
+        <select value={form.homeAloneCompanion ?? ''} onChange={e => set('homeAloneCompanion', e.target.value)} style={{ ...pillSelectS, flex: 1, minWidth: 0 }}>
+          <option value="">선택</option>
+          {ASSESS_HOME_ALONE_COMPANION_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
+        </select>
+      </div>
+    </div>
+  </div>
+);
+
+// ─── 식사 해결 방법 ────────────────────────────────────────────────────────────
+
+const MEAL_ROWS = [
+  { label: '평일 저녁', key: 'mealWeekday' as const, menuKey: 'mealWeekdayMenuType' as const },
+  { label: '주말', key: 'mealWeekend' as const, menuKey: 'mealWeekendMenuType' as const },
+  { label: '방학중', key: 'mealVacation' as const, menuKey: 'mealVacationMenuType' as const },
+];
+
+// Box의 titleExtra로 넘겨서 "식사 해결 방법" 글자 바로 옆에 붙인다
+export const MealRatingChips: React.FC<SectionProps> = ({ form, set }) => (
+  <div style={{ display: 'flex', gap: 6 }}>
+    {MEAL_RATING_OPTIONS.map(opt => {
+      const active = form.mealRating === opt;
+      return (
+        <button key={opt} onClick={() => set('mealRating', active ? '' : opt)} style={{ ...chipStyle(active, false), padding: '3px 10px', fontSize: 12.5 }}>
+          {opt}
+        </button>
+      );
+    })}
+  </div>
+);
 
 export const MealSection: React.FC<SectionProps> = ({ form, set }) => (
   <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-    <LabeledRow label="평일 저녁">
-      <SingleToggle options={MEAL_OPTIONS} value={form.mealWeekday ?? ''} onChange={v => set('mealWeekday', v)} />
-    </LabeledRow>
-    <LabeledRow label="주말 식사 해결방식">
-      <SingleToggle options={MEAL_OPTIONS} value={form.mealWeekend ?? ''} onChange={v => set('mealWeekend', v)} />
-    </LabeledRow>
-    <LabeledRow label="방학중">
-      <SingleToggle options={MEAL_OPTIONS} value={form.mealVacation ?? ''} onChange={v => set('mealVacation', v)} />
-    </LabeledRow>
-    <LabeledRow label="메뉴형태">
-      <SingleToggle options={MEAL_TYPE_OPTIONS} value={form.mealType ?? ''} onChange={v => set('mealType', v)} />
-    </LabeledRow>
+    <div style={{ display: 'flex', gap: 20 }}>
+      {MEAL_ROWS.map(({ label, key, menuKey }, idx) => {
+        const value = form[key] ?? '';
+        const menuValue = form[menuKey] ?? '';
+        const menuOptions = value === '외부기관 해결' ? ASSESS_MEAL_MENU_OUTSIDE_OPTIONS
+          : value === '가정 내 식사' ? ASSESS_MEAL_MENU_HOME_OPTIONS : [];
+        return (
+          <div key={key} style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <span style={{ fontSize: 12, color: 'var(--text-muted)', width: 52, flexShrink: 0 }}>{label}</span>
+              <select value={value} onChange={e => { set(key, e.target.value); set(menuKey, ''); }} style={{ ...pillSelectS, flex: 1, minWidth: 0 }}>
+                <option value="">선택</option>
+                {ASSESS_MEAL_METHOD_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
+              </select>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <span style={{ fontSize: 12, color: 'var(--text-muted)', width: 52, flexShrink: 0 }}>{idx === 0 ? '메뉴형태' : ''}</span>
+              <select value={menuValue} onChange={e => set(menuKey, e.target.value)} disabled={menuOptions.length === 0}
+                style={{ ...pillSelectS, flex: 1, minWidth: 0, opacity: menuOptions.length === 0 ? 0.5 : 1 }}>
+                <option value="">선택</option>
+                {menuOptions.map(o => <option key={o} value={o}>{o}</option>)}
+              </select>
+            </div>
+          </div>
+        );
+      })}
+    </div>
   </div>
 );
 

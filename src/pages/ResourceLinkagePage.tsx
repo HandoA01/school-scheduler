@@ -2,12 +2,13 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { readData, writeData } from '../lib/storage';
 import { auth } from '../firebase';
 import type { Student } from '../types';
-import { RESOURCE_CATEGORIES, EMPTY_RESOURCE_FORM, type ResourceRecord, type ResourceCategoryId } from '../constants/resource';
-import { computeResourceStats } from '../lib/resourceStats';
+import { EMPTY_RESOURCE_FORM, SERVICE_CATEGORY_OPTIONS, type ResourceRecord, type ResourceCategoryId } from '../constants/resource';
+import { computeResourceStats, computeServiceCategoryCounts } from '../lib/resourceStats';
 import { byGradeClsNumName } from '../lib/sortOrder';
 import PageTitle from '../components/PageTitle';
 import ResourceFilters from '../components/resource/ResourceFilters';
 import ResourceTable from '../components/resource/ResourceTable';
+import ResourceModal from '../components/resource/ResourceModal';
 
 const statTh: React.CSSProperties = {
   padding: '8px 12px', background: '#F4F6FA', border: '1px solid #E7E7ED',
@@ -19,17 +20,16 @@ const statTd: React.CSSProperties = {
 };
 
 const SEED_ROWS = (userId: string): ResourceRecord[] => [
-  { ...EMPTY_RESOURCE_FORM(), id: 'seed-1', userId, studentId: 'seed-1', grade: '1', cls: '1', name: '김사랑', householdQual: '생계', categoryId: 'cat-network', orgName: '햇빛지역아동센터', content: '지역아동센터 연계', linked: 'O' },
-  { ...EMPTY_RESOURCE_FORM(), id: 'seed-2', userId, studentId: 'seed-2', grade: '2', cls: '3', name: '이햇살', householdQual: '주거', categoryId: 'cat-cash', orgName: '월드비전', content: '위기아동지원사업', linked: 'O', amount: '1000000' },
-  { ...EMPTY_RESOURCE_FORM(), id: 'seed-3', userId, studentId: 'seed-3', grade: '3', cls: '6', name: '김따뜻', householdQual: '교육', categoryId: 'cat-goods', orgName: '코네이버스', content: '소녀생각 KIT', linked: 'X', amount: '550000' },
-  { ...EMPTY_RESOURCE_FORM(), id: 'seed-4', userId, studentId: 'seed-4', grade: '2', cls: '3', name: '박기쁨', householdQual: '중위소득', categoryId: 'cat-invest', orgName: '코네이버스', content: '나만산성 가족나들이', amount: '100000' },
+  { ...EMPTY_RESOURCE_FORM(), id: 'seed-1', userId, studentId: 'seed-1', grade: '1', cls: '1', name: '김사랑', householdQual: '생계', categoryId: 'cat-network', serviceCategory: '심리정서,가족지원', orgName: '햇빛지역아동센터', content: '지역아동센터 연계', linked: '선정' },
+  { ...EMPTY_RESOURCE_FORM(), id: 'seed-2', userId, studentId: 'seed-2', grade: '2', cls: '3', name: '이햇살', householdQual: '주거', categoryId: 'cat-cash', serviceCategory: '경제,생활지원', orgName: '월드비전', content: '위기아동지원사업', linked: '선정', amount: '1000000' },
+  { ...EMPTY_RESOURCE_FORM(), id: 'seed-3', userId, studentId: 'seed-3', grade: '3', cls: '6', name: '김따뜻', householdQual: '교육', categoryId: 'cat-goods', serviceCategory: '교육,학습지원', orgName: '코네이버스', content: '소녀생각 KIT', linked: '탈락', amount: '550000' },
+  { ...EMPTY_RESOURCE_FORM(), id: 'seed-4', userId, studentId: 'seed-4', grade: '2', cls: '3', name: '박기쁨', householdQual: '중위소득', categoryId: 'cat-invest', serviceCategory: '문화,체험지원', orgName: '코네이버스', content: '나만산성 가족나들이', linked: '심사중', amount: '100000' },
 ];
 
 const ResourceLinkagePage: React.FC = () => {
   const [students, setStudents] = useState<Student[]>([]);
   const [records, setRecords] = useState<ResourceRecord[]>([]);
-  const [editMode, setEditMode] = useState(false);
-  const [editDraft, setEditDraft] = useState<ResourceRecord[]>([]);
+  const [modalState, setModalState] = useState<{ record: ResourceRecord; isNew: boolean } | null>(null);
 
   const [periodRange, setPeriodRange] = useState('');
   const [catFilter, setCatFilter] = useState<Record<ResourceCategoryId, boolean>>({
@@ -59,45 +59,44 @@ const ResourceLinkagePage: React.FC = () => {
   useEffect(() => { loadAll(); }, []);
 
   const stat = useMemo(() => computeResourceStats(records), [records]);
+  const serviceCounts = useMemo(() => computeServiceCategoryCounts(records), [records]);
 
-  const filtered = useMemo(() => (editMode ? editDraft : records).filter(r => {
+  const filtered = useMemo(() => records.filter(r => {
     if (!catFilter[r.categoryId]) return false;
     if (orgSearch.trim() && !r.orgName.includes(orgSearch.trim())) return false;
     if (nameSearch.trim() && !r.name.includes(nameSearch.trim())) return false;
     return true;
   }).sort(byGradeClsNumName(r => ({ grade: r.grade, cls: r.cls, name: r.name }))),
-  [editMode, editDraft, records, catFilter, orgSearch, nameSearch]);
+  [records, catFilter, orgSearch, nameSearch]);
 
-  const startEdit = () => { setEditDraft(records.map(r => ({ ...r }))); setEditMode(true); };
-  const cancelEdit = () => setEditMode(false);
+  const handleOpenNew = () => {
+    const uid = auth.currentUser?.uid;
+    if (!uid) return;
+    setModalState({ record: { ...EMPTY_RESOURCE_FORM(), id: `res-${Date.now()}`, userId: uid }, isNew: true });
+  };
 
-  const saveEdit = async () => {
+  const handleRowClick = (row: ResourceRecord) => setModalState({ record: row, isNew: false });
+
+  const handleSaveModal = async (record: ResourceRecord) => {
     const uid = auth.currentUser?.uid;
     if (!uid) return;
     const all = await readData<ResourceRecord & { userId: string }>('resources.json');
-    const editedIds = new Set(editDraft.map(r => r.id));
-    const rest = all.filter(r => !(editedIds.has(r.id) && (r.userId === uid || r.userId === '')));
-    await writeData('resources.json', [...rest, ...editDraft.map(r => ({ ...r, userId: uid }))]);
-    setEditMode(false);
+    const rest = all.filter(r => r.id !== record.id);
+    await writeData('resources.json', [...rest, { ...record, userId: uid }]);
+    setModalState(null);
     await loadAll();
   };
 
-  const addRow = () => {
-    const uid = auth.currentUser?.uid;
-    if (!uid) return;
-    setEditDraft(prev => [...prev, { ...EMPTY_RESOURCE_FORM(), id: `res-${Date.now()}`, userId: uid }]);
+  const handleDeleteModal = async () => {
+    if (!modalState) return;
+    const all = await readData<ResourceRecord & { userId: string }>('resources.json');
+    await writeData('resources.json', all.filter(r => r.id !== modalState.record.id));
+    setModalState(null);
+    await loadAll();
   };
 
-  const deleteRow = (id: string) => setEditDraft(prev => prev.filter(r => r.id !== id));
-
-  const handleCellChange = (id: string, patch: Partial<ResourceRecord>) =>
-    setEditDraft(prev => prev.map(r => (r.id === id ? { ...r, ...patch } : r)));
-
   const togglePerformance = async (id: string, next: boolean) => {
-    const uid = auth.currentUser?.uid;
-    if (!uid) return;
     setRecords(prev => prev.map(r => (r.id === id ? { ...r, countsForPerformance: next } : r)));
-    if (editMode) setEditDraft(prev => prev.map(r => (r.id === id ? { ...r, countsForPerformance: next } : r)));
     const all = await readData<ResourceRecord & { userId: string }>('resources.json');
     await writeData('resources.json', all.map(r => (r.id === id ? { ...r, countsForPerformance: next } : r)));
   };
@@ -145,18 +144,42 @@ const ResourceLinkagePage: React.FC = () => {
         />
       </div>
 
+      <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '12px 14px 16px', marginBottom: 16 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+          <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
+          <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>3. 교내, 교외 서비스 지원 횟수</span>
+        </div>
+        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <thead>
+            <tr>
+              {SERVICE_CATEGORY_OPTIONS.map(cat => <th key={cat} style={statTh}>{cat}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              {SERVICE_CATEGORY_OPTIONS.map(cat => <td key={cat} style={statTd}>{serviceCounts[cat] ?? 0}회</td>)}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
       <ResourceTable
         rows={filtered}
-        editMode={editMode}
-        students={students}
-        onCellChange={handleCellChange}
+        onRowClick={handleRowClick}
         onTogglePerformance={togglePerformance}
-        onDeleteRow={deleteRow}
-        onAddRow={addRow}
-        onStartEdit={startEdit}
-        onCancelEdit={cancelEdit}
-        onSaveEdit={saveEdit}
+        onAddClick={handleOpenNew}
       />
+
+      {modalState && (
+        <ResourceModal
+          record={modalState.record}
+          isNew={modalState.isNew}
+          students={students}
+          onSave={handleSaveModal}
+          onDelete={handleDeleteModal}
+          onClose={() => setModalState(null)}
+        />
+      )}
     </div>
   );
 };

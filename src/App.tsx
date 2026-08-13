@@ -21,6 +21,7 @@ import type { UserProfile } from "./types";
 
 const placeholderPages: Record<string, string> = {
   'students-case':     '사례관리',
+  'students-service-status': '필요 서비스 현황',
   'program-attend':    '출석부 관리',
   'program-budget':    '예산 관리',
   'duty':              '복무',

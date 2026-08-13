@@ -106,8 +106,8 @@ const StudentList: React.FC = () => {
     grade: '', cls: '', name: '', genderM: true, genderF: true,
     household: { 생계: false, 의료: false, 주거: false, 교육: false, 한부모: false, 차상위: false, 기타60이하: false, 기타60이상: false },
     manage: { wer: false, agt: false, pm: false },
-    scholarship: { yes: false, no: false },
-    casecare: { yes: false, no: false },
+    scholarship: { yes: true, no: true },
+    casecare: { yes: true, no: true },
   });
 
   const stat = useMemo(() => {

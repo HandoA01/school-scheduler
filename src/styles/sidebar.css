@@ -19,9 +19,8 @@
   margin-bottom: 16px;
 }
 
-.school-name  { font-size: 22px; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
-.teacher-name { font-size: 16px; color: var(--text-muted); font-weight: 500; }
-.role-badge   { font-size: 15px; color: var(--text-light); margin-top: 2px; }
+.school-name  { font-size: 24px; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+.teacher-name { font-size: 17px; color: var(--text-muted); font-weight: 500; }
 
 .sidebar-nav {
   flex: 1;
@@ -37,7 +36,7 @@
 
 .nav-item {
   display: flex; align-items: center; gap: 10px;
-  padding: 14px 14px; border-radius: var(--radius-sm);
+  padding: 12px 14px; border-radius: var(--radius-sm);
   color: var(--text-muted); font-size: 17px; font-weight: 500;
   transition: all 0.15s; text-align: left; width: 100%;
 }
@@ -64,7 +63,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 14px;
+  padding: 8px 14px;
   border-radius: var(--radius-sm);
   color: var(--text-muted);
   font-size: 16px;
@@ -146,5 +145,8 @@
   padding: 13px 14px; border-radius: var(--radius-sm);
   color: #ef4444; font-size: 17px; font-weight: 500;
   transition: background 0.15s; width: 100%;
+  border-top: 1px solid var(--border);
+  margin-top: 8px;
+  padding-top: 16px;
 }
 .logout-btn:hover { background: #fef2f2; }
