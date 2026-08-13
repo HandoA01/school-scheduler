@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Plus, Search } from 'lucide-react';
 import PageTitle from '../components/PageTitle';
+import LabelBox from '../components/LabelBox';
 import ActionButton from '../components/ActionButton';
+import { CheckBtn, SearchInput } from '../components/search/SearchControls';
 import RegionResourceTable from '../components/regionResource/RegionResourceTable';
 import { normalizeRegion } from '../lib/normalize';
 import {
@@ -30,7 +32,6 @@ const inputS: React.CSSProperties = {
   padding: '6px 10px', border: '1px solid #E7E7ED', borderRadius: 7,
   fontSize: 13, fontFamily: 'inherit', outline: 'none', color: 'var(--text)',
 };
-const checkLabelS: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 4, fontSize: 13, color: 'var(--text)', cursor: 'pointer' };
 
 const RegionResourcePage: React.FC<Props> = ({ profile }) => {
   const region = normalizeRegion(profile.region ?? '');
@@ -127,7 +128,7 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
   if (!region) {
     return (
       <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
-        <PageTitle title="지역 공유자원" breadcrumb={['협의회', '지역 공유자원']} />
+        <PageTitle title="지역 공유자원" breadcrumb={['네트워크', '지역 공유자원']} />
         <div style={{ marginTop: 40, textAlign: 'center', color: 'var(--text-muted)', fontSize: 14 }}>
           내 프로필에 지역 정보가 없어 지역 공유자원을 불러올 수 없습니다. 설정 화면에서 지역을 입력해주세요.
         </div>
@@ -137,7 +138,7 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
 
   return (
     <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
-      <PageTitle title="지역 공유자원" breadcrumb={['협의회', '지역 공유자원']} />
+      <PageTitle title="지역 공유자원" breadcrumb={['네트워크', '지역 공유자원']} />
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.3fr', gap: 16, marginTop: 16, marginBottom: 16, alignItems: 'start' }}>
         {/* 왼쪽: 연도별 통계 */}
@@ -171,26 +172,29 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
             <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>지역자원 검색창</span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
-              <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>구분</span>
-              {RESOURCE_KIND_OPTIONS.map(k => (
-                <label key={k} style={checkLabelS}>
-                  <input type="checkbox" checked={kindFilter.has(k)} onChange={() => toggleKind(k)} />
-                  {k}
-                </label>
-              ))}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+              <LabelBox>구분</LabelBox>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                {RESOURCE_KIND_OPTIONS.map(k => (
+                  <CheckBtn key={k} active={kindFilter.has(k)} onClick={() => toggleKind(k)}>{k}</CheckBtn>
+                ))}
+              </div>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-              <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)', flexShrink: 0 }}>세부검색</span>
-              <input value={orgQuery} onChange={e => setOrgQuery(e.target.value)} placeholder="기관명" style={{ ...inputS, width: 120 }} />
-              <input value={authorQuery} onChange={e => setAuthorQuery(e.target.value)} placeholder="입력자" style={{ ...inputS, width: 100 }} />
-              <select value={yearQuery} onChange={e => setYearQuery(e.target.value)} style={{ ...inputS, cursor: 'pointer' }}>
-                <option value="">년도</option>
-                {yearOptions.map(y => <option key={y} value={y}>{y}년</option>)}
-              </select>
-              <ActionButton variant="primary" onClick={() => { /* 필터는 실시간 반영됨 */ }}>
-                <Search size={13} /> 조회
-              </ActionButton>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <LabelBox>세부검색</LabelBox>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1 }}>
+                <span style={{ fontSize: 14, color: 'var(--text-muted)', flexShrink: 0 }}>기관명</span>
+                <SearchInput value={orgQuery} onChange={setOrgQuery} />
+                <span style={{ fontSize: 14, color: 'var(--text-muted)', flexShrink: 0 }}>입력자</span>
+                <SearchInput value={authorQuery} onChange={setAuthorQuery} />
+                <select value={yearQuery} onChange={e => setYearQuery(e.target.value)} style={{ ...inputS, cursor: 'pointer', flexShrink: 0 }}>
+                  <option value="">년도</option>
+                  {yearOptions.map(y => <option key={y} value={y}>{y}년</option>)}
+                </select>
+                <ActionButton variant="primary" onClick={() => { /* 필터는 실시간 반영됨 */ }} style={{ flexShrink: 0 }}>
+                  <Search size={13} /> 조회
+                </ActionButton>
+              </div>
             </div>
           </div>
         </div>
