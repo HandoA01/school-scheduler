@@ -1,0 +1,161 @@
+import React, { useRef, useState } from 'react';
+import ActionButton from '../ActionButton';
+import CalendarPicker from '../CalendarPicker';
+import {
+  RESOURCE_CATEGORIES, LINK_STATUS_OPTIONS, SERVICE_CATEGORY_OPTIONS,
+  type ResourceRecord, type ResourceCategoryId, type LinkStatus, type ServiceCategory,
+} from '../../constants/resource';
+import type { Student } from '../../types';
+
+interface Props {
+  record: ResourceRecord;
+  isNew: boolean;
+  students: Student[];
+  onSave: (record: ResourceRecord) => void;
+  onDelete: () => void;
+  onClose: () => void;
+}
+
+const iS: React.CSSProperties = {
+  width: '100%', padding: '9px 12px', border: '1.5px solid #e5e7eb',
+  borderRadius: 8, fontSize: 15, fontFamily: 'inherit', outline: 'none',
+  background: '#fff', boxSizing: 'border-box' as const,
+};
+const lS: React.CSSProperties = { fontSize: 15, fontWeight: 600, color: '#374151', marginBottom: 6, display: 'block' };
+
+const ResourceModal: React.FC<Props> = ({ record, isNew, students, onSave, onDelete, onClose }) => {
+  const [form, setForm] = useState<ResourceRecord>(record);
+  const set = <K extends keyof ResourceRecord>(key: K, value: ResourceRecord[K]) => setForm(prev => ({ ...prev, [key]: value }));
+
+  const [searchQuery, setSearchQuery] = useState(record.name);
+  const [showDropdown, setShowDropdown] = useState(false);
+  const searchRef = useRef<HTMLDivElement>(null);
+  const results = searchQuery.trim() ? students.filter(s => s.name?.includes(searchQuery)).slice(0, 8) : [];
+
+  const selectStudent = (s: Student) => {
+    setForm(prev => ({
+      ...prev, studentId: s.id, name: s.name,
+      grade: String(s.grade ?? ''), cls: String(s.cls ?? ''),
+      householdQual: s.householdQual || prev.householdQual,
+    }));
+    setSearchQuery(s.name);
+    setShowDropdown(false);
+  };
+
+  return (
+    <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.55)', zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+      <div style={{ background: '#fff', borderRadius: 20, width: '100%', maxWidth: 900, maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 24px 64px rgba(0,0,0,0.3)', display: 'flex', flexDirection: 'column' }}>
+
+        {/* 헤더 */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '22px 28px 18px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div style={{ width: 5, height: 22, background: '#3b5bdb', borderRadius: 3 }} />
+            <span style={{ fontSize: 20, fontWeight: 800, color: '#1a1a2e' }}>{isNew ? '자원연계 추가' : '자원연계 정보'}</span>
+          </div>
+          <div style={{ display: 'flex', gap: 10 }}>
+            {!isNew && (
+              <ActionButton variant="danger" onClick={() => { if (confirm('정말 삭제하시겠습니까?')) onDelete(); }}>삭제</ActionButton>
+            )}
+            <ActionButton variant="primary" onClick={() => onSave(form)}>저장</ActionButton>
+            <ActionButton variant="secondary" onClick={onClose}>닫기</ActionButton>
+          </div>
+        </div>
+
+        {/* 바디 */}
+        <div style={{ padding: '0 28px 28px', display: 'flex', flexDirection: 'column', gap: 22 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 260px', gap: 24 }}>
+            <div ref={searchRef} style={{ position: 'relative' }}>
+              <label style={lS}>학생명</label>
+              <input value={searchQuery} onChange={e => { setSearchQuery(e.target.value); setShowDropdown(true); set('name', e.target.value); }}
+                onFocus={() => setShowDropdown(true)} placeholder="이름으로 검색" style={iS} />
+              {showDropdown && results.length > 0 && (
+                <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 8, boxShadow: '0 4px 16px rgba(0,0,0,0.1)', zIndex: 50, maxHeight: 200, overflowY: 'auto' }}>
+                  {results.map(s => (
+                    <div key={s.id} onClick={() => selectStudent(s)}
+                      style={{ padding: '9px 14px', fontSize: 14, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 10, borderBottom: '1px solid #f3f4f6' }}
+                      onMouseEnter={e => (e.currentTarget.style.background = '#f0f4ff')}
+                      onMouseLeave={e => (e.currentTarget.style.background = '')}>
+                      <span style={{ fontWeight: 700, color: '#1a1a2e' }}>{s.name}</span>
+                      <span style={{ fontSize: 13, color: '#6b7280' }}>{s.grade}학년 {s.cls}반</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div>
+              <label style={lS}>가구자격</label>
+              <input value={form.householdQual} onChange={e => set('householdQual', e.target.value)} placeholder="입력" style={iS} />
+            </div>
+            <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: '10px 14px' }}>
+              <label style={lS}>연계 여부</label>
+              <div style={{ display: 'flex', gap: 6 }}>
+                {LINK_STATUS_OPTIONS.map(opt => {
+                  const active = form.linked === opt;
+                  return (
+                    <button key={opt} onClick={() => set('linked', (active ? '' : opt) as LinkStatus)}
+                      style={{ padding: '5px 10px', borderRadius: 14, fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', border: `1.5px solid ${active ? '#3b5bdb' : '#e5e7eb'}`, background: active ? '#e7edff' : '#fff', color: active ? '#3b5bdb' : '#9ca3af' }}>
+                      {opt}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 24 }}>
+            <div>
+              <label style={lS}>신청일</label>
+              <CalendarPicker singleDate value={form.appliedDate} onChange={v => set('appliedDate', v)} style={iS} />
+            </div>
+            <div>
+              <label style={lS}>연계 시작</label>
+              <CalendarPicker singleDate value={form.linkStart} onChange={v => set('linkStart', v)} style={iS} />
+            </div>
+            <div>
+              <label style={lS}>연계 종료</label>
+              <CalendarPicker singleDate value={form.linkEnd} onChange={v => set('linkEnd', v)} style={iS} />
+            </div>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 24 }}>
+            <div>
+              <label style={lS}>서비스 구분</label>
+              <select value={form.serviceCategory} onChange={e => set('serviceCategory', e.target.value as ServiceCategory)} style={{ ...iS, cursor: 'pointer' }}>
+                <option value=""></option>
+                {SERVICE_CATEGORY_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
+              </select>
+            </div>
+            <div>
+              <label style={lS}>구분</label>
+              <select value={form.categoryId} onChange={e => set('categoryId', e.target.value as ResourceCategoryId)} style={{ ...iS, cursor: 'pointer' }}>
+                {RESOURCE_CATEGORIES.map(c => <option key={c.id} value={c.id}>{c.label}</option>)}
+              </select>
+            </div>
+            <div>
+              <label style={lS}>금액(환산금액)</label>
+              <input value={form.amount} onChange={e => set('amount', e.target.value)} placeholder="00,000원" style={iS} />
+            </div>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
+            <div>
+              <label style={lS}>기관명</label>
+              <input value={form.orgName} onChange={e => set('orgName', e.target.value)} placeholder="입력" style={iS} />
+            </div>
+            <div>
+              <label style={lS}>연계 내용(사업명)</label>
+              <input value={form.content} onChange={e => set('content', e.target.value)} placeholder="입력" style={iS} />
+            </div>
+          </div>
+
+          <div>
+            <label style={lS}>비고</label>
+            <input value={form.note} onChange={e => set('note', e.target.value)} placeholder="입력" style={iS} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ResourceModal;

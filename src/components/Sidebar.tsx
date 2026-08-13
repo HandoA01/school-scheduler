@@ -32,6 +32,7 @@ const menuItems: MenuItem[] = [
       { id: 'students-case',    label: '사례관리' },
       { id: 'students-resource',label: '자원연계' },
       { id: 'students-visit',   label: '가정방문' },
+      { id: 'students-service-status', label: '필요 서비스 현황' },
     ],
   },
   {

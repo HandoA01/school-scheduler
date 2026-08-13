@@ -1,4 +1,4 @@
-import type { ResourceRecord } from '../constants/resource';
+import { SERVICE_CATEGORY_OPTIONS, type ResourceRecord } from '../constants/resource';
 
 export interface ResourceStats {
   cash: number;
@@ -20,4 +20,14 @@ export function computeResourceStats(records: ResourceRecord[]): ResourceStats {
   const totalHeadcount = new Set(records.map(r => r.studentId).filter(Boolean)).size;
 
   return { cash, goods, invest, networkCount, grandTotal: cash + goods + invest, totalHeadcount };
+}
+
+// "3. 교내, 교외 서비스 지원 횟수" 표 - 서비스 구분별 건수
+export function computeServiceCategoryCounts(records: ResourceRecord[]): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const cat of SERVICE_CATEGORY_OPTIONS) counts[cat] = 0;
+  for (const r of records) {
+    if (r.serviceCategory) counts[r.serviceCategory] = (counts[r.serviceCategory] ?? 0) + 1;
+  }
+  return counts;
 }
