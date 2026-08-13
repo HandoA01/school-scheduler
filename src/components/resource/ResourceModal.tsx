@@ -150,7 +150,8 @@ const ResourceModal: React.FC<Props> = ({ record, isNew, students, onSave, onDel
 
           <div>
             <label style={lS}>비고</label>
-            <input value={form.note} onChange={e => set('note', e.target.value)} placeholder="입력" style={iS} />
+            <textarea value={form.note} onChange={e => set('note', e.target.value)} placeholder="입력"
+              style={{ ...iS, height: 60, resize: 'vertical' as const, lineHeight: 1.5, fontFamily: 'inherit' }} />
           </div>
         </div>
       </div>
