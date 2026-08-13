@@ -36,14 +36,17 @@ export const UpdatedBadge: React.FC<{ date: string }> = ({ date }) => !date ? nu
   <span style={{ fontSize: 11, color: 'var(--text-muted)', background: '#F4F6FA', padding: '2px 8px', borderRadius: 10 }}>최신 변경일 {date}</span>
 );
 
-export const Tooltip: React.FC<{ text: string }> = ({ text }) => {
+export const Tooltip: React.FC<{ text: string; placement?: 'default' | 'top-left' }> = ({ text, placement = 'default' }) => {
   const [show, setShow] = useState(false);
+  const boxPos: React.CSSProperties = placement === 'top-left'
+    ? { bottom: '130%', right: 0 }
+    : { top: '130%', left: 0 };
   return (
     <span style={{ position: 'relative', display: 'inline-flex' }}
       onMouseEnter={() => setShow(true)} onMouseLeave={() => setShow(false)}>
       <span style={{ fontSize: 11, color: 'var(--text-muted)', cursor: 'help' }}>(?)</span>
       {show && (
-        <div style={{ position: 'absolute', top: '130%', left: 0, zIndex: 20, width: 210, background: '#1A1A2E', color: '#fff', fontSize: 11.5, lineHeight: 1.5, padding: '8px 10px', borderRadius: 8, boxShadow: '0 4px 12px rgba(0,0,0,0.18)', whiteSpace: 'normal' }}>
+        <div style={{ position: 'absolute', ...boxPos, zIndex: 20, width: 210, background: '#1A1A2E', color: '#fff', fontSize: 11.5, lineHeight: 1.5, padding: '8px 10px', borderRadius: 8, boxShadow: '0 4px 12px rgba(0,0,0,0.18)', whiteSpace: 'normal' }}>
           {text}
         </div>
       )}

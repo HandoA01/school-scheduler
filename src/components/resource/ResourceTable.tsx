@@ -61,7 +61,7 @@ const ResourceTable: React.FC<Props> = ({ rows, onRowClick, onTogglePerformance,
             <th rowSpan={2} style={th}>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                 실적적용
-                <Tooltip text="한 개 사업에 여러명이 신청하여 선정되었을 때 사용. 5명 선정되더라도 실적은 1로 카운팅. 그래서 1명은 실적적용 '예', 4명은 '아니요'로 표시" />
+                <Tooltip placement="top-left" text="한 개 사업에 여러명이 신청하여 선정되었을 때 사용. 5명 선정되더라도 실적은 1로 카운팅. 그래서 1명은 실적적용 '예', 4명은 '아니요'로 표시" />
               </span>
             </th>
           </tr>
