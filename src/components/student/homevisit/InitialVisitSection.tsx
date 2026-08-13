@@ -84,13 +84,40 @@ export const InfoTooltip: React.FC<{ text: string }> = ({ text }) => {
 };
 
 // 선택항목(칩) 앞에 라벨을 같은 줄 왼쪽에 붙여서 보여주는 행
-// 라벨을 고정폭으로 줘야 줄마다 글자수가 달라도 그 뒤 선택칸 그리드가 항상 같은 x좌표에서 시작한다
-export const LabeledRow: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
+// 라벨을 고정폭으로 줘야 줄마다 글자수가 달라도 그 뒤 선택칸 그리드가 항상 같은 x좌표에서 시작한다.
+// width는 한 구역 안에서 라벨 길이가 들쭉날쭉할 때만 넓게 주면 되고(기본 150),
+// 주거환경처럼 라벨이 전부 4글자로 고정폭이면 폭을 줄여야 라벨-버튼 간격이 벌어져 보이지 않는다.
+export const LabeledRow: React.FC<{ label: string; children: React.ReactNode; width?: number }> = ({ label, children, width = 150 }) => (
   <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-    <span style={{ fontSize: 15, fontWeight: 600, color: '#374151', flexShrink: 0, width: 150, whiteSpace: 'nowrap' as const }}>{label}</span>
+    <span style={{ fontSize: 15, fontWeight: 600, color: '#374151', flexShrink: 0, width, whiteSpace: 'nowrap' as const }}>{label}</span>
     <div style={{ flex: 1 }}>{children}</div>
   </div>
 );
+
+// 내부/외부처럼 옵션이 2개뿐인 선택을 select로 받되, 겉모습은 SingleToggle 칩과 같게(내부=파랑, 외부=빨강)
+// + 오른쪽에 작은 화살표를 넣어 드롭다운이라는 것만 구분되게 한다.
+const chevronBg = (color: string) =>
+  `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='${encodeURIComponent(color)}' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")`;
+
+export const RoomLocationSelect: React.FC<{ value: string; onChange: (v: string) => void }> = ({ value, onChange }) => {
+  const isInside = value === '내부';
+  const isOutside = value === '외부';
+  const color = isInside ? '#3b5bdb' : isOutside ? '#ef4444' : '#9ca3af';
+  return (
+    <select value={value} onChange={e => onChange(e.target.value)}
+      style={{
+        appearance: 'none' as const, WebkitAppearance: 'none' as const,
+        padding: '5px 24px 5px 10px', borderRadius: 14, fontSize: 13.5, fontWeight: 700, fontFamily: 'inherit',
+        border: `1.5px solid ${isInside ? '#3b5bdb' : isOutside ? '#ef4444' : '#e5e7eb'}`,
+        background: isInside ? '#e7edff' : isOutside ? '#fef2f2' : '#fff',
+        color, cursor: 'pointer', outline: 'none',
+        backgroundImage: chevronBg(color), backgroundRepeat: 'no-repeat', backgroundPosition: 'right 8px center', backgroundSize: '11px',
+      }}>
+      <option value="">선택</option>
+      {ROOM_LOCATION_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
+    </select>
+  );
+};
 
 // ─── 첨부파일 ─────────────────────────────────────────────────────────────────
 
@@ -144,13 +171,13 @@ export const AttachmentsField: React.FC<SectionProps> = ({ form, set }) => {
 
 export const HousingSection: React.FC<SectionProps> = ({ form, set }) => (
   <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-    <LabeledRow label="소유형태">
+    <LabeledRow label="소유형태" width={76}>
       <SingleToggle options={HOUSING_OWNERSHIP_OPTIONS} value={form.housingOwnership ?? ''} onChange={v => set('housingOwnership', v)} />
     </LabeledRow>
-    <LabeledRow label="주택유형">
+    <LabeledRow label="주택유형" width={76}>
       <SingleToggle options={HOUSING_TYPE_OPTIONS} value={form.housingType ?? ''} onChange={v => set('housingType', v)} />
     </LabeledRow>
-    <LabeledRow label="주거시설">
+    <LabeledRow label="주거시설" width={76}>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
         <span style={{ fontSize: 14, color: '#6b7280' }}>평수(약)</span>
         <input value={form.housingPyeong ?? ''} onChange={e => set('housingPyeong', e.target.value)} placeholder="00" style={{ ...iS, ...grayInputStyle, width: 60, fontSize: 13.5, padding: '4px 10px' }} />
@@ -160,23 +187,14 @@ export const HousingSection: React.FC<SectionProps> = ({ form, set }) => (
         <input value={form.housingRoomCount ?? ''} onChange={e => set('housingRoomCount', e.target.value)} placeholder="0" style={{ ...iS, ...grayInputStyle, width: 50, fontSize: 13.5, padding: '4px 10px' }} />
         <span style={{ fontSize: 14, color: '#6b7280' }}>개</span>
         <span style={{ fontSize: 14, color: '#6b7280', marginLeft: 8 }}>주방</span>
-        <select value={form.kitchenLocation ?? ''} onChange={e => set('kitchenLocation', e.target.value)} style={{ ...iS, ...grayInputStyle, width: 78, fontSize: 13.5, padding: '4px 8px', cursor: 'pointer' }}>
-          <option value="">선택</option>
-          {ROOM_LOCATION_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
-        </select>
+        <RoomLocationSelect value={form.kitchenLocation ?? ''} onChange={v => set('kitchenLocation', v)} />
         <span style={{ fontSize: 14, color: '#6b7280' }}>욕실</span>
-        <select value={form.bathLocation ?? ''} onChange={e => set('bathLocation', e.target.value)} style={{ ...iS, ...grayInputStyle, width: 78, fontSize: 13.5, padding: '4px 8px', cursor: 'pointer' }}>
-          <option value="">선택</option>
-          {ROOM_LOCATION_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
-        </select>
+        <RoomLocationSelect value={form.bathLocation ?? ''} onChange={v => set('bathLocation', v)} />
         <span style={{ fontSize: 14, color: '#6b7280' }}>화장실</span>
-        <select value={form.toiletLocation ?? ''} onChange={e => set('toiletLocation', e.target.value)} style={{ ...iS, ...grayInputStyle, width: 78, fontSize: 13.5, padding: '4px 8px', cursor: 'pointer' }}>
-          <option value="">선택</option>
-          {ROOM_LOCATION_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
-        </select>
+        <RoomLocationSelect value={form.toiletLocation ?? ''} onChange={v => set('toiletLocation', v)} />
       </div>
     </LabeledRow>
-    <LabeledRow label="청결상태">
+    <LabeledRow label="청결상태" width={76}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
         <SingleToggle options={HOUSING_CLEANLINESS_OPTIONS} value={form.housingCleanliness ?? ''} onChange={v => set('housingCleanliness', v)} danger={HOUSING_CLEANLINESS_DANGER} />
         {form.housingCleanliness === '불량' && (
@@ -185,10 +203,10 @@ export const HousingSection: React.FC<SectionProps> = ({ form, set }) => (
         )}
       </div>
     </LabeledRow>
-    <LabeledRow label="공부환경">
+    <LabeledRow label="공부환경" width={76}>
       <MultiToggle options={STUDY_ENV_OPTIONS} value={form.studyEnvironment ?? []} onChange={v => set('studyEnvironment', v)} danger={STUDY_ENV_DANGER} />
     </LabeledRow>
-    <LabeledRow label="특이사항">
+    <LabeledRow label="특이사항" width={76}>
       <input value={form.housingNote ?? ''} onChange={e => set('housingNote', e.target.value)} placeholder="가정 내 특이한 점, 주변환경, 대중교통 접근성 등 기술" style={{ ...iS, ...grayInputStyle, fontSize: 13.5, padding: '4px 10px' }} />
     </LabeledRow>
   </div>
