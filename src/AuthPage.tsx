@@ -299,7 +299,11 @@ export default function AuthPage() {
   return (
     <div style={s.layout}>
       <LeftPanel />
-      <div style={s.right}>{content()}</div>
+      <div style={s.right}>
+        {content()}
+        {/* 회원가입은 입력칸이 많아 폼 오른쪽이 비므로 로고로 채운다 */}
+        {page === "signup" && <img src={boksilLogo} alt="복실이" style={s.signupLogo} />}
+      </div>
     </div>
   );
 }
@@ -368,6 +372,17 @@ const s: Record<string, React.CSSProperties> = {
     alignItems: "center",
     justifyContent: "center",
     padding: "48px 32px",
+    position: "relative",
+    overflow: "hidden",
+  },
+  signupLogo: {
+    position: "absolute" as const,
+    right: 40,
+    bottom: 40,
+    width: "min(300px, 26%)",
+    height: "auto",
+    pointerEvents: "none" as const,
+    userSelect: "none" as const,
   },
   formWrap: {
     width: "100%",
