@@ -6,6 +6,7 @@ import {
   type ResourceRecord, type ResourceCategoryId, type LinkStatus, type ServiceCategory,
 } from '../../constants/resource';
 import type { Student } from '../../types';
+import { computeHouseholdQualLabel } from '../../lib/householdQual';
 
 interface Props {
   record: ResourceRecord;
@@ -45,7 +46,7 @@ const ResourceModal: React.FC<Props> = ({ record, isNew, students, onSave, onDel
     setForm(prev => ({
       ...prev, studentId: s.id, name: s.name,
       grade: String(s.grade ?? ''), cls: String(s.cls ?? ''),
-      householdQual: s.householdQual || prev.householdQual,
+      householdQual: computeHouseholdQualLabel(s) || prev.householdQual,
     }));
     setSearchQuery(s.name);
     setShowDropdown(false);

@@ -11,7 +11,6 @@ import { parseStudentWorkbook, parsePromotionWorkbook, detectWorkbookKind, build
 import { auth } from '../firebase';
 import StudentFilters, { FilterState } from '../components/student/StudentFilters';
 import StudentTable from '../components/student/StudentTable';
-import StudentFormModal from './StudentFormModal';
 import StudentDetail from './StudentDetail';
 import PageTitle from '../components/PageTitle';
 import ActionButton from '../components/ActionButton';
@@ -96,6 +95,7 @@ const StudentList: React.FC = () => {
   useEffect(() => { loadStudents(); }, []);
   const [editMode, setEditMode]   = useState(false);
   const [editDraft, setEditDraft] = useState<Student[]>([]);
+  const [editingIds, setEditingIds] = useState<Set<string>>(new Set());
   const [statusTab, setStatusTab] = useState<'enrolled' | 'transfer' | 'all'>('enrolled');
   const [colPanelOpen, setColPanelOpen] = useState(false);
   const [visibleCols, setVisibleCols]   = useState<Set<string>>(new Set(ALL_COLS.map(c => c.key)));
@@ -181,14 +181,15 @@ const StudentList: React.FC = () => {
     programCount: (programParticipants[s.id] ?? 0).toString(),
   }));
 
-  const startEdit  = () => { setEditDraft(filtered.map(s => ({ ...s }))); setEditMode(true); };
+  const startEdit  = () => { setEditDraft(filtered.map(s => ({ ...s }))); setEditingIds(new Set(filtered.map(s => s.id))); setEditMode(true); };
   const saveEdit   = async () => {
     const uid = auth.currentUser?.uid;
     if (uid) {
       const all = await readData<Student & { userId: string }>('students.json');
-      const editedIds = new Set(editDraft.map(s => s.id));
-      // 수정된 학생의 기존 레코드만 제거하고 나머지는 유지
-      const rest = all.filter(s => !(editedIds.has(s.id) && (s.userId === uid || s.userId === '')));
+      // 수정 시작 시점에 편집 대상이었던 학생들의 기존 레코드만 제거하고 나머지는 유지.
+      // editDraft에서 파생시키면 삭제된 행은 editDraft에서 이미 빠져있어 제거 대상에서 누락되므로,
+      // startEdit 시점에 고정해둔 editingIds를 기준으로 삼는다.
+      const rest = all.filter(s => !(editingIds.has(s.id) && (s.userId === uid || s.userId === '')));
       const uniqueDraft = [...new Map(editDraft.map(s => [s.id, s])).values()];
       await writeData('students.json', [...rest, ...uniqueDraft.map(s => ({ ...s, userId: uid }))]);
       await loadStudents();
@@ -205,21 +206,6 @@ const StudentList: React.FC = () => {
       return cast;
     }));
   };
-
-  const addRow = () => setEditDraft(prev => [...prev, {
-    id: `s${Date.now()}`, grade: '', cls: '', num: '', name: '', gender: '남',
-    manageType: '', householdQual: '', incomeRatio: '',
-    welfare_생계: false, welfare_의료: false, welfare_주거: false, welfare_교육: false,
-    welfare_한부모: false, welfare_차상위: false, welfare_학교장: false, welfare_국가유형: false,
-    welfare_다문화: false, welfare_조손: false, welfare_특수: false, welfare_기타: false,
-    welfare_다자녀: false, welfare_탈북: false, welfare_소년소녀: false,
-    welfare_보훈대상: false, welfare_난민: false,
-    welfare_위탁: false, welfare_외국인: false,
-    risk_미달: false, risk_정서: false, risk_스마트폰: false, risk_인터넷: false,
-    risk_가족수: '', risk_형제수: '', risk_SR: false, risk_기타: false,
-    siblings: '', scholarship: false, programCount: '',
-    afterSchool: '', homeVisit: '', summary: '', enrolled: true,
-  }]);
 
   const deleteRow = (id: string) => setEditDraft(prev => prev.filter(s => s.id !== id));
   const toggleCol = (key: string) => setVisibleCols(prev => { const n = new Set(prev); n.has(key) ? n.delete(key) : n.add(key); return n; });
@@ -310,7 +296,13 @@ const StudentList: React.FC = () => {
     if (!uid) return;
 
     const buf = await file.arrayBuffer();
-    const wb = XLSX.read(buf, { type: 'array' });
+    let wb: XLSX.WorkBook;
+    try {
+      wb = XLSX.read(buf, { type: 'array' });
+    } catch (err) {
+      alert(`파일을 열 수 없습니다.\n엑셀(.xlsx) 형식으로 저장된 파일인지 확인해주세요.\n(${(err as Error).message ?? err})`);
+      return;
+    }
     const kind = detectWorkbookKind(wb);
 
     if (kind === 'promotion') await handlePromotionImport(wb, uid);
@@ -328,11 +320,6 @@ const StudentList: React.FC = () => {
 
   const handlePrint = () => {
     printSections(['student-status-print', 'student-table-print'], '학생 목록');
-  };
-
-  const handleSaved = () => {
-    loadStudents();
-    setShowCreateModal(false);
   };
 
   return (
@@ -426,13 +413,12 @@ const StudentList: React.FC = () => {
           </div>
           {editMode ? (
             <>
-              <button onClick={addRow} style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 12px', border: '0.5px solid var(--border)', borderRadius: 7, fontSize: 14, cursor: 'pointer', background: 'var(--surface-2)', color: 'var(--text)' }}>+ 행 추가</button>
               <ActionButton variant="secondary" onClick={cancelEdit}>취소</ActionButton>
               <ActionButton variant="primary" onClick={saveEdit}>저장</ActionButton>
             </>
           ) : (
             <>
-              <input ref={importFileRef} type="file" accept=".xlsx,.xls" style={{ display: 'none' }} onChange={handleImportFile} />
+              <input ref={importFileRef} type="file" accept=".xlsx,.xls,.xlsm,.csv" style={{ display: 'none' }} onChange={handleImportFile} />
               <ActionButton variant="primary" onClick={() => importFileRef.current?.click()}>학생 불러오기</ActionButton>
               <ActionButton variant="primary" onClick={startEdit}>수정</ActionButton>
             </>
@@ -458,7 +444,7 @@ const StudentList: React.FC = () => {
         />
       )}
       {showCreateModal && (
-        <StudentFormModal mode="create" onClose={() => setShowCreateModal(false)} onSaved={handleSaved} />
+        <StudentDetail studentId={null} onBack={() => setShowCreateModal(false)} onUpdated={loadStudents} />
       )}
     </div>
   );

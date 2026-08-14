@@ -93,6 +93,14 @@ export interface SiblingRef {
   id: string; studentId: string; relation: string;
 }
 
+// ─── 필요 서비스 현황 - 카테고리별 세부항목 (사용자가 추가/삭제 가능) ────────────
+export interface WelfareServiceItem {
+  id: string;
+  userId: string;
+  category: string;
+  label: string;
+}
+
 export interface MealPlan {
   semester: { breakfast: boolean; lunch: boolean; dinner: boolean };
   vacation: { breakfast: boolean; lunch: boolean; dinner: boolean };
@@ -107,7 +115,7 @@ export interface StudentDetailExtra {
   welfareServices: string[];
   migrationCountry: string;
   siblingRefs: SiblingRef[];
-  familyEnvType: '한부모' | '조손' | '일반' | '기타' | '';
+  familyEnvType: '한부모' | '조손' | '일반' | '친인척/위탁' | '보호시설(그룹홈 등)' | '';
   familyEnvSub: string;
   bedTime: string;
   wakeTime: string;
@@ -120,6 +128,24 @@ export interface StudentDetailExtra {
   schoolMemo: string;
   schoolOpinion: string;
   afterSchoolTags: string[];
+  schoolAttendance: '정상' | '지각/결석' | '';
+  schoolDisciplinary: '있음' | '없음' | '';
+  schoolPeerRelation: '좋음' | '보통' | '모름' | '';
+  schoolAcademicAchievement: '우수' | '보통' | '노력요함' | '';
+  closeFriends: string;
+  schoolLifeSatisfaction: number;
+  schoolLifeSatisfactionReason: string;
+  desiredProgram1: string;
+  desiredProgram2: string;
+  desiredProgram3: string;
+  futureGoal: string;
+  hobby: string;
+  afterSchool1Type: string;
+  afterSchool1Detail: string;
+  afterSchool2Type: string;
+  afterSchool2Detail: string;
+  afterSchool3Type: string;
+  afterSchool3Detail: string;
   welfareOpinion: string;
   teacherOpinion: string;
   note: string;

@@ -14,6 +14,7 @@ import ResourceLinkagePage from "./pages/ResourceLinkagePage";
 import SettingsPage from "./pages/SettingsPage";
 import CouncilPage from "./pages/CouncilPage";
 import RegionResourcePage from "./pages/RegionResourcePage";
+import WelfareServiceStatusPage from "./pages/WelfareServiceStatusPage";
 import { useScheduleStore } from "./store/scheduleStore";
 import { useZoomControl } from "./hooks/useZoomControl";
 import { completeApprovedHandovers, activateDueHandovers } from "./lib/handover";
@@ -21,7 +22,6 @@ import type { UserProfile } from "./types";
 
 const placeholderPages: Record<string, string> = {
   'students-case':     '사례관리',
-  'students-service-status': '필요 서비스 현황',
   'program-attend':    '출석부 관리',
   'program-budget':    '예산 관리',
   'duty':              '복무',
@@ -101,6 +101,8 @@ function App() {
         return <ResourceLinkagePage />;
       case 'students-visit':
         return <HomeVisitPage />;
+      case 'students-service-status':
+        return <WelfareServiceStatusPage />;
 
       // 협의회
       case 'network':

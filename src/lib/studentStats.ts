@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { readData } from './storage';
 import { auth } from '../firebase';
 import type { Student } from '../types';
+import { computeHouseholdQualLabel } from './householdQual';
 
 export interface StudentStats {
   total: number; 기초: number; 한부모: number; 차상위: number; 중위60: number;
@@ -22,14 +23,11 @@ const hasWelfare = (s: Student) =>
 
 export function computeStudentStats(students: Student[]): StudentStats {
   const en = students.filter(s => s.enrolled !== false);
-  const hq = (s: Student) => (s.householdQual || '');
-  const 기초 = en.filter(s => hq(s).includes('생계')).length;
-  const 한부모 = en.filter(s => hq(s).includes('한부모')).length;
-  const 차상위 = en.filter(s => hq(s).includes('차상위')).length;
-  const 중위60 = en.filter(s => {
-    if (hq(s).includes('생계') || hq(s).includes('한부모') || hq(s).includes('차상위')) return false;
-    const r = parseFloat(s.incomeRatio); return !isNaN(r) && r <= 60;
-  }).length;
+  const hq = (s: Student) => computeHouseholdQualLabel(s);
+  const 기초 = en.filter(s => hq(s) === '생계').length;
+  const 한부모 = en.filter(s => hq(s) === '한부모').length;
+  const 차상위 = en.filter(s => hq(s) === '차상위').length;
+  const 중위60 = en.filter(s => hq(s) === '60%이하').length;
   const 계 = 기초 + 한부모 + 차상위 + 중위60;
   // 비법정대상자: welfare_학교장 여부로 학교장/잠재적지원대상 양분
   const 학교장 = en.filter(s => s.welfare_학교장).length;

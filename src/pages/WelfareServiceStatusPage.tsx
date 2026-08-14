@@ -1,0 +1,172 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { X } from 'lucide-react';
+import { auth } from '../firebase';
+import { readData } from '../lib/storage';
+import { loadWelfareServiceItems, addWelfareServiceItem, removeWelfareServiceItem } from '../lib/welfareServiceItems';
+import { computeHouseholdQualLabel } from '../lib/householdQual';
+import { SERVICE_CATEGORY_OPTIONS } from '../constants/resource';
+import type { Student, WelfareServiceItem, StudentDetailExtra } from '../types';
+import PageTitle from '../components/PageTitle';
+import { thL, tdL } from './studentDetail/common';
+
+type FullStudent = Student & { detail?: StudentDetailExtra; userId?: string };
+
+const cardS: React.CSSProperties = { background: '#fff', border: '1px solid #E7E7ED', borderRadius: 12, padding: 14 };
+
+const CardHeader: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+    <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
+    <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>{children}</span>
+  </div>
+);
+
+const WelfareServiceStatusPage: React.FC = () => {
+  const [students, setStudents] = useState<FullStudent[]>([]);
+  const [items, setItems]       = useState<WelfareServiceItem[]>([]);
+  const [loading, setLoading]   = useState(true);
+  const [checked, setChecked]   = useState<Set<string>>(new Set());
+  const [editingCategory, setEditingCategory] = useState<string | null>(null);
+  const [addingCategory, setAddingCategory]   = useState<string | null>(null);
+  const [newLabel, setNewLabel] = useState('');
+
+  const load = async () => {
+    const uid = auth.currentUser?.uid;
+    if (!uid) return;
+    setLoading(true);
+    const [allStudents, welfareItems] = await Promise.all([
+      readData<FullStudent>('students.json'),
+      loadWelfareServiceItems(uid),
+    ]);
+    setStudents(allStudents.filter(s => s.userId === uid || s.userId === ''));
+    setItems(welfareItems);
+    setLoading(false);
+  };
+
+  useEffect(() => { load(); }, []);
+
+  const needsService = (s: FullStudent, label: string) =>
+    (s.detail?.welfareServices ?? []).includes(label) || (s.detail?.assessNeededSupport ?? []).includes(label);
+
+  const countFor = (label: string) => students.filter(s => needsService(s, label)).length;
+
+  const filteredStudents = useMemo(() => {
+    if (checked.size === 0) return [];
+    return students.filter(s => Array.from(checked).some(label => needsService(s, label)));
+  }, [students, checked]);
+
+  const toggleChecked = (label: string) => {
+    setChecked(prev => {
+      const next = new Set(prev);
+      if (next.has(label)) next.delete(label); else next.add(label);
+      return next;
+    });
+  };
+
+  const handleAdd = async (category: string) => {
+    const uid = auth.currentUser?.uid;
+    const label = newLabel.trim();
+    if (!uid || !label) return;
+    const next = await addWelfareServiceItem(uid, category, label);
+    setItems(next);
+    setNewLabel('');
+    setAddingCategory(null);
+  };
+
+  const handleRemove = async (id: string) => {
+    const uid = auth.currentUser?.uid;
+    if (!uid) return;
+    const next = await removeWelfareServiceItem(uid, id);
+    setItems(next);
+  };
+
+  return (
+    <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
+      <PageTitle title="필요 서비스 현황" breadcrumb={['학생관리', '필요 서비스 현황']} />
+
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,0.85fr) minmax(0,1.15fr)', gap: 16, marginTop: 16, alignItems: 'start' }}>
+        {/* 왼쪽: 검색 결과 대상 학생 */}
+        <div style={cardS}>
+          <CardHeader>검색 결과 : 대상 학생</CardHeader>
+          {loading ? (
+            <div style={{ fontSize: 13.5, color: 'var(--text-muted)' }}>불러오는 중...</div>
+          ) : checked.size === 0 ? (
+            <div style={{ fontSize: 13.5, color: 'var(--text-muted)' }}>오른쪽에서 필요서비스 항목을 선택하면 대상 학생이 표시됩니다.</div>
+          ) : (
+            <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed' }}>
+              <colgroup>
+                <col style={{ width: 56 }} /><col style={{ width: 56 }} /><col /><col style={{ width: 80 }} />
+              </colgroup>
+              <thead>
+                <tr><th style={thL}>학년</th><th style={thL}>반</th><th style={thL}>이름</th><th style={thL}>가구자격</th></tr>
+              </thead>
+              <tbody>
+                {filteredStudents.length === 0 ? (
+                  <tr><td colSpan={4} style={{ ...tdL, padding: '16px 0', color: 'var(--text-muted)' }}>해당하는 학생이 없습니다.</td></tr>
+                ) : filteredStudents.map(s => (
+                  <tr key={s.id}>
+                    <td style={tdL}>{s.grade}</td>
+                    <td style={tdL}>{s.cls}</td>
+                    <td style={tdL}>{s.name}</td>
+                    <td style={tdL}>{computeHouseholdQualLabel(s) || '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+
+        {/* 오른쪽: 필요서비스 검색 + 카테고리 관리 */}
+        <div style={cardS}>
+          <CardHeader>필요서비스 검색</CardHeader>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {SERVICE_CATEGORY_OPTIONS.map((cat, i) => {
+              const catItems = items.filter(it => it.category === cat);
+              const isEditing = editingCategory === cat;
+              const isAdding = addingCategory === cat;
+              return (
+                <div key={cat} style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: '12px 14px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <span style={{ width: 20, height: 20, borderRadius: '50%', background: '#2A6EF0', color: '#fff', fontSize: 12, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{i + 1}</span>
+                      <span style={{ fontSize: 15, fontWeight: 700 }}>{cat}</span>
+                    </div>
+                    <div style={{ display: 'flex', gap: 6 }}>
+                      <button onClick={() => setEditingCategory(isEditing ? null : cat)}
+                        style={{ padding: '4px 10px', borderRadius: 6, fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', border: `1px solid ${isEditing ? '#2A6EF0' : '#e5e7eb'}`, background: isEditing ? '#EFF4FF' : '#fff', color: isEditing ? '#2A6EF0' : 'var(--text-muted)' }}>수정</button>
+                      <button onClick={() => { setAddingCategory(isAdding ? null : cat); setNewLabel(''); }}
+                        style={{ width: 24, height: 24, borderRadius: '50%', border: '1px solid #e5e7eb', background: '#fff', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 15, lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>+</button>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 18px' }}>
+                    {catItems.map(it => (
+                      <label key={it.id} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 13, cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                        <input type="checkbox" checked={checked.has(it.label)} onChange={() => toggleChecked(it.label)} style={{ accentColor: '#2A6EF0' }} />
+                        {it.label}<span style={{ color: 'var(--text-muted)' }}>({countFor(it.label)})</span>
+                        {isEditing && (
+                          <X size={12} style={{ cursor: 'pointer', color: '#ef4444' }} onClick={() => handleRemove(it.id)} />
+                        )}
+                      </label>
+                    ))}
+                    {catItems.length === 0 && !isAdding && <span style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>등록된 항목이 없습니다.</span>}
+                  </div>
+
+                  {isAdding && (
+                    <div style={{ display: 'flex', gap: 6, marginTop: 10 }}>
+                      <input value={newLabel} onChange={e => setNewLabel(e.target.value)}
+                        onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleAdd(cat); } if (e.key === 'Escape') setAddingCategory(null); }}
+                        placeholder="새 항목 이름 입력 후 Enter" autoFocus
+                        style={{ flex: 1, padding: '6px 10px', border: '1px solid #E7E7ED', borderRadius: 7, fontSize: 13, outline: 'none', fontFamily: 'inherit' }} />
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default WelfareServiceStatusPage;

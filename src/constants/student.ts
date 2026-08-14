@@ -25,6 +25,10 @@ export const EMPTY_DETAIL = (): StudentDetailExtra => ({
   },
   familyMembers: [], housingEnv: '', familyMemo: '', homeVisitFiles: [],
   schoolLife: '', schoolMemo: '', schoolOpinion: '', afterSchoolTags: [],
+  schoolAttendance: '', schoolDisciplinary: '', schoolPeerRelation: '', schoolAcademicAchievement: '',
+  closeFriends: '', schoolLifeSatisfaction: 0, schoolLifeSatisfactionReason: '',
+  desiredProgram1: '', desiredProgram2: '', desiredProgram3: '', futureGoal: '', hobby: '',
+  afterSchool1Type: '', afterSchool1Detail: '', afterSchool2Type: '', afterSchool2Detail: '', afterSchool3Type: '', afterSchool3Detail: '',
   welfareOpinion: '', teacherOpinion: '', note: '',
   noteUpdatedAt: '', familyUpdatedAt: '', welfareOpinionUpdatedAt: '', teacherOpinionUpdatedAt: '', schoolOpinionUpdatedAt: '',
 
@@ -59,6 +63,13 @@ export const EMPTY_DETAIL = (): StudentDetailExtra => ({
   assessNeededSupport: [], assessNeededSupportOther: '',
   assessFutureAction: '', assessDate: '', assessAuthor: '',
 });
+
+// ─── 학교 영역 상수 ───────────────────────────────────────────────────────────
+
+export const SCHOOL_ATTENDANCE_OPTIONS = ['정상', '지각/결석'];
+export const SCHOOL_DISCIPLINARY_OPTIONS = ['있음', '없음'];
+export const SCHOOL_PEER_RELATION_OPTIONS = ['좋음', '보통', '모름'];
+export const SCHOOL_ACADEMIC_OPTIONS = ['우수', '보통', '노력요함'];
 
 // ─── 사정Assessment - 2. 의뢰 및 접수 경위 상수 ───────────────────────────────
 

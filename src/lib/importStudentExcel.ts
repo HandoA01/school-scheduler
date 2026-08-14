@@ -11,7 +11,10 @@ const WELFARE_HEADER_MAP: Record<string, keyof Student> = {
   '특수교육': 'welfare_특수', '난민': 'welfare_난민', '기타': 'welfare_기타',
 };
 
-const REQUIRED_HEADERS = ['학년', '반', '번호', '성명'];
+// 파일마다 문구가 조금 다른 학생자격 열의 별칭 (기본 라벨로 못 찾을 때 추가로 시도)
+const WELFARE_HEADER_ALIASES: Record<string, string[]> = {
+  '국가유형': ['국가유형', '국가유공'],
+};
 
 // 신청서 엑셀에서 앱이 실제로 값을 들고 있는 열만 내보낸다 (순번/신청구분/주민번호/
 // 심사결과/결재 등 앱에 저장하지 않는 행정 처리용 열은 애초에 포함하지 않음).
@@ -75,18 +78,84 @@ function formattedCellText(sheet: XLSX.WorkSheet, r: number, c: number, fallback
   return fallback;
 }
 
-function findHeaderRow(rows: unknown[][]): number {
-  for (let i = 0; i < rows.length; i++) {
-    const cells = (rows[i] || []).map(c => String(c ?? '').trim());
-    if (REQUIRED_HEADERS.every(h => cells.includes(h))) return i;
+function findAllIndices(cells: string[], candidates: string[]): number[] {
+  const res: number[] = [];
+  cells.forEach((c, i) => { if (matchesAny(c, candidates)) res.push(i); });
+  return res;
+}
+
+// 열 순서(위치)는 전혀 보지 않고 이름만 본다. 파일마다 "보호자_연락처"/"학부모 연락처"/"전화번호"처럼
+// 열 이름이 조금씩 달라서, 정확히 일치하는 이름이 없으면 공백·기호를 무시하고 후보 단어들로 유사 매칭한다.
+const normalizeHeader = (s: string) => s.replace(/[\s_()（）〔〕\-·./]/g, '');
+
+function findColumn(headers: string[], candidates: string[]): number {
+  const normHeaders = headers.map(normalizeHeader);
+  for (const cand of candidates) {
+    const nc = normalizeHeader(cand);
+    const i = normHeaders.findIndex(h => h === nc);
+    if (i !== -1) return i;
+  }
+  for (const cand of candidates) {
+    const nc = normalizeHeader(cand);
+    const i = normHeaders.findIndex(h => h.includes(nc));
+    if (i !== -1) return i;
   }
   return -1;
 }
 
-function findAllIndices(cells: string[], label: string): number[] {
-  const res: number[] = [];
-  cells.forEach((c, i) => { if (c === label) res.push(i); });
-  return res;
+const GUARDIAN_PHONE_CANDIDATES = ['보호자_연락처', '보호자연락처', '보호자전화번호', '학부모연락처', '학부모전화번호', '연락처', '전화번호', '휴대폰번호', '휴대전화', '핸드폰번호'];
+const ZIPCODE_CANDIDATES = ['우편번호', '우편'];
+const ADDR_CANDIDATES = ['주소', '거주지', '소재지', '자택주소'];
+const ADDR2_CANDIDATES = ['구체주소', '상세주소', '나머지주소'];
+const HOUSEHOLD_QUAL_CANDIDATES = ['가구자격'];
+const INCOME_RATIO_CANDIDATES = ['중위소득'];
+const RESIDENT_ID_CANDIDATES = ['주민번호', '주민등록번호'];
+
+// 학년/반/번호/성명은 파일 종류 판별(신청서 vs 반편성) 기준이라 정확한 이름이 특히 중요하다.
+// "성명" 대신 "학생명"을 쓰는 등 흔한 변형을 후보로 넣어둔다.
+const GRADE_HEADER_CANDIDATES = ['학년'];
+const CLASS_HEADER_CANDIDATES = ['반', '학급'];
+const NUM_HEADER_CANDIDATES = ['번호', '순번'];
+const NAME_HEADER_CANDIDATES = ['성명', '이름', '학생명', '학생성명'];
+
+const matchesAny = (cell: string, candidates: string[]): boolean => {
+  const nc = normalizeHeader(cell);
+  return candidates.some(c => nc === normalizeHeader(c));
+};
+const hasMatch = (cells: string[], candidates: string[]): boolean => cells.some(c => matchesAny(c, candidates));
+const countMatches = (cells: string[], candidates: string[]): number => cells.filter(c => matchesAny(c, candidates)).length;
+
+function findHeaderRow(rows: unknown[][]): number {
+  for (let i = 0; i < rows.length; i++) {
+    const cells = (rows[i] || []).map(c => String(c ?? '').trim());
+    if (hasMatch(cells, GRADE_HEADER_CANDIDATES) && hasMatch(cells, CLASS_HEADER_CANDIDATES) &&
+        hasMatch(cells, NUM_HEADER_CANDIDATES) && hasMatch(cells, NAME_HEADER_CANDIDATES)) return i;
+  }
+  return -1;
+}
+
+// "학생자격"처럼 여러 열을 묶는 큰 제목이 위 칸에 있고, 실제 세부 열 이름(생계급여/의료급여 등)은
+// 그 바로 아래 줄에 있는 2단 헤더 양식이 있다. 이 경우 위 줄만 보면 세부 열 이름을 전혀 못 찾는다.
+// 학년/반/번호/성명이 있는 줄(headerRowIdx) 바로 아래 줄에서, 학년/반/번호/성명 자리가 전부 비어있으면
+// "실제 데이터가 아니라 헤더 이어지는 줄"로 보고 두 줄을 합쳐 하나의 헤더로 만든다.
+function buildEffectiveHeaders(rows: unknown[][], headerRowIdx: number): { headers: string[]; dataStartRow: number } {
+  const row1 = (rows[headerRowIdx] || []).map(c => String(c ?? '').trim());
+  const gradeI = row1.findIndex(c => matchesAny(c, GRADE_HEADER_CANDIDATES));
+  const clsI = row1.findIndex(c => matchesAny(c, CLASS_HEADER_CANDIDATES));
+  const numI = row1.findIndex(c => matchesAny(c, NUM_HEADER_CANDIDATES));
+  const nameI = row1.findIndex(c => matchesAny(c, NAME_HEADER_CANDIDATES));
+
+  const row2Raw = rows[headerRowIdx + 1];
+  if (row2Raw) {
+    const row2 = row2Raw.map(c => String(c ?? '').trim());
+    const isHeaderContinuation = [gradeI, clsI, numI, nameI].every(i => i === -1 || !row2[i]);
+    if (isHeaderContinuation) {
+      const width = Math.max(row1.length, row2.length);
+      const headers = Array.from({ length: width }, (_, i) => row2[i] || row1[i] || '');
+      return { headers, dataStartRow: headerRowIdx + 2 };
+    }
+  }
+  return { headers: row1, dataStartRow: headerRowIdx + 1 };
 }
 
 function sheetRows(workbook: XLSX.WorkBook, sheetNameHint: string): { sheet: XLSX.WorkSheet; rows: unknown[][] } {
@@ -102,8 +171,8 @@ export function detectWorkbookKind(workbook: XLSX.WorkBook): 'promotion' | 'appl
   const { rows } = sheetRows(workbook, '');
   for (const row of rows) {
     const cells = (row || []).map(c => String(c ?? '').trim());
-    if (!cells.includes('반') || !cells.includes('번호') || !cells.includes('성명')) continue;
-    const gradeCount = cells.filter(c => c === '학년').length;
+    if (!hasMatch(cells, CLASS_HEADER_CANDIDATES) || !hasMatch(cells, NUM_HEADER_CANDIDATES) || !hasMatch(cells, NAME_HEADER_CANDIDATES)) continue;
+    const gradeCount = countMatches(cells, GRADE_HEADER_CANDIDATES);
     if (gradeCount >= 2) return 'promotion';
     if (gradeCount === 1) return 'application';
   }
@@ -134,24 +203,28 @@ export function parseStudentWorkbook(workbook: XLSX.WorkBook): ImportResult {
   if (headerRowIdx === -1) {
     return { students: [], skipped: 0, warnings: ['학년/반/번호/성명 헤더 행을 찾지 못했습니다. 엑셀 양식을 확인해주세요.'] };
   }
-  const headers = (rows[headerRowIdx] || []).map(c => String(c ?? '').trim());
-  const colIndex = (label: string) => headers.indexOf(label);
-  const fuzzyIndex = (part: string) => headers.findIndex(h => h.replace(/\s/g, '').includes(part));
+  const { headers, dataStartRow } = buildEffectiveHeaders(rows, headerRowIdx);
+
+  const addr1Idx = findColumn(headers, ADDR_CANDIDATES);
+  const addr2IdxRaw = findColumn(headers, ADDR2_CANDIDATES);
+  // '주소'가 '구체주소' 같은 열에도 부분일치해 addr1/addr2가 같은 열을 중복으로 가리킬 수 있어 방지
+  const addr2Idx = addr2IdxRaw === addr1Idx ? -1 : addr2IdxRaw;
 
   const idx = {
-    grade: colIndex('학년'), cls: colIndex('반'), num: colIndex('번호'), name: colIndex('성명'),
-    residentId: colIndex('주민번호'),
-    householdQual: colIndex('가구자격'),
-    incomeRatio: fuzzyIndex('중위소득'),
-    guardianPhone: colIndex('보호자_연락처'),
-    zipCode: colIndex('우편번호'),
-    addr1: colIndex('주소'),
-    addr2: headers.findIndex(h => h.includes('구체주소')),
+    grade: findColumn(headers, GRADE_HEADER_CANDIDATES), cls: findColumn(headers, CLASS_HEADER_CANDIDATES),
+    num: findColumn(headers, NUM_HEADER_CANDIDATES), name: findColumn(headers, NAME_HEADER_CANDIDATES),
+    residentId: findColumn(headers, RESIDENT_ID_CANDIDATES),
+    householdQual: findColumn(headers, HOUSEHOLD_QUAL_CANDIDATES),
+    incomeRatio: findColumn(headers, INCOME_RATIO_CANDIDATES),
+    guardianPhone: findColumn(headers, GUARDIAN_PHONE_CANDIDATES),
+    zipCode: findColumn(headers, ZIPCODE_CANDIDATES),
+    addr1: addr1Idx,
+    addr2: addr2Idx,
   };
 
   const welfareIdx = Object.entries(WELFARE_HEADER_MAP)
-    .map(([label, field]) => [colIndex(label), field] as [number, keyof Student]);
-  welfareIdx.forEach(([i, field]) => { if (i === -1) warnings.push(`'${field}'에 대응하는 열을 찾지 못해 건너뜁니다.`); });
+    .map(([label, field]) => [findColumn(headers, WELFARE_HEADER_ALIASES[label] ?? [label]), field, label] as [number, keyof Student, string]);
+  welfareIdx.forEach(([i, , label]) => { if (i === -1) warnings.push(`'${label}'에 대응하는 열을 찾지 못해 건너뜁니다.`); });
 
   if (idx.householdQual === -1) warnings.push("'가구자격' 열을 찾지 못했습니다.");
   if (idx.incomeRatio === -1) warnings.push("'중위소득(%)' 열을 찾지 못했습니다.");
@@ -159,7 +232,7 @@ export function parseStudentWorkbook(workbook: XLSX.WorkBook): ImportResult {
   const students: ParsedStudent[] = [];
   let skipped = 0;
 
-  for (let r = headerRowIdx + 1; r < rows.length; r++) {
+  for (let r = dataStartRow; r < rows.length; r++) {
     const row = (rows[r] || []) as unknown[];
     const cell = (i: number) => (i === -1 ? '' : String(row[i] ?? '').trim());
 
@@ -195,7 +268,13 @@ export function parseStudentWorkbook(workbook: XLSX.WorkBook): ImportResult {
 
     if (birthDate) student.birthDate = birthDate;
 
-    welfareIdx.forEach(([i, field]) => { if (i !== -1 && cell(i)) (student as any)[field] = true; });
+    // 신청서 양식은 O(선택)/X(비선택)로 표시되는데, 값이 있으면 무조건 체크로 처리하면 X도 체크되어버린다.
+    // X(전각 X 포함)만 명시적으로 미체크 처리하고, 그 외 값(O, ●, ㅇ 등)이 있으면 체크로 본다.
+    welfareIdx.forEach(([i, field]) => {
+      if (i === -1) return;
+      const v = cell(i);
+      if (v && v.toUpperCase() !== 'X' && v !== 'Ｘ') (student as any)[field] = true;
+    });
 
     if (guardianPhone || zipCode || address || cls || num) {
       const g = Number(grade) || 0;
@@ -234,8 +313,8 @@ export function parsePromotionWorkbook(workbook: XLSX.WorkBook): PromotionResult
   let headers: string[] = [];
   for (let i = 0; i < rows.length; i++) {
     const cells = (rows[i] || []).map(c => String(c ?? '').trim());
-    const gradeCount = cells.filter(c => c === '학년').length;
-    if (gradeCount >= 2 && cells.includes('반') && cells.includes('번호') && cells.includes('성명')) {
+    const gradeCount = countMatches(cells, GRADE_HEADER_CANDIDATES);
+    if (gradeCount >= 2 && hasMatch(cells, CLASS_HEADER_CANDIDATES) && hasMatch(cells, NUM_HEADER_CANDIDATES) && hasMatch(cells, NAME_HEADER_CANDIDATES)) {
       headerRowIdx = i; headers = cells; break;
     }
   }
@@ -243,10 +322,10 @@ export function parsePromotionWorkbook(workbook: XLSX.WorkBook): PromotionResult
     return { rows: [], warnings: ['반편성내역 헤더 행(이전반/진급학적)을 찾지 못했습니다. 엑셀 양식을 확인해주세요.'] };
   }
 
-  const gradeIdxs = findAllIndices(headers, '학년');
-  const clsIdxs = findAllIndices(headers, '반');
-  const numIdxs = findAllIndices(headers, '번호');
-  const nameIdxs = findAllIndices(headers, '성명');
+  const gradeIdxs = findAllIndices(headers, GRADE_HEADER_CANDIDATES);
+  const clsIdxs = findAllIndices(headers, CLASS_HEADER_CANDIDATES);
+  const numIdxs = findAllIndices(headers, NUM_HEADER_CANDIDATES);
+  const nameIdxs = findAllIndices(headers, NAME_HEADER_CANDIDATES);
 
   const warnings: string[] = [];
   if (gradeIdxs.length < 2 || clsIdxs.length < 2 || numIdxs.length < 2 || nameIdxs.length < 2) {
