@@ -8,7 +8,7 @@ import {
   ASSESS_A_PSYCH_TEST_OPTIONS, ASSESS_A_DIFFICULTY_OPTIONS, ASSESS_A_FAMILY_ISSUE_OPTIONS, ASSESS_A_WELFARE_NEED_OPTIONS,
   ASSESS_A_STUDENT_STRENGTH_OPTIONS, ASSESS_A_ENV_RESOURCE_OPTIONS,
 } from '../../constants/student';
-import { cardS, inputS, labelS, thL, tdL, grayBoxS, formatPhone, CardTitle, CheckCell, MealResolutionFields, WelfareServicePicker } from './common';
+import { cardS, inputS, labelS, thL, tdL, grayBoxS, formatPhone, CardTitle, CheckCell, MealResolutionFields, WelfareServicePicker, type WelfareServiceCategoryGroup } from './common';
 
 // 사정Assessment 드롭다운(가형/나형과 동일한 하늘색 알약 스타일)
 const pillSelectS: React.CSSProperties = { padding: '4px 10px', fontSize: 12.5, fontWeight: 600, border: 'none', borderRadius: 8, background: '#EFF4FF', color: '#2A6EF0', cursor: 'pointer', fontFamily: 'inherit', outline: 'none' };
@@ -333,10 +333,11 @@ export const FamilyAfterSchoolSection: React.FC<AssessmentSectionProps> = ({ det
 
 interface ComprehensiveAssessmentSectionProps extends AssessmentSectionProps {
   onTypeChange: (v: StudentDetailExtra['assessmentType']) => void;
+  welfareCategories: WelfareServiceCategoryGroup[];
 }
 
 // 판정 — 가형/나형 공용
-const VerdictBlock: React.FC<AssessmentSectionProps> = ({ detail, editMode, setDetail }) => {
+const VerdictBlock: React.FC<AssessmentSectionProps & { welfareCategories: WelfareServiceCategoryGroup[] }> = ({ detail, editMode, setDetail, welfareCategories }) => {
   return (
     <div style={{ background: '#F9FAFB', border: '1px solid #E7E7ED', borderRadius: 10, marginTop: 4, padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -346,7 +347,7 @@ const VerdictBlock: React.FC<AssessmentSectionProps> = ({ detail, editMode, setD
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
         <span style={{ fontSize: 13, fontWeight: 700, flexShrink: 0, whiteSpace: 'nowrap' }}>학생에게 필요한 지원</span>
         <div style={{ flex: 1, background: '#fff', border: '1px solid #E7E7ED', borderRadius: 8, padding: '8px 12px' }}>
-          <WelfareServicePicker tags={detail.assessNeededSupport} editable={editMode} onChange={t => setDetail('assessNeededSupport', t)} />
+          <WelfareServicePicker categories={welfareCategories} tags={detail.assessNeededSupport} editable={editMode} onChange={t => setDetail('assessNeededSupport', t)} />
         </div>
       </div>
 
@@ -525,7 +526,7 @@ const TypeATable: React.FC<AssessmentSectionProps> = ({ detail, editMode, setDet
   );
 };
 
-export const ComprehensiveAssessmentSection: React.FC<ComprehensiveAssessmentSectionProps> = ({ detail, editMode, setDetail, onTypeChange }) => (
+export const ComprehensiveAssessmentSection: React.FC<ComprehensiveAssessmentSectionProps> = ({ detail, editMode, setDetail, onTypeChange, welfareCategories }) => (
   <div style={cardS}>
     <CardTitle right={
       <AssessTypeDropdown value={detail.assessmentType || '나형'} onChange={onTypeChange} />
@@ -575,6 +576,6 @@ export const ComprehensiveAssessmentSection: React.FC<ComprehensiveAssessmentSec
       </div>
     )}
 
-    <VerdictBlock detail={detail} editMode={editMode} setDetail={setDetail} />
+    <VerdictBlock detail={detail} editMode={editMode} setDetail={setDetail} welfareCategories={welfareCategories} />
   </div>
 );

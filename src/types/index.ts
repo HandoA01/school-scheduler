@@ -93,6 +93,14 @@ export interface SiblingRef {
   id: string; studentId: string; relation: string;
 }
 
+// ─── 필요 서비스 현황 - 카테고리별 세부항목 (사용자가 추가/삭제 가능) ────────────
+export interface WelfareServiceItem {
+  id: string;
+  userId: string;
+  category: string;
+  label: string;
+}
+
 export interface MealPlan {
   semester: { breakfast: boolean; lunch: boolean; dinner: boolean };
   vacation: { breakfast: boolean; lunch: boolean; dinner: boolean };

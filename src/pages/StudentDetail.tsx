@@ -19,6 +19,7 @@ import { RESOURCE_CATEGORIES, type ResourceRecord } from '../constants/resource'
 import { RELATION_OPTIONS } from '../constants/counseling';
 import FilePreviewModal from '../components/FilePreviewModal';
 import ActionButton from '../components/ActionButton';
+import { loadWelfareServiceItems, groupByCategory } from '../lib/welfareServiceItems';
 
 type FullStudent = Student & Partial<StudentFormData> & { userId?: string };
 type PageTab = 'basic' | 'assessment' | 'plan' | 'midcheck' | 'eval';
@@ -105,6 +106,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
   const [programs, setPrograms]   = useState<ProgramRecord[]>([]);
   const [counseling, setCounseling] = useState<CounselingRecord[]>([]);
   const [studentDirectory, setStudentDirectory] = useState<FullStudent[]>([]);
+  const [welfareCategories, setWelfareCategories] = useState<{ label: string; items: string[] }[]>([]);
 
   const [activeGrade, setActiveGrade]     = useState(1);
   const [familyTab, setFamilyTab]         = useState('가족관계');
@@ -115,12 +117,14 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
     const uid = auth.currentUser?.uid;
     if (!uid) return;
     setLoading(true);
-    const [allStudents, allRes, allProgs, allCouns] = await Promise.all([
+    const [allStudents, allRes, allProgs, allCouns, welfareItems] = await Promise.all([
       readData<FullStudent>('students.json'),
       readData<ResourceRecord & { userId: string }>('resources.json'),
       readData<ProgramRecord>('programs.json'),
       readData<CounselingRecord>('counseling.json'),
+      loadWelfareServiceItems(uid),
     ]);
+    setWelfareCategories(groupByCategory(welfareItems));
     const found = allStudents.find(s => s.id === studentId) ?? null;
     setRecord(found);
     setActiveGrade(found?.currentGrade ?? Number(found?.grade) ?? 1);
@@ -428,7 +432,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <span style={{ fontSize: 12, fontWeight: 700, flexShrink: 0 }}>필요 복지서비스</span>
-                  <WelfareServicePicker tags={detail.welfareServices} editable={editMode} onChange={t => setDetail('welfareServices', t)} />
+                  <WelfareServicePicker categories={welfareCategories} tags={detail.welfareServices} editable={editMode} onChange={t => setDetail('welfareServices', t)} />
                 </div>
             </div>
 
@@ -1045,7 +1049,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
               <FamilyAfterSchoolSection detail={detail} editMode={editMode} setDetail={setDetail} />
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <ComprehensiveAssessmentSection detail={detail} editMode={editMode} setDetail={setDetail} onTypeChange={handleAssessmentTypeChange} />
+              <ComprehensiveAssessmentSection detail={detail} editMode={editMode} setDetail={setDetail} onTypeChange={handleAssessmentTypeChange} welfareCategories={welfareCategories} />
             </div>
           </div>
         )}

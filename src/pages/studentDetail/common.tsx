@@ -220,15 +220,9 @@ export const TagList: React.FC<{ tags: string[]; editable: boolean; color?: stri
   );
 };
 
-export const WELFARE_SERVICE_CATEGORIES: { label: string; items: string[] }[] = [
-  { label: '경제, 생활지원', items: ['장학금 및 후원금 지원', '긴급생활지원', '교통비 지원', '생필품 지원', '도시락지원', '의류·신발 지원'] },
-  { label: '의료, 건강지원', items: ['병원진료', '건강검진', '예방접종', '약제비 지원', '치과진료', '안경지원'] },
-  { label: '교육, 학습지원', items: ['기초학력 지원', '학습멘토링', '학습코칭', '방과후 돌봄', '교재·교구 지원', '학습용품 지원', '진로·진학 상담', '교육비 지원'] },
-  { label: '심리정서, 가족지원', items: ['개인상담', '집단상담', '심리검사', '언어치료', '놀이치료', '미술치료', '부모상담', '부모교육', '가족상담', '양육코칭', '가족관계 향상 프로그램'] },
-  { label: '문화,체험지원', items: ['문화예술 관람', '체험학습', '진로체험', '체육활동', '캠프', '가족문화체험', '체험비 지원'] },
-];
+export interface WelfareServiceCategoryGroup { label: string; items: string[] }
 
-const WelfareServiceModal: React.FC<{ tags: string[]; onSave: (tags: string[]) => void; onClose: () => void }> = ({ tags, onSave, onClose }) => {
+const WelfareServiceModal: React.FC<{ categories: WelfareServiceCategoryGroup[]; tags: string[]; onSave: (tags: string[]) => void; onClose: () => void }> = ({ categories, tags, onSave, onClose }) => {
   const [selected, setSelected] = useState<string[]>(tags);
   const toggle = (item: string) => setSelected(p => p.includes(item) ? p.filter(v => v !== item) : [...p, item]);
   return (
@@ -247,7 +241,7 @@ const WelfareServiceModal: React.FC<{ tags: string[]; onSave: (tags: string[]) =
         <div style={{ padding: '0 28px 28px' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', border: '1px solid #1a1a2e' }}>
             <tbody>
-              {WELFARE_SERVICE_CATEGORIES.map((cat, i) => (
+              {categories.map((cat, i) => (
                 <tr key={cat.label}>
                   <td style={{ border: '1px solid #1a1a2e', padding: '10px 12px', fontWeight: 700, fontSize: 13.5, width: 150, verticalAlign: 'middle' }}>{i + 1}. {cat.label}</td>
                   <td style={{ border: '1px solid #1a1a2e', padding: '10px 12px' }}>
@@ -270,7 +264,7 @@ const WelfareServiceModal: React.FC<{ tags: string[]; onSave: (tags: string[]) =
   );
 };
 
-export const WelfareServicePicker: React.FC<{ tags: string[]; editable: boolean; onChange?: (tags: string[]) => void }> = ({ tags, editable, onChange }) => {
+export const WelfareServicePicker: React.FC<{ categories: WelfareServiceCategoryGroup[]; tags: string[]; editable: boolean; onChange?: (tags: string[]) => void }> = ({ categories, tags, editable, onChange }) => {
   const [open, setOpen] = useState(false);
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
@@ -286,7 +280,7 @@ export const WelfareServicePicker: React.FC<{ tags: string[]; editable: boolean;
       )}
       {tags.length === 0 && !editable && <span style={{ fontSize: 13, color: '#A0A0B8' }}>—</span>}
       {open && onChange && (
-        <WelfareServiceModal tags={tags} onSave={t => { onChange(t); setOpen(false); }} onClose={() => setOpen(false)} />
+        <WelfareServiceModal categories={categories} tags={tags} onSave={t => { onChange(t); setOpen(false); }} onClose={() => setOpen(false)} />
       )}
     </div>
   );
