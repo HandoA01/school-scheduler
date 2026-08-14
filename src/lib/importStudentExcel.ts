@@ -111,6 +111,10 @@ const HOUSEHOLD_QUAL_CANDIDATES = ['가구자격'];
 const INCOME_RATIO_CANDIDATES = ['중위소득'];
 const RESIDENT_ID_CANDIDATES = ['주민번호', '주민등록번호'];
 
+// 학생자격 O/X 열에서 "미체크"로 흔히 쓰이는 표기들. 이 중 하나와 (공백 무시하고) 일치하면 미체크로 본다.
+const UNCHECKED_MARKERS = ['X', 'Ｘ', '0', 'N', 'NO', 'FALSE', '아니오', '미체크', '미선택', '해당없음'];
+const isUncheckedMarker = (v: string): boolean => UNCHECKED_MARKERS.includes(v.trim().toUpperCase());
+
 // 학년/반/번호/성명은 파일 종류 판별(신청서 vs 반편성) 기준이라 정확한 이름이 특히 중요하다.
 // "성명" 대신 "학생명"을 쓰는 등 흔한 변형을 후보로 넣어둔다.
 const GRADE_HEADER_CANDIDATES = ['학년'];
@@ -296,11 +300,12 @@ export function parseStudentWorkbook(workbook: XLSX.WorkBook): ImportResult {
     if (birthDate) student.birthDate = birthDate;
 
     // 신청서 양식은 O(선택)/X(비선택)로 표시되는데, 값이 있으면 무조건 체크로 처리하면 X도 체크되어버린다.
-    // X(전각 X 포함)만 명시적으로 미체크 처리하고, 그 외 값(O, ●, ㅇ 등)이 있으면 체크로 본다.
+    // 미체크로 흔히 쓰이는 표기(X, 0, N, FALSE 등)만 명시적으로 미체크 처리하고,
+    // 그 외 값(O, ●, ㅇ, V, 1 등)이 있으면 체크로 본다.
     welfareIdx.forEach(([i, field]) => {
       if (i === -1) return;
       const v = cell(i);
-      if (v && v.toUpperCase() !== 'X' && v !== 'Ｘ') (student as any)[field] = true;
+      if (v && !isUncheckedMarker(v)) (student as any)[field] = true;
     });
 
     if (guardianPhone || zipCode || address || cls || num) {
