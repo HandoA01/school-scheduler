@@ -11,7 +11,6 @@ import { parseStudentWorkbook, parsePromotionWorkbook, detectWorkbookKind, build
 import { auth } from '../firebase';
 import StudentFilters, { FilterState } from '../components/student/StudentFilters';
 import StudentTable from '../components/student/StudentTable';
-import StudentFormModal from './StudentFormModal';
 import StudentDetail from './StudentDetail';
 import PageTitle from '../components/PageTitle';
 import ActionButton from '../components/ActionButton';
@@ -206,21 +205,6 @@ const StudentList: React.FC = () => {
     }));
   };
 
-  const addRow = () => setEditDraft(prev => [...prev, {
-    id: `s${Date.now()}`, grade: '', cls: '', num: '', name: '', gender: '남',
-    manageType: '', householdQual: '', incomeRatio: '',
-    welfare_생계: false, welfare_의료: false, welfare_주거: false, welfare_교육: false,
-    welfare_한부모: false, welfare_차상위: false, welfare_학교장: false, welfare_국가유형: false,
-    welfare_다문화: false, welfare_조손: false, welfare_특수: false, welfare_기타: false,
-    welfare_다자녀: false, welfare_탈북: false, welfare_소년소녀: false,
-    welfare_보훈대상: false, welfare_난민: false,
-    welfare_위탁: false, welfare_외국인: false,
-    risk_미달: false, risk_정서: false, risk_스마트폰: false, risk_인터넷: false,
-    risk_가족수: '', risk_형제수: '', risk_SR: false, risk_기타: false,
-    siblings: '', scholarship: false, programCount: '',
-    afterSchool: '', homeVisit: '', summary: '', enrolled: true,
-  }]);
-
   const deleteRow = (id: string) => setEditDraft(prev => prev.filter(s => s.id !== id));
   const toggleCol = (key: string) => setVisibleCols(prev => { const n = new Set(prev); n.has(key) ? n.delete(key) : n.add(key); return n; });
 
@@ -330,11 +314,6 @@ const StudentList: React.FC = () => {
     printSections(['student-status-print', 'student-table-print'], '학생 목록');
   };
 
-  const handleSaved = () => {
-    loadStudents();
-    setShowCreateModal(false);
-  };
-
   return (
     <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
       <PageTitle title="학생정보" breadcrumb={['학생관리', '학생정보']} actions={<>
@@ -426,7 +405,6 @@ const StudentList: React.FC = () => {
           </div>
           {editMode ? (
             <>
-              <button onClick={addRow} style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 12px', border: '0.5px solid var(--border)', borderRadius: 7, fontSize: 14, cursor: 'pointer', background: 'var(--surface-2)', color: 'var(--text)' }}>+ 행 추가</button>
               <ActionButton variant="secondary" onClick={cancelEdit}>취소</ActionButton>
               <ActionButton variant="primary" onClick={saveEdit}>저장</ActionButton>
             </>
@@ -458,7 +436,7 @@ const StudentList: React.FC = () => {
         />
       )}
       {showCreateModal && (
-        <StudentFormModal mode="create" onClose={() => setShowCreateModal(false)} onSaved={handleSaved} />
+        <StudentDetail studentId={null} onBack={() => setShowCreateModal(false)} onUpdated={loadStudents} />
       )}
     </div>
   );

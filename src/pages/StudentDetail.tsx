@@ -25,10 +25,27 @@ type FullStudent = Student & Partial<StudentFormData> & { userId?: string };
 type PageTab = 'basic' | 'assessment' | 'plan' | 'midcheck' | 'eval';
 
 interface Props {
-  studentId: string;
+  studentId: string | null; // null이면 신규 학생 입력 모드
   onBack: () => void;
   onUpdated: () => void;
 }
+
+const EMPTY_NEW_STUDENT = (): FullStudent => ({
+  id: '', grade: '1', cls: '', num: '', name: '', gender: '남',
+  manageType: '', householdQual: '', incomeRatio: '',
+  welfare_생계: false, welfare_의료: false, welfare_주거: false, welfare_교육: false,
+  welfare_한부모: false, welfare_차상위: false, welfare_학교장: false, welfare_국가유형: false,
+  welfare_다문화: false, welfare_조손: false, welfare_특수: false, welfare_기타: false,
+  welfare_다자녀: false, welfare_탈북: false, welfare_소년소녀: false,
+  welfare_보훈대상: false, welfare_난민: false,
+  welfare_위탁: false, welfare_외국인: false,
+  risk_미달: false, risk_정서: false, risk_스마트폰: false, risk_인터넷: false,
+  risk_가족수: '', risk_형제수: '', risk_SR: false, risk_기타: false,
+  siblings: '', scholarship: false, programCount: '',
+  afterSchool: '', homeVisit: '', summary: '', enrolled: true,
+  currentGrade: 1, gradeData: { 1: { ...EMPTY_GRADE_INFO } },
+  detail: EMPTY_DETAIL(),
+});
 
 // 사례관리(W'er/Agt) 또는 프로그램관리(PM) 역할이 선택된 경우에만 계획/중간점검/평가 탭 노출
 const BASE_PAGE_TABS: Array<{ key: PageTab; label: string; minHeight: number }> = [
@@ -96,6 +113,7 @@ const inputGrayS: React.CSSProperties = { ...inputS, padding: '5px 12px', fontSi
 // ─── 메인 컴포넌트 ───────────────────────────────────────────────────────────────
 
 export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
+  const isNew = studentId === null;
   const [record, setRecord]   = useState<FullStudent | null>(null);
   const [draft, setDraft]     = useState<FullStudent | null>(null);
   const [editMode, setEditMode] = useState(false);
@@ -125,13 +143,27 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
       loadWelfareServiceItems(uid),
     ]);
     setWelfareCategories(groupByCategory(welfareItems));
+    setStudentDirectory(allStudents.filter(s => (s as any).userId === uid || (s as any).userId === ''));
+
+    if (isNew) {
+      const fresh = EMPTY_NEW_STUDENT();
+      setRecord(fresh);
+      setDraft(fresh);
+      setEditMode(true);
+      setActiveGrade(1);
+      setResources([]);
+      setPrograms([]);
+      setCounseling([]);
+      setLoading(false);
+      return;
+    }
+
     const found = allStudents.find(s => s.id === studentId) ?? null;
     setRecord(found);
     setActiveGrade(found?.currentGrade ?? Number(found?.grade) ?? 1);
     setResources(allRes.filter(r => (r.userId === uid || r.userId === '') && r.studentId === studentId));
     setPrograms(allProgs.filter(p => (p.userId === uid || p.userId === '') && p.participantStudentIds?.includes(studentId)));
     setCounseling(allCouns.filter(c => c.userId === uid && found && c.studentName === found.name));
-    setStudentDirectory(allStudents.filter(s => (s as any).userId === uid || (s as any).userId === ''));
     setLoading(false);
   };
 
@@ -149,12 +181,14 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
     if (!draft) return;
     setSaving(true);
     try {
+      const uid = auth.currentUser?.uid;
       const all = await readData<FullStudent>('students.json');
       const now = new Date().toISOString().slice(0, 10);
       const curGrade = draft.currentGrade ?? activeGrade;
       const curGd = draft.gradeData?.[curGrade] ?? EMPTY_GRADE_INFO;
       const merged: FullStudent = {
         ...draft,
+        id: isNew ? `s${Date.now()}` : draft.id,
         contact: curGd.guardianPhone ?? '',
         studentPhone: curGd.studentPhone ?? '',
         detail: {
@@ -167,11 +201,16 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
           schoolOpinionUpdatedAt: draft.detail?.schoolOpinion !== record?.detail?.schoolOpinion ? now : (draft.detail?.schoolOpinionUpdatedAt || ''),
         },
       };
-      await writeData('students.json', all.map(s => s.id === studentId ? { ...s, ...merged } : s));
+      if (isNew) {
+        await writeData('students.json', [...all, { ...merged, userId: uid }]);
+      } else {
+        await writeData('students.json', all.map(s => s.id === studentId ? { ...s, ...merged } : s));
+      }
       setRecord(merged);
       setDraft(null);
       setEditMode(false);
       onUpdated();
+      if (isNew) onBack();
     } finally {
       setSaving(false);
     }
@@ -303,12 +342,14 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
       <div id="student-detail-print-area" style={{ padding: '24px 40px 20px 28px', pointerEvents: 'none' }}>
         <div style={{ display: 'flex', flexDirection: 'column', flexShrink: 0, height: 60, boxSizing: 'border-box', pointerEvents: 'auto' }}>
           <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
-            <span onClick={handleClose} style={{ fontSize: 22, fontWeight: 700, color: 'var(--text)', cursor: 'pointer', lineHeight: 1 }}>학생세부정보</span>
+            <span onClick={handleClose} style={{ fontSize: 22, fontWeight: 700, color: 'var(--text)', cursor: 'pointer', lineHeight: 1 }}>{isNew ? '학생 신규입력' : '학생세부정보'}</span>
             <span style={{ fontSize: 14, color: 'var(--text-muted)', marginLeft: 12, lineHeight: 1 }}>
-              <span onClick={handleClose} style={{ cursor: 'pointer' }}>학생관리</span> {'>'} <span onClick={handleClose} style={{ cursor: 'pointer' }}>학생정보</span> {'>'} {cur.name}
+              <span onClick={handleClose} style={{ cursor: 'pointer' }}>학생관리</span> {'>'} <span onClick={handleClose} style={{ cursor: 'pointer' }}>학생정보</span> {'>'} {isNew ? '신규입력' : cur.name}
             </span>
             <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
-              {editMode ? (
+              {isNew ? (
+                <ActionButton variant="primary" onClick={handleSave} disabled={saving}>{saving ? '저장 중...' : '저장'}</ActionButton>
+              ) : editMode ? (
                 <>
                   <ActionButton variant="secondary" onClick={cancelEdit}>취소</ActionButton>
                   <ActionButton variant="primary" onClick={handleSave} disabled={saving}>{saving ? '저장 중...' : '저장'}</ActionButton>
@@ -368,7 +409,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
                     </div>
                     <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{cur.gender} · {age !== null ? `${age}세` : '나이 미상'}{cur.birthDate ? `(${cur.birthDate})` : ''}</span>
                     <div style={{ height: 8 }} />
-                    <SiblingPicker refs={detail.siblingRefs} editable={editMode} students={studentDirectory} selfId={studentId} onChange={t => setDetail('siblingRefs', t)} />
+                    <SiblingPicker refs={detail.siblingRefs} editable={editMode} students={studentDirectory} selfId={studentId ?? ''} onChange={t => setDetail('siblingRefs', t)} />
                   </div>
 
                   <div style={{ width: 1, background: '#E7E7ED', flexShrink: 0 }} />
@@ -740,7 +781,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
                     <tbody>
                       {programs.slice().sort((a, b) => b.year.localeCompare(a.year)).map(p => {
                         const total = (p.sessionDates || []).filter(Boolean).length;
-                        const attended = (p.attendance?.[studentId] || []).filter(Boolean).length;
+                        const attended = (p.attendance?.[studentId ?? ''] || []).filter(Boolean).length;
                         return (
                           <tr key={p.id}>
                             <td style={tdL}>{p.year}</td>
@@ -977,7 +1018,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
                       </div>
                       <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{cur.gender} · {age !== null ? `${age}세` : '나이 미상'}{cur.birthDate ? `(${cur.birthDate})` : ''}</span>
                       <div style={{ height: 8 }} />
-                      <SiblingPicker refs={detail.siblingRefs} editable={false} students={studentDirectory} selfId={studentId} onChange={() => {}} />
+                      <SiblingPicker refs={detail.siblingRefs} editable={false} students={studentDirectory} selfId={studentId ?? ''} onChange={() => {}} />
                     </div>
 
                     <div style={{ width: 1, background: '#E7E7ED', flexShrink: 0 }} />
