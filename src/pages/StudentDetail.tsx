@@ -47,6 +47,13 @@ const EMPTY_NEW_STUDENT = (): FullStudent => ({
   detail: EMPTY_DETAIL(),
 });
 
+const formatBirthDate = (v: string) => {
+  const d = v.replace(/\D/g, '').slice(0, 8);
+  if (d.length <= 4) return d;
+  if (d.length <= 6) return `${d.slice(0, 4)}-${d.slice(4)}`;
+  return `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}`;
+};
+
 // 사례관리(W'er/Agt) 또는 프로그램관리(PM) 역할이 선택된 경우에만 계획/중간점검/평가 탭 노출
 const BASE_PAGE_TABS: Array<{ key: PageTab; label: string; minHeight: number }> = [
   { key: 'basic', label: '기본정보', minHeight: 140 },
@@ -404,10 +411,31 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
                 <div style={{ display: 'flex', gap: 14 }}>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 4, justifyContent: 'center', minWidth: 100, flexShrink: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <span style={{ fontSize: 20, fontWeight: 800 }}>{cur.name}</span>
+                      {editMode ? (
+                        <>
+                          <input value={cur.name} onChange={e => setField('name', e.target.value)} placeholder="이름"
+                            style={{ ...inputS, fontSize: 18, fontWeight: 800, width: 90, padding: '3px 6px' }} />
+                          <input value={cur.cls} onChange={e => setField('cls', e.target.value)} placeholder="반"
+                            style={{ ...inputS, fontSize: 13, width: 40, padding: '3px 6px' }} />
+                        </>
+                      ) : (
+                        <span style={{ fontSize: 20, fontWeight: 800 }}>{cur.name}</span>
+                      )}
                       {gd.role && <span style={{ padding: '2px 9px', borderRadius: 6, fontSize: 11.5, fontWeight: 700, background: '#2A6EF0', color: '#fff' }}>{gd.role}</span>}
                     </div>
-                    <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{cur.gender} · {age !== null ? `${age}세` : '나이 미상'}{cur.birthDate ? `(${cur.birthDate})` : ''}</span>
+                    {editMode ? (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                        <select value={cur.gender ?? '남'} onChange={e => setField('gender', e.target.value as FullStudent['gender'])}
+                          style={{ ...inputS, padding: '2px 4px', fontSize: 12, width: 48 }}>
+                          <option value="남">남</option>
+                          <option value="여">여</option>
+                        </select>
+                        <input value={cur.birthDate ?? ''} onChange={e => setField('birthDate', formatBirthDate(e.target.value))} placeholder="생년월일(0000-00-00)"
+                          style={{ ...inputS, padding: '2px 6px', fontSize: 12, width: 108 }} maxLength={10} />
+                      </div>
+                    ) : (
+                      <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{cur.gender} · {age !== null ? `${age}세` : '나이 미상'}{cur.birthDate ? `(${cur.birthDate})` : ''}</span>
+                    )}
                     <div style={{ height: 8 }} />
                     <SiblingPicker refs={detail.siblingRefs} editable={editMode} students={studentDirectory} selfId={studentId ?? ''} onChange={t => setDetail('siblingRefs', t)} />
                   </div>
