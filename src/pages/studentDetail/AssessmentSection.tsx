@@ -2,13 +2,13 @@ import React, { useState } from 'react';
 import { X, Check, ChevronDown } from 'lucide-react';
 import type { FamilyMember, StudentDetailExtra } from '../../types';
 import {
-  ASSESSMENT_TYPE_OPTIONS, NEEDED_SUPPORT_OPTIONS, ASSESS_FUTURE_ACTION_OPTIONS,
+  ASSESSMENT_TYPE_OPTIONS, ASSESS_FUTURE_ACTION_OPTIONS,
   REFERRAL_PATH_OPTIONS, ASSESS_AFTER_SCHOOL_OPTIONS, ASSESS_HOME_ALONE_COMPANION_OPTIONS,
   ASSESS_A_ATTENDANCE_OPTIONS, ASSESS_A_PEER_RELATION_OPTIONS, ASSESS_A_DISCIPLINARY_OPTIONS, ASSESS_A_ACADEMIC_OPTIONS,
   ASSESS_A_PSYCH_TEST_OPTIONS, ASSESS_A_DIFFICULTY_OPTIONS, ASSESS_A_FAMILY_ISSUE_OPTIONS, ASSESS_A_WELFARE_NEED_OPTIONS,
   ASSESS_A_STUDENT_STRENGTH_OPTIONS, ASSESS_A_ENV_RESOURCE_OPTIONS,
 } from '../../constants/student';
-import { cardS, inputS, labelS, thL, tdL, grayBoxS, formatPhone, CardTitle, CheckCell, MealResolutionFields } from './common';
+import { cardS, inputS, labelS, thL, tdL, grayBoxS, formatPhone, CardTitle, CheckCell, MealResolutionFields, WelfareServicePicker } from './common';
 
 // 사정Assessment 드롭다운(가형/나형과 동일한 하늘색 알약 스타일)
 const pillSelectS: React.CSSProperties = { padding: '4px 10px', fontSize: 12.5, fontWeight: 600, border: 'none', borderRadius: 8, background: '#EFF4FF', color: '#2A6EF0', cursor: 'pointer', fontFamily: 'inherit', outline: 'none' };
@@ -337,12 +337,6 @@ interface ComprehensiveAssessmentSectionProps extends AssessmentSectionProps {
 
 // 판정 — 가형/나형 공용
 const VerdictBlock: React.FC<AssessmentSectionProps> = ({ detail, editMode, setDetail }) => {
-  const toggleNeededSupport = (opt: string) => {
-    if (!editMode) return;
-    const has = detail.assessNeededSupport.includes(opt);
-    setDetail('assessNeededSupport', has ? detail.assessNeededSupport.filter(v => v !== opt) : [...detail.assessNeededSupport, opt]);
-  };
-
   return (
     <div style={{ background: '#F9FAFB', border: '1px solid #E7E7ED', borderRadius: 10, marginTop: 4, padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -351,19 +345,8 @@ const VerdictBlock: React.FC<AssessmentSectionProps> = ({ detail, editMode, setD
       </div>
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
         <span style={{ fontSize: 13, fontWeight: 700, flexShrink: 0, whiteSpace: 'nowrap' }}>학생에게 필요한 지원</span>
-        <div style={{ flex: 1, background: '#fff', border: '1px solid #E7E7ED', borderRadius: 8, padding: '8px 12px', display: 'flex', flexWrap: 'wrap', gap: '6px 16px' }}>
-          {NEEDED_SUPPORT_OPTIONS.map(opt => (
-            <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12.5, fontWeight: detail.assessNeededSupport.includes(opt) ? 700 : 400, cursor: editMode ? 'pointer' : 'default' }}>
-              <input type="checkbox" readOnly={!editMode} tabIndex={editMode ? 0 : -1}
-                checked={detail.assessNeededSupport.includes(opt)} onChange={() => toggleNeededSupport(opt)}
-                style={{ accentColor: '#2A6EF0', pointerEvents: editMode ? 'auto' : 'none' }} />
-              {opt}
-              {opt === '기타' && detail.assessNeededSupport.includes('기타') && (
-                <input value={detail.assessNeededSupportOther} onChange={e => setDetail('assessNeededSupportOther', e.target.value)} disabled={!editMode}
-                  style={{ ...inputS, width: 120, fontSize: 12, padding: '2px 6px' }} placeholder="직접 입력" />
-              )}
-            </label>
-          ))}
+        <div style={{ flex: 1, background: '#fff', border: '1px solid #E7E7ED', borderRadius: 8, padding: '8px 12px' }}>
+          <WelfareServicePicker tags={detail.assessNeededSupport} editable={editMode} onChange={t => setDetail('assessNeededSupport', t)} />
         </div>
       </div>
 
