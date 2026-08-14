@@ -696,8 +696,8 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
             </div>
           </div>
 
-          {/* ── 학교 및 지역서비스 영역 ── */}
-          <div style={cardS}>
+          {/* ── 학교 및 지역서비스 영역 (가로 전체) ── */}
+          <div style={{ ...cardS, gridColumn: '1 / -1' }}>
             <CardTitle>학교 및 지역서비스 영역</CardTitle>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 0.75fr 1fr', gap: 16 }}>
@@ -781,8 +781,8 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
             </div>
           </div>
 
-          {/* ── 학교 생활 ── */}
-          <div style={cardS}>
+          {/* ── 학교 생활 (가로 전체) ── */}
+          <div style={{ ...cardS, gridColumn: '1 / -1' }}>
             <CardTitle>학교 생활</CardTitle>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 0.75fr 1fr', gap: 16 }}>
