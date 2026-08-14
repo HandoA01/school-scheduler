@@ -105,6 +105,20 @@ export const Tooltip: React.FC<{ text: string; placement?: 'default' | 'top-left
   );
 };
 
+// 출생년도로 한국 나이를 계산 - 나이순으로 호칭(형/누나/오빠/언니/남동생/여동생)을 정한다
+const koreanAge = (birthDate?: string): number | null =>
+  birthDate ? new Date().getFullYear() - Number(birthDate.slice(0, 4)) + 1 : null;
+
+const siblingRelationLabel = (selfGender: string | undefined, selfAge: number | null, sibGender: string | undefined, sibAge: number | null): string => {
+  if (!sibGender || selfAge === null || sibAge === null) return '형제';
+  const sibOlder = sibAge > selfAge;
+  if (sibOlder) {
+    if (selfGender === '남') return sibGender === '남' ? '형' : '누나';
+    return sibGender === '남' ? '오빠' : '언니';
+  }
+  return sibGender === '남' ? '남동생' : '여동생';
+};
+
 export const SiblingPicker: React.FC<{
   refs: SiblingRef[]; editable: boolean; students: Student[]; selfId: string; onChange: (refs: SiblingRef[]) => void;
 }> = ({ refs, editable, students, selfId, onChange }) => {
@@ -112,6 +126,7 @@ export const SiblingPicker: React.FC<{
   const [showList, setShowList] = useState(false);
 
   const resolve = (studentId: string) => students.find(s => s.id === studentId);
+  const self = students.find(s => s.id === selfId);
   const matches = search.trim()
     ? students.filter(s => s.id !== selfId && s.name.includes(search.trim()) && !refs.some(r => r.studentId === s.id)).slice(0, 8)
     : [];
@@ -121,21 +136,16 @@ export const SiblingPicker: React.FC<{
     setSearch('');
     setShowList(false);
   };
-  const updateRelation = (id: string, relation: string) => onChange(refs.map(r => r.id === id ? { ...r, relation } : r));
   const removeSibling = (id: string) => onChange(refs.filter(r => r.id !== id));
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
       {refs.map(r => {
         const s = resolve(r.studentId);
+        const label = siblingRelationLabel(self?.gender, koreanAge((self as any)?.birthDate), s?.gender, koreanAge((s as any)?.birthDate));
         return (
-          <div key={r.id} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11.5, color: 'var(--text-muted)' }}>
-            {editable ? (
-              <input value={r.relation} onChange={e => updateRelation(r.id, e.target.value)} placeholder="관계" style={{ ...inputS, fontSize: 11, padding: '2px 5px', width: 54 }} />
-            ) : (
-              <span>{r.relation || '형제'}</span>
-            )}
-            <span>· {s ? `${s.name}(${s.grade}-${s.cls})` : '학생 정보 없음'}</span>
+          <div key={r.id} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, color: 'var(--text-muted)' }}>
+            <span>{label}.{s ? `${s.name} (${s.grade}-${s.cls})` : '학생 정보 없음'}</span>
             {editable && <X size={11} style={{ cursor: 'pointer' }} onClick={() => removeSibling(r.id)} />}
           </div>
         );
