@@ -7,13 +7,14 @@ import { readData, writeData } from '../lib/storage';
 import { computeStudentStats } from '../lib/studentStats';
 import { byGradeClsNumName } from '../lib/sortOrder';
 import { printSections } from '../lib/print';
-import { parseStudentWorkbook, parsePromotionWorkbook, detectWorkbookKind, buildStudentExportRows } from '../lib/importStudentExcel';
+import { parseStudentWorkbook, parsePromotionWorkbook, detectWorkbookKind, buildStudentExportRows, type ParsedStudent } from '../lib/importStudentExcel';
 import { auth } from '../firebase';
 import StudentFilters, { FilterState } from '../components/student/StudentFilters';
 import StudentTable from '../components/student/StudentTable';
 import StudentDetail from './StudentDetail';
 import PageTitle from '../components/PageTitle';
 import ActionButton from '../components/ActionButton';
+import ImportPreviewModal, { type ImportPreviewData } from '../components/student/ImportPreviewModal';
 
 // 가구유형 필터키 → Student 필드명 매핑
 const WELFARE_FIELD_MAP: Record<string, string> = {
@@ -101,6 +102,8 @@ const StudentList: React.FC = () => {
   const [visibleCols, setVisibleCols]   = useState<Set<string>>(new Set(ALL_COLS.map(c => c.key)));
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [importPreview, setImportPreview] = useState<ImportPreviewData | null>(null);
+  const [importing, setImporting] = useState(false);
 
   const [filters, setFilters] = useState<FilterState>({
     grade: '', cls: '', name: '', genderM: true, genderF: true,
@@ -212,82 +215,14 @@ const StudentList: React.FC = () => {
 
   const importFileRef = useRef<HTMLInputElement>(null);
 
-  const handleApplicationImport = async (wb: XLSX.WorkBook, uid: string) => {
-    const { students: parsed, skipped, warnings } = parseStudentWorkbook(wb);
-    if (parsed.length === 0) {
-      alert(['불러올 학생 데이터를 찾지 못했습니다.', ...warnings].join('\n'));
-      return;
-    }
-
-    const all = await readData<Student & { userId: string }>('students.json');
-    const mine = all.filter(s => s.userId === uid || s.userId === '');
-    const others = all.filter(s => !(s.userId === uid || s.userId === ''));
-
-    // 주민번호 원본은 저장하지 않으므로, 이름+생년월일(주민번호에서 파싱한 값)로 동일 인물 여부를 판단한다.
-    let created = 0, duplicated = 0;
-    const merged = [...mine];
-    parsed.forEach(p => {
-      const byNameBirth = p.birthDate
-        ? merged.findIndex(s => s.name === p.name && (s as any).birthDate === p.birthDate)
-        : -1;
-      const byGradeClsNum = byNameBirth !== -1 ? byNameBirth
-        : merged.findIndex(s => s.grade === p.grade && s.cls === p.cls && s.num === p.num && s.name === p.name);
-
-      if (byGradeClsNum !== -1) {
-        duplicated++; // 겹치는 학생 -> 무시(기존 데이터 유지, 덮어쓰지 않음)
-      } else {
-        merged.push({ ...p, userId: uid } as unknown as Student & { userId: string });
-        created++;
-      }
-    });
-
-    await writeData('students.json', [...others, ...merged]);
-    await loadStudents();
-    alert([`${created}명 신규 추가, ${duplicated}명 중복(기존 학생과 일치)으로 무시${skipped ? `, ${skipped}건 형식 오류로 건너뜀` : ''}`, ...warnings].join('\n'));
+  // 같은 학생인지 판단하는 기준(이름+생년월일, 없으면 학년/반/번호/이름) - 미리보기 계산과 실제 저장에서 동일하게 써야 한다.
+  const findExistingStudentIndex = (mine: (Student & { birthDate?: string })[], p: ParsedStudent): number => {
+    const byNameBirth = p.birthDate ? mine.findIndex(s => s.name === p.name && s.birthDate === p.birthDate) : -1;
+    if (byNameBirth !== -1) return byNameBirth;
+    return mine.findIndex(s => s.grade === p.grade && s.cls === p.cls && s.num === p.num && s.name === p.name);
   };
 
-  const handlePromotionImport = async (wb: XLSX.WorkBook, uid: string) => {
-    const { rows: promoRows, warnings } = parsePromotionWorkbook(wb);
-    if (promoRows.length === 0) {
-      alert(['반편성내역에서 진급 대상을 찾지 못했습니다.', ...warnings].join('\n'));
-      return;
-    }
-
-    const all = await readData<Student & { userId: string }>('students.json');
-    const mine = all.filter(s => s.userId === uid || s.userId === '');
-    const others = all.filter(s => !(s.userId === uid || s.userId === ''));
-
-    let promoted = 0, unmatched = 0;
-    const merged = mine.map(s => ({ ...s }));
-    promoRows.forEach(p => {
-      const idx = merged.findIndex(s => s.grade === p.oldGrade && s.cls === p.oldCls && s.num === p.oldNum && s.name === p.oldName);
-      if (idx === -1) { unmatched++; return; }
-
-      const target = merged[idx] as Student & { userId: string; gradeData?: Record<number, any> };
-      const oldGradeNum = Number(p.oldGrade) || 0;
-      const prevSnapshot = target.gradeData?.[oldGradeNum] ?? {};
-      target.gradeData = {
-        ...target.gradeData,
-        [oldGradeNum]: {
-          class: Number(p.oldCls) || null, number: Number(p.oldNum) || null,
-          householdQualification: target.householdQual, caseManagement: false,
-          contact: '', guardianPhone: '', studentPhone: '', zipCode: '', address: '',
-          riskLevel: '', strengths: '', difficulties: '', scholarships: '', opinion: '', memo: '',
-          ...prevSnapshot, // 이미 학년별 상세정보가 있으면 그 값을 우선 보존
-        },
-      };
-      target.grade = p.newGrade;
-      target.cls = p.newCls;
-      target.num = p.newNum;
-      target.name = p.newName;
-      promoted++;
-    });
-
-    await writeData('students.json', [...others, ...merged]);
-    await loadStudents();
-    alert([`${promoted}명 진급 반영, ${unmatched}명은 학생목록에 없어 무시`, ...warnings].join('\n'));
-  };
-
+  // 불러오기 버튼을 누르면 바로 저장하지 않고, 먼저 어떻게 읽혔는지 미리보기로 보여준다.
   const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -305,9 +240,95 @@ const StudentList: React.FC = () => {
     }
     const kind = detectWorkbookKind(wb);
 
-    if (kind === 'promotion') await handlePromotionImport(wb, uid);
-    else if (kind === 'application') await handleApplicationImport(wb, uid);
-    else alert('엑셀 양식을 인식하지 못했습니다. 학생 신청서 또는 반편성내역 양식인지 확인해주세요.');
+    if (kind === 'application') {
+      const { students: parsed, skipped, warnings } = parseStudentWorkbook(wb);
+      if (parsed.length === 0) {
+        alert(['불러올 학생 데이터를 찾지 못했습니다.', ...warnings].join('\n'));
+        return;
+      }
+      const all = await readData<Student & { userId: string }>('students.json');
+      const mine = all.filter(s => s.userId === uid || s.userId === '');
+      const duplicateIds = new Set<string>();
+      parsed.forEach(p => { if (findExistingStudentIndex(mine, p) !== -1) duplicateIds.add(p.id); });
+      setImportPreview({ kind: 'application', parsed, skipped, warnings, duplicateIds });
+    } else if (kind === 'promotion') {
+      const { rows: promoRows, warnings } = parsePromotionWorkbook(wb);
+      if (promoRows.length === 0) {
+        alert(['반편성내역에서 진급 대상을 찾지 못했습니다.', ...warnings].join('\n'));
+        return;
+      }
+      const all = await readData<Student & { userId: string }>('students.json');
+      const mine = all.filter(s => s.userId === uid || s.userId === '');
+      const unmatchedIdx = new Set<number>();
+      promoRows.forEach((p, i) => {
+        const idx = mine.findIndex(s => s.grade === p.oldGrade && s.cls === p.oldCls && s.num === p.oldNum && s.name === p.oldName);
+        if (idx === -1) unmatchedIdx.add(i);
+      });
+      setImportPreview({ kind: 'promotion', rows: promoRows, warnings, unmatchedIdx });
+    } else {
+      alert('엑셀 양식을 인식하지 못했습니다. 학생 신청서 또는 반편성내역 양식인지 확인해주세요.');
+    }
+  };
+
+  // 미리보기에서 "가져오기"를 눌렀을 때 실제로 저장한다.
+  const confirmImport = async () => {
+    const uid = auth.currentUser?.uid;
+    if (!uid || !importPreview) return;
+    setImporting(true);
+    try {
+      const all = await readData<Student & { userId: string }>('students.json');
+      const mine = all.filter(s => s.userId === uid || s.userId === '');
+      const others = all.filter(s => !(s.userId === uid || s.userId === ''));
+
+      if (importPreview.kind === 'application') {
+        let created = 0, duplicated = 0;
+        const merged = [...mine];
+        importPreview.parsed.forEach(p => {
+          if (findExistingStudentIndex(merged, p) !== -1) {
+            duplicated++; // 겹치는 학생 -> 무시(기존 데이터 유지, 덮어쓰지 않음)
+          } else {
+            merged.push({ ...p, userId: uid } as unknown as Student & { userId: string });
+            created++;
+          }
+        });
+        await writeData('students.json', [...others, ...merged]);
+        await loadStudents();
+        setImportPreview(null);
+        alert(`${created}명 신규 추가, ${duplicated}명 중복(기존 학생과 일치)으로 무시${importPreview.skipped ? `, ${importPreview.skipped}건 형식 오류로 건너뜀` : ''}`);
+      } else {
+        let promoted = 0, unmatched = 0;
+        const merged = mine.map(s => ({ ...s }));
+        importPreview.rows.forEach(p => {
+          const idx = merged.findIndex(s => s.grade === p.oldGrade && s.cls === p.oldCls && s.num === p.oldNum && s.name === p.oldName);
+          if (idx === -1) { unmatched++; return; }
+
+          const target = merged[idx] as Student & { userId: string; gradeData?: Record<number, any> };
+          const oldGradeNum = Number(p.oldGrade) || 0;
+          const prevSnapshot = target.gradeData?.[oldGradeNum] ?? {};
+          target.gradeData = {
+            ...target.gradeData,
+            [oldGradeNum]: {
+              class: Number(p.oldCls) || null, number: Number(p.oldNum) || null,
+              householdQualification: target.householdQual, caseManagement: false,
+              contact: '', guardianPhone: '', studentPhone: '', zipCode: '', address: '',
+              riskLevel: '', strengths: '', difficulties: '', scholarships: '', opinion: '', memo: '',
+              ...prevSnapshot, // 이미 학년별 상세정보가 있으면 그 값을 우선 보존
+            },
+          };
+          target.grade = p.newGrade;
+          target.cls = p.newCls;
+          target.num = p.newNum;
+          target.name = p.newName;
+          promoted++;
+        });
+        await writeData('students.json', [...others, ...merged]);
+        await loadStudents();
+        setImportPreview(null);
+        alert(`${promoted}명 진급 반영, ${unmatched}명은 학생목록에 없어 무시`);
+      }
+    } finally {
+      setImporting(false);
+    }
   };
 
   const exportExcel = () => {
@@ -447,6 +468,9 @@ const StudentList: React.FC = () => {
       )}
       {showCreateModal && (
         <StudentDetail studentId={null} onBack={() => setShowCreateModal(false)} onUpdated={loadStudents} />
+      )}
+      {importPreview && (
+        <ImportPreviewModal data={importPreview} onConfirm={confirmImport} onCancel={() => setImportPreview(null)} confirming={importing} />
       )}
     </div>
   );
