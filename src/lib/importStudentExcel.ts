@@ -134,28 +134,48 @@ function findHeaderRow(rows: unknown[][]): number {
   return -1;
 }
 
-// "학생자격"처럼 여러 열을 묶는 큰 제목이 위 칸에 있고, 실제 세부 열 이름(생계급여/의료급여 등)은
-// 그 바로 아래 줄에 있는 2단 헤더 양식이 있다. 이 경우 위 줄만 보면 세부 열 이름을 전혀 못 찾는다.
-// 학년/반/번호/성명이 있는 줄(headerRowIdx) 바로 아래 줄에서, 학년/반/번호/성명 자리가 전부 비어있으면
-// "실제 데이터가 아니라 헤더 이어지는 줄"로 보고 두 줄을 합쳐 하나의 헤더로 만든다.
-function buildEffectiveHeaders(rows: unknown[][], headerRowIdx: number): { headers: string[]; dataStartRow: number } {
-  const row1 = (rows[headerRowIdx] || []).map(c => String(c ?? '').trim());
-  const gradeI = row1.findIndex(c => matchesAny(c, GRADE_HEADER_CANDIDATES));
-  const clsI = row1.findIndex(c => matchesAny(c, CLASS_HEADER_CANDIDATES));
-  const numI = row1.findIndex(c => matchesAny(c, NUM_HEADER_CANDIDATES));
-  const nameI = row1.findIndex(c => matchesAny(c, NAME_HEADER_CANDIDATES));
+// "학생자격"처럼 여러 열을 묶는 큰 제목이 위 줄에 있고, 실제 세부 열 이름(생계급여/의료급여 등)은
+// 그 아래 줄(때로는 두 줄 아래)에 있는 다단 헤더 양식이 있다. 몇 줄짜리 헤더인지는 파일마다 달라서,
+// 학년/반/번호/성명이 있는 줄(headerRowIdx) 다음부터 그 네 자리가 전부 비어있는 동안은 계속 "헤더가
+// 이어지는 줄"로 보고, 실제 값이 채워진 첫 줄을 데이터 시작 줄로 삼는다.
+// 각 열의 최종 이름은 헤더로 판단된 모든 줄의 글자를 합쳐서 만든다 (예: "학생자격" + "생계급여" -> "학생자격 생계급여") -
+// 위치가 아니라 글자 포함 여부로 찾는 findColumn과 맞물려, 큰 제목 칸과 세부 칸이 서로 다른 줄에 있어도 찾아진다.
+function buildEffectiveHeaders(rows: unknown[][], headerRowIdx: number): { headers: string[]; dataStartRow: number; headerRowCount: number } {
+  const row0 = (rows[headerRowIdx] || []).map(c => String(c ?? '').trim());
+  const gradeI = row0.findIndex(c => matchesAny(c, GRADE_HEADER_CANDIDATES));
+  const clsI = row0.findIndex(c => matchesAny(c, CLASS_HEADER_CANDIDATES));
+  const numI = row0.findIndex(c => matchesAny(c, NUM_HEADER_CANDIDATES));
+  const nameI = row0.findIndex(c => matchesAny(c, NAME_HEADER_CANDIDATES));
+  const coreIdxs = [gradeI, clsI, numI, nameI].filter(i => i !== -1);
 
-  const row2Raw = rows[headerRowIdx + 1];
-  if (row2Raw) {
-    const row2 = row2Raw.map(c => String(c ?? '').trim());
-    const isHeaderContinuation = [gradeI, clsI, numI, nameI].every(i => i === -1 || !row2[i]);
-    if (isHeaderContinuation) {
-      const width = Math.max(row1.length, row2.length);
-      const headers = Array.from({ length: width }, (_, i) => row2[i] || row1[i] || '');
-      return { headers, dataStartRow: headerRowIdx + 2 };
-    }
+  const MAX_EXTRA_HEADER_ROWS = 4;
+  const headerRows: string[][] = [row0];
+  let extra = 0;
+  while (extra < MAX_EXTRA_HEADER_ROWS) {
+    const nextRaw = rows[headerRowIdx + 1 + extra];
+    if (!nextRaw) break;
+    const next = nextRaw.map(c => String(c ?? '').trim());
+    const stillHeader = coreIdxs.every(i => !next[i]);
+    if (!stillHeader) break;
+    headerRows.push(next);
+    extra++;
   }
-  return { headers: row1, dataStartRow: headerRowIdx + 1 };
+
+  const width = Math.max(...headerRows.map(r => r.length));
+  const headers = Array.from({ length: width }, (_, i) =>
+    headerRows.map(r => r[i] || '').filter(Boolean).join(' ')
+  );
+  return { headers, dataStartRow: headerRowIdx + headerRows.length, headerRowCount: headerRows.length };
+}
+
+// 파일에 따라 "신청자주소"처럼 하나의 헤더 칸(병합)이 실제로는 우편번호/주소/상세주소 등 여러 데이터 열에
+// 걸쳐 있고, 그 여러 열을 구분하는 세부 열 이름은 따로 없는 경우가 있다. 이런 경우 헤더 셀이 실제로 몇 열까지
+// 병합되어 있는지를 시트의 병합 정보(!merges)에서 직접 찾아 우편번호(첫 열)/주소(나머지 열)로 나눠 읽는다.
+function findHeaderMergeSpan(sheet: XLSX.WorkSheet, headerRowIdx: number, headerRowCount: number, col: number): number {
+  if (col === -1) return col;
+  const merges = (sheet['!merges'] || []) as Array<{ s: { r: number; c: number }; e: { r: number; c: number } }>;
+  const merge = merges.find(m => m.s.c === col && m.s.r >= headerRowIdx && m.s.r < headerRowIdx + headerRowCount && m.e.c > m.s.c);
+  return merge ? merge.e.c : col;
 }
 
 function sheetRows(workbook: XLSX.WorkBook, sheetNameHint: string): { sheet: XLSX.WorkSheet; rows: unknown[][] } {
@@ -203,9 +223,14 @@ export function parseStudentWorkbook(workbook: XLSX.WorkBook): ImportResult {
   if (headerRowIdx === -1) {
     return { students: [], skipped: 0, warnings: ['학년/반/번호/성명 헤더 행을 찾지 못했습니다. 엑셀 양식을 확인해주세요.'] };
   }
-  const { headers, dataStartRow } = buildEffectiveHeaders(rows, headerRowIdx);
+  const { headers, dataStartRow, headerRowCount } = buildEffectiveHeaders(rows, headerRowIdx);
 
   const addr1Idx = findColumn(headers, ADDR_CANDIDATES);
+  // "신청자주소"처럼 헤더 한 칸이 우편번호/주소/상세주소 등 여러 데이터 열에 걸쳐 병합되어 있고
+  // 세부 열 이름은 따로 없는 경우, 병합 범위를 직접 찾아 우편번호(첫 열)/주소(나머지 열)로 나눈다.
+  const addrMergeEnd = findHeaderMergeSpan(sheet, headerRowIdx, headerRowCount, addr1Idx);
+  const addrIsMergedSpan = addr1Idx !== -1 && addrMergeEnd > addr1Idx;
+
   const addr2IdxRaw = findColumn(headers, ADDR2_CANDIDATES);
   // '주소'가 '구체주소' 같은 열에도 부분일치해 addr1/addr2가 같은 열을 중복으로 가리킬 수 있어 방지
   const addr2Idx = addr2IdxRaw === addr1Idx ? -1 : addr2IdxRaw;
@@ -217,7 +242,7 @@ export function parseStudentWorkbook(workbook: XLSX.WorkBook): ImportResult {
     householdQual: findColumn(headers, HOUSEHOLD_QUAL_CANDIDATES),
     incomeRatio: findColumn(headers, INCOME_RATIO_CANDIDATES),
     guardianPhone: findColumn(headers, GUARDIAN_PHONE_CANDIDATES),
-    zipCode: findColumn(headers, ZIPCODE_CANDIDATES),
+    zipCode: addrIsMergedSpan ? addr1Idx : findColumn(headers, ZIPCODE_CANDIDATES),
     addr1: addr1Idx,
     addr2: addr2Idx,
   };
@@ -245,7 +270,9 @@ export function parseStudentWorkbook(workbook: XLSX.WorkBook): ImportResult {
     const { gender, birthDate } = parseResidentId(cell(idx.residentId));
     const guardianPhone = cell(idx.guardianPhone);
     const zipCode = cell(idx.zipCode);
-    const address = [cell(idx.addr1), cell(idx.addr2)].filter(Boolean).join(' ');
+    const address = addrIsMergedSpan
+      ? Array.from({ length: addrMergeEnd - addr1Idx }, (_, k) => cell(addr1Idx + 1 + k)).filter(Boolean).join(' ')
+      : [cell(idx.addr1), cell(idx.addr2)].filter(Boolean).join(' ');
     const householdQual = cell(idx.householdQual);
     const incomeRatio = idx.incomeRatio !== -1
       ? formattedCellText(sheet, r, idx.incomeRatio, cell(idx.incomeRatio)).replace(/%$/, '').trim()
