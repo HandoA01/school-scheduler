@@ -11,6 +11,11 @@ const WELFARE_HEADER_MAP: Record<string, keyof Student> = {
   '특수교육': 'welfare_특수', '난민': 'welfare_난민', '기타': 'welfare_기타',
 };
 
+// 파일마다 문구가 조금 다른 학생자격 열의 별칭 (기본 라벨로 못 찾을 때 추가로 시도)
+const WELFARE_HEADER_ALIASES: Record<string, string[]> = {
+  '국가유형': ['국가유형', '국가유공'],
+};
+
 // 신청서 엑셀에서 앱이 실제로 값을 들고 있는 열만 내보낸다 (순번/신청구분/주민번호/
 // 심사결과/결재 등 앱에 저장하지 않는 행정 처리용 열은 애초에 포함하지 않음).
 export const APPLICATION_HEADER_ROW = [
@@ -194,7 +199,7 @@ export function parseStudentWorkbook(workbook: XLSX.WorkBook): ImportResult {
   };
 
   const welfareIdx = Object.entries(WELFARE_HEADER_MAP)
-    .map(([label, field]) => [findColumn(headers, [label]), field] as [number, keyof Student]);
+    .map(([label, field]) => [findColumn(headers, WELFARE_HEADER_ALIASES[label] ?? [label]), field] as [number, keyof Student]);
   welfareIdx.forEach(([i, field]) => { if (i === -1) warnings.push(`'${field}'에 대응하는 열을 찾지 못해 건너뜁니다.`); });
 
   if (idx.householdQual === -1) warnings.push("'가구자격' 열을 찾지 못했습니다.");

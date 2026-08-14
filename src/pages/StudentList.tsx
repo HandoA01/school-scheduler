@@ -296,7 +296,13 @@ const StudentList: React.FC = () => {
     if (!uid) return;
 
     const buf = await file.arrayBuffer();
-    const wb = XLSX.read(buf, { type: 'array' });
+    let wb: XLSX.WorkBook;
+    try {
+      wb = XLSX.read(buf, { type: 'array' });
+    } catch (err) {
+      alert(`파일을 열 수 없습니다.\n엑셀(.xlsx) 형식으로 저장된 파일인지 확인해주세요.\n(${(err as Error).message ?? err})`);
+      return;
+    }
     const kind = detectWorkbookKind(wb);
 
     if (kind === 'promotion') await handlePromotionImport(wb, uid);
@@ -412,7 +418,7 @@ const StudentList: React.FC = () => {
             </>
           ) : (
             <>
-              <input ref={importFileRef} type="file" accept=".xlsx,.xls" style={{ display: 'none' }} onChange={handleImportFile} />
+              <input ref={importFileRef} type="file" accept=".xlsx,.xls,.xlsm,.csv" style={{ display: 'none' }} onChange={handleImportFile} />
               <ActionButton variant="primary" onClick={() => importFileRef.current?.click()}>학생 불러오기</ActionButton>
               <ActionButton variant="primary" onClick={startEdit}>수정</ActionButton>
             </>
