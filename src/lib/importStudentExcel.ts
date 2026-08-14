@@ -195,7 +195,13 @@ export function parseStudentWorkbook(workbook: XLSX.WorkBook): ImportResult {
 
     if (birthDate) student.birthDate = birthDate;
 
-    welfareIdx.forEach(([i, field]) => { if (i !== -1 && cell(i)) (student as any)[field] = true; });
+    // 신청서 양식은 O(선택)/X(비선택)로 표시되는데, 값이 있으면 무조건 체크로 처리하면 X도 체크되어버린다.
+    // X(전각 X 포함)만 명시적으로 미체크 처리하고, 그 외 값(O, ●, ㅇ 등)이 있으면 체크로 본다.
+    welfareIdx.forEach(([i, field]) => {
+      if (i === -1) return;
+      const v = cell(i);
+      if (v && v.toUpperCase() !== 'X' && v !== 'Ｘ') (student as any)[field] = true;
+    });
 
     if (guardianPhone || zipCode || address || cls || num) {
       const g = Number(grade) || 0;
