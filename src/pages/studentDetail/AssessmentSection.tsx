@@ -3,13 +3,12 @@ import { X, Check, ChevronDown } from 'lucide-react';
 import type { FamilyMember, StudentDetailExtra } from '../../types';
 import {
   ASSESSMENT_TYPE_OPTIONS, NEEDED_SUPPORT_OPTIONS, ASSESS_FUTURE_ACTION_OPTIONS,
-  REFERRAL_PATH_OPTIONS, MEAL_RATING_OPTIONS, ASSESS_MEAL_METHOD_OPTIONS, ASSESS_MEAL_MENU_OUTSIDE_OPTIONS,
-  ASSESS_MEAL_MENU_HOME_OPTIONS, ASSESS_AFTER_SCHOOL_OPTIONS, ASSESS_HOME_ALONE_COMPANION_OPTIONS,
+  REFERRAL_PATH_OPTIONS, ASSESS_AFTER_SCHOOL_OPTIONS, ASSESS_HOME_ALONE_COMPANION_OPTIONS,
   ASSESS_A_ATTENDANCE_OPTIONS, ASSESS_A_PEER_RELATION_OPTIONS, ASSESS_A_DISCIPLINARY_OPTIONS, ASSESS_A_ACADEMIC_OPTIONS,
   ASSESS_A_PSYCH_TEST_OPTIONS, ASSESS_A_DIFFICULTY_OPTIONS, ASSESS_A_FAMILY_ISSUE_OPTIONS, ASSESS_A_WELFARE_NEED_OPTIONS,
   ASSESS_A_STUDENT_STRENGTH_OPTIONS, ASSESS_A_ENV_RESOURCE_OPTIONS,
 } from '../../constants/student';
-import { cardS, inputS, labelS, thL, tdL, grayBoxS, formatPhone, CardTitle, CheckCell } from './common';
+import { cardS, inputS, labelS, thL, tdL, grayBoxS, formatPhone, CardTitle, CheckCell, MealResolutionFields } from './common';
 
 // 사정Assessment 드롭다운(가형/나형과 동일한 하늘색 알약 스타일)
 const pillSelectS: React.CSSProperties = { padding: '4px 10px', fontSize: 12.5, fontWeight: 600, border: 'none', borderRadius: 8, background: '#EFF4FF', color: '#2A6EF0', cursor: 'pointer', fontFamily: 'inherit', outline: 'none' };
@@ -292,48 +291,7 @@ export const FamilyAfterSchoolSection: React.FC<AssessmentSectionProps> = ({ det
 
       <div style={{ height: 1, background: '#E7E7ED' }} />
 
-      <CardTitle titleExtra={
-        <div style={{ display: 'flex', gap: 6 }}>
-          {MEAL_RATING_OPTIONS.map(opt => {
-            const active = detail.assessMealRating === opt;
-            return (
-              <button key={opt} disabled={!editMode} onClick={() => setDetail('assessMealRating', active ? '' : opt as StudentDetailExtra['assessMealRating'])}
-                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '3px 10px', borderRadius: 16, fontSize: 12, fontWeight: 700, cursor: editMode ? 'pointer' : 'default', fontFamily: 'inherit', border: `1.5px solid ${active ? '#2A6EF0' : '#e5e7eb'}`, background: active ? '#EFF4FF' : '#fff', color: active ? '#2A6EF0' : 'var(--text-muted)' }}>
-                {active && <Check size={11} />}
-                {opt}
-              </button>
-            );
-          })}
-        </div>
-      }>식사 해결 방법</CardTitle>
-      <div style={{ display: 'flex', gap: 20 }}>
-        {([
-          { label: '평일 저녁', value: detail.assessMealWeekday, key: 'assessMealWeekday' as const, menuValue: detail.assessMealWeekdayMenuType, menuKey: 'assessMealWeekdayMenuType' as const },
-          { label: '주말', value: detail.assessMealWeekend, key: 'assessMealWeekend' as const, menuValue: detail.assessMealWeekendMenuType, menuKey: 'assessMealWeekendMenuType' as const },
-          { label: '방학중', value: detail.assessMealVacation, key: 'assessMealVacation' as const, menuValue: detail.assessMealVacationMenuType, menuKey: 'assessMealVacationMenuType' as const },
-        ]).map(({ label, value, key, menuValue, menuKey }, idx) => {
-          const menuOptions = value === '외부기관 해결' ? ASSESS_MEAL_MENU_OUTSIDE_OPTIONS
-            : value === '가정 내 식사' ? ASSESS_MEAL_MENU_HOME_OPTIONS : [];
-          return (
-            <div key={key} style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontSize: 12, color: 'var(--text-muted)', width: 52, flexShrink: 0 }}>{label}</span>
-                <select value={value} onChange={e => { setDetail(key, e.target.value); setDetail(menuKey, ''); }} style={{ ...pillSelectS, flex: 1, minWidth: 0 }}>
-                  <option value="">선택</option>
-                  {ASSESS_MEAL_METHOD_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
-                </select>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontSize: 12, color: 'var(--text-muted)', width: 52, flexShrink: 0 }}>{idx === 0 ? '메뉴형태' : ''}</span>
-                <select value={menuValue} onChange={e => setDetail(menuKey, e.target.value)} disabled={menuOptions.length === 0} style={{ ...pillSelectS, flex: 1, minWidth: 0, opacity: menuOptions.length === 0 ? 0.5 : 1 }}>
-                  <option value="">선택</option>
-                  {menuOptions.map(o => <option key={o} value={o}>{o}</option>)}
-                </select>
-              </div>
-            </div>
-          );
-        })}
-      </div>
+      <MealResolutionFields detail={detail} editMode={editMode} setDetail={setDetail} />
     </div>
 
     <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>

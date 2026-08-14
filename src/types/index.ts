@@ -107,7 +107,7 @@ export interface StudentDetailExtra {
   welfareServices: string[];
   migrationCountry: string;
   siblingRefs: SiblingRef[];
-  familyEnvType: '한부모' | '조손' | '일반' | '기타' | '';
+  familyEnvType: '한부모' | '조손' | '일반' | '친인척/위탁' | '보호시설(그룹홈 등)' | '';
   familyEnvSub: string;
   bedTime: string;
   wakeTime: string;

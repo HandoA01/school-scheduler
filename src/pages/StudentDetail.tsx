@@ -7,7 +7,7 @@ import type { Student, StudentFormData, GradeInfo, FamilyMember, CounselingRecor
 import { EMPTY_GRADE_INFO, EMPTY_DETAIL } from '../constants/student';
 import {
   cardS, inputS, labelS, thL, tdL, grayBoxS, formatPhone,
-  CardTitle, UpdatedBadge, Tooltip, SiblingPicker, Dot, CheckCell, TagList, WELFARE_SERVICE_OPTIONS, PickerTagList, SubTabBar, FileUploadField, ProfilePhoto,
+  CardTitle, UpdatedBadge, Tooltip, SiblingPicker, Dot, CheckCell, TagList, WelfareServicePicker, SubTabBar, FileUploadField, ProfilePhoto, MealResolutionFields,
 } from './studentDetail/common';
 import { ReferralSection, FamilyAfterSchoolSection, ComprehensiveAssessmentSection } from './studentDetail/AssessmentSection';
 import type { ProgramRecord } from '../constants/program';
@@ -15,7 +15,6 @@ import { RESOURCE_CATEGORIES, type ResourceRecord } from '../constants/resource'
 import { RELATION_OPTIONS } from '../constants/counseling';
 import FilePreviewModal from '../components/FilePreviewModal';
 import ActionButton from '../components/ActionButton';
-import LabelBox from '../components/LabelBox';
 
 type FullStudent = Student & Partial<StudentFormData> & { userId?: string };
 type PageTab = 'basic' | 'assessment' | 'plan' | 'midcheck' | 'eval';
@@ -412,7 +411,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <span style={{ fontSize: 12, fontWeight: 700, flexShrink: 0 }}>필요 복지서비스</span>
-                  <PickerTagList tags={detail.welfareServices} editable={editMode} options={WELFARE_SERVICE_OPTIONS} onChange={t => setDetail('welfareServices', t)} />
+                  <WelfareServicePicker tags={detail.welfareServices} editable={editMode} onChange={t => setDetail('welfareServices', t)} />
                 </div>
             </div>
 
@@ -539,16 +538,17 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
 
           {/* ── 가족 영역 ── */}
           <div style={cardS}>
-            <CardTitle>1. 가족 영역</CardTitle>
+            <CardTitle>가족 영역</CardTitle>
 
             <div>
-              <div style={{ fontSize: 14, fontWeight: 700, marginTop: 10, marginBottom: 4 }}>양육환경</div>
+              <div style={{ fontSize: 14, fontWeight: 700, marginTop: 10, marginBottom: 4 }}>가정형태</div>
               <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', fontSize: 13.5, alignItems: 'center' }}>
                 {([
                   { key: '한부모' as const, subs: ['부', '모'] },
                   { key: '조손' as const, subs: ['조부', '조모'] },
                   { key: '일반' as const, subs: ['부', '모'] },
-                  { key: '기타' as const, subs: [] as string[] },
+                  { key: '친인척/위탁' as const, subs: [] as string[] },
+                  { key: '보호시설(그룹홈 등)' as const, subs: [] as string[] },
                 ]).map(opt => (
                   <div key={opt.key} style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
                     <label style={{ display: 'flex', alignItems: 'center', gap: 4, cursor: editMode ? 'pointer' : 'default' }}>
@@ -575,9 +575,9 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
               </div>
             </div>
 
-            <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 10 }}>
-              <span style={{ fontSize: 14, fontWeight: 700 }}>취침시간</span>
-              <div style={{ ...grayBoxS, display: 'flex', alignItems: 'center', gap: 5, fontSize: 13.5, flex: 1 }}>
+            <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: 12, display: 'flex', flexDirection: 'column', gap: 10, marginTop: 10 }}>
+              <CardTitle>취침시간</CardTitle>
+              <div style={{ ...grayBoxS, display: 'flex', alignItems: 'center', gap: 5, fontSize: 13.5 }}>
                 {editMode ? (
                   <>
                     <span>취침</span>
@@ -590,45 +590,14 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
                 )}
                 {sleepDuration(detail.bedTime, detail.wakeTime) && <span style={{ color: 'var(--text-muted)', fontSize: 12.5 }}>({sleepDuration(detail.bedTime, detail.wakeTime)})</span>}
               </div>
-            </div>
 
-            <div style={{ display: 'flex', gap: 20 }}>
-              <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 14, fontWeight: 700, marginTop: 10, marginBottom: 4 }}>식사 여부</div>
-                {(['semester', 'vacation'] as const).map(period => (
-                  <div key={period} style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 4, fontSize: 13, minHeight: 34, boxSizing: 'border-box' }}>
-                    <LabelBox width={69}>{period === 'semester' ? '학기 중' : '방학 중'}</LabelBox>
-                    {(['breakfast', 'lunch', 'dinner'] as const).map(meal => (
-                      <label key={meal} style={{ display: 'flex', alignItems: 'center', gap: 3, cursor: editMode ? 'pointer' : 'default' }}>
-                        <input type="checkbox" readOnly={!editMode} tabIndex={editMode ? 0 : -1} checked={detail.meal[period][meal]}
-                          onChange={() => { if (!editMode) return; setDetail('meal', { ...detail.meal, [period]: { ...detail.meal[period], [meal]: !detail.meal[period][meal] } }); }}
-                          style={{ accentColor: '#2A6EF0', pointerEvents: editMode ? 'auto' : 'none' }} />
-                        {meal === 'breakfast' ? '아침식사' : meal === 'lunch' ? '점심식사' : '저녁식사'}
-                      </label>
-                    ))}
-                  </div>
-                ))}
-              </div>
-              <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 14, fontWeight: 700, marginTop: 10, marginBottom: 4 }}>식사방법</div>
-                {(['semester', 'vacation'] as const).map(period => (
-                  <div key={period} style={{ marginBottom: 4, minHeight: 34, boxSizing: 'border-box', display: 'flex', alignItems: 'center' }}>
-                    {editMode ? (
-                      <input value={period === 'semester' ? detail.meal.methodSemester : detail.meal.methodVacation}
-                        onChange={e => setDetail('meal', { ...detail.meal, [period === 'semester' ? 'methodSemester' : 'methodVacation']: e.target.value })}
-                        style={{ ...inputGrayS, width: '100%', boxSizing: 'border-box' }} placeholder="평균식사 횟수, 누구와 어떻게 먹는가" />
-                    ) : (
-                      <div style={{ ...grayBoxS, width: '100%', boxSizing: 'border-box', color: (period === 'semester' ? detail.meal.methodSemester : detail.meal.methodVacation) ? 'var(--text)' : 'var(--text-muted)' }}>
-                        {(period === 'semester' ? detail.meal.methodSemester : detail.meal.methodVacation) || '평균식사 횟수, 누구와 어떻게 먹는가'}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
+              <div style={{ height: 1, background: '#E7E7ED' }} />
+
+              <MealResolutionFields detail={detail} editMode={editMode} setDetail={setDetail} />
             </div>
 
             <div>
-              <SubTabBar tabs={['가족관계', '주거환경', '메모']} active={familyTab} onChange={setFamilyTab} />
+              <SubTabBar tabs={['가족관계', '주거환경']} active={familyTab} onChange={setFamilyTab} />
               <div style={{ paddingTop: 10 }}>
                 {familyTab === '가족관계' ? (
                   <div style={{ overflowX: 'auto' }}>
@@ -685,14 +654,8 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
                         style={{ marginTop: 6, padding: '5px 12px', border: '1px dashed #C7CBD6', borderRadius: 6, background: 'none', cursor: 'pointer', fontSize: 12.5, color: 'var(--text-muted)' }}>+ 가족 추가</button>
                     )}
                   </div>
-                ) : familyTab === '주거환경' ? (
-                  editMode ? <textarea value={detail.housingEnv} onChange={e => setDetail('housingEnv', e.target.value)} style={textareaS} /> : <div style={textDisplayS}>{detail.housingEnv || '—'}</div>
                 ) : (
-                  editMode ? (
-                    <textarea value={detail.familyMemo} onChange={e => setDetail('familyMemo', e.target.value)} style={{ ...textareaS, ...grayBoxS }} />
-                  ) : (
-                    <div style={{ ...grayBoxS, fontSize: 13.5, whiteSpace: 'pre-wrap', minHeight: 40 }}>{detail.familyMemo || '—'}</div>
-                  )
+                  editMode ? <textarea value={detail.housingEnv} onChange={e => setDetail('housingEnv', e.target.value)} style={textareaS} /> : <div style={textDisplayS}>{detail.housingEnv || '—'}</div>
                 )}
               </div>
             </div>

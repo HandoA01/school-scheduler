@@ -1,8 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { X, FileText } from 'lucide-react';
+import { X, FileText, Check } from 'lucide-react';
 import { readAttachmentBytes, saveAttachment } from '../../lib/storage';
-import type { Student, SiblingRef } from '../../types';
+import type { Student, SiblingRef, StudentDetailExtra } from '../../types';
+import { MEAL_RATING_OPTIONS, ASSESS_MEAL_METHOD_OPTIONS, ASSESS_MEAL_MENU_OUTSIDE_OPTIONS, ASSESS_MEAL_MENU_HOME_OPTIONS } from '../../constants/student';
+import ActionButton from '../../components/ActionButton';
 
 // ─── 학생세부정보 공용 스타일 ────────────────────────────────────────────────
 
@@ -208,23 +210,60 @@ export const TagList: React.FC<{ tags: string[]; editable: boolean; color?: stri
   );
 };
 
-export const WELFARE_SERVICE_OPTIONS = ['학습·교육지원', '심리정서', '경제지원', '방과후 돌봄'];
+export const WELFARE_SERVICE_CATEGORIES: { label: string; items: string[] }[] = [
+  { label: '경제, 생활지원', items: ['장학금 및 후원금 지원', '긴급생활지원', '교통비 지원', '생필품 지원', '도시락지원', '의류·신발 지원'] },
+  { label: '의료, 건강지원', items: ['병원진료', '건강검진', '예방접종', '약제비 지원', '치과진료', '안경지원'] },
+  { label: '교육, 학습지원', items: ['기초학력 지원', '학습멘토링', '학습코칭', '방과후 돌봄', '교재·교구 지원', '학습용품 지원', '진로·진학 상담', '교육비 지원'] },
+  { label: '심리정서, 가족지원', items: ['개인상담', '집단상담', '심리검사', '언어치료', '놀이치료', '미술치료', '부모상담', '부모교육', '가족상담', '양육코칭', '가족관계 향상 프로그램'] },
+  { label: '문화,체험지원', items: ['문화예술 관람', '체험학습', '진로체험', '체육활동', '캠프', '가족문화체험', '체험비 지원'] },
+];
 
-export const PickerTagList: React.FC<{ tags: string[]; editable: boolean; options: string[]; onChange?: (tags: string[]) => void }> = ({ tags, editable, options, onChange }) => {
-  const [open, setOpen] = useState(false);
-  const [customInput, setCustomInput] = useState('');
-  const toggle = (opt: string) => {
-    if (!onChange) return;
-    onChange(tags.includes(opt) ? tags.filter(t => t !== opt) : [...tags, opt]);
-  };
-  const addCustom = () => {
-    const v = customInput.trim();
-    if (!v || !onChange) return;
-    if (!tags.includes(v)) onChange([...tags, v]);
-    setCustomInput('');
-  };
+const WelfareServiceModal: React.FC<{ tags: string[]; onSave: (tags: string[]) => void; onClose: () => void }> = ({ tags, onSave, onClose }) => {
+  const [selected, setSelected] = useState<string[]>(tags);
+  const toggle = (item: string) => setSelected(p => p.includes(item) ? p.filter(v => v !== item) : [...p, item]);
   return (
-    <div style={{ display: 'flex', flexWrap: 'nowrap', gap: 6, alignItems: 'center' }}>
+    <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.55)', zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+      <div style={{ background: '#fff', borderRadius: 20, width: '100%', maxWidth: 680, maxHeight: '82.8vh', overflowY: 'auto', boxShadow: '0 24px 64px rgba(0,0,0,0.3)', display: 'flex', flexDirection: 'column' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '22px 28px 18px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div style={{ width: 5, height: 22, background: '#2A6EF0', borderRadius: 3 }} />
+            <span style={{ fontSize: 20, fontWeight: 800, color: '#1a1a2e' }}>필요 복지서비스 선택</span>
+          </div>
+          <div style={{ display: 'flex', gap: 10 }}>
+            <ActionButton variant="primary" onClick={() => onSave(selected)}>저장</ActionButton>
+            <ActionButton variant="secondary" onClick={onClose}>닫기</ActionButton>
+          </div>
+        </div>
+        <div style={{ padding: '0 28px 28px' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', border: '1px solid #1a1a2e' }}>
+            <tbody>
+              {WELFARE_SERVICE_CATEGORIES.map((cat, i) => (
+                <tr key={cat.label}>
+                  <td style={{ border: '1px solid #1a1a2e', padding: '10px 12px', fontWeight: 700, fontSize: 13.5, width: 150, verticalAlign: 'middle' }}>{i + 1}. {cat.label}</td>
+                  <td style={{ border: '1px solid #1a1a2e', padding: '10px 12px' }}>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 18px' }}>
+                      {cat.items.map(item => (
+                        <label key={item} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 13, cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                          <input type="checkbox" checked={selected.includes(item)} onChange={() => toggle(item)} style={{ accentColor: '#2A6EF0' }} />
+                          {item}
+                        </label>
+                      ))}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export const WelfareServicePicker: React.FC<{ tags: string[]; editable: boolean; onChange?: (tags: string[]) => void }> = ({ tags, editable, onChange }) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
       {tags.map((t, i) => (
         <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '4px 10px', borderRadius: 8, background: '#EFF4FF', color: '#2A6EF0', fontSize: 12.5, fontWeight: 600, whiteSpace: 'nowrap' }}>
           {t}
@@ -232,29 +271,71 @@ export const PickerTagList: React.FC<{ tags: string[]; editable: boolean; option
         </span>
       ))}
       {editable && onChange && (
-        <div style={{ position: 'relative' }}>
-          <button onClick={() => setOpen(p => !p)}
-            style={{ width: 22, height: 22, borderRadius: '50%', border: '1px dashed #C7CBD6', background: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 14, lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>+</button>
-          {open && (
-            <div style={{ position: 'absolute', top: '110%', left: 0, zIndex: 10, background: '#fff', border: '1px solid #E7E7ED', borderRadius: 8, boxShadow: '0 4px 12px rgba(0,0,0,0.08)', padding: 6, display: 'flex', flexDirection: 'column', gap: 2, whiteSpace: 'nowrap' }}>
-              {options.map(opt => (
-                <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, padding: '4px 8px', borderRadius: 6, cursor: 'pointer', background: tags.includes(opt) ? '#F4F6FA' : 'transparent' }}>
-                  <input type="checkbox" checked={tags.includes(opt)} onChange={() => toggle(opt)} />
-                  {opt}
-                </label>
-              ))}
-              <div style={{ height: 1, background: '#E7E7ED', margin: '2px 0' }} />
-              <input value={customInput} onChange={e => setCustomInput(e.target.value)}
-                onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addCustom(); } }}
-                placeholder="직접 입력 후 Enter" style={{ border: '1px solid #E7E7ED', borderRadius: 6, padding: '4px 8px', fontSize: 12.5, outline: 'none', fontFamily: 'inherit' }} />
-            </div>
-          )}
-        </div>
+        <button onClick={() => setOpen(true)}
+          style={{ width: 22, height: 22, borderRadius: '50%', border: '1px dashed #C7CBD6', background: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 14, lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>+</button>
       )}
       {tags.length === 0 && !editable && <span style={{ fontSize: 13, color: '#A0A0B8' }}>—</span>}
+      {open && onChange && (
+        <WelfareServiceModal tags={tags} onSave={t => { onChange(t); setOpen(false); }} onClose={() => setOpen(false)} />
+      )}
     </div>
   );
 };
+
+// 사정Assessment 드롭다운(가형/나형과 동일한 하늘색 알약 스타일) - 식사 해결 방법에서도 재사용
+const pillSelectS: React.CSSProperties = { padding: '4px 10px', fontSize: 12.5, fontWeight: 600, border: 'none', borderRadius: 8, background: '#EFF4FF', color: '#2A6EF0', cursor: 'pointer', fontFamily: 'inherit', outline: 'none' };
+
+// 취침시간 카드와 함께 쓰이는 "식사 해결 방법" - 학생상세정보 기본정보 탭과 사정Assessment 탭이 같은 필드(assessMeal*)를 공유한다
+export const MealResolutionFields: React.FC<{
+  detail: StudentDetailExtra;
+  editMode: boolean;
+  setDetail: <K extends keyof StudentDetailExtra>(key: K, value: StudentDetailExtra[K]) => void;
+}> = ({ detail, editMode, setDetail }) => (
+  <>
+    <CardTitle titleExtra={
+      <div style={{ display: 'flex', gap: 6 }}>
+        {MEAL_RATING_OPTIONS.map(opt => {
+          const active = detail.assessMealRating === opt;
+          return (
+            <button key={opt} disabled={!editMode} onClick={() => setDetail('assessMealRating', active ? '' : opt as StudentDetailExtra['assessMealRating'])}
+              style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '3px 10px', borderRadius: 16, fontSize: 12, fontWeight: 700, cursor: editMode ? 'pointer' : 'default', fontFamily: 'inherit', border: `1.5px solid ${active ? '#2A6EF0' : '#e5e7eb'}`, background: active ? '#EFF4FF' : '#fff', color: active ? '#2A6EF0' : 'var(--text-muted)' }}>
+              {active && <Check size={11} />}
+              {opt}
+            </button>
+          );
+        })}
+      </div>
+    }>식사 해결 방법</CardTitle>
+    <div style={{ display: 'flex', gap: 20 }}>
+      {([
+        { label: '평일 저녁', value: detail.assessMealWeekday, key: 'assessMealWeekday' as const, menuValue: detail.assessMealWeekdayMenuType, menuKey: 'assessMealWeekdayMenuType' as const },
+        { label: '주말', value: detail.assessMealWeekend, key: 'assessMealWeekend' as const, menuValue: detail.assessMealWeekendMenuType, menuKey: 'assessMealWeekendMenuType' as const },
+        { label: '방학중', value: detail.assessMealVacation, key: 'assessMealVacation' as const, menuValue: detail.assessMealVacationMenuType, menuKey: 'assessMealVacationMenuType' as const },
+      ]).map(({ label, value, key, menuValue, menuKey }, idx) => {
+        const menuOptions = value === '외부기관 해결' ? ASSESS_MEAL_MENU_OUTSIDE_OPTIONS
+          : value === '가정 내 식사' ? ASSESS_MEAL_MENU_HOME_OPTIONS : [];
+        return (
+          <div key={key} style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <span style={{ fontSize: 12, color: 'var(--text-muted)', width: 52, flexShrink: 0 }}>{label}</span>
+              <select value={value} onChange={e => { setDetail(key, e.target.value); setDetail(menuKey, ''); }} style={{ ...pillSelectS, flex: 1, minWidth: 0 }}>
+                <option value="">선택</option>
+                {ASSESS_MEAL_METHOD_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
+              </select>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <span style={{ fontSize: 12, color: 'var(--text-muted)', width: 52, flexShrink: 0 }}>{idx === 0 ? '메뉴형태' : ''}</span>
+              <select value={menuValue} onChange={e => setDetail(menuKey, e.target.value)} disabled={menuOptions.length === 0} style={{ ...pillSelectS, flex: 1, minWidth: 0, opacity: menuOptions.length === 0 ? 0.5 : 1 }}>
+                <option value="">선택</option>
+                {menuOptions.map(o => <option key={o} value={o}>{o}</option>)}
+              </select>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </>
+);
 
 export const SubTabBar: React.FC<{ tabs: string[]; active: string; onChange: (t: string) => void }> = ({ tabs, active, onChange }) => (
   <div style={{ display: 'flex', gap: 4, borderBottom: '1px solid #E7E7ED' }}>
