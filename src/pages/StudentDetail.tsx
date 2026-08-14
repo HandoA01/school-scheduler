@@ -786,43 +786,47 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
             <CardTitle>학교 생활</CardTitle>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 0.75fr 1fr', gap: 16 }}>
-              {/* 왼쪽: 출결/징계/교우관계/학업성취도/친한친구/만족도 */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                  <div>
-                    <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>출결</div>
-                    <SingleCheckGroup options={SCHOOL_ATTENDANCE_OPTIONS} value={detail.schoolAttendance} editable={editMode}
-                      onChange={v => setDetail('schoolAttendance', v as StudentDetailExtra['schoolAttendance'])} />
+              {/* 왼쪽: 출결/징계/학업성취도 | 교우관계/친한친구, 아래 학교생활 만족도 */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '5.5fr 4.5fr', gap: 10 }}>
+                  <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                      <div>
+                        <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>출결</div>
+                        <SingleCheckGroup options={SCHOOL_ATTENDANCE_OPTIONS} value={detail.schoolAttendance} editable={editMode}
+                          onChange={v => setDetail('schoolAttendance', v as StudentDetailExtra['schoolAttendance'])} />
+                      </div>
+                      <div>
+                        <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>징계여부</div>
+                        <SingleCheckGroup options={SCHOOL_DISCIPLINARY_OPTIONS} value={detail.schoolDisciplinary} editable={editMode}
+                          onChange={v => setDetail('schoolDisciplinary', v as StudentDetailExtra['schoolDisciplinary'])} />
+                      </div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>학업성취도 <span style={{ fontWeight: 400, fontSize: 11, color: 'var(--text-muted)' }}>(학생기준)</span></div>
+                      <SingleCheckGroup options={SCHOOL_ACADEMIC_OPTIONS} value={detail.schoolAcademicAchievement} editable={editMode}
+                        onChange={v => setDetail('schoolAcademicAchievement', v as StudentDetailExtra['schoolAcademicAchievement'])} />
+                    </div>
                   </div>
-                  <div>
-                    <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>징계여부</div>
-                    <SingleCheckGroup options={SCHOOL_DISCIPLINARY_OPTIONS} value={detail.schoolDisciplinary} editable={editMode}
-                      onChange={v => setDetail('schoolDisciplinary', v as StudentDetailExtra['schoolDisciplinary'])} />
+
+                  <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <div>
+                      <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>교우관계</div>
+                      <SingleCheckGroup options={SCHOOL_PEER_RELATION_OPTIONS} value={detail.schoolPeerRelation} editable={editMode}
+                        onChange={v => setDetail('schoolPeerRelation', v as StudentDetailExtra['schoolPeerRelation'])} />
+                    </div>
+                    <div>
+                      <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>친한친구</div>
+                      {editMode ? (
+                        <input value={detail.closeFriends} onChange={e => setDetail('closeFriends', e.target.value)} style={{ ...inputGrayS, width: '100%', boxSizing: 'border-box' }} />
+                      ) : (
+                        <div style={{ ...grayBoxS, padding: '5px 12px' }}>{detail.closeFriends || '—'}</div>
+                      )}
+                    </div>
                   </div>
                 </div>
 
-                <div style={{ marginTop: 6 }}>
-                  <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>교우관계</div>
-                  <SingleCheckGroup options={SCHOOL_PEER_RELATION_OPTIONS} value={detail.schoolPeerRelation} editable={editMode}
-                    onChange={v => setDetail('schoolPeerRelation', v as StudentDetailExtra['schoolPeerRelation'])} />
-                </div>
-
-                <div style={{ marginTop: 6 }}>
-                  <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>학업성취도 <span style={{ fontWeight: 400, fontSize: 11, color: 'var(--text-muted)' }}>(학생기준)</span></div>
-                  <SingleCheckGroup options={SCHOOL_ACADEMIC_OPTIONS} value={detail.schoolAcademicAchievement} editable={editMode}
-                    onChange={v => setDetail('schoolAcademicAchievement', v as StudentDetailExtra['schoolAcademicAchievement'])} />
-                </div>
-
-                <div style={{ marginTop: 6 }}>
-                  <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>친한친구</div>
-                  {editMode ? (
-                    <input value={detail.closeFriends} onChange={e => setDetail('closeFriends', e.target.value)} style={{ ...inputGrayS, width: '100%', boxSizing: 'border-box' }} />
-                  ) : (
-                    <div style={{ ...grayBoxS, padding: '5px 12px' }}>{detail.closeFriends || '—'}</div>
-                  )}
-                </div>
-
-                <div style={{ marginTop: 6 }}>
+                <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: 10 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
                     <span style={{ fontSize: 13, fontWeight: 700 }}>학교생활 만족도 <span style={{ fontWeight: 400, fontSize: 11, color: 'var(--text-muted)' }}>(10점 만점)</span></span>
                     <span style={{ fontSize: 13, fontWeight: 700, color: '#2A6EF0' }}>· {detail.schoolLifeSatisfaction}</span>
@@ -859,22 +863,23 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
                   </div>
                 </div>
 
-                <div style={{ marginTop: 6 }}>
-                  <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>장래희망</div>
-                  {editMode ? (
-                    <input value={detail.futureGoal} onChange={e => setDetail('futureGoal', e.target.value)} style={{ ...inputGrayS, width: '100%', boxSizing: 'border-box' }} />
-                  ) : (
-                    <div style={{ ...grayBoxS, padding: '5px 12px' }}>{detail.futureGoal || '—'}</div>
-                  )}
-                </div>
-
-                <div style={{ marginTop: 6 }}>
-                  <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>취미·특기</div>
-                  {editMode ? (
-                    <input value={detail.hobby} onChange={e => setDetail('hobby', e.target.value)} style={{ ...inputGrayS, width: '100%', boxSizing: 'border-box' }} />
-                  ) : (
-                    <div style={{ ...grayBoxS, padding: '5px 12px' }}>{detail.hobby || '—'}</div>
-                  )}
+                <div style={{ display: 'flex', gap: 10, marginTop: 6 }}>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>장래희망</div>
+                    {editMode ? (
+                      <input value={detail.futureGoal} onChange={e => setDetail('futureGoal', e.target.value)} style={{ ...inputGrayS, width: '100%', boxSizing: 'border-box' }} />
+                    ) : (
+                      <div style={{ ...grayBoxS, padding: '5px 12px' }}>{detail.futureGoal || '—'}</div>
+                    )}
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>취미·특기</div>
+                    {editMode ? (
+                      <input value={detail.hobby} onChange={e => setDetail('hobby', e.target.value)} style={{ ...inputGrayS, width: '100%', boxSizing: 'border-box' }} />
+                    ) : (
+                      <div style={{ ...grayBoxS, padding: '5px 12px' }}>{detail.hobby || '—'}</div>
+                    )}
+                  </div>
                 </div>
 
                 <div style={{ marginTop: 6 }}>
@@ -924,8 +929,8 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
               </div>
 
               {/* 오른쪽: 교육복지사 의견 / 담임교사 및 외부담당자 의견 */}
-              <div style={{ borderLeft: '1px solid #E7E7ED', paddingLeft: 16, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <div>
+              <div style={{ borderLeft: '1px solid #E7E7ED', paddingLeft: 16, display: 'flex', gap: 10 }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
                     <span style={{ fontSize: 14, fontWeight: 700 }}>교육복지사 의견</span>
                     <UpdatedBadge date={detail.welfareOpinionUpdatedAt} />
@@ -936,7 +941,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
                     <div style={{ ...grayBoxS, fontSize: 13.5, whiteSpace: 'pre-wrap', minHeight: 40 }}>{detail.welfareOpinion || '—'}</div>
                   )}
                 </div>
-                <div style={{ marginTop: 6 }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
                     <span style={{ fontSize: 14, fontWeight: 700 }}>담임교사 및 외부담당자 의견</span>
                     <UpdatedBadge date={detail.teacherOpinionUpdatedAt} />
