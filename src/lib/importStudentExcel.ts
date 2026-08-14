@@ -89,6 +89,33 @@ function findAllIndices(cells: string[], label: string): number[] {
   return res;
 }
 
+// 열 순서(위치)는 전혀 보지 않고 이름만 본다. 파일마다 "보호자_연락처"/"학부모 연락처"/"전화번호"처럼
+// 열 이름이 조금씩 달라서, 정확히 일치하는 이름이 없으면 공백·기호를 무시하고 후보 단어들로 유사 매칭한다.
+const normalizeHeader = (s: string) => s.replace(/[\s_()（）〔〕\-·./]/g, '');
+
+function findColumn(headers: string[], candidates: string[]): number {
+  const normHeaders = headers.map(normalizeHeader);
+  for (const cand of candidates) {
+    const nc = normalizeHeader(cand);
+    const i = normHeaders.findIndex(h => h === nc);
+    if (i !== -1) return i;
+  }
+  for (const cand of candidates) {
+    const nc = normalizeHeader(cand);
+    const i = normHeaders.findIndex(h => h.includes(nc));
+    if (i !== -1) return i;
+  }
+  return -1;
+}
+
+const GUARDIAN_PHONE_CANDIDATES = ['보호자_연락처', '보호자연락처', '보호자전화번호', '학부모연락처', '학부모전화번호', '연락처', '전화번호', '휴대폰번호', '휴대전화', '핸드폰번호'];
+const ZIPCODE_CANDIDATES = ['우편번호', '우편'];
+const ADDR_CANDIDATES = ['주소', '거주지', '소재지', '자택주소'];
+const ADDR2_CANDIDATES = ['구체주소', '상세주소', '나머지주소'];
+const HOUSEHOLD_QUAL_CANDIDATES = ['가구자격'];
+const INCOME_RATIO_CANDIDATES = ['중위소득'];
+const RESIDENT_ID_CANDIDATES = ['주민번호', '주민등록번호'];
+
 function sheetRows(workbook: XLSX.WorkBook, sheetNameHint: string): { sheet: XLSX.WorkSheet; rows: unknown[][] } {
   const sheetName = workbook.SheetNames.find(n => n.includes(sheetNameHint)) ?? workbook.SheetNames[0];
   const sheet = workbook.Sheets[sheetName];
@@ -136,21 +163,25 @@ export function parseStudentWorkbook(workbook: XLSX.WorkBook): ImportResult {
   }
   const headers = (rows[headerRowIdx] || []).map(c => String(c ?? '').trim());
   const colIndex = (label: string) => headers.indexOf(label);
-  const fuzzyIndex = (part: string) => headers.findIndex(h => h.replace(/\s/g, '').includes(part));
+
+  const addr1Idx = findColumn(headers, ADDR_CANDIDATES);
+  const addr2IdxRaw = findColumn(headers, ADDR2_CANDIDATES);
+  // '주소'가 '구체주소' 같은 열에도 부분일치해 addr1/addr2가 같은 열을 중복으로 가리킬 수 있어 방지
+  const addr2Idx = addr2IdxRaw === addr1Idx ? -1 : addr2IdxRaw;
 
   const idx = {
     grade: colIndex('학년'), cls: colIndex('반'), num: colIndex('번호'), name: colIndex('성명'),
-    residentId: colIndex('주민번호'),
-    householdQual: colIndex('가구자격'),
-    incomeRatio: fuzzyIndex('중위소득'),
-    guardianPhone: colIndex('보호자_연락처'),
-    zipCode: colIndex('우편번호'),
-    addr1: colIndex('주소'),
-    addr2: headers.findIndex(h => h.includes('구체주소')),
+    residentId: findColumn(headers, RESIDENT_ID_CANDIDATES),
+    householdQual: findColumn(headers, HOUSEHOLD_QUAL_CANDIDATES),
+    incomeRatio: findColumn(headers, INCOME_RATIO_CANDIDATES),
+    guardianPhone: findColumn(headers, GUARDIAN_PHONE_CANDIDATES),
+    zipCode: findColumn(headers, ZIPCODE_CANDIDATES),
+    addr1: addr1Idx,
+    addr2: addr2Idx,
   };
 
   const welfareIdx = Object.entries(WELFARE_HEADER_MAP)
-    .map(([label, field]) => [colIndex(label), field] as [number, keyof Student]);
+    .map(([label, field]) => [findColumn(headers, [label]), field] as [number, keyof Student]);
   welfareIdx.forEach(([i, field]) => { if (i === -1) warnings.push(`'${field}'에 대응하는 열을 찾지 못해 건너뜁니다.`); });
 
   if (idx.householdQual === -1) warnings.push("'가구자격' 열을 찾지 못했습니다.");
