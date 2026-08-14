@@ -418,7 +418,9 @@ const StudentList: React.FC = () => {
             </>
           ) : (
             <>
-              <input ref={importFileRef} type="file" accept=".xlsx,.xls,.xlsm,.csv" style={{ display: 'none' }} onChange={handleImportFile} />
+              {/* 확장자 필터를 두면 한셀 등에서 저장한 파일이 OS 파일선택창에 아예 안 보일 수 있어, 필터 없이 다 보이게 하고
+                  못 읽는 파일이면 아래 handleImportFile의 오류 메시지로 안내한다 */}
+              <input ref={importFileRef} type="file" style={{ display: 'none' }} onChange={handleImportFile} />
               <ActionButton variant="primary" onClick={() => importFileRef.current?.click()}>학생 불러오기</ActionButton>
               <ActionButton variant="primary" onClick={startEdit}>수정</ActionButton>
             </>
