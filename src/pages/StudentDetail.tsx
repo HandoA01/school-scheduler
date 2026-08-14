@@ -252,6 +252,20 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
       return { ...prev, gradeData: { ...gd, [grade]: { ...EMPTY_GRADE_INFO, ...gd[grade], [key]: value } } };
     });
   };
+  // 신규 학생 입력 중 학년을 바꾸면, 지금까지 입력한 반/담임교사 등(gradeData)이 새 학년 키로 옮겨가야
+  // 입력한 내용을 잃지 않는다.
+  const handleGradeChange = (newGrade: number) => {
+    setDraft(prev => {
+      if (!prev) return prev;
+      const oldGrade = prev.currentGrade ?? activeGrade;
+      const gd = prev.gradeData ?? {};
+      const moved = gd[oldGrade] ?? EMPTY_GRADE_INFO;
+      const rest = { ...gd };
+      delete rest[oldGrade];
+      return { ...prev, currentGrade: newGrade, grade: String(newGrade), gradeData: { ...rest, [newGrade]: moved } };
+    });
+    setActiveGrade(newGrade);
+  };
 
   const handleClose = () => {
     if (editMode && JSON.stringify(draft) !== JSON.stringify(record)) {
@@ -415,6 +429,12 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
                         <>
                           <input value={cur.name} onChange={e => setField('name', e.target.value)} placeholder="이름"
                             style={{ ...inputS, fontSize: 18, fontWeight: 800, width: 90, padding: '3px 6px' }} />
+                          {isNew && (
+                            <select value={cur.currentGrade ?? 1} onChange={e => handleGradeChange(Number(e.target.value))}
+                              style={{ ...inputS, fontSize: 13, width: 62, padding: '3px 4px' }}>
+                              {[1, 2, 3].map(n => <option key={n} value={n}>{n}학년</option>)}
+                            </select>
+                          )}
                           <input value={cur.cls} onChange={e => setField('cls', e.target.value)} placeholder="반"
                             style={{ ...inputS, fontSize: 13, width: 40, padding: '3px 6px' }} />
                         </>
