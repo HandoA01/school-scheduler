@@ -20,6 +20,7 @@ import { RELATION_OPTIONS } from '../constants/counseling';
 import FilePreviewModal from '../components/FilePreviewModal';
 import ActionButton from '../components/ActionButton';
 import { loadWelfareServiceItems, groupByCategory } from '../lib/welfareServiceItems';
+import { computeHouseholdQualLabel } from '../lib/householdQual';
 
 type FullStudent = Student & Partial<StudentFormData> & { userId?: string };
 type PageTab = 'basic' | 'assessment' | 'plan' | 'midcheck' | 'eval';
@@ -304,19 +305,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
   const boolField = (key: keyof Student) => !!(cur as any)[key];
   const toggleBool = (key: keyof Student) => setField(key as keyof FullStudent, !boolField(key) as any);
 
-  const householdQualCols: Array<{ label: string; on: boolean }> = [
-    { label: '생계', on: boolField('welfare_생계') },
-    { label: '의료', on: boolField('welfare_의료') },
-    { label: '주거', on: boolField('welfare_주거') },
-    { label: '교육', on: boolField('welfare_교육') },
-    { label: '한부모', on: boolField('welfare_한부모') },
-    { label: '차상위', on: boolField('welfare_차상위') },
-    { label: '60%이하', on: qualified60 },
-    { label: '학교장', on: boolField('welfare_학교장') },
-    { label: '잠재적', on: isPotential },
-    { label: '일반', on: isGeneralQual },
-  ];
-  const computedHouseholdQual = householdQualCols.find(c => c.on)?.label || '—';
+  const computedHouseholdQual = computeHouseholdQualLabel(cur) || '—';
 
   const familyTypeGroups: Array<{ title: string; tooltip?: string; cols: Array<{ label: string; key: keyof Student; wrap?: boolean }> }> = [
     { title: '돌봄취약', tooltip: "'돌봄공백'과 '경제적취약성'이 발생하기 쉬운 가정입니다.\n기초생계지원과 방과후 돌봄, 정서적 멘토링이 우선적으로 필요한 가정입니다.", cols: [

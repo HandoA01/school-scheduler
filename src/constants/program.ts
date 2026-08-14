@@ -1,4 +1,5 @@
 import type { Student } from '../types';
+import { isLegallyQualified } from '../lib/householdQual';
 
 export interface ProgramFile {
   id: string;
@@ -169,9 +170,5 @@ export const isExpiredFromList = (operationPeriod: string): boolean => {
   return nowYM > endYM;
 };
 
-// 대상(법정/중위60 이하) vs 일반(학교장·잠재적 등 비법정) — 가구자격(householdQual) 기준
-const TARGET_QUAL_KEYWORDS = ['생계', '의료', '주거', '교육', '한부모', '차상위', '중위'];
-export const isWelfare = (s: Student) => {
-  const hq = s.householdQual || '';
-  return TARGET_QUAL_KEYWORDS.some(k => hq.includes(k));
-};
+// 대상(법정/중위60 이하) vs 일반(학교장·잠재적 등 비법정) — 학생자격 체크박스 기준
+export const isWelfare = (s: Student) => isLegallyQualified(s);

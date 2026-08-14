@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import { auth } from '../firebase';
 import { readData } from '../lib/storage';
 import { loadWelfareServiceItems, addWelfareServiceItem, removeWelfareServiceItem } from '../lib/welfareServiceItems';
+import { computeHouseholdQualLabel } from '../lib/householdQual';
 import { SERVICE_CATEGORY_OPTIONS } from '../constants/resource';
 import type { Student, WelfareServiceItem, StudentDetailExtra } from '../types';
 import PageTitle from '../components/PageTitle';
@@ -106,7 +107,7 @@ const WelfareServiceStatusPage: React.FC = () => {
                     <td style={tdL}>{s.grade}</td>
                     <td style={tdL}>{s.cls}</td>
                     <td style={tdL}>{s.name}</td>
-                    <td style={tdL}>{s.householdQual || '—'}</td>
+                    <td style={tdL}>{computeHouseholdQualLabel(s) || '—'}</td>
                   </tr>
                 ))}
               </tbody>
