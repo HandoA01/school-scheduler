@@ -212,6 +212,9 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
 
   const handleSave = async () => {
     if (!form.studentName || !form.date) return alert('날짜와 이름은 필수입니다.');
+    if (!students.some(s => s.name === form.studentName)) {
+      return alert('학생정보에 등록되지 않은 학생입니다.\n학생 검색 목록에서 학생을 선택해주세요.');
+    }
     const uid = auth.currentUser?.uid;
     if (!uid) return;
     setSaving(true);

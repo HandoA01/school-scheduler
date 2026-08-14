@@ -95,6 +95,7 @@ const StudentList: React.FC = () => {
   useEffect(() => { loadStudents(); }, []);
   const [editMode, setEditMode]   = useState(false);
   const [editDraft, setEditDraft] = useState<Student[]>([]);
+  const [editingIds, setEditingIds] = useState<Set<string>>(new Set());
   const [statusTab, setStatusTab] = useState<'enrolled' | 'transfer' | 'all'>('enrolled');
   const [colPanelOpen, setColPanelOpen] = useState(false);
   const [visibleCols, setVisibleCols]   = useState<Set<string>>(new Set(ALL_COLS.map(c => c.key)));
@@ -180,14 +181,15 @@ const StudentList: React.FC = () => {
     programCount: (programParticipants[s.id] ?? 0).toString(),
   }));
 
-  const startEdit  = () => { setEditDraft(filtered.map(s => ({ ...s }))); setEditMode(true); };
+  const startEdit  = () => { setEditDraft(filtered.map(s => ({ ...s }))); setEditingIds(new Set(filtered.map(s => s.id))); setEditMode(true); };
   const saveEdit   = async () => {
     const uid = auth.currentUser?.uid;
     if (uid) {
       const all = await readData<Student & { userId: string }>('students.json');
-      const editedIds = new Set(editDraft.map(s => s.id));
-      // 수정된 학생의 기존 레코드만 제거하고 나머지는 유지
-      const rest = all.filter(s => !(editedIds.has(s.id) && (s.userId === uid || s.userId === '')));
+      // 수정 시작 시점에 편집 대상이었던 학생들의 기존 레코드만 제거하고 나머지는 유지.
+      // editDraft에서 파생시키면 삭제된 행은 editDraft에서 이미 빠져있어 제거 대상에서 누락되므로,
+      // startEdit 시점에 고정해둔 editingIds를 기준으로 삼는다.
+      const rest = all.filter(s => !(editingIds.has(s.id) && (s.userId === uid || s.userId === '')));
       const uniqueDraft = [...new Map(editDraft.map(s => [s.id, s])).values()];
       await writeData('students.json', [...rest, ...uniqueDraft.map(s => ({ ...s, userId: uid }))]);
       await loadStudents();
