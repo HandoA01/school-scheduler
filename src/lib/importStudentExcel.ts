@@ -134,6 +134,30 @@ function findHeaderRow(rows: unknown[][]): number {
   return -1;
 }
 
+// "학생자격"처럼 여러 열을 묶는 큰 제목이 위 칸에 있고, 실제 세부 열 이름(생계급여/의료급여 등)은
+// 그 바로 아래 줄에 있는 2단 헤더 양식이 있다. 이 경우 위 줄만 보면 세부 열 이름을 전혀 못 찾는다.
+// 학년/반/번호/성명이 있는 줄(headerRowIdx) 바로 아래 줄에서, 학년/반/번호/성명 자리가 전부 비어있으면
+// "실제 데이터가 아니라 헤더 이어지는 줄"로 보고 두 줄을 합쳐 하나의 헤더로 만든다.
+function buildEffectiveHeaders(rows: unknown[][], headerRowIdx: number): { headers: string[]; dataStartRow: number } {
+  const row1 = (rows[headerRowIdx] || []).map(c => String(c ?? '').trim());
+  const gradeI = row1.findIndex(c => matchesAny(c, GRADE_HEADER_CANDIDATES));
+  const clsI = row1.findIndex(c => matchesAny(c, CLASS_HEADER_CANDIDATES));
+  const numI = row1.findIndex(c => matchesAny(c, NUM_HEADER_CANDIDATES));
+  const nameI = row1.findIndex(c => matchesAny(c, NAME_HEADER_CANDIDATES));
+
+  const row2Raw = rows[headerRowIdx + 1];
+  if (row2Raw) {
+    const row2 = row2Raw.map(c => String(c ?? '').trim());
+    const isHeaderContinuation = [gradeI, clsI, numI, nameI].every(i => i === -1 || !row2[i]);
+    if (isHeaderContinuation) {
+      const width = Math.max(row1.length, row2.length);
+      const headers = Array.from({ length: width }, (_, i) => row2[i] || row1[i] || '');
+      return { headers, dataStartRow: headerRowIdx + 2 };
+    }
+  }
+  return { headers: row1, dataStartRow: headerRowIdx + 1 };
+}
+
 function sheetRows(workbook: XLSX.WorkBook, sheetNameHint: string): { sheet: XLSX.WorkSheet; rows: unknown[][] } {
   const sheetName = workbook.SheetNames.find(n => n.includes(sheetNameHint)) ?? workbook.SheetNames[0];
   const sheet = workbook.Sheets[sheetName];
@@ -179,7 +203,7 @@ export function parseStudentWorkbook(workbook: XLSX.WorkBook): ImportResult {
   if (headerRowIdx === -1) {
     return { students: [], skipped: 0, warnings: ['학년/반/번호/성명 헤더 행을 찾지 못했습니다. 엑셀 양식을 확인해주세요.'] };
   }
-  const headers = (rows[headerRowIdx] || []).map(c => String(c ?? '').trim());
+  const { headers, dataStartRow } = buildEffectiveHeaders(rows, headerRowIdx);
 
   const addr1Idx = findColumn(headers, ADDR_CANDIDATES);
   const addr2IdxRaw = findColumn(headers, ADDR2_CANDIDATES);
@@ -199,8 +223,8 @@ export function parseStudentWorkbook(workbook: XLSX.WorkBook): ImportResult {
   };
 
   const welfareIdx = Object.entries(WELFARE_HEADER_MAP)
-    .map(([label, field]) => [findColumn(headers, WELFARE_HEADER_ALIASES[label] ?? [label]), field] as [number, keyof Student]);
-  welfareIdx.forEach(([i, field]) => { if (i === -1) warnings.push(`'${field}'에 대응하는 열을 찾지 못해 건너뜁니다.`); });
+    .map(([label, field]) => [findColumn(headers, WELFARE_HEADER_ALIASES[label] ?? [label]), field, label] as [number, keyof Student, string]);
+  welfareIdx.forEach(([i, , label]) => { if (i === -1) warnings.push(`'${label}'에 대응하는 열을 찾지 못해 건너뜁니다.`); });
 
   if (idx.householdQual === -1) warnings.push("'가구자격' 열을 찾지 못했습니다.");
   if (idx.incomeRatio === -1) warnings.push("'중위소득(%)' 열을 찾지 못했습니다.");
@@ -208,7 +232,7 @@ export function parseStudentWorkbook(workbook: XLSX.WorkBook): ImportResult {
   const students: ParsedStudent[] = [];
   let skipped = 0;
 
-  for (let r = headerRowIdx + 1; r < rows.length; r++) {
+  for (let r = dataStartRow; r < rows.length; r++) {
     const row = (rows[r] || []) as unknown[];
     const cell = (i: number) => (i === -1 ? '' : String(row[i] ?? '').trim());
 
