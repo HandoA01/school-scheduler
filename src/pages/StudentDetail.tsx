@@ -936,9 +936,9 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
                     <UpdatedBadge date={detail.welfareOpinionUpdatedAt} />
                   </div>
                   {editMode ? (
-                    <textarea value={detail.welfareOpinion} onChange={e => setDetail('welfareOpinion', e.target.value)} style={{ ...textareaS, ...grayBoxS }} />
+                    <textarea value={detail.welfareOpinion} onChange={e => setDetail('welfareOpinion', e.target.value)} style={{ ...textareaS, ...grayBoxS, minHeight: 110 }} />
                   ) : (
-                    <div style={{ ...grayBoxS, fontSize: 13.5, whiteSpace: 'pre-wrap', minHeight: 40 }}>{detail.welfareOpinion || '—'}</div>
+                    <div style={{ ...grayBoxS, fontSize: 13.5, whiteSpace: 'pre-wrap', minHeight: 110 }}>{detail.welfareOpinion || '—'}</div>
                   )}
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
@@ -947,9 +947,9 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
                     <UpdatedBadge date={detail.teacherOpinionUpdatedAt} />
                   </div>
                   {editMode ? (
-                    <textarea value={detail.teacherOpinion} onChange={e => setDetail('teacherOpinion', e.target.value)} style={{ ...textareaS, ...grayBoxS }} />
+                    <textarea value={detail.teacherOpinion} onChange={e => setDetail('teacherOpinion', e.target.value)} style={{ ...textareaS, ...grayBoxS, minHeight: 110 }} />
                   ) : (
-                    <div style={{ ...grayBoxS, fontSize: 13.5, whiteSpace: 'pre-wrap', minHeight: 40 }}>{detail.teacherOpinion || '—'}</div>
+                    <div style={{ ...grayBoxS, fontSize: 13.5, whiteSpace: 'pre-wrap', minHeight: 110 }}>{detail.teacherOpinion || '—'}</div>
                   )}
                 </div>
               </div>
