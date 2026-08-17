@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { X, Check, ChevronDown } from 'lucide-react';
-import type { FamilyMember, StudentDetailExtra } from '../../types';
+import type { FamilyMember, StudentDetailExtra, GradeInfo } from '../../types';
 import {
   ASSESSMENT_TYPE_OPTIONS, ASSESS_FUTURE_ACTION_OPTIONS,
   REFERRAL_PATH_OPTIONS, ASSESS_AFTER_SCHOOL_OPTIONS, ASSESS_HOME_ALONE_COMPANION_OPTIONS,
@@ -8,7 +8,10 @@ import {
   ASSESS_A_PSYCH_TEST_OPTIONS, ASSESS_A_DIFFICULTY_OPTIONS, ASSESS_A_FAMILY_ISSUE_OPTIONS, ASSESS_A_WELFARE_NEED_OPTIONS,
   ASSESS_A_STUDENT_STRENGTH_OPTIONS, ASSESS_A_ENV_RESOURCE_OPTIONS,
 } from '../../constants/student';
-import { cardS, inputS, labelS, thL, tdL, grayBoxS, formatPhone, CardTitle, CheckCell, MealResolutionFields, WelfareServicePicker, type WelfareServiceCategoryGroup } from './common';
+import {
+  cardS, inputS, labelS, thL, tdL, grayBoxS, formatPhone, CardTitle, CheckCell, MealResolutionFields, WelfareServicePicker, SiblingPicker,
+  type WelfareServiceCategoryGroup, type FullStudent,
+} from './common';
 
 // 사정Assessment 드롭다운(가형/나형과 동일한 하늘색 알약 스타일)
 const pillSelectS: React.CSSProperties = { padding: '4px 10px', fontSize: 12.5, fontWeight: 600, border: 'none', borderRadius: 8, background: '#EFF4FF', color: '#2A6EF0', cursor: 'pointer', fontFamily: 'inherit', outline: 'none' };
@@ -219,6 +222,110 @@ export const ReferralSection: React.FC<AssessmentSectionProps> = ({ detail, edit
   );
 };
 
+// ─── 사정Assessment - 1. 기본 학생정보 (+ 2. 의뢰 및 접수 경위) ─────────────────
+
+interface StudentSummaryCardProps extends AssessmentSectionProps {
+  cur: FullStudent;
+  gd: GradeInfo;
+  age: number | null;
+  studentDirectory: FullStudent[];
+  studentId: string | null;
+  computedHouseholdQual: string;
+  computedFamilyType: string;
+  computedGuardianRelation: string;
+  autoProgramCount: number;
+  autoScholarshipCount: number;
+  gradeNums: number[];
+  gradeData: Record<number, GradeInfo>;
+  gradeYear: (g: number) => number;
+}
+
+export const StudentSummaryCard: React.FC<StudentSummaryCardProps> = ({
+  detail, editMode, setDetail, cur, gd, age, studentDirectory, studentId,
+  computedHouseholdQual, computedFamilyType, computedGuardianRelation, autoProgramCount, autoScholarshipCount,
+  gradeNums, gradeData, gradeYear,
+}) => (
+  <div style={cardS}>
+    <CardTitle>1. 기본 학생정보</CardTitle>
+    <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div style={{ display: 'flex', gap: 14 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4, justifyContent: 'center', minWidth: 100, flexShrink: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ fontSize: 20, fontWeight: 800 }}>{cur.name}</span>
+            {gd.role && <span style={{ padding: '2px 9px', borderRadius: 6, fontSize: 11.5, fontWeight: 700, background: '#2A6EF0', color: '#fff' }}>{gd.role}</span>}
+          </div>
+          <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{cur.gender} · {age !== null ? `${age}세` : '나이 미상'}{cur.birthDate ? `(${cur.birthDate})` : ''}</span>
+          <div style={{ height: 8 }} />
+          <SiblingPicker refs={detail.siblingRefs} editable={false} students={studentDirectory} selfId={studentId ?? ''} onChange={() => {}} />
+        </div>
+
+        <div style={{ width: 1, background: '#E7E7ED', flexShrink: 0 }} />
+
+        <div style={{ flex: 1, display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: 22 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>가구자격</div>
+            <div style={{ fontSize: 15, fontWeight: 700 }}>{computedHouseholdQual}</div>
+            {cur.incomeRatio && <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text)' }}>({cur.incomeRatio}%)</div>}
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>가정유형</div>
+            <div style={{ fontSize: 15, fontWeight: 700 }}>{computedFamilyType}</div>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>주양육자</div>
+            <div style={{ fontSize: 15, fontWeight: 700 }}>{computedGuardianRelation}</div>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>참여P/G</div>
+            <div style={{ fontSize: 15, fontWeight: 700 }}>{autoProgramCount}개</div>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>장학금</div>
+            <div style={{ fontSize: 15, fontWeight: 700 }}>{autoScholarshipCount}회</div>
+          </div>
+        </div>
+
+        <table style={{ borderCollapse: 'collapse', flex: 1.1, height: 'fit-content', border: '1px solid #E7E7ED' }}>
+          <thead>
+            <tr>
+              <th style={{ ...thL, width: 68 }} rowSpan={2}>학년도</th>
+              <th style={{ ...thL, width: 68 }} rowSpan={2}>학년·반</th>
+              <th style={{ ...thL, width: 68 }} rowSpan={2}>담임교사</th>
+              <th style={{ ...thL, width: 68 }} rowSpan={2}>가구자격</th>
+            </tr>
+          </thead>
+          <tbody>
+            {gradeNums.slice().reverse().map(g => {
+              const row = gradeData[g] ?? gd;
+              return (
+                <tr key={g}>
+                  <td style={tdL}>{gradeYear(g)}</td>
+                  <td style={tdL}>{g}-{row.class ?? '—'}</td>
+                  <td style={tdL}>{row.teacher || '—'}</td>
+                  <td style={tdL}>{row.householdQualification || cur.householdQual || '—'}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      {detail.statusTags.length > 0 && (
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          {detail.statusTags.map((t, i) => (
+            <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12, color: 'var(--text-muted)' }}>
+              <span style={{ width: 6, height: 6, borderRadius: '50%', background: ['#ef4444', '#9ca3af', '#f59e0b', '#3b82f6'][i % 4] }} />
+              {t}
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+
+    <ReferralSection detail={detail} editMode={editMode} setDetail={setDetail} />
+  </div>
+);
+
 // ─── 사정Assessment - 3. 가족 및 방과후 생활 ───────────────────────────────────
 
 export const FamilyAfterSchoolSection: React.FC<AssessmentSectionProps> = ({ detail, editMode, setDetail }) => (
@@ -347,7 +454,7 @@ const VerdictBlock: React.FC<AssessmentSectionProps & { welfareCategories: Welfa
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
         <span style={{ fontSize: 13, fontWeight: 700, flexShrink: 0, whiteSpace: 'nowrap' }}>학생에게 필요한 지원</span>
         <div style={{ flex: 1, background: '#fff', border: '1px solid #E7E7ED', borderRadius: 8, padding: '8px 12px' }}>
-          <WelfareServicePicker categories={welfareCategories} tags={detail.assessNeededSupport} editable={editMode} onChange={t => setDetail('assessNeededSupport', t)} />
+          <WelfareServicePicker categories={welfareCategories} tags={detail.assessNeededSupport} editable={editMode} onChange={t => { setDetail('assessNeededSupport', t); setDetail('welfareServices', t); }} />
         </div>
       </div>
 
