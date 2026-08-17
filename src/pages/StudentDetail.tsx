@@ -510,7 +510,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <span style={{ fontSize: 12, fontWeight: 700, flexShrink: 0 }}>필요 복지서비스</span>
-                  <WelfareServicePicker categories={welfareCategories} tags={detail.welfareServices} editable={editMode} onChange={t => setDetail('welfareServices', t)} />
+                  <WelfareServicePicker categories={welfareCategories} tags={detail.welfareServices} editable={editMode} onChange={t => { setDetail('welfareServices', t); setDetail('assessNeededSupport', t); }} />
                 </div>
             </div>
 

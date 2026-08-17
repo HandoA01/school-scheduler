@@ -347,7 +347,7 @@ const VerdictBlock: React.FC<AssessmentSectionProps & { welfareCategories: Welfa
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
         <span style={{ fontSize: 13, fontWeight: 700, flexShrink: 0, whiteSpace: 'nowrap' }}>학생에게 필요한 지원</span>
         <div style={{ flex: 1, background: '#fff', border: '1px solid #E7E7ED', borderRadius: 8, padding: '8px 12px' }}>
-          <WelfareServicePicker categories={welfareCategories} tags={detail.assessNeededSupport} editable={editMode} onChange={t => setDetail('assessNeededSupport', t)} />
+          <WelfareServicePicker categories={welfareCategories} tags={detail.assessNeededSupport} editable={editMode} onChange={t => { setDetail('assessNeededSupport', t); setDetail('welfareServices', t); }} />
         </div>
       </div>
 

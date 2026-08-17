@@ -214,7 +214,7 @@ export interface StudentDetailExtra {
   assessASummary: string;              // 사정 종합의견(가형)
 
   // ─── 사정Assessment - 4. 판정 (가형/나형 공용) ─────────────────────────────
-  assessNeededSupport: string[];   // 학생에게 필요한 지원 (중복)
+  assessNeededSupport: string[];   // 학생에게 필요한 지원 (기본정보의 welfareServices와 값 동기화됨)
   assessNeededSupportOther: string;
   assessFutureAction: string;      // 향후 조치사항
   assessDate: string;              // 작성일
