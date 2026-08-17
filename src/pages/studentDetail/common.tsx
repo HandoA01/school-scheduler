@@ -2,7 +2,9 @@ import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X, FileText, Check } from 'lucide-react';
 import { readAttachmentBytes, saveAttachment } from '../../lib/storage';
-import type { Student, SiblingRef, StudentDetailExtra } from '../../types';
+import type { Student, SiblingRef, StudentDetailExtra, StudentFormData } from '../../types';
+
+export type FullStudent = Student & Partial<StudentFormData> & { userId?: string };
 import { MEAL_RATING_OPTIONS, ASSESS_MEAL_METHOD_OPTIONS, ASSESS_MEAL_MENU_OUTSIDE_OPTIONS, ASSESS_MEAL_MENU_HOME_OPTIONS } from '../../constants/student';
 import ActionButton from '../../components/ActionButton';
 
