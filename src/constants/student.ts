@@ -125,18 +125,15 @@ export type BottomTab = (typeof BOTTOM_TABS)[number];
 
 export const MANAGE_TYPE_OPTIONS: {
   key: 'wer' | 'agt' | 'pm';
-  short: string;      // 학생목록 표 관리유형 열의 알약 뱃지 텍스트
-  color: string;      // 알약 배경색(흰 글자용 진한 색)
-  bg: string;
-  badge: string;      // 조건검색 뱃지+라벨 버튼의 작은 뱃지 글자
-  label: string;      // 조건검색 뱃지+라벨 버튼의 라벨 텍스트
-  filterColor: string; // 조건검색 버튼의 글자/테두리 색(연한 배경 위)
-  filterBg: string;    // 조건검색 버튼의 연한 배경색
+  badge: string;        // 작은 뱃지에 들어가는 약칭 (W'er / A.M / P.M)
+  label: string;        // 뱃지 옆에 붙는 설명 라벨
+  filterColor: string;  // 뱃지 글자/버튼 테두리 색
+  filterBg: string;     // 뱃지/버튼의 연한 배경색
   match: (manageType: string) => boolean;
 }[] = [
-  { key: 'wer', short: "W'er", color: '#fff', bg: '#4F5FE0', badge: "W'er", label: '교육복지사 관리', filterColor: '#4F5FE0', filterBg: '#e8eafd', match: mt => mt.includes("W'er") || mt === 'W' },
-  { key: 'agt', short: 'A.M',  color: '#fff', bg: '#B89968', badge: 'A.M',  label: '기관연계',       filterColor: '#8a6d3b', filterBg: '#f5efe3', match: mt => mt.includes('Agt') || mt.includes('기관연계') },
-  { key: 'pm',  short: 'P.M',  color: '#fff', bg: '#6B7280', badge: 'P.M',  label: '프로그램 관리',   filterColor: '#4b5563', filterBg: '#eef0f2', match: mt => mt.includes('PM') || mt.includes('프로그램') },
+  { key: 'wer', badge: "W'er", label: '교육복지사 관리', filterColor: '#4F5FE0', filterBg: '#e8eafd', match: mt => mt.includes("W'er") || mt === 'W' },
+  { key: 'agt', badge: 'A.M',  label: '기관연계',       filterColor: '#8a6d3b', filterBg: '#f5efe3', match: mt => mt.includes('Agt') || mt.includes('기관연계') },
+  { key: 'pm',  badge: 'P.M',  label: '프로그램 관리',   filterColor: '#4b5563', filterBg: '#eef0f2', match: mt => mt.includes('PM') || mt.includes('프로그램') },
 ];
 
 // ─── StudentList 컬럼 정의 ────────────────────────────────────────────────────

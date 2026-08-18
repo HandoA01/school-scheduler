@@ -107,8 +107,8 @@ function renderCell(
     return (
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 3, justifyContent: 'center' }}>
         {matched.map(opt => (
-          <span key={opt.key} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: '2px 8px', borderRadius: 999, fontSize: 12, fontWeight: 700, color: opt.color, background: opt.bg, whiteSpace: 'nowrap' }}>
-            {opt.short}
+          <span key={opt.key} title={opt.label} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: '1px 6px', borderRadius: 4, fontSize: 11, fontWeight: 800, color: opt.filterColor, background: opt.filterBg, whiteSpace: 'nowrap' }}>
+            {opt.badge}
           </span>
         ))}
       </div>
