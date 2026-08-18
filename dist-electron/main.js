@@ -61,7 +61,7 @@ function registerIPC() {
   ipcMain.handle('zoom-set', (event, factor) => {
     const win = BrowserWindow.fromWebContents(event.sender);
     if (!win) return null;
-    const clamped = Math.min(2, Math.max(0.5, factor));
+    const clamped = Math.min(2, Math.max(0.7, factor));
     win.webContents.setZoomFactor(clamped);
     return clamped;
   });
@@ -78,6 +78,45 @@ function registerIPC() {
     app.setLoginItemSettings({ openAtLogin: enabled });
     return app.getLoginItemSettings().openAtLogin;
   });
+
+  // 백업/복원용 폴더 선택
+  ipcMain.handle('select-folder', async (event, title) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    const { filePaths, canceled } = await dialog.showOpenDialog(win, {
+      title: title || '폴더 선택',
+      properties: ['openDirectory'],
+    });
+    if (canceled || filePaths.length === 0) return null;
+    return filePaths[0];
+  });
+
+  // 데이터 폴더 전체를 선택한 위치로 백업
+  ipcMain.handle('backup-data', async (_, destDir) => {
+    try {
+      const stamp = new Date().toISOString().slice(0, 10);
+      const target = path.join(destDir, `boksil-data-백업-${stamp}`);
+      fs.cpSync(dataDir, target, { recursive: true });
+      return { success: true, path: target };
+    } catch (err) {
+      return { success: false, error: String(err) };
+    }
+  });
+
+  // 백업 폴더의 데이터를 현재 데이터 폴더로 복원 (덮어쓰기)
+  ipcMain.handle('restore-data', async (_, sourceDir) => {
+    try {
+      if (!fs.existsSync(sourceDir)) return { success: false, error: '선택한 폴더를 찾을 수 없습니다.' };
+      const looksValid = ['students.json', 'counseling.json', 'schedules.json'].some(f => fs.existsSync(path.join(sourceDir, f)));
+      if (!looksValid) return { success: false, error: '올바른 백업 폴더가 아닙니다. (students.json 등의 파일을 찾을 수 없어요)' };
+      fs.cpSync(sourceDir, dataDir, { recursive: true, force: true });
+      return { success: true };
+    } catch (err) {
+      return { success: false, error: String(err) };
+    }
+  });
+
+  // 탐색기에서 폴더 열기
+  ipcMain.handle('open-folder', (_, folderPath) => shell.openPath(folderPath));
 
   // PDF 저장
   ipcMain.handle('save-pdf', async (event) => {
@@ -110,7 +149,7 @@ function registerIPC() {
 function createWindow() {
   const win = new BrowserWindow({
     title: 'boksil v4',
-    width: 1280, height: 800,
+    width: 1920, height: 1080,
     minWidth: 900, minHeight: 600,
     webPreferences: {
       nodeIntegration: false,

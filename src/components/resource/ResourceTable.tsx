@@ -41,7 +41,7 @@ const ResourceTable: React.FC<Props> = ({ rows, onRowClick, onTogglePerformance,
           <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
           <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>대상 학생 및 연계내용</span>
         </div>
-        <ActionButton variant="primary" onClick={onAddClick}>+ 추가</ActionButton>
+        <ActionButton variant="primary" onClick={onAddClick}>추가</ActionButton>
       </div>
       <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
         <colgroup>

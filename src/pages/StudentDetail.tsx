@@ -27,7 +27,8 @@ type PageTab = 'basic' | 'assessment' | 'caseconf' | 'plan' | 'midcheck' | 'eval
 interface Props {
   studentId: string | null; // null이면 신규 학생 입력 모드
   onBack: () => void;
-  onUpdated: () => void;
+  onUpdated: (saved?: FullStudent) => void;
+  initialName?: string; // 신규 학생 입력 모드에서 이름을 미리 채워둘 때 사용
 }
 
 const EMPTY_NEW_STUDENT = (): FullStudent => ({
@@ -61,7 +62,7 @@ const ROLE_PAGE_TABS: Array<{ key: PageTab; label: string; minHeight: number }> 
 
 // ─── 메인 컴포넌트 ───────────────────────────────────────────────────────────────
 
-export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
+export default function StudentDetail({ studentId, onBack, onUpdated, initialName }: Props) {
   const isNew = studentId === null;
   const [record, setRecord]   = useState<FullStudent | null>(null);
   const [draft, setDraft]     = useState<FullStudent | null>(null);
@@ -99,6 +100,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
 
     if (isNew) {
       const fresh = EMPTY_NEW_STUDENT();
+      if (initialName?.trim()) fresh.name = initialName.trim();
       setRecord(fresh);
       setDraft(fresh);
       setEditMode(true);
@@ -163,7 +165,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
       setRecord(merged);
       setDraft(null);
       setEditMode(false);
-      onUpdated();
+      onUpdated(merged);
       if (isNew) onBack();
     } finally {
       setSaving(false);

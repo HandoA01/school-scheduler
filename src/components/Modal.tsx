@@ -1,0 +1,50 @@
+import React, { useEffect } from 'react';
+
+// 프로젝트 전체 "표준 모달"(AttendanceModal/CouncilModal/ResourceModal/AddCounselingModal/
+// ImportPreviewModal/WelfareServiceModal 등)의 오버레이·카드·헤더 뼈대를 한 곳에 모은 공용 컴포넌트.
+// 좌측 세로 바 색상(barColor)은 모달마다 의미가 달라(예: 프로그램 계열은 #3b5bdb) 그대로 prop으로 남겨둔다.
+
+interface Props {
+  onClose: () => void;
+  title: React.ReactNode;
+  barColor?: string;
+  headerActions?: React.ReactNode;
+  maxWidth?: number;
+  sizing?: 'fixed' | 'max'; // 'fixed'면 height:82.8vh 고정, 'max'면 maxHeight:82.8vh(내용에 따라 작아짐)
+  closeOnOverlayClick?: boolean;
+  children: React.ReactNode;
+}
+
+const Modal: React.FC<Props> = ({
+  onClose, title, barColor = '#2A6EF0', headerActions, maxWidth = 1200,
+  sizing = 'fixed', closeOnOverlayClick = true, children,
+}) => {
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+
+  return (
+    <div
+      onClick={closeOnOverlayClick ? e => { if (e.target === e.currentTarget) onClose(); } : undefined}
+      style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.55)', zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+      <div style={{
+        background: '#fff', borderRadius: 20, width: '100%', maxWidth,
+        ...(sizing === 'fixed' ? { height: '82.8vh' } : { maxHeight: '82.8vh' }),
+        overflowY: 'auto', boxShadow: '0 24px 64px rgba(0,0,0,0.3)', display: 'flex', flexDirection: 'column',
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '22px 28px 18px', flexShrink: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div style={{ width: 5, height: 22, background: barColor, borderRadius: 3 }} />
+            <span style={{ fontSize: 20, fontWeight: 800, color: '#1a1a2e' }}>{title}</span>
+          </div>
+          {headerActions && <div style={{ display: 'flex', gap: 10 }}>{headerActions}</div>}
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+};
+
+export default Modal;

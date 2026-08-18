@@ -9,6 +9,7 @@ import {
 } from '../../constants/counseling';
 import CalendarPicker from '../CalendarPicker';
 import ActionButton from '../ActionButton';
+import Modal from '../Modal';
 
 interface Props {
   onClose: () => void;
@@ -138,6 +139,7 @@ const TimePicker: React.FC<TimePickerProps> = ({ value, onChange, open, onOpen, 
 export default function AddCounselingModal({ onClose, onSaved, allRecords, students, editingRecord }: Props) {
   // 기존 레코드에는 typeDetail이 없을 수 있으므로 빈 폼 위에 덮어써 기본값을 채운다
   const [form, setForm] = useState({ ...EMPTY_COUNSELING_FORM, ...editingRecord });
+  const [initialForm] = useState(form);
   const [saving, setSaving] = useState(false);
   const [viewingRecord, setViewingRecord] = useState<CounselingRecord | null>(null);
   const [savedForm, setSavedForm] = useState<typeof form | null>(null);
@@ -247,22 +249,19 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
   };
   const lS: React.CSSProperties = { fontSize: 15, fontWeight: 600, color: '#374151', marginBottom: 6, display: 'block' };
 
+  // 다른 기록을 "보는 중"일 때는 화면에 보이는 게 내가 쓰던 초안이 아니라 savedForm에 따로 보관돼 있음
+  const effectiveForm = viewingRecord ? (savedForm ?? initialForm) : form;
+  const isDirty = JSON.stringify(effectiveForm) !== JSON.stringify(initialForm);
+  const handleClose = () => {
+    if (isDirty && !confirm('저장하지 않은 변경사항이 있습니다. 닫으시겠습니까?')) return;
+    onClose();
+  };
+
   return (
-    <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-      <div style={{ background: '#fff', borderRadius: 20, width: '100%', maxWidth: 1200, height: '82.8vh', overflowY: 'auto', boxShadow: '0 24px 64px rgba(0,0,0,0.3)', display: 'flex', flexDirection: 'column' }}>
-
-        {/* 헤더 */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '22px 28px 18px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div style={{ width: 5, height: 22, background: '#3b5bdb', borderRadius: 3 }} />
-            <span style={{ fontSize: 20, fontWeight: 800, color: '#1a1a2e' }}>{editingRecord ? '상담기록 수정' : '상담기록'}</span>
-          </div>
-          <div style={{ display: 'flex', gap: 10 }}>
-            <ActionButton variant="primary" onClick={handleSave} disabled={saving || !!viewingRecord}>{saving ? '저장 중...' : '저장'}</ActionButton>
-            <ActionButton variant="secondary" onClick={onClose}>닫기</ActionButton>
-          </div>
-        </div>
-
+    <Modal onClose={handleClose} title={editingRecord ? '상담기록 수정' : '상담기록'} barColor="#3b5bdb" headerActions={<>
+      <ActionButton variant="primary" onClick={handleSave} disabled={saving || !!viewingRecord}>{saving ? '저장 중...' : '저장'}</ActionButton>
+      <ActionButton variant="secondary" onClick={handleClose}>닫기</ActionButton>
+    </>}>
         {/* 바디 */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 330px', gap: 16, padding: '0 24px 24px' }}>
           <div style={{ background: '#fff', borderRadius: 14, padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: 20 }}>
@@ -467,7 +466,6 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
             );
           })()}
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 }

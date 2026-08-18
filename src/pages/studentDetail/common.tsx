@@ -7,6 +7,8 @@ import type { Student, SiblingRef, StudentDetailExtra, StudentFormData } from '.
 export type FullStudent = Student & Partial<StudentFormData> & { userId?: string };
 import { MEAL_RATING_OPTIONS, ASSESS_MEAL_METHOD_OPTIONS, ASSESS_MEAL_MENU_OUTSIDE_OPTIONS, ASSESS_MEAL_MENU_HOME_OPTIONS } from '../../constants/student';
 import ActionButton from '../../components/ActionButton';
+import Modal from '../../components/Modal';
+import RemoveButton from '../../components/RemoveButton';
 
 // ─── 학생세부정보 공용 스타일 ────────────────────────────────────────────────
 
@@ -227,19 +229,16 @@ export interface WelfareServiceCategoryGroup { label: string; items: string[] }
 const WelfareServiceModal: React.FC<{ categories: WelfareServiceCategoryGroup[]; tags: string[]; onSave: (tags: string[]) => void; onClose: () => void }> = ({ categories, tags, onSave, onClose }) => {
   const [selected, setSelected] = useState<string[]>(tags);
   const toggle = (item: string) => setSelected(p => p.includes(item) ? p.filter(v => v !== item) : [...p, item]);
+  const isDirty = JSON.stringify(selected) !== JSON.stringify(tags);
+  const handleClose = () => {
+    if (isDirty && !confirm('저장하지 않은 변경사항이 있습니다. 닫으시겠습니까?')) return;
+    onClose();
+  };
   return (
-    <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.55)', zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
-      <div style={{ background: '#fff', borderRadius: 20, width: '100%', maxWidth: 680, maxHeight: '82.8vh', overflowY: 'auto', boxShadow: '0 24px 64px rgba(0,0,0,0.3)', display: 'flex', flexDirection: 'column' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '22px 28px 18px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div style={{ width: 5, height: 22, background: '#2A6EF0', borderRadius: 3 }} />
-            <span style={{ fontSize: 20, fontWeight: 800, color: '#1a1a2e' }}>필요 복지서비스 선택</span>
-          </div>
-          <div style={{ display: 'flex', gap: 10 }}>
-            <ActionButton variant="primary" onClick={() => onSave(selected)}>저장</ActionButton>
-            <ActionButton variant="secondary" onClick={onClose}>닫기</ActionButton>
-          </div>
-        </div>
+    <Modal onClose={handleClose} title="필요 복지서비스 선택" maxWidth={680} sizing="max" headerActions={<>
+      <ActionButton variant="primary" onClick={() => onSave(selected)}>저장</ActionButton>
+      <ActionButton variant="secondary" onClick={handleClose}>닫기</ActionButton>
+    </>}>
         <div style={{ padding: '0 28px 28px' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', border: '1px solid #1a1a2e' }}>
             <tbody>
@@ -261,8 +260,7 @@ const WelfareServiceModal: React.FC<{ categories: WelfareServiceCategoryGroup[];
             </tbody>
           </table>
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 };
 
@@ -396,7 +394,7 @@ export const FileUploadField: React.FC<{
               {editable && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
                   <span onClick={() => inputRef.current?.click()} style={{ cursor: 'pointer', color: 'var(--text-muted)' }}>파일 끌어놓기 / 업로드</span>
-                  <button onClick={() => onRemove(f.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#bbb', padding: 0, display: 'flex' }}><X size={12} /></button>
+                  <RemoveButton onClick={() => onRemove(f.id)} size={12} />
                 </div>
               )}
             </div>

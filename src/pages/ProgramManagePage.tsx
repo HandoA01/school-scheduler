@@ -60,6 +60,7 @@ const ProgramManagePage: React.FC = () => {
           selectedId={selectedId ?? ''}
           onSelectId={setSelectedId}
           onProgramsChange={setPrograms}
+          onStudentsChange={setStudents}
           onClose={() => setView('overview')}
         />
       ) : (

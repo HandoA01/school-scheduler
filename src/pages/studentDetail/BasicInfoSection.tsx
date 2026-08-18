@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Users } from 'lucide-react';
 import { saveAttachment } from '../../lib/storage';
+import RemoveButton from '../../components/RemoveButton';
 import type { Student, GradeInfo, FamilyMember, StudentDetailExtra, TeacherRosterEntry } from '../../types';
 import {
   cardS, inputS, labelS, thL, tdL, grayBoxS, formatPhone,
@@ -636,7 +637,7 @@ export const FamilyAreaCard: React.FC<FamilyAreaCardProps> = ({ detail, editMode
                     </td>
                     {editMode && (
                       <td style={tdL}>
-                        <button onClick={() => setDetail('familyMembers', detail.familyMembers.filter((_, j) => j !== i))} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#bbb' }}><X size={13} /></button>
+                        <RemoveButton onClick={() => setDetail('familyMembers', detail.familyMembers.filter((_, j) => j !== i))} />
                       </td>
                     )}
                   </tr>

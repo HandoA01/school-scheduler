@@ -61,7 +61,7 @@ function registerIPC() {
   ipcMain.handle('zoom-set', (event, factor) => {
     const win = BrowserWindow.fromWebContents(event.sender);
     if (!win) return null;
-    const clamped = Math.min(2, Math.max(0.5, factor));
+    const clamped = Math.min(2, Math.max(0.7, factor));
     win.webContents.setZoomFactor(clamped);
     return clamped;
   });
