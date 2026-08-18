@@ -15,7 +15,7 @@ import ActionButton from '../components/ActionButton';
 import { loadWelfareServiceItems, groupByCategory } from '../lib/welfareServiceItems';
 import { computeHouseholdQualLabel } from '../lib/householdQual';
 
-type PageTab = 'basic' | 'assessment' | 'plan' | 'midcheck' | 'eval';
+type PageTab = 'basic' | 'assessment' | 'caseconf' | 'plan' | 'midcheck' | 'eval';
 
 interface Props {
   studentId: string | null; // null이면 신규 학생 입력 모드
@@ -40,15 +40,16 @@ const EMPTY_NEW_STUDENT = (): FullStudent => ({
   detail: EMPTY_DETAIL(),
 });
 
-// 사례관리(W'er/Agt) 또는 프로그램관리(PM) 역할이 선택된 경우에만 계획/중간점검/평가 탭 노출
+// 사례관리(W'er/Agt) 또는 프로그램관리(PM) 역할이 선택된 경우에만 사례회의/계획/중간점검/평가 탭 노출
 const BASE_PAGE_TABS: Array<{ key: PageTab; label: string; minHeight: number }> = [
-  { key: 'basic', label: '기본정보', minHeight: 140 },
-  { key: 'assessment', label: '사정Assessment', minHeight: 200 },
+  { key: 'basic', label: '기본정보', minHeight: 110 },
+  { key: 'assessment', label: '사정', minHeight: 70 },
 ];
 const ROLE_PAGE_TABS: Array<{ key: PageTab; label: string; minHeight: number }> = [
-  { key: 'plan', label: '계획·모니터링', minHeight: 160 },
-  { key: 'midcheck', label: '중간점검', minHeight: 120 },
-  { key: 'eval', label: '평가·종결', minHeight: 140 },
+  { key: 'caseconf', label: '사례회의', minHeight: 110 },
+  { key: 'plan', label: '계획·과정기록', minHeight: 170 },
+  { key: 'midcheck', label: '모니터링·중간점검', minHeight: 215 },
+  { key: 'eval', label: '평가·종결', minHeight: 130 },
 ];
 
 // ─── 메인 컴포넌트 ───────────────────────────────────────────────────────────────
@@ -351,7 +352,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
           </div>
         )}
 
-        {(pageTab === 'plan' || pageTab === 'midcheck' || pageTab === 'eval') && (
+        {(pageTab === 'caseconf' || pageTab === 'plan' || pageTab === 'midcheck' || pageTab === 'eval') && (
           <div style={{ marginTop: 12, pointerEvents: 'auto' }}>
             <div style={{ ...cardS, alignItems: 'center', color: 'var(--text-muted)', padding: '60px 0' }}>
               {ROLE_PAGE_TABS.find(t => t.key === pageTab)?.label} 서식은 준비 중입니다.
