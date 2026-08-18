@@ -27,7 +27,7 @@ export const ActionButton: React.FC<Props> = ({ variant = 'secondary', onClick, 
     title={title}
     style={{
       display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5,
-      padding: '7px 32px', borderRadius: 8, fontSize: 14, fontWeight: 600,
+      padding: '7px 20px', borderRadius: 8, fontSize: 14, fontWeight: 600,
       cursor: disabled ? 'default' : 'pointer', fontFamily: 'inherit',
       opacity: disabled ? 0.6 : 1,
       ...VARIANT_STYLES[variant],
