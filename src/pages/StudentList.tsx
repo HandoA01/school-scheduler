@@ -184,22 +184,35 @@ const StudentList: React.FC = () => {
 
   const counts = { enrolled: students.filter(s => s.enrolled).length, transfer: students.filter(s => !s.enrolled).length, all: students.length };
 
-  const [sortKey, setSortKey] = useState<'grade' | 'cls' | 'num' | 'name' | null>(null);
+  type SortableKey = 'grade' | 'cls' | 'num' | 'name';
+  const DEFAULT_SORT_ORDER: SortableKey[] = ['grade', 'cls', 'num', 'name'];
+  const [sortKey, setSortKey] = useState<SortableKey | null>(null);
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
-  const handleSort = (key: 'grade' | 'cls' | 'num' | 'name') => {
-    if (sortKey === key) setSortDir(d => d === 'asc' ? 'desc' : 'asc');
-    else { setSortKey(key); setSortDir('asc'); }
+  // 오름차순 -> 내림차순 -> (세 번째 클릭) 정렬 해제, 순으로 순환
+  const handleSort = (key: SortableKey) => {
+    if (sortKey !== key) { setSortKey(key); setSortDir('asc'); return; }
+    if (sortDir === 'asc') setSortDir('desc');
+    else setSortKey(null);
   };
 
+  const compareStudentKey = (a: Student, b: Student, key: SortableKey) =>
+    key === 'name'
+      ? String(a.name ?? '').localeCompare(String(b.name ?? ''), 'ko')
+      : (Number((a as any)[key]) || 0) - (Number((b as any)[key]) || 0);
+
+  // 클릭한 열이 1순위(방향은 오름/내림 선택), 나머지 열은 기존 학년>반>번호>이름 순서로 오름차순 tie-break
   const sortStudents = (arr: Student[]) => {
     if (!sortKey) return [...arr].sort(byGradeClsNumName(s => ({ grade: s.grade, cls: s.cls, num: s.num, name: s.name })));
     const dir = sortDir === 'asc' ? 1 : -1;
+    const tieBreakKeys = DEFAULT_SORT_ORDER.filter(k => k !== sortKey);
     return [...arr].sort((a, b) => {
-      const av = (a as any)[sortKey], bv = (b as any)[sortKey];
-      const cmp = sortKey === 'name'
-        ? String(av ?? '').localeCompare(String(bv ?? ''), 'ko')
-        : (Number(av) || 0) - (Number(bv) || 0);
-      return cmp * dir;
+      const primary = compareStudentKey(a, b, sortKey) * dir;
+      if (primary !== 0) return primary;
+      for (const k of tieBreakKeys) {
+        const c = compareStudentKey(a, b, k);
+        if (c !== 0) return c;
+      }
+      return 0;
     });
   };
 
