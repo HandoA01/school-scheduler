@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import type { Student } from '../../types';
 import type { ColDef } from '../../constants/student';
+import { MANAGE_TYPE_OPTIONS } from '../../constants/student';
 import { computeHouseholdQualLabel } from '../../lib/householdQual';
 
 interface Props {
@@ -18,7 +19,7 @@ const thBase: React.CSSProperties = {
   fontSize: 13, whiteSpace: 'pre-line', verticalAlign: 'middle',
 };
 const COL_WIDTHS: Record<string, number> = {
-  grade: 52, cls: 48, num: 56, name: 76, gender: 52,
+  seq: 46, grade: 52, cls: 48, num: 56, name: 76, gender: 52,
   manageType: 84, householdQual: 92, incomeRatio: 82,
   siblings: 110, scholarship: 70, programCount: 82,
   afterSchool: 76, homeVisit: 78, summary: 200,
@@ -65,7 +66,7 @@ function renderCell(
 
   if (typeof val === 'boolean') {
     return (
-      <span style={{ color: '#2A6EF0', fontWeight: 600, fontSize: 16, userSelect: 'none' }}>
+      <span style={{ color: 'var(--text)', fontWeight: 600, fontSize: 16, userSelect: 'none' }}>
         {val ? 'O' : ''}
       </span>
     );
@@ -97,6 +98,21 @@ function renderCell(
   // "생계가 체크되어 있으면 생계로 표시" 규칙을 학생목록/통계 어디서나 동일하게 적용하기 위함)
   if (key === 'householdQual') {
     return computeHouseholdQualLabel(student) || '—';
+  }
+
+  if (key === 'manageType') {
+    const mt = (val ?? '') as string;
+    const matched = MANAGE_TYPE_OPTIONS.filter(opt => opt.match(mt));
+    if (matched.length === 0) return mt || '—';
+    return (
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 3, justifyContent: 'center' }}>
+        {matched.map(opt => (
+          <span key={opt.key} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: '2px 8px', borderRadius: 999, fontSize: 12, fontWeight: 700, color: opt.color, background: opt.bg, whiteSpace: 'nowrap' }}>
+            {opt.short}
+          </span>
+        ))}
+      </div>
+    );
   }
 
   return val ?? '';
@@ -135,7 +151,7 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
   const tableKey = activeCols.map(c => c.key).join(',');
 
   return (
-    <div id="student-print-area" style={{ overflowX: 'auto', overflowY: 'hidden' }}>
+    <div id="student-print-area" style={{ overflow: 'auto', maxHeight: '62vh' }}>
       <table key={tableKey} style={{ borderCollapse: 'collapse', fontSize: 13, tableLayout: 'fixed' }}>
         <colgroup>
           {editMode && <col style={{ width: 28 }} />}
@@ -170,7 +186,7 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
               </td>
             </tr>
           ) : (
-            displayData.map(s => (
+            displayData.map((s, idx) => (
               <tr key={s.id}
                 style={{ background: editMode ? '#fffde7' : '#fff', cursor: 'pointer' }}
                 onClick={() => !editMode && onRowClick(s)}>
@@ -183,6 +199,11 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
                   </td>
                 )}
                 {activeCols.map(c => {
+                  // 순번은 학생 데이터가 아니라 화면에 표시된 순서 그대로 매기는 값
+                  if (c.key === 'seq') {
+                    return <td key={c.key} style={tdBase}>{idx + 1}</td>;
+                  }
+
                   const cellVal = (s as any)[c.key];
                   const isBoolEdit = editMode && typeof cellVal === 'boolean';
 

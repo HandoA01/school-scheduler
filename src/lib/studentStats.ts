@@ -24,14 +24,17 @@ const hasWelfare = (s: Student) =>
 export function computeStudentStats(students: Student[]): StudentStats {
   const en = students.filter(s => s.enrolled !== false);
   const hq = (s: Student) => computeHouseholdQualLabel(s);
-  const 기초 = en.filter(s => hq(s) === '생계').length;
+  // 기초생활수급 = 생계/의료/주거/교육 급여(국민기초생활보장 4대 급여) 합산
+  const 기초 = en.filter(s => ['생계', '의료', '주거', '교육'].includes(hq(s))).length;
   const 한부모 = en.filter(s => hq(s) === '한부모').length;
   const 차상위 = en.filter(s => hq(s) === '차상위').length;
-  const 중위60 = en.filter(s => hq(s) === '60%이하').length;
+  // 가구자격이 "중위소득"인 학생을 소득비율(%) 기준으로 3단계 분류
+  const midRatio = (s: Student) => parseFloat(s.incomeRatio || '');
+  const 중위60 = en.filter(s => hq(s) === '중위소득' && !isNaN(midRatio(s)) && midRatio(s) <= 60).length;
+  const 잠재적지원대상 = en.filter(s => hq(s) === '중위소득' && !isNaN(midRatio(s)) && midRatio(s) > 60 && midRatio(s) <= 80).length;
   const 계 = 기초 + 한부모 + 차상위 + 중위60;
-  // 비법정대상자: welfare_학교장 여부로 학교장/잠재적지원대상 양분
-  const 학교장 = en.filter(s => s.welfare_학교장).length;
-  const 잠재적지원대상 = en.filter(s => !s.welfare_학교장).length;
+  // 학교장 추천 (가구자격 텍스트가 "담임추천"인 경우도 학교장 추천으로 인식됨 — computeHouseholdQualLabel 참고)
+  const 학교장 = en.filter(s => s.welfare_학교장 || hq(s) === '학교장').length;
   const 남일반 = en.filter(s => s.gender === '남' && !hasWelfare(s)).length;
   const 남우선 = en.filter(s => s.gender === '남' && hasWelfare(s)).length;
   const 여일반 = en.filter(s => s.gender === '여' && !hasWelfare(s)).length;

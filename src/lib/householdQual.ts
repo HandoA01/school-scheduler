@@ -20,10 +20,13 @@ function hasNonLegalWelfare(s: Student): boolean {
 
 // 엑셀 "가구자격" 열의 원문 글자를 최우선으로 본다 (예: "생계급여수급자"처럼 글자에 "생계"가 들어있으면 생계).
 // 체크박스 가져오기가 실패했거나 아예 없는 파일에서도 이 텍스트만으로 분류가 되도록 하기 위함.
-const HOUSEHOLD_QUAL_TEXT_KEYWORDS = ['생계', '의료', '주거', '교육', '한부모', '차상위'];
+// "중위소득"은 퍼센티지와 무관하게 그대로 "중위소득"으로 표시한다 (몇 %인지는 통계 계산에서 별도로 따진다).
+const HOUSEHOLD_QUAL_TEXT_KEYWORDS = ['생계', '의료', '주거', '교육', '한부모', '차상위', '중위소득'];
 
 export function computeHouseholdQualLabel(s: Student): string {
   const text = s.householdQual || '';
+  // "담임추천"은 "학교장추천"과 같은 것으로 취급한다.
+  if (text.includes('담임')) return '학교장';
   for (const k of HOUSEHOLD_QUAL_TEXT_KEYWORDS) {
     if (text.includes(k)) return k;
   }

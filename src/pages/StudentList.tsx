@@ -107,7 +107,7 @@ const StudentList: React.FC = () => {
 
   const [filters, setFilters] = useState<FilterState>({
     grade: '', cls: '', name: '', genderM: true, genderF: true,
-    household: { 생계: false, 의료: false, 주거: false, 교육: false, 한부모: false, 차상위: false, 기타60이하: false, 기타60이상: false },
+    household: { 생계: false, 의료: false, 주거: false, 교육: false, 한부모: false, 차상위: false, 기타60이하: false, 기타61이상80이하: false, 일반: false },
     manage: { wer: false, agt: false, pm: false },
     scholarship: { yes: true, no: true },
     casecare: { yes: true, no: true },
@@ -138,7 +138,8 @@ const StudentList: React.FC = () => {
     if (activeHousehold.length > 0) {
       const passes = activeHousehold.some(k => {
         if (k === '기타60이하') { const r = parseFloat(s.incomeRatio); return !isNaN(r) && r <= 60; }
-        if (k === '기타60이상') { const r = parseFloat(s.incomeRatio); return !isNaN(r) && r > 60; }
+        if (k === '기타61이상80이하') { const r = parseFloat(s.incomeRatio); return !isNaN(r) && r > 60 && r <= 80; }
+        if (k === '일반') { const r = parseFloat(s.incomeRatio); return !isNaN(r) && r > 80; }
         const field = WELFARE_FIELD_MAP[k];
         return field ? Boolean((s as any)[field]) : false;
       });

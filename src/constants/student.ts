@@ -120,6 +120,15 @@ export const ASSESS_FUTURE_ACTION_OPTIONS = ['사례회의 개최', '가정방�
 export const BOTTOM_TABS = ['소견 및 의견', '상담내역', '과정기록', '프로그램', '가족관계', '가정상황', '가정방문', '진급정보'] as const;
 export type BottomTab = (typeof BOTTOM_TABS)[number];
 
+// ─── 관리유형(W'er/기관연계/프로그램관리) 뱃지 ─────────────────────────────────
+// 조건검색 버튼, 학생목록 표의 관리유형 열 등 여러 곳에서 같은 색상/약칭을 쓰기 위해 한 곳에 모아둔다.
+
+export const MANAGE_TYPE_OPTIONS: { key: 'wer' | 'agt' | 'pm'; short: string; color: string; bg: string; match: (manageType: string) => boolean }[] = [
+  { key: 'wer', short: "W'er", color: '#fff', bg: '#4F5FE0', match: mt => mt.includes("W'er") || mt === 'W' },
+  { key: 'agt', short: 'A.M',  color: '#fff', bg: '#B89968', match: mt => mt.includes('Agt') || mt.includes('기관연계') },
+  { key: 'pm',  short: 'P.M',  color: '#fff', bg: '#6B7280', match: mt => mt.includes('PM') || mt.includes('프로그램') },
+];
+
 // ─── StudentList 컬럼 정의 ────────────────────────────────────────────────────
 
 export interface ColDef {
@@ -127,6 +136,7 @@ export interface ColDef {
 }
 
 export const ALL_COLS: ColDef[] = [
+  { key: 'seq',            label: '순번',           always: true },
   { key: 'grade',         label: '학년',           always: true },
   { key: 'cls',           label: '반',             always: true },
   { key: 'num',           label: '번호',           always: true },
