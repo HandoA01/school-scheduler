@@ -120,20 +120,6 @@ export const ASSESS_FUTURE_ACTION_OPTIONS = ['사례회의 개최', '가정방�
 export const BOTTOM_TABS = ['소견 및 의견', '상담내역', '과정기록', '프로그램', '가족관계', '가정상황', '가정방문', '진급정보'] as const;
 export type BottomTab = (typeof BOTTOM_TABS)[number];
 
-// ─── 가구자격 뱃지 (조건검색 버튼 + 학생목록 표 가구자격 열에서 공용으로 사용) ─────
-export const HOUSEHOLD_QUAL_META: Record<string, { short: string; color: string; bg: string }> = {
-  생계:     { short: '생', color: '#3b5bdb', bg: '#e7edff' },
-  의료:     { short: '의', color: '#c0392b', bg: '#fdecea' },
-  주거:     { short: '주', color: '#2e7d32', bg: '#e6f4ea' },
-  교육:     { short: '교', color: '#7b1fa2', bg: '#f3e5f5' },
-  한부모:   { short: '한', color: '#e07b00', bg: '#fff0d6' },
-  차상위:   { short: '차', color: '#00897b', bg: '#e0f2f1' },
-  중위소득: { short: '중', color: '#4527a0', bg: '#ede7f6' },
-  학교장:   { short: '학', color: '#b8860b', bg: '#fff8e1' },
-  잠재적:   { short: '잠', color: '#6d4c41', bg: '#efebe9' },
-  일반:     { short: '일', color: '#555555', bg: '#f0f0f0' },
-};
-
 // ─── 관리유형(W'er/기관연계/프로그램관리) 뱃지 ─────────────────────────────────
 // 조건검색 버튼, 학생목록 표의 관리유형 열 등 여러 곳에서 같은 색상/약칭을 쓰기 위해 한 곳에 모아둔다.
 
@@ -148,9 +134,9 @@ export const MANAGE_TYPE_OPTIONS: {
   filterBg: string;    // 조건검색 버튼의 연한 배경색
   match: (manageType: string) => boolean;
 }[] = [
-  { key: 'wer', short: "W'er", color: '#fff', bg: '#4F5FE0', badge: 'W', label: "W'er", filterColor: '#4F5FE0', filterBg: '#e8eafd', match: mt => mt.includes("W'er") || mt === 'W' },
-  { key: 'agt', short: 'A.M',  color: '#fff', bg: '#B89968', badge: 'A', label: '기관연계', filterColor: '#8a6d3b', filterBg: '#f5efe3', match: mt => mt.includes('Agt') || mt.includes('기관연계') },
-  { key: 'pm',  short: 'P.M',  color: '#fff', bg: '#6B7280', badge: 'P', label: '프로그램 관리', filterColor: '#4b5563', filterBg: '#eef0f2', match: mt => mt.includes('PM') || mt.includes('프로그램') },
+  { key: 'wer', short: "W'er", color: '#fff', bg: '#4F5FE0', badge: "W'er", label: '교육복지사 관리', filterColor: '#4F5FE0', filterBg: '#e8eafd', match: mt => mt.includes("W'er") || mt === 'W' },
+  { key: 'agt', short: 'A.M',  color: '#fff', bg: '#B89968', badge: 'A.M',  label: '기관연계',       filterColor: '#8a6d3b', filterBg: '#f5efe3', match: mt => mt.includes('Agt') || mt.includes('기관연계') },
+  { key: 'pm',  short: 'P.M',  color: '#fff', bg: '#6B7280', badge: 'P.M',  label: '프로그램 관리',   filterColor: '#4b5563', filterBg: '#eef0f2', match: mt => mt.includes('PM') || mt.includes('프로그램') },
 ];
 
 // ─── StudentList 컬럼 정의 ────────────────────────────────────────────────────

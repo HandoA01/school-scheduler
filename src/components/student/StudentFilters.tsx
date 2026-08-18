@@ -86,7 +86,7 @@ export default function StudentFilters({ filters, onChange }: Props) {
             return (
               <button key={opt.key} onClick={() => onChange({ manage: { ...manage, [opt.key]: !manage[opt.key] } })}
                 style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 10px', borderRadius: 6, fontSize: 13, cursor: 'pointer', fontFamily: 'inherit', border: `1px solid ${active ? opt.filterColor : 'rgba(17,17,17,0.32)'}`, background: active ? opt.filterBg : '#FFFFFF', color: active ? opt.filterColor : 'var(--text)', whiteSpace: 'nowrap' }}>
-                <span style={{ width: 13, height: 13, borderRadius: 3, background: opt.filterBg, color: opt.filterColor, fontSize: 11, fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{opt.badge}</span>
+                <span style={{ padding: '1px 5px', borderRadius: 4, background: opt.filterBg, color: opt.filterColor, fontSize: 11, fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', whiteSpace: 'nowrap' }}>{opt.badge}</span>
                 {opt.label}
               </button>
             );

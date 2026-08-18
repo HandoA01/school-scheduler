@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import type { Student } from '../../types';
 import type { ColDef } from '../../constants/student';
-import { MANAGE_TYPE_OPTIONS, HOUSEHOLD_QUAL_META } from '../../constants/student';
+import { MANAGE_TYPE_OPTIONS } from '../../constants/student';
 import { computeHouseholdQualLabel } from '../../lib/householdQual';
 
 interface Props {
@@ -66,7 +66,7 @@ function renderCell(
 
   if (typeof val === 'boolean') {
     return (
-      <span style={{ color: 'var(--text)', fontWeight: 700, fontSize: 16, userSelect: 'none' }}>
+      <span style={{ color: 'var(--text)', fontSize: 16, userSelect: 'none' }}>
         {val ? 'O' : ''}
       </span>
     );
@@ -97,14 +97,7 @@ function renderCell(
   // 가구자격은 생계/의료 등 체크박스에서 자동으로 판정한 값을 보여준다 (직접 입력한 문구가 아니라
   // "생계가 체크되어 있으면 생계로 표시" 규칙을 학생목록/통계 어디서나 동일하게 적용하기 위함)
   if (key === 'householdQual') {
-    const label = computeHouseholdQualLabel(student);
-    const meta = HOUSEHOLD_QUAL_META[label];
-    if (!meta) return label || '—';
-    return (
-      <span title={label} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 24, height: 24, borderRadius: 6, fontSize: 13, fontWeight: 700, background: meta.bg, color: meta.color }}>
-        {meta.short}
-      </span>
-    );
+    return computeHouseholdQualLabel(student) || '—';
   }
 
   if (key === 'manageType') {
