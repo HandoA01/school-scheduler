@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Users } from 'lucide-react';
+import { X, Users, ChevronDown } from 'lucide-react';
 import { saveAttachment } from '../../lib/storage';
 import RemoveButton from '../../components/RemoveButton';
 import type { Student, GradeInfo, FamilyMember, StudentDetailExtra, TeacherRosterEntry } from '../../types';
@@ -223,16 +223,19 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
       <CardTitle right={
         <div style={{ display: 'flex', borderRadius: 999, overflow: 'hidden', border: '1px solid #E7E7ED', minWidth: 260 }}>
           {editMode ? (
-            <select value={gd.role}
-              onChange={e => setGradeField(activeGrade, 'role', e.target.value as GradeInfo['role'])}
-              style={{
-                WebkitAppearance: 'none', MozAppearance: 'none', appearance: 'none',
-                border: 'none', outline: 'none', padding: '6px 20px', minWidth: 130,
-                fontSize: 12, fontWeight: 700, textAlign: 'center', fontFamily: 'inherit', cursor: 'pointer',
-                background: ROLE_META[gd.role].bg, color: ROLE_META[gd.role].color,
-              }}>
-              {ROLE_DROPDOWN_OPTIONS.map(v => <option key={v} value={v} style={{ background: '#fff', color: 'var(--text)' }}>{ROLE_META[v].label}</option>)}
-            </select>
+            <div style={{ position: 'relative' }}>
+              <ChevronDown size={12} style={{ position: 'absolute', left: 8, top: '50%', transform: 'translateY(-50%)', color: ROLE_META[gd.role].color, pointerEvents: 'none' }} />
+              <select value={gd.role}
+                onChange={e => setGradeField(activeGrade, 'role', e.target.value as GradeInfo['role'])}
+                style={{
+                  WebkitAppearance: 'none', MozAppearance: 'none', appearance: 'none',
+                  border: 'none', outline: 'none', padding: '6px 20px 6px 26px', minWidth: 130,
+                  fontSize: 12, fontWeight: 700, textAlign: 'center', fontFamily: 'inherit', cursor: 'pointer',
+                  background: ROLE_META[gd.role].bg, color: ROLE_META[gd.role].color,
+                }}>
+                {ROLE_DROPDOWN_OPTIONS.map(v => <option key={v} value={v} style={{ background: '#fff', color: 'var(--text)' }}>{ROLE_META[v].label}</option>)}
+              </select>
+            </div>
           ) : (
             // disabled 상태의 select는 브라우저가 자동으로 색을 흐리게 만들어버려서, 보기 모드에서는
             // select 대신 같은 스타일의 일반 텍스트로 보여준다 (색이 연해지는 문제 방지)
