@@ -38,8 +38,8 @@ const ENROLL_STATUS_META: Record<'재학' | '전학' | '유예' | '졸업', { co
 // 관리유형 드롭다운(교육복지사/기관연계/프로그램/해당없음) 선택 색상
 const ROLE_DROPDOWN_OPTIONS = ["W'er", 'Agt', 'PM', ''] as const;
 const ROLE_META: Record<string, { label: string; bg: string; color: string }> = {
-  "W'er": { label: '교육복지사', bg: '#4F5FE0', color: '#fff' },
-  Agt:    { label: '기관연계',   bg: '#C9A227', color: '#fff' },
+  "W'er": { label: '교육복지사', bg: '#e8eafd', color: '#4F5FE0' },
+  Agt:    { label: '기관연계',   bg: '#faf1d7', color: '#9c7a1a' },
   PM:     { label: '프로그램',   bg: '#fff',    color: 'var(--text)' },
   '':     { label: '해당없음',   bg: '#fff',    color: 'var(--text-muted)' },
 };
