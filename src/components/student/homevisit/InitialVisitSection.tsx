@@ -1,6 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { FileText, X, ChevronDown } from 'lucide-react';
+import { FileText, ChevronDown } from 'lucide-react';
 import { saveAttachment, openAttachment } from '../../../lib/storage';
+import RemoveButton from '../../RemoveButton';
 import { EMPTY_HOME_VISIT_FORM } from '../../../constants/homeVisit';
 import {
   HOUSING_OWNERSHIP_OPTIONS, HOUSING_TYPE_OPTIONS, HOUSING_CLEANLINESS_OPTIONS, HOUSING_CLEANLINESS_DANGER,
@@ -173,9 +174,7 @@ export const AttachmentsField: React.FC<SectionProps> = ({ form, set }) => {
               <span onClick={() => openAttachment(f.storedPath)} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, color: '#374151' }}>
                 <FileText size={13} />{f.name}
               </span>
-              <button onClick={() => removeAttachment(f.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#bbb', display: 'flex' }}>
-                <X size={12} />
-              </button>
+              <RemoveButton onClick={() => removeAttachment(f.id)} size={12} />
             </div>
           ))}
         </div>
@@ -258,9 +257,7 @@ export const SitePhotosField: React.FC<SectionProps> = ({ form, set }) => {
           {photo ? (
             <div style={{ position: 'relative', flex: 1, border: '1px solid #E7E7ED', borderRadius: 10, padding: '8px 6px', textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <span onClick={() => openAttachment(photo.storedPath)} style={{ cursor: 'pointer', fontSize: 11, color: '#374151', wordBreak: 'break-all' }}>{photo.name}</span>
-              <button onClick={() => removePhoto(i)} style={{ position: 'absolute', top: 4, right: 4, background: 'none', border: 'none', cursor: 'pointer', color: '#bbb', display: 'flex' }}>
-                <X size={12} />
-              </button>
+              <RemoveButton onClick={() => removePhoto(i)} size={12} style={{ position: 'absolute', top: 4, right: 4 }} />
             </div>
           ) : (
             <div onClick={() => photoInputRefs.current[i]?.click()}

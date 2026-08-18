@@ -1,6 +1,6 @@
 import React from 'react';
-import { X } from 'lucide-react';
 import { saveAttachment } from '../../lib/storage';
+import RemoveButton from '../../components/RemoveButton';
 import type { Student, GradeInfo, FamilyMember, StudentDetailExtra } from '../../types';
 import {
   cardS, inputS, labelS, thL, tdL, grayBoxS, formatPhone,
@@ -470,7 +470,7 @@ export const FamilyAreaCard: React.FC<FamilyAreaCardProps> = ({ detail, editMode
                     </td>
                     {editMode && (
                       <td style={tdL}>
-                        <button onClick={() => setDetail('familyMembers', detail.familyMembers.filter((_, j) => j !== i))} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#bbb' }}><X size={13} /></button>
+                        <RemoveButton onClick={() => setDetail('familyMembers', detail.familyMembers.filter((_, j) => j !== i))} />
                       </td>
                     )}
                   </tr>

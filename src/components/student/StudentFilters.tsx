@@ -1,6 +1,7 @@
 import React from 'react';
 import LabelBox from '../LabelBox';
 import { CheckBtn, SearchInput } from '../search/SearchControls';
+import { MANAGE_TYPE_OPTIONS } from '../../constants/student';
 
 export interface FilterState {
   grade: string;
@@ -8,7 +9,7 @@ export interface FilterState {
   name: string;
   genderM: boolean;
   genderF: boolean;
-  household: { 생계: boolean; 의료: boolean; 주거: boolean; 교육: boolean; 한부모: boolean; 차상위: boolean; 기타60이하: boolean; 기타60이상: boolean };
+  household: { 생계: boolean; 의료: boolean; 주거: boolean; 교육: boolean; 한부모: boolean; 차상위: boolean; 기타60이하: boolean; 기타61이상80이하: boolean; 일반: boolean };
   manage: { wer: boolean; agt: boolean; pm: boolean };
   scholarship: { yes: boolean; no: boolean };
   casecare: { yes: boolean; no: boolean };
@@ -35,11 +36,11 @@ export default function StudentFilters({ filters, onChange }: Props) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <LabelBox>학년 / 반</LabelBox>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <select value={grade} onChange={e => onChange({ grade: e.target.value })} style={{ ...selectStyle, width: 100 }}>
+            <select value={grade} onChange={e => onChange({ grade: e.target.value })} style={{ ...selectStyle, width: 130 }}>
               <option value="">학년 선택</option>
               {['1학년', '2학년', '3학년'].map(g => <option key={g}>{g}</option>)}
             </select>
-            <select value={cls} onChange={e => onChange({ cls: e.target.value })} style={{ ...selectStyle, width: 90 }}>
+            <select value={cls} onChange={e => onChange({ cls: e.target.value })} style={{ ...selectStyle, width: 120 }}>
               <option value="">반 선택</option>
               {['1반', '2반', '3반', '4반', '5반'].map(c => <option key={c}>{c}</option>)}
             </select>
@@ -63,7 +64,7 @@ export default function StudentFilters({ filters, onChange }: Props) {
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
           {(Object.keys(household) as Array<keyof typeof household>).map(k => (
             <CheckBtn key={k} active={household[k]} onClick={() => onChange({ household: { ...household, [k]: !household[k] } })}>
-              {k === '기타60이하' ? '기타 60%이하' : k === '기타60이상' ? '기타 60%이상' : k}
+              {k === '기타60이하' ? '기타 60%이하' : k === '기타61이상80이하' ? '기타 61~80%이하' : k}
             </CheckBtn>
           ))}
         </div>
@@ -80,9 +81,16 @@ export default function StudentFilters({ filters, onChange }: Props) {
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
         <LabelBox>관리유형</LabelBox>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-          <CheckBtn active={manage.wer} onClick={() => onChange({ manage: { ...manage, wer: !manage.wer } })}>W'er</CheckBtn>
-          <CheckBtn active={manage.agt} onClick={() => onChange({ manage: { ...manage, agt: !manage.agt } })}>Agt (기관연계)</CheckBtn>
-          <CheckBtn active={manage.pm}  onClick={() => onChange({ manage: { ...manage, pm: !manage.pm } })}>PM (프로그램 관리)</CheckBtn>
+          {MANAGE_TYPE_OPTIONS.map(opt => {
+            const active = manage[opt.key];
+            return (
+              <button key={opt.key} onClick={() => onChange({ manage: { ...manage, [opt.key]: !manage[opt.key] } })}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 10px', borderRadius: 6, fontSize: 13, cursor: 'pointer', fontFamily: 'inherit', border: `1px solid ${active ? opt.filterColor : 'rgba(17,17,17,0.32)'}`, background: active ? opt.filterBg : '#FFFFFF', color: active ? opt.filterColor : 'var(--text)', whiteSpace: 'nowrap' }}>
+                <span style={{ padding: '1px 5px', borderRadius: 4, background: opt.filterBg, color: opt.filterColor, fontSize: 11, fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', whiteSpace: 'nowrap' }}>{opt.badge}</span>
+                {opt.label}
+              </button>
+            );
+          })}
         </div>
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 10 }}>
           <LabelBox>사례관리</LabelBox>

@@ -1,7 +1,12 @@
 import React, { useState, useMemo } from 'react';
+import { ChevronUp, ChevronDown, ChevronsUpDown } from 'lucide-react';
 import type { Student } from '../../types';
 import type { ColDef } from '../../constants/student';
+import { MANAGE_TYPE_OPTIONS } from '../../constants/student';
 import { computeHouseholdQualLabel } from '../../lib/householdQual';
+
+type SortKey = 'grade' | 'cls' | 'num' | 'name';
+const SORTABLE_KEYS = new Set<string>(['grade', 'cls', 'num', 'name']);
 
 interface Props {
   displayData: Student[];
@@ -10,6 +15,9 @@ interface Props {
   onCellChange: (id: string, key: string, value: string) => void;
   onDeleteRow: (id: string) => void;
   onRowClick: (student: Student) => void;
+  sortKey: SortKey | null;
+  sortDir: 'asc' | 'desc';
+  onSort: (key: SortKey) => void;
 }
 
 const thBase: React.CSSProperties = {
@@ -18,7 +26,7 @@ const thBase: React.CSSProperties = {
   fontSize: 13, whiteSpace: 'pre-line', verticalAlign: 'middle',
 };
 const COL_WIDTHS: Record<string, number> = {
-  grade: 52, cls: 48, num: 56, name: 76, gender: 52,
+  seq: 46, grade: 52, cls: 48, num: 56, name: 76, gender: 52,
   manageType: 84, householdQual: 92, incomeRatio: 82,
   siblings: 110, scholarship: 70, programCount: 82,
   afterSchool: 76, homeVisit: 78, summary: 200,
@@ -65,7 +73,7 @@ function renderCell(
 
   if (typeof val === 'boolean') {
     return (
-      <span style={{ color: '#2A6EF0', fontWeight: 600, fontSize: 16, userSelect: 'none' }}>
+      <span style={{ color: 'var(--text)', fontSize: 16, userSelect: 'none' }}>
         {val ? 'O' : ''}
       </span>
     );
@@ -99,10 +107,25 @@ function renderCell(
     return computeHouseholdQualLabel(student) || '—';
   }
 
+  if (key === 'manageType') {
+    const mt = (val ?? '') as string;
+    const matched = MANAGE_TYPE_OPTIONS.filter(opt => opt.match(mt));
+    if (matched.length === 0) return mt || '—';
+    return (
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 3, justifyContent: 'center' }}>
+        {matched.map(opt => (
+          <span key={opt.key} title={opt.label} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: '1px 6px', borderRadius: 4, fontSize: 11, fontWeight: 800, color: opt.filterColor, background: opt.filterBg, whiteSpace: 'nowrap' }}>
+            {opt.badge}
+          </span>
+        ))}
+      </div>
+    );
+  }
+
   return val ?? '';
 }
 
-export default function StudentTable({ displayData, activeCols, editMode, onCellChange, onDeleteRow, onRowClick }: Props) {
+export default function StudentTable({ displayData, activeCols, editMode, onCellChange, onDeleteRow, onRowClick, sortKey, sortDir, onSort }: Props) {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   const duplicateNames = useMemo(() => {
@@ -134,24 +157,42 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
 
   const tableKey = activeCols.map(c => c.key).join(',');
 
+  // COL_WIDTHS의 px값을 비율로 환산해서 %로 씀 — 표가 항상 화면 가로폭을 꽉 채우도록
+  // (지정한 px 합이 화면보다 좁아도 남는 공간 없이 각 열이 비율대로 늘어남)
+  const colPx = (c: ColDef) => c.group ? GROUP_COL_WIDTH : (COL_WIDTHS[c.key] ?? DEFAULT_COL_WIDTH);
+  const totalPx = (editMode ? 28 : 0) + activeCols.reduce((sum, c) => sum + colPx(c), 0);
+  const colPct = (px: number) => `${(px / totalPx * 100).toFixed(3)}%`;
+
   return (
-    <div id="student-print-area" style={{ overflowX: 'auto', overflowY: 'hidden' }}>
-      <table key={tableKey} style={{ borderCollapse: 'collapse', fontSize: 13, tableLayout: 'fixed' }}>
+    <div id="student-print-area" style={{ overflow: 'auto', maxHeight: '62vh' }}>
+      <table key={tableKey} style={{ borderCollapse: 'collapse', fontSize: 13, tableLayout: 'fixed', width: '100%' }}>
         <colgroup>
-          {editMode && <col style={{ width: 28 }} />}
+          {editMode && <col style={{ width: colPct(28) }} />}
           {activeCols.map(c => (
-            <col key={c.key} style={{ width: c.group ? GROUP_COL_WIDTH : (COL_WIDTHS[c.key] ?? DEFAULT_COL_WIDTH) }} />
+            <col key={c.key} style={{ width: colPct(colPx(c)) }} />
           ))}
         </colgroup>
         <thead style={{ position: 'sticky', top: 0, zIndex: 5 }}>
           <tr>
             {editMode && <th rowSpan={2} style={{ ...thBase, width: 28 }}>삭제</th>}
-            {headerRow1.map(h => (
-              <th key={h.key} colSpan={h.span} rowSpan={h.span === 1 ? 2 : 1}
-                style={{ ...h.style, verticalAlign: 'middle' }}>
-                {h.label}
-              </th>
-            ))}
+            {headerRow1.map(h => {
+              const sortable = SORTABLE_KEYS.has(h.key);
+              const active = sortable && sortKey === h.key;
+              return (
+                <th key={h.key} colSpan={h.span} rowSpan={h.span === 1 ? 2 : 1}
+                  onClick={sortable ? () => onSort(h.key as SortKey) : undefined}
+                  style={{ ...h.style, verticalAlign: 'middle', cursor: sortable ? 'pointer' : undefined, userSelect: sortable ? 'none' : undefined }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2 }}>
+                    {h.label}
+                    {sortable && (
+                      active
+                        ? (sortDir === 'asc' ? <ChevronUp size={12} /> : <ChevronDown size={12} />)
+                        : <ChevronsUpDown size={12} style={{ opacity: 0.4 }} />
+                    )}
+                  </span>
+                </th>
+              );
+            })}
           </tr>
           <tr>
             {activeCols.filter(c => c.group).map(c => (
@@ -170,7 +211,7 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
               </td>
             </tr>
           ) : (
-            displayData.map(s => (
+            displayData.map((s, idx) => (
               <tr key={s.id}
                 style={{ background: editMode ? '#fffde7' : '#fff', cursor: 'pointer' }}
                 onClick={() => !editMode && onRowClick(s)}>
@@ -183,6 +224,11 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
                   </td>
                 )}
                 {activeCols.map(c => {
+                  // 순번은 학생 데이터가 아니라 화면에 표시된 순서 그대로 매기는 값
+                  if (c.key === 'seq') {
+                    return <td key={c.key} style={tdBase}>{idx + 1}</td>;
+                  }
+
                   const cellVal = (s as any)[c.key];
                   const isBoolEdit = editMode && typeof cellVal === 'boolean';
 

@@ -1,6 +1,7 @@
 import React from 'react';
-import { FileText, Upload, X } from 'lucide-react';
+import { FileText, Upload } from 'lucide-react';
 import CalendarPicker from '../../components/CalendarPicker';
+import RemoveButton from '../../components/RemoveButton';
 import {
   COUNCIL_MAJOR_OPTIONS, COUNCIL_MAJOR_LABELS, COUNCIL_MIDDLE_OPTIONS,
   COUNCIL_METHOD_OPTIONS, COUNCIL_MEETING_TYPE_OPTIONS, COUNCIL_RESULT_OPTIONS,
@@ -152,9 +153,7 @@ const CouncilFormCard: React.FC<CouncilFormCardProps> = ({
             <span onClick={() => onOpenFile(f.storedPath)} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, color: '#374151' }}>
               <FileText size={13} />{f.name}
             </span>
-            <button onClick={() => removeFile(f.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#bbb', display: 'flex' }}>
-              <X size={12} />
-            </button>
+            <RemoveButton onClick={() => removeFile(f.id)} size={12} />
           </div>
         ))}
       </div>

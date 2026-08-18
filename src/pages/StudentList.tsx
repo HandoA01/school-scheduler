@@ -5,6 +5,7 @@ import type { Student } from '../types';
 import { ALL_COLS } from '../constants/student';
 import { readData, writeData } from '../lib/storage';
 import { computeStudentStats } from '../lib/studentStats';
+import { computeHouseholdQualLabel } from '../lib/householdQual';
 import { byGradeClsNumName } from '../lib/sortOrder';
 import { printSections } from '../lib/print';
 import { parseStudentWorkbook, parsePromotionWorkbook, detectWorkbookKind, buildStudentExportRows, type ParsedStudent } from '../lib/importStudentExcel';
@@ -14,6 +15,7 @@ import StudentTable from '../components/student/StudentTable';
 import StudentDetail from './StudentDetail';
 import PageTitle from '../components/PageTitle';
 import ActionButton from '../components/ActionButton';
+import SectionCard from '../components/SectionCard';
 import ImportPreviewModal, { type ImportPreviewData } from '../components/student/ImportPreviewModal';
 
 // 가구유형 필터키 → Student 필드명 매핑
@@ -107,7 +109,7 @@ const StudentList: React.FC = () => {
 
   const [filters, setFilters] = useState<FilterState>({
     grade: '', cls: '', name: '', genderM: true, genderF: true,
-    household: { 생계: false, 의료: false, 주거: false, 교육: false, 한부모: false, 차상위: false, 기타60이하: false, 기타60이상: false },
+    household: { 생계: false, 의료: false, 주거: false, 교육: false, 한부모: false, 차상위: false, 기타60이하: false, 기타61이상80이하: false, 일반: false },
     manage: { wer: false, agt: false, pm: false },
     scholarship: { yes: true, no: true },
     casecare: { yes: true, no: true },
@@ -137,8 +139,15 @@ const StudentList: React.FC = () => {
     const activeHousehold = (Object.keys(filters.household) as Array<keyof typeof filters.household>).filter(k => filters.household[k]);
     if (activeHousehold.length > 0) {
       const passes = activeHousehold.some(k => {
-        if (k === '기타60이하') { const r = parseFloat(s.incomeRatio); return !isNaN(r) && r <= 60; }
-        if (k === '기타60이상') { const r = parseFloat(s.incomeRatio); return !isNaN(r) && r > 60; }
+        if (k === '기타60이하' || k === '기타61이상80이하' || k === '일반') {
+          // 가구자격이 "중위소득"인 학생만 대상으로, 소득비율(%) 구간에 따라 나눈다
+          if (computeHouseholdQualLabel(s) !== '중위소득') return false;
+          const r = parseFloat(s.incomeRatio);
+          if (isNaN(r)) return false;
+          if (k === '기타60이하') return r <= 60;
+          if (k === '기타61이상80이하') return r > 60 && r <= 80;
+          return r > 80;
+        }
         const field = WELFARE_FIELD_MAP[k];
         return field ? Boolean((s as any)[field]) : false;
       });
@@ -175,8 +184,37 @@ const StudentList: React.FC = () => {
 
   const counts = { enrolled: students.filter(s => s.enrolled).length, transfer: students.filter(s => !s.enrolled).length, all: students.length };
 
-  const sortStudents = (arr: Student[]) =>
-    [...arr].sort(byGradeClsNumName(s => ({ grade: s.grade, cls: s.cls, num: s.num, name: s.name })));
+  type SortableKey = 'grade' | 'cls' | 'num' | 'name';
+  const DEFAULT_SORT_ORDER: SortableKey[] = ['grade', 'cls', 'num', 'name'];
+  const [sortKey, setSortKey] = useState<SortableKey | null>(null);
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
+  // 오름차순 -> 내림차순 -> (세 번째 클릭) 정렬 해제, 순으로 순환
+  const handleSort = (key: SortableKey) => {
+    if (sortKey !== key) { setSortKey(key); setSortDir('asc'); return; }
+    if (sortDir === 'asc') setSortDir('desc');
+    else setSortKey(null);
+  };
+
+  const compareStudentKey = (a: Student, b: Student, key: SortableKey) =>
+    key === 'name'
+      ? String(a.name ?? '').localeCompare(String(b.name ?? ''), 'ko')
+      : (Number((a as any)[key]) || 0) - (Number((b as any)[key]) || 0);
+
+  // 클릭한 열이 1순위(방향은 오름/내림 선택), 나머지 열은 기존 학년>반>번호>이름 순서로 오름차순 tie-break
+  const sortStudents = (arr: Student[]) => {
+    if (!sortKey) return [...arr].sort(byGradeClsNumName(s => ({ grade: s.grade, cls: s.cls, num: s.num, name: s.name })));
+    const dir = sortDir === 'asc' ? 1 : -1;
+    const tieBreakKeys = DEFAULT_SORT_ORDER.filter(k => k !== sortKey);
+    return [...arr].sort((a, b) => {
+      const primary = compareStudentKey(a, b, sortKey) * dir;
+      if (primary !== 0) return primary;
+      for (const k of tieBreakKeys) {
+        const c = compareStudentKey(a, b, k);
+        if (c !== 0) return c;
+      }
+      return 0;
+    });
+  };
 
   const activeCols = ALL_COLS.filter(c => visibleCols.has(c.key));
   const displayData = sortStudents(editMode ? editDraft : filtered).map(s => ({
@@ -392,9 +430,11 @@ const StudentList: React.FC = () => {
       </div>
 
       {/* 2. 조건검색 */}
-      <Section title="조건검색">
-        <StudentFilters filters={filters} onChange={patch => setFilters(f => ({ ...f, ...patch }))} />
-      </Section>
+      <div style={{ marginBottom: 14 }}>
+        <SectionCard title="조건검색">
+          <StudentFilters filters={filters} onChange={patch => setFilters(f => ({ ...f, ...patch }))} />
+        </SectionCard>
+      </div>
 
       {/* 재학중 탭 */}
       <div style={{ display: 'flex', alignItems: 'center', marginBottom: 10 }}>
@@ -455,6 +495,9 @@ const StudentList: React.FC = () => {
           onCellChange={handleCellChange}
           onDeleteRow={deleteRow}
           onRowClick={s => setSelectedStudentId(s.id)}
+          sortKey={sortKey}
+          sortDir={sortDir}
+          onSort={handleSort}
         />
       </Section>
       </div>

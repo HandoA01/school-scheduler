@@ -120,6 +120,22 @@ export const ASSESS_FUTURE_ACTION_OPTIONS = ['사례회의 개최', '가정방�
 export const BOTTOM_TABS = ['소견 및 의견', '상담내역', '과정기록', '프로그램', '가족관계', '가정상황', '가정방문', '진급정보'] as const;
 export type BottomTab = (typeof BOTTOM_TABS)[number];
 
+// ─── 관리유형(W'er/기관연계/프로그램관리) 뱃지 ─────────────────────────────────
+// 조건검색 버튼, 학생목록 표의 관리유형 열 등 여러 곳에서 같은 색상/약칭을 쓰기 위해 한 곳에 모아둔다.
+
+export const MANAGE_TYPE_OPTIONS: {
+  key: 'wer' | 'agt' | 'pm';
+  badge: string;        // 작은 뱃지에 들어가는 약칭 (W'er / A.M / P.M)
+  label: string;        // 뱃지 옆에 붙는 설명 라벨
+  filterColor: string;  // 뱃지 글자/버튼 테두리 색
+  filterBg: string;     // 뱃지/버튼의 연한 배경색
+  match: (manageType: string) => boolean;
+}[] = [
+  { key: 'wer', badge: "W'er", label: '교육복지사 관리', filterColor: '#4F5FE0', filterBg: '#e8eafd', match: mt => mt.includes("W'er") || mt === 'W' },
+  { key: 'agt', badge: 'A.M',  label: '기관연계',       filterColor: '#8a6d3b', filterBg: '#f5efe3', match: mt => mt.includes('Agt') || mt.includes('기관연계') },
+  { key: 'pm',  badge: 'P.M',  label: '프로그램 관리',   filterColor: '#4b5563', filterBg: '#eef0f2', match: mt => mt.includes('PM') || mt.includes('프로그램') },
+];
+
 // ─── StudentList 컬럼 정의 ────────────────────────────────────────────────────
 
 export interface ColDef {
@@ -127,6 +143,7 @@ export interface ColDef {
 }
 
 export const ALL_COLS: ColDef[] = [
+  { key: 'seq',            label: '순번',           always: true },
   { key: 'grade',         label: '학년',           always: true },
   { key: 'cls',           label: '반',             always: true },
   { key: 'num',           label: '번호',           always: true },

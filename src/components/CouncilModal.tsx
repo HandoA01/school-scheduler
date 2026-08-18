@@ -1,9 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { X, FileText, Upload, Plus } from 'lucide-react';
+import { FileText, Upload, Plus } from 'lucide-react';
 import { saveAttachment, openAttachment, readData, writeData } from '../lib/storage';
+import { printSection } from '../lib/print';
 import { auth } from '../firebase';
 import CalendarPicker from './CalendarPicker';
 import ActionButton from './ActionButton';
+import Modal from './Modal';
+import RemoveButton from './RemoveButton';
 import {
   COUNCIL_MAJOR_OPTIONS, COUNCIL_MAJOR_LABELS, COUNCIL_MIDDLE_OPTIONS,
   SUBCATEGORY_COLORS, SUBCATEGORY_DEFAULT_COLOR, COUNCIL_METHOD_OPTIONS,
@@ -97,28 +100,23 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
 
   const removeFile = (id: string) => setForm(prev => ({ ...prev, files: prev.files.filter(f => f.id !== id) }));
 
+  const isDirty = JSON.stringify(form) !== JSON.stringify(record);
+  const handleClose = () => {
+    if (isDirty && !confirm('저장하지 않은 변경사항이 있습니다. 닫으시겠습니까?')) return;
+    onClose();
+  };
+
   return (
-    <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.55)', zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
-      <div style={{ background: '#fff', borderRadius: 20, width: '100%', maxWidth: 1200, height: '82.8vh', overflowY: 'auto', boxShadow: '0 24px 64px rgba(0,0,0,0.3)', display: 'flex', flexDirection: 'column', fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif" }}>
-
-        {/* 헤더 */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '22px 28px 18px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div style={{ width: 5, height: 22, background: '#3b5bdb', borderRadius: 3 }} />
-            <span style={{ fontSize: 20, fontWeight: 800, color: '#1a1a2e' }}>네트워크 정보</span>
-          </div>
-          <div style={{ display: 'flex', gap: 10 }}>
-            {!isNew && (
-              <ActionButton variant="danger" onClick={() => { if (confirm('정말 삭제하시겠습니까?')) onDelete(); }}>삭제</ActionButton>
-            )}
-            <ActionButton variant="primary" onClick={() => onSave(form)}>저장</ActionButton>
-            <ActionButton variant="secondary" onClick={() => window.print()}>출력</ActionButton>
-            <ActionButton variant="secondary" onClick={onClose}>닫기</ActionButton>
-          </div>
-        </div>
-
+    <Modal onClose={handleClose} title="네트워크 정보" barColor="#3b5bdb" headerActions={<>
+      {!isNew && (
+        <ActionButton variant="danger" onClick={() => { if (confirm('정말 삭제하시겠습니까?')) onDelete(); }}>삭제</ActionButton>
+      )}
+      <ActionButton variant="primary" onClick={() => onSave(form)}>저장</ActionButton>
+      <ActionButton variant="secondary" onClick={() => printSection('council-modal-print-area', '네트워크 정보')}>출력</ActionButton>
+      <ActionButton variant="secondary" onClick={handleClose}>닫기</ActionButton>
+    </>}>
         {/* 바디 */}
-        <div style={{ background: '#fff', borderRadius: 14, padding: '24px 28px', margin: '0 24px 24px' }}>
+        <div id="council-modal-print-area" style={{ background: '#fff', borderRadius: 14, padding: '24px 28px', margin: '0 24px 24px', fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif" }}>
 
         {/* 대분류 → 중분류 → 소분류 관리/선택 (새로 추가할 때만 표시 — 이미 있는 항목은 아래 그리드에 값이 그대로 보임) */}
         {isNew && (
@@ -338,9 +336,7 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
                 <span onClick={() => openAttachment(f.storedPath)} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, color: '#374151' }}>
                   <FileText size={13} />{f.name}
                 </span>
-                <button onClick={() => removeFile(f.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#bbb', display: 'flex' }}>
-                  <X size={12} />
-                </button>
+                <RemoveButton onClick={() => removeFile(f.id)} size={12} />
               </div>
             ))}
           </div>
@@ -348,8 +344,7 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
         <input ref={inputRef} type="file" multiple style={{ display: 'none' }} onChange={e => { handleFiles(e.target.files); e.target.value = ''; }} />
 
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 };
 

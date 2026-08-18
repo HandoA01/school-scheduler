@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Plus, Search } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import PageTitle from '../components/PageTitle';
 import LabelBox from '../components/LabelBox';
 import ActionButton from '../components/ActionButton';
+import SectionCard from '../components/SectionCard';
 import { CheckBtn, SearchInput } from '../components/search/SearchControls';
 import RegionResourceTable from '../components/regionResource/RegionResourceTable';
 import { normalizeRegion } from '../lib/normalize';
@@ -167,11 +168,7 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
         </div>
 
         {/* 오른쪽: 검색창 */}
-        <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '12px 14px 16px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-            <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
-            <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>지역자원 검색창</span>
-          </div>
+        <SectionCard title="지역자원 검색창">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
               <LabelBox>구분</LabelBox>
@@ -193,13 +190,10 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
                   <option value="">전체</option>
                   {yearOptions.map(y => <option key={y} value={y}>{y}년</option>)}
                 </select>
-                <ActionButton variant="primary" onClick={() => { /* 필터는 실시간 반영됨 */ }} style={{ flexShrink: 0 }}>
-                  <Search size={13} /> 조회
-                </ActionButton>
               </div>
             </div>
           </div>
-        </div>
+        </SectionCard>
       </div>
 
       {/* 구분 구성 */}
