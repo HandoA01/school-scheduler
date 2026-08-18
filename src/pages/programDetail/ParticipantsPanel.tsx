@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, User } from 'lucide-react';
+import { Search, User, UserPlus } from 'lucide-react';
 import type { Student } from '../../types';
 import type { ProgramRecord } from '../../constants/program';
 import { isWelfare } from '../../constants/program';
@@ -26,6 +26,8 @@ interface ParticipantsPanelProps {
   searchResults: Student[];
   addParticipant: (id: string) => void;
   removeParticipant: (id: string) => void;
+  onAddNewStudent: () => void;
+  onOpenStudent: (id: string) => void;
   studentTel: (s: Student) => string;
   guardianTel: (s: Student) => string;
   adultNameInput: string;
@@ -40,6 +42,7 @@ const ParticipantsPanel: React.FC<ParticipantsPanelProps> = ({
   draft, savedMsg, onSave, onClose, welfareCnt, regularCnt, participants,
   editParticipants, onToggleEditParticipants, participantView, onToggleParticipantView,
   stuSearch, onStuSearchChange, showStuDrop, onShowStuDrop, searchResults, addParticipant, removeParticipant,
+  onAddNewStudent, onOpenStudent,
   studentTel, guardianTel, adultNameInput, onAdultNameInputChange, handleAddAdult, handleRemoveAdult,
   onShowAttendance, onDeleteProgram,
 }) => (
@@ -74,30 +77,37 @@ const ParticipantsPanel: React.FC<ParticipantsPanelProps> = ({
 
       {participantView === 'student' ? (
         <>
-          <div style={{ position: 'relative', marginBottom: 10 }}>
-            <Search size={12} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
-            <input value={stuSearch} onChange={e => { onStuSearchChange(e.target.value); onShowStuDrop(); }} onFocus={onShowStuDrop}
-              placeholder="이름 검색..." style={{ ...inputS, background: '#F4F6FA', border: '1px solid #F4F6FA', paddingLeft: 30, fontSize: 14 }} />
-            {showStuDrop && searchResults.length > 0 && (
-              <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, marginTop: 2, background: '#fff', border: '1px solid #E7E7ED', borderRadius: 8, zIndex: 30, boxShadow: '0 4px 12px rgba(0,0,0,.1)', overflow: 'hidden' }}>
-                {searchResults.map(s => (
-                  <div key={s.id} onClick={() => addParticipant(s.id)}
-                    style={{ padding: '7px 12px', fontSize: 14, cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: 'var(--text)' }}
-                    onMouseEnter={e => (e.currentTarget as HTMLDivElement).style.background = '#EBF2FF'}
-                    onMouseLeave={e => (e.currentTarget as HTMLDivElement).style.background = '#fff'}>
-                    <span style={{ fontWeight: 500 }}>{s.name}</span>
-                    <span style={{ color: 'var(--text-muted)', fontSize: 13 }}>{s.grade}-{s.cls}</span>
-                  </div>
-                ))}
-              </div>
-            )}
+          <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
+            <div style={{ position: 'relative', flex: 1 }}>
+              <Search size={12} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
+              <input value={stuSearch} onChange={e => { onStuSearchChange(e.target.value); onShowStuDrop(); }} onFocus={onShowStuDrop}
+                placeholder="이름 검색..." style={{ ...inputS, width: '100%', background: '#F4F6FA', border: '1px solid #F4F6FA', paddingLeft: 30, fontSize: 14 }} />
+              {showStuDrop && searchResults.length > 0 && (
+                <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, marginTop: 2, background: '#fff', border: '1px solid #E7E7ED', borderRadius: 8, zIndex: 30, boxShadow: '0 4px 12px rgba(0,0,0,.1)', overflow: 'hidden' }}>
+                  {searchResults.map(s => (
+                    <div key={s.id} onClick={() => addParticipant(s.id)}
+                      style={{ padding: '7px 12px', fontSize: 14, cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: 'var(--text)' }}
+                      onMouseEnter={e => (e.currentTarget as HTMLDivElement).style.background = '#EBF2FF'}
+                      onMouseLeave={e => (e.currentTarget as HTMLDivElement).style.background = '#fff'}>
+                      <span style={{ fontWeight: 500 }}>{s.name}</span>
+                      <span style={{ color: 'var(--text-muted)', fontSize: 13 }}>{s.grade}-{s.cls}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+            <button onClick={onAddNewStudent} title="명단에 없는 학생 추가"
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 34, flexShrink: 0, border: '1px solid #E7E7ED', borderRadius: 7, background: '#fff', color: '#2A6EF0', cursor: 'pointer' }}>
+              <UserPlus size={16} />
+            </button>
           </div>
           <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
             {participants.length === 0 ? (
               <div style={{ fontSize: 14, color: 'var(--text-muted)', textAlign: 'center', padding: '16px 0' }}>참여 학생 없음</div>
             ) : (
               participants.map(s => (
-                <div key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 2px', borderBottom: '1px solid #F5F5F5' }}>
+                <div key={s.id} onDoubleClick={() => onOpenStudent(s.id)} title="더블클릭하면 학생세부정보로 이동합니다"
+                  style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 2px', borderBottom: '1px solid #F5F5F5', cursor: 'pointer' }}>
                   <div style={{ width: 36, height: 36, borderRadius: '50%', background: isWelfare(s) ? '#6AAFC2' : '#9EB3C8', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                     <User size={18} color="#fff" />
                   </div>

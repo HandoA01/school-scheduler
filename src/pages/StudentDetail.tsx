@@ -8,6 +8,12 @@ import { cardS, type FullStudent } from './studentDetail/common';
 import { FamilyAfterSchoolSection, ComprehensiveAssessmentSection, StudentSummaryCard } from './studentDetail/AssessmentSection';
 import { BasicInfoCard, FamilyAreaCard } from './studentDetail/BasicInfoSection';
 import { SchoolRegionServiceCard, SchoolLifeCard } from './studentDetail/SchoolSection';
+import {
+  ConsentCard, PlanAttachmentCard, InterventionPlanCard,
+  ServiceCountCard, ProcessLogCard, MonitoringSummaryCard, CaseConferenceCard,
+} from './studentDetail/PlanSection';
+import { MonitoringRoundCard, MidCheckReportCard } from './studentDetail/MidCheckSection';
+import { CaseProgressCard, ProgressReferenceCard, CloseReportCard } from './studentDetail/EvalSection';
 import type { ProgramRecord } from '../constants/program';
 import type { ResourceRecord } from '../constants/resource';
 import FilePreviewModal from '../components/FilePreviewModal';
@@ -15,12 +21,13 @@ import ActionButton from '../components/ActionButton';
 import { loadWelfareServiceItems, groupByCategory } from '../lib/welfareServiceItems';
 import { computeHouseholdQualLabel } from '../lib/householdQual';
 
-type PageTab = 'basic' | 'assessment' | 'plan' | 'midcheck' | 'eval';
+type PageTab = 'basic' | 'assessment' | 'caseconf' | 'plan' | 'midcheck' | 'eval';
 
 interface Props {
   studentId: string | null; // null이면 신규 학생 입력 모드
   onBack: () => void;
-  onUpdated: () => void;
+  onUpdated: (saved?: FullStudent) => void;
+  initialName?: string; // 신규 학생 입력 모드에서 이름을 미리 채워둘 때 사용
 }
 
 const EMPTY_NEW_STUDENT = (): FullStudent => ({
@@ -40,20 +47,21 @@ const EMPTY_NEW_STUDENT = (): FullStudent => ({
   detail: EMPTY_DETAIL(),
 });
 
-// 사례관리(W'er/Agt) 또는 프로그램관리(PM) 역할이 선택된 경우에만 계획/중간점검/평가 탭 노출
+// 사례관리(W'er/Agt) 또는 프로그램관리(PM) 역할이 선택된 경우에만 사례회의/계획/중간점검/평가 탭 노출
 const BASE_PAGE_TABS: Array<{ key: PageTab; label: string; minHeight: number }> = [
-  { key: 'basic', label: '기본정보', minHeight: 140 },
-  { key: 'assessment', label: '사정Assessment', minHeight: 200 },
+  { key: 'basic', label: '기본정보', minHeight: 110 },
+  { key: 'assessment', label: '사정', minHeight: 70 },
 ];
 const ROLE_PAGE_TABS: Array<{ key: PageTab; label: string; minHeight: number }> = [
-  { key: 'plan', label: '계획·모니터링', minHeight: 160 },
-  { key: 'midcheck', label: '중간점검', minHeight: 120 },
-  { key: 'eval', label: '평가·종결', minHeight: 140 },
+  { key: 'caseconf', label: '사례회의', minHeight: 110 },
+  { key: 'plan', label: '계획·과정기록', minHeight: 170 },
+  { key: 'midcheck', label: '모니터링·중간점검', minHeight: 215 },
+  { key: 'eval', label: '평가·종결', minHeight: 130 },
 ];
 
 // ─── 메인 컴포넌트 ───────────────────────────────────────────────────────────────
 
-export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
+export default function StudentDetail({ studentId, onBack, onUpdated, initialName }: Props) {
   const isNew = studentId === null;
   const [record, setRecord]   = useState<FullStudent | null>(null);
   const [draft, setDraft]     = useState<FullStudent | null>(null);
@@ -88,6 +96,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
 
     if (isNew) {
       const fresh = EMPTY_NEW_STUDENT();
+      if (initialName?.trim()) fresh.name = initialName.trim();
       setRecord(fresh);
       setDraft(fresh);
       setEditMode(true);
@@ -150,7 +159,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
       setRecord(merged);
       setDraft(null);
       setEditMode(false);
-      onUpdated();
+      onUpdated(merged);
       if (isNew) onBack();
     } finally {
       setSaving(false);
@@ -351,7 +360,70 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
           </div>
         )}
 
-        {(pageTab === 'plan' || pageTab === 'midcheck' || pageTab === 'eval') && (
+        {pageTab === 'plan' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 12, pointerEvents: 'auto' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 14, alignItems: 'start' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <StudentSummaryCard
+                  detail={detail} editMode={editMode} setDetail={setDetail} cur={cur} gd={gd} age={age}
+                  studentDirectory={studentDirectory} studentId={studentId}
+                  computedHouseholdQual={computedHouseholdQual} computedFamilyType={computedFamilyType} computedGuardianRelation={computedGuardianRelation}
+                  autoProgramCount={autoProgramCount} autoScholarshipCount={autoScholarshipCount}
+                  gradeNums={gradeNums} gradeData={gradeData} gradeYear={gradeYear}
+                />
+                <ConsentCard />
+                <PlanAttachmentCard />
+                <InterventionPlanCard />
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <ServiceCountCard />
+                <ProcessLogCard />
+              </div>
+            </div>
+
+            <SchoolRegionServiceCard counseling={counseling} programs={programs} resources={resources} studentId={studentId} />
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 14, alignItems: 'start' }}>
+              <MonitoringSummaryCard />
+              <CaseConferenceCard />
+            </div>
+          </div>
+        )}
+
+        {pageTab === 'midcheck' && (
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 14, marginTop: 12, alignItems: 'start', pointerEvents: 'auto' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <StudentSummaryCard
+                detail={detail} editMode={editMode} setDetail={setDetail} cur={cur} gd={gd} age={age}
+                studentDirectory={studentDirectory} studentId={studentId}
+                computedHouseholdQual={computedHouseholdQual} computedFamilyType={computedFamilyType} computedGuardianRelation={computedGuardianRelation}
+                autoProgramCount={autoProgramCount} autoScholarshipCount={autoScholarshipCount}
+                gradeNums={gradeNums} gradeData={gradeData} gradeYear={gradeYear}
+              />
+              <MonitoringRoundCard />
+            </div>
+            <MidCheckReportCard />
+          </div>
+        )}
+
+        {pageTab === 'eval' && (
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 14, marginTop: 12, alignItems: 'start', pointerEvents: 'auto' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <StudentSummaryCard
+                detail={detail} editMode={editMode} setDetail={setDetail} cur={cur} gd={gd} age={age}
+                studentDirectory={studentDirectory} studentId={studentId}
+                computedHouseholdQual={computedHouseholdQual} computedFamilyType={computedFamilyType} computedGuardianRelation={computedGuardianRelation}
+                autoProgramCount={autoProgramCount} autoScholarshipCount={autoScholarshipCount}
+                gradeNums={gradeNums} gradeData={gradeData} gradeYear={gradeYear}
+              />
+              <CaseProgressCard />
+              <ProgressReferenceCard />
+            </div>
+            <CloseReportCard />
+          </div>
+        )}
+
+        {pageTab === 'caseconf' && (
           <div style={{ marginTop: 12, pointerEvents: 'auto' }}>
             <div style={{ ...cardS, alignItems: 'center', color: 'var(--text-muted)', padding: '60px 0' }}>
               {ROLE_PAGE_TABS.find(t => t.key === pageTab)?.label} 서식은 준비 중입니다.
