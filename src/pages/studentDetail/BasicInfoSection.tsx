@@ -116,16 +116,16 @@ const TeacherCell: React.FC<{
       {show && createPortal(
         <>
           <div onClick={() => setShow(false)} style={{ position: 'fixed', inset: 0, zIndex: 2999 }} />
-          <div style={{ position: 'fixed', top: anchor.top, left: anchor.left, zIndex: 3000, background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, boxShadow: '0 8px 24px rgba(0,0,0,.18)', padding: 12, maxHeight: '70vh', overflowY: 'auto' }}>
-            <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 20 }}>
+          <div style={{ position: 'fixed', top: anchor.top, left: anchor.left, zIndex: 3000, background: '#fff', border: '1px solid #E7E7ED', borderRadius: 13, boxShadow: '0 8px 24px rgba(0,0,0,.18)', padding: 16, maxHeight: '70vh', overflowY: 'auto' }}>
+            <div style={{ fontSize: 17, fontWeight: 700, marginBottom: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 26 }}>
               담임교사 명단
-              <button onClick={() => setShow(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#999', display: 'flex' }}><X size={14} /></button>
+              <button onClick={() => setShow(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#999', display: 'flex' }}><X size={18} /></button>
             </div>
-            <table style={{ borderCollapse: 'collapse', fontSize: 12 }}>
+            <table style={{ borderCollapse: 'collapse', fontSize: 15.5 }}>
               <thead>
                 <tr>
-                  <th style={{ ...thL, minWidth: 44 }} />
-                  {years.map(y => <th key={y} style={{ ...thL, minWidth: 64 }}>{y}학년도</th>)}
+                  <th style={{ ...thL, minWidth: 57 }} />
+                  {years.map(y => <th key={y} style={{ ...thL, minWidth: 83 }}>{y}학년도</th>)}
                 </tr>
               </thead>
               <tbody>
@@ -140,7 +140,7 @@ const TeacherCell: React.FC<{
                         <td key={y} style={tdL}>
                           <input key={`${y}-${r.grade}-${r.cls}-${t}`} defaultValue={t}
                             onBlur={e => onRosterUpsert(y, r.grade, r.cls, e.target.value)}
-                            style={{ ...inputS, width: 56, textAlign: 'center', padding: '2px 4px', fontSize: 12 }} />
+                            style={{ ...inputS, width: 73, textAlign: 'center', padding: '3px 6px', fontSize: 15.5 }} />
                         </td>
                       );
                     })}
@@ -148,23 +148,23 @@ const TeacherCell: React.FC<{
                 ))}
               </tbody>
             </table>
-            <div style={{ display: 'flex', gap: 4, marginTop: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-              <input value={newGrade} onChange={e => setNewGrade(e.target.value)} placeholder="학년" style={{ ...inputS, width: 44, fontSize: 12, padding: '3px 5px' }} />
-              <input value={newCls} onChange={e => setNewCls(e.target.value)} placeholder="반" style={{ ...inputS, width: 44, fontSize: 12, padding: '3px 5px' }} />
+            <div style={{ display: 'flex', gap: 5, marginTop: 13, alignItems: 'center', flexWrap: 'wrap' }}>
+              <input value={newGrade} onChange={e => setNewGrade(e.target.value)} placeholder="학년" style={{ ...inputS, width: 57, fontSize: 15.5, padding: '4px 7px' }} />
+              <input value={newCls} onChange={e => setNewCls(e.target.value)} placeholder="반" style={{ ...inputS, width: 57, fontSize: 15.5, padding: '4px 7px' }} />
               <button type="button" onClick={() => {
                 if (!newGrade || !newCls) return;
                 onRosterUpsert(year, Number(newGrade), Number(newCls), '');
                 setNewGrade(''); setNewCls('');
-              }} style={{ padding: '3px 8px', fontSize: 11.5, cursor: 'pointer', border: '1px dashed #E7E7ED', borderRadius: 6, background: '#fff', color: 'var(--text-muted)', fontFamily: 'inherit' }}>+ 학급 추가</button>
+              }} style={{ padding: '4px 10px', fontSize: 15, cursor: 'pointer', border: '1px dashed #E7E7ED', borderRadius: 6, background: '#fff', color: 'var(--text-muted)', fontFamily: 'inherit' }}>+ 학급 추가</button>
             </div>
-            <div style={{ display: 'flex', gap: 4, marginTop: 6, alignItems: 'center' }}>
-              <input value={newYear} onChange={e => setNewYear(e.target.value)} placeholder="연도" style={{ ...inputS, width: 56, fontSize: 12, padding: '3px 5px' }} />
+            <div style={{ display: 'flex', gap: 5, marginTop: 8, alignItems: 'center' }}>
+              <input value={newYear} onChange={e => setNewYear(e.target.value)} placeholder="연도" style={{ ...inputS, width: 73, fontSize: 15.5, padding: '4px 7px' }} />
               <button type="button" onClick={() => {
                 const y = Number(newYear);
                 if (!y || years.includes(y)) return;
                 setExtraYears(p => [...p, y]);
                 setNewYear('');
-              }} style={{ padding: '3px 8px', fontSize: 11.5, cursor: 'pointer', border: '1px dashed #E7E7ED', borderRadius: 6, background: '#fff', color: 'var(--text-muted)', fontFamily: 'inherit' }}>+ 연도 추가</button>
+              }} style={{ padding: '4px 10px', fontSize: 15, cursor: 'pointer', border: '1px dashed #E7E7ED', borderRadius: 6, background: '#fff', color: 'var(--text-muted)', fontFamily: 'inherit' }}>+ 연도 추가</button>
             </div>
           </div>
         </>,
@@ -221,17 +221,16 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
   return (
     <div style={cardS}>
       <CardTitle right={
-        <div style={{ border: '1px solid #E7E7ED', borderRadius: 7, overflow: 'hidden' }}>
-          <select disabled={!editMode} value={gd.role}
-            onChange={e => setGradeField(activeGrade, 'role', e.target.value as GradeInfo['role'])}
-            style={{
-              border: 'none', outline: 'none', padding: '4px 10px', fontSize: 12, fontWeight: 700,
-              fontFamily: 'inherit', cursor: editMode ? 'pointer' : 'default',
-              background: ROLE_META[gd.role].bg, color: ROLE_META[gd.role].color,
-            }}>
-            {ROLE_DROPDOWN_OPTIONS.map(v => <option key={v} value={v}>{ROLE_META[v].label}</option>)}
-          </select>
-        </div>
+        <select disabled={!editMode} value={gd.role}
+          onChange={e => setGradeField(activeGrade, 'role', e.target.value as GradeInfo['role'])}
+          style={{
+            border: ROLE_META[gd.role].bg === '#fff' ? '1px solid #E7E7ED' : 'none',
+            outline: 'none', borderRadius: 999, padding: '6px 20px', minWidth: 130,
+            fontSize: 12, fontWeight: 700, textAlign: 'center', fontFamily: 'inherit', cursor: editMode ? 'pointer' : 'default',
+            background: ROLE_META[gd.role].bg, color: ROLE_META[gd.role].color,
+          }}>
+          {ROLE_DROPDOWN_OPTIONS.map(v => <option key={v} value={v} style={{ background: '#fff', color: 'var(--text)' }}>{ROLE_META[v].label}</option>)}
+        </select>
       }>기본정보 영역</CardTitle>
 
       <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
