@@ -229,10 +229,15 @@ export interface WelfareServiceCategoryGroup { label: string; items: string[] }
 const WelfareServiceModal: React.FC<{ categories: WelfareServiceCategoryGroup[]; tags: string[]; onSave: (tags: string[]) => void; onClose: () => void }> = ({ categories, tags, onSave, onClose }) => {
   const [selected, setSelected] = useState<string[]>(tags);
   const toggle = (item: string) => setSelected(p => p.includes(item) ? p.filter(v => v !== item) : [...p, item]);
+  const isDirty = JSON.stringify(selected) !== JSON.stringify(tags);
+  const handleClose = () => {
+    if (isDirty && !confirm('저장하지 않은 변경사항이 있습니다. 닫으시겠습니까?')) return;
+    onClose();
+  };
   return (
-    <Modal onClose={onClose} title="필요 복지서비스 선택" maxWidth={680} sizing="max" headerActions={<>
+    <Modal onClose={handleClose} title="필요 복지서비스 선택" maxWidth={680} sizing="max" headerActions={<>
       <ActionButton variant="primary" onClick={() => onSave(selected)}>저장</ActionButton>
-      <ActionButton variant="secondary" onClick={onClose}>닫기</ActionButton>
+      <ActionButton variant="secondary" onClick={handleClose}>닫기</ActionButton>
     </>}>
         <div style={{ padding: '0 28px 28px' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', border: '1px solid #1a1a2e' }}>

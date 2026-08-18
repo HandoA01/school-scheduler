@@ -53,13 +53,19 @@ const ResourceModal: React.FC<Props> = ({ record, isNew, students, onSave, onDel
     setShowDropdown(false);
   };
 
+  const isDirty = JSON.stringify(form) !== JSON.stringify(record);
+  const handleClose = () => {
+    if (isDirty && !confirm('저장하지 않은 변경사항이 있습니다. 닫으시겠습니까?')) return;
+    onClose();
+  };
+
   return (
-    <Modal onClose={onClose} title={isNew ? '자원연계 추가' : '자원연계 정보'} barColor="#3b5bdb" headerActions={<>
+    <Modal onClose={handleClose} title={isNew ? '자원연계 추가' : '자원연계 정보'} barColor="#3b5bdb" headerActions={<>
       {!isNew && (
         <ActionButton variant="danger" onClick={() => { if (confirm('정말 삭제하시겠습니까?')) onDelete(); }}>삭제</ActionButton>
       )}
       <ActionButton variant="primary" onClick={() => onSave(form)}>저장</ActionButton>
-      <ActionButton variant="secondary" onClick={onClose}>닫기</ActionButton>
+      <ActionButton variant="secondary" onClick={handleClose}>닫기</ActionButton>
     </>}>
         {/* 바디 */}
         <div style={{ padding: '0 28px 28px', display: 'flex', flexDirection: 'column', gap: 22 }}>

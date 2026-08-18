@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { FileText, Upload, Plus } from 'lucide-react';
 import { saveAttachment, openAttachment, readData, writeData } from '../lib/storage';
+import { printSection } from '../lib/print';
 import { auth } from '../firebase';
 import CalendarPicker from './CalendarPicker';
 import ActionButton from './ActionButton';
@@ -99,17 +100,23 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
 
   const removeFile = (id: string) => setForm(prev => ({ ...prev, files: prev.files.filter(f => f.id !== id) }));
 
+  const isDirty = JSON.stringify(form) !== JSON.stringify(record);
+  const handleClose = () => {
+    if (isDirty && !confirm('저장하지 않은 변경사항이 있습니다. 닫으시겠습니까?')) return;
+    onClose();
+  };
+
   return (
-    <Modal onClose={onClose} title="네트워크 정보" barColor="#3b5bdb" headerActions={<>
+    <Modal onClose={handleClose} title="네트워크 정보" barColor="#3b5bdb" headerActions={<>
       {!isNew && (
         <ActionButton variant="danger" onClick={() => { if (confirm('정말 삭제하시겠습니까?')) onDelete(); }}>삭제</ActionButton>
       )}
       <ActionButton variant="primary" onClick={() => onSave(form)}>저장</ActionButton>
-      <ActionButton variant="secondary" onClick={() => window.print()}>출력</ActionButton>
-      <ActionButton variant="secondary" onClick={onClose}>닫기</ActionButton>
+      <ActionButton variant="secondary" onClick={() => printSection('council-modal-print-area', '네트워크 정보')}>출력</ActionButton>
+      <ActionButton variant="secondary" onClick={handleClose}>닫기</ActionButton>
     </>}>
         {/* 바디 */}
-        <div style={{ background: '#fff', borderRadius: 14, padding: '24px 28px', margin: '0 24px 24px', fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif" }}>
+        <div id="council-modal-print-area" style={{ background: '#fff', borderRadius: 14, padding: '24px 28px', margin: '0 24px 24px', fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif" }}>
 
         {/* 대분류 → 중분류 → 소분류 관리/선택 (새로 추가할 때만 표시 — 이미 있는 항목은 아래 그리드에 값이 그대로 보임) */}
         {isNew && (

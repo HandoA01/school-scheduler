@@ -139,6 +139,7 @@ const TimePicker: React.FC<TimePickerProps> = ({ value, onChange, open, onOpen, 
 export default function AddCounselingModal({ onClose, onSaved, allRecords, students, editingRecord }: Props) {
   // 기존 레코드에는 typeDetail이 없을 수 있으므로 빈 폼 위에 덮어써 기본값을 채운다
   const [form, setForm] = useState({ ...EMPTY_COUNSELING_FORM, ...editingRecord });
+  const [initialForm] = useState(form);
   const [saving, setSaving] = useState(false);
   const [viewingRecord, setViewingRecord] = useState<CounselingRecord | null>(null);
   const [savedForm, setSavedForm] = useState<typeof form | null>(null);
@@ -248,10 +249,18 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
   };
   const lS: React.CSSProperties = { fontSize: 15, fontWeight: 600, color: '#374151', marginBottom: 6, display: 'block' };
 
+  // 다른 기록을 "보는 중"일 때는 화면에 보이는 게 내가 쓰던 초안이 아니라 savedForm에 따로 보관돼 있음
+  const effectiveForm = viewingRecord ? (savedForm ?? initialForm) : form;
+  const isDirty = JSON.stringify(effectiveForm) !== JSON.stringify(initialForm);
+  const handleClose = () => {
+    if (isDirty && !confirm('저장하지 않은 변경사항이 있습니다. 닫으시겠습니까?')) return;
+    onClose();
+  };
+
   return (
-    <Modal onClose={onClose} title={editingRecord ? '상담기록 수정' : '상담기록'} barColor="#3b5bdb" headerActions={<>
+    <Modal onClose={handleClose} title={editingRecord ? '상담기록 수정' : '상담기록'} barColor="#3b5bdb" headerActions={<>
       <ActionButton variant="primary" onClick={handleSave} disabled={saving || !!viewingRecord}>{saving ? '저장 중...' : '저장'}</ActionButton>
-      <ActionButton variant="secondary" onClick={onClose}>닫기</ActionButton>
+      <ActionButton variant="secondary" onClick={handleClose}>닫기</ActionButton>
     </>}>
         {/* 바디 */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 330px', gap: 16, padding: '0 24px 24px' }}>

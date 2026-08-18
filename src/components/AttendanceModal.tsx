@@ -4,6 +4,7 @@ import { CATEGORIES, isWelfare } from '../constants/program';
 import type { ProgramRecord, InstructorLogRow } from '../constants/program';
 import ActionButton from './ActionButton';
 import Modal from './Modal';
+import { printSection } from '../lib/print';
 
 interface Props {
   draft: ProgramRecord;
@@ -128,17 +129,24 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
     onClose();
   };
 
+  const initialSnapshot = useRef(JSON.stringify({ sessionDates, attendance, notes, instructor, instructorContact, instructorFee, instructorLog }));
+  const isDirty = JSON.stringify({ sessionDates, attendance, notes, instructor, instructorContact, instructorFee, instructorLog }) !== initialSnapshot.current;
+  const handleClose = () => {
+    if (isDirty && !confirm('저장하지 않은 변경사항이 있습니다. 닫으시겠습니까?')) return;
+    onClose();
+  };
+
   return (
-    <Modal onClose={onClose} title={titleText} barColor="#3b5bdb" headerActions={<>
+    <Modal onClose={handleClose} title={titleText} barColor="#3b5bdb" headerActions={<>
       {activeTab === 'instructor' ? (
-        <ActionButton variant="primary" onClick={() => window.print()}>프린트</ActionButton>
+        <ActionButton variant="primary" onClick={() => printSection('attendance-modal-print-area', titleText)}>프린트</ActionButton>
       ) : (
         <ActionButton variant="primary" onClick={handleSave}>저장</ActionButton>
       )}
-      <ActionButton variant="secondary" onClick={onClose}>닫기</ActionButton>
+      <ActionButton variant="secondary" onClick={handleClose}>닫기</ActionButton>
     </>}>
         {/* 바디 */}
-        <div style={{ background: '#fff', borderRadius: 14, padding: '20px 24px 24px', margin: '0 24px 24px', fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif" }}>
+        <div id="attendance-modal-print-area" style={{ background: '#fff', borderRadius: 14, padding: '20px 24px 24px', margin: '0 24px 24px', fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif" }}>
 
         {/* 학생출석부 / 강사출석부 탭 */}
         <div style={{ display: 'flex', marginBottom: 14 }}>
