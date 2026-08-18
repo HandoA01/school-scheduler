@@ -184,8 +184,24 @@ const StudentList: React.FC = () => {
 
   const counts = { enrolled: students.filter(s => s.enrolled).length, transfer: students.filter(s => !s.enrolled).length, all: students.length };
 
-  const sortStudents = (arr: Student[]) =>
-    [...arr].sort(byGradeClsNumName(s => ({ grade: s.grade, cls: s.cls, num: s.num, name: s.name })));
+  const [sortKey, setSortKey] = useState<'grade' | 'cls' | 'num' | 'name' | null>(null);
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
+  const handleSort = (key: 'grade' | 'cls' | 'num' | 'name') => {
+    if (sortKey === key) setSortDir(d => d === 'asc' ? 'desc' : 'asc');
+    else { setSortKey(key); setSortDir('asc'); }
+  };
+
+  const sortStudents = (arr: Student[]) => {
+    if (!sortKey) return [...arr].sort(byGradeClsNumName(s => ({ grade: s.grade, cls: s.cls, num: s.num, name: s.name })));
+    const dir = sortDir === 'asc' ? 1 : -1;
+    return [...arr].sort((a, b) => {
+      const av = (a as any)[sortKey], bv = (b as any)[sortKey];
+      const cmp = sortKey === 'name'
+        ? String(av ?? '').localeCompare(String(bv ?? ''), 'ko')
+        : (Number(av) || 0) - (Number(bv) || 0);
+      return cmp * dir;
+    });
+  };
 
   const activeCols = ALL_COLS.filter(c => visibleCols.has(c.key));
   const displayData = sortStudents(editMode ? editDraft : filtered).map(s => ({
@@ -466,6 +482,9 @@ const StudentList: React.FC = () => {
           onCellChange={handleCellChange}
           onDeleteRow={deleteRow}
           onRowClick={s => setSelectedStudentId(s.id)}
+          sortKey={sortKey}
+          sortDir={sortDir}
+          onSort={handleSort}
         />
       </Section>
       </div>

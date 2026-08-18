@@ -1,8 +1,12 @@
 import React, { useState, useMemo } from 'react';
+import { ChevronUp, ChevronDown, ChevronsUpDown } from 'lucide-react';
 import type { Student } from '../../types';
 import type { ColDef } from '../../constants/student';
 import { MANAGE_TYPE_OPTIONS } from '../../constants/student';
 import { computeHouseholdQualLabel } from '../../lib/householdQual';
+
+type SortKey = 'grade' | 'cls' | 'num' | 'name';
+const SORTABLE_KEYS = new Set<string>(['grade', 'cls', 'num', 'name']);
 
 interface Props {
   displayData: Student[];
@@ -11,6 +15,9 @@ interface Props {
   onCellChange: (id: string, key: string, value: string) => void;
   onDeleteRow: (id: string) => void;
   onRowClick: (student: Student) => void;
+  sortKey: SortKey | null;
+  sortDir: 'asc' | 'desc';
+  onSort: (key: SortKey) => void;
 }
 
 const thBase: React.CSSProperties = {
@@ -118,7 +125,7 @@ function renderCell(
   return val ?? '';
 }
 
-export default function StudentTable({ displayData, activeCols, editMode, onCellChange, onDeleteRow, onRowClick }: Props) {
+export default function StudentTable({ displayData, activeCols, editMode, onCellChange, onDeleteRow, onRowClick, sortKey, sortDir, onSort }: Props) {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   const duplicateNames = useMemo(() => {
@@ -162,12 +169,24 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
         <thead style={{ position: 'sticky', top: 0, zIndex: 5 }}>
           <tr>
             {editMode && <th rowSpan={2} style={{ ...thBase, width: 28 }}>삭제</th>}
-            {headerRow1.map(h => (
-              <th key={h.key} colSpan={h.span} rowSpan={h.span === 1 ? 2 : 1}
-                style={{ ...h.style, verticalAlign: 'middle' }}>
-                {h.label}
-              </th>
-            ))}
+            {headerRow1.map(h => {
+              const sortable = SORTABLE_KEYS.has(h.key);
+              const active = sortable && sortKey === h.key;
+              return (
+                <th key={h.key} colSpan={h.span} rowSpan={h.span === 1 ? 2 : 1}
+                  onClick={sortable ? () => onSort(h.key as SortKey) : undefined}
+                  style={{ ...h.style, verticalAlign: 'middle', cursor: sortable ? 'pointer' : undefined, userSelect: sortable ? 'none' : undefined }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2 }}>
+                    {h.label}
+                    {sortable && (
+                      active
+                        ? (sortDir === 'asc' ? <ChevronUp size={12} /> : <ChevronDown size={12} />)
+                        : <ChevronsUpDown size={12} style={{ opacity: 0.4 }} />
+                    )}
+                  </span>
+                </th>
+              );
+            })}
           </tr>
           <tr>
             {activeCols.filter(c => c.group).map(c => (
