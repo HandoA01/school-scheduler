@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { auth } from '../firebase';
 import { readData, writeData } from '../lib/storage';
 import { printSection } from '../lib/print';
-import type { Student, GradeInfo, StudentDetailExtra, CounselingRecord } from '../types';
+import type { Student, GradeInfo, StudentDetailExtra, CounselingRecord, TeacherRosterEntry } from '../types';
+import { loadTeacherRoster, upsertTeacherRosterEntry } from '../lib/teacherRoster';
 import { EMPTY_GRADE_INFO, EMPTY_DETAIL } from '../constants/student';
 import { cardS, type FullStudent } from './studentDetail/common';
 import { FamilyAfterSchoolSection, ComprehensiveAssessmentSection, StudentSummaryCard } from './studentDetail/AssessmentSection';
@@ -73,6 +74,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
   const [counseling, setCounseling] = useState<CounselingRecord[]>([]);
   const [studentDirectory, setStudentDirectory] = useState<FullStudent[]>([]);
   const [welfareCategories, setWelfareCategories] = useState<{ label: string; items: string[] }[]>([]);
+  const [teacherRoster, setTeacherRoster] = useState<TeacherRosterEntry[]>([]);
 
   const [activeGrade, setActiveGrade]     = useState(1);
   const [familyTab, setFamilyTab]         = useState('가족관계');
@@ -83,14 +85,16 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
     const uid = auth.currentUser?.uid;
     if (!uid) return;
     setLoading(true);
-    const [allStudents, allRes, allProgs, allCouns, welfareItems] = await Promise.all([
+    const [allStudents, allRes, allProgs, allCouns, welfareItems, roster] = await Promise.all([
       readData<FullStudent>('students.json'),
       readData<ResourceRecord & { userId: string }>('resources.json'),
       readData<ProgramRecord>('programs.json'),
       readData<CounselingRecord>('counseling.json'),
       loadWelfareServiceItems(uid),
+      loadTeacherRoster(uid),
     ]);
     setWelfareCategories(groupByCategory(welfareItems));
+    setTeacherRoster(roster);
     setStudentDirectory(allStudents.filter(s => (s as any).userId === uid || (s as any).userId === ''));
 
     if (isNew) {
@@ -139,6 +143,8 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
         id: isNew ? `s${Date.now()}` : draft.id,
         contact: curGd.guardianPhone ?? '',
         studentPhone: curGd.studentPhone ?? '',
+        cls: curGd.class != null ? String(curGd.class) : (draft.cls ?? ''),
+        num: curGd.number != null ? String(curGd.number) : (draft.num ?? ''),
         detail: {
           ...EMPTY_DETAIL(),
           ...draft.detail,
@@ -193,6 +199,12 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
       return { ...prev, gradeData: { ...gd, [grade]: { ...EMPTY_GRADE_INFO, ...gd[grade], [key]: value } } };
     });
   };
+  const handleTeacherRosterUpsert = async (year: number, grade: number, cls: number, teacher: string) => {
+    const uid = auth.currentUser?.uid;
+    if (!uid) return;
+    const next = await upsertTeacherRosterEntry(uid, year, grade, cls, teacher);
+    setTeacherRoster(next);
+  };
   // 신규 학생 입력 중 학년을 바꾸면, 지금까지 입력한 반/담임교사 등(gradeData)이 새 학년 키로 옮겨가야
   // 입력한 내용을 잃지 않는다.
   const handleGradeChange = (newGrade: number) => {
@@ -240,7 +252,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
   const isGeneralQual = !legalQualified && !cur.welfare_학교장 && !nonLegalWelfare;
 
   const roleOptions: Array<NonNullable<GradeInfo['role']> | ''> = ["W'er", 'Agt', 'PM'];
-  const curEnrollStatus: '전학' | '유예' | '재학' = cur.enrollStatus ?? (cur.enrolled === false ? '전학' : '재학');
+  const curEnrollStatus: '전학' | '유예' | '재학' | '졸업' = cur.enrollStatus ?? (cur.enrolled === false ? '전학' : '재학');
 
   const boolField = (key: keyof Student) => !!(cur as any)[key];
   const toggleBool = (key: keyof Student) => setField(key as keyof FullStudent, !boolField(key) as any);
@@ -328,6 +340,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
             autoProgramCount={autoProgramCount} autoScholarshipCount={autoScholarshipCount}
             familyTypeGroups={familyTypeGroups} boolField={boolField} toggleBool={toggleBool}
             qualified60={qualified60} isPotential={isPotential} isGeneralQual={isGeneralQual}
+            teacherRoster={teacherRoster} onTeacherRosterUpsert={handleTeacherRosterUpsert}
           />
 
           <FamilyAreaCard detail={detail} editMode={editMode} setDetail={setDetail} familyTab={familyTab} setFamilyTab={setFamilyTab} setPreviewFile={setPreviewFile} />

@@ -1,7 +1,8 @@
-import React from 'react';
-import { X } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { createPortal } from 'react-dom';
+import { X, Users } from 'lucide-react';
 import { saveAttachment } from '../../lib/storage';
-import type { Student, GradeInfo, FamilyMember, StudentDetailExtra } from '../../types';
+import type { Student, GradeInfo, FamilyMember, StudentDetailExtra, TeacherRosterEntry } from '../../types';
 import {
   cardS, inputS, labelS, thL, tdL, grayBoxS, formatPhone,
   CardTitle, UpdatedBadge, Tooltip, SiblingPicker, Dot, CheckCell, WelfareServicePicker, SubTabBar, FileUploadField, ProfilePhoto, MealResolutionFields,
@@ -24,6 +25,21 @@ const tdCompact: React.CSSProperties = { ...tdL, padding: '5px 4px', minWidth: 2
 const COL_W = 38;
 const COL_W_QUAL = 32;
 const inputGrayS: React.CSSProperties = { ...inputS, padding: '5px 12px', fontSize: 14, borderRadius: 8 };
+
+// 재학상태 뱃지 색상 (재학은 기존 role 뱃지와 같은 파란색 유지)
+const ENROLL_STATUS_META: Record<'재학' | '전학' | '유예' | '졸업', { color: string; bg: string }> = {
+  재학: { color: '#fff', bg: '#2A6EF0' },
+  전학: { color: '#6b7280', bg: '#f0f0f0' },
+  유예: { color: '#c2410c', bg: '#fff7ed' },
+  졸업: { color: '#166534', bg: '#dcfce7' },
+};
+
+// 사례관리(W'er/Agt)/프로그램관리(PM) 선택 시 색상 — PM은 흰 배경 유지하고 테두리로 선택 표시
+const ROLE_META: Record<string, { label: string; selectedBg: string; selectedColor: string; outline?: boolean }> = {
+  "W'er": { label: '교육복지사', selectedBg: '#4F5FE0', selectedColor: '#fff' },
+  Agt:    { label: '외부기관',   selectedBg: '#B89968', selectedColor: '#fff' },
+  PM:     { label: '프로그램',   selectedBg: '#fff',    selectedColor: 'var(--text)', outline: true },
+};
 
 const formatBirthDate = (v: string) => {
   const d = v.replace(/\D/g, '').slice(0, 8);
@@ -53,6 +69,108 @@ const sleepDuration = (bedTime: string, wakeTime: string): string => {
   return `평균 ${Math.floor(diff / 60)}시간 ${String(diff % 60).padStart(2, '0')}분`;
 };
 
+// 담임교사 입력칸 — 클릭하면 표 오른쪽에 연도별 학년.반 담임 명단이 플라이아웃으로 뜬다.
+// 명단은 학교(사용자) 공용이라 여기서 고치면 다른 학생 화면에도 바로 반영됨.
+const TeacherCell: React.FC<{
+  grade: number; year: number; value: string; editable: boolean;
+  onChange: (v: string) => void;
+  roster: TeacherRosterEntry[];
+  onRosterUpsert: (year: number, grade: number, cls: number, teacher: string) => void;
+}> = ({ grade, year, value, editable, onChange, roster, onRosterUpsert }) => {
+  const [show, setShow] = useState(false);
+  const [anchor, setAnchor] = useState({ top: 0, left: 0 });
+  const [newGrade, setNewGrade] = useState('');
+  const [newCls, setNewCls] = useState('');
+  const [newYear, setNewYear] = useState('');
+  const [extraYears, setExtraYears] = useState<number[]>([]);
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  const toggle = () => {
+    if (!show && wrapRef.current) {
+      const rect = wrapRef.current.getBoundingClientRect();
+      setAnchor({ top: rect.top, left: rect.right + 10 });
+    }
+    setShow(p => !p);
+  };
+
+  const rows = Array.from(new Set(roster.map(e => `${e.grade}-${e.cls}`)))
+    .map(k => { const [g, c] = k.split('-').map(Number); return { grade: g, cls: c }; })
+    .sort((a, b) => a.grade - b.grade || a.cls - b.cls);
+  const years = Array.from(new Set([year, ...roster.map(e => e.year), ...extraYears])).sort((a, b) => a - b);
+
+  return (
+    <div ref={wrapRef} style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 3 }}>
+      {editable ? (
+        <input value={value} onChange={e => onChange(e.target.value)}
+          style={{ ...inputS, width: '100%', textAlign: 'center', padding: '4px 6px', fontSize: 12.5, borderRadius: 0 }} />
+      ) : (
+        <span style={{ flex: 1 }}>{value || '—'}</span>
+      )}
+      <button type="button" onClick={toggle} title="담임교사 명단"
+        style={{ flexShrink: 0, background: 'none', border: 'none', cursor: 'pointer', color: show ? '#2A6EF0' : 'var(--text-muted)', display: 'flex' }}>
+        <Users size={12} />
+      </button>
+      {show && createPortal(
+        <>
+          <div onClick={() => setShow(false)} style={{ position: 'fixed', inset: 0, zIndex: 2999 }} />
+          <div style={{ position: 'fixed', top: anchor.top, left: anchor.left, zIndex: 3000, background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, boxShadow: '0 8px 24px rgba(0,0,0,.18)', padding: 12, maxHeight: '70vh', overflowY: 'auto' }}>
+            <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 20 }}>
+              담임교사 명단
+              <button onClick={() => setShow(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#999', display: 'flex' }}><X size={14} /></button>
+            </div>
+            <table style={{ borderCollapse: 'collapse', fontSize: 12 }}>
+              <thead>
+                <tr>
+                  <th style={{ ...thL, minWidth: 44 }} />
+                  {years.map(y => <th key={y} style={{ ...thL, minWidth: 64 }}>{y}학년도</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.length === 0 ? (
+                  <tr><td colSpan={years.length + 1} style={{ ...tdL, color: 'var(--text-muted)' }}>등록된 학급이 없습니다</td></tr>
+                ) : rows.map(r => (
+                  <tr key={`${r.grade}-${r.cls}`}>
+                    <td style={{ ...tdL, fontWeight: 700 }}>{r.grade}-{r.cls}</td>
+                    {years.map(y => {
+                      const t = roster.find(e => e.year === y && e.grade === r.grade && e.cls === r.cls)?.teacher ?? '';
+                      return (
+                        <td key={y} style={tdL}>
+                          <input key={`${y}-${r.grade}-${r.cls}-${t}`} defaultValue={t}
+                            onBlur={e => onRosterUpsert(y, r.grade, r.cls, e.target.value)}
+                            style={{ ...inputS, width: 56, textAlign: 'center', padding: '2px 4px', fontSize: 12 }} />
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <div style={{ display: 'flex', gap: 4, marginTop: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+              <input value={newGrade} onChange={e => setNewGrade(e.target.value)} placeholder="학년" style={{ ...inputS, width: 44, fontSize: 12, padding: '3px 5px' }} />
+              <input value={newCls} onChange={e => setNewCls(e.target.value)} placeholder="반" style={{ ...inputS, width: 44, fontSize: 12, padding: '3px 5px' }} />
+              <button type="button" onClick={() => {
+                if (!newGrade || !newCls) return;
+                onRosterUpsert(year, Number(newGrade), Number(newCls), '');
+                setNewGrade(''); setNewCls('');
+              }} style={{ padding: '3px 8px', fontSize: 11.5, cursor: 'pointer', border: '1px dashed #E7E7ED', borderRadius: 6, background: '#fff', color: 'var(--text-muted)', fontFamily: 'inherit' }}>+ 학급 추가</button>
+            </div>
+            <div style={{ display: 'flex', gap: 4, marginTop: 6, alignItems: 'center' }}>
+              <input value={newYear} onChange={e => setNewYear(e.target.value)} placeholder="연도" style={{ ...inputS, width: 56, fontSize: 12, padding: '3px 5px' }} />
+              <button type="button" onClick={() => {
+                const y = Number(newYear);
+                if (!y || years.includes(y)) return;
+                setExtraYears(p => [...p, y]);
+                setNewYear('');
+              }} style={{ padding: '3px 8px', fontSize: 11.5, cursor: 'pointer', border: '1px dashed #E7E7ED', borderRadius: 6, background: '#fff', color: 'var(--text-muted)', fontFamily: 'inherit' }}>+ 연도 추가</button>
+            </div>
+          </div>
+        </>,
+        document.body
+      )}
+    </div>
+  );
+};
+
 // ─── 기본정보 영역 ────────────────────────────────────────────────────────────
 
 interface BasicInfoCardProps {
@@ -72,7 +190,7 @@ interface BasicInfoCardProps {
   gradeData: Record<number, GradeInfo>;
   gradeNums: number[];
   gradeYear: (g: number) => number;
-  curEnrollStatus: '전학' | '유예' | '재학';
+  curEnrollStatus: '전학' | '유예' | '재학' | '졸업';
   roleOptions: Array<NonNullable<GradeInfo['role']> | ''>;
   computedHouseholdQual: string;
   computedFamilyType: string;
@@ -85,6 +203,8 @@ interface BasicInfoCardProps {
   qualified60: boolean;
   isPotential: boolean;
   isGeneralQual: boolean;
+  teacherRoster: TeacherRosterEntry[];
+  onTeacherRosterUpsert: (year: number, grade: number, cls: number, teacher: string) => void;
 }
 
 export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
@@ -92,6 +212,7 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
   activeGrade, gd, gradeData, gradeNums, gradeYear, curEnrollStatus, roleOptions,
   computedHouseholdQual, computedFamilyType, computedGuardianRelation, autoProgramCount, autoScholarshipCount,
   familyTypeGroups, boolField, toggleBool, qualified60, isPotential, isGeneralQual,
+  teacherRoster, onTeacherRosterUpsert,
 }) => {
   const age = cur.birthDate ? (new Date().getFullYear() - Number(cur.birthDate.slice(0, 4)) + 1) : null;
 
@@ -99,28 +220,30 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
     <div style={cardS}>
       <CardTitle right={
         <div style={{ display: 'flex', gap: 8 }}>
-          <div style={{ display: 'flex', border: '1px solid #E7E7ED', borderRadius: 7, overflow: 'hidden' }}>
-            {(['전학', '유예', '재학'] as const).map((opt, i) => (
-              <button key={opt} disabled={!editMode}
-                onClick={() => { setField('enrollStatus', opt); setField('enrolled', opt === '재학'); }}
-                style={{ padding: '3px 22px', border: 'none', borderRight: i < 2 ? '1px solid #E7E7ED' : 'none', background: curEnrollStatus === opt ? '#2A6EF0' : '#fff', color: curEnrollStatus === opt ? '#fff' : 'var(--text-muted)', fontSize: 12.5, fontWeight: 600, cursor: editMode ? 'pointer' : 'default' }}>
-                {opt}
-              </button>
-            ))}
-          </div>
           <div style={{ border: '1px solid #E7E7ED', borderRadius: 7, overflow: 'hidden', minWidth: 240 }}>
             <div style={{ display: 'flex', fontSize: 10, fontWeight: 700, color: 'var(--text-muted)', textAlign: 'center', background: '#F4F6FA', whiteSpace: 'nowrap' }}>
               <div style={{ flex: 2, padding: '1px 0', borderRight: '1px solid #E7E7ED' }}>사례관리</div>
               <div style={{ flex: 1, padding: '1px 0' }}>프로그램 관리</div>
             </div>
             <div style={{ display: 'flex' }}>
-              {roleOptions.map((r, i) => (
-                <button key={r} disabled={!editMode}
-                  onClick={() => setGradeField(activeGrade, 'role', gd.role === r ? '' : r)}
-                  style={{ flex: 1, padding: '3px 12px', border: 'none', borderRight: i < roleOptions.length - 1 ? '1px solid #E7E7ED' : 'none', background: gd.role === r ? '#2A6EF0' : '#fff', color: gd.role === r ? '#fff' : 'var(--text-muted)', fontSize: 11, fontWeight: 700, cursor: editMode ? 'pointer' : 'default' }}>
-                  {r}
-                </button>
-              ))}
+              {roleOptions.filter(r => r).map((r, i) => {
+                const meta = ROLE_META[r as string];
+                const selected = gd.role === r;
+                return (
+                  <button key={r} disabled={!editMode}
+                    onClick={() => setGradeField(activeGrade, 'role', gd.role === r ? '' : r)}
+                    style={{
+                      flex: 1, padding: '3px 12px', border: 'none',
+                      borderRight: i < roleOptions.filter(x => x).length - 1 ? '1px solid #E7E7ED' : 'none',
+                      background: selected ? meta.selectedBg : '#fff',
+                      color: selected ? meta.selectedColor : 'var(--text-muted)',
+                      boxShadow: selected && meta.outline ? 'inset 0 0 0 2px var(--text)' : 'none',
+                      fontSize: 11, fontWeight: 700, cursor: editMode ? 'pointer' : 'default',
+                    }}>
+                    {meta.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -140,13 +263,19 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
                         {[1, 2, 3].map(n => <option key={n} value={n}>{n}학년</option>)}
                       </select>
                     )}
-                    <input value={cur.cls} onChange={e => setField('cls', e.target.value)} placeholder="반"
-                      style={{ ...inputS, fontSize: 13, width: 40, padding: '3px 6px' }} />
                   </>
                 ) : (
                   <span style={{ fontSize: 20, fontWeight: 800 }}>{cur.name}</span>
                 )}
-                {gd.role && <span style={{ padding: '2px 9px', borderRadius: 6, fontSize: 11.5, fontWeight: 700, background: '#2A6EF0', color: '#fff' }}>{gd.role}</span>}
+                {editMode ? (
+                  <select value={curEnrollStatus}
+                    onChange={e => { const v = e.target.value as typeof curEnrollStatus; setField('enrollStatus', v); setField('enrolled', v === '재학'); }}
+                    style={{ padding: '2px 6px', borderRadius: 6, fontSize: 11.5, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', border: `1px solid ${ENROLL_STATUS_META[curEnrollStatus].color}`, background: ENROLL_STATUS_META[curEnrollStatus].bg, color: ENROLL_STATUS_META[curEnrollStatus].color }}>
+                    {(['재학', '전학', '유예', '졸업'] as const).map(s => <option key={s} value={s}>{s}</option>)}
+                  </select>
+                ) : (
+                  <span style={{ padding: '2px 9px', borderRadius: 6, fontSize: 11.5, fontWeight: 700, background: ENROLL_STATUS_META[curEnrollStatus].bg, color: ENROLL_STATUS_META[curEnrollStatus].color }}>{curEnrollStatus}</span>
+                )}
               </div>
               {editMode ? (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
@@ -191,11 +320,12 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
               </div>
             </div>
 
-            <table style={{ borderCollapse: 'collapse', flex: 1.1, height: 'fit-content', border: '1px solid #E7E7ED' }}>
+            <div style={{ flex: 1.1, display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <table style={{ borderCollapse: 'collapse', height: 'fit-content', border: '1px solid #E7E7ED' }}>
               <thead>
                 <tr>
-                  <th style={{ ...thL, width: 68 }} rowSpan={2}>학년도</th>
-                  <th style={{ ...thL, width: 68 }} rowSpan={2}>학년·반</th>
+                  <th style={{ ...thL, width: 60 }} rowSpan={2}>학년도</th>
+                  <th style={{ ...thL, width: 92 }} rowSpan={2}>학년·반·번호</th>
                   <th style={{ ...thL, width: 68 }} rowSpan={2}>담임교사</th>
                   <th style={{ ...thL, width: 68 }} rowSpan={2}>가구자격</th>
                 </tr>
@@ -206,9 +336,30 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
                   return (
                     <tr key={g}>
                       <td style={tdL}>{gradeYear(g)}</td>
-                      <td style={tdL}>{g}-{row.class ?? '—'}</td>
                       <td style={tdL}>
-                        {editMode ? <input value={row.teacher} onChange={e => setGradeField(g, 'teacher', e.target.value)} style={{ ...inputS, width: '100%', textAlign: 'center', padding: '4px 6px', fontSize: 12.5, borderRadius: 0 }} /> : (row.teacher || '—')}
+                        {editMode ? (
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 2 }}>
+                            {g}-
+                            <input value={row.class ?? ''} onChange={e => {
+                              const cls = e.target.value === '' ? null : Number(e.target.value);
+                              setGradeField(g, 'class', cls);
+                              // 반을 입력하면 명단에 등록된 담임을 자동으로 채워준다 (이미 입력돼 있으면 덮어쓰지 않음)
+                              if (cls != null && !row.teacher) {
+                                const match = teacherRoster.find(e2 => e2.year === gradeYear(g) && e2.grade === g && e2.cls === cls)?.teacher;
+                                if (match) setGradeField(g, 'teacher', match);
+                              }
+                            }}
+                              placeholder="반" style={{ ...inputS, width: 26, textAlign: 'center', padding: '4px 2px', fontSize: 12.5, borderRadius: 0 }} />
+                            -
+                            <input value={row.number ?? ''} onChange={e => setGradeField(g, 'number', e.target.value === '' ? null : Number(e.target.value))}
+                              placeholder="번호" style={{ ...inputS, width: 30, textAlign: 'center', padding: '4px 2px', fontSize: 12.5, borderRadius: 0 }} />
+                          </div>
+                        ) : `${g}-${row.class ?? '—'}-${row.number ?? '—'}`}
+                      </td>
+                      <td style={tdL}>
+                        <TeacherCell grade={g} year={gradeYear(g)} value={row.teacher} editable={editMode}
+                          onChange={v => setGradeField(g, 'teacher', v)}
+                          roster={teacherRoster} onRosterUpsert={onTeacherRosterUpsert} />
                       </td>
                       <td style={tdL}>{row.householdQualification || cur.householdQual || '—'}</td>
                     </tr>
@@ -216,6 +367,21 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
                 })}
               </tbody>
             </table>
+            {editMode && (() => {
+              const missing = [1, 2, 3].filter(n => !gradeNums.includes(n));
+              if (missing.length === 0) return null;
+              return (
+                <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                  {missing.map(n => (
+                    <button key={n} type="button" onClick={() => setGradeField(n, 'teacher', gradeData[n]?.teacher ?? '')}
+                      style={{ padding: '3px 8px', border: '1px dashed #E7E7ED', borderRadius: 6, background: '#fff', color: 'var(--text-muted)', fontSize: 11.5, cursor: 'pointer', fontFamily: 'inherit' }}>
+                      + {n}학년 추가
+                    </button>
+                  ))}
+                </div>
+              );
+            })()}
+            </div>
           </div>
 
           {editMode && (

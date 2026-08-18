@@ -48,7 +48,7 @@ export interface Student {
   // 학생상세 페이지 - 돌봄취약/이주배경 보강용 (학생정보 페이지에서만 사용)
   welfare_위탁: boolean; welfare_외국인: boolean;
   // 학생상세 페이지 - 재학 상태 (없으면 enrolled로부터 유추)
-  enrollStatus?: '전학' | '유예' | '재학';
+  enrollStatus?: '전학' | '유예' | '재학' | '졸업';
   // 학습·정서·행동 위기군
   risk_미달: boolean; risk_정서: boolean; risk_스마트폰: boolean; risk_인터넷: boolean;
   risk_가족수: string; risk_형제수: string; risk_SR: boolean; risk_기타: boolean;
@@ -91,6 +91,12 @@ export interface FamilyMember {
 
 export interface SiblingRef {
   id: string; studentId: string; relation: string;
+}
+
+// ─── 담임교사 명단 (학교/사용자 공용, 연도·학년·반 -> 담임 성명) ─────────────────
+export interface TeacherRosterEntry {
+  id: string; userId: string;
+  year: number; grade: number; cls: number; teacher: string;
 }
 
 // ─── 필요 서비스 현황 - 카테고리별 세부항목 (사용자가 추가/삭제 가능) ────────────
