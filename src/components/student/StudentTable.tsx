@@ -157,16 +157,20 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
 
   const tableKey = activeCols.map(c => c.key).join(',');
 
+  // COL_WIDTHS의 px값을 비율로 환산해서 %로 씀 — 표가 항상 화면 가로폭을 꽉 채우도록
+  // (지정한 px 합이 화면보다 좁아도 남는 공간 없이 각 열이 비율대로 늘어남)
+  const colPx = (c: ColDef) => c.group ? GROUP_COL_WIDTH : (COL_WIDTHS[c.key] ?? DEFAULT_COL_WIDTH);
+  const totalPx = (editMode ? 28 : 0) + activeCols.reduce((sum, c) => sum + colPx(c), 0);
+  const colPct = (px: number) => `${(px / totalPx * 100).toFixed(3)}%`;
+
   return (
     <div id="student-print-area" style={{ overflow: 'auto', maxHeight: '62vh' }}>
       <table key={tableKey} style={{ borderCollapse: 'collapse', fontSize: 13, tableLayout: 'fixed', width: '100%' }}>
         <colgroup>
-          {editMode && <col style={{ width: 28 }} />}
+          {editMode && <col style={{ width: colPct(28) }} />}
           {activeCols.map(c => (
-            <col key={c.key} style={{ width: c.group ? GROUP_COL_WIDTH : (COL_WIDTHS[c.key] ?? DEFAULT_COL_WIDTH) }} />
+            <col key={c.key} style={{ width: colPct(colPx(c)) }} />
           ))}
-          {/* 지정한 열 너비 합이 화면보다 좁을 때, 남는 폭을 이 여백 열이 흡수해서 표 오른쪽이 빈 공간으로 뚝 끊겨 보이지 않도록 함 */}
-          <col />
         </colgroup>
         <thead style={{ position: 'sticky', top: 0, zIndex: 5 }}>
           <tr>
@@ -189,7 +193,6 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
                 </th>
               );
             })}
-            <th rowSpan={2} style={thBase} />
           </tr>
           <tr>
             {activeCols.filter(c => c.group).map(c => (
@@ -202,7 +205,7 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
         <tbody>
           {displayData.length === 0 ? (
             <tr>
-              <td colSpan={activeCols.length + 1 + (editMode ? 1 : 0)}
+              <td colSpan={activeCols.length + (editMode ? 1 : 0)}
                 style={{ ...tdBase, padding: 20, color: 'var(--text-muted)' }}>
                 등록된 학생이 없습니다.
               </td>
@@ -271,7 +274,6 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
                     </td>
                   );
                 })}
-                <td style={tdBase} />
               </tr>
             ))
           )}
