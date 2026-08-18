@@ -319,7 +319,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
                 </>
               ) : (
                 <>
-                  <ActionButton variant="primary" onClick={handlePrint}>프린터</ActionButton>
+                  <ActionButton variant="secondary" onClick={handlePrint}>프린터</ActionButton>
                   <ActionButton variant="primary" onClick={startEdit}>수정</ActionButton>
                 </>
               )}
