@@ -221,16 +221,19 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
   return (
     <div style={cardS}>
       <CardTitle right={
-        <select disabled={!editMode} value={gd.role}
-          onChange={e => setGradeField(activeGrade, 'role', e.target.value as GradeInfo['role'])}
-          style={{
-            border: ROLE_META[gd.role].bg === '#fff' ? '1px solid #E7E7ED' : 'none',
-            outline: 'none', borderRadius: 999, padding: '6px 20px', minWidth: 130,
-            fontSize: 12, fontWeight: 700, textAlign: 'center', fontFamily: 'inherit', cursor: editMode ? 'pointer' : 'default',
-            background: ROLE_META[gd.role].bg, color: ROLE_META[gd.role].color,
-          }}>
-          {ROLE_DROPDOWN_OPTIONS.map(v => <option key={v} value={v} style={{ background: '#fff', color: 'var(--text)' }}>{ROLE_META[v].label}</option>)}
-        </select>
+        <div style={{ display: 'flex', borderRadius: 999, overflow: 'hidden', border: '1px solid #E7E7ED', minWidth: 260 }}>
+          <select disabled={!editMode} value={gd.role}
+            onChange={e => setGradeField(activeGrade, 'role', e.target.value as GradeInfo['role'])}
+            style={{
+              WebkitAppearance: 'none', MozAppearance: 'none', appearance: 'none',
+              border: 'none', outline: 'none', padding: '6px 20px', minWidth: 130,
+              fontSize: 12, fontWeight: 700, textAlign: 'center', fontFamily: 'inherit', cursor: editMode ? 'pointer' : 'default',
+              background: ROLE_META[gd.role].bg, color: ROLE_META[gd.role].color,
+            }}>
+            {ROLE_DROPDOWN_OPTIONS.map(v => <option key={v} value={v} style={{ background: '#fff', color: 'var(--text)' }}>{ROLE_META[v].label}</option>)}
+          </select>
+          <div style={{ flex: 1, background: '#fff' }} />
+        </div>
       }>기본정보 영역</CardTitle>
 
       <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
