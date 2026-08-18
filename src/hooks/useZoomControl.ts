@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { zoomSet, zoomGet } from '../lib/storage';
 
-const MIN_ZOOM = 0.5;
+const MIN_ZOOM = 0.7;
 const MAX_ZOOM = 2;
 const STEP = 0.1;
 const STORAGE_KEY = 'app-zoom';
