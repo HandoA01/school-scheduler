@@ -11,4 +11,8 @@ contextBridge.exposeInMainWorld('electron', {
   zoomGet:        ()               => ipcRenderer.invoke('zoom-get'),
   getAutoLaunch:  ()               => ipcRenderer.invoke('get-auto-launch'),
   setAutoLaunch:  (enabled)        => ipcRenderer.invoke('set-auto-launch', enabled),
+  selectFolder:   (title)          => ipcRenderer.invoke('select-folder', title),
+  backupData:     (destDir)        => ipcRenderer.invoke('backup-data', destDir),
+  restoreData:    (sourceDir)      => ipcRenderer.invoke('restore-data', sourceDir),
+  openFolder:     (folderPath)     => ipcRenderer.invoke('open-folder', folderPath),
 });
