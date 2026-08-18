@@ -66,7 +66,7 @@ function renderCell(
 
   if (typeof val === 'boolean') {
     return (
-      <span style={{ color: 'var(--text)', userSelect: 'none' }}>
+      <span style={{ color: 'var(--text)', fontWeight: 700, fontSize: 16, userSelect: 'none' }}>
         {val ? 'O' : ''}
       </span>
     );

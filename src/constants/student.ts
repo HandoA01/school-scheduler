@@ -137,10 +137,20 @@ export const HOUSEHOLD_QUAL_META: Record<string, { short: string; color: string;
 // ─── 관리유형(W'er/기관연계/프로그램관리) 뱃지 ─────────────────────────────────
 // 조건검색 버튼, 학생목록 표의 관리유형 열 등 여러 곳에서 같은 색상/약칭을 쓰기 위해 한 곳에 모아둔다.
 
-export const MANAGE_TYPE_OPTIONS: { key: 'wer' | 'agt' | 'pm'; short: string; color: string; bg: string; match: (manageType: string) => boolean }[] = [
-  { key: 'wer', short: "W'er", color: '#fff', bg: '#4F5FE0', match: mt => mt.includes("W'er") || mt === 'W' },
-  { key: 'agt', short: 'A.M',  color: '#fff', bg: '#B89968', match: mt => mt.includes('Agt') || mt.includes('기관연계') },
-  { key: 'pm',  short: 'P.M',  color: '#fff', bg: '#6B7280', match: mt => mt.includes('PM') || mt.includes('프로그램') },
+export const MANAGE_TYPE_OPTIONS: {
+  key: 'wer' | 'agt' | 'pm';
+  short: string;      // 학생목록 표 관리유형 열의 알약 뱃지 텍스트
+  color: string;      // 알약 배경색(흰 글자용 진한 색)
+  bg: string;
+  badge: string;      // 조건검색 뱃지+라벨 버튼의 작은 뱃지 글자
+  label: string;      // 조건검색 뱃지+라벨 버튼의 라벨 텍스트
+  filterColor: string; // 조건검색 버튼의 글자/테두리 색(연한 배경 위)
+  filterBg: string;    // 조건검색 버튼의 연한 배경색
+  match: (manageType: string) => boolean;
+}[] = [
+  { key: 'wer', short: "W'er", color: '#fff', bg: '#4F5FE0', badge: 'W', label: "W'er", filterColor: '#4F5FE0', filterBg: '#e8eafd', match: mt => mt.includes("W'er") || mt === 'W' },
+  { key: 'agt', short: 'A.M',  color: '#fff', bg: '#B89968', badge: 'A', label: '기관연계', filterColor: '#8a6d3b', filterBg: '#f5efe3', match: mt => mt.includes('Agt') || mt.includes('기관연계') },
+  { key: 'pm',  short: 'P.M',  color: '#fff', bg: '#6B7280', badge: 'P', label: '프로그램 관리', filterColor: '#4b5563', filterBg: '#eef0f2', match: mt => mt.includes('PM') || mt.includes('프로그램') },
 ];
 
 // ─── StudentList 컬럼 정의 ────────────────────────────────────────────────────
