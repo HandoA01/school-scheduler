@@ -21,8 +21,8 @@ interface Props {
 }
 
 const selectStyle: React.CSSProperties = {
-  padding: '9px 10px', border: '1px solid #E7E7ED', borderRadius: 7,
-  fontSize: 16, background: '#fff', color: 'var(--text)',
+  padding: '7px 8px', border: '1px solid #E7E7ED', borderRadius: 7,
+  fontSize: 14, background: '#fff', color: 'var(--text)',
 };
 
 export default function StudentFilters({ filters, onChange }: Props) {
