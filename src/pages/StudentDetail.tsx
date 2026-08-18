@@ -253,7 +253,6 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
   const isPotential = !legalQualified && !cur.welfare_학교장 && nonLegalWelfare;
   const isGeneralQual = !legalQualified && !cur.welfare_학교장 && !nonLegalWelfare;
 
-  const roleOptions: Array<NonNullable<GradeInfo['role']> | ''> = ["W'er", 'Agt', 'PM'];
   const curEnrollStatus: '전학' | '유예' | '재학' | '졸업' = cur.enrollStatus ?? (cur.enrolled === false ? '전학' : '재학');
 
   const boolField = (key: keyof Student) => !!(cur as any)[key];
@@ -337,7 +336,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
             cur={cur} detail={detail} editMode={editMode} isNew={isNew} studentId={studentId} studentDirectory={studentDirectory} welfareCategories={welfareCategories}
             setDetail={setDetail} setField={setField} setGradeField={setGradeField} handleGradeChange={handleGradeChange}
             activeGrade={activeGrade} gd={gd} gradeData={gradeData} gradeNums={gradeNums} gradeYear={gradeYear}
-            curEnrollStatus={curEnrollStatus} roleOptions={roleOptions}
+            curEnrollStatus={curEnrollStatus}
             computedHouseholdQual={computedHouseholdQual} computedFamilyType={computedFamilyType} computedGuardianRelation={computedGuardianRelation}
             autoProgramCount={autoProgramCount} autoScholarshipCount={autoScholarshipCount}
             familyTypeGroups={familyTypeGroups} boolField={boolField} toggleBool={toggleBool}

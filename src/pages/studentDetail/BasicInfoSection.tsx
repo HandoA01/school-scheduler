@@ -35,11 +35,13 @@ const ENROLL_STATUS_META: Record<'재학' | '전학' | '유예' | '졸업', { co
   졸업: { color: '#166534', bg: '#dcfce7' },
 };
 
-// 사례관리(W'er/Agt)/프로그램관리(PM) 선택 시 색상 — PM은 흰 배경 유지하고 테두리로 선택 표시
-const ROLE_META: Record<string, { label: string; selectedBg: string; selectedColor: string; outline?: boolean }> = {
-  "W'er": { label: '교육복지사', selectedBg: '#4F5FE0', selectedColor: '#fff' },
-  Agt:    { label: '외부기관',   selectedBg: '#B89968', selectedColor: '#fff' },
-  PM:     { label: '프로그램',   selectedBg: '#fff',    selectedColor: 'var(--text)', outline: true },
+// 관리유형 드롭다운(교육복지사/기관연계/프로그램/해당없음) 선택 색상
+const ROLE_DROPDOWN_OPTIONS = ["W'er", 'Agt', 'PM', ''] as const;
+const ROLE_META: Record<string, { label: string; bg: string; color: string }> = {
+  "W'er": { label: '교육복지사', bg: '#4F5FE0', color: '#fff' },
+  Agt:    { label: '기관연계',   bg: '#C9A227', color: '#fff' },
+  PM:     { label: '프로그램',   bg: '#fff',    color: 'var(--text)' },
+  '':     { label: '해당없음',   bg: '#fff',    color: 'var(--text-muted)' },
 };
 
 const formatBirthDate = (v: string) => {
@@ -192,7 +194,6 @@ interface BasicInfoCardProps {
   gradeNums: number[];
   gradeYear: (g: number) => number;
   curEnrollStatus: '전학' | '유예' | '재학' | '졸업';
-  roleOptions: Array<NonNullable<GradeInfo['role']> | ''>;
   computedHouseholdQual: string;
   computedFamilyType: string;
   computedGuardianRelation: string;
@@ -210,7 +211,7 @@ interface BasicInfoCardProps {
 
 export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
   cur, detail, editMode, isNew, studentId, studentDirectory, welfareCategories, setDetail, setField, setGradeField, handleGradeChange,
-  activeGrade, gd, gradeData, gradeNums, gradeYear, curEnrollStatus, roleOptions,
+  activeGrade, gd, gradeData, gradeNums, gradeYear, curEnrollStatus,
   computedHouseholdQual, computedFamilyType, computedGuardianRelation, autoProgramCount, autoScholarshipCount,
   familyTypeGroups, boolField, toggleBool, qualified60, isPotential, isGeneralQual,
   teacherRoster, onTeacherRosterUpsert,
@@ -220,33 +221,16 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
   return (
     <div style={cardS}>
       <CardTitle right={
-        <div style={{ display: 'flex', gap: 8 }}>
-          <div style={{ border: '1px solid #E7E7ED', borderRadius: 7, overflow: 'hidden', minWidth: 240 }}>
-            <div style={{ display: 'flex', fontSize: 10, fontWeight: 700, color: 'var(--text-muted)', textAlign: 'center', background: '#F4F6FA', whiteSpace: 'nowrap' }}>
-              <div style={{ flex: 2, padding: '1px 0', borderRight: '1px solid #E7E7ED' }}>사례관리</div>
-              <div style={{ flex: 1, padding: '1px 0' }}>프로그램 관리</div>
-            </div>
-            <div style={{ display: 'flex' }}>
-              {roleOptions.filter(r => r).map((r, i) => {
-                const meta = ROLE_META[r as string];
-                const selected = gd.role === r;
-                return (
-                  <button key={r} disabled={!editMode}
-                    onClick={() => setGradeField(activeGrade, 'role', gd.role === r ? '' : r)}
-                    style={{
-                      flex: 1, padding: '3px 12px', border: 'none',
-                      borderRight: i < roleOptions.filter(x => x).length - 1 ? '1px solid #E7E7ED' : 'none',
-                      background: selected ? meta.selectedBg : '#fff',
-                      color: selected ? meta.selectedColor : 'var(--text-muted)',
-                      boxShadow: selected && meta.outline ? 'inset 0 0 0 2px var(--text)' : 'none',
-                      fontSize: 11, fontWeight: 700, cursor: editMode ? 'pointer' : 'default',
-                    }}>
-                    {meta.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+        <div style={{ border: '1px solid #E7E7ED', borderRadius: 7, overflow: 'hidden' }}>
+          <select disabled={!editMode} value={gd.role}
+            onChange={e => setGradeField(activeGrade, 'role', e.target.value as GradeInfo['role'])}
+            style={{
+              border: 'none', outline: 'none', padding: '4px 10px', fontSize: 12, fontWeight: 700,
+              fontFamily: 'inherit', cursor: editMode ? 'pointer' : 'default',
+              background: ROLE_META[gd.role].bg, color: ROLE_META[gd.role].color,
+            }}>
+            {ROLE_DROPDOWN_OPTIONS.map(v => <option key={v} value={v}>{ROLE_META[v].label}</option>)}
+          </select>
         </div>
       }>기본정보 영역</CardTitle>
 
