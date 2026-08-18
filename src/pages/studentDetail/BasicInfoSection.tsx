@@ -38,8 +38,8 @@ const ENROLL_STATUS_META: Record<'재학' | '전학' | '유예' | '졸업', { co
 // 관리유형 드롭다운(교육복지사/기관연계/프로그램/해당없음) 선택 색상
 const ROLE_DROPDOWN_OPTIONS = ["W'er", 'Agt', 'PM', ''] as const;
 const ROLE_META: Record<string, { label: string; bg: string; color: string }> = {
-  "W'er": { label: '교육복지사', bg: '#e8eafd', color: '#4F5FE0' },
-  Agt:    { label: '기관연계',   bg: '#faf1d7', color: '#9c7a1a' },
+  "W'er": { label: '교육복지사', bg: '#4F5FE0', color: '#fff' },
+  Agt:    { label: '기관연계',   bg: '#C9A227', color: '#fff' },
   PM:     { label: '프로그램',   bg: '#fff',    color: 'var(--text)' },
   '':     { label: '해당없음',   bg: '#fff',    color: 'var(--text-muted)' },
 };
@@ -222,16 +222,27 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
     <div style={cardS}>
       <CardTitle right={
         <div style={{ display: 'flex', borderRadius: 999, overflow: 'hidden', border: '1px solid #E7E7ED', minWidth: 260 }}>
-          <select disabled={!editMode} value={gd.role}
-            onChange={e => setGradeField(activeGrade, 'role', e.target.value as GradeInfo['role'])}
-            style={{
-              WebkitAppearance: 'none', MozAppearance: 'none', appearance: 'none',
-              border: 'none', outline: 'none', padding: '6px 20px', minWidth: 130,
-              fontSize: 12, fontWeight: 700, textAlign: 'center', fontFamily: 'inherit', cursor: editMode ? 'pointer' : 'default',
+          {editMode ? (
+            <select value={gd.role}
+              onChange={e => setGradeField(activeGrade, 'role', e.target.value as GradeInfo['role'])}
+              style={{
+                WebkitAppearance: 'none', MozAppearance: 'none', appearance: 'none',
+                border: 'none', outline: 'none', padding: '6px 20px', minWidth: 130,
+                fontSize: 12, fontWeight: 700, textAlign: 'center', fontFamily: 'inherit', cursor: 'pointer',
+                background: ROLE_META[gd.role].bg, color: ROLE_META[gd.role].color,
+              }}>
+              {ROLE_DROPDOWN_OPTIONS.map(v => <option key={v} value={v} style={{ background: '#fff', color: 'var(--text)' }}>{ROLE_META[v].label}</option>)}
+            </select>
+          ) : (
+            // disabled 상태의 select는 브라우저가 자동으로 색을 흐리게 만들어버려서, 보기 모드에서는
+            // select 대신 같은 스타일의 일반 텍스트로 보여준다 (색이 연해지는 문제 방지)
+            <span style={{
+              padding: '6px 20px', minWidth: 130, fontSize: 12, fontWeight: 700, textAlign: 'center',
               background: ROLE_META[gd.role].bg, color: ROLE_META[gd.role].color,
             }}>
-            {ROLE_DROPDOWN_OPTIONS.map(v => <option key={v} value={v} style={{ background: '#fff', color: 'var(--text)' }}>{ROLE_META[v].label}</option>)}
-          </select>
+              {ROLE_META[gd.role].label}
+            </span>
+          )}
           <div style={{ flex: 1, background: '#fff' }} />
         </div>
       }>기본정보 영역</CardTitle>
