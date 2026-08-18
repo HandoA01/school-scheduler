@@ -5,6 +5,7 @@ import type { Student } from '../types';
 import { ALL_COLS } from '../constants/student';
 import { readData, writeData } from '../lib/storage';
 import { computeStudentStats } from '../lib/studentStats';
+import { computeHouseholdQualLabel } from '../lib/householdQual';
 import { byGradeClsNumName } from '../lib/sortOrder';
 import { printSections } from '../lib/print';
 import { parseStudentWorkbook, parsePromotionWorkbook, detectWorkbookKind, buildStudentExportRows, type ParsedStudent } from '../lib/importStudentExcel';
@@ -137,9 +138,15 @@ const StudentList: React.FC = () => {
     const activeHousehold = (Object.keys(filters.household) as Array<keyof typeof filters.household>).filter(k => filters.household[k]);
     if (activeHousehold.length > 0) {
       const passes = activeHousehold.some(k => {
-        if (k === '기타60이하') { const r = parseFloat(s.incomeRatio); return !isNaN(r) && r <= 60; }
-        if (k === '기타61이상80이하') { const r = parseFloat(s.incomeRatio); return !isNaN(r) && r > 60 && r <= 80; }
-        if (k === '일반') { const r = parseFloat(s.incomeRatio); return !isNaN(r) && r > 80; }
+        if (k === '기타60이하' || k === '기타61이상80이하' || k === '일반') {
+          // 가구자격이 "중위소득"인 학생만 대상으로, 소득비율(%) 구간에 따라 나눈다
+          if (computeHouseholdQualLabel(s) !== '중위소득') return false;
+          const r = parseFloat(s.incomeRatio);
+          if (isNaN(r)) return false;
+          if (k === '기타60이하') return r <= 60;
+          if (k === '기타61이상80이하') return r > 60 && r <= 80;
+          return r > 80;
+        }
         const field = WELFARE_FIELD_MAP[k];
         return field ? Boolean((s as any)[field]) : false;
       });
