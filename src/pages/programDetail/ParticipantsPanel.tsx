@@ -1,9 +1,10 @@
 import React from 'react';
-import { Search, User, X } from 'lucide-react';
+import { Search, User } from 'lucide-react';
 import type { Student } from '../../types';
 import type { ProgramRecord } from '../../constants/program';
 import { isWelfare } from '../../constants/program';
 import ActionButton from '../../components/ActionButton';
+import RemoveButton from '../../components/RemoveButton';
 import { inputS } from './common';
 
 interface ParticipantsPanelProps {
@@ -44,14 +45,8 @@ const ParticipantsPanel: React.FC<ParticipantsPanelProps> = ({
 }) => (
   <div style={{ width: 340, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
     <div style={{ display: 'flex', gap: 8 }}>
-      <button onClick={onSave}
-        style={{ flex: 1, padding: '9px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 8, fontSize: 15, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
-        {savedMsg ? '저장됨 ✓' : '저장'}
-      </button>
-      <button onClick={onClose}
-        style={{ flex: 1, padding: '9px', background: '#fff', color: 'var(--text)', border: '1px solid #E7E7ED', borderRadius: 8, fontSize: 15, cursor: 'pointer', fontFamily: 'inherit' }}>
-        닫기
-      </button>
+      <ActionButton variant="primary" onClick={onSave} style={{ flex: 1, fontSize: 15 }}>{savedMsg ? '저장됨 ✓' : '저장'}</ActionButton>
+      <ActionButton variant="secondary" onClick={onClose} style={{ flex: 1, fontSize: 15 }}>닫기</ActionButton>
     </div>
     <div style={{ fontSize: 14, color: 'var(--text-muted)', textAlign: 'right' }}>
       대상 : <strong style={{ color: '#2A6EF0' }}>{welfareCnt}</strong>&nbsp;&nbsp;일반 : <strong>{regularCnt}</strong>&nbsp;&nbsp;성인 : <strong>{draft.adultParticipants.length}</strong>
@@ -60,10 +55,10 @@ const ParticipantsPanel: React.FC<ParticipantsPanelProps> = ({
     <div id="program-participants-print" style={{ border: '1px solid #E7E7ED', borderRadius: 12, background: '#fff', padding: '14px 14px 8px', display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>참여자 목록</span>
-        <button onClick={onToggleEditParticipants}
-          style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '4px 10px', border: '1px solid #E7E7ED', borderRadius: 7, fontSize: 14, background: editParticipants ? '#EBF2FF' : '#fff', color: editParticipants ? '#2A6EF0' : 'var(--text)', cursor: 'pointer', fontFamily: 'inherit' }}>
+        <ActionButton variant="secondary" onClick={onToggleEditParticipants}
+          style={editParticipants ? { background: '#EBF2FF', color: '#2A6EF0', border: '1px solid #2A6EF0' } : undefined}>
           <User size={12} />수정
-        </button>
+        </ActionButton>
       </div>
       <div style={{ fontSize: 12.5, color: 'var(--text-muted)', marginBottom: 10 }}>대상 {welfareCnt}명 · 일반 {regularCnt}명</div>
 
@@ -128,9 +123,7 @@ const ParticipantsPanel: React.FC<ParticipantsPanelProps> = ({
                     {isWelfare(s) ? '대상' : '일반'}
                   </span>
                   {editParticipants && (
-                    <button onClick={() => removeParticipant(s.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#bbb', padding: '2px', display: 'flex', alignItems: 'center', flexShrink: 0 }}>
-                      <X size={13} />
-                    </button>
+                    <RemoveButton onClick={() => removeParticipant(s.id)} />
                   )}
                 </div>
               ))
@@ -156,9 +149,7 @@ const ParticipantsPanel: React.FC<ParticipantsPanelProps> = ({
                   </div>
                   <div style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 600, color: 'var(--text)' }}>{a.name}</div>
                   {editParticipants && (
-                    <button onClick={() => handleRemoveAdult(a.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#bbb', padding: '2px', display: 'flex', alignItems: 'center', flexShrink: 0 }}>
-                      <X size={13} />
-                    </button>
+                    <RemoveButton onClick={() => handleRemoveAdult(a.id)} />
                   )}
                 </div>
               ))

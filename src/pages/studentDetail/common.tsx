@@ -8,6 +8,7 @@ export type FullStudent = Student & Partial<StudentFormData> & { userId?: string
 import { MEAL_RATING_OPTIONS, ASSESS_MEAL_METHOD_OPTIONS, ASSESS_MEAL_MENU_OUTSIDE_OPTIONS, ASSESS_MEAL_MENU_HOME_OPTIONS } from '../../constants/student';
 import ActionButton from '../../components/ActionButton';
 import Modal from '../../components/Modal';
+import RemoveButton from '../../components/RemoveButton';
 
 // ─── 학생세부정보 공용 스타일 ────────────────────────────────────────────────
 
@@ -388,7 +389,7 @@ export const FileUploadField: React.FC<{
               {editable && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
                   <span onClick={() => inputRef.current?.click()} style={{ cursor: 'pointer', color: 'var(--text-muted)' }}>파일 끌어놓기 / 업로드</span>
-                  <button onClick={() => onRemove(f.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#bbb', padding: 0, display: 'flex' }}><X size={12} /></button>
+                  <RemoveButton onClick={() => onRemove(f.id)} size={12} />
                 </div>
               )}
             </div>

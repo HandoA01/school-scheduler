@@ -1,7 +1,8 @@
 import React, { useRef } from 'react';
-import { X, FileText } from 'lucide-react';
+import { FileText } from 'lucide-react';
 import { openAttachment } from '../../lib/storage';
 import type { ProgramFile } from '../../constants/program';
+import RemoveButton from '../../components/RemoveButton';
 
 // ─── 프로그램 상세 공용 스타일 ─────────────────────────────────────────────────
 
@@ -78,9 +79,7 @@ export const FileUploadField: React.FC<{
               </span>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
                 <span onClick={() => inputRef.current?.click()} style={{ cursor: 'pointer', color: 'var(--text-muted)' }}>파일 끌어놓기 / 업로드</span>
-                <button onClick={() => onRemove(f.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#bbb', padding: 0, display: 'flex' }}>
-                  <X size={12} />
-                </button>
+                <RemoveButton onClick={() => onRemove(f.id)} size={12} />
               </div>
             </div>
           ))

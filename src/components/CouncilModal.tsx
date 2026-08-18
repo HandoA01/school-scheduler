@@ -1,10 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { X, FileText, Upload, Plus } from 'lucide-react';
+import { FileText, Upload, Plus } from 'lucide-react';
 import { saveAttachment, openAttachment, readData, writeData } from '../lib/storage';
 import { auth } from '../firebase';
 import CalendarPicker from './CalendarPicker';
 import ActionButton from './ActionButton';
 import Modal from './Modal';
+import RemoveButton from './RemoveButton';
 import {
   COUNCIL_MAJOR_OPTIONS, COUNCIL_MAJOR_LABELS, COUNCIL_MIDDLE_OPTIONS,
   SUBCATEGORY_COLORS, SUBCATEGORY_DEFAULT_COLOR, COUNCIL_METHOD_OPTIONS,
@@ -328,9 +329,7 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
                 <span onClick={() => openAttachment(f.storedPath)} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, color: '#374151' }}>
                   <FileText size={13} />{f.name}
                 </span>
-                <button onClick={() => removeFile(f.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#bbb', display: 'flex' }}>
-                  <X size={12} />
-                </button>
+                <RemoveButton onClick={() => removeFile(f.id)} size={12} />
               </div>
             ))}
           </div>
