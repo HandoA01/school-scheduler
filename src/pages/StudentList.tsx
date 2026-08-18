@@ -99,7 +99,7 @@ const StudentList: React.FC = () => {
   const [editMode, setEditMode]   = useState(false);
   const [editDraft, setEditDraft] = useState<Student[]>([]);
   const [editingIds, setEditingIds] = useState<Set<string>>(new Set());
-  const [statusTab, setStatusTab] = useState<'enrolled' | 'transfer' | 'all'>('enrolled');
+  const [statusTab, setStatusTab] = useState<'enrolled' | 'transfer' | 'graduated' | 'all'>('enrolled');
   const [colPanelOpen, setColPanelOpen] = useState(false);
   const [visibleCols, setVisibleCols]   = useState<Set<string>>(new Set(ALL_COLS.map(c => c.key)));
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
@@ -129,7 +129,8 @@ const StudentList: React.FC = () => {
 
   const filtered = useMemo(() => students.filter(s => {
     if (statusTab === 'enrolled' && !s.enrolled) return false;
-    if (statusTab === 'transfer' && s.enrolled)  return false;
+    if (statusTab === 'transfer' && (s.enrolled || s.enrollStatus === '졸업')) return false;
+    if (statusTab === 'graduated' && s.enrollStatus !== '졸업') return false;
     if (filters.grade && String(s.grade) !== filters.grade.replace('학년', '')) return false;
     if (filters.cls   && String((s as any).cls ?? (s as any).class ?? '') !== filters.cls.replace('반', '')) return false;
     if (filters.name  && !s.name.includes(filters.name)) return false;
@@ -182,7 +183,12 @@ const StudentList: React.FC = () => {
     return true;
   }), [students, statusTab, filters]);
 
-  const counts = { enrolled: students.filter(s => s.enrolled).length, transfer: students.filter(s => !s.enrolled).length, all: students.length };
+  const counts = {
+    enrolled: students.filter(s => s.enrolled).length,
+    transfer: students.filter(s => !s.enrolled && s.enrollStatus !== '졸업').length,
+    graduated: students.filter(s => s.enrollStatus === '졸업').length,
+    all: students.length,
+  };
 
   type SortableKey = 'grade' | 'cls' | 'num' | 'name';
   const DEFAULT_SORT_ORDER: SortableKey[] = ['grade', 'cls', 'num', 'name'];
@@ -438,7 +444,7 @@ const StudentList: React.FC = () => {
 
       {/* 재학중 탭 */}
       <div style={{ display: 'flex', alignItems: 'center', marginBottom: 10 }}>
-        {([['enrolled', '재학중'], ['transfer', '전학, 유예'], ['all', '전체']] as const).map(([key, label]) => {
+        {([['enrolled', '재학중'], ['transfer', '전학, 유예'], ['graduated', '졸업'], ['all', '전체']] as const).map(([key, label]) => {
           const active = statusTab === key;
           return (
             <button key={key} onClick={() => setStatusTab(key)}
