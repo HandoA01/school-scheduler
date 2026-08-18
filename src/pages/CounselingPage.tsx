@@ -3,6 +3,7 @@ import { BarChart3, Users } from 'lucide-react';
 import PageTitle from '../components/PageTitle';
 import LabelBox from '../components/LabelBox';
 import ActionButton from '../components/ActionButton';
+import SectionCard from '../components/SectionCard';
 import { auth } from '../firebase';
 import { readData } from '../lib/storage';
 import type { CounselingRecord, Student } from '../types';
@@ -124,23 +125,15 @@ const CounselingPage: React.FC = () => {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
 
           {/* 1. 상담내역 */}
-          <div style={{ background: 'var(--surface)', borderRadius: 12, padding: '12px 14px', border: '1px solid var(--border)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
-              <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
-              <span style={{ fontSize: 16, fontWeight: 700 }}>상담내역</span>
-            </div>
+          <SectionCard title="상담내역">
             <div style={{ display: 'flex', gap: 12 }}>
               <StatCard label="총 상담 건수" value={totalCount} unit="건" icon={<BarChart3 size={28} color="#fff" />} />
               <StatCard label="총 상담인원" value={totalPeople} unit="명" icon={<Users size={28} color="#fff" />} />
             </div>
-          </div>
+          </SectionCard>
 
           {/* 2. 조건검색 */}
-          <div style={{ background: 'var(--surface)', borderRadius: 12, padding: '12px 14px', border: '1px solid var(--border)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
-              <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
-              <span style={{ fontSize: 16, fontWeight: 700 }}>조건검색</span>
-            </div>
+          <SectionCard title="조건검색">
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <LabelBox>학년</LabelBox>
@@ -174,7 +167,7 @@ const CounselingPage: React.FC = () => {
                 </div>
               </div>
             </div>
-          </div>
+          </SectionCard>
         </div>
 
         {/* 오른쪽: 월별 차트 */}
@@ -237,16 +230,7 @@ const CounselingPage: React.FC = () => {
       </div>
 
       {/* 3. 최근 상담내역 */}
-      <div style={{ background: 'var(--surface)', borderRadius: 12, border: '1px solid var(--border)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
-            <span style={{ fontSize: 16, fontWeight: 700 }}>최근 상담내역</span>
-          </div>
-          <ActionButton variant="primary" onClick={() => setShowModal(true)}>추가</ActionButton>
-        </div>
-
-        <div style={{ padding: '12px 14px' }}>
+      <SectionCard title="최근 상담내역" action={<ActionButton variant="primary" onClick={() => setShowModal(true)}>추가</ActionButton>}>
           <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
             <colgroup>
               <col style={{ width: '9%' }} />
@@ -315,8 +299,7 @@ const CounselingPage: React.FC = () => {
               )}
             </tbody>
           </table>
-        </div>
-      </div>
+      </SectionCard>
 
       {(showModal || editingRecord) && (
         <AddCounselingModal

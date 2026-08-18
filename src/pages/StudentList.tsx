@@ -15,6 +15,7 @@ import StudentTable from '../components/student/StudentTable';
 import StudentDetail from './StudentDetail';
 import PageTitle from '../components/PageTitle';
 import ActionButton from '../components/ActionButton';
+import SectionCard from '../components/SectionCard';
 import ImportPreviewModal, { type ImportPreviewData } from '../components/student/ImportPreviewModal';
 
 // 가구유형 필터키 → Student 필드명 매핑
@@ -400,9 +401,11 @@ const StudentList: React.FC = () => {
       </div>
 
       {/* 2. 조건검색 */}
-      <Section title="조건검색">
-        <StudentFilters filters={filters} onChange={patch => setFilters(f => ({ ...f, ...patch }))} />
-      </Section>
+      <div style={{ marginBottom: 14 }}>
+        <SectionCard title="조건검색">
+          <StudentFilters filters={filters} onChange={patch => setFilters(f => ({ ...f, ...patch }))} />
+        </SectionCard>
+      </div>
 
       {/* 재학중 탭 */}
       <div style={{ display: 'flex', alignItems: 'center', marginBottom: 10 }}>

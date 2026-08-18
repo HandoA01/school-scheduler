@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ActionButton from '../ActionButton';
+import Modal from '../Modal';
 import CalendarPicker from '../CalendarPicker';
 import {
   RESOURCE_CATEGORIES, LINK_STATUS_OPTIONS, SERVICE_CATEGORY_OPTIONS,
@@ -53,24 +54,13 @@ const ResourceModal: React.FC<Props> = ({ record, isNew, students, onSave, onDel
   };
 
   return (
-    <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.55)', zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
-      <div style={{ background: '#fff', borderRadius: 20, width: '100%', maxWidth: 1200, height: '82.8vh', overflowY: 'auto', boxShadow: '0 24px 64px rgba(0,0,0,0.3)', display: 'flex', flexDirection: 'column' }}>
-
-        {/* 헤더 */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '22px 28px 18px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div style={{ width: 5, height: 22, background: '#3b5bdb', borderRadius: 3 }} />
-            <span style={{ fontSize: 20, fontWeight: 800, color: '#1a1a2e' }}>{isNew ? '자원연계 추가' : '자원연계 정보'}</span>
-          </div>
-          <div style={{ display: 'flex', gap: 10 }}>
-            {!isNew && (
-              <ActionButton variant="danger" onClick={() => { if (confirm('정말 삭제하시겠습니까?')) onDelete(); }}>삭제</ActionButton>
-            )}
-            <ActionButton variant="primary" onClick={() => onSave(form)}>저장</ActionButton>
-            <ActionButton variant="secondary" onClick={onClose}>닫기</ActionButton>
-          </div>
-        </div>
-
+    <Modal onClose={onClose} title={isNew ? '자원연계 추가' : '자원연계 정보'} barColor="#3b5bdb" headerActions={<>
+      {!isNew && (
+        <ActionButton variant="danger" onClick={() => { if (confirm('정말 삭제하시겠습니까?')) onDelete(); }}>삭제</ActionButton>
+      )}
+      <ActionButton variant="primary" onClick={() => onSave(form)}>저장</ActionButton>
+      <ActionButton variant="secondary" onClick={onClose}>닫기</ActionButton>
+    </>}>
         {/* 바디 */}
         <div style={{ padding: '0 28px 28px', display: 'flex', flexDirection: 'column', gap: 22 }}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 260px', gap: 24 }}>
@@ -166,8 +156,7 @@ const ResourceModal: React.FC<Props> = ({ record, isNew, students, onSave, onDel
               style={{ ...iS, minHeight: 88, resize: 'none' as const, overflow: 'hidden', lineHeight: 1.5, fontFamily: 'inherit' }} />
           </div>
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 };
 

@@ -3,6 +3,7 @@ import type { Student } from '../types';
 import { CATEGORIES, isWelfare } from '../constants/program';
 import type { ProgramRecord, InstructorLogRow } from '../constants/program';
 import ActionButton from './ActionButton';
+import Modal from './Modal';
 
 interface Props {
   draft: ProgramRecord;
@@ -128,27 +129,16 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
   };
 
   return (
-    <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.55)', zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
-      <div style={{ background: '#fff', borderRadius: 20, width: '100%', maxWidth: 1200, height: '82.8vh', overflowY: 'auto', boxShadow: '0 24px 64px rgba(0,0,0,0.3)', display: 'flex', flexDirection: 'column', fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif" }}>
-
-        {/* 헤더 */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '22px 28px 18px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div style={{ width: 5, height: 22, background: '#3b5bdb', borderRadius: 3 }} />
-            <span style={{ fontSize: 20, fontWeight: 800, color: '#1a1a2e' }}>{titleText}</span>
-          </div>
-          <div style={{ display: 'flex', gap: 10 }}>
-            {activeTab === 'instructor' ? (
-              <ActionButton variant="primary" onClick={() => window.print()}>프린트</ActionButton>
-            ) : (
-              <ActionButton variant="primary" onClick={handleSave}>저장</ActionButton>
-            )}
-            <ActionButton variant="secondary" onClick={onClose}>닫기</ActionButton>
-          </div>
-        </div>
-
+    <Modal onClose={onClose} title={titleText} barColor="#3b5bdb" headerActions={<>
+      {activeTab === 'instructor' ? (
+        <ActionButton variant="primary" onClick={() => window.print()}>프린트</ActionButton>
+      ) : (
+        <ActionButton variant="primary" onClick={handleSave}>저장</ActionButton>
+      )}
+      <ActionButton variant="secondary" onClick={onClose}>닫기</ActionButton>
+    </>}>
         {/* 바디 */}
-        <div style={{ background: '#fff', borderRadius: 14, padding: '20px 24px 24px', margin: '0 24px 24px' }}>
+        <div style={{ background: '#fff', borderRadius: 14, padding: '20px 24px 24px', margin: '0 24px 24px', fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif" }}>
 
         {/* 학생출석부 / 강사출석부 탭 */}
         <div style={{ display: 'flex', marginBottom: 14 }}>
@@ -354,8 +344,7 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
         )}
 
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 };
 
