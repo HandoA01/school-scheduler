@@ -8,6 +8,10 @@ import { cardS, type FullStudent } from './studentDetail/common';
 import { FamilyAfterSchoolSection, ComprehensiveAssessmentSection, StudentSummaryCard } from './studentDetail/AssessmentSection';
 import { BasicInfoCard, FamilyAreaCard } from './studentDetail/BasicInfoSection';
 import { SchoolRegionServiceCard, SchoolLifeCard } from './studentDetail/SchoolSection';
+import {
+  ConsentCard, PlanAttachmentCard, InterventionPlanCard,
+  ServiceCountCard, ProcessLogCard, MonitoringSummaryCard, CaseConferenceCard,
+} from './studentDetail/PlanSection';
 import type { ProgramRecord } from '../constants/program';
 import type { ResourceRecord } from '../constants/resource';
 import FilePreviewModal from '../components/FilePreviewModal';
@@ -352,7 +356,37 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
           </div>
         )}
 
-        {(pageTab === 'caseconf' || pageTab === 'plan' || pageTab === 'midcheck' || pageTab === 'eval') && (
+        {pageTab === 'plan' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 12, pointerEvents: 'auto' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 14, alignItems: 'start' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <StudentSummaryCard
+                  detail={detail} editMode={editMode} setDetail={setDetail} cur={cur} gd={gd} age={age}
+                  studentDirectory={studentDirectory} studentId={studentId}
+                  computedHouseholdQual={computedHouseholdQual} computedFamilyType={computedFamilyType} computedGuardianRelation={computedGuardianRelation}
+                  autoProgramCount={autoProgramCount} autoScholarshipCount={autoScholarshipCount}
+                  gradeNums={gradeNums} gradeData={gradeData} gradeYear={gradeYear}
+                />
+                <ConsentCard />
+                <PlanAttachmentCard />
+                <InterventionPlanCard />
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <ServiceCountCard />
+                <ProcessLogCard />
+              </div>
+            </div>
+
+            <SchoolRegionServiceCard counseling={counseling} programs={programs} resources={resources} studentId={studentId} />
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 14, alignItems: 'start' }}>
+              <MonitoringSummaryCard />
+              <CaseConferenceCard />
+            </div>
+          </div>
+        )}
+
+        {(pageTab === 'caseconf' || pageTab === 'midcheck' || pageTab === 'eval') && (
           <div style={{ marginTop: 12, pointerEvents: 'auto' }}>
             <div style={{ ...cardS, alignItems: 'center', color: 'var(--text-muted)', padding: '60px 0' }}>
               {ROLE_PAGE_TABS.find(t => t.key === pageTab)?.label} 서식은 준비 중입니다.
