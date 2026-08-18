@@ -13,6 +13,8 @@ import ProgramSidebar from './programDetail/ProgramSidebar';
 import BasicInfoBudgetCard from './programDetail/BasicInfoBudgetCard';
 import BudgetCouncilCard from './programDetail/BudgetCouncilCard';
 import ParticipantsPanel from './programDetail/ParticipantsPanel';
+import StudentDetail from './StudentDetail';
+import type { FullStudent } from './studentDetail/common';
 
 interface Props {
   programs: ProgramRecord[];
@@ -20,10 +22,11 @@ interface Props {
   selectedId: string;
   onSelectId: (id: string | null) => void;
   onProgramsChange: (programs: ProgramRecord[]) => void;
+  onStudentsChange: (students: Student[]) => void;
   onClose: () => void;
 }
 
-const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSelectId, onProgramsChange, onClose }) => {
+const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSelectId, onProgramsChange, onStudentsChange, onClose }) => {
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set(CATEGORIES.map(c => c.id)));
   const [addingCatId, setAddingCatId] = useState<string | null>(null);
   const [newName, setNewName]         = useState('');
@@ -41,6 +44,8 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
   const [councils, setCouncils] = useState<CouncilRecord[]>([]);
   const [councilSelectMode, setCouncilSelectMode] = useState(false);
   const [selectedCouncilIds, setSelectedCouncilIds] = useState<string[]>([]);
+  // null: 닫힘, { id: null }: 신규 학생 추가, { id: '기존id' }: 기존 학생 세부정보 보기
+  const [studentOverlay, setStudentOverlay] = useState<{ id: string | null } | null>(null);
 
   const loadCouncils = async () => {
     const uid = auth.currentUser?.uid;
@@ -260,6 +265,16 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
 
   const addParticipant    = (id: string) => { set('participantStudentIds', [...(draft?.participantStudentIds ?? []), id]); setStuSearch(''); setShowStuDrop(false); };
   const removeParticipant = (id: string) => set('participantStudentIds', (draft?.participantStudentIds ?? []).filter(x => x !== id));
+
+  // 학생 명단에 없는 학생을 참여자로 추가할 때: 새 학생 입력창을 열고, 저장되면 전체 학생 명단과 참여자 목록에 함께 반영
+  const handleAddNewStudent = () => setStudentOverlay({ id: null });
+  const handleOpenStudent = (id: string) => setStudentOverlay({ id });
+  const handleStudentOverlaySaved = (saved?: FullStudent) => {
+    if (!saved) return;
+    const isNewlyCreated = studentOverlay?.id === null;
+    onStudentsChange(students.some(s => s.id === saved.id) ? students.map(s => s.id === saved.id ? saved : s) : [...students, saved]);
+    if (isNewlyCreated) addParticipant(saved.id);
+  };
   const welfareCnt = participants.filter(s => isWelfare(s)).length;
   const regularCnt = participants.length - welfareCnt;
 
@@ -311,7 +326,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
         {/* 상단: 제목 + 탭 */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px', borderBottom: '1px solid #E7E7ED', flexShrink: 0, height: 48 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 0 }}>
-            <span style={{ fontSize: 20, fontWeight: 700, color: 'var(--text)', paddingRight: 20 }}>프로그램 상세정보</span>
+            <span style={{ fontSize: 20, fontWeight: 700, color: 'var(--text)', paddingRight: 20 }}>{draft.name ? `${draft.name} 상세정보` : '프로그램 상세정보'}</span>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
             <ActionButton variant="secondary" onClick={() => printSections(['program-basic-print', 'program-budget-council-print', 'program-participants-print'], `프로그램 - ${draft.name}`)}>프린터</ActionButton>
@@ -367,6 +382,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
               participantView={participantView} onToggleParticipantView={() => setParticipantView(v => v === 'adult' ? 'student' : 'adult')}
               stuSearch={stuSearch} onStuSearchChange={setStuSearch} showStuDrop={showStuDrop} onShowStuDrop={() => setShowStuDrop(true)}
               searchResults={searchResults} addParticipant={addParticipant} removeParticipant={removeParticipant}
+              onAddNewStudent={handleAddNewStudent} onOpenStudent={handleOpenStudent}
               studentTel={studentTel} guardianTel={guardianTel}
               adultNameInput={adultNameInput} onAdultNameInputChange={setAdultNameInput}
               handleAddAdult={handleAddAdult} handleRemoveAdult={handleRemoveAdult}
@@ -397,6 +413,14 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
           onSave={handleSaveCouncil}
           onDelete={() => handleDeleteCouncil(councilModal.record.id)}
           onClose={() => setCouncilModal(null)}
+        />
+      )}
+      {studentOverlay && (
+        <StudentDetail
+          studentId={studentOverlay.id}
+          initialName={studentOverlay.id === null ? stuSearch : undefined}
+          onBack={() => setStudentOverlay(null)}
+          onUpdated={handleStudentOverlaySaved}
         />
       )}
       </>
