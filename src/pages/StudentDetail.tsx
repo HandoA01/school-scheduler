@@ -13,6 +13,7 @@ import {
   ServiceCountCard, ProcessLogCard, MonitoringSummaryCard, CaseConferenceCard,
 } from './studentDetail/PlanSection';
 import { MonitoringRoundCard, MidCheckReportCard } from './studentDetail/MidCheckSection';
+import { CaseProgressCard, ProgressReferenceCard, CloseReportCard } from './studentDetail/EvalSection';
 import type { ProgramRecord } from '../constants/program';
 import type { ResourceRecord } from '../constants/resource';
 import FilePreviewModal from '../components/FilePreviewModal';
@@ -403,7 +404,24 @@ export default function StudentDetail({ studentId, onBack, onUpdated }: Props) {
           </div>
         )}
 
-        {(pageTab === 'caseconf' || pageTab === 'eval') && (
+        {pageTab === 'eval' && (
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 14, marginTop: 12, alignItems: 'start', pointerEvents: 'auto' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <StudentSummaryCard
+                detail={detail} editMode={editMode} setDetail={setDetail} cur={cur} gd={gd} age={age}
+                studentDirectory={studentDirectory} studentId={studentId}
+                computedHouseholdQual={computedHouseholdQual} computedFamilyType={computedFamilyType} computedGuardianRelation={computedGuardianRelation}
+                autoProgramCount={autoProgramCount} autoScholarshipCount={autoScholarshipCount}
+                gradeNums={gradeNums} gradeData={gradeData} gradeYear={gradeYear}
+              />
+              <CaseProgressCard />
+              <ProgressReferenceCard />
+            </div>
+            <CloseReportCard />
+          </div>
+        )}
+
+        {pageTab === 'caseconf' && (
           <div style={{ marginTop: 12, pointerEvents: 'auto' }}>
             <div style={{ ...cardS, alignItems: 'center', color: 'var(--text-muted)', padding: '60px 0' }}>
               {ROLE_PAGE_TABS.find(t => t.key === pageTab)?.label} 서식은 준비 중입니다.
