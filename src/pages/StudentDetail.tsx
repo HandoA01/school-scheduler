@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { auth } from '../firebase';
 import { readData, writeData } from '../lib/storage';
 import { printSection } from '../lib/print';
@@ -49,8 +49,13 @@ const EMPTY_NEW_STUDENT = (): FullStudent => ({
 });
 
 // 사례관리(W'er/Agt) 또는 프로그램관리(PM) 역할이 선택된 경우에만 사례회의/계획/중간점검/평가 탭 노출
-// 탭 높이는 글자 수에 비례해 남은 세로 공간을 나눠 갖는다. 고정 높이를 쓰면
-// 탭이 늘어났을 때 합계가 화면 높이를 넘어 아래쪽 탭이 클릭 불가능해진다.
+// 모든 탭은 같은 높이를 쓴다. 높이는 가장 긴 라벨(모니터링·중간점검)이
+// 세로쓰기로 들어가는 크기 기준이며, 묶음 전체가 화면보다 길어지면
+// scale로 줄여서 아래쪽 탭이 화면 밖으로 밀리지 않게 한다.
+const TAB_HEIGHT = 190;
+const TAB_GAP    = 7;
+const TAB_TOP    = 70;
+const TAB_BOTTOM = 14;
 const BASE_PAGE_TABS: Array<{ key: PageTab; label: string }> = [
   { key: 'basic', label: '기본정보' },
   { key: 'assessment', label: '사정' },
@@ -78,6 +83,25 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
   const [studentDirectory, setStudentDirectory] = useState<FullStudent[]>([]);
   const [welfareCategories, setWelfareCategories] = useState<{ label: string; items: string[] }[]>([]);
   const [teacherRoster, setTeacherRoster] = useState<TeacherRosterEntry[]>([]);
+
+  // 탭 묶음이 화면보다 길면 비율을 유지한 채 줄인다.
+  // offsetHeight는 transform의 영향을 받지 않으므로 축소 전 원래 높이를 그대로 준다.
+  const tabStripRef = useRef<HTMLDivElement>(null);
+  const [tabScale, setTabScale] = useState(1);
+  useEffect(() => {
+    const el = tabStripRef.current;
+    if (!el) return;
+    const fit = () => {
+      const avail = window.innerHeight - TAB_TOP - TAB_BOTTOM;
+      if (el.offsetHeight > 0) setTabScale(Math.min(1, avail / el.offsetHeight));
+    };
+    fit();
+    // 역할 선택으로 탭 개수가 바뀔 때도 다시 계산된다
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    window.addEventListener('resize', fit);
+    return () => { ro.disconnect(); window.removeEventListener('resize', fit); };
+  }, [loading, record]);
 
   const [activeGrade, setActiveGrade]     = useState(1);
   const [familyTab, setFamilyTab]         = useState('가족관계');
@@ -291,11 +315,11 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
 
   return (
     <div style={{ position: 'fixed', top: 0, left: 'var(--sidebar-width)', right: 0, bottom: 0, background: 'var(--bg)', zIndex: 100, overflowY: 'auto', scrollbarGutter: 'stable' }}>
-      <div style={{ position: 'fixed', top: 70, bottom: 14, right: 12, zIndex: -1, display: 'flex', flexDirection: 'column', gap: 7 }}>
+      <div ref={tabStripRef} style={{ position: 'fixed', top: TAB_TOP, right: 12, zIndex: -1, display: 'flex', flexDirection: 'column', gap: TAB_GAP, transform: `scale(${tabScale})`, transformOrigin: 'top right' }}>
         {(gd.role ? [...BASE_PAGE_TABS, ...ROLE_PAGE_TABS] : BASE_PAGE_TABS).map(t => (
           <button key={t.key} onClick={() => setPageTab(t.key)} style={{
             writingMode: 'vertical-rl', textOrientation: 'upright', letterSpacing: 2,
-            padding: '10px 6px', flex: `${t.label.length} 1 0`, minHeight: 0, border: 'none', borderRadius: '0 10px 10px 0',
+            padding: '16px 6px', height: TAB_HEIGHT, flexShrink: 0, border: 'none', borderRadius: '0 10px 10px 0',
             fontSize: 15, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer',
             background: pageTab === t.key ? '#2A6EF0' : '#C7CBD6',
             color: pageTab === t.key ? '#fff' : '#5b6270',
