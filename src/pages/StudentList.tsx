@@ -391,9 +391,9 @@ const StudentList: React.FC = () => {
     <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
       <PageTitle title="학생정보" breadcrumb={['학생관리', '학생정보']} actions={<>
         <input ref={importFileRef} type="file" style={{ display: 'none' }} onChange={handleImportFile} />
-        <ActionButton variant="primary" onClick={() => importFileRef.current?.click()}>학생 불러오기</ActionButton>
         <ActionButton variant="secondary" onClick={handlePrint}>프린터</ActionButton>
         <ActionButton variant="primary" onClick={exportExcel}>엑셀저장</ActionButton>
+        <ActionButton variant="primary" onClick={() => importFileRef.current?.click()}>학생 불러오기</ActionButton>
       </>} />
 
       {/* 1. 학생현황 */}
