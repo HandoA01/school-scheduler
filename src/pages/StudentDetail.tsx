@@ -439,7 +439,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
 
         {pageTab === 'plan' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 12, pointerEvents: 'auto' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 14, alignItems: 'start' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 14 }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                 <StudentSummaryCard
                   detail={detail} editMode={editMode} setDetail={setDetail} cur={cur} gd={gd} age={age}
@@ -455,7 +455,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                 <ServiceCountCard />
-                <ProcessLogCard />
+                <ProcessLogCard fill />
               </div>
             </div>
 
@@ -469,7 +469,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
         )}
 
         {pageTab === 'midcheck' && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 14, marginTop: 12, alignItems: 'start', pointerEvents: 'auto' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 14, marginTop: 12, pointerEvents: 'auto' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <StudentSummaryCard
                 detail={detail} editMode={editMode} setDetail={setDetail} cur={cur} gd={gd} age={age}
@@ -479,14 +479,14 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
                 gradeNums={gradeNums} gradeData={gradeData} gradeYear={gradeYear}
                 showReferral={false}
               />
-              <MonitoringRoundCard />
+              <MonitoringRoundCard fill />
             </div>
             <MidCheckReportCard />
           </div>
         )}
 
         {pageTab === 'eval' && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 14, marginTop: 12, alignItems: 'start', pointerEvents: 'auto' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 14, marginTop: 12, pointerEvents: 'auto' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <StudentSummaryCard
                 detail={detail} editMode={editMode} setDetail={setDetail} cur={cur} gd={gd} age={age}
@@ -497,7 +497,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
                 showReferral={false}
               />
               <CaseProgressCard />
-              <ProgressReferenceCard />
+              <ProgressReferenceCard fill />
             </div>
             <CloseReportCard />
           </div>
