@@ -165,9 +165,28 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
           setSaving(false);
           return;
         }
-        await writeData('students.json', [...all, { ...merged, userId: uid }]);
+      }
+
+      // 형제자매를 한쪽에서만 추가/삭제해도 상대방 학생 기록에도 똑같이 반영되도록 양쪽을 동기화
+      const prevRefs = record?.detail?.siblingRefs ?? [];
+      const nextRefs = merged.detail?.siblingRefs ?? [];
+      const addedRefs = nextRefs.filter(r => !prevRefs.some(p => p.studentId === r.studentId));
+      const removedRefs = prevRefs.filter(p => !nextRefs.some(r => r.studentId === p.studentId));
+      const mirroredAll = (addedRefs.length === 0 && removedRefs.length === 0) ? all : all.map(s => {
+        if (s.id === merged.id) return s;
+        let siblingRefs = s.detail?.siblingRefs ?? [];
+        const shouldRemove = removedRefs.some(r => r.studentId === s.id);
+        const shouldAdd = addedRefs.some(r => r.studentId === s.id) && !siblingRefs.some(r => r.studentId === merged.id);
+        if (!shouldRemove && !shouldAdd) return s;
+        if (shouldRemove) siblingRefs = siblingRefs.filter(r => r.studentId !== merged.id);
+        if (shouldAdd) siblingRefs = [...siblingRefs, { id: `sib-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, studentId: merged.id, relation: '' }];
+        return { ...s, detail: { ...EMPTY_DETAIL(), ...s.detail, siblingRefs } };
+      });
+
+      if (isNew) {
+        await writeData('students.json', [...mirroredAll, { ...merged, userId: uid }]);
       } else {
-        await writeData('students.json', all.map(s => s.id === studentId ? { ...s, ...merged } : s));
+        await writeData('students.json', mirroredAll.map(s => s.id === studentId ? { ...s, ...merged } : s));
       }
       setRecord(merged);
       setDraft(null);
