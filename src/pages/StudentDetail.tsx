@@ -149,10 +149,14 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
 
   useEffect(() => { load(); }, [studentId]);
 
+  // 역할이 없는데 역할 전용 탭이 열려 있으면 기본정보로 되돌린다.
+  // 탭 노출 조건과 같은 값(수정 중이면 draft)을 봐야 한다. record만 보면
+  // 방금 고른 역할이 아직 저장 전이라, 탭을 눌러도 곧바로 되돌아간다.
   useEffect(() => {
-    const gd = (record?.gradeData ?? {})[activeGrade];
-    if (!gd?.role && (pageTab === 'plan' || pageTab === 'midcheck' || pageTab === 'eval')) setPageTab('basic');
-  }, [record, activeGrade, pageTab]);
+    const source = editMode ? draft : record;
+    const gd = (source?.gradeData ?? {})[activeGrade];
+    if (!gd?.role && ROLE_PAGE_TABS.some(t => t.key === pageTab)) setPageTab('basic');
+  }, [record, draft, editMode, activeGrade, pageTab]);
 
   const startEdit = () => { setDraft(record ? JSON.parse(JSON.stringify(record)) : null); setEditMode(true); };
   const cancelEdit = () => { setDraft(null); setEditMode(false); };
