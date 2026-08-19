@@ -443,7 +443,7 @@ export const ProfilePhoto: React.FC<{ path: string; editable: boolean; onPick: (
   return (
     <div
       onClick={() => editable && inputRef.current?.click()}
-      style={{ width: 88, height: 110, flexShrink: 0, borderRadius: 8, background: '#F4F6FA', border: '1px dashed #C7CBD6', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', cursor: editable ? 'pointer' : 'default' }}>
+      style={{ width: 88, height: 150, flexShrink: 0, borderRadius: 8, background: '#F4F6FA', border: '1px dashed #C7CBD6', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', cursor: editable ? 'pointer' : 'default' }}>
       {url ? <img src={url} alt="프로필" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <span style={{ fontSize: 12, color: 'var(--text-muted)', textAlign: 'center' }}>프로필<br />사진</span>}
       {editable && <input ref={inputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={e => { handlePick(e.target.files); e.target.value = ''; }} />}
     </div>

@@ -21,7 +21,7 @@ const thV: React.CSSProperties = { ...thL, writingMode: 'vertical-rl', textOrien
 const thV2: React.CSSProperties = { ...thL, whiteSpace: 'pre-line', lineHeight: 1.25, padding: '4px 3px', minWidth: 22, height: HEADER_H, verticalAlign: 'middle' };
 const thVTall: React.CSSProperties = { ...thV, height: HEADER_H_TALL };
 const thV2Tall: React.CSSProperties = { ...thV2, height: HEADER_H_TALL };
-const tdCompact: React.CSSProperties = { ...tdL, padding: '5px 4px', minWidth: 22 };
+const tdCompact: React.CSSProperties = { ...tdL, padding: '5px 4px', minWidth: 24 };
 const COL_W = 38;
 const COL_W_QUAL = 32;
 const inputGrayS: React.CSSProperties = { ...inputS, padding: '5px 12px', fontSize: 14, borderRadius: 8 };
@@ -440,7 +440,7 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
           <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4 }}>
             {editMode && <Req />}학생자격 <span style={{ fontWeight: 700, fontSize: 11.5, color: 'var(--text-muted)' }}>(중위소득: <span style={{ color: 'var(--text)' }}>{cur.incomeRatio || '00'}%</span>)</span>
           </div>
-          <table style={{ borderCollapse: 'collapse', tableLayout: 'fixed' }}>
+          <table style={{ borderCollapse: 'collapse', tableLayout: 'fixed', marginTop: 10 }}>
             <colgroup>{Array.from({ length: 10 }, (_, i) => <col key={i} style={{ width: COL_W_QUAL }} />)}</colgroup>
             <thead>
               <tr>
