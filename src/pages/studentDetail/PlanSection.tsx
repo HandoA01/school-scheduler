@@ -31,11 +31,12 @@ const CheckOption: React.FC<{ label: string; checked: boolean; onToggle: () => v
 export const ConsentCard: React.FC = () => {
   const [guardian, setGuardian] = useState('동의');
   const [student, setStudent] = useState('동의');
-  // 시안대로 두 질문을 가로 한 줄에 둔다. 폭이 좁아지면 자연스럽게 줄바꿈된다.
+  // 질문과 동의/미동의를 붙여 한 덩어리로 두고, 질문은 문장 중간에서 접히지 않게 한다.
+  // 폭이 모자라면 덩어리 단위로 줄바꿈되므로 질문이 두 줄로 쪼개지지 않는다.
   const item = (q: string, v: string, set: (s: string) => void) => (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 10, flex: '1 1 320px', minWidth: 0 }}>
-      <span style={{ fontSize: 13, color: 'var(--text)', flex: 1, minWidth: 0 }}>{q}</span>
-      <div style={{ display: 'flex', gap: 12, flexShrink: 0 }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+      <span style={{ fontSize: 13, color: 'var(--text)', whiteSpace: 'nowrap' }}>{q}</span>
+      <div style={{ display: 'flex', gap: 10, flexShrink: 0 }}>
         <CheckOption label="동의"   checked={v === '동의'}   onToggle={() => set(v === '동의' ? '' : '동의')} />
         <CheckOption label="미동의" checked={v === '미동의'} onToggle={() => set(v === '미동의' ? '' : '미동의')} />
       </div>
@@ -44,7 +45,7 @@ export const ConsentCard: React.FC = () => {
   return (
     <div style={cardS}>
       <CardTitle>2. 동의 여부</CardTitle>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 24, flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 26, flexWrap: 'wrap', rowGap: 10 }}>
         {item('보호자가 동의 하였나요?', guardian, setGuardian)}
         {item('학생에게 지원의 목적과 과정을 충분히 설명하였는가?', student, setStudent)}
       </div>
