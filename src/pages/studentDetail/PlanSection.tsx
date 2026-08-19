@@ -31,10 +31,11 @@ const CheckOption: React.FC<{ label: string; checked: boolean; onToggle: () => v
 export const ConsentCard: React.FC = () => {
   const [guardian, setGuardian] = useState('동의');
   const [student, setStudent] = useState('동의');
-  const row = (q: string, v: string, set: (s: string) => void) => (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
-      <span style={{ fontSize: 13, color: 'var(--text)', flex: 1, minWidth: 180 }}>{q}</span>
-      <div style={{ display: 'flex', gap: 14 }}>
+  // 시안대로 두 질문을 가로 한 줄에 둔다. 폭이 좁아지면 자연스럽게 줄바꿈된다.
+  const item = (q: string, v: string, set: (s: string) => void) => (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 10, flex: '1 1 320px', minWidth: 0 }}>
+      <span style={{ fontSize: 13, color: 'var(--text)', flex: 1, minWidth: 0 }}>{q}</span>
+      <div style={{ display: 'flex', gap: 12, flexShrink: 0 }}>
         <CheckOption label="동의"   checked={v === '동의'}   onToggle={() => set(v === '동의' ? '' : '동의')} />
         <CheckOption label="미동의" checked={v === '미동의'} onToggle={() => set(v === '미동의' ? '' : '미동의')} />
       </div>
@@ -43,9 +44,9 @@ export const ConsentCard: React.FC = () => {
   return (
     <div style={cardS}>
       <CardTitle>2. 동의 여부</CardTitle>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        {row('보호자가 동의 하였나요?', guardian, setGuardian)}
-        {row('학생에게 지원의 목적과 과정을 충분히 설명하였는가?', student, setStudent)}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 24, flexWrap: 'wrap' }}>
+        {item('보호자가 동의 하였나요?', guardian, setGuardian)}
+        {item('학생에게 지원의 목적과 과정을 충분히 설명하였는가?', student, setStudent)}
       </div>
     </div>
   );
@@ -56,12 +57,12 @@ export const PlanAttachmentCard: React.FC = () => (
   <div style={cardS}>
     <CardTitle>첨부파일 <span style={{ fontWeight: 400, fontSize: 11, color: 'var(--text-muted)' }}>(사례관리 개별양식 사용시 파일로 첨부)</span></CardTitle>
     <div style={{
-      border: '1.5px dashed #C7CBD6', borderRadius: 10, padding: '18px 0', textAlign: 'center',
+      border: '1.5px dashed #C7CBD6', borderRadius: 10, padding: '9px 0', textAlign: 'center',
       background: '#FBFCFE', cursor: 'pointer',
     }}>
-      <div style={{ fontSize: 18, color: '#9aa3b2', lineHeight: 1 }}>⬆</div>
-      <div style={{ fontSize: 13, color: 'var(--text)', marginTop: 6 }}>클릭하여 업로드하거나 드래그 앤 드롭</div>
-      <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>PDF, JPG, PNG · 최대 20MB</div>
+      <div style={{ fontSize: 15, color: '#9aa3b2', lineHeight: 1 }}>⬆</div>
+      <div style={{ fontSize: 12.5, color: 'var(--text)', marginTop: 3 }}>클릭하여 업로드하거나 드래그 앤 드롭</div>
+      <div style={{ fontSize: 10.5, color: 'var(--text-muted)', marginTop: 1 }}>PDF, JPG, PNG · 최대 20MB</div>
     </div>
   </div>
 );
