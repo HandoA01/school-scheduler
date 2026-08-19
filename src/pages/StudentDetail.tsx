@@ -418,6 +418,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
                   autoProgramCount={autoProgramCount} autoScholarshipCount={autoScholarshipCount}
                   gradeNums={gradeNums} gradeData={gradeData} gradeYear={gradeYear}
                   showReferral={false}
+                  showGradeTable={false}
                 />
                 <ConsentCard />
                 <PlanAttachmentCard />
@@ -448,6 +449,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
                 autoProgramCount={autoProgramCount} autoScholarshipCount={autoScholarshipCount}
                 gradeNums={gradeNums} gradeData={gradeData} gradeYear={gradeYear}
                 showReferral={false}
+                showGradeTable={false}
               />
               <MonitoringRoundCard />
             </div>
@@ -465,6 +467,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
                 autoProgramCount={autoProgramCount} autoScholarshipCount={autoScholarshipCount}
                 gradeNums={gradeNums} gradeData={gradeData} gradeYear={gradeYear}
                 showReferral={false}
+                showGradeTable={false}
               />
               <CaseProgressCard />
               <ProgressReferenceCard />
