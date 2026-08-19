@@ -240,14 +240,12 @@ interface StudentSummaryCardProps extends AssessmentSectionProps {
   gradeYear: (g: number) => number;
   /** 의뢰 및 접수 경위를 함께 보일지. 사정 탭에서만 true (계획·중간점검·종결 탭은 기본 학생정보만 사용) */
   showReferral?: boolean;
-  /** 학년도·학년·반·담임교사·가구자격 표를 보일지. 사정 탭에서만 true */
-  showGradeTable?: boolean;
 }
 
 export const StudentSummaryCard: React.FC<StudentSummaryCardProps> = ({
   detail, editMode, setDetail, cur, gd, age, studentDirectory, studentId,
   computedHouseholdQual, computedFamilyType, computedGuardianRelation, autoProgramCount, autoScholarshipCount,
-  gradeNums, gradeData, gradeYear, showReferral = true, showGradeTable = true,
+  gradeNums, gradeData, gradeYear, showReferral = true,
 }) => (
   <div style={cardS}>
     <CardTitle>1. 기본 학생정보</CardTitle>
@@ -259,6 +257,9 @@ export const StudentSummaryCard: React.FC<StudentSummaryCardProps> = ({
             {gd.role && <span style={{ padding: '2px 9px', borderRadius: 6, fontSize: 11.5, fontWeight: 700, background: '#2A6EF0', color: '#fff' }}>{gd.role}</span>}
           </div>
           <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{cur.gender} · {age !== null ? `${age}세` : '나이 미상'}{cur.birthDate ? `(${cur.birthDate})` : ''}</span>
+          <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+            {cur.currentGrade ?? '—'}-{gd.class ?? '—'} {gd.number != null ? `${gd.number}번` : ''}
+          </span>
           <div style={{ height: 8 }} />
           <SiblingPicker refs={detail.siblingRefs} editable={false} students={studentDirectory} selfId={studentId ?? ''} onChange={() => {}} />
         </div>
@@ -289,7 +290,6 @@ export const StudentSummaryCard: React.FC<StudentSummaryCardProps> = ({
           </div>
         </div>
 
-        {showGradeTable && (
         <table style={{ borderCollapse: 'collapse', flex: 1.1, height: 'fit-content', border: '1px solid #E7E7ED' }}>
           <thead>
             <tr>
@@ -313,7 +313,6 @@ export const StudentSummaryCard: React.FC<StudentSummaryCardProps> = ({
             })}
           </tbody>
         </table>
-        )}
       </div>
 
       {detail.statusTags.length > 0 && (
