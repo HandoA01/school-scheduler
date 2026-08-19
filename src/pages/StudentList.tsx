@@ -16,6 +16,7 @@ import StudentDetail from './StudentDetail';
 import PageTitle from '../components/PageTitle';
 import ActionButton from '../components/ActionButton';
 import SectionCard from '../components/SectionCard';
+import ConfirmDialog from '../components/ConfirmDialog';
 import ImportPreviewModal, { type ImportPreviewData } from '../components/student/ImportPreviewModal';
 
 // 가구유형 필터키 → Student 필드명 매핑
@@ -106,6 +107,7 @@ const StudentList: React.FC = () => {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [importPreview, setImportPreview] = useState<ImportPreviewData | null>(null);
   const [importing, setImporting] = useState(false);
+  const [alertMsg, setAlertMsg] = useState<string | null>(null);
 
   const [filters, setFilters] = useState<FilterState>({
     grade: '', cls: '', name: '', genderM: true, genderF: true,
@@ -279,7 +281,7 @@ const StudentList: React.FC = () => {
     try {
       wb = XLSX.read(buf, { type: 'array' });
     } catch (err) {
-      alert(`파일을 열 수 없습니다.\n엑셀(.xlsx) 형식으로 저장된 파일인지 확인해주세요.\n(${(err as Error).message ?? err})`);
+      setAlertMsg(`파일을 열 수 없습니다.\n엑셀(.xlsx) 형식으로 저장된 파일인지 확인해주세요.\n(${(err as Error).message ?? err})`);
       return;
     }
     const kind = detectWorkbookKind(wb);
@@ -287,7 +289,7 @@ const StudentList: React.FC = () => {
     if (kind === 'application') {
       const { students: parsed, skipped, warnings } = parseStudentWorkbook(wb);
       if (parsed.length === 0) {
-        alert(['불러올 학생 데이터를 찾지 못했습니다.', ...warnings].join('\n'));
+        setAlertMsg(['불러올 학생 데이터를 찾지 못했습니다.', ...warnings].join('\n'));
         return;
       }
       const all = await readData<Student & { userId: string }>('students.json');
@@ -298,7 +300,7 @@ const StudentList: React.FC = () => {
     } else if (kind === 'promotion') {
       const { rows: promoRows, warnings } = parsePromotionWorkbook(wb);
       if (promoRows.length === 0) {
-        alert(['반편성내역에서 진급 대상을 찾지 못했습니다.', ...warnings].join('\n'));
+        setAlertMsg(['반편성내역에서 진급 대상을 찾지 못했습니다.', ...warnings].join('\n'));
         return;
       }
       const all = await readData<Student & { userId: string }>('students.json');
@@ -310,7 +312,7 @@ const StudentList: React.FC = () => {
       });
       setImportPreview({ kind: 'promotion', rows: promoRows, warnings, unmatchedIdx });
     } else {
-      alert('엑셀 양식을 인식하지 못했습니다. 학생 신청서 또는 반편성내역 양식인지 확인해주세요.');
+      setAlertMsg('엑셀 양식을 인식하지 못했습니다. 학생 신청서 또는 반편성내역 양식인지 확인해주세요.');
     }
   };
 
@@ -338,7 +340,7 @@ const StudentList: React.FC = () => {
         await writeData('students.json', [...others, ...merged]);
         await loadStudents();
         setImportPreview(null);
-        alert(`${created}명 신규 추가, ${duplicated}명 중복(기존 학생과 일치)으로 무시${importPreview.skipped ? `, ${importPreview.skipped}건 형식 오류로 건너뜀` : ''}`);
+        setAlertMsg(`${created}명 신규 추가, ${duplicated}명 중복(기존 학생과 일치)으로 무시${importPreview.skipped ? `, ${importPreview.skipped}건 형식 오류로 건너뜀` : ''}`);
       } else {
         let promoted = 0, unmatched = 0;
         const merged = mine.map(s => ({ ...s }));
@@ -368,7 +370,7 @@ const StudentList: React.FC = () => {
         await writeData('students.json', [...others, ...merged]);
         await loadStudents();
         setImportPreview(null);
-        alert(`${promoted}명 진급 반영, ${unmatched}명은 학생목록에 없어 무시`);
+        setAlertMsg(`${promoted}명 진급 반영, ${unmatched}명은 학생목록에 없어 무시`);
       }
     } finally {
       setImporting(false);
@@ -519,6 +521,8 @@ const StudentList: React.FC = () => {
       {importPreview && (
         <ImportPreviewModal data={importPreview} onConfirm={confirmImport} onCancel={() => setImportPreview(null)} confirming={importing} />
       )}
+      <ConfirmDialog open={alertMsg !== null} title="학생정보" hideCancel
+        message={alertMsg ?? ''} onConfirm={() => setAlertMsg(null)} />
     </div>
   );
 };

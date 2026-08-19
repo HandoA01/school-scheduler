@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ActionButton from '../ActionButton';
 import Modal from '../Modal';
+import ConfirmDialog from '../ConfirmDialog';
 import CalendarPicker from '../CalendarPicker';
 import {
   RESOURCE_CATEGORIES, LINK_STATUS_OPTIONS, SERVICE_CATEGORY_OPTIONS,
@@ -54,15 +55,17 @@ const ResourceModal: React.FC<Props> = ({ record, isNew, students, onSave, onDel
   };
 
   const isDirty = JSON.stringify(form) !== JSON.stringify(record);
+  const [showCloseWarn, setShowCloseWarn] = useState(false);
   const handleClose = () => {
-    if (isDirty && !confirm('저장하지 않은 변경사항이 있습니다. 닫으시겠습니까?')) return;
+    if (isDirty) { setShowCloseWarn(true); return; }
     onClose();
   };
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   return (
     <Modal onClose={handleClose} title={isNew ? '자원연계 추가' : '자원연계 정보'} barColor="#3b5bdb" headerActions={<>
       {!isNew && (
-        <ActionButton variant="danger" onClick={() => { if (confirm('정말 삭제하시겠습니까?')) onDelete(); }}>삭제</ActionButton>
+        <ActionButton variant="danger" onClick={() => setShowDeleteConfirm(true)}>삭제</ActionButton>
       )}
       <ActionButton variant="primary" onClick={() => onSave(form)}>저장</ActionButton>
       <ActionButton variant="secondary" onClick={handleClose}>닫기</ActionButton>
@@ -162,6 +165,14 @@ const ResourceModal: React.FC<Props> = ({ record, isNew, students, onSave, onDel
               style={{ ...iS, minHeight: 88, resize: 'none' as const, overflow: 'hidden', lineHeight: 1.5, fontFamily: 'inherit' }} />
           </div>
         </div>
+      <ConfirmDialog open={showCloseWarn} title={isNew ? '자원연계 추가' : '자원연계 정보'} barColor="#3b5bdb" confirmVariant="primary"
+        message={'저장하지 않은 변경사항이 있습니다.\n닫으시겠습니까?'}
+        onConfirm={() => { setShowCloseWarn(false); onClose(); }}
+        onCancel={() => setShowCloseWarn(false)} />
+      <ConfirmDialog open={showDeleteConfirm} title={isNew ? '자원연계 추가' : '자원연계 정보'} barColor="#3b5bdb"
+        message="정말 삭제하시겠습니까?"
+        onConfirm={() => { setShowDeleteConfirm(false); onDelete(); }}
+        onCancel={() => setShowDeleteConfirm(false)} />
     </Modal>
   );
 };

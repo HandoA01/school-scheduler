@@ -19,6 +19,7 @@ import type { ProgramRecord } from '../constants/program';
 import type { ResourceRecord } from '../constants/resource';
 import FilePreviewModal from '../components/FilePreviewModal';
 import ActionButton from '../components/ActionButton';
+import ConfirmDialog from '../components/ConfirmDialog';
 import { loadWelfareServiceItems, groupByCategory } from '../lib/welfareServiceItems';
 import { computeHouseholdQualLabel } from '../lib/householdQual';
 
@@ -133,7 +134,9 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
   const startEdit = () => { setDraft(record ? JSON.parse(JSON.stringify(record)) : null); setEditMode(true); };
   const cancelEdit = () => { setDraft(null); setEditMode(false); };
 
-  const handleSave = async () => {
+  const [pendingDuplicateSave, setPendingDuplicateSave] = useState(false);
+
+  const handleSave = async (skipDuplicateCheck = false) => {
     if (!draft) return;
     setSaving(true);
     try {
@@ -159,10 +162,11 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
           schoolOpinionUpdatedAt: draft.detail?.schoolOpinion !== record?.detail?.schoolOpinion ? now : (draft.detail?.schoolOpinionUpdatedAt || ''),
         },
       };
-      if (isNew) {
+      if (isNew && !skipDuplicateCheck) {
         const isDuplicate = all.some(s => String(s.grade) === String(merged.grade) && String(s.cls) === String(merged.cls) && s.name === merged.name);
-        if (isDuplicate && !confirm('동일 학생이 존재합니다. 그래도 저장하시겠습니까?')) {
+        if (isDuplicate) {
           setSaving(false);
+          setPendingDuplicateSave(true);
           return;
         }
       }
@@ -248,9 +252,11 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
     setActiveGrade(newGrade);
   };
 
+  const [showCloseWarn, setShowCloseWarn] = useState(false);
   const handleClose = () => {
     if (editMode && JSON.stringify(draft) !== JSON.stringify(record)) {
-      if (!window.confirm('저장하지 않은 내용이 있습니다.\n닫으시겠습니까?')) return;
+      setShowCloseWarn(true);
+      return;
     }
     onBack();
   };
@@ -471,6 +477,14 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
       </div>
 
       {previewFile && <FilePreviewModal file={previewFile as any} onClose={() => setPreviewFile(null)} />}
+      <ConfirmDialog open={showCloseWarn} title={isNew ? '학생 신규입력' : '학생세부정보'} confirmVariant="primary"
+        message={'저장하지 않은 내용이 있습니다.\n닫으시겠습니까?'}
+        onConfirm={() => { setShowCloseWarn(false); onBack(); }}
+        onCancel={() => setShowCloseWarn(false)} />
+      <ConfirmDialog open={pendingDuplicateSave} title="학생 신규입력"
+        message={'동일 학생이 존재합니다.\n그래도 저장하시겠습니까?'}
+        onConfirm={() => { setPendingDuplicateSave(false); handleSave(true); }}
+        onCancel={() => setPendingDuplicateSave(false)} />
     </div>
   );
 }

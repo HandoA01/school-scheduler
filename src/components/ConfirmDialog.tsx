@@ -12,14 +12,15 @@ interface Props {
   confirmLabel?: string;
   cancelLabel?: string;
   confirmVariant?: ActionButtonVariant; // 삭제처럼 파괴적인 확인이면 'warning', 그 외엔 상단 바 색과 맞춰 'primary' 추천
+  hideCancel?: boolean; // alert()처럼 확인 버튼 하나만 필요할 때
   onConfirm: () => void;
-  onCancel: () => void;
+  onCancel?: () => void;
 }
 
-const ConfirmDialog: React.FC<Props> = ({ open, title = '알림', message, barColor = '#2A6EF0', confirmLabel = '확인', cancelLabel = '취소', confirmVariant = 'warning', onConfirm, onCancel }) => {
+const ConfirmDialog: React.FC<Props> = ({ open, title = '알림', message, barColor = '#2A6EF0', confirmLabel = '확인', cancelLabel = '취소', confirmVariant = 'warning', hideCancel, onConfirm, onCancel }) => {
   if (!open) return null;
   return (
-    <div onClick={onCancel}
+    <div onClick={() => (onCancel ?? onConfirm)()}
       style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', zIndex: 4000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <div onClick={e => e.stopPropagation()}
         style={{ background: '#fff', borderRadius: 18, width: 360, boxShadow: '0 12px 40px rgba(0,0,0,.22)', overflow: 'hidden' }}>
@@ -30,7 +31,7 @@ const ConfirmDialog: React.FC<Props> = ({ open, title = '알림', message, barCo
         <div style={{ padding: '22px 24px', fontSize: 15, color: 'var(--text)', lineHeight: 1.6, textAlign: 'center', whiteSpace: 'pre-line' }}>{message}</div>
         <div style={{ display: 'flex', gap: 8, padding: '0 20px 20px' }}>
           <ActionButton variant={confirmVariant} onClick={onConfirm} style={{ flex: 1, justifyContent: 'center' }}>{confirmLabel}</ActionButton>
-          <ActionButton variant="secondary" onClick={onCancel} style={{ flex: 1, justifyContent: 'center' }}>{cancelLabel}</ActionButton>
+          {!hideCancel && <ActionButton variant="secondary" onClick={onCancel} style={{ flex: 1, justifyContent: 'center' }}>{cancelLabel}</ActionButton>}
         </div>
       </div>
     </div>
