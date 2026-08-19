@@ -49,15 +49,17 @@ const EMPTY_NEW_STUDENT = (): FullStudent => ({
 });
 
 // 사례관리(W'er/Agt) 또는 프로그램관리(PM) 역할이 선택된 경우에만 사례회의/계획/중간점검/평가 탭 노출
-const BASE_PAGE_TABS: Array<{ key: PageTab; label: string; minHeight: number }> = [
-  { key: 'basic', label: '기본정보', minHeight: 110 },
-  { key: 'assessment', label: '사정', minHeight: 70 },
+// 탭 높이는 글자 수에 비례해 남은 세로 공간을 나눠 갖는다. 고정 높이를 쓰면
+// 탭이 늘어났을 때 합계가 화면 높이를 넘어 아래쪽 탭이 클릭 불가능해진다.
+const BASE_PAGE_TABS: Array<{ key: PageTab; label: string }> = [
+  { key: 'basic', label: '기본정보' },
+  { key: 'assessment', label: '사정' },
 ];
-const ROLE_PAGE_TABS: Array<{ key: PageTab; label: string; minHeight: number }> = [
-  { key: 'caseconf', label: '사례회의', minHeight: 110 },
-  { key: 'plan', label: '계획·과정기록', minHeight: 170 },
-  { key: 'midcheck', label: '모니터링·중간점검', minHeight: 215 },
-  { key: 'eval', label: '평가·종결', minHeight: 130 },
+const ROLE_PAGE_TABS: Array<{ key: PageTab; label: string }> = [
+  { key: 'caseconf', label: '사례회의' },
+  { key: 'plan', label: '계획·과정기록' },
+  { key: 'midcheck', label: '모니터링·중간점검' },
+  { key: 'eval', label: '평가·종결' },
 ];
 
 // ─── 메인 컴포넌트 ───────────────────────────────────────────────────────────────
@@ -294,11 +296,11 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
 
   return (
     <div style={{ position: 'fixed', top: 0, left: 'var(--sidebar-width)', right: 0, bottom: 0, background: 'var(--bg)', zIndex: 100, overflowY: 'auto', scrollbarGutter: 'stable' }}>
-      <div style={{ position: 'fixed', top: 100, right: 12, zIndex: -1, display: 'flex', flexDirection: 'column', gap: 7 }}>
+      <div style={{ position: 'fixed', top: 70, bottom: 14, right: 12, zIndex: -1, display: 'flex', flexDirection: 'column', gap: 7 }}>
         {(gd.role ? [...BASE_PAGE_TABS, ...ROLE_PAGE_TABS] : BASE_PAGE_TABS).map(t => (
           <button key={t.key} onClick={() => setPageTab(t.key)} style={{
             writingMode: 'vertical-rl', textOrientation: 'upright', letterSpacing: 2,
-            padding: '16px 6px', minHeight: t.minHeight, border: 'none', borderRadius: '0 10px 10px 0',
+            padding: '10px 6px', flex: `${t.label.length} 1 0`, minHeight: 0, border: 'none', borderRadius: '0 10px 10px 0',
             fontSize: 15, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer',
             background: pageTab === t.key ? '#2A6EF0' : '#C7CBD6',
             color: pageTab === t.key ? '#fff' : '#5b6270',
