@@ -158,6 +158,11 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
         },
       };
       if (isNew) {
+        const isDuplicate = all.some(s => String(s.grade) === String(merged.grade) && String(s.cls) === String(merged.cls) && s.name === merged.name);
+        if (isDuplicate && !confirm('동일 학생이 존재합니다. 그래도 저장하시겠습니까?')) {
+          setSaving(false);
+          return;
+        }
         await writeData('students.json', [...all, { ...merged, userId: uid }]);
       } else {
         await writeData('students.json', all.map(s => s.id === studentId ? { ...s, ...merged } : s));

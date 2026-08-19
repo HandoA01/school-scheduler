@@ -7,6 +7,8 @@ import { computeHouseholdQualLabel } from '../../lib/householdQual';
 
 type SortKey = 'grade' | 'cls' | 'num' | 'name';
 const SORTABLE_KEYS = new Set<string>(['grade', 'cls', 'num', 'name']);
+// 학년~중위소득까지의 "학생 식별" 열만 눌러서 학생세부정보로 이동, 그 뒤 교육복지/위기군 등은 이동 안 함
+const NAV_KEYS = new Set<string>(['seq', 'grade', 'cls', 'num', 'name', 'gender', 'manageType', 'householdQual', 'incomeRatio']);
 
 interface Props {
   displayData: Student[];
@@ -212,9 +214,7 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
             </tr>
           ) : (
             displayData.map((s, idx) => (
-              <tr key={s.id}
-                style={{ background: editMode ? '#fffde7' : '#fff', cursor: 'pointer' }}
-                onClick={() => !editMode && onRowClick(s)}>
+              <tr key={s.id} style={{ background: editMode ? '#fffde7' : '#fff' }}>
                 {editMode && (
                   <td style={tdBase}>
                     <button onClick={e => { e.stopPropagation(); onDeleteRow(s.id); }}
@@ -224,9 +224,11 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
                   </td>
                 )}
                 {activeCols.map(c => {
+                  const navigable = !editMode && NAV_KEYS.has(c.key);
+
                   // 순번은 학생 데이터가 아니라 화면에 표시된 순서 그대로 매기는 값
                   if (c.key === 'seq') {
-                    return <td key={c.key} style={tdBase}>{idx + 1}</td>;
+                    return <td key={c.key} style={{ ...tdBase, cursor: navigable ? 'pointer' : undefined }} onClick={navigable ? () => onRowClick(s) : undefined}>{idx + 1}</td>;
                   }
 
                   const cellVal = (s as any)[c.key];
@@ -235,7 +237,7 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
                   // 동명이인 이름 셀 특별 처리
                   if (c.key === 'name' && !editMode && duplicateNames.has(s.name)) {
                     return (
-                      <td key={c.key} style={tdBase}>
+                      <td key={c.key} style={{ ...tdBase, cursor: 'pointer' }} onClick={() => onRowClick(s)}>
                         <div style={{ position: 'relative', display: 'inline-block' }}
                           onMouseEnter={() => setHoveredId(s.id)}
                           onMouseLeave={() => setHoveredId(null)}>
@@ -265,10 +267,10 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
                   return (
                     <td
                       key={c.key}
-                      style={{ ...tdBase, cursor: isBoolEdit ? 'pointer' : undefined }}
+                      style={{ ...tdBase, cursor: isBoolEdit || navigable ? 'pointer' : undefined }}
                       onClick={isBoolEdit
                         ? e => { e.stopPropagation(); onCellChange(s.id, c.key, cellVal ? 'false' : 'true'); }
-                        : undefined}
+                        : navigable ? () => onRowClick(s) : undefined}
                     >
                       {renderCell(s, c.key, editMode, (k, v) => onCellChange(s.id, k, v), () => onRowClick(s))}
                     </td>
