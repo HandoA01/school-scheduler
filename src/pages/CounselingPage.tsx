@@ -5,11 +5,12 @@ import LabelBox from '../components/LabelBox';
 import ActionButton from '../components/ActionButton';
 import SectionCard from '../components/SectionCard';
 import { auth } from '../firebase';
-import { readData } from '../lib/storage';
+import { readData, writeData } from '../lib/storage';
 import type { CounselingRecord, Student } from '../types';
 import { RELATION_OPTIONS } from '../constants/counseling';
 import AddCounselingModal from '../components/student/AddCounselingModal';
 import { CheckBtn, SearchInput } from '../components/search/SearchControls';
+import ConfirmDialog from '../components/ConfirmDialog';
 
 // ─── 서브 컴포넌트 ────────────────────────────────────────────────────────────
 
@@ -48,6 +49,9 @@ const CounselingPage: React.FC = () => {
   const [showModal, setShowModal] = useState(false);
   const [editingRecord, setEditingRecord] = useState<CounselingRecord | null>(null);
   const [statusTab, setStatusTab] = useState<'enrolled' | 'transfer' | 'all'>('enrolled');
+  const [selectMode, setSelectMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const [filterGrade, setFilterGrade]       = useState<Record<string, boolean>>({ '1': true, '2': true, '3': true });
   const [filterName, setFilterName]         = useState('');
@@ -115,6 +119,16 @@ const CounselingPage: React.FC = () => {
   const tdS: React.CSSProperties = { padding: '6px 8px', border: '1px solid var(--border)', fontSize: 13, textAlign: 'center', verticalAlign: 'middle' };
 
   const closeModal = () => { setShowModal(false); setEditingRecord(null); };
+
+  const toggleSelect = (id: string) => setSelectedIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
+  const cancelSelectMode = () => { setSelectMode(false); setSelectedIds([]); };
+  const deleteSelected = async () => {
+    const all = await readData<CounselingRecord>('counseling.json');
+    await writeData('counseling.json', all.filter(r => !selectedIds.includes(r.id)));
+    setConfirmDelete(false);
+    cancelSelectMode();
+    await loadData();
+  };
 
   return (
     <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
@@ -231,9 +245,24 @@ const CounselingPage: React.FC = () => {
       </div>
 
       {/* 3. 최근 상담내역 */}
-      <SectionCard title="최근 상담내역" action={<ActionButton variant="primary" onClick={() => setShowModal(true)}>추가</ActionButton>}>
+      <SectionCard title="최근 상담내역" action={
+        selectMode ? (
+          <div style={{ display: 'flex', gap: 8 }}>
+            <ActionButton variant="secondary" onClick={cancelSelectMode}>취소</ActionButton>
+            <ActionButton variant="danger" onClick={() => setConfirmDelete(true)} disabled={selectedIds.length === 0}>
+              선택 삭제{selectedIds.length > 0 ? ` (${selectedIds.length})` : ''}
+            </ActionButton>
+          </div>
+        ) : (
+          <div style={{ display: 'flex', gap: 8 }}>
+            <ActionButton variant="primary" onClick={() => setShowModal(true)}>추가</ActionButton>
+            <ActionButton variant="secondary" onClick={() => setSelectMode(true)}>삭제</ActionButton>
+          </div>
+        )
+      }>
           <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
             <colgroup>
+              {selectMode && <col style={{ width: '4%' }} />}
               <col style={{ width: '9%' }} />
               <col style={{ width: '8%' }} />
               <col style={{ width: '10%' }} />
@@ -247,6 +276,7 @@ const CounselingPage: React.FC = () => {
             </colgroup>
             <thead>
               <tr>
+                {selectMode && <th style={thS} rowSpan={2} />}
                 <th style={thS} rowSpan={2}>날짜</th>
                 <th style={thS} rowSpan={2}>시간</th>
                 <th style={thS} colSpan={1}>내담자</th>
@@ -265,15 +295,20 @@ const CounselingPage: React.FC = () => {
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan={10} style={{ ...tdS, padding: 32, color: 'var(--text-muted)' }}>불러오는 중...</td></tr>
+                <tr><td colSpan={selectMode ? 11 : 10} style={{ ...tdS, padding: 32, color: 'var(--text-muted)' }}>불러오는 중...</td></tr>
               ) : (
                 <>
                   {filtered.map(r => (
                     <tr key={r.id}
                       style={{ cursor: 'pointer' }}
-                      onClick={() => setEditingRecord(r)}
+                      onClick={() => selectMode ? toggleSelect(r.id) : setEditingRecord(r)}
                       onMouseEnter={e => (e.currentTarget.style.background = '#f8f9ff')}
                       onMouseLeave={e => (e.currentTarget.style.background = '')}>
+                      {selectMode && (
+                        <td style={tdS}>
+                          <input type="checkbox" checked={selectedIds.includes(r.id)} onChange={() => toggleSelect(r.id)} onClick={e => e.stopPropagation()} style={{ accentColor: '#2A6EF0' }} />
+                        </td>
+                      )}
                       <td style={{ ...tdS, fontSize: 13 }}>{r.date}</td>
                       <td style={{ ...tdS, fontSize: 13 }}>{r.timeFrom}{r.timeTo ? `~${r.timeTo}` : ''}</td>
                       <td style={{ ...tdS }}>
@@ -294,7 +329,7 @@ const CounselingPage: React.FC = () => {
                     </tr>
                   ))}
                   {Array.from({ length: Math.max(0, 10 - filtered.length) }, (_, i) => (
-                    <tr key={`empty-${i}`}>{Array.from({length: 10}, (__, j) => <td key={j} style={{ ...tdS, height: 40 }} />)}</tr>
+                    <tr key={`empty-${i}`}>{Array.from({ length: selectMode ? 11 : 10 }, (__, j) => <td key={j} style={{ ...tdS, height: 40 }} />)}</tr>
                   ))}
                 </>
               )}
@@ -311,6 +346,10 @@ const CounselingPage: React.FC = () => {
           editingRecord={editingRecord ?? undefined}
         />
       )}
+      <ConfirmDialog open={confirmDelete} title="상담일지"
+        message={`선택한 상담기록 ${selectedIds.length}건을 삭제할까요?`}
+        onConfirm={deleteSelected}
+        onCancel={() => setConfirmDelete(false)} />
     </div>
   );
 };
