@@ -486,7 +486,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
             );
           })()}
         </div>
-      <ConfirmDialog open={showCloseWarn} title="상담기록" barColor="#3b5bdb"
+      <ConfirmDialog open={showCloseWarn} title="상담기록" barColor="#3b5bdb" confirmVariant="primary"
         message={'저장하지 않은 변경사항이 있습니다.\n닫으시겠습니까?'}
         onConfirm={() => { setShowCloseWarn(false); onClose(); }}
         onCancel={() => setShowCloseWarn(false)} />

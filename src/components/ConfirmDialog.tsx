@@ -1,5 +1,5 @@
 import React from 'react';
-import ActionButton from './ActionButton';
+import ActionButton, { type ActionButtonVariant } from './ActionButton';
 
 // 네이티브 confirm() 대신 쓰는 복실이 스타일 확인창 (둥근 카드 + ActionButton).
 // confirm()과 달리 동기적으로 결과를 안 돌려주므로, 쓰는 쪽에서 open state를 직접 관리해야 함.
@@ -11,11 +11,12 @@ interface Props {
   barColor?: string;
   confirmLabel?: string;
   cancelLabel?: string;
+  confirmVariant?: ActionButtonVariant; // 삭제처럼 파괴적인 확인이면 'warning', 그 외엔 상단 바 색과 맞춰 'primary' 추천
   onConfirm: () => void;
   onCancel: () => void;
 }
 
-const ConfirmDialog: React.FC<Props> = ({ open, title = '알림', message, barColor = '#2A6EF0', confirmLabel = '확인', cancelLabel = '취소', onConfirm, onCancel }) => {
+const ConfirmDialog: React.FC<Props> = ({ open, title = '알림', message, barColor = '#2A6EF0', confirmLabel = '확인', cancelLabel = '취소', confirmVariant = 'warning', onConfirm, onCancel }) => {
   if (!open) return null;
   return (
     <div onClick={onCancel}
@@ -28,7 +29,7 @@ const ConfirmDialog: React.FC<Props> = ({ open, title = '알림', message, barCo
         </div>
         <div style={{ padding: '22px 24px', fontSize: 15, color: 'var(--text)', lineHeight: 1.6, textAlign: 'center', whiteSpace: 'pre-line' }}>{message}</div>
         <div style={{ display: 'flex', gap: 8, padding: '0 20px 20px' }}>
-          <ActionButton variant="warning" onClick={onConfirm} style={{ flex: 1, justifyContent: 'center' }}>{confirmLabel}</ActionButton>
+          <ActionButton variant={confirmVariant} onClick={onConfirm} style={{ flex: 1, justifyContent: 'center' }}>{confirmLabel}</ActionButton>
           <ActionButton variant="secondary" onClick={onCancel} style={{ flex: 1, justifyContent: 'center' }}>{cancelLabel}</ActionButton>
         </div>
       </div>
