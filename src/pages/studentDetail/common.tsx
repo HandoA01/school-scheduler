@@ -9,6 +9,7 @@ import { MEAL_RATING_OPTIONS, ASSESS_MEAL_METHOD_OPTIONS, ASSESS_MEAL_MENU_OUTSI
 import ActionButton from '../../components/ActionButton';
 import Modal from '../../components/Modal';
 import RemoveButton from '../../components/RemoveButton';
+import ConfirmDialog from '../../components/ConfirmDialog';
 
 // ─── 학생세부정보 공용 스타일 ────────────────────────────────────────────────
 
@@ -230,8 +231,9 @@ const WelfareServiceModal: React.FC<{ categories: WelfareServiceCategoryGroup[];
   const [selected, setSelected] = useState<string[]>(tags);
   const toggle = (item: string) => setSelected(p => p.includes(item) ? p.filter(v => v !== item) : [...p, item]);
   const isDirty = JSON.stringify(selected) !== JSON.stringify(tags);
+  const [showCloseWarn, setShowCloseWarn] = useState(false);
   const handleClose = () => {
-    if (isDirty && !confirm('저장하지 않은 변경사항이 있습니다. 닫으시겠습니까?')) return;
+    if (isDirty) { setShowCloseWarn(true); return; }
     onClose();
   };
   return (
@@ -260,6 +262,10 @@ const WelfareServiceModal: React.FC<{ categories: WelfareServiceCategoryGroup[];
             </tbody>
           </table>
         </div>
+      <ConfirmDialog open={showCloseWarn} title="필요 복지서비스 선택" confirmVariant="primary"
+        message={'저장하지 않은 변경사항이 있습니다.\n닫으시겠습니까?'}
+        onConfirm={() => { setShowCloseWarn(false); onClose(); }}
+        onCancel={() => setShowCloseWarn(false)} />
     </Modal>
   );
 };

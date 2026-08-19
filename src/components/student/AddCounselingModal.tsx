@@ -10,6 +10,7 @@ import {
 import CalendarPicker from '../CalendarPicker';
 import ActionButton from '../ActionButton';
 import Modal from '../Modal';
+import ConfirmDialog from '../ConfirmDialog';
 
 interface Props {
   onClose: () => void;
@@ -139,7 +140,9 @@ const TimePicker: React.FC<TimePickerProps> = ({ value, onChange, open, onOpen, 
 export default function AddCounselingModal({ onClose, onSaved, allRecords, students, editingRecord }: Props) {
   // 기존 레코드에는 typeDetail이 없을 수 있으므로 빈 폼 위에 덮어써 기본값을 채운다
   const [form, setForm] = useState({ ...EMPTY_COUNSELING_FORM, ...editingRecord });
-  const [initialForm] = useState(form);
+  const [initialForm, setInitialForm] = useState(form);
+  // "추가" 버튼으로 저장 후 폼을 리셋하면 더 이상 editingRecord(원래 수정 대상)를 가리키지 않으므로 따로 추적
+  const [currentRecordId, setCurrentRecordId] = useState(editingRecord?.id);
   const [saving, setSaving] = useState(false);
   const [viewingRecord, setViewingRecord] = useState<CounselingRecord | null>(null);
   const [savedForm, setSavedForm] = useState<typeof form | null>(null);
@@ -200,41 +203,57 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
     }));
   };
 
+  // 상담대상은 중복 선택 없이 하나만 고를 수 있음 (같은 걸 다시 누르면 선택 해제)
   const toggleRelation = (key: string) => {
-    setForm(prev => ({
-      ...prev,
-      relations: prev.relations.includes(key)
-        ? prev.relations.filter(r => r !== key)
-        : [...prev.relations, key],
-    }));
+    setForm(prev => ({ ...prev, relations: prev.relations.includes(key) ? [] : [key] }));
   };
 
   // 피커 열림 상태
   const [openPicker, setOpenPicker] = useState<'from' | 'to' | null>(null);
+  const [validationAlert, setValidationAlert] = useState<string | null>(null);
 
-  const handleSave = async () => {
-    if (!form.studentName || !form.date) return alert('날짜와 이름은 필수입니다.');
+  // 저장 검증 + 실제 쓰기. 성공하면 true.
+  const saveToStorage = async (): Promise<boolean> => {
+    if (!form.studentName || !form.date) { setValidationAlert('날짜와 이름은 필수입니다.'); return false; }
     if (!students.some(s => s.name === form.studentName)) {
-      return alert('학생정보에 등록되지 않은 학생입니다.\n학생 검색 목록에서 학생을 선택해주세요.');
+      setValidationAlert('학생정보에 등록되지 않은 학생입니다.\n학생 검색 목록에서 학생을 선택해주세요.');
+      return false;
     }
+    // relations가 비어있으면 상담일지 목록 필터에서 걸러져 저장은 됐는데 안 보이는 것처럼 느껴짐 - 필수값으로 막는다
+    if (form.relations.length === 0) { setValidationAlert('상담대상을 선택해주세요.'); return false; }
     const uid = auth.currentUser?.uid;
-    if (!uid) return;
+    if (!uid) return false;
     setSaving(true);
     try {
       const all = await readData<CounselingRecord>('counseling.json');
-      if (editingRecord) {
-        await writeData('counseling.json', all.map(r => r.id === editingRecord.id ? { ...form, id: editingRecord.id, userId: uid } : r));
+      if (currentRecordId) {
+        await writeData('counseling.json', all.map(r => r.id === currentRecordId ? { ...form, id: currentRecordId, userId: uid } : r));
       } else {
         const newRecord: CounselingRecord = { ...form, id: Date.now().toString(), userId: uid };
         await writeData('counseling.json', [...all, newRecord]);
       }
       onSaved();
-      onClose();
+      return true;
     } catch (e) {
       console.error(e);
+      return false;
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleSave = async () => {
+    if (await saveToStorage()) onClose();
+  };
+
+  // 같은 학생을 대상으로 상담대상(관계)만 바꿔가며 여러 건을 연달아 입력할 때 쓰는 버튼.
+  // 저장은 하되 창은 닫지 않고, 학생명(+학년·반·번호)만 남기고 나머지 입력칸을 리셋한다.
+  const handleSaveAndAddAnother = async () => {
+    if (!(await saveToStorage())) return;
+    const reset = { ...EMPTY_COUNSELING_FORM, studentName: form.studentName, grade: form.grade, classNum: form.classNum, number: form.number };
+    setForm(reset);
+    setInitialForm(reset);
+    setCurrentRecordId(undefined);
   };
 
   const iS: React.CSSProperties = {
@@ -252,14 +271,16 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
   // 다른 기록을 "보는 중"일 때는 화면에 보이는 게 내가 쓰던 초안이 아니라 savedForm에 따로 보관돼 있음
   const effectiveForm = viewingRecord ? (savedForm ?? initialForm) : form;
   const isDirty = JSON.stringify(effectiveForm) !== JSON.stringify(initialForm);
+  const [showCloseWarn, setShowCloseWarn] = useState(false);
   const handleClose = () => {
-    if (isDirty && !confirm('저장하지 않은 변경사항이 있습니다. 닫으시겠습니까?')) return;
+    if (isDirty) { setShowCloseWarn(true); return; }
     onClose();
   };
 
   return (
     <Modal onClose={handleClose} title={editingRecord ? '상담기록 수정' : '상담기록'} barColor="#3b5bdb" headerActions={<>
       <ActionButton variant="primary" onClick={handleSave} disabled={saving || !!viewingRecord}>{saving ? '저장 중...' : '저장'}</ActionButton>
+      <ActionButton variant="secondary" onClick={handleSaveAndAddAnother} disabled={saving || !!viewingRecord} title="저장하고 같은 학생으로 새 상담 입력">+ 추가</ActionButton>
       <ActionButton variant="secondary" onClick={handleClose}>닫기</ActionButton>
     </>}>
         {/* 바디 */}
@@ -269,7 +290,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
             {/* 학생명 검색 + 상담대상 */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
               <div ref={searchRef}>
-                <label style={lS}>학생명</label>
+                <label style={lS}><span style={{ color: '#e11d48' }}>*</span> 학생명</label>
                 <div style={{ position: 'relative' }}>
                   <input
                     value={searchQuery}
@@ -302,7 +323,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
               </div>
 
               <div>
-                <label style={lS}>상담대상</label>
+                <label style={lS}><span style={{ color: '#e11d48' }}>*</span> 상담대상</label>
                 <div style={{ display: 'flex', gap: 5 }}>
                   {RELATION_OPTIONS.map(opt => {
                     const active = form.relations.includes(opt.key);
@@ -323,8 +344,8 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
             {/* 일시 + 교시 */}
             <div style={{ display: 'grid', gridTemplateColumns: '0.7fr 1.3fr', gap: 24 }}>
               <div>
-                <label style={lS}>일시</label>
-                <CalendarPicker singleDate value={form.date} onChange={v => set('date', v)} style={iS} />
+                <label style={lS}><span style={{ color: '#e11d48' }}>*</span> 날짜</label>
+                <CalendarPicker singleDate defaultToday value={form.date} onChange={v => set('date', v)} style={iS} />
               </div>
 
               <div>
@@ -410,7 +431,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
           {(() => {
             const sidebarName = viewingRecord ? (savedForm?.studentName ?? form.studentName) : form.studentName;
             const studentRecords = allRecords
-              .filter(r => r.studentName === sidebarName && r.id !== editingRecord?.id)
+              .filter(r => r.studentName === sidebarName && r.id !== currentRecordId)
               .sort((a, b) => {
                 const dc = b.date.localeCompare(a.date);
                 return dc !== 0 ? dc : (b.timeFrom || '').localeCompare(a.timeFrom || '');
@@ -466,6 +487,12 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
             );
           })()}
         </div>
+      <ConfirmDialog open={showCloseWarn} title="상담기록" barColor="#3b5bdb" confirmVariant="primary"
+        message={'저장하지 않은 변경사항이 있습니다.\n닫으시겠습니까?'}
+        onConfirm={() => { setShowCloseWarn(false); onClose(); }}
+        onCancel={() => setShowCloseWarn(false)} />
+      <ConfirmDialog open={validationAlert !== null} title="상담기록" hideCancel
+        message={validationAlert ?? ''} onConfirm={() => setValidationAlert(null)} />
     </Modal>
   );
 }

@@ -7,6 +7,7 @@ import CalendarPicker from './CalendarPicker';
 import ActionButton from './ActionButton';
 import Modal from './Modal';
 import RemoveButton from './RemoveButton';
+import ConfirmDialog from './ConfirmDialog';
 import {
   COUNCIL_MAJOR_OPTIONS, COUNCIL_MAJOR_LABELS, COUNCIL_MIDDLE_OPTIONS,
   SUBCATEGORY_COLORS, SUBCATEGORY_DEFAULT_COLOR, COUNCIL_METHOD_OPTIONS,
@@ -101,15 +102,17 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
   const removeFile = (id: string) => setForm(prev => ({ ...prev, files: prev.files.filter(f => f.id !== id) }));
 
   const isDirty = JSON.stringify(form) !== JSON.stringify(record);
+  const [showCloseWarn, setShowCloseWarn] = useState(false);
   const handleClose = () => {
-    if (isDirty && !confirm('저장하지 않은 변경사항이 있습니다. 닫으시겠습니까?')) return;
+    if (isDirty) { setShowCloseWarn(true); return; }
     onClose();
   };
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   return (
     <Modal onClose={handleClose} title="네트워크 정보" barColor="#3b5bdb" headerActions={<>
       {!isNew && (
-        <ActionButton variant="danger" onClick={() => { if (confirm('정말 삭제하시겠습니까?')) onDelete(); }}>삭제</ActionButton>
+        <ActionButton variant="danger" onClick={() => setShowDeleteConfirm(true)}>삭제</ActionButton>
       )}
       <ActionButton variant="primary" onClick={() => onSave(form)}>저장</ActionButton>
       <ActionButton variant="secondary" onClick={() => printSection('council-modal-print-area', '네트워크 정보')}>출력</ActionButton>
@@ -344,6 +347,14 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
         <input ref={inputRef} type="file" multiple style={{ display: 'none' }} onChange={e => { handleFiles(e.target.files); e.target.value = ''; }} />
 
         </div>
+      <ConfirmDialog open={showCloseWarn} title="네트워크 정보" barColor="#3b5bdb" confirmVariant="primary"
+        message={'저장하지 않은 변경사항이 있습니다.\n닫으시겠습니까?'}
+        onConfirm={() => { setShowCloseWarn(false); onClose(); }}
+        onCancel={() => setShowCloseWarn(false)} />
+      <ConfirmDialog open={showDeleteConfirm} title="네트워크 정보" barColor="#3b5bdb"
+        message="정말 삭제하시겠습니까?"
+        onConfirm={() => { setShowDeleteConfirm(false); onDelete(); }}
+        onCancel={() => setShowDeleteConfirm(false)} />
     </Modal>
   );
 };

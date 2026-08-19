@@ -3,6 +3,7 @@ import { X, Trash2 } from 'lucide-react';
 import { useScheduleStore } from '../store/scheduleStore';
 import { auth } from '../firebase';
 import { Category } from '../types';
+import ConfirmDialog from './ConfirmDialog';
 
 interface SchedulePanelProps {
   date: string | null;
@@ -27,6 +28,7 @@ export const SchedulePanel: React.FC<SchedulePanelProps> = ({ date, onClose }) =
     meeting: '',
     donation: '',
   });
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   if (!date) return null;
 
@@ -59,7 +61,7 @@ export const SchedulePanel: React.FC<SchedulePanelProps> = ({ date, onClose }) =
                 items.map((s) => (
                   <div key={s.id} className="schedule-item">
                     <span className="schedule-title">{s.title}</span>
-                    <button className="delete-btn" onClick={() => { if (confirm('정말 삭제하시겠습니까?')) removeSchedule(s.id); }}>
+                    <button className="delete-btn" onClick={() => setConfirmDeleteId(s.id)}>
                       <Trash2 size={13} />
                     </button>
                   </div>
@@ -79,6 +81,9 @@ export const SchedulePanel: React.FC<SchedulePanelProps> = ({ date, onClose }) =
           </div>
         );
       })}
+      <ConfirmDialog open={confirmDeleteId !== null} title="일정" message="정말 삭제하시겠습니까?"
+        onConfirm={() => { if (confirmDeleteId) removeSchedule(confirmDeleteId); setConfirmDeleteId(null); }}
+        onCancel={() => setConfirmDeleteId(null)} />
     </div>
   );
 };

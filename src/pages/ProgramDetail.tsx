@@ -15,6 +15,7 @@ import BudgetCouncilCard from './programDetail/BudgetCouncilCard';
 import ParticipantsPanel from './programDetail/ParticipantsPanel';
 import StudentDetail from './StudentDetail';
 import type { FullStudent } from './studentDetail/common';
+import ConfirmDialog from '../components/ConfirmDialog';
 
 interface Props {
   programs: ProgramRecord[];
@@ -118,9 +119,13 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
   };
   const toggleCouncilSelect = (id: string) =>
     setSelectedCouncilIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
-  const handleDeleteSelectedCouncils = async () => {
+  const [confirmAction, setConfirmAction] = useState<{ message: string; run: () => void } | null>(null);
+
+  const handleDeleteSelectedCouncils = () => {
     if (selectedCouncilIds.length === 0) return;
-    if (!confirm(`선택한 협의회 ${selectedCouncilIds.length}건을 삭제할까요?`)) return;
+    setConfirmAction({ message: `선택한 협의회 ${selectedCouncilIds.length}건을 삭제할까요?`, run: doDeleteSelectedCouncils });
+  };
+  const doDeleteSelectedCouncils = async () => {
     const uid = auth.currentUser?.uid;
     if (!uid) return;
     const all = await readData<CouncilRecord & { userId: string }>('councils.json');
@@ -174,15 +179,19 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
     setNewName(''); setAddingCatId(null);
   };
 
-  const handleDeleteProgram = async (id: string) => {
-    const uid = auth.currentUser?.uid;
-    if (!uid) return;
-    if (!confirm('이 프로그램을 삭제할까요?')) return;
-    const all = await readData<ProgramRecord>('programs.json');
-    await writeData('programs.json', all.filter(p => p.id !== id));
-    onProgramsChange(programs.filter(p => p.id !== id));
-    onSelectId(null); setDraft(null);
-    onClose();
+  const handleDeleteProgram = (id: string) => {
+    setConfirmAction({
+      message: '이 프로그램을 삭제할까요?',
+      run: async () => {
+        const uid = auth.currentUser?.uid;
+        if (!uid) return;
+        const all = await readData<ProgramRecord>('programs.json');
+        await writeData('programs.json', all.filter(p => p.id !== id));
+        onProgramsChange(programs.filter(p => p.id !== id));
+        onSelectId(null); setDraft(null);
+        onClose();
+      },
+    });
   };
 
   const toggleExpand = (id: string) =>
@@ -423,6 +432,9 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
           onUpdated={handleStudentOverlaySaved}
         />
       )}
+      <ConfirmDialog open={!!confirmAction} title="프로그램" message={confirmAction?.message ?? ''}
+        onConfirm={() => { confirmAction?.run(); setConfirmAction(null); }}
+        onCancel={() => setConfirmAction(null)} />
       </>
       )}
     </>

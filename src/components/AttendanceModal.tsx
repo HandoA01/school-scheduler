@@ -4,6 +4,7 @@ import { CATEGORIES, isWelfare } from '../constants/program';
 import type { ProgramRecord, InstructorLogRow } from '../constants/program';
 import ActionButton from './ActionButton';
 import Modal from './Modal';
+import ConfirmDialog from './ConfirmDialog';
 import { printSection } from '../lib/print';
 
 interface Props {
@@ -131,8 +132,9 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
 
   const initialSnapshot = useRef(JSON.stringify({ sessionDates, attendance, notes, instructor, instructorContact, instructorFee, instructorLog }));
   const isDirty = JSON.stringify({ sessionDates, attendance, notes, instructor, instructorContact, instructorFee, instructorLog }) !== initialSnapshot.current;
+  const [showCloseWarn, setShowCloseWarn] = useState(false);
   const handleClose = () => {
-    if (isDirty && !confirm('저장하지 않은 변경사항이 있습니다. 닫으시겠습니까?')) return;
+    if (isDirty) { setShowCloseWarn(true); return; }
     onClose();
   };
 
@@ -352,6 +354,10 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
         )}
 
         </div>
+      <ConfirmDialog open={showCloseWarn} title="출석부" barColor="#3b5bdb" confirmVariant="primary"
+        message={'저장하지 않은 변경사항이 있습니다.\n닫으시겠습니까?'}
+        onConfirm={() => { setShowCloseWarn(false); onClose(); }}
+        onCancel={() => setShowCloseWarn(false)} />
     </Modal>
   );
 };

@@ -8,6 +8,7 @@ interface Props {
   split?: boolean;
   singleDate?: boolean;
   align?: 'left' | 'right';
+  defaultToday?: boolean; // 값이 비어있을 때 눌러서 열면 오늘 날짜로 바로 채워줌
 }
 
 const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
@@ -21,7 +22,7 @@ const parseD = (s: string): Date | null => {
   return isNaN(d.getTime()) ? null : d;
 };
 
-const CalendarPicker: React.FC<Props> = ({ value, onChange, style, placeholder, split, singleDate, align = 'left' }) => {
+const CalendarPicker: React.FC<Props> = ({ value, onChange, style, placeholder, split, singleDate, align = 'left', defaultToday }) => {
   const [show, setShow] = useState(false);
   const [vy, setVy] = useState(new Date().getFullYear());
   const [vm, setVm] = useState(new Date().getMonth());
@@ -108,17 +109,26 @@ const CalendarPicker: React.FC<Props> = ({ value, onChange, style, placeholder, 
 
   const parts = value.split('~').map(s => s.trim());
 
+  const openPicker = () => {
+    if (defaultToday && !value) {
+      const t = new Date(); t.setHours(0, 0, 0, 0);
+      setStart(t); setVy(t.getFullYear()); setVm(t.getMonth());
+      onChange(fmt(t));
+    }
+    setShow(s => !s);
+  };
+
   return (
     <div ref={ref} style={{ position: 'relative', flex: 1 }}>
       {split ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <input
-            readOnly value={parts[0] || ''} onClick={() => setShow(s => !s)}
+            readOnly value={parts[0] || ''} onClick={openPicker}
             placeholder="시작일" style={{ ...style, cursor: 'pointer', caretColor: 'transparent', flex: 1 }}
           />
           <span style={{ color: 'var(--text-muted)', fontSize: 14 }}>~</span>
           <input
-            readOnly value={parts[1] || ''} onClick={() => setShow(s => !s)}
+            readOnly value={parts[1] || ''} onClick={openPicker}
             placeholder="종료일" style={{ ...style, cursor: 'pointer', caretColor: 'transparent', flex: 1 }}
           />
         </div>
@@ -126,7 +136,7 @@ const CalendarPicker: React.FC<Props> = ({ value, onChange, style, placeholder, 
         <input
           readOnly
           value={value}
-          onClick={() => setShow(s => !s)}
+          onClick={openPicker}
           placeholder={placeholder || (singleDate ? 'YYYY.MM.DD' : 'YYYY.MM.DD ~ YYYY.MM.DD')}
           style={{ ...style, cursor: 'pointer', caretColor: 'transparent' }}
         />

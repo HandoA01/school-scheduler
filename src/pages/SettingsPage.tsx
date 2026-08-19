@@ -12,6 +12,7 @@ import { normalizeSchool } from '../lib/normalize';
 import PageTitle from '../components/PageTitle';
 import ToggleSwitch from '../components/ToggleSwitch';
 import ActionButton from '../components/ActionButton';
+import ConfirmDialog from '../components/ConfirmDialog';
 import type { UserProfile } from '../types';
 
 interface Props {
@@ -120,23 +121,33 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
     setHandoverBusy(false);
   };
 
-  const handleCancelHandover = async () => {
+  const [confirmAction, setConfirmAction] = useState<{ message: string; run: () => void } | null>(null);
+
+  const handleCancelHandover = () => {
     if (!myHandover) return;
-    if (!confirm('인수인계를 취소하고 내 데이터를 다시 보이게 할까요?')) return;
-    setHandoverBusy(true);
-    await cancelHandover(myHandover.id);
-    await loadHandoverState();
-    setHandoverBusy(false);
+    setConfirmAction({
+      message: '인수인계를 취소하고 내 데이터를 다시 보이게 할까요?',
+      run: async () => {
+        setHandoverBusy(true);
+        await cancelHandover(myHandover.id);
+        await loadHandoverState();
+        setHandoverBusy(false);
+      },
+    });
   };
 
-  const handleClaim = async (h: HandoverRecord) => {
+  const handleClaim = (h: HandoverRecord) => {
     const uid = auth.currentUser?.uid;
     if (!uid) return;
-    if (!confirm(`${h.fromName} 선생님의 데이터를 인수받으시겠어요?\n관리자 승인 후 자동으로 반영됩니다.`)) return;
-    setHandoverBusy(true);
-    await claimHandover(h.id, uid, profile.name);
-    await loadHandoverState();
-    setHandoverBusy(false);
+    setConfirmAction({
+      message: `${h.fromName} 선생님의 데이터를 인수받으시겠어요?\n관리자 승인 후 자동으로 반영됩니다.`,
+      run: async () => {
+        setHandoverBusy(true);
+        await claimHandover(h.id, uid, profile.name);
+        await loadHandoverState();
+        setHandoverBusy(false);
+      },
+    });
   };
 
   const toggle = async (next: boolean) => {
@@ -203,15 +214,19 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
     setRestoreMsg('');
     const source = await selectFolder('복원할 백업 폴더 선택');
     if (!source) return;
-    if (!confirm('현재 이 컴퓨터의 데이터를 선택한 백업 폴더의 내용으로 덮어씁니다.\n계속할까요?')) return;
-    setRestoreBusy(true);
-    const result = await restoreData(source);
-    setRestoreBusy(false);
-    if (result.success) {
-      setRestoreMsg('복원이 완료됐어요. 앱을 다시 시작해주세요.');
-    } else {
-      setRestoreMsg(`복원 실패: ${result.error ?? '알 수 없는 오류'}`);
-    }
+    setConfirmAction({
+      message: '현재 이 컴퓨터의 데이터를 선택한 백업 폴더의 내용으로 덮어씁니다.\n계속할까요?',
+      run: async () => {
+        setRestoreBusy(true);
+        const result = await restoreData(source);
+        setRestoreBusy(false);
+        if (result.success) {
+          setRestoreMsg('복원이 완료됐어요. 앱을 다시 시작해주세요.');
+        } else {
+          setRestoreMsg(`복원 실패: ${result.error ?? '알 수 없는 오류'}`);
+        }
+      },
+    });
   };
 
   return (
@@ -413,6 +428,10 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
           <ToggleSwitch checked={autoLogin} onChange={toggleAutoLogin} />
         </div>
       </div>
+
+      <ConfirmDialog open={!!confirmAction} title="설정" message={confirmAction?.message ?? ''}
+        onConfirm={() => { confirmAction?.run(); setConfirmAction(null); }}
+        onCancel={() => setConfirmAction(null)} />
     </div>
   );
 };

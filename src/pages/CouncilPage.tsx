@@ -9,6 +9,7 @@ import { cardS, listTh, listTd, BlueBar, shortDate } from './councilPage/common'
 import NetworkStatusCard from './councilPage/NetworkStatusCard';
 import CouncilFormCard from './councilPage/CouncilFormCard';
 import CouncilParticipantsPanel from './councilPage/CouncilParticipantsPanel';
+import ConfirmDialog from '../components/ConfirmDialog';
 
 const blankCouncil = (): CouncilRecord => ({ id: `council-${Date.now()}`, ...EMPTY_COUNCIL() });
 
@@ -87,15 +88,19 @@ const CouncilPage: React.FC = () => {
     setSelected(blankCouncil());
   };
 
-  const handleDelete = async () => {
-    if (!confirm('정말 삭제하시겠습니까?')) return;
-    const uid = auth.currentUser?.uid;
-    if (!uid) return;
-    const all = await readData<CouncilRecord & { userId: string }>('councils.json');
-    await writeData('councils.json', all.filter(r => r.id !== selected.id));
-    await load();
-    setSelected(blankCouncil());
-  };
+  const [confirmAction, setConfirmAction] = useState<{ message: string; run: () => void } | null>(null);
+
+  const handleDelete = () => setConfirmAction({
+    message: '정말 삭제하시겠습니까?',
+    run: async () => {
+      const uid = auth.currentUser?.uid;
+      if (!uid) return;
+      const all = await readData<CouncilRecord & { userId: string }>('councils.json');
+      await writeData('councils.json', all.filter(r => r.id !== selected.id));
+      await load();
+      setSelected(blankCouncil());
+    },
+  });
 
   const handleFiles = async (fileList: FileList | null) => {
     if (!fileList) return;
@@ -140,8 +145,7 @@ const CouncilPage: React.FC = () => {
   const removeParticipant = (id: string) => {
     // 프로그램에 연결된 협의회는 바로 저장되므로, 되돌릴 수 없는 삭제 전에 한 번 확인한다
     if (linkedProgram) {
-      if (!confirm('정말 삭제하시겠습니까?')) return;
-      updateProgramParticipants({ participantStudentIds: activeStudentIds.filter(x => x !== id) });
+      setConfirmAction({ message: '정말 삭제하시겠습니까?', run: () => updateProgramParticipants({ participantStudentIds: activeStudentIds.filter(x => x !== id) }) });
     } else set('participantStudentIds', activeStudentIds.filter(x => x !== id));
   };
   const handleAddAdult = () => {
@@ -154,8 +158,7 @@ const CouncilPage: React.FC = () => {
   };
   const handleRemoveAdult = (id: string) => {
     if (linkedProgram) {
-      if (!confirm('정말 삭제하시겠습니까?')) return;
-      updateProgramParticipants({ adultParticipants: activeAdults.filter(a => a.id !== id) });
+      setConfirmAction({ message: '정말 삭제하시겠습니까?', run: () => updateProgramParticipants({ adultParticipants: activeAdults.filter(a => a.id !== id) }) });
     } else set('adultParticipants', activeAdults.filter(a => a.id !== id));
   };
 
@@ -236,6 +239,9 @@ const CouncilPage: React.FC = () => {
           handleAddAdult={handleAddAdult} handleRemoveAdult={handleRemoveAdult}
         />
       </div>
+      <ConfirmDialog open={!!confirmAction} title="협의회" message={confirmAction?.message ?? ''}
+        onConfirm={() => { confirmAction?.run(); setConfirmAction(null); }}
+        onCancel={() => setConfirmAction(null)} />
     </div>
   );
 };

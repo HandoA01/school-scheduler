@@ -1,12 +1,11 @@
 import React, { useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Users, ChevronDown } from 'lucide-react';
-import { saveAttachment } from '../../lib/storage';
 import RemoveButton from '../../components/RemoveButton';
-import type { Student, GradeInfo, FamilyMember, StudentDetailExtra, TeacherRosterEntry } from '../../types';
+import type { Student, GradeInfo, FamilyMember, StudentDetailExtra, TeacherRosterEntry, HomeVisitRecord } from '../../types';
 import {
   cardS, inputS, labelS, thL, tdL, grayBoxS, formatPhone,
-  CardTitle, UpdatedBadge, Tooltip, SiblingPicker, Dot, CheckCell, WelfareServicePicker, SubTabBar, FileUploadField, ProfilePhoto, MealResolutionFields,
+  CardTitle, UpdatedBadge, Tooltip, SiblingPicker, Dot, CheckCell, WelfareServicePicker, SubTabBar, ProfilePhoto, MealResolutionFields,
   type FullStudent, type WelfareServiceCategoryGroup,
 } from './common';
 
@@ -43,6 +42,8 @@ const ROLE_META: Record<string, { label: string; bg: string; color: string }> = 
   PM:     { label: '프로그램',   bg: '#fff',    color: 'var(--text)' },
   '':     { label: '해당없음',   bg: '#fff',    color: 'var(--text-muted)' },
 };
+
+const Req: React.FC = () => <span style={{ color: '#e11d48', fontSize: 14, fontWeight: 700, marginRight: 3 }}>*</span>;
 
 const formatBirthDate = (v: string) => {
   const d = v.replace(/\D/g, '').slice(0, 8);
@@ -263,13 +264,17 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 {editMode ? (
                   <>
+                    <Req />
                     <input value={cur.name} onChange={e => setField('name', e.target.value)} placeholder="이름"
                       style={{ ...inputS, fontSize: 18, fontWeight: 800, width: 90, padding: '3px 6px' }} />
                     {isNew && (
-                      <select value={cur.currentGrade ?? 1} onChange={e => handleGradeChange(Number(e.target.value))}
-                        style={{ ...inputS, fontSize: 13, width: 62, padding: '3px 4px' }}>
-                        {[1, 2, 3].map(n => <option key={n} value={n}>{n}학년</option>)}
-                      </select>
+                      <>
+                        <Req />
+                        <select value={cur.currentGrade ?? 1} onChange={e => handleGradeChange(Number(e.target.value))}
+                          style={{ ...inputS, fontSize: 13, width: 62, padding: '3px 4px' }}>
+                          {[1, 2, 3].map(n => <option key={n} value={n}>{n}학년</option>)}
+                        </select>
+                      </>
                     )}
                   </>
                 ) : (
@@ -287,6 +292,7 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
               </div>
               {editMode ? (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                  <Req />
                   <select value={cur.gender ?? '남'} onChange={e => setField('gender', e.target.value as FullStudent['gender'])}
                     style={{ ...inputS, padding: '2px 4px', fontSize: 12, width: 48 }}>
                     <option value="남">남</option>
@@ -333,7 +339,7 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
               <thead>
                 <tr>
                   <th style={{ ...thL, width: 60 }} rowSpan={2}>학년도</th>
-                  <th style={{ ...thL, width: 92 }} rowSpan={2}>학년·반·번호</th>
+                  <th style={{ ...thL, width: 92 }} rowSpan={2}>{editMode ? <><Req />학년·반·번호</> : '학년·반·번호'}</th>
                   <th style={{ ...thL, width: 68 }} rowSpan={2}>담임교사</th>
                   <th style={{ ...thL, width: 68 }} rowSpan={2}>가구자격</th>
                 </tr>
@@ -432,7 +438,7 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
         {/* 학생자격 */}
         <div style={{ flex: 1 }}>
           <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4 }}>
-            학생자격 <span style={{ fontWeight: 700, fontSize: 11.5, color: 'var(--text-muted)' }}>(중위소득: <span style={{ color: 'var(--text)' }}>{cur.incomeRatio || '00'}%</span>)</span>
+            {editMode && <Req />}학생자격 <span style={{ fontWeight: 700, fontSize: 11.5, color: 'var(--text-muted)' }}>(중위소득: <span style={{ color: 'var(--text)' }}>{cur.incomeRatio || '00'}%</span>)</span>
           </div>
           <table style={{ borderCollapse: 'collapse', tableLayout: 'fixed' }}>
             <colgroup>{Array.from({ length: 10 }, (_, i) => <col key={i} style={{ width: COL_W_QUAL }} />)}</colgroup>
@@ -535,10 +541,17 @@ interface FamilyAreaCardProps {
   setDetail: <K extends keyof StudentDetailExtra>(key: K, value: StudentDetailExtra[K]) => void;
   familyTab: string;
   setFamilyTab: (t: string) => void;
-  setPreviewFile: (f: { id: string; name: string; storedPath: string } | null) => void;
+  homeVisits: HomeVisitRecord[];
+  onNavigateToHomeVisit?: (recordId: string) => void;
 }
 
-export const FamilyAreaCard: React.FC<FamilyAreaCardProps> = ({ detail, editMode, setDetail, familyTab, setFamilyTab, setPreviewFile }) => (
+export const FamilyAreaCard: React.FC<FamilyAreaCardProps> = ({ detail, editMode, setDetail, familyTab, setFamilyTab, homeVisits, onNavigateToHomeVisit }) => {
+  const latestVisit = homeVisits.slice().sort((a, b) => {
+    const dc = b.date.localeCompare(a.date);
+    return dc !== 0 ? dc : (b.timeFrom || '').localeCompare(a.timeFrom || '');
+  })[0];
+
+  return (
   <div style={cardS}>
     <CardTitle>가족 영역</CardTitle>
 
@@ -663,22 +676,32 @@ export const FamilyAreaCard: React.FC<FamilyAreaCardProps> = ({ detail, editMode
     </div>
 
     <div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 10, marginBottom: 4 }}>
-        <span style={{ color: '#e11d48', fontSize: 14, fontWeight: 700 }}>*</span>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, marginBottom: 4 }}>
+        <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
         <span style={{ fontSize: 14, fontWeight: 700 }}>가정방문 기록지</span>
-        <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>(양식지 참고)</span>
       </div>
-      <FileUploadField
-        files={detail.homeVisitFiles}
-        editable={editMode}
-        onOpen={f => setPreviewFile(f)}
-        onAdd={async f => {
-          const saved = await saveAttachment(f.path);
-          if (saved) setDetail('homeVisitFiles', [...detail.homeVisitFiles, { id: `hv-${Date.now()}`, name: saved.name, storedPath: saved.storedPath }]);
-        }}
-        onRemove={id => setDetail('homeVisitFiles', detail.homeVisitFiles.filter(f => f.id !== id))}
-      />
+      <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed' }}>
+        <colgroup><col style={{ width: 60 }} /><col /><col style={{ width: 64 }} /></colgroup>
+        <thead>
+          <tr>
+            <th style={thL}>횟수</th>
+            <th style={thL}>가장 최근 방문일</th>
+            <th style={thL} />
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style={tdL}>{homeVisits.length}건</td>
+            <td style={tdL}>{latestVisit?.date || '—'}</td>
+            <td style={tdL}>
+              <span onClick={() => latestVisit && onNavigateToHomeVisit?.(latestVisit.id)}
+                style={{ fontWeight: 700, color: latestVisit ? '#2A6EF0' : 'var(--text-muted)', cursor: latestVisit ? 'pointer' : 'default' }}>이동</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </div>
-);
+  );
+};
 

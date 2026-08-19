@@ -67,7 +67,7 @@ const ParticipantsPanel: React.FC<ParticipantsPanelProps> = ({
 
       <div onClick={onToggleParticipantView}
         style={{ display: 'flex', background: '#F4F6FA', borderRadius: 8, padding: 2, marginBottom: 10, cursor: 'pointer' }}>
-        {([['adult', '성인'], ['student', '학생']] as const).map(([v, lbl]) => (
+        {([['student', '학생'], ['adult', '성인']] as const).map(([v, lbl]) => (
           <div key={v}
             style={{ flex: 1, padding: '5px 0', fontSize: 14, fontWeight: participantView === v ? 700 : 400, borderRadius: 6, textAlign: 'center', fontFamily: 'inherit', background: participantView === v ? '#fff' : 'transparent', color: participantView === v ? '#2A6EF0' : '#4B5563' }}>
             {lbl}
