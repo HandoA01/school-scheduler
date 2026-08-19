@@ -218,20 +218,27 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
 }) => {
   const age = cur.birthDate ? (new Date().getFullYear() - Number(cur.birthDate.slice(0, 4)) + 1) : null;
 
+  // curEnrollStatus도 예전 데이터에 4개 값 외의 것이 들어있을 수 있어 안전하게 기본값(재학)으로 대체
+  const enrollMeta = ENROLL_STATUS_META[curEnrollStatus] ?? ENROLL_STATUS_META['재학'];
+
+  // 예전 데이터에 저장된 role 값이 W'er/Agt/PM/'' 중 하나가 아닐 수도 있어(오타, 마이그레이션 전 값 등)
+  // ROLE_META에 없는 값이면 "해당없음"으로 취급해 화면이 깨지지 않도록 한다.
+  const roleMeta = ROLE_META[gd.role] ?? ROLE_META[''];
+
   return (
     <div style={cardS}>
       <CardTitle right={
         <div style={{ display: 'flex', borderRadius: 999, overflow: 'hidden', border: '1px solid #E7E7ED', minWidth: 260 }}>
           {editMode ? (
             <div style={{ position: 'relative' }}>
-              <ChevronDown size={12} style={{ position: 'absolute', left: 8, top: '50%', transform: 'translateY(-50%)', color: ROLE_META[gd.role].color, pointerEvents: 'none' }} />
-              <select value={gd.role}
+              <ChevronDown size={12} style={{ position: 'absolute', left: 8, top: '50%', transform: 'translateY(-50%)', color: roleMeta.color, pointerEvents: 'none' }} />
+              <select value={ROLE_META[gd.role] ? gd.role : ''}
                 onChange={e => setGradeField(activeGrade, 'role', e.target.value as GradeInfo['role'])}
                 style={{
                   WebkitAppearance: 'none', MozAppearance: 'none', appearance: 'none',
                   border: 'none', outline: 'none', padding: '6px 20px 6px 26px', minWidth: 130,
                   fontSize: 12, fontWeight: 700, textAlign: 'center', fontFamily: 'inherit', cursor: 'pointer',
-                  background: ROLE_META[gd.role].bg, color: ROLE_META[gd.role].color,
+                  background: roleMeta.bg, color: roleMeta.color,
                 }}>
                 {ROLE_DROPDOWN_OPTIONS.map(v => <option key={v} value={v} style={{ background: '#fff', color: 'var(--text)' }}>{ROLE_META[v].label}</option>)}
               </select>
@@ -241,9 +248,9 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
             // select 대신 같은 스타일의 일반 텍스트로 보여준다 (색이 연해지는 문제 방지)
             <span style={{
               padding: '6px 20px', minWidth: 130, fontSize: 12, fontWeight: 700, textAlign: 'center',
-              background: ROLE_META[gd.role].bg, color: ROLE_META[gd.role].color,
+              background: roleMeta.bg, color: roleMeta.color,
             }}>
-              {ROLE_META[gd.role].label}
+              {roleMeta.label}
             </span>
           )}
           <div style={{ flex: 1, background: '#fff' }} />
@@ -269,13 +276,13 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
                   <span style={{ fontSize: 20, fontWeight: 800 }}>{cur.name}</span>
                 )}
                 {editMode ? (
-                  <select value={curEnrollStatus}
+                  <select value={ENROLL_STATUS_META[curEnrollStatus] ? curEnrollStatus : '재학'}
                     onChange={e => { const v = e.target.value as typeof curEnrollStatus; setField('enrollStatus', v); setField('enrolled', v === '재학'); }}
-                    style={{ padding: '2px 6px', borderRadius: 6, fontSize: 11.5, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', border: `1px solid ${ENROLL_STATUS_META[curEnrollStatus].color}`, background: ENROLL_STATUS_META[curEnrollStatus].bg, color: ENROLL_STATUS_META[curEnrollStatus].color }}>
+                    style={{ padding: '2px 6px', borderRadius: 6, fontSize: 11.5, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', border: `1px solid ${enrollMeta.color}`, background: enrollMeta.bg, color: enrollMeta.color }}>
                     {(['재학', '전학', '유예', '졸업'] as const).map(s => <option key={s} value={s}>{s}</option>)}
                   </select>
                 ) : (
-                  <span style={{ padding: '2px 9px', borderRadius: 6, fontSize: 11.5, fontWeight: 700, background: ENROLL_STATUS_META[curEnrollStatus].bg, color: ENROLL_STATUS_META[curEnrollStatus].color }}>{curEnrollStatus}</span>
+                  <span style={{ padding: '2px 9px', borderRadius: 6, fontSize: 11.5, fontWeight: 700, background: enrollMeta.bg, color: enrollMeta.color }}>{curEnrollStatus}</span>
                 )}
               </div>
               {editMode ? (
