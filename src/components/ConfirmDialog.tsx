@@ -6,24 +6,30 @@ import ActionButton from './ActionButton';
 
 interface Props {
   open: boolean;
+  title?: string;
   message: string;
+  barColor?: string;
   confirmLabel?: string;
   cancelLabel?: string;
   onConfirm: () => void;
   onCancel: () => void;
 }
 
-const ConfirmDialog: React.FC<Props> = ({ open, message, confirmLabel = '확인', cancelLabel = '취소', onConfirm, onCancel }) => {
+const ConfirmDialog: React.FC<Props> = ({ open, title = '알림', message, barColor = '#2A6EF0', confirmLabel = '확인', cancelLabel = '취소', onConfirm, onCancel }) => {
   if (!open) return null;
   return (
     <div onClick={onCancel}
       style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', zIndex: 4000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <div onClick={e => e.stopPropagation()}
-        style={{ background: '#fff', borderRadius: 18, padding: '28px 26px 22px', width: 360, boxShadow: '0 12px 40px rgba(0,0,0,.22)', display: 'flex', flexDirection: 'column', gap: 20 }}>
-        <div style={{ fontSize: 15.5, color: 'var(--text)', lineHeight: 1.5, textAlign: 'center', whiteSpace: 'pre-line' }}>{message}</div>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <ActionButton variant="secondary" onClick={onCancel} style={{ flex: 1, justifyContent: 'center' }}>{cancelLabel}</ActionButton>
+        style={{ background: '#fff', borderRadius: 18, width: 360, boxShadow: '0 12px 40px rgba(0,0,0,.22)', overflow: 'hidden' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '16px 20px', borderBottom: '1px solid #F0F1F5' }}>
+          <div style={{ width: 5, height: 18, background: barColor, borderRadius: 3 }} />
+          <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)' }}>{title}</span>
+        </div>
+        <div style={{ padding: '22px 24px', fontSize: 15, color: 'var(--text)', lineHeight: 1.6, textAlign: 'center', whiteSpace: 'pre-line' }}>{message}</div>
+        <div style={{ display: 'flex', gap: 8, padding: '0 20px 20px' }}>
           <ActionButton variant="warning" onClick={onConfirm} style={{ flex: 1, justifyContent: 'center' }}>{confirmLabel}</ActionButton>
+          <ActionButton variant="secondary" onClick={onCancel} style={{ flex: 1, justifyContent: 'center' }}>{cancelLabel}</ActionButton>
         </div>
       </div>
     </div>
