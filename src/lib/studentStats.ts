@@ -6,13 +6,13 @@ import { computeHouseholdQualLabel } from './householdQual';
 
 export interface StudentStats {
   total: number; 기초: number; 한부모: number; 차상위: number; 중위60: number;
-  학교장: number; 잠재적지원대상: number; 계: number;
+  학교장: number; 잠재적지원대상: number; 일반: number; 계: number;
   남일반: number; 남우선: number; 여일반: number; 여우선: number;
 }
 
 const EMPTY_STATS: StudentStats = {
   total: 0, 기초: 0, 한부모: 0, 차상위: 0, 중위60: 0,
-  학교장: 0, 잠재적지원대상: 0, 계: 0,
+  학교장: 0, 잠재적지원대상: 0, 일반: 0, 계: 0,
   남일반: 0, 남우선: 0, 여일반: 0, 여우선: 0,
 };
 
@@ -35,11 +35,13 @@ export function computeStudentStats(students: Student[]): StudentStats {
   const 계 = 기초 + 한부모 + 차상위 + 중위60;
   // 학교장 추천 (가구자격 텍스트가 "담임추천"인 경우도 학교장 추천으로 인식됨 — computeHouseholdQualLabel 참고)
   const 학교장 = en.filter(s => s.welfare_학교장 || hq(s) === '학교장').length;
+  // 기초/한부모/차상위/중위60%/잠재적지원대상/학교장 어디에도 해당하지 않는 학생 = 일반 학생
+  const 일반 = en.length - (기초 + 한부모 + 차상위 + 중위60 + 잠재적지원대상 + 학교장);
   const 남일반 = en.filter(s => s.gender === '남' && !hasWelfare(s)).length;
   const 남우선 = en.filter(s => s.gender === '남' && hasWelfare(s)).length;
   const 여일반 = en.filter(s => s.gender === '여' && !hasWelfare(s)).length;
   const 여우선 = en.filter(s => s.gender === '여' && hasWelfare(s)).length;
-  return { total: en.length, 기초, 한부모, 차상위, 중위60, 학교장, 잠재적지원대상, 계, 남일반, 남우선, 여일반, 여우선 };
+  return { total: en.length, 기초, 한부모, 차상위, 중위60, 학교장, 잠재적지원대상, 일반, 계, 남일반, 남우선, 여일반, 여우선 };
 }
 
 async function loadOwnStudents(): Promise<Student[]> {

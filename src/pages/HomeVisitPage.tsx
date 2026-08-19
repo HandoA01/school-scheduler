@@ -36,7 +36,12 @@ const MONTHS = ['3월','4월','5월','6월','7월','8월','9월','10월','11월'
 
 // ─── 메인 컴포넌트 ────────────────────────────────────────────────────────────
 
-const HomeVisitPage: React.FC = () => {
+interface Props {
+  openRecordId?: string | null;
+  onOpened?: () => void;
+}
+
+const HomeVisitPage: React.FC<Props> = ({ openRecordId, onOpened }) => {
   const [records, setRecords]     = useState<HomeVisitRecord[]>([]);
   const [students, setStudents]   = useState<Student[]>([]);
   const [loading, setLoading]     = useState(true);
@@ -64,6 +69,14 @@ const HomeVisitPage: React.FC = () => {
   };
 
   useEffect(() => { loadData(); }, []);
+
+  // 학생세부정보의 "가정방문 기록지 > 이동" 버튼으로 진입했을 때, 해당 기록을 자동으로 연다
+  useEffect(() => {
+    if (!openRecordId || loading) return;
+    const target = records.find(r => r.id === openRecordId);
+    if (target) setEditingRecord(target);
+    onOpened?.();
+  }, [openRecordId, loading, records]);
 
   const filtered = useMemo(() => records.filter(r => {
     const isEnrolled = r.enrolled !== false;

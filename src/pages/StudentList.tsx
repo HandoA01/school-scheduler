@@ -64,7 +64,11 @@ const StatCard: React.FC<{ label: string; value: number; minWidth?: number }> = 
 
 // ─── 메인 컴포넌트 ────────────────────────────────────────────────────────────
 
-const StudentList: React.FC = () => {
+interface Props {
+  onNavigateToHomeVisit?: (recordId: string) => void;
+}
+
+const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
   const [students, setStudents]       = useState<Student[]>([]);
   const [programParticipants, setProgramParticipants] = useState<Record<string, number>>({});
 
@@ -419,9 +423,10 @@ const StudentList: React.FC = () => {
             <StatCard label={"법정\n차상위"} value={stat.차상위} />
             <StatCard label={"중위소득\n60% 이하"} value={stat.중위60} />
           </StatGroup>
-          <StatGroup title="비법정대상자" grow={2} minWidth={123}>
+          <StatGroup title="비법정대상자" grow={3} minWidth={184}>
             <StatCard label={"학교장\n추천"} value={stat.학교장} />
             <StatCard label={"잠재적\n지원대상"} value={stat.잠재적지원대상} />
+            <StatCard label={"일반\n학생"} value={stat.일반} />
           </StatGroup>
           <StatGroup title="가정유형(일반 포함)" grow={4} minWidth={229}>
             <StatCard label={"한부모\n가정"} value={stat.hh한부모} />
@@ -513,6 +518,7 @@ const StudentList: React.FC = () => {
           studentId={selectedStudentId}
           onBack={() => setSelectedStudentId(null)}
           onUpdated={loadStudents}
+          onNavigateToHomeVisit={onNavigateToHomeVisit}
         />
       )}
       {showCreateModal && (

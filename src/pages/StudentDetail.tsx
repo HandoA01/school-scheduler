@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { auth } from '../firebase';
 import { readData, writeData } from '../lib/storage';
 import { printSection } from '../lib/print';
-import type { Student, GradeInfo, StudentDetailExtra, CounselingRecord, TeacherRosterEntry } from '../types';
+import type { Student, GradeInfo, StudentDetailExtra, CounselingRecord, HomeVisitRecord, TeacherRosterEntry } from '../types';
 import { loadTeacherRoster, upsertTeacherRosterEntry } from '../lib/teacherRoster';
 import { EMPTY_GRADE_INFO, EMPTY_DETAIL } from '../constants/student';
 import { cardS, type FullStudent } from './studentDetail/common';
@@ -17,7 +17,6 @@ import { MonitoringRoundCard, MidCheckReportCard } from './studentDetail/MidChec
 import { CaseProgressCard, ProgressReferenceCard, CloseReportCard } from './studentDetail/EvalSection';
 import type { ProgramRecord } from '../constants/program';
 import type { ResourceRecord } from '../constants/resource';
-import FilePreviewModal from '../components/FilePreviewModal';
 import ActionButton from '../components/ActionButton';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { loadWelfareServiceItems, groupByCategory } from '../lib/welfareServiceItems';
@@ -30,6 +29,7 @@ interface Props {
   onBack: () => void;
   onUpdated: (saved?: FullStudent) => void;
   initialName?: string; // 신규 학생 입력 모드에서 이름을 미리 채워둘 때 사용
+  onNavigateToHomeVisit?: (recordId: string) => void; // 가정방문 기록지 '이동' 버튼 - 가정방문 페이지로 이동해 해당 기록을 연다
 }
 
 const EMPTY_NEW_STUDENT = (): FullStudent => ({
@@ -65,7 +65,7 @@ const ROLE_PAGE_TABS: Array<{ key: PageTab; label: string }> = [
 
 // ─── 메인 컴포넌트 ───────────────────────────────────────────────────────────────
 
-export default function StudentDetail({ studentId, onBack, onUpdated, initialName }: Props) {
+export default function StudentDetail({ studentId, onBack, onUpdated, initialName, onNavigateToHomeVisit }: Props) {
   const isNew = studentId === null;
   const [record, setRecord]   = useState<FullStudent | null>(null);
   const [draft, setDraft]     = useState<FullStudent | null>(null);
@@ -76,6 +76,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
   const [resources, setResources] = useState<ResourceRecord[]>([]);
   const [programs, setPrograms]   = useState<ProgramRecord[]>([]);
   const [counseling, setCounseling] = useState<CounselingRecord[]>([]);
+  const [homeVisits, setHomeVisits] = useState<HomeVisitRecord[]>([]);
   const [studentDirectory, setStudentDirectory] = useState<FullStudent[]>([]);
   const [welfareCategories, setWelfareCategories] = useState<{ label: string; items: string[] }[]>([]);
   const [teacherRoster, setTeacherRoster] = useState<TeacherRosterEntry[]>([]);
@@ -83,17 +84,17 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
   const [activeGrade, setActiveGrade]     = useState(1);
   const [familyTab, setFamilyTab]         = useState('가족관계');
   const [pageTab, setPageTab]             = useState<PageTab>('basic');
-  const [previewFile, setPreviewFile]     = useState<{ id: string; name: string; storedPath: string } | null>(null);
 
   const load = async () => {
     const uid = auth.currentUser?.uid;
     if (!uid) return;
     setLoading(true);
-    const [allStudents, allRes, allProgs, allCouns, welfareItems, roster] = await Promise.all([
+    const [allStudents, allRes, allProgs, allCouns, allVisits, welfareItems, roster] = await Promise.all([
       readData<FullStudent>('students.json'),
       readData<ResourceRecord & { userId: string }>('resources.json'),
       readData<ProgramRecord>('programs.json'),
       readData<CounselingRecord>('counseling.json'),
+      readData<HomeVisitRecord>('homeVisit.json'),
       loadWelfareServiceItems(uid),
       loadTeacherRoster(uid),
     ]);
@@ -111,6 +112,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
       setResources([]);
       setPrograms([]);
       setCounseling([]);
+      setHomeVisits([]);
       setLoading(false);
       return;
     }
@@ -121,6 +123,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
     setResources(allRes.filter(r => (r.userId === uid || r.userId === '') && r.studentId === studentId));
     setPrograms(allProgs.filter(p => (p.userId === uid || p.userId === '') && p.participantStudentIds?.includes(studentId)));
     setCounseling(allCouns.filter(c => c.userId === uid && found && c.studentName === found.name));
+    setHomeVisits(allVisits.filter(v => v.userId === uid && found && v.studentName === found.name));
     setLoading(false);
   };
 
@@ -152,6 +155,8 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
         studentPhone: curGd.studentPhone ?? '',
         cls: curGd.class != null ? String(curGd.class) : (draft.cls ?? ''),
         num: curGd.number != null ? String(curGd.number) : (draft.num ?? ''),
+        // 학생목록의 "현황요약" 열은 기본정보 영역 비고칸 내용을 그대로 보여준다
+        summary: draft.detail?.note ?? '',
         detail: {
           ...EMPTY_DETAIL(),
           ...draft.detail,
@@ -376,7 +381,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
             teacherRoster={teacherRoster} onTeacherRosterUpsert={handleTeacherRosterUpsert}
           />
 
-          <FamilyAreaCard detail={detail} editMode={editMode} setDetail={setDetail} familyTab={familyTab} setFamilyTab={setFamilyTab} setPreviewFile={setPreviewFile} />
+          <FamilyAreaCard detail={detail} editMode={editMode} setDetail={setDetail} familyTab={familyTab} setFamilyTab={setFamilyTab} homeVisits={homeVisits} onNavigateToHomeVisit={onNavigateToHomeVisit} />
 
           <SchoolRegionServiceCard counseling={counseling} programs={programs} resources={resources} studentId={studentId} />
 
@@ -476,7 +481,6 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
         )}
       </div>
 
-      {previewFile && <FilePreviewModal file={previewFile as any} onClose={() => setPreviewFile(null)} />}
       <ConfirmDialog open={showCloseWarn} title={isNew ? '학생 신규입력' : '학생세부정보'} confirmVariant="primary"
         message={'저장하지 않은 내용이 있습니다.\n닫으시겠습니까?'}
         onConfirm={() => { setShowCloseWarn(false); onBack(); }}

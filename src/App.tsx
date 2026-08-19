@@ -32,6 +32,8 @@ function App() {
   const [loading, setLoading]       = useState(true);
   const [activePage, setActivePage] = useState('home');
   const [profile, setProfile]       = useState<UserProfile | null>(null);
+  const [homeVisitOpenId, setHomeVisitOpenId] = useState<string | null>(null);
+  const goToHomeVisit = (recordId: string) => { setHomeVisitOpenId(recordId); setActivePage('students-visit'); };
   const loadSchedules = useScheduleStore((state) => state.loadSchedules);
   useZoomControl();
 
@@ -94,13 +96,13 @@ function App() {
       // 학생관리
       case 'students':
       case 'students-info':
-        return <StudentList />;
+        return <StudentList onNavigateToHomeVisit={goToHomeVisit} />;
       case 'students-counsel':
         return <CounselingPage />;
       case 'students-resource':
         return <ResourceLinkagePage />;
       case 'students-visit':
-        return <HomeVisitPage />;
+        return <HomeVisitPage openRecordId={homeVisitOpenId} onOpened={() => setHomeVisitOpenId(null)} />;
       case 'students-service-status':
         return <WelfareServiceStatusPage />;
 
