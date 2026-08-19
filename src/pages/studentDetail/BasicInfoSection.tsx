@@ -2,7 +2,6 @@ import React, { useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Users, ChevronDown } from 'lucide-react';
 import RemoveButton from '../../components/RemoveButton';
-import ActionButton from '../../components/ActionButton';
 import type { Student, GradeInfo, FamilyMember, StudentDetailExtra, TeacherRosterEntry, HomeVisitRecord } from '../../types';
 import {
   cardS, inputS, labelS, thL, tdL, grayBoxS, formatPhone,
@@ -694,9 +693,9 @@ export const FamilyAreaCard: React.FC<FamilyAreaCardProps> = ({ detail, editMode
           <tr>
             <td style={tdL}>{homeVisits.length}건</td>
             <td style={tdL}>{latestVisit?.date || '—'}</td>
-            <td style={{ ...tdL, padding: 4 }}>
-              <ActionButton variant="secondary" onClick={() => latestVisit && onNavigateToHomeVisit?.(latestVisit.id)} disabled={!latestVisit}
-                style={{ width: '100%', padding: '5px 0', fontSize: 12.5, whiteSpace: 'nowrap' }}>이동</ActionButton>
+            <td style={tdL}>
+              <span onClick={() => latestVisit && onNavigateToHomeVisit?.(latestVisit.id)}
+                style={{ fontWeight: 700, color: latestVisit ? '#2A6EF0' : 'var(--text-muted)', cursor: latestVisit ? 'pointer' : 'default' }}>이동</span>
             </td>
           </tr>
         </tbody>
