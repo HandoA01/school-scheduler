@@ -417,6 +417,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
                   computedHouseholdQual={computedHouseholdQual} computedFamilyType={computedFamilyType} computedGuardianRelation={computedGuardianRelation}
                   autoProgramCount={autoProgramCount} autoScholarshipCount={autoScholarshipCount}
                   gradeNums={gradeNums} gradeData={gradeData} gradeYear={gradeYear}
+                  showReferral={false}
                 />
                 <ConsentCard />
                 <PlanAttachmentCard />
@@ -446,6 +447,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
                 computedHouseholdQual={computedHouseholdQual} computedFamilyType={computedFamilyType} computedGuardianRelation={computedGuardianRelation}
                 autoProgramCount={autoProgramCount} autoScholarshipCount={autoScholarshipCount}
                 gradeNums={gradeNums} gradeData={gradeData} gradeYear={gradeYear}
+                showReferral={false}
               />
               <MonitoringRoundCard />
             </div>
@@ -462,6 +464,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
                 computedHouseholdQual={computedHouseholdQual} computedFamilyType={computedFamilyType} computedGuardianRelation={computedGuardianRelation}
                 autoProgramCount={autoProgramCount} autoScholarshipCount={autoScholarshipCount}
                 gradeNums={gradeNums} gradeData={gradeData} gradeYear={gradeYear}
+                showReferral={false}
               />
               <CaseProgressCard />
               <ProgressReferenceCard />
