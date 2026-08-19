@@ -4,6 +4,7 @@ import PageTitle from '../components/PageTitle';
 import LabelBox from '../components/LabelBox';
 import ActionButton from '../components/ActionButton';
 import SectionCard from '../components/SectionCard';
+import ConfirmDialog from '../components/ConfirmDialog';
 import { CheckBtn, SearchInput } from '../components/search/SearchControls';
 import RegionResourceTable from '../components/regionResource/RegionResourceTable';
 import { normalizeRegion } from '../lib/normalize';
@@ -94,6 +95,7 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
   // 구분 구성
   const [showAddCategory, setShowAddCategory] = useState(false);
   const [newCategoryLabel, setNewCategoryLabel] = useState('');
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const handleAddCategory = async () => {
     const label = newCategoryLabel.trim();
@@ -122,10 +124,7 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
     await updateRegionResource(id, full);
   };
 
-  const handleDeleteRow = async (id: string) => {
-    if (!confirm('이 자원을 삭제할까요? 같은 지역의 모든 담당자에게 영향을 줍니다.')) return;
-    await deleteRegionResource(id);
-  };
+  const handleDeleteRow = (id: string) => setConfirmDeleteId(id);
 
   if (!region) {
     return (
@@ -232,6 +231,10 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
           onAddRow={handleAddRow}
         />
       )}
+      <ConfirmDialog open={confirmDeleteId !== null} title="지역 공유자원"
+        message={'이 자원을 삭제할까요?\n같은 지역의 모든 담당자에게 영향을 줍니다.'}
+        onConfirm={() => { if (confirmDeleteId) deleteRegionResource(confirmDeleteId); setConfirmDeleteId(null); }}
+        onCancel={() => setConfirmDeleteId(null)} />
     </div>
   );
 };

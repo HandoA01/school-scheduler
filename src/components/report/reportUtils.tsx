@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import type { DateRange } from '../../types';
 import ActionButton from '../ActionButton';
+import ConfirmDialog from '../ConfirmDialog';
 
 // ─── 공통 색상 상수 ───────────────────────────────────────────────────────────
 
@@ -35,19 +36,23 @@ export const SectionTitle: React.FC<{ children: React.ReactNode }> = ({ children
 );
 
 export const PdfSaveButton: React.FC = () => {
+  const [alertMsg, setAlertMsg] = useState<string | null>(null);
+
   const handleSavePDF = async () => {
     if (!(window as any).electron?.savePDF) {
-      alert('PDF 저장은 앱에서만 지원됩니다.');
+      setAlertMsg('PDF 저장은 앱에서만 지원됩니다.');
       return;
     }
     const result = await (window as any).electron.savePDF();
-    if (result?.success) alert(`PDF 저장 완료!\n${result.filePath}`);
-    else if (!result?.canceled) alert('PDF 저장 실패: ' + result?.error);
+    if (result?.success) setAlertMsg(`PDF 저장 완료!\n${result.filePath}`);
+    else if (!result?.canceled) setAlertMsg('PDF 저장 실패: ' + result?.error);
   };
 
   return (
     <div style={{ position: 'absolute', top: 0, right: 0 }}>
       <ActionButton variant="primary" onClick={handleSavePDF}>📄 PDF로 저장</ActionButton>
+      <ConfirmDialog open={alertMsg !== null} title="PDF 저장" hideCancel
+        message={alertMsg ?? ''} onConfirm={() => setAlertMsg(null)} />
     </div>
   );
 };

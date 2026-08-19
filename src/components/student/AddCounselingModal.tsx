@@ -210,16 +210,17 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
 
   // 피커 열림 상태
   const [openPicker, setOpenPicker] = useState<'from' | 'to' | null>(null);
+  const [validationAlert, setValidationAlert] = useState<string | null>(null);
 
   // 저장 검증 + 실제 쓰기. 성공하면 true.
   const saveToStorage = async (): Promise<boolean> => {
-    if (!form.studentName || !form.date) { alert('날짜와 이름은 필수입니다.'); return false; }
+    if (!form.studentName || !form.date) { setValidationAlert('날짜와 이름은 필수입니다.'); return false; }
     if (!students.some(s => s.name === form.studentName)) {
-      alert('학생정보에 등록되지 않은 학생입니다.\n학생 검색 목록에서 학생을 선택해주세요.');
+      setValidationAlert('학생정보에 등록되지 않은 학생입니다.\n학생 검색 목록에서 학생을 선택해주세요.');
       return false;
     }
     // relations가 비어있으면 상담일지 목록 필터에서 걸러져 저장은 됐는데 안 보이는 것처럼 느껴짐 - 필수값으로 막는다
-    if (form.relations.length === 0) { alert('상담대상을 선택해주세요.'); return false; }
+    if (form.relations.length === 0) { setValidationAlert('상담대상을 선택해주세요.'); return false; }
     const uid = auth.currentUser?.uid;
     if (!uid) return false;
     setSaving(true);
@@ -490,6 +491,8 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
         message={'저장하지 않은 변경사항이 있습니다.\n닫으시겠습니까?'}
         onConfirm={() => { setShowCloseWarn(false); onClose(); }}
         onCancel={() => setShowCloseWarn(false)} />
+      <ConfirmDialog open={validationAlert !== null} title="상담기록" hideCancel
+        message={validationAlert ?? ''} onConfirm={() => setValidationAlert(null)} />
     </Modal>
   );
 }

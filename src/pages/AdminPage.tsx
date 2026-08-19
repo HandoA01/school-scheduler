@@ -12,6 +12,7 @@ import UsersSection from './admin/UsersSection';
 import HandoverSection from './admin/HandoverSection';
 import DeletionSection from './admin/DeletionSection';
 import PageTitle from '../components/PageTitle';
+import ConfirmDialog from '../components/ConfirmDialog';
 
 type Tab = 'pending' | 'approved' | 'handoverRequests' | 'handoverCompleted' | 'deletion';
 
@@ -70,13 +71,17 @@ const AdminPage: React.FC = () => {
     setActionLoading(null);
   };
 
-  const handleReject = async (uid: string) => {
-    if (!confirm('이 회원가입 신청을 거절하고 계정을 삭제할까요?')) return;
-    setActionLoading(uid + '_reject');
-    await deleteDoc(doc(db, 'users', uid));
-    await fetchUsers();
-    setActionLoading(null);
-  };
+  const [confirmAction, setConfirmAction] = useState<{ message: string; run: () => void } | null>(null);
+
+  const handleReject = (uid: string) => setConfirmAction({
+    message: '이 회원가입 신청을 거절하고 계정을 삭제할까요?',
+    run: async () => {
+      setActionLoading(uid + '_reject');
+      await deleteDoc(doc(db, 'users', uid));
+      await fetchUsers();
+      setActionLoading(null);
+    },
+  });
 
   const handleRoleChange = async (uid: string, newRole: string) => {
     setActionLoading(uid + '_role');
@@ -95,21 +100,25 @@ const AdminPage: React.FC = () => {
     setActionLoading(null);
   };
 
-  const handleSoftDelete = async (uid: string, name: string) => {
-    if (!confirm(`${name} 계정을 삭제 처리할까요? 계정 정보는 데이터 무결성을 위해 보관되며, 목록에서만 제외됩니다.`)) return;
-    setActionLoading(uid + '_softdelete');
-    await updateDoc(doc(db, 'users', uid), { deleted: true, deletedAt: new Date().toISOString(), approved: false });
-    await fetchUsers();
-    setActionLoading(null);
-  };
+  const handleSoftDelete = (uid: string, name: string) => setConfirmAction({
+    message: `${name} 계정을 삭제 처리할까요?\n계정 정보는 데이터 무결성을 위해 보관되며, 목록에서만 제외됩니다.`,
+    run: async () => {
+      setActionLoading(uid + '_softdelete');
+      await updateDoc(doc(db, 'users', uid), { deleted: true, deletedAt: new Date().toISOString(), approved: false });
+      await fetchUsers();
+      setActionLoading(null);
+    },
+  });
 
-  const handleHardDelete = async (uid: string, name: string) => {
-    if (!confirm(`${name} 계정을 완전히 삭제할까요? 이 작업은 되돌릴 수 없습니다.`)) return;
-    setActionLoading(uid + '_harddelete');
-    await deleteDoc(doc(db, 'users', uid));
-    await fetchUsers();
-    setActionLoading(null);
-  };
+  const handleHardDelete = (uid: string, name: string) => setConfirmAction({
+    message: `${name} 계정을 완전히 삭제할까요?\n이 작업은 되돌릴 수 없습니다.`,
+    run: async () => {
+      setActionLoading(uid + '_harddelete');
+      await deleteDoc(doc(db, 'users', uid));
+      await fetchUsers();
+      setActionLoading(null);
+    },
+  });
 
   const handleApproveHandover = async (id: string) => {
     setHandoverActionId(id + '_approve');
@@ -118,13 +127,15 @@ const AdminPage: React.FC = () => {
     setHandoverActionId(null);
   };
 
-  const handleRejectHandover = async (id: string) => {
-    if (!confirm('이 인수인계 요청을 반려할까요? 다시 받기 대기 상태로 돌아갑니다.')) return;
-    setHandoverActionId(id + '_reject');
-    await rejectHandover(id);
-    await fetchHandovers();
-    setHandoverActionId(null);
-  };
+  const handleRejectHandover = (id: string) => setConfirmAction({
+    message: '이 인수인계 요청을 반려할까요?\n다시 받기 대기 상태로 돌아갑니다.',
+    run: async () => {
+      setHandoverActionId(id + '_reject');
+      await rejectHandover(id);
+      await fetchHandovers();
+      setHandoverActionId(null);
+    },
+  });
 
   const tabs: { key: Tab; label: string; count: number }[] = [
     { key: 'pending', label: '승인 대기', count: pendingRows.length },
@@ -195,6 +206,10 @@ const AdminPage: React.FC = () => {
       ) : (
         <DeletionSection rows={deletionRows} actionLoading={actionLoading} onHardDelete={handleHardDelete} />
       )}
+
+      <ConfirmDialog open={!!confirmAction} title="어드민" message={confirmAction?.message ?? ''}
+        onConfirm={() => { confirmAction?.run(); setConfirmAction(null); }}
+        onCancel={() => setConfirmAction(null)} />
     </div>
   );
 };

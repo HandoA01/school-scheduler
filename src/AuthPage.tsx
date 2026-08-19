@@ -10,6 +10,7 @@ import { doc, setDoc, getDoc } from "firebase/firestore";
 import { normalizeSchool } from "./lib/normalize";
 import { getAutoLogin, setAutoLogin, applyAutoLoginPersistence } from "./lib/autoLogin";
 import boksilLogo from "./assets/boksil_logo.svg";
+import ConfirmDialog from "./components/ConfirmDialog";
 
 type Page = "login" | "signup" | "reset";
 interface LoginForm { id: string; password: string; }
@@ -202,6 +203,7 @@ function SignupPanel({ onGoLogin }: { onGoLogin: () => void }) {
   const [form, setForm] = useState<SignupForm>({ name: "", region: "", school: "", id: "", email: "", password: "" });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [signupDone, setSignupDone] = useState(false);
   const set = (k: keyof SignupForm) => (v: string) => setForm(f => ({ ...f, [k]: v }));
 
   const handleSignup = async () => {
@@ -215,8 +217,7 @@ function SignupPanel({ onGoLogin }: { onGoLogin: () => void }) {
       if (idTaken.exists()) { setError("이미 사용 중인 아이디입니다."); setLoading(false); return; }
       const cred = await createUserWithEmailAndPassword(auth, form.email, form.password);
       await firebaseSignup(form, cred.user.uid);
-      alert(`회원가입 완료! ${form.name} 선생님, 환영합니다 🎉\n관리자 승인 후 이용 가능합니다.`);
-      onGoLogin();
+      setSignupDone(true);
     } catch (err) { setError(`오류: ${(err as any).message}`); }
     finally { setLoading(false); }
   };
@@ -250,6 +251,9 @@ function SignupPanel({ onGoLogin }: { onGoLogin: () => void }) {
         <div style={s.dividerLine} /><span style={s.dividerText}>또는</span><div style={s.dividerLine} />
       </div>
       <p style={s.switchText}>계정이 있으신가요?&nbsp;<span onClick={onGoLogin} style={s.link}>로그인</span></p>
+      <ConfirmDialog open={signupDone} title="회원가입" confirmVariant="primary" hideCancel
+        message={`회원가입 완료! ${form.name} 선생님, 환영합니다 🎉\n관리자 승인 후 이용 가능합니다.`}
+        onConfirm={() => { setSignupDone(false); onGoLogin(); }} />
     </div>
   );
 }

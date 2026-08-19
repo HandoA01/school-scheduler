@@ -6,6 +6,7 @@ import { VISIT_TYPE_OPTIONS, INTERVIEW_TARGET_OPTIONS, VISIT_LOCATION_OPTIONS, E
 import CalendarPicker from '../components/CalendarPicker';
 import TimeRangePicker, { calcDuration } from '../components/TimeRangePicker';
 import ActionButton from '../components/ActionButton';
+import ConfirmDialog from '../components/ConfirmDialog';
 import {
   AttachmentsField, HousingSection, SitePhotosField, BedtimeSection,
   AfterSchoolSection, MealSection, MealRatingChips, FamilySection, OpinionSection, ResultActionsSection,
@@ -124,8 +125,10 @@ export default function HomeVisitDetail({ onClose, onSaved, students, allRecords
   const [openPicker, setOpenPicker] = useState<'from' | 'to' | null>(null);
   const duration = calcDuration(form.timeFrom, form.timeTo);
 
+  const [validationAlert, setValidationAlert] = useState<string | null>(null);
+
   const handleSave = async () => {
-    if (!form.studentName || !form.date) return alert('학생 이름과 방문일시는 필수입니다.');
+    if (!form.studentName || !form.date) { setValidationAlert('학생 이름과 방문일시는 필수입니다.'); return; }
     const uid = auth.currentUser?.uid;
     if (!uid) return;
     setSaving(true);
@@ -378,6 +381,8 @@ export default function HomeVisitDetail({ onClose, onSaved, students, allRecords
           </div>
         </div>
       </div>
+      <ConfirmDialog open={validationAlert !== null} title="가정방문" hideCancel
+        message={validationAlert ?? ''} onConfirm={() => setValidationAlert(null)} />
     </div>
   );
 }
