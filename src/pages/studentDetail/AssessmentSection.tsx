@@ -240,12 +240,14 @@ interface StudentSummaryCardProps extends AssessmentSectionProps {
   gradeYear: (g: number) => number;
   /** 의뢰 및 접수 경위를 함께 보일지. 사정 탭에서만 true (계획·중간점검·종결 탭은 기본 학생정보만 사용) */
   showReferral?: boolean;
+  /** 학년도·학년·반·담임교사·가구자격 표를 보일지. 사정 탭에서만 true */
+  showGradeTable?: boolean;
 }
 
 export const StudentSummaryCard: React.FC<StudentSummaryCardProps> = ({
   detail, editMode, setDetail, cur, gd, age, studentDirectory, studentId,
   computedHouseholdQual, computedFamilyType, computedGuardianRelation, autoProgramCount, autoScholarshipCount,
-  gradeNums, gradeData, gradeYear, showReferral = true,
+  gradeNums, gradeData, gradeYear, showReferral = true, showGradeTable = true,
 }) => (
   <div style={cardS}>
     <CardTitle>1. 기본 학생정보</CardTitle>
@@ -287,6 +289,7 @@ export const StudentSummaryCard: React.FC<StudentSummaryCardProps> = ({
           </div>
         </div>
 
+        {showGradeTable && (
         <table style={{ borderCollapse: 'collapse', flex: 1.1, height: 'fit-content', border: '1px solid #E7E7ED' }}>
           <thead>
             <tr>
@@ -310,6 +313,7 @@ export const StudentSummaryCard: React.FC<StudentSummaryCardProps> = ({
             })}
           </tbody>
         </table>
+        )}
       </div>
 
       {detail.statusTags.length > 0 && (
