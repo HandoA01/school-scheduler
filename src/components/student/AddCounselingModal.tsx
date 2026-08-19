@@ -10,6 +10,7 @@ import {
 import CalendarPicker from '../CalendarPicker';
 import ActionButton from '../ActionButton';
 import Modal from '../Modal';
+import ConfirmDialog from '../ConfirmDialog';
 
 interface Props {
   onClose: () => void;
@@ -269,8 +270,9 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
   // 다른 기록을 "보는 중"일 때는 화면에 보이는 게 내가 쓰던 초안이 아니라 savedForm에 따로 보관돼 있음
   const effectiveForm = viewingRecord ? (savedForm ?? initialForm) : form;
   const isDirty = JSON.stringify(effectiveForm) !== JSON.stringify(initialForm);
+  const [showCloseWarn, setShowCloseWarn] = useState(false);
   const handleClose = () => {
-    if (isDirty && !confirm('저장하지 않은 변경사항이 있습니다. 닫으시겠습니까?')) return;
+    if (isDirty) { setShowCloseWarn(true); return; }
     onClose();
   };
 
@@ -484,6 +486,10 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
             );
           })()}
         </div>
+      <ConfirmDialog open={showCloseWarn} message="저장하지 않은 변경사항이 있습니다.\n닫으시겠습니까?"
+        confirmLabel="닫기" cancelLabel="취소"
+        onConfirm={() => { setShowCloseWarn(false); onClose(); }}
+        onCancel={() => setShowCloseWarn(false)} />
     </Modal>
   );
 }
