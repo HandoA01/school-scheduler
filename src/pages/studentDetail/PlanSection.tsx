@@ -127,13 +127,14 @@ export const ServiceCountCard: React.FC = () => (
 /* ── 5. 과정 기록지 ── */
 const PROCESS_SUMMARY_COLS = ['학습 및 진로', '문화체험', '심리정서', '보건의료', '생활지원', '가족지원', '경제지원', '지역자원연계', '기타'];
 
-export const ProcessLogCard: React.FC = () => {
+/** fill: 남는 세로 공간을 표가 채우게 한다 (옆 열이 더 길 때 빈 공간이 남지 않도록) */
+export const ProcessLogCard: React.FC<{ fill?: boolean }> = ({ fill = false }) => {
   const [status, setStatus] = useState('진행중');
   return (
-    <div style={{ ...cardS, border: '1.5px solid #2A6EF0' }}>
+    <div style={{ ...cardS, border: '1.5px solid #2A6EF0', ...(fill ? { flex: 1, minHeight: 0 } : null) }}>
       <CardTitle right={<StatusPills value={status} onChange={setStatus} />}>5. 과정 기록지 (Process Log)</CardTitle>
 
-      <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed' }}>
+      <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed', ...(fill ? { flex: 1, height: 1 } : null) }}>
         <colgroup><col style={{ width: 96 }} /><col style={{ width: 84 }} /><col /><col style={{ width: '26%' }} /></colgroup>
         <thead><tr><th style={thL}>일자</th><th style={thL}>구분</th><th style={thL}>서비스지원 및 모니터링 내용</th><th style={thL}>비고</th></tr></thead>
         <tbody>{emptyRows(9).map(i => (

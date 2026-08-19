@@ -27,10 +27,11 @@ const RadioOption: React.FC<{ label: string; checked: boolean; onSelect: () => v
 );
 
 /* ── 좌측: 모니터링 회차 정보 ── */
-export const MonitoringRoundCard: React.FC = () => (
-  <div style={cardS}>
+/** fill: 남는 세로 공간을 표가 채운다 (옆 열이 더 길 때 빈 공간이 남지 않도록) */
+export const MonitoringRoundCard: React.FC<{ fill?: boolean }> = ({ fill = false }) => (
+  <div style={{ ...cardS, ...(fill ? { flex: 1, minHeight: 0 } : null) }}>
     <CardTitle>모니터링 회차 정보</CardTitle>
-    <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed' }}>
+    <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed', ...(fill ? { flex: 1, height: 1 } : null) }}>
       <colgroup><col style={{ width: 110 }} /><col style={{ width: 66 }} /><col style={{ width: 90 }} /><col style={{ width: 106 }} /><col /></colgroup>
       <thead><tr>
         <th style={thL}>날짜(점검일)</th><th style={thL}>회차</th><th style={thL}>평가</th><th style={thL}>다음점검일</th><th style={thL}>모니터링 &amp; 평가</th>

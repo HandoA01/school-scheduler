@@ -42,11 +42,12 @@ export const CaseProgressCard: React.FC = () => {
 };
 
 /* ── 종결 보고서 작성 참고 자료 ── */
-export const ProgressReferenceCard: React.FC = () => (
-  <div style={cardS}>
+/** fill: 남는 세로 공간을 표가 채운다 (옆 열이 더 길 때 빈 공간이 남지 않도록) */
+export const ProgressReferenceCard: React.FC<{ fill?: boolean }> = ({ fill = false }) => (
+  <div style={{ ...cardS, ...(fill ? { flex: 1, minHeight: 0 } : null) }}>
     <CardTitle>종결 보고서 작성 참고 자료</CardTitle>
     <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>서비스 제공/연계 및 모니터링 (Progress &amp; Monitoring Case)</div>
-    <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed' }}>
+    <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed', ...(fill ? { flex: 1, height: 1 } : null) }}>
       <colgroup><col style={{ width: 96 }} /><col style={{ width: 70 }} /><col /><col style={{ width: '22%' }} /><col style={{ width: '18%' }} /></colgroup>
       <thead><tr>
         <th style={thL}>일자</th><th style={thL}>구분</th><th style={thL}>개입 및 모니터링 내용</th><th style={thL}>학생/가정 변화, 평가</th><th style={thL}>비고</th>
