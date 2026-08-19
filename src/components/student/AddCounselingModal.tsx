@@ -290,7 +290,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
             {/* 학생명 검색 + 상담대상 */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
               <div ref={searchRef}>
-                <label style={lS}>학생명 <span style={{ color: '#e11d48' }}>*</span></label>
+                <label style={lS}><span style={{ color: '#e11d48' }}>*</span> 학생명</label>
                 <div style={{ position: 'relative' }}>
                   <input
                     value={searchQuery}
@@ -323,7 +323,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
               </div>
 
               <div>
-                <label style={lS}>상담대상 <span style={{ color: '#e11d48' }}>*</span></label>
+                <label style={lS}><span style={{ color: '#e11d48' }}>*</span> 상담대상</label>
                 <div style={{ display: 'flex', gap: 5 }}>
                   {RELATION_OPTIONS.map(opt => {
                     const active = form.relations.includes(opt.key);
@@ -344,7 +344,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
             {/* 일시 + 교시 */}
             <div style={{ display: 'grid', gridTemplateColumns: '0.7fr 1.3fr', gap: 24 }}>
               <div>
-                <label style={lS}>날짜 <span style={{ color: '#e11d48' }}>*</span></label>
+                <label style={lS}><span style={{ color: '#e11d48' }}>*</span> 날짜</label>
                 <CalendarPicker singleDate defaultToday value={form.date} onChange={v => set('date', v)} style={iS} />
               </div>
 

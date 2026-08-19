@@ -44,7 +44,7 @@ const ROLE_META: Record<string, { label: string; bg: string; color: string }> = 
   '':     { label: '해당없음',   bg: '#fff',    color: 'var(--text-muted)' },
 };
 
-const Req: React.FC = () => <span style={{ color: '#e11d48', fontSize: 14, fontWeight: 700 }}>*</span>;
+const Req: React.FC = () => <span style={{ color: '#e11d48', fontSize: 14, fontWeight: 700, marginRight: 3 }}>*</span>;
 
 const formatBirthDate = (v: string) => {
   const d = v.replace(/\D/g, '').slice(0, 8);
@@ -265,16 +265,16 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 {editMode ? (
                   <>
+                    <Req />
                     <input value={cur.name} onChange={e => setField('name', e.target.value)} placeholder="이름"
                       style={{ ...inputS, fontSize: 18, fontWeight: 800, width: 90, padding: '3px 6px' }} />
-                    <Req />
                     {isNew && (
                       <>
+                        <Req />
                         <select value={cur.currentGrade ?? 1} onChange={e => handleGradeChange(Number(e.target.value))}
                           style={{ ...inputS, fontSize: 13, width: 62, padding: '3px 4px' }}>
                           {[1, 2, 3].map(n => <option key={n} value={n}>{n}학년</option>)}
                         </select>
-                        <Req />
                       </>
                     )}
                   </>
@@ -293,12 +293,12 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
               </div>
               {editMode ? (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                  <Req />
                   <select value={cur.gender ?? '남'} onChange={e => setField('gender', e.target.value as FullStudent['gender'])}
                     style={{ ...inputS, padding: '2px 4px', fontSize: 12, width: 48 }}>
                     <option value="남">남</option>
                     <option value="여">여</option>
                   </select>
-                  <Req />
                   <input value={cur.birthDate ?? ''} onChange={e => setField('birthDate', formatBirthDate(e.target.value))} placeholder="생년월일(0000-00-00)"
                     style={{ ...inputS, padding: '2px 6px', fontSize: 12, width: 108 }} maxLength={10} />
                 </div>
@@ -340,7 +340,7 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
               <thead>
                 <tr>
                   <th style={{ ...thL, width: 60 }} rowSpan={2}>학년도</th>
-                  <th style={{ ...thL, width: 92 }} rowSpan={2}>{editMode ? <>학년·반·번호<Req /></> : '학년·반·번호'}</th>
+                  <th style={{ ...thL, width: 92 }} rowSpan={2}>{editMode ? <><Req />학년·반·번호</> : '학년·반·번호'}</th>
                   <th style={{ ...thL, width: 68 }} rowSpan={2}>담임교사</th>
                   <th style={{ ...thL, width: 68 }} rowSpan={2}>가구자격</th>
                 </tr>
@@ -439,7 +439,7 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
         {/* 학생자격 */}
         <div style={{ flex: 1 }}>
           <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4 }}>
-            학생자격{editMode && <Req />} <span style={{ fontWeight: 700, fontSize: 11.5, color: 'var(--text-muted)' }}>(중위소득: <span style={{ color: 'var(--text)' }}>{cur.incomeRatio || '00'}%</span>)</span>
+            {editMode && <Req />}학생자격 <span style={{ fontWeight: 700, fontSize: 11.5, color: 'var(--text-muted)' }}>(중위소득: <span style={{ color: 'var(--text)' }}>{cur.incomeRatio || '00'}%</span>)</span>
           </div>
           <table style={{ borderCollapse: 'collapse', tableLayout: 'fixed' }}>
             <colgroup>{Array.from({ length: 10 }, (_, i) => <col key={i} style={{ width: COL_W_QUAL }} />)}</colgroup>
@@ -681,11 +681,11 @@ export const FamilyAreaCard: React.FC<FamilyAreaCardProps> = ({ detail, editMode
         <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
         <span style={{ fontSize: 14, fontWeight: 700 }}>가정방문 기록지</span>
       </div>
-      <table style={{ borderCollapse: 'collapse', width: '100%' }}>
-        <colgroup><col /><col /><col style={{ width: 72 }} /></colgroup>
+      <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed' }}>
+        <colgroup><col style={{ width: 60 }} /><col /><col style={{ width: 64 }} /></colgroup>
         <thead>
           <tr>
-            <th style={thL}>총 방문 횟수</th>
+            <th style={thL}>횟수</th>
             <th style={thL}>가장 최근 방문일</th>
             <th style={thL} />
           </tr>
@@ -694,8 +694,9 @@ export const FamilyAreaCard: React.FC<FamilyAreaCardProps> = ({ detail, editMode
           <tr>
             <td style={tdL}>{homeVisits.length}건</td>
             <td style={tdL}>{latestVisit?.date || '—'}</td>
-            <td style={tdL}>
-              <ActionButton variant="secondary" onClick={() => latestVisit && onNavigateToHomeVisit?.(latestVisit.id)} disabled={!latestVisit}>이동</ActionButton>
+            <td style={{ ...tdL, padding: 4 }}>
+              <ActionButton variant="secondary" onClick={() => latestVisit && onNavigateToHomeVisit?.(latestVisit.id)} disabled={!latestVisit}
+                style={{ width: '100%', padding: '5px 0', fontSize: 12.5, whiteSpace: 'nowrap' }}>이동</ActionButton>
             </td>
           </tr>
         </tbody>
