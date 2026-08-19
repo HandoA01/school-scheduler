@@ -217,6 +217,8 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
       alert('학생정보에 등록되지 않은 학생입니다.\n학생 검색 목록에서 학생을 선택해주세요.');
       return false;
     }
+    // relations가 비어있으면 상담일지 목록 필터에서 걸러져 저장은 됐는데 안 보이는 것처럼 느껴짐 - 필수값으로 막는다
+    if (form.relations.length === 0) { alert('상담대상을 선택해주세요.'); return false; }
     const uid = auth.currentUser?.uid;
     if (!uid) return false;
     setSaving(true);

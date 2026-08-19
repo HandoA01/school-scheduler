@@ -81,7 +81,8 @@ const CounselingPage: React.FC = () => {
     if (activeGrades.length && !activeGrades.includes(r.grade)) return false;
     if (filterName && !r.studentName.includes(filterName)) return false;
     const activeRels = Object.entries(filterRelations).filter(([,v]) => v).map(([k]) => k);
-    if (activeRels.length && !activeRels.some(rel => r.relations.includes(rel))) return false;
+    // 상담대상이 아예 비어있는(예전) 기록은 어떤 필터에도 걸리지 않아 영영 안 보이게 되므로 항상 통과시킴
+    if (r.relations.length > 0 && activeRels.length && !activeRels.some(rel => r.relations.includes(rel))) return false;
     if (filterMonth !== null && new Date(r.date).getMonth() + 1 !== filterMonth) return false;
     return true;
   }), [records, statusTab, filterGrade, filterName, filterRelations, filterMonth]);
