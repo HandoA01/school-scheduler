@@ -237,7 +237,7 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
                 onChange={e => setGradeField(activeGrade, 'role', e.target.value as GradeInfo['role'])}
                 style={{
                   WebkitAppearance: 'none', MozAppearance: 'none', appearance: 'none',
-                  border: 'none', outline: 'none', padding: '6px 20px 6px 26px', minWidth: 130,
+                  border: 'none', outline: 'none', padding: '3px 20px 3px 26px', minWidth: 130,
                   fontSize: 12, fontWeight: 700, textAlign: 'center', fontFamily: 'inherit', cursor: 'pointer',
                   background: roleMeta.bg, color: roleMeta.color,
                 }}>
@@ -248,7 +248,7 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
             // disabled 상태의 select는 브라우저가 자동으로 색을 흐리게 만들어버려서, 보기 모드에서는
             // select 대신 같은 스타일의 일반 텍스트로 보여준다 (색이 연해지는 문제 방지)
             <span style={{
-              padding: '6px 20px', minWidth: 130, fontSize: 12, fontWeight: 700, textAlign: 'center',
+              padding: '3px 20px', minWidth: 130, fontSize: 12, fontWeight: 700, textAlign: 'center',
               background: roleMeta.bg, color: roleMeta.color,
             }}>
               {roleMeta.label}
