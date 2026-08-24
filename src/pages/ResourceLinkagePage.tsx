@@ -9,6 +9,7 @@ import PageTitle from '../components/PageTitle';
 import ResourceFilters from '../components/resource/ResourceFilters';
 import ResourceTable from '../components/resource/ResourceTable';
 import ResourceModal from '../components/resource/ResourceModal';
+import ConfirmDialog from '../components/ConfirmDialog';
 
 const statTh: React.CSSProperties = {
   padding: '8px 12px', background: '#F4F6FA', border: '1px solid #E7E7ED',
@@ -31,6 +32,10 @@ const ResourceLinkagePage: React.FC = () => {
   });
   const [orgSearch, setOrgSearch] = useState('');
   const [nameSearch, setNameSearch] = useState('');
+
+  const [selectMode, setSelectMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
   const loadAll = async () => {
     const uid = auth.currentUser?.uid;
@@ -89,6 +94,21 @@ const ResourceLinkagePage: React.FC = () => {
   };
 
   const toggleCat = (id: ResourceCategoryId) => setCatFilter(prev => ({ ...prev, [id]: !prev[id] }));
+
+  const startSelectMode  = () => { setSelectedIds(new Set()); setSelectMode(true); };
+  const cancelSelectMode = () => { setSelectedIds(new Set()); setSelectMode(false); };
+  const toggleSelect = (id: string) => setSelectedIds(prev => {
+    const n = new Set(prev);
+    n.has(id) ? n.delete(id) : n.add(id);
+    return n;
+  });
+  const deleteSelected = async () => {
+    const all = await readData<ResourceRecord & { userId: string }>('resources.json');
+    await writeData('resources.json', all.filter(r => !selectedIds.has(r.id)));
+    setConfirmDeleteOpen(false);
+    cancelSelectMode();
+    await loadAll();
+  };
 
   return (
     <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
@@ -155,6 +175,12 @@ const ResourceLinkagePage: React.FC = () => {
         onRowClick={handleRowClick}
         onTogglePerformance={togglePerformance}
         onAddClick={handleOpenNew}
+        selectMode={selectMode}
+        selectedIds={selectedIds}
+        onToggleSelect={toggleSelect}
+        onStartSelectMode={startSelectMode}
+        onCancelSelectMode={cancelSelectMode}
+        onConfirmDelete={() => setConfirmDeleteOpen(true)}
       />
 
       {modalState && (
@@ -167,6 +193,10 @@ const ResourceLinkagePage: React.FC = () => {
           onClose={() => setModalState(null)}
         />
       )}
+      <ConfirmDialog open={confirmDeleteOpen} title="자원연계"
+        message={`선택한 자원연계 기록 ${selectedIds.size}건을 삭제할까요?`}
+        onConfirm={deleteSelected}
+        onCancel={() => setConfirmDeleteOpen(false)} />
     </div>
   );
 };
