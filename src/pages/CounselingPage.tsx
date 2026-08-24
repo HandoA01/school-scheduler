@@ -278,7 +278,7 @@ const CounselingPage: React.FC = () => {
               <tr>
                 {selectMode && <th style={thS} rowSpan={2} />}
                 <th style={thS} rowSpan={2}>날짜</th>
-                <th style={thS} rowSpan={2}>시간</th>
+                <th style={thS} rowSpan={2}>교시</th>
                 <th style={thS} colSpan={1}>내담자</th>
                 <th style={thS} colSpan={3}>상담 대상 정보</th>
                 <th style={thS} rowSpan={2}>상담방법</th>
@@ -310,7 +310,7 @@ const CounselingPage: React.FC = () => {
                         </td>
                       )}
                       <td style={{ ...tdS, fontSize: 13 }}>{r.date}</td>
-                      <td style={{ ...tdS, fontSize: 13 }}>{r.timeFrom}{r.timeTo ? `~${r.timeTo}` : ''}</td>
+                      <td style={{ ...tdS, fontSize: 13 }}>{r.period || `${r.timeFrom}${r.timeTo ? `~${r.timeTo}` : ''}`}</td>
                       <td style={{ ...tdS }}>
                         {(r.grade || r.classNum) && (
                           <div style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.3, marginBottom: 2 }}>

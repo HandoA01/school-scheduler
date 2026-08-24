@@ -100,6 +100,14 @@ const AdminPage: React.FC = () => {
     setActionLoading(null);
   };
 
+  // 특정 날짜까지만 권한을 연장한다 (기존 "1년 연장"과 달리 관리자가 직접 만료일을 지정)
+  const handleExtendTo = async (uid: string, dateInput: string) => {
+    setActionLoading(uid + '_extendTo');
+    await updateDoc(doc(db, 'users', uid), { expiresAt: new Date(dateInput).toISOString() });
+    await fetchUsers();
+    setActionLoading(null);
+  };
+
   const handleSoftDelete = (uid: string, name: string) => setConfirmAction({
     message: `${name} 계정을 삭제 처리할까요?\n계정 정보는 데이터 무결성을 위해 보관되며, 목록에서만 제외됩니다.`,
     run: async () => {
@@ -190,6 +198,7 @@ const AdminPage: React.FC = () => {
           onReject={handleReject}
           onRoleChange={handleRoleChange}
           onExtend={handleExtend}
+          onExtendTo={handleExtendTo}
           onSoftDelete={handleSoftDelete}
         />
       ) : tab === 'handoverRequests' || tab === 'handoverCompleted' ? (

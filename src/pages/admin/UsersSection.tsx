@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import ActionButton from '../../components/ActionButton';
 import { s } from './adminStyles';
 import { daysLeft, sortBySchoolThenName, type UserRecord } from './adminLogic';
@@ -14,15 +14,22 @@ interface Props {
   onReject: (uid: string) => void;
   onRoleChange: (uid: string, role: string) => void;
   onExtend: (uid: string, expiresAt?: string) => void;
+  onExtendTo: (uid: string, dateInput: string) => void;
   onSoftDelete: (uid: string, name: string) => void;
 }
 
 const formatRegion = (user: UserRecord) => [user.province, user.region].filter(Boolean).join(' ') || '—';
 
+const todayDateInput = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
 const UsersSection: React.FC<Props> = ({
   sub, pendingRows, approvedRows, actionLoading,
-  onApprove, onReject, onRoleChange, onExtend, onSoftDelete,
+  onApprove, onReject, onRoleChange, onExtend, onExtendTo, onSoftDelete,
 }) => {
+  const [extendDates, setExtendDates] = useState<Record<string, string>>({});
   if (sub === 'pending') {
     return (
       <div style={s.tableWrap}>
@@ -132,9 +139,24 @@ const UsersSection: React.FC<Props> = ({
                     ) : '—'}
                   </td>
                   <td style={s.td}>
-                    <div style={s.actionRow}>
+                    <div style={{ ...s.actionRow, flexWrap: 'wrap' as const }}>
                       <ActionButton variant={urgent ? 'primary' : 'secondary'} onClick={() => onExtend(user.uid, user.expiresAt)} disabled={!!actionLoading}>
                         {actionLoading === user.uid + '_extend' ? '처리 중...' : '1년 연장'}
+                      </ActionButton>
+                      <input
+                        type="date"
+                        value={extendDates[user.uid] ?? ''}
+                        min={todayDateInput()}
+                        onChange={e => setExtendDates(prev => ({ ...prev, [user.uid]: e.target.value }))}
+                        disabled={!!actionLoading}
+                        style={s.select}
+                      />
+                      <ActionButton
+                        variant="secondary"
+                        onClick={() => onExtendTo(user.uid, extendDates[user.uid])}
+                        disabled={!!actionLoading || !extendDates[user.uid]}
+                      >
+                        {actionLoading === user.uid + '_extendTo' ? '처리 중...' : '날짜 지정 연장'}
                       </ActionButton>
                       <ActionButton variant="danger" onClick={() => onSoftDelete(user.uid, user.name)} disabled={!!actionLoading}>
                         {actionLoading === user.uid + '_softdelete' ? '삭제 중...' : '삭제'}
