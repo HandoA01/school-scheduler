@@ -13,6 +13,7 @@ import PageTitle from '../components/PageTitle';
 import ToggleSwitch from '../components/ToggleSwitch';
 import ActionButton from '../components/ActionButton';
 import ConfirmDialog from '../components/ConfirmDialog';
+import RegionSelect from '../components/RegionSelect';
 import type { UserProfile } from '../types';
 
 interface Props {
@@ -42,9 +43,10 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
   const [loading, setLoading] = useState(true);
   const [autoLogin, setAutoLoginState] = useState(getAutoLogin);
 
-  const [name, setName]     = useState(profile.name ?? '');
-  const [region, setRegion] = useState(profile.region ?? '');
-  const [school, setSchool] = useState(profile.school ?? '');
+  const [name, setName]         = useState(profile.name ?? '');
+  const [province, setProvince] = useState(profile.province ?? '');
+  const [region, setRegion]     = useState(profile.region ?? '');
+  const [school, setSchool]     = useState(profile.school ?? '');
   const [email, setEmail]   = useState(profile.email ?? '');
   const [saving, setSaving] = useState(false);
   const [saved, setSaved]   = useState(false);
@@ -92,14 +94,14 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
     setHandoverLoading(true);
     const [mine, list] = await Promise.all([
       getMyPendingHandover(uid),
-      listClaimableHandovers(normalizeSchool(profile.school)),
+      listClaimableHandovers(normalizeSchool(profile.school), profile.region ?? ''),
     ]);
     setMyHandover(mine);
     setClaimable(list.filter(h => h.fromUid !== uid));
     setHandoverLoading(false);
   };
 
-  useEffect(() => { loadHandoverState(); }, [profile.school]);
+  useEffect(() => { loadHandoverState(); }, [profile.school, profile.region]);
 
   const handleSubmitHandover = async () => {
     const uid = auth.currentUser?.uid;
@@ -110,7 +112,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
     setFormError('');
     setHandoverBusy(true);
     await startHandover(
-      uid, profile.name, normalizeSchool(profile.school), profile.id, reason,
+      uid, profile.name, normalizeSchool(profile.school), profile.region ?? '', profile.id, reason,
       new Date(scheduledDate).toISOString(), successorName.trim() || undefined,
     );
     setShowHandoverForm(false);
@@ -161,7 +163,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
     if (!uid) return;
     setSaving(true);
     setSaved(false);
-    const updates = { name, region, school: normalizeSchool(school), email };
+    const updates = { name, province, region, school: normalizeSchool(school), email };
     await updateDoc(doc(db, 'users', uid), updates);
     onProfileUpdate({ ...profile, ...updates });
     setSaving(false);
@@ -243,7 +245,12 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
           <div style={{ display: 'flex', gap: 12 }}>
             <div style={{ flex: 1, minWidth: 0 }}>
               <label style={labelStyle}>지역</label>
-              <input style={inputStyle} value={region} onChange={e => { setRegion(e.target.value); setSaved(false); }} />
+              <RegionSelect
+                province={province}
+                city={region}
+                onChange={(p, c) => { setProvince(p); setRegion(c); setSaved(false); }}
+                selectStyle={inputStyle}
+              />
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
               <label style={labelStyle}>학교명</label>

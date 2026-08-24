@@ -11,6 +11,7 @@ export interface UserProfile {
   uid: string;
   name: string;
   school: string;
+  province?: string;
   region?: string;
   email?: string;
   id: string;

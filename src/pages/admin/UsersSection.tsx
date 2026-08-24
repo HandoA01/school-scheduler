@@ -17,6 +17,8 @@ interface Props {
   onSoftDelete: (uid: string, name: string) => void;
 }
 
+const formatRegion = (user: UserRecord) => [user.province, user.region].filter(Boolean).join(' ') || '—';
+
 const UsersSection: React.FC<Props> = ({
   sub, pendingRows, approvedRows, actionLoading,
   onApprove, onReject, onRoleChange, onExtend, onSoftDelete,
@@ -31,6 +33,7 @@ const UsersSection: React.FC<Props> = ({
             <thead>
               <tr style={s.thead}>
                 <th style={s.th}>이름</th>
+                <th style={s.th}>지역</th>
                 <th style={s.th}>학교</th>
                 <th style={s.th}>아이디</th>
                 <th style={s.th}>구분</th>
@@ -48,6 +51,7 @@ const UsersSection: React.FC<Props> = ({
                         <span>{user.name}</span>
                       </div>
                     </td>
+                    <td style={s.td}>{formatRegion(user)}</td>
                     <td style={s.td}>{user.school}</td>
                     <td style={s.td}><span style={s.idBadge}>{user.id}</span></td>
                     <td style={s.td}>
@@ -85,6 +89,7 @@ const UsersSection: React.FC<Props> = ({
           <thead>
             <tr style={s.thead}>
               <th style={s.th}>이름</th>
+              <th style={s.th}>지역</th>
               <th style={s.th}>학교</th>
               <th style={s.th}>아이디</th>
               <th style={s.th}>권한</th>
@@ -104,6 +109,7 @@ const UsersSection: React.FC<Props> = ({
                       <span>{user.name}</span>
                     </div>
                   </td>
+                  <td style={s.td}>{formatRegion(user)}</td>
                   <td style={s.td}>{user.school}</td>
                   <td style={s.td}><span style={s.idBadge}>{user.id}</span></td>
                   <td style={s.td}>
