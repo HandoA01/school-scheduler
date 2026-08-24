@@ -5,6 +5,10 @@ import type { ColDef } from '../../constants/student';
 import { MANAGE_TYPE_OPTIONS } from '../../constants/student';
 import { computeHouseholdQualLabel } from '../../lib/householdQual';
 
+// lib/householdQual.ts의 computeHouseholdQualLabel이 인식하는 키워드와 맞춰뒀다 -
+// 여기서 고른 값 그대로 저장돼야 표시 라벨도 같은 값으로 계산된다.
+const HOUSEHOLD_QUAL_EDIT_OPTIONS = ['생계', '의료', '주거', '교육', '한부모', '차상위', '중위소득', '학교장', '일반'];
+
 type SortKey = 'grade' | 'cls' | 'num' | 'name';
 const SORTABLE_KEYS = new Set<string>(['grade', 'cls', 'num', 'name']);
 // 학년~중위소득까지의 "학생 식별" 열만 눌러서 학생세부정보로 이동, 그 뒤 교육복지/위기군 등은 이동 안 함
@@ -15,7 +19,9 @@ interface Props {
   activeCols: ColDef[];
   editMode: boolean;
   onCellChange: (id: string, key: string, value: string) => void;
-  onDeleteRow: (id: string) => void;
+  deleteMode: boolean;
+  selectedForDelete: Set<string>;
+  onToggleSelectForDelete: (id: string) => void;
   onRowClick: (student: Student) => void;
   sortKey: SortKey | null;
   sortDir: 'asc' | 'desc';
@@ -49,9 +55,11 @@ const thVertical: React.CSSProperties = {
   padding: '8px 2px',
   whiteSpace: 'nowrap',
 };
+// whiteSpace: 'pre-line'(thBase)이라 \n에서 항상 그 자리로 줄바꿈된다.
+// 확대(Ctrl +)해서 칸이 좁아져도 브라우저가 아무 데서나 끊지 않고 여기서 정해둔 지점으로 끊긴다.
 const GROUP_META: Record<string, { label: string; th: React.CSSProperties; thVertical: React.CSSProperties }> = {
   '교육복지': { label: '교육복지 대상유형',     th: thBase, thVertical },
-  '위기군':   { label: '학습 정서 행동 위기군', th: thBase, thVertical },
+  '위기군':   { label: '학습 정서 행동\n위기군', th: thBase, thVertical },
 };
 
 function formatBirthDate(raw: string | undefined): string {
@@ -68,6 +76,7 @@ function renderCell(
   student: Student,
   key: string,
   editMode: boolean,
+  deleteMode: boolean,
   onChange: (k: string, v: string) => void,
   onRowClick: () => void
 ) {
@@ -81,13 +90,28 @@ function renderCell(
     );
   }
 
+  if (editMode && key === 'householdQual') {
+    return (
+      <select
+        value={HOUSEHOLD_QUAL_EDIT_OPTIONS.includes(val) ? val : ''}
+        onChange={e => onChange(key, e.target.value)}
+        onClick={e => e.stopPropagation()}
+        style={{ width: '100%', border: 'none', background: '#EFF4FF',
+          textAlign: 'center', fontSize: 13, color: 'var(--text)', padding: '1px 2px', cursor: 'pointer' }}
+      >
+        <option value="">선택</option>
+        {HOUSEHOLD_QUAL_EDIT_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
+      </select>
+    );
+  }
+
   if (editMode) {
     return (
       <input
         value={val ?? ''}
         onChange={e => onChange(key, e.target.value)}
         onClick={e => e.stopPropagation()}
-        style={{ width: '100%', border: 'none', background: '#fffde7',
+        style={{ width: '100%', border: 'none', background: '#EFF4FF',
           textAlign: 'center', fontSize: 13, color: 'var(--text)', padding: '1px 2px',
           minWidth: 30 }}
       />
@@ -95,7 +119,9 @@ function renderCell(
   }
 
   if (key === 'name') {
-    return (
+    return deleteMode ? (
+      <span style={{ color: '#4A5565', whiteSpace: 'nowrap' }}>{val}</span>
+    ) : (
       <span onClick={e => { e.stopPropagation(); onRowClick(); }}
         style={{ color: '#4A5565', whiteSpace: 'nowrap' }}>
         {val}
@@ -127,7 +153,7 @@ function renderCell(
   return val ?? '';
 }
 
-export default function StudentTable({ displayData, activeCols, editMode, onCellChange, onDeleteRow, onRowClick, sortKey, sortDir, onSort }: Props) {
+export default function StudentTable({ displayData, activeCols, editMode, onCellChange, deleteMode, selectedForDelete, onToggleSelectForDelete, onRowClick, sortKey, sortDir, onSort }: Props) {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   const duplicateNames = useMemo(() => {
@@ -162,21 +188,21 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
   // COL_WIDTHS의 px값을 비율로 환산해서 %로 씀 — 표가 항상 화면 가로폭을 꽉 채우도록
   // (지정한 px 합이 화면보다 좁아도 남는 공간 없이 각 열이 비율대로 늘어남)
   const colPx = (c: ColDef) => c.group ? GROUP_COL_WIDTH : (COL_WIDTHS[c.key] ?? DEFAULT_COL_WIDTH);
-  const totalPx = (editMode ? 28 : 0) + activeCols.reduce((sum, c) => sum + colPx(c), 0);
+  const totalPx = (deleteMode ? 28 : 0) + activeCols.reduce((sum, c) => sum + colPx(c), 0);
   const colPct = (px: number) => `${(px / totalPx * 100).toFixed(3)}%`;
 
   return (
     <div id="student-print-area" style={{ overflow: 'auto', maxHeight: '62vh' }}>
       <table key={tableKey} style={{ borderCollapse: 'collapse', fontSize: 13, tableLayout: 'fixed', width: '100%' }}>
         <colgroup>
-          {editMode && <col style={{ width: colPct(28) }} />}
+          {deleteMode && <col style={{ width: colPct(28) }} />}
           {activeCols.map(c => (
             <col key={c.key} style={{ width: colPct(colPx(c)) }} />
           ))}
         </colgroup>
         <thead style={{ position: 'sticky', top: 0, zIndex: 5 }}>
           <tr>
-            {editMode && <th rowSpan={2} style={{ ...thBase, width: 28 }}>삭제</th>}
+            {deleteMode && <th rowSpan={2} style={thBase} />}
             {headerRow1.map(h => {
               const sortable = SORTABLE_KEYS.has(h.key);
               const active = sortable && sortKey === h.key;
@@ -184,7 +210,7 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
                 <th key={h.key} colSpan={h.span} rowSpan={h.span === 1 ? 2 : 1}
                   onClick={sortable ? () => onSort(h.key as SortKey) : undefined}
                   style={{ ...h.style, verticalAlign: 'middle', cursor: sortable ? 'pointer' : undefined, userSelect: sortable ? 'none' : undefined }}>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2 }}>
+                  <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
                     {h.label}
                     {sortable && (
                       active
@@ -207,24 +233,24 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
         <tbody>
           {displayData.length === 0 ? (
             <tr>
-              <td colSpan={activeCols.length + (editMode ? 1 : 0)}
+              <td colSpan={activeCols.length + (deleteMode ? 1 : 0)}
                 style={{ ...tdBase, padding: 20, color: 'var(--text-muted)' }}>
                 등록된 학생이 없습니다.
               </td>
             </tr>
           ) : (
             displayData.map((s, idx) => (
-              <tr key={s.id} style={{ background: editMode ? '#fffde7' : '#fff' }}>
-                {editMode && (
+              <tr key={s.id}
+                onClick={deleteMode ? () => onToggleSelectForDelete(s.id) : undefined}
+                style={{ background: deleteMode && selectedForDelete.has(s.id) ? '#EBF2FF' : '#fff', cursor: deleteMode ? 'pointer' : undefined }}>
+                {deleteMode && (
                   <td style={tdBase}>
-                    <button onClick={e => { e.stopPropagation(); onDeleteRow(s.id); }}
-                      style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#E24B4A', fontSize: 15 }}>
-                      ✕
-                    </button>
+                    <input type="checkbox" checked={selectedForDelete.has(s.id)} onChange={() => onToggleSelectForDelete(s.id)}
+                      onClick={e => e.stopPropagation()} style={{ accentColor: '#2A6EF0' }} />
                   </td>
                 )}
                 {activeCols.map(c => {
-                  const navigable = !editMode && NAV_KEYS.has(c.key);
+                  const navigable = !editMode && !deleteMode && NAV_KEYS.has(c.key);
 
                   // 순번은 학생 데이터가 아니라 화면에 표시된 순서 그대로 매기는 값
                   if (c.key === 'seq') {
@@ -235,7 +261,7 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
                   const isBoolEdit = editMode && typeof cellVal === 'boolean';
 
                   // 동명이인 이름 셀 특별 처리
-                  if (c.key === 'name' && !editMode && duplicateNames.has(s.name)) {
+                  if (c.key === 'name' && !editMode && !deleteMode && duplicateNames.has(s.name)) {
                     return (
                       <td key={c.key} style={{ ...tdBase, cursor: 'pointer' }} onClick={() => onRowClick(s)}>
                         <div style={{ position: 'relative', display: 'inline-block' }}
@@ -272,7 +298,7 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
                         ? e => { e.stopPropagation(); onCellChange(s.id, c.key, cellVal ? 'false' : 'true'); }
                         : navigable ? () => onRowClick(s) : undefined}
                     >
-                      {renderCell(s, c.key, editMode, (k, v) => onCellChange(s.id, k, v), () => onRowClick(s))}
+                      {renderCell(s, c.key, editMode, deleteMode, (k, v) => onCellChange(s.id, k, v), () => onRowClick(s))}
                     </td>
                   );
                 })}

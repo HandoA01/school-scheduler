@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Users } from 'lucide-react';
 import * as XLSX from 'xlsx';
-import type { Student } from '../types';
+import type { Student, StudentDetailExtra, HomeVisitRecord } from '../types';
 import { ALL_COLS } from '../constants/student';
 import { readData, writeData } from '../lib/storage';
 import { computeStudentStats } from '../lib/studentStats';
@@ -71,14 +71,16 @@ interface Props {
 const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
   const [students, setStudents]       = useState<Student[]>([]);
   const [programParticipants, setProgramParticipants] = useState<Record<string, number>>({});
+  const [lastHomeVisit, setLastHomeVisit] = useState<Record<string, string>>({});
 
   const loadStudents = async () => {
     const uid = auth.currentUser?.uid;
     if (!uid) return;
     try {
-      const [all, allProgs] = await Promise.all([
+      const [all, allProgs, allVisits] = await Promise.all([
         readData<Student & { userId: string }>('students.json'),
         readData<{ participantStudentIds?: string[]; userId: string }>('programs.json'),
+        readData<HomeVisitRecord>('homeVisit.json'),
       ]);
       const mine = all.filter(s => s.userId === uid || s.userId === '');
       const deduped = new Map<string, typeof mine[0]>();
@@ -95,6 +97,14 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
         });
       });
       setProgramParticipants(counts);
+
+      // "가정방문" 열은 이 학생 이름으로 등록된 가정방문 기록 중 가장 최근 방문일을 보여준다
+      // (예전엔 아무 곳에서도 채워주지 않는 별도 문자열 필드를 보여주고 있었음)
+      const latestVisit: Record<string, string> = {};
+      allVisits.filter(v => v.userId === uid || v.userId === '').forEach(v => {
+        if (!latestVisit[v.studentName] || v.date > latestVisit[v.studentName]) latestVisit[v.studentName] = v.date;
+      });
+      setLastHomeVisit(latestVisit);
     } catch {
       setStudents([]);
     }
@@ -104,6 +114,9 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
   const [editMode, setEditMode]   = useState(false);
   const [editDraft, setEditDraft] = useState<Student[]>([]);
   const [editingIds, setEditingIds] = useState<Set<string>>(new Set());
+  const [deleteMode, setDeleteMode] = useState(false);
+  const [selectedForDelete, setSelectedForDelete] = useState<Set<string>>(new Set());
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [statusTab, setStatusTab] = useState<'enrolled' | 'transfer' | 'graduated' | 'all'>('enrolled');
   const [colPanelOpen, setColPanelOpen] = useState(false);
   const [visibleCols, setVisibleCols]   = useState<Set<string>>(new Set(ALL_COLS.map(c => c.key)));
@@ -228,10 +241,23 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
     });
   };
 
+  // "교내 형제/자매" 열은 학생상세의 형제자매 등록(siblingRefs)을 그대로 이름으로 풀어서 보여준다.
+  // (예전에는 엑셀로 들어온 별도 siblings 문자열 필드를 보여줬는데, 학생상세에서 형제자매를
+  // 추가/삭제해도 그 필드는 갱신되지 않아 실제 등록 내용과 어긋났다)
+  const siblingNames = (s: Student): string =>
+    (((s as any).detail as StudentDetailExtra | undefined)?.siblingRefs ?? [])
+      .map(r => students.find(st => st.id === r.studentId)?.name)
+      .filter((n): n is string => !!n)
+      .join(', ');
+
   const activeCols = ALL_COLS.filter(c => visibleCols.has(c.key));
   const displayData = sortStudents(editMode ? editDraft : filtered).map(s => ({
     ...s,
     programCount: (programParticipants[s.id] ?? 0).toString(),
+    ...(editMode ? {} : {
+      siblings: siblingNames(s),
+      homeVisit: lastHomeVisit[s.name] ? lastHomeVisit[s.name].slice(2) : '',
+    }),
   }));
 
   const startEdit  = () => { setEditDraft(filtered.map(s => ({ ...s }))); setEditingIds(new Set(filtered.map(s => s.id))); setEditMode(true); };
@@ -260,8 +286,24 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
     }));
   };
 
-  const deleteRow = (id: string) => setEditDraft(prev => prev.filter(s => s.id !== id));
   const toggleCol = (key: string) => setVisibleCols(prev => { const n = new Set(prev); n.has(key) ? n.delete(key) : n.add(key); return n; });
+
+  const startDeleteMode  = () => { setSelectedForDelete(new Set()); setDeleteMode(true); };
+  const cancelDeleteMode = () => { setSelectedForDelete(new Set()); setDeleteMode(false); };
+  const toggleSelectForDelete = (id: string) => setSelectedForDelete(prev => {
+    const n = new Set(prev);
+    n.has(id) ? n.delete(id) : n.add(id);
+    return n;
+  });
+  const deleteSelected = async () => {
+    const uid = auth.currentUser?.uid;
+    if (!uid) return;
+    const all = await readData<Student & { userId: string }>('students.json');
+    await writeData('students.json', all.filter(s => !selectedForDelete.has(s.id)));
+    setConfirmDeleteOpen(false);
+    cancelDeleteMode();
+    await loadStudents();
+  };
 
   const importFileRef = useRef<HTMLInputElement>(null);
 
@@ -491,10 +533,18 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
               <ActionButton variant="secondary" onClick={cancelEdit}>취소</ActionButton>
               <ActionButton variant="primary" onClick={saveEdit}>저장</ActionButton>
             </>
+          ) : deleteMode ? (
+            <>
+              <ActionButton variant="secondary" onClick={cancelDeleteMode}>취소</ActionButton>
+              <ActionButton variant="danger" onClick={() => setConfirmDeleteOpen(true)} disabled={selectedForDelete.size === 0}>
+                선택 삭제{selectedForDelete.size > 0 ? ` (${selectedForDelete.size})` : ''}
+              </ActionButton>
+            </>
           ) : (
             <>
               <ActionButton variant="secondary" onClick={() => setShowCreateModal(true)}>+ 신규 입력</ActionButton>
               <ActionButton variant="primary" onClick={startEdit}>수정</ActionButton>
+              <ActionButton variant="secondary" onClick={startDeleteMode}>삭제</ActionButton>
             </>
           )}
         </div>
@@ -504,7 +554,9 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
           activeCols={activeCols}
           editMode={editMode}
           onCellChange={handleCellChange}
-          onDeleteRow={deleteRow}
+          deleteMode={deleteMode}
+          selectedForDelete={selectedForDelete}
+          onToggleSelectForDelete={toggleSelectForDelete}
           onRowClick={s => setSelectedStudentId(s.id)}
           sortKey={sortKey}
           sortDir={sortDir}
@@ -529,6 +581,10 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
       )}
       <ConfirmDialog open={alertMsg !== null} title="학생정보" hideCancel
         message={alertMsg ?? ''} onConfirm={() => setAlertMsg(null)} />
+      <ConfirmDialog open={confirmDeleteOpen} title="학생정보"
+        message={`선택한 학생 ${selectedForDelete.size}명을 삭제할까요?`}
+        onConfirm={deleteSelected}
+        onCancel={() => setConfirmDeleteOpen(false)} />
     </div>
   );
 };

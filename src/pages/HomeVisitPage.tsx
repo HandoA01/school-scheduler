@@ -6,9 +6,10 @@ import ActionButton from '../components/ActionButton';
 import SectionCard from '../components/SectionCard';
 import { CheckBtn, SearchInput } from '../components/search/SearchControls';
 import { auth } from '../firebase';
-import { readData } from '../lib/storage';
+import { readData, writeData } from '../lib/storage';
 import type { HomeVisitRecord, Student } from '../types';
 import HomeVisitDetail from './HomeVisitDetail';
+import ConfirmDialog from '../components/ConfirmDialog';
 
 // ─── 서브 컴포넌트 ────────────────────────────────────────────────────────────
 
@@ -48,6 +49,9 @@ const HomeVisitPage: React.FC<Props> = ({ openRecordId, onOpened }) => {
   const [showModal, setShowModal] = useState(false);
   const [editingRecord, setEditingRecord] = useState<HomeVisitRecord | null>(null);
   const [statusTab, setStatusTab] = useState<'enrolled' | 'transfer' | 'all'>('enrolled');
+  const [selectMode, setSelectMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const [filterGrade, setFilterGrade] = useState<Record<string, boolean>>({ '1': true, '2': true, '3': true });
   const [filterName, setFilterName]   = useState('');
@@ -109,10 +113,20 @@ const HomeVisitPage: React.FC<Props> = ({ openRecordId, onOpened }) => {
   const curMon = new Date().getMonth() + 1;
   const counts = { enrolled: records.filter(r => r.enrolled !== false).length, transfer: records.filter(r => r.enrolled === false).length, all: records.length };
 
-  const thS: React.CSSProperties = { padding: '6px 8px', background: '#F4F6FA', border: '1px solid var(--border)', fontSize: 13, fontWeight: 500, color: 'var(--text-muted)', textAlign: 'center', whiteSpace: 'nowrap' };
+  const thS: React.CSSProperties = { padding: '5px 4px', background: '#F4F6FA', border: '1px solid var(--border)', fontSize: 13, fontWeight: 500, color: 'var(--text-muted)', textAlign: 'center', whiteSpace: 'nowrap' };
   const tdS: React.CSSProperties = { padding: '6px 8px', border: '1px solid var(--border)', fontSize: 13, textAlign: 'center', verticalAlign: 'middle' };
 
   const closeModal = () => { setShowModal(false); setEditingRecord(null); };
+
+  const toggleSelect = (id: string) => setSelectedIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
+  const cancelSelectMode = () => { setSelectMode(false); setSelectedIds([]); };
+  const deleteSelected = async () => {
+    const all = await readData<HomeVisitRecord>('homeVisit.json');
+    await writeData('homeVisit.json', all.filter(r => !selectedIds.includes(r.id)));
+    setConfirmDelete(false);
+    cancelSelectMode();
+    await loadData();
+  };
 
   return (
     <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
@@ -214,9 +228,25 @@ const HomeVisitPage: React.FC<Props> = ({ openRecordId, onOpened }) => {
       </div>
 
       {/* 3. 가정방문 내역 */}
-      <SectionCard title="가정방문 내역" action={<ActionButton variant="primary" onClick={() => setShowModal(true)}>추가</ActionButton>}>
+      <SectionCard title="가정방문 내역" action={
+        selectMode ? (
+          <div style={{ display: 'flex', gap: 8 }}>
+            <ActionButton variant="secondary" onClick={cancelSelectMode}>취소</ActionButton>
+            <ActionButton variant="danger" onClick={() => setConfirmDelete(true)} disabled={selectedIds.length === 0}>
+              선택 삭제{selectedIds.length > 0 ? ` (${selectedIds.length})` : ''}
+            </ActionButton>
+          </div>
+        ) : (
+          <div style={{ display: 'flex', gap: 8 }}>
+            <ActionButton variant="primary" onClick={() => setShowModal(true)}>추가</ActionButton>
+            <ActionButton variant="secondary" onClick={() => setSelectMode(true)}>삭제</ActionButton>
+          </div>
+        )
+      }>
+        <div style={{ overflow: 'auto', maxHeight: '62vh' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
             <colgroup>
+              {selectMode && <col style={{ width: '4%' }} />}
               <col style={{ width: '10%' }} />
               <col style={{ width: '8%' }} />
               <col style={{ width: '12%' }} />
@@ -226,8 +256,9 @@ const HomeVisitPage: React.FC<Props> = ({ openRecordId, onOpened }) => {
               <col style={{ width: '20%' }} />
               <col style={{ width: '16%' }} />
             </colgroup>
-            <thead>
+            <thead style={{ position: 'sticky', top: 0, zIndex: 5 }}>
               <tr>
+                {selectMode && <th style={thS} />}
                 <th style={thS}>방문날짜</th>
                 <th style={thS}>시간</th>
                 <th style={thS}>내담자</th>
@@ -240,16 +271,21 @@ const HomeVisitPage: React.FC<Props> = ({ openRecordId, onOpened }) => {
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan={8} style={{ ...tdS, padding: 32, color: 'var(--text-muted)' }}>불러오는 중...</td></tr>
+                <tr><td colSpan={selectMode ? 9 : 8} style={{ ...tdS, padding: 32, color: 'var(--text-muted)' }}>불러오는 중...</td></tr>
               ) : (
                 <>
                   {filtered.map(r => (
                     <tr key={r.id}
                       style={{ cursor: 'pointer' }}
-                      onClick={() => setEditingRecord(r)}
+                      onClick={() => selectMode ? toggleSelect(r.id) : setEditingRecord(r)}
                       onMouseEnter={e => (e.currentTarget.style.background = '#f8f9ff')}
                       onMouseLeave={e => (e.currentTarget.style.background = '')}>
-                      <td style={{ ...tdS, fontSize: 13 }}>{r.date}</td>
+                      {selectMode && (
+                        <td style={tdS}>
+                          <input type="checkbox" checked={selectedIds.includes(r.id)} onChange={() => toggleSelect(r.id)} onClick={e => e.stopPropagation()} style={{ accentColor: '#2A6EF0' }} />
+                        </td>
+                      )}
+                      <td style={{ ...tdS, fontSize: 13 }}>{r.date.slice(2)}</td>
                       <td style={{ ...tdS, fontSize: 13 }}>{r.timeFrom}{r.timeTo ? `~${r.timeTo}` : ''}</td>
                       <td style={tdS}>
                         {(r.grade || r.classNum) && (
@@ -267,12 +303,13 @@ const HomeVisitPage: React.FC<Props> = ({ openRecordId, onOpened }) => {
                     </tr>
                   ))}
                   {Array.from({ length: Math.max(0, 10 - filtered.length) }, (_, i) => (
-                    <tr key={`empty-${i}`}>{Array.from({ length: 8 }, (__, j) => <td key={j} style={{ ...tdS, height: 40 }} />)}</tr>
+                    <tr key={`empty-${i}`}>{Array.from({ length: selectMode ? 9 : 8 }, (__, j) => <td key={j} style={{ ...tdS, height: 40 }} />)}</tr>
                   ))}
                 </>
               )}
             </tbody>
           </table>
+        </div>
       </SectionCard>
 
       {(showModal || editingRecord) && (
@@ -284,6 +321,10 @@ const HomeVisitPage: React.FC<Props> = ({ openRecordId, onOpened }) => {
           editingRecord={editingRecord ?? undefined}
         />
       )}
+      <ConfirmDialog open={confirmDelete} title="가정방문"
+        message={`선택한 가정방문 기록 ${selectedIds.length}건을 삭제할까요?`}
+        onConfirm={deleteSelected}
+        onCancel={() => setConfirmDelete(false)} />
     </div>
   );
 };

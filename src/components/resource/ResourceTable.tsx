@@ -7,8 +7,8 @@ import ActionButton from '../ActionButton';
 const ROW_H = 40;
 
 const th: React.CSSProperties = {
-  padding: '6px 8px', background: '#F4F6FA', border: '1px solid #E7E7ED',
-  fontSize: 13, color: 'var(--text-muted)', fontWeight: 700, textAlign: 'center', whiteSpace: 'pre-line',
+  padding: '5px 4px', background: '#F4F6FA', border: '1px solid #E7E7ED',
+  fontSize: 13, color: 'var(--text-muted)', fontWeight: 500, textAlign: 'center', whiteSpace: 'pre-line',
 };
 const td: React.CSSProperties = {
   border: '1px solid #E7E7ED', fontSize: 13, textAlign: 'center', color: 'var(--text)', padding: '0 6px',
@@ -29,30 +29,54 @@ interface Props {
   onRowClick: (row: ResourceRecord) => void;
   onTogglePerformance: (id: string, next: boolean) => void;
   onAddClick: () => void;
+  selectMode: boolean;
+  selectedIds: Set<string>;
+  onToggleSelect: (id: string) => void;
+  onStartSelectMode: () => void;
+  onCancelSelectMode: () => void;
+  onConfirmDelete: () => void;
 }
 
-const ResourceTable: React.FC<Props> = ({ rows, onRowClick, onTogglePerformance, onAddClick }) => {
+const ResourceTable: React.FC<Props> = ({
+  rows, onRowClick, onTogglePerformance, onAddClick,
+  selectMode, selectedIds, onToggleSelect, onStartSelectMode, onCancelSelectMode, onConfirmDelete,
+}) => {
   const catLabel = (id: string) => RESOURCE_CATEGORIES.find(c => c.id === id)?.label ?? id;
 
   return (
-    <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '12px 14px 16px', overflowX: 'auto' }}>
+    <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '12px 14px 16px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
           <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>대상 학생 및 연계내용</span>
         </div>
-        <ActionButton variant="primary" onClick={onAddClick}>추가</ActionButton>
+        {selectMode ? (
+          <div style={{ display: 'flex', gap: 8 }}>
+            <ActionButton variant="secondary" onClick={onCancelSelectMode}>취소</ActionButton>
+            <ActionButton variant="danger" onClick={onConfirmDelete} disabled={selectedIds.size === 0}>
+              선택 삭제{selectedIds.size > 0 ? ` (${selectedIds.size})` : ''}
+            </ActionButton>
+          </div>
+        ) : (
+          <div style={{ display: 'flex', gap: 8 }}>
+            <ActionButton variant="primary" onClick={onAddClick}>추가</ActionButton>
+            <ActionButton variant="secondary" onClick={onStartSelectMode}>삭제</ActionButton>
+          </div>
+        )}
       </div>
+      <div style={{ overflow: 'auto', maxHeight: '62vh' }}>
       <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
         <colgroup>
+          {selectMode && <col style={{ width: 32 }} />}
           <col style={{ width: 40 }} /><col style={{ width: 36 }} /><col style={{ width: 60 }} /><col style={{ width: 70 }} />
           <col style={{ width: 50 }} /><col style={{ width: 90 }} />
           <col style={{ width: 160 }} />
           <col style={{ width: 84 }} /><col style={{ width: 60 }} /><col style={{ width: 84 }} /><col style={{ width: 84 }} /><col style={{ width: 100 }} /><col style={{ width: 110 }} />
           <col style={{ width: 90 }} />
         </colgroup>
-        <thead>
+        <thead style={{ position: 'sticky', top: 0, zIndex: 5 }}>
           <tr>
+            {selectMode && <th rowSpan={2} style={th} />}
             <th colSpan={4} style={th}>학생정보</th>
             <th rowSpan={2} style={th}>구분</th>
             <th rowSpan={2} style={th}>서비스구분</th>
@@ -73,22 +97,29 @@ const ResourceTable: React.FC<Props> = ({ rows, onRowClick, onTogglePerformance,
         </thead>
         <tbody>
           {rows.length === 0 ? (
-            <tr><td colSpan={14} style={{ ...td, padding: '20px 0', color: 'var(--text-muted)' }}>등록된 자원연계가 없습니다.</td></tr>
+            <tr><td colSpan={14 + (selectMode ? 1 : 0)} style={{ ...td, padding: '20px 0', color: 'var(--text-muted)' }}>등록된 자원연계가 없습니다.</td></tr>
           ) : (
             rows.map(row => {
               const statusStyle = LINK_STATUS_STYLE[row.linked];
               return (
-                <tr key={row.id} onClick={() => onRowClick(row)} style={{ height: ROW_H, cursor: 'pointer' }}>
+                <tr key={row.id} onClick={() => selectMode ? onToggleSelect(row.id) : onRowClick(row)} style={{ height: ROW_H, cursor: 'pointer' }}>
+                  {selectMode && (
+                    <td style={td} onClick={e => e.stopPropagation()}>
+                      <div style={cellBox(ROW_H)}>
+                        <input type="checkbox" checked={selectedIds.has(row.id)} onChange={() => onToggleSelect(row.id)} style={{ accentColor: '#2A6EF0' }} />
+                      </div>
+                    </td>
+                  )}
                   <td style={td}><div style={cellBox(ROW_H)}>{row.grade}</div></td>
                   <td style={td}><div style={cellBox(ROW_H)}>{row.cls}</div></td>
                   <td style={td}><div style={cellBox(ROW_H)}>{row.name}</div></td>
                   <td style={td}><div style={cellBox(ROW_H)}>{row.householdQual}</div></td>
                   <td style={td}><div style={cellBox(ROW_H)}>{catLabel(row.categoryId)}</div></td>
                   <td style={td}><div style={cellBox(ROW_H)}>{row.serviceCategory}</div></td>
-                  <td style={{ ...td, textAlign: 'left' }}>
-                    <div style={{ height: ROW_H, display: 'flex', flexDirection: 'column', justifyContent: 'center', overflow: 'hidden', padding: '2px 4px 2px 10px' }}>
-                      <span style={{ fontSize: 11, color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.orgName}</span>
-                      <span style={{ fontSize: 13, color: 'var(--text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={row.content}>{row.content}</span>
+                  <td style={td}>
+                    <div style={{ height: ROW_H, display: 'flex', flexDirection: 'column', justifyContent: 'center', overflow: 'hidden', padding: '2px 4px' }}>
+                      <span style={{ fontSize: 11, color: 'var(--text-muted)', textAlign: 'center', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.orgName}</span>
+                      <span style={{ fontSize: 13, color: 'var(--text)', textAlign: 'center', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={row.content}>{row.content}</span>
                     </div>
                   </td>
                   <td style={td}><div style={cellBox(ROW_H)}>{row.appliedDate}</div></td>
@@ -116,6 +147,7 @@ const ResourceTable: React.FC<Props> = ({ rows, onRowClick, onTogglePerformance,
           )}
         </tbody>
       </table>
+      </div>
     </div>
   );
 };
