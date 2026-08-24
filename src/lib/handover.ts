@@ -18,6 +18,7 @@ export interface HandoverRecord {
   fromUid: string;
   fromName: string;
   fromSchool: string;
+  fromRegion?: string;
   fromId?: string;
   reason: HandoverReason;
   successorName?: string;
@@ -48,11 +49,11 @@ async function reassignUserId(fromValue: string, toValue: string): Promise<void>
 // 넘기는 사람: 인계를 등록한다. 예정일이 오늘 이전/당일이면 지금 즉시 데이터를 숨기고,
 // 미래 날짜면 '예약' 상태로만 등록해 그 사이엔 평소처럼 데이터를 계속 쓸 수 있게 한다.
 export async function startHandover(
-  fromUid: string, fromName: string, fromSchool: string, fromId: string,
+  fromUid: string, fromName: string, fromSchool: string, fromRegion: string, fromId: string,
   reason: HandoverReason, scheduledAt: string, successorName?: string,
 ): Promise<string> {
   const base = {
-    fromUid, fromName, fromSchool, fromId, reason, scheduledAt,
+    fromUid, fromName, fromSchool, fromRegion, fromId, reason, scheduledAt,
     ...(successorName ? { successorName } : {}),
     createdAt: new Date().toISOString(),
   };
@@ -104,11 +105,15 @@ export async function getMyPendingHandover(fromUid: string): Promise<HandoverRec
   return { id: d.id, ...(d.data() as Omit<HandoverRecord, 'id'>) };
 }
 
-// 받는 사람: 같은 학교의 인계 대기 목록 조회
-export async function listClaimableHandovers(school: string): Promise<HandoverRecord[]> {
+// 받는 사람: 같은 학교의 인계 대기 목록 조회.
+// 동명 학교가 다른 지역에도 있을 수 있어, 양쪽 다 지역 정보가 있는 경우에만 지역까지 일치해야 통과시킨다.
+// (지역 정보가 없는 예전 기록은 판단 근거가 없으므로 그대로 통과)
+export async function listClaimableHandovers(school: string, region: string): Promise<HandoverRecord[]> {
   const q = query(collection(db, 'handovers'), where('status', '==', 'pending_claim'), where('fromSchool', '==', school));
   const snap = await getDocs(q);
-  return snap.docs.map(d => ({ id: d.id, ...(d.data() as Omit<HandoverRecord, 'id'>) }));
+  return snap.docs
+    .map(d => ({ id: d.id, ...(d.data() as Omit<HandoverRecord, 'id'>) }))
+    .filter(h => !h.fromRegion || !region || h.fromRegion === region);
 }
 
 // 받는 사람: "인수인계 받기" 클릭 - 실제 데이터는 아직 안 옮기고 어드민 승인 대기 상태로만 전환

@@ -11,10 +11,11 @@ import { normalizeSchool } from "./lib/normalize";
 import { getAutoLogin, setAutoLogin, applyAutoLoginPersistence } from "./lib/autoLogin";
 import boksilLogo from "./assets/boksil_logo.svg";
 import ConfirmDialog from "./components/ConfirmDialog";
+import RegionSelect from "./components/RegionSelect";
 
 type Page = "login" | "signup" | "reset";
 interface LoginForm { id: string; password: string; }
-interface SignupForm { name: string; region: string; school: string; id: string; email: string; password: string; }
+interface SignupForm { name: string; province: string; city: string; school: string; id: string; email: string; password: string; }
 
 // 구버전(아이디@school.app 가짜 이메일) 계정으로 로그인 성공 시, 비밀번호 찾기가 실제로 동작하도록
 // Auth 계정 이메일을 가입 당시 저장해둔 실제 이메일로 전환하고 아이디→이메일 매핑을 만들어둔다.
@@ -45,7 +46,7 @@ async function firebaseLogin(id: string, password: string) {
 }
 async function firebaseSignup(form: SignupForm, uid: string) {
   await setDoc(doc(db, "users", uid), {
-    uid, name: form.name, region: form.region, school: normalizeSchool(form.school), id: form.id,
+    uid, name: form.name, province: form.province, region: form.city, school: normalizeSchool(form.school), id: form.id,
     email: form.email, role: "user", approved: false,
     createdAt: new Date().toISOString(),
   });
@@ -200,7 +201,7 @@ function LoginPanel({ onGoSignup, onGoReset }: { onGoSignup: () => void; onGoRes
 
 /* ── 회원가입 폼 ── */
 function SignupPanel({ onGoLogin }: { onGoLogin: () => void }) {
-  const [form, setForm] = useState<SignupForm>({ name: "", region: "", school: "", id: "", email: "", password: "" });
+  const [form, setForm] = useState<SignupForm>({ name: "", province: "", city: "", school: "", id: "", email: "", password: "" });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [signupDone, setSignupDone] = useState(false);
@@ -208,7 +209,7 @@ function SignupPanel({ onGoLogin }: { onGoLogin: () => void }) {
 
   const handleSignup = async () => {
     setError("");
-    if (!form.name || !form.region || !form.school || !form.id || !form.email || !form.password) { setError("모든 항목을 입력해주세요."); return; }
+    if (!form.name || !form.province || !form.city || !form.school || !form.id || !form.email || !form.password) { setError("모든 항목을 입력해주세요."); return; }
     if (!form.email.includes("@")) { setError("올바른 이메일 형식으로 입력해주세요."); return; }
     if (form.password.length < 6) { setError("비밀번호는 6자 이상이어야 합니다."); return; }
     setLoading(true);
@@ -230,7 +231,15 @@ function SignupPanel({ onGoLogin }: { onGoLogin: () => void }) {
         <InputField label="이름" placeholder="이름을 입력하세요" value={form.name} onChange={set("name")} />
         <div style={{ display: "flex", gap: 16 }}>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <InputField label="지역" placeholder="" value={form.region} onChange={set("region")} />
+            <label style={s.label}>지역</label>
+            <div style={{ marginTop: 8 }}>
+              <RegionSelect
+                province={form.province}
+                city={form.city}
+                onChange={(province, city) => setForm(f => ({ ...f, province, city }))}
+                selectStyle={s.input}
+              />
+            </div>
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
             <InputField label="학교명" placeholder="OOO학교" value={form.school} onChange={set("school")} />
@@ -401,15 +410,15 @@ const s: Record<string, React.CSSProperties> = {
     position: "absolute" as const,
     right: 24,
     bottom: 32,
-    // 폼(최대 420px)이 가운데 있으므로 남는 여백 안에서만 커지게 해 버튼을 가리지 않는다
-    width: "max(0px, min(280px, calc((100% - 480px) / 2)))",
+    // 폼(최대 630px)이 가운데 있으므로 남는 여백 안에서만 커지게 해 버튼을 가리지 않는다
+    width: "max(0px, min(280px, calc((100% - 690px) / 2)))",
     height: "auto",
     pointerEvents: "none" as const,
     userSelect: "none" as const,
   },
   formWrap: {
     width: "100%",
-    maxWidth: 420,
+    maxWidth: 630,
   },
   formTitle: {
     fontSize: 32,

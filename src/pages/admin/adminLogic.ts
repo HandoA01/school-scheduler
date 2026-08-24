@@ -2,6 +2,8 @@ export interface UserRecord {
   uid: string;
   name: string;
   school: string;
+  province?: string;
+  region?: string;
   id: string;
   role: string;
   approved: boolean;
