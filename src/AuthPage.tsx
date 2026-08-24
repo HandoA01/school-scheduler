@@ -410,15 +410,15 @@ const s: Record<string, React.CSSProperties> = {
     position: "absolute" as const,
     right: 24,
     bottom: 32,
-    // 폼(최대 420px)이 가운데 있으므로 남는 여백 안에서만 커지게 해 버튼을 가리지 않는다
-    width: "max(0px, min(280px, calc((100% - 480px) / 2)))",
+    // 폼(최대 630px)이 가운데 있으므로 남는 여백 안에서만 커지게 해 버튼을 가리지 않는다
+    width: "max(0px, min(280px, calc((100% - 690px) / 2)))",
     height: "auto",
     pointerEvents: "none" as const,
     userSelect: "none" as const,
   },
   formWrap: {
     width: "100%",
-    maxWidth: 420,
+    maxWidth: 630,
   },
   formTitle: {
     fontSize: 32,
