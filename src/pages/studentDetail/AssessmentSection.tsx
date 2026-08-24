@@ -294,7 +294,7 @@ export const StudentSummaryCard: React.FC<StudentSummaryCardProps> = ({
           <thead>
             <tr>
               <th style={{ ...thL, width: 68 }} rowSpan={2}>학년도</th>
-              <th style={{ ...thL, width: 68 }} rowSpan={2}>학년·반</th>
+              <th style={{ ...thL, width: 92 }} rowSpan={2}>학년·반·번호</th>
               <th style={{ ...thL, width: 68 }} rowSpan={2}>담임교사</th>
               <th style={{ ...thL, width: 68 }} rowSpan={2}>가구자격</th>
             </tr>
@@ -305,7 +305,7 @@ export const StudentSummaryCard: React.FC<StudentSummaryCardProps> = ({
               return (
                 <tr key={g}>
                   <td style={tdL}>{gradeYear(g)}</td>
-                  <td style={tdL}>{g}-{row.class ?? '—'}</td>
+                  <td style={tdL}>{g}-{row.class ?? '—'}-{row.number ?? '—'}</td>
                   <td style={tdL}>{row.teacher || '—'}</td>
                   <td style={tdL}>{row.householdQualification || cur.householdQual || '—'}</td>
                 </tr>
