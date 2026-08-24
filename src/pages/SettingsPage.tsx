@@ -9,6 +9,7 @@ import {
   listClaimableHandovers, claimHandover, type HandoverRecord, type HandoverReason,
 } from '../lib/handover';
 import { normalizeSchool } from '../lib/normalize';
+import { toDateInput, todayDateInput } from '../lib/date';
 import PageTitle from '../components/PageTitle';
 import ToggleSwitch from '../components/ToggleSwitch';
 import ActionButton from '../components/ActionButton';
@@ -27,11 +28,6 @@ const inputStyle: React.CSSProperties = {
 };
 const labelStyle: React.CSSProperties = { fontSize: 13, fontWeight: 600, color: 'var(--text)', marginBottom: 6, display: 'block' };
 
-const toDateInput = (d: Date) => {
-  const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
-};
-const todayDateInput = () => toDateInput(new Date());
 const defaultScheduledDate = () => { const d = new Date(); d.setDate(d.getDate() + 14); return toDateInput(d); };
 const formatKoreanDate = (iso: string) => {
   const d = new Date(iso);

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import ActionButton from '../../components/ActionButton';
 import { s } from './adminStyles';
 import { daysLeft, sortBySchoolThenName, type UserRecord } from './adminLogic';
+import { todayDateInput } from '../../lib/date';
 
 type PendingSub = 'pending' | 'approved';
 
@@ -19,11 +20,6 @@ interface Props {
 }
 
 const formatRegion = (user: UserRecord) => [user.province, user.region].filter(Boolean).join(' ') || '—';
-
-const todayDateInput = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
 
 const UsersSection: React.FC<Props> = ({
   sub, pendingRows, approvedRows, actionLoading,
