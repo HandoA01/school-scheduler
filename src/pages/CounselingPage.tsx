@@ -260,6 +260,7 @@ const CounselingPage: React.FC = () => {
           </div>
         )
       }>
+        <div style={{ overflow: 'auto', maxHeight: '62vh' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
             <colgroup>
               {selectMode && <col style={{ width: '4%' }} />}
@@ -274,7 +275,7 @@ const CounselingPage: React.FC = () => {
               <col style={{ width: '28%' }} />
               <col style={{ width: '8%' }} />
             </colgroup>
-            <thead>
+            <thead style={{ position: 'sticky', top: 0, zIndex: 5 }}>
               <tr>
                 {selectMode && <th style={thS} rowSpan={2} />}
                 <th style={thS} rowSpan={2}>날짜</th>
@@ -335,6 +336,7 @@ const CounselingPage: React.FC = () => {
               )}
             </tbody>
           </table>
+        </div>
       </SectionCard>
 
       {(showModal || editingRecord) && (

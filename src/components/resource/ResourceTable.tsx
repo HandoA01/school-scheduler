@@ -44,7 +44,7 @@ const ResourceTable: React.FC<Props> = ({
   const catLabel = (id: string) => RESOURCE_CATEGORIES.find(c => c.id === id)?.label ?? id;
 
   return (
-    <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '12px 14px 16px', overflowX: 'auto' }}>
+    <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '12px 14px 16px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
@@ -64,6 +64,7 @@ const ResourceTable: React.FC<Props> = ({
           </div>
         )}
       </div>
+      <div style={{ overflow: 'auto', maxHeight: '62vh' }}>
       <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
         <colgroup>
           {selectMode && <col style={{ width: 32 }} />}
@@ -73,7 +74,7 @@ const ResourceTable: React.FC<Props> = ({
           <col style={{ width: 84 }} /><col style={{ width: 60 }} /><col style={{ width: 84 }} /><col style={{ width: 84 }} /><col style={{ width: 100 }} /><col style={{ width: 110 }} />
           <col style={{ width: 90 }} />
         </colgroup>
-        <thead>
+        <thead style={{ position: 'sticky', top: 0, zIndex: 5 }}>
           <tr>
             {selectMode && <th rowSpan={2} style={th} />}
             <th colSpan={4} style={th}>학생정보</th>
@@ -146,6 +147,7 @@ const ResourceTable: React.FC<Props> = ({
           )}
         </tbody>
       </table>
+      </div>
     </div>
   );
 };

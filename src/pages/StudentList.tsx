@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Users } from 'lucide-react';
 import * as XLSX from 'xlsx';
-import type { Student, StudentDetailExtra } from '../types';
+import type { Student, StudentDetailExtra, HomeVisitRecord } from '../types';
 import { ALL_COLS } from '../constants/student';
 import { readData, writeData } from '../lib/storage';
 import { computeStudentStats } from '../lib/studentStats';
@@ -71,14 +71,16 @@ interface Props {
 const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
   const [students, setStudents]       = useState<Student[]>([]);
   const [programParticipants, setProgramParticipants] = useState<Record<string, number>>({});
+  const [lastHomeVisit, setLastHomeVisit] = useState<Record<string, string>>({});
 
   const loadStudents = async () => {
     const uid = auth.currentUser?.uid;
     if (!uid) return;
     try {
-      const [all, allProgs] = await Promise.all([
+      const [all, allProgs, allVisits] = await Promise.all([
         readData<Student & { userId: string }>('students.json'),
         readData<{ participantStudentIds?: string[]; userId: string }>('programs.json'),
+        readData<HomeVisitRecord>('homeVisit.json'),
       ]);
       const mine = all.filter(s => s.userId === uid || s.userId === '');
       const deduped = new Map<string, typeof mine[0]>();
@@ -95,6 +97,14 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
         });
       });
       setProgramParticipants(counts);
+
+      // "가정방문" 열은 이 학생 이름으로 등록된 가정방문 기록 중 가장 최근 방문일을 보여준다
+      // (예전엔 아무 곳에서도 채워주지 않는 별도 문자열 필드를 보여주고 있었음)
+      const latestVisit: Record<string, string> = {};
+      allVisits.filter(v => v.userId === uid || v.userId === '').forEach(v => {
+        if (!latestVisit[v.studentName] || v.date > latestVisit[v.studentName]) latestVisit[v.studentName] = v.date;
+      });
+      setLastHomeVisit(latestVisit);
     } catch {
       setStudents([]);
     }
@@ -244,7 +254,10 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
   const displayData = sortStudents(editMode ? editDraft : filtered).map(s => ({
     ...s,
     programCount: (programParticipants[s.id] ?? 0).toString(),
-    ...(editMode ? {} : { siblings: siblingNames(s) }),
+    ...(editMode ? {} : {
+      siblings: siblingNames(s),
+      homeVisit: lastHomeVisit[s.name] ? lastHomeVisit[s.name].slice(2) : '',
+    }),
   }));
 
   const startEdit  = () => { setEditDraft(filtered.map(s => ({ ...s }))); setEditingIds(new Set(filtered.map(s => s.id))); setEditMode(true); };

@@ -5,6 +5,10 @@ import type { ColDef } from '../../constants/student';
 import { MANAGE_TYPE_OPTIONS } from '../../constants/student';
 import { computeHouseholdQualLabel } from '../../lib/householdQual';
 
+// lib/householdQual.ts의 computeHouseholdQualLabel이 인식하는 키워드와 맞춰뒀다 -
+// 여기서 고른 값 그대로 저장돼야 표시 라벨도 같은 값으로 계산된다.
+const HOUSEHOLD_QUAL_EDIT_OPTIONS = ['생계', '의료', '주거', '교육', '한부모', '차상위', '중위소득', '학교장', '일반'];
+
 type SortKey = 'grade' | 'cls' | 'num' | 'name';
 const SORTABLE_KEYS = new Set<string>(['grade', 'cls', 'num', 'name']);
 // 학년~중위소득까지의 "학생 식별" 열만 눌러서 학생세부정보로 이동, 그 뒤 교육복지/위기군 등은 이동 안 함
@@ -81,6 +85,21 @@ function renderCell(
       <span style={{ color: 'var(--text)', fontSize: 16, userSelect: 'none' }}>
         {val ? 'O' : ''}
       </span>
+    );
+  }
+
+  if (editMode && key === 'householdQual') {
+    return (
+      <select
+        value={HOUSEHOLD_QUAL_EDIT_OPTIONS.includes(val) ? val : ''}
+        onChange={e => onChange(key, e.target.value)}
+        onClick={e => e.stopPropagation()}
+        style={{ width: '100%', border: 'none', background: '#EFF4FF',
+          textAlign: 'center', fontSize: 13, color: 'var(--text)', padding: '1px 2px', cursor: 'pointer' }}
+      >
+        <option value="">선택</option>
+        {HOUSEHOLD_QUAL_EDIT_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
+      </select>
     );
   }
 

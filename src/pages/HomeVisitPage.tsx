@@ -243,6 +243,7 @@ const HomeVisitPage: React.FC<Props> = ({ openRecordId, onOpened }) => {
           </div>
         )
       }>
+        <div style={{ overflow: 'auto', maxHeight: '62vh' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
             <colgroup>
               {selectMode && <col style={{ width: '4%' }} />}
@@ -255,7 +256,7 @@ const HomeVisitPage: React.FC<Props> = ({ openRecordId, onOpened }) => {
               <col style={{ width: '20%' }} />
               <col style={{ width: '16%' }} />
             </colgroup>
-            <thead>
+            <thead style={{ position: 'sticky', top: 0, zIndex: 5 }}>
               <tr>
                 {selectMode && <th style={thS} />}
                 <th style={thS}>방문날짜</th>
@@ -308,6 +309,7 @@ const HomeVisitPage: React.FC<Props> = ({ openRecordId, onOpened }) => {
               )}
             </tbody>
           </table>
+        </div>
       </SectionCard>
 
       {(showModal || editingRecord) && (
