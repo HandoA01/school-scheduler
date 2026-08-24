@@ -491,7 +491,9 @@ const s: Record<string, React.CSSProperties> = {
   },
   switchGrid: {
     display: "grid",
-    gridTemplateColumns: "1fr auto",
+    // auto auto 여야 트랙이 내용 폭만 차지해 justifyContent로 전체를 가운데 둘 수 있다.
+    // 1fr을 쓰면 남는 폭을 모두 먹어 좌우로 벌어진다.
+    gridTemplateColumns: "auto auto",
     columnGap: 40,
     rowGap: 14,
     justifyContent: "center",
