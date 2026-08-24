@@ -8,7 +8,7 @@ const ROW_H = 40;
 
 const th: React.CSSProperties = {
   padding: '5px 4px', background: '#F4F6FA', border: '1px solid #E7E7ED',
-  fontSize: 13, color: 'var(--text-muted)', fontWeight: 700, textAlign: 'center', whiteSpace: 'pre-line',
+  fontSize: 13, color: 'var(--text-muted)', fontWeight: 500, textAlign: 'center', whiteSpace: 'pre-line',
 };
 const td: React.CSSProperties = {
   border: '1px solid #E7E7ED', fontSize: 13, textAlign: 'center', color: 'var(--text)', padding: '0 6px',
@@ -116,10 +116,10 @@ const ResourceTable: React.FC<Props> = ({
                   <td style={td}><div style={cellBox(ROW_H)}>{row.householdQual}</div></td>
                   <td style={td}><div style={cellBox(ROW_H)}>{catLabel(row.categoryId)}</div></td>
                   <td style={td}><div style={cellBox(ROW_H)}>{row.serviceCategory}</div></td>
-                  <td style={{ ...td, textAlign: 'left' }}>
-                    <div style={{ height: ROW_H, display: 'flex', flexDirection: 'column', justifyContent: 'center', overflow: 'hidden', padding: '2px 4px 2px 10px' }}>
-                      <span style={{ fontSize: 11, color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.orgName}</span>
-                      <span style={{ fontSize: 13, color: 'var(--text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={row.content}>{row.content}</span>
+                  <td style={td}>
+                    <div style={{ height: ROW_H, display: 'flex', flexDirection: 'column', justifyContent: 'center', overflow: 'hidden', padding: '2px 4px' }}>
+                      <span style={{ fontSize: 11, color: 'var(--text-muted)', textAlign: 'center', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.orgName}</span>
+                      <span style={{ fontSize: 13, color: 'var(--text)', textAlign: 'center', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={row.content}>{row.content}</span>
                     </div>
                   </td>
                   <td style={td}><div style={cellBox(ROW_H)}>{row.appliedDate}</div></td>
