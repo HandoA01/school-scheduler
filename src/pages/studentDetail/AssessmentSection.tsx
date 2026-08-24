@@ -258,7 +258,7 @@ export const StudentSummaryCard: React.FC<StudentSummaryCardProps> = ({
           </div>
           <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{cur.gender} · {age !== null ? `${age}세` : '나이 미상'}{cur.birthDate ? `(${cur.birthDate})` : ''}</span>
           <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-            {cur.currentGrade ?? '—'}-{gd.class ?? '—'} {gd.number != null ? `${gd.number}번` : ''}
+            {cur.currentGrade ?? cur.grade ?? '—'}-{gd.class ?? cur.cls ?? '—'} {(gd.number ?? cur.num) ? `${gd.number ?? cur.num}번` : ''}
           </span>
           <div style={{ height: 8 }} />
           <SiblingPicker refs={detail.siblingRefs} editable={false} students={studentDirectory} selfId={studentId ?? ''} onChange={() => {}} />
@@ -266,7 +266,7 @@ export const StudentSummaryCard: React.FC<StudentSummaryCardProps> = ({
 
         <div style={{ width: 1, background: '#E7E7ED', flexShrink: 0 }} />
 
-        <div style={{ flex: 1, display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: 22 }}>
+        <div style={{ display: 'flex', flexWrap: 'nowrap', alignItems: 'flex-start', gap: 14, flexShrink: 0, whiteSpace: 'nowrap' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>가구자격</div>
             <div style={{ fontSize: 15, fontWeight: 700 }}>{computedHouseholdQual}</div>
@@ -290,7 +290,7 @@ export const StudentSummaryCard: React.FC<StudentSummaryCardProps> = ({
           </div>
         </div>
 
-        <table style={{ borderCollapse: 'collapse', flex: 1.1, height: 'fit-content', border: '1px solid #E7E7ED' }}>
+        <table style={{ borderCollapse: 'collapse', flex: '1 1 0', minWidth: 0, height: 'fit-content', border: '1px solid #E7E7ED' }}>
           <thead>
             <tr>
               <th style={{ ...thL, width: 68 }} rowSpan={2}>학년도</th>
