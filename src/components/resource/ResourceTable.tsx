@@ -7,7 +7,7 @@ import ActionButton from '../ActionButton';
 const ROW_H = 40;
 
 const th: React.CSSProperties = {
-  padding: '6px 8px', background: '#F4F6FA', border: '1px solid #E7E7ED',
+  padding: '5px 4px', background: '#F4F6FA', border: '1px solid #E7E7ED',
   fontSize: 13, color: 'var(--text-muted)', fontWeight: 700, textAlign: 'center', whiteSpace: 'pre-line',
 };
 const td: React.CSSProperties = {

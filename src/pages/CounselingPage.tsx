@@ -115,7 +115,7 @@ const CounselingPage: React.FC = () => {
   }, [records]);
   const counts = { enrolled: records.filter(r => r.enrolled !== false).length, transfer: records.filter(r => r.enrolled === false).length, all: records.length };
 
-  const thS: React.CSSProperties = { padding: '6px 8px', background: '#F4F6FA', border: '1px solid var(--border)', fontSize: 13, fontWeight: 500, color: 'var(--text-muted)', textAlign: 'center', whiteSpace: 'nowrap' };
+  const thS: React.CSSProperties = { padding: '5px 4px', background: '#F4F6FA', border: '1px solid var(--border)', fontSize: 13, fontWeight: 500, color: 'var(--text-muted)', textAlign: 'center', whiteSpace: 'nowrap' };
   const tdS: React.CSSProperties = { padding: '6px 8px', border: '1px solid var(--border)', fontSize: 13, textAlign: 'center', verticalAlign: 'middle' };
 
   const closeModal = () => { setShowModal(false); setEditingRecord(null); };
