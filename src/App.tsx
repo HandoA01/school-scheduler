@@ -18,6 +18,7 @@ import WelfareServiceStatusPage from "./pages/WelfareServiceStatusPage";
 import { useScheduleStore } from "./store/scheduleStore";
 import { useZoomControl } from "./hooks/useZoomControl";
 import { completeApprovedHandovers, activateDueHandovers } from "./lib/handover";
+import { migrateWelfareServiceData } from "./lib/welfareServiceItems";
 import type { UserProfile } from "./types";
 
 const placeholderPages: Record<string, string> = {
@@ -54,6 +55,7 @@ function App() {
               loadSchedules(u.uid);
               completeApprovedHandovers(u.uid);
               activateDueHandovers(u.uid);
+              migrateWelfareServiceData(u.uid);
             }
           } else {
             setProfile(data);

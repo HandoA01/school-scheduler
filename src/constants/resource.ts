@@ -13,7 +13,7 @@ export type LinkStatus = (typeof LINK_STATUS_OPTIONS)[number] | '';
 
 // 서비스 구분 - "교내, 교외 서비스 지원 횟수" 집계 기준. 각 구분 안에 세부 서비스 목록(체크박스)을
 // 협의회 소분류처럼 직접 추가/관리하는 화면은 아직 디자인 전이라 나중에 붙인다. 지금은 구분만 고정 5종.
-export const SERVICE_CATEGORY_OPTIONS = ['경제,생활지원', '의료,건강지원', '교육,학습지원', '심리정서,가족지원', '문화,체험지원'] as const;
+export const SERVICE_CATEGORY_OPTIONS = ['경제,생활지원', '교육,학습지원', '문화,체험지원', '의료,건강지원', '심리정서,가족지원'] as const;
 export type ServiceCategory = (typeof SERVICE_CATEGORY_OPTIONS)[number] | '';
 
 export interface ResourceRecord {
