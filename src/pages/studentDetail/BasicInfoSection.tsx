@@ -237,7 +237,7 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
                 onChange={e => setGradeField(activeGrade, 'role', e.target.value as GradeInfo['role'])}
                 style={{
                   WebkitAppearance: 'none', MozAppearance: 'none', appearance: 'none',
-                  border: 'none', outline: 'none', padding: '6px 20px 6px 26px', minWidth: 130,
+                  border: 'none', outline: 'none', padding: '3px 20px 3px 26px', minWidth: 130,
                   fontSize: 12, fontWeight: 700, textAlign: 'center', fontFamily: 'inherit', cursor: 'pointer',
                   background: roleMeta.bg, color: roleMeta.color,
                 }}>
@@ -248,7 +248,7 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
             // disabled 상태의 select는 브라우저가 자동으로 색을 흐리게 만들어버려서, 보기 모드에서는
             // select 대신 같은 스타일의 일반 텍스트로 보여준다 (색이 연해지는 문제 방지)
             <span style={{
-              padding: '6px 20px', minWidth: 130, fontSize: 12, fontWeight: 700, textAlign: 'center',
+              padding: '3px 20px', minWidth: 130, fontSize: 12, fontWeight: 700, textAlign: 'center',
               background: roleMeta.bg, color: roleMeta.color,
             }}>
               {roleMeta.label}
@@ -310,7 +310,7 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
 
             <div style={{ width: 1, background: '#E7E7ED', flexShrink: 0 }} />
 
-            <div style={{ flex: 1, display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: 22 }}>
+            <div style={{ display: 'flex', flexWrap: 'nowrap', alignItems: 'flex-start', gap: 14, flexShrink: 0, whiteSpace: 'nowrap' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                 <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>가구자격</div>
                 <div style={{ fontSize: 15, fontWeight: 700 }}>{computedHouseholdQual}</div>
@@ -334,11 +334,11 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
               </div>
             </div>
 
-            <div style={{ flex: 1.1, display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <table style={{ borderCollapse: 'collapse', height: 'fit-content', border: '1px solid #E7E7ED' }}>
+            <div style={{ flex: '1 1 0', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <table style={{ borderCollapse: 'collapse', width: '100%', height: 'fit-content', border: '1px solid #E7E7ED' }}>
               <thead>
                 <tr>
-                  <th style={{ ...thL, width: 60 }} rowSpan={2}>학년도</th>
+                  <th style={{ ...thL, width: 68 }} rowSpan={2}>학년도</th>
                   <th style={{ ...thL, width: 92 }} rowSpan={2}>{editMode ? <><Req />학년·반·번호</> : '학년·반·번호'}</th>
                   <th style={{ ...thL, width: 68 }} rowSpan={2}>담임교사</th>
                   <th style={{ ...thL, width: 68 }} rowSpan={2}>가구자격</th>
