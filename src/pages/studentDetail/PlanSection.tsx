@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { cardS, CardTitle, thL, tdL, grayBoxS } from './common';
+import { SERVICE_CATEGORY_OPTIONS } from '../../constants/resource';
 
 // 데이터 연결은 별도 작업이라, 이 파일은 화면 구성만 담당한다.
 // 입력값을 실제로 저장하지 않으므로 표는 빈 행으로 그려 둔다.
@@ -112,7 +113,7 @@ export const InterventionPlanCard: React.FC = () => {
 };
 
 /* ── 3. 교내, 교외 서비스 지원 횟수 ── */
-const SERVICE_COUNT_COLS = ['경제,생활지원', '의료,건강지원', '교육,학습지원', '심리정서,가족지원', '문화,체험지원'];
+const SERVICE_COUNT_COLS = [...SERVICE_CATEGORY_OPTIONS];
 
 export const ServiceCountCard: React.FC = () => (
   <div style={cardS}>
