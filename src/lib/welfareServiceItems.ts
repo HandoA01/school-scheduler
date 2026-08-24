@@ -93,10 +93,8 @@ export async function migrateWelfareServiceData(uid: string): Promise<void> {
     const nextWelfareServices = migrateTags(detail.welfareServices ?? []);
     const nextAssessNeeded = migrateTags(detail.assessNeededSupport ?? []);
     const changed =
-      nextWelfareServices.length !== (detail.welfareServices ?? []).length ||
-      nextWelfareServices.some((v, i) => v !== detail.welfareServices?.[i]) ||
-      nextAssessNeeded.length !== (detail.assessNeededSupport ?? []).length ||
-      nextAssessNeeded.some((v, i) => v !== detail.assessNeededSupport?.[i]);
+      JSON.stringify(nextWelfareServices) !== JSON.stringify(detail.welfareServices ?? []) ||
+      JSON.stringify(nextAssessNeeded) !== JSON.stringify(detail.assessNeededSupport ?? []);
     if (!changed) return s;
     studentsChanged = true;
     return { ...s, detail: { ...detail, welfareServices: nextWelfareServices, assessNeededSupport: nextAssessNeeded } };
