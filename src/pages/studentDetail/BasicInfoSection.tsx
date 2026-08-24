@@ -310,7 +310,7 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
 
             <div style={{ width: 1, background: '#E7E7ED', flexShrink: 0 }} />
 
-            <div style={{ flex: 1, display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: 22 }}>
+            <div style={{ display: 'flex', flexWrap: 'nowrap', alignItems: 'flex-start', gap: 14, flexShrink: 0, whiteSpace: 'nowrap' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                 <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>가구자격</div>
                 <div style={{ fontSize: 15, fontWeight: 700 }}>{computedHouseholdQual}</div>
@@ -334,11 +334,11 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
               </div>
             </div>
 
-            <div style={{ flex: 1.1, display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <table style={{ borderCollapse: 'collapse', height: 'fit-content', border: '1px solid #E7E7ED' }}>
+            <div style={{ flex: '1 1 0', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <table style={{ borderCollapse: 'collapse', width: '100%', height: 'fit-content', border: '1px solid #E7E7ED' }}>
               <thead>
                 <tr>
-                  <th style={{ ...thL, width: 60 }} rowSpan={2}>학년도</th>
+                  <th style={{ ...thL, width: 68 }} rowSpan={2}>학년도</th>
                   <th style={{ ...thL, width: 92 }} rowSpan={2}>{editMode ? <><Req />학년·반·번호</> : '학년·반·번호'}</th>
                   <th style={{ ...thL, width: 68 }} rowSpan={2}>담임교사</th>
                   <th style={{ ...thL, width: 68 }} rowSpan={2}>가구자격</th>
