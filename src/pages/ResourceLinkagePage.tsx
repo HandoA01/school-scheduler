@@ -19,12 +19,6 @@ const statTd: React.CSSProperties = {
   fontSize: 16, textAlign: 'center', color: 'var(--text)', fontWeight: 400, background: '#fff',
 };
 
-const SEED_ROWS = (userId: string): ResourceRecord[] => [
-  { ...EMPTY_RESOURCE_FORM(), id: 'seed-1', userId, studentId: 'seed-1', grade: '1', cls: '1', name: '김사랑', householdQual: '생계', categoryId: 'cat-network', serviceCategory: '심리정서,가족지원', orgName: '햇빛지역아동센터', content: '지역아동센터 연계', linked: '선정' },
-  { ...EMPTY_RESOURCE_FORM(), id: 'seed-2', userId, studentId: 'seed-2', grade: '2', cls: '3', name: '이햇살', householdQual: '주거', categoryId: 'cat-cash', serviceCategory: '경제,생활지원', orgName: '월드비전', content: '위기아동지원사업', linked: '선정', amount: '1000000' },
-  { ...EMPTY_RESOURCE_FORM(), id: 'seed-3', userId, studentId: 'seed-3', grade: '3', cls: '6', name: '김따뜻', householdQual: '교육', categoryId: 'cat-goods', serviceCategory: '교육,학습지원', orgName: '코네이버스', content: '소녀생각 KIT', linked: '탈락', amount: '550000' },
-  { ...EMPTY_RESOURCE_FORM(), id: 'seed-4', userId, studentId: 'seed-4', grade: '2', cls: '3', name: '박기쁨', householdQual: '중위소득', categoryId: 'cat-invest', serviceCategory: '문화,체험지원', orgName: '코네이버스', content: '나만산성 가족나들이', linked: '심사중', amount: '100000' },
-];
 
 const ResourceLinkagePage: React.FC = () => {
   const [students, setStudents] = useState<Student[]>([]);
@@ -45,14 +39,7 @@ const ResourceLinkagePage: React.FC = () => {
       readData<ResourceRecord & { userId: string }>('resources.json'),
       readData<Student & { userId: string }>('students.json'),
     ]);
-    const mine = allRes.filter(r => r.userId === uid || r.userId === '');
-    if (mine.length === 0) {
-      const seeded = SEED_ROWS(uid);
-      await writeData('resources.json', [...allRes, ...seeded]);
-      setRecords(seeded);
-    } else {
-      setRecords(mine);
-    }
+    setRecords(allRes.filter(r => r.userId === uid || r.userId === ''));
     setStudents(allStudents.filter(s => s.userId === uid || s.userId === ''));
   };
 
