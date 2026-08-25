@@ -25,12 +25,15 @@ const METHODS = ['대면', '비대면', '혼합'];
 
 /* ── 시안의 둥근 칸 배치 ────────────────────────────────────────────────────── */
 
+// 폼 전체를 [라벨][입력][라벨][입력] 4열 그리드로 깔아, 줄이 바뀌어도
+// 오른쪽 라벨(구분·유형·회의방식·관련기관 등)이 항상 같은 세로선에 오도록 한다.
 const LABEL_W = 108;
 const GAP = 8;
+const GRID_COLS = `${LABEL_W}px minmax(0,1fr) ${LABEL_W}px minmax(0,1fr)`;
 
 const labelBox: React.CSSProperties = {
-  width: LABEL_W, flexShrink: 0, background: '#F4F6FA', border: '1px solid #E7E7ED', borderRadius: 8,
-  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 2,
+  background: '#F4F6FA', border: '1px solid #E7E7ED', borderRadius: 8,
+  display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
   fontSize: 13, fontWeight: 600, color: 'var(--text)', padding: '9px 6px', textAlign: 'center', lineHeight: 1.3,
 };
 const boxS: React.CSSProperties = {
@@ -38,15 +41,10 @@ const boxS: React.CSSProperties = {
   fontSize: 13, padding: '9px 12px', width: '100%', outline: 'none', fontFamily: 'inherit',
 };
 
-const Row: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div style={{ display: 'flex', gap: GAP, alignItems: 'stretch' }}>{children}</div>
-);
-
-/** 라벨 + 입력칸 한 쌍 */
-const Pair: React.FC<{ label: React.ReactNode; flex?: number; labelWidth?: number; children: React.ReactNode }> = ({ label, flex = 1, labelWidth = LABEL_W, children }) => (
-  <div style={{ display: 'flex', gap: GAP, flex, minWidth: 0 }}>
-    <div style={{ ...labelBox, width: labelWidth }}>{label}</div>
-    <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'stretch' }}>{children}</div>
+const Label: React.FC<{ children: React.ReactNode; sub?: string }> = ({ children, sub }) => (
+  <div style={labelBox}>
+    <span>{children}</span>
+    {sub && <span style={{ fontSize: 11, fontWeight: 400, color: 'var(--text-muted)' }}>{sub}</span>}
   </div>
 );
 
@@ -130,77 +128,73 @@ export const CaseConfFormCard: React.FC = () => {
 
   const changeKind = (v: string) => { setKind(v as ConfKind); setSub(''); };
 
+  // 사례회의는 관련학생을 둘째 줄(안건 옆)에, 슈퍼비전·연수는 첫째 줄(구분 옆)에 둔다
+  const studentInFirstRow = showStudent && !meeting;
+
   return (
     <div style={{ ...cardS, gap: GAP }}>
-      {/* 일자 · 구분 · (관련 학생) */}
-      <Row>
-        <Pair label="일자" flex={showStudent ? 1.5 : 1.8}>
-          <input type="date" style={boxS} />
-        </Pair>
-        <Pair label="구분(필수)" flex={1.1}>
+      <div style={{ display: 'grid', gridTemplateColumns: GRID_COLS, gap: GAP, alignItems: 'stretch' }}>
+
+        {/* 1줄: 일자 · 구분 · (슈퍼비전이면 관련 학생) */}
+        <Label>일자</Label>
+        <input type="date" style={boxS} />
+        <Label>구분(필수)</Label>
+        {studentInFirstRow ? (
+          <div style={{ display: 'flex', gap: GAP, minWidth: 0 }}>
+            <div style={{ flex: 1, minWidth: 0 }}><Select value={kind} onChange={changeKind} options={CONF_KINDS} /></div>
+            <div style={{ ...labelBox, width: 88, flexShrink: 0 }}>관련 학생</div>
+            <div style={{ flex: 1, minWidth: 0 }}><input placeholder="학년,반,이름" style={{ ...boxS, textAlign: 'right' }} /></div>
+          </div>
+        ) : (
           <Select value={kind} onChange={changeKind} options={CONF_KINDS} />
-        </Pair>
-        {showStudent && (
-          <Pair label="관련 학생" labelWidth={92} flex={1}>
+        )}
+
+        {/* 2줄: 안건(주제) · 관련학생(사례회의) 또는 유형(슈퍼비전·연수) */}
+        <Label>{meeting ? '안건' : '주제'}</Label>
+        <input placeholder="입력" style={boxS} />
+        {meeting ? (
+          <>
+            <Label>관련학생(필수)</Label>
             <input placeholder="학년,반,이름" style={{ ...boxS, textAlign: 'right' }} />
-          </Pair>
+          </>
+        ) : (
+          <>
+            <Label sub="(필수)">{kind === '연수' ? '연수 유형' : '슈퍼비전 유형'}</Label>
+            <Select value={sub} onChange={setSub} options={subs ?? []} placeholder={kind === '연수' ? '연수유형' : '슈퍼비전 유형'} />
+          </>
         )}
-      </Row>
 
-      {/* 안건(주제) · 유형 */}
-      <Row>
-        <Pair label={meeting ? '안건' : '주제'} flex={subs ? 1.5 : 1}>
-          <input placeholder="입력" style={boxS} />
-        </Pair>
-        {subs && (
-          <Pair label={<span>{kind === '연수' ? '연수' : '슈퍼비전'} 유형<br />(필수)</span>} flex={1.1}>
-            <Select value={sub} onChange={setSub} options={subs} placeholder={kind === '연수' ? '연수유형' : '슈퍼비전 유형'} />
-          </Pair>
-        )}
-      </Row>
+        {/* 3줄: 장소 · 회의방식 */}
+        <Label>장소</Label>
+        <input placeholder="입력" style={boxS} />
+        <Label>회의방식</Label>
+        <Select value={method} onChange={setMethod} options={METHODS} placeholder="대면/비대면/혼합" />
 
-      {/* 장소 · 회의방식 */}
-      <Row>
-        <Pair label="장소" flex={1.5}>
-          <input placeholder="입력" style={boxS} />
-        </Pair>
-        <Pair label="회의방식" flex={1.1}>
-          <Select value={method} onChange={setMethod} options={METHODS} placeholder="대면/비대면/혼합" />
-        </Pair>
-      </Row>
-
-      {/* 서술 두 칸 */}
-      <Row>
-        <Pair label={meeting ? '협의 내용' : '주요 내용'}>
+        {/* 서술 두 칸 */}
+        <Label>{meeting ? '협의 내용' : '주요 내용'}</Label>
+        <div style={{ gridColumn: 'span 3', display: 'flex' }}>
           <textarea placeholder="입력" style={{ ...boxS, minHeight: 150, resize: 'vertical', lineHeight: 1.6 }} />
-        </Pair>
-      </Row>
-      <Row>
-        <Pair label={meeting ? '회의 결과' : '업무적용'}>
+        </div>
+        <Label>{meeting ? '회의 결과' : '업무적용'}</Label>
+        <div style={{ gridColumn: 'span 3', display: 'flex' }}>
           <textarea placeholder="입력" style={{ ...boxS, minHeight: 120, resize: 'vertical', lineHeight: 1.6 }} />
-        </Pair>
-      </Row>
+        </div>
 
-      {/* 추가 입력 */}
-      <div style={{ display: 'flex', gap: GAP, alignItems: 'stretch' }}>
-        <div style={{ ...labelBox, flexDirection: 'column', gap: 1 }}>
+        {/* 추가 입력 - 라벨은 두 줄에 걸치고, 오른쪽 라벨은 위 줄들과 같은 세로선을 쓴다 */}
+        <div style={{ ...labelBox, gridRow: 'span 2' }}>
           <span>추가 입력</span>
           <span style={{ fontSize: 11, fontWeight: 400, color: 'var(--text-muted)' }}>(선택입력사항)</span>
         </div>
-        <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: GAP }}>
-          <Row>
-            <Pair label={meeting ? '관련 공문' : hostLabel} labelWidth={104} flex={1}>
-              <input placeholder="입력" style={boxS} />
-            </Pair>
-            <Pair label={meeting ? '관련 기관' : '진행시간'} labelWidth={92} flex={1}>
-              <input placeholder={meeting ? '입력' : '60분'} style={boxS} />
-            </Pair>
-          </Row>
-          <Row>
-            <Pair label="비고" labelWidth={104}>
-              <input placeholder="입력" style={boxS} />
-            </Pair>
-          </Row>
+        <div style={{ display: 'flex', gap: GAP, minWidth: 0 }}>
+          <div style={{ ...labelBox, width: 96, flexShrink: 0 }}>{meeting ? '관련 공문' : hostLabel}</div>
+          <div style={{ flex: 1, minWidth: 0 }}><input placeholder="입력" style={boxS} /></div>
+        </div>
+        <Label>{meeting ? '관련 기관' : '진행시간'}</Label>
+        <input placeholder={meeting ? '입력' : '60분'} style={boxS} />
+
+        <div style={{ gridColumn: 'span 3', display: 'flex', gap: GAP, minWidth: 0 }}>
+          <div style={{ ...labelBox, width: 96, flexShrink: 0 }}>비고</div>
+          <div style={{ flex: 1, minWidth: 0 }}><input placeholder="입력" style={boxS} /></div>
         </div>
       </div>
 
