@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { X } from 'lucide-react';
 import ActionButton from '../ActionButton';
 import { isRecentlyChanged, type RegionResourceRecord } from '../../constants/regionResource';
 
@@ -46,12 +45,18 @@ interface Props {
   editMode: boolean;
   onToggleEdit: () => void;
   onCellChange: (id: string, patch: Partial<RegionResourceRecord>) => void;
-  onDeleteRow: (id: string) => void;
   onAddRow: () => void;
+  deleteMode: boolean;
+  selectedForDelete: Set<string>;
+  onStartDeleteMode: () => void;
+  onCancelDeleteMode: () => void;
+  onToggleSelectForDelete: (id: string) => void;
+  onConfirmDelete: () => void;
 }
 
 const RegionResourceTable: React.FC<Props> = ({
-  rows, majorCategoryOptions, subCategoryOptions, editMode, onToggleEdit, onCellChange, onDeleteRow, onAddRow,
+  rows, majorCategoryOptions, subCategoryOptions, editMode, onToggleEdit, onCellChange, onAddRow,
+  deleteMode, selectedForDelete, onStartDeleteMode, onCancelDeleteMode, onToggleSelectForDelete, onConfirmDelete,
 }) => {
   const subOptionsFor = (major: string) => subCategoryOptions.find(g => g.label === major)?.items ?? [];
 
@@ -63,17 +68,28 @@ const RegionResourceTable: React.FC<Props> = ({
           <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>대상 학생 및 연계내용</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          {editMode && (
-            <button onClick={onAddRow} style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 12px', border: '0.5px solid var(--border)', borderRadius: 7, fontSize: 14, cursor: 'pointer', background: 'var(--surface-2)', color: 'var(--text)' }}>
-              + 행 추가
-            </button>
+          {editMode ? (
+            <ActionButton variant="primary" onClick={onToggleEdit}>완료</ActionButton>
+          ) : deleteMode ? (
+            <>
+              <ActionButton variant="secondary" onClick={onCancelDeleteMode}>취소</ActionButton>
+              <ActionButton variant="danger" onClick={onConfirmDelete} disabled={selectedForDelete.size === 0}>
+                선택 삭제{selectedForDelete.size > 0 ? ` (${selectedForDelete.size})` : ''}
+              </ActionButton>
+            </>
+          ) : (
+            <>
+              <ActionButton variant="primary" onClick={onAddRow}>추가</ActionButton>
+              <ActionButton variant="secondary" onClick={onToggleEdit}>수정</ActionButton>
+              <ActionButton variant="secondary" onClick={onStartDeleteMode}>삭제</ActionButton>
+            </>
           )}
-          <ActionButton variant={editMode ? 'primary' : 'secondary'} onClick={onToggleEdit}>{editMode ? '완료' : '수정'}</ActionButton>
         </div>
       </div>
 
       <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
         <colgroup>
+          {deleteMode && <col style={{ width: 30 }} />}
           <col style={{ width: 44 }} /><col style={{ width: 70 }} />
           <col style={{ width: 90 }} /><col style={{ width: 100 }} />
           <col style={{ width: 90 }} /><col style={{ width: 130 }} />
@@ -82,10 +98,10 @@ const RegionResourceTable: React.FC<Props> = ({
           <col style={{ width: 110 }} />
           <col style={{ width: 74 }} /><col style={{ width: 74 }} />
           <col style={{ width: 74 }} /><col style={{ width: 74 }} />
-          {editMode && <col style={{ width: 30 }} />}
         </colgroup>
         <thead>
           <tr>
+            {deleteMode && <th rowSpan={2} style={th} />}
             <th rowSpan={2} style={th}>순번</th>
             <th rowSpan={2} style={th}>운영시기</th>
             <th colSpan={2} style={th}>구분</th>
@@ -96,7 +112,6 @@ const RegionResourceTable: React.FC<Props> = ({
             <th rowSpan={2} style={th}>{'담당자/\n연락처'}</th>
             <th colSpan={2} style={th}>기록</th>
             <th colSpan={2} style={th}>수정</th>
-            {editMode && <th rowSpan={2} style={th} />}
           </tr>
           <tr>
             <th style={th}>대분류</th><th style={th}>중분류</th>
@@ -109,7 +124,16 @@ const RegionResourceTable: React.FC<Props> = ({
           {rows.map((row, i) => {
             const contentHighlight = isRecentlyChanged(row.contentUpdatedAt);
             return (
-              <tr key={row.id} style={{ height: ROW_H }}>
+              <tr key={row.id}
+                onClick={deleteMode ? () => onToggleSelectForDelete(row.id) : undefined}
+                style={{ height: ROW_H, background: deleteMode && selectedForDelete.has(row.id) ? '#EBF2FF' : undefined, cursor: deleteMode ? 'pointer' : undefined }}>
+                {deleteMode && (
+                  <td style={td} onClick={e => e.stopPropagation()}>
+                    <div style={cellBox}>
+                      <input type="checkbox" checked={selectedForDelete.has(row.id)} onChange={() => onToggleSelectForDelete(row.id)} style={{ accentColor: '#2A6EF0' }} />
+                    </div>
+                  </td>
+                )}
                 <td style={td}><div style={cellBox}>{i + 1}</div></td>
                 <td style={td}>
                   <div style={cellBox}>
@@ -194,21 +218,12 @@ const RegionResourceTable: React.FC<Props> = ({
                 <td style={td}><div style={cellBox}>{row.createdBy}</div></td>
                 <td style={td}><div style={cellBox}>{row.updatedAt.slice(0, 10)}</div></td>
                 <td style={td}><div style={cellBox}>{row.updatedBy}</div></td>
-                {editMode && (
-                  <td style={td}>
-                    <div style={cellBox}>
-                      <button onClick={() => onDeleteRow(row.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#E24B4A', display: 'flex' }}>
-                        <X size={12} />
-                      </button>
-                    </div>
-                  </td>
-                )}
               </tr>
             );
           })}
           {Array.from({ length: Math.max(0, MIN_VISIBLE_ROWS - rows.length) }, (_, i) => (
             <tr key={`placeholder-${i}`} style={{ height: ROW_H, background: '#FAFBFC' }}>
-              {Array.from({ length: editMode ? 15 : 14 }, (_, ci) => <td key={ci} style={td} />)}
+              {Array.from({ length: deleteMode ? 15 : 14 }, (_, ci) => <td key={ci} style={td} />)}
             </tr>
           ))}
         </tbody>

@@ -53,7 +53,15 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
     loadWelfareServiceItems(uid).then(items => setSubCategoryOptions(groupByCategory(items)));
   }, []);
 
-  // 검색 - 소재지(구) 체크박스는 기본값이 전체 선택. 기록에 새 구가 입력되면 자동으로 체크박스가 늘어난다
+  // 검색 - 구분(대분류) 체크박스는 기본값이 전체 선택. 고정 5종이라 구성이 안 바뀐다.
+  const [majorCategoryFilter, setMajorCategoryFilter] = useState<Set<string>>(new Set(SERVICE_CATEGORY_OPTIONS));
+  const toggleMajorCategory = (c: string) => setMajorCategoryFilter(prev => {
+    const next = new Set(prev);
+    if (next.has(c)) next.delete(c); else next.add(c);
+    return next;
+  });
+
+  // 소재지(구) 체크박스는 기본값이 전체 선택. 기록에 새 구가 입력되면 자동으로 체크박스가 늘어난다
   // (제외 목록만 들고 있으므로, 새로 나타난 구는 항상 기본 체크 상태로 시작한다).
   const [excludedDistricts, setExcludedDistricts] = useState<Set<string>>(new Set());
   const [orgQuery, setOrgQuery] = useState('');
@@ -71,12 +79,14 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
   });
 
   const filtered = useMemo(() => records.filter(r => {
+    // 아직 대분류를 안 고른 새 행은 필터와 무관하게 항상 보여준다
+    if (r.majorCategory && !majorCategoryFilter.has(r.majorCategory)) return false;
     if (r.districtGu && excludedDistricts.has(r.districtGu)) return false;
     if (orgQuery.trim() && !r.orgName.includes(orgQuery.trim())) return false;
     if (authorQuery.trim() && !r.createdBy.includes(authorQuery.trim())) return false;
     if (yearQuery && !r.createdAt.startsWith(yearQuery)) return false;
     return true;
-  }), [records, excludedDistricts, orgQuery, authorQuery, yearQuery]);
+  }), [records, majorCategoryFilter, excludedDistricts, orgQuery, authorQuery, yearQuery]);
 
   // 상단 통계 (연도 기준)
   const now = new Date();
@@ -98,7 +108,9 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
 
   // 표
   const [editMode, setEditMode] = useState(false);
-  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deleteMode, setDeleteMode] = useState(false);
+  const [selectedForDelete, setSelectedForDelete] = useState<Set<string>>(new Set());
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
   const handleAddRow = async () => {
     if (!region) return;
@@ -116,7 +128,18 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
     await updateRegionResource(id, full);
   };
 
-  const handleDeleteRow = (id: string) => setConfirmDeleteId(id);
+  const startDeleteMode  = () => { setSelectedForDelete(new Set()); setDeleteMode(true); };
+  const cancelDeleteMode = () => { setSelectedForDelete(new Set()); setDeleteMode(false); };
+  const toggleSelectForDelete = (id: string) => setSelectedForDelete(prev => {
+    const next = new Set(prev);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    return next;
+  });
+  const deleteSelected = async () => {
+    await Promise.all([...selectedForDelete].map(id => deleteRegionResource(id)));
+    setConfirmDeleteOpen(false);
+    cancelDeleteMode();
+  };
 
   if (!region) {
     return (
@@ -162,6 +185,14 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
         <SectionCard title="지역자원 검색창">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+              <LabelBox>구분</LabelBox>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                {SERVICE_CATEGORY_OPTIONS.map((c, i) => (
+                  <CheckBtn key={c} active={majorCategoryFilter.has(c)} onClick={() => toggleMajorCategory(c)}>{i + 1}. {c}</CheckBtn>
+                ))}
+              </div>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
               <LabelBox>소재지</LabelBox>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                 {districts.length === 0 ? (
@@ -199,14 +230,19 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
           editMode={editMode}
           onToggleEdit={() => setEditMode(p => !p)}
           onCellChange={handleCellChange}
-          onDeleteRow={handleDeleteRow}
           onAddRow={handleAddRow}
+          deleteMode={deleteMode}
+          selectedForDelete={selectedForDelete}
+          onStartDeleteMode={startDeleteMode}
+          onCancelDeleteMode={cancelDeleteMode}
+          onToggleSelectForDelete={toggleSelectForDelete}
+          onConfirmDelete={() => setConfirmDeleteOpen(true)}
         />
       )}
-      <ConfirmDialog open={confirmDeleteId !== null} title="지역 공유자원"
-        message={'이 자원을 삭제할까요?\n같은 지역의 모든 담당자에게 영향을 줍니다.'}
-        onConfirm={() => { if (confirmDeleteId) deleteRegionResource(confirmDeleteId); setConfirmDeleteId(null); }}
-        onCancel={() => setConfirmDeleteId(null)} />
+      <ConfirmDialog open={confirmDeleteOpen} title="지역 공유자원"
+        message={`선택한 자원 ${selectedForDelete.size}건을 삭제할까요?\n같은 지역의 모든 담당자에게 영향을 줍니다.`}
+        onConfirm={deleteSelected}
+        onCancel={() => setConfirmDeleteOpen(false)} />
     </div>
   );
 };
