@@ -439,7 +439,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
 
         {pageTab === 'plan' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 12, pointerEvents: 'auto' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 14 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gap: 14 }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                 <StudentSummaryCard
                   detail={detail} editMode={editMode} setDetail={setDetail} cur={cur} gd={gd} age={age}
@@ -469,7 +469,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
         )}
 
         {pageTab === 'midcheck' && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 14, marginTop: 12, pointerEvents: 'auto' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gap: 14, marginTop: 12, pointerEvents: 'auto' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <StudentSummaryCard
                 detail={detail} editMode={editMode} setDetail={setDetail} cur={cur} gd={gd} age={age}
@@ -486,7 +486,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
         )}
 
         {pageTab === 'eval' && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 14, marginTop: 12, pointerEvents: 'auto' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gap: 14, marginTop: 12, pointerEvents: 'auto' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <StudentSummaryCard
                 detail={detail} editMode={editMode} setDetail={setDetail} cur={cur} gd={gd} age={age}
