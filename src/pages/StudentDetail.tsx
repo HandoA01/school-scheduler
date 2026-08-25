@@ -506,7 +506,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
 
         {pageTab === 'caseconf' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 12, pointerEvents: 'auto' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 14, alignItems: 'start' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 14 }}>
               <StudentSummaryCard
                 detail={detail} editMode={editMode} setDetail={setDetail} cur={cur} gd={gd} age={age}
                 studentDirectory={studentDirectory} studentId={studentId}
@@ -515,7 +515,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
                 gradeNums={gradeNums} gradeData={gradeData} gradeYear={gradeYear}
                 showReferral={false}
               />
-              <CaseConfListCard />
+              <CaseConfListCard fill />
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 340px', gap: 14, alignItems: 'start' }}>
