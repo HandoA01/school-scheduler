@@ -116,10 +116,10 @@ const ResourceTable: React.FC<Props> = ({
                   <td style={td}><div style={cellBox(ROW_H)}>{row.householdQual}</div></td>
                   <td style={td}><div style={cellBox(ROW_H)}>{catLabel(row.categoryId)}</div></td>
                   <td style={td}><div style={cellBox(ROW_H)}>{row.serviceCategory}</div></td>
-                  <td style={td}>
-                    <div style={{ height: ROW_H, display: 'flex', flexDirection: 'column', justifyContent: 'center', overflow: 'hidden', padding: '2px 4px' }}>
-                      <span style={{ fontSize: 11, color: 'var(--text-muted)', textAlign: 'center', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.orgName}</span>
-                      <span style={{ fontSize: 13, color: 'var(--text)', textAlign: 'center', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={row.content}>{row.content}</span>
+                  <td style={{ ...td, textAlign: 'left' }}>
+                    <div style={{ height: ROW_H, display: 'flex', flexDirection: 'column', justifyContent: 'center', overflow: 'hidden', padding: '2px 4px 2px 10px' }}>
+                      <span style={{ fontSize: 11, color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.orgName}</span>
+                      <span style={{ fontSize: 13, color: 'var(--text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={row.content}>{row.content}</span>
                     </div>
                   </td>
                   <td style={td}><div style={cellBox(ROW_H)}>{row.appliedDate}</div></td>
