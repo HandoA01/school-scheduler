@@ -1,10 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { X } from 'lucide-react';
 import ActionButton from '../ActionButton';
-import {
-  RESOURCE_STATUS_OPTIONS, isRecentlyChanged,
-  type RegionResourceCategory, type RegionResourceRecord, type RegionResourceStatus,
-} from '../../constants/regionResource';
+import { isRecentlyChanged, type RegionResourceRecord } from '../../constants/regionResource';
 
 const th: React.CSSProperties = {
   padding: '6px 8px', background: '#F4F6FA', border: '1px solid #E7E7ED',
@@ -44,16 +40,25 @@ const BlurTextInput: React.FC<{ value: string; onCommit: (v: string) => void; pl
 
 interface Props {
   rows: RegionResourceRecord[];
-  categories: RegionResourceCategory[];
+  majorCategoryOptions: readonly string[];
+  subCategoryOptions: { label: string; items: string[] }[];
   editMode: boolean;
   onToggleEdit: () => void;
   onCellChange: (id: string, patch: Partial<RegionResourceRecord>) => void;
-  onDeleteRow: (id: string) => void;
   onAddRow: () => void;
+  deleteMode: boolean;
+  selectedForDelete: Set<string>;
+  onStartDeleteMode: () => void;
+  onCancelDeleteMode: () => void;
+  onToggleSelectForDelete: (id: string) => void;
+  onConfirmDelete: () => void;
 }
 
-const RegionResourceTable: React.FC<Props> = ({ rows, categories, editMode, onToggleEdit, onCellChange, onDeleteRow, onAddRow }) => {
-  const categoryLabel = (id: string) => categories.find(c => c.id === id)?.label ?? '';
+const RegionResourceTable: React.FC<Props> = ({
+  rows, majorCategoryOptions, subCategoryOptions, editMode, onToggleEdit, onCellChange, onAddRow,
+  deleteMode, selectedForDelete, onStartDeleteMode, onCancelDeleteMode, onToggleSelectForDelete, onConfirmDelete,
+}) => {
+  const subOptionsFor = (major: string) => subCategoryOptions.find(g => g.label === major)?.items ?? [];
 
   return (
     <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '12px 14px 16px', overflowX: 'auto' }}>
@@ -63,48 +68,72 @@ const RegionResourceTable: React.FC<Props> = ({ rows, categories, editMode, onTo
           <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>대상 학생 및 연계내용</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          {editMode && (
-            <button onClick={onAddRow} style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 12px', border: '0.5px solid var(--border)', borderRadius: 7, fontSize: 14, cursor: 'pointer', background: 'var(--surface-2)', color: 'var(--text)' }}>
-              + 행 추가
-            </button>
+          {editMode ? (
+            <ActionButton variant="primary" onClick={onToggleEdit}>완료</ActionButton>
+          ) : deleteMode ? (
+            <>
+              <ActionButton variant="secondary" onClick={onCancelDeleteMode}>취소</ActionButton>
+              <ActionButton variant="danger" onClick={onConfirmDelete} disabled={selectedForDelete.size === 0}>
+                선택 삭제{selectedForDelete.size > 0 ? ` (${selectedForDelete.size})` : ''}
+              </ActionButton>
+            </>
+          ) : (
+            <>
+              <ActionButton variant="primary" onClick={onAddRow}>추가</ActionButton>
+              <ActionButton variant="secondary" onClick={onToggleEdit}>수정</ActionButton>
+              <ActionButton variant="secondary" onClick={onStartDeleteMode}>삭제</ActionButton>
+            </>
           )}
-          <ActionButton variant={editMode ? 'primary' : 'secondary'} onClick={onToggleEdit}>{editMode ? '완료' : '수정'}</ActionButton>
         </div>
       </div>
 
       <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
         <colgroup>
-          <col style={{ width: 44 }} /><col style={{ width: 70 }} /><col style={{ width: 150 }} />
-          <col style={{ width: 100 }} /><col style={{ width: 220 }} /><col style={{ width: 74 }} />
-          <col style={{ width: 90 }} /><col style={{ width: 110 }} />
-          <col style={{ width: 90 }} /><col style={{ width: 74 }} /><col style={{ width: 90 }} /><col style={{ width: 74 }} />
-          {editMode && <col style={{ width: 30 }} />}
+          {deleteMode && <col style={{ width: 30 }} />}
+          <col style={{ width: 44 }} /><col style={{ width: 70 }} />
+          <col style={{ width: 90 }} /><col style={{ width: 100 }} />
+          <col style={{ width: 90 }} /><col style={{ width: 130 }} />
+          <col style={{ width: 200 }} />
+          <col style={{ width: 60 }} /><col style={{ width: 60 }} />
+          <col style={{ width: 110 }} />
+          <col style={{ width: 74 }} /><col style={{ width: 74 }} />
+          <col style={{ width: 74 }} /><col style={{ width: 74 }} />
         </colgroup>
         <thead>
           <tr>
+            {deleteMode && <th rowSpan={2} style={th} />}
             <th rowSpan={2} style={th}>순번</th>
-            <th rowSpan={2} style={th}>시기</th>
-            <th rowSpan={2} style={th}>{'기관명/\n사업명'}</th>
-            <th rowSpan={2} style={th}>구분</th>
+            <th rowSpan={2} style={th}>운영시기</th>
+            <th colSpan={2} style={th}>구분</th>
+            <th rowSpan={2} style={th}>기관명</th>
+            <th rowSpan={2} style={th}>사업명</th>
             <th rowSpan={2} style={th}>조건 및 지원내용</th>
-            <th rowSpan={2} style={th}>운영여부</th>
-            <th rowSpan={2} style={th}>{'최근\n확인일'}</th>
+            <th colSpan={2} style={th}>소재지</th>
             <th rowSpan={2} style={th}>{'담당자/\n연락처'}</th>
-            <th colSpan={4} style={th}>기록자</th>
-            {editMode && <th rowSpan={2} style={th} />}
+            <th colSpan={2} style={th}>기록</th>
+            <th colSpan={2} style={th}>수정</th>
           </tr>
           <tr>
-            <th style={th}>일자</th><th style={th}>{'최초\n입력자'}</th>
+            <th style={th}>대분류</th><th style={th}>중분류</th>
+            <th style={th}>구</th><th style={th}>동</th>
+            <th style={th}>기록일</th><th style={th}>{'최초\n입력'}</th>
             <th style={th}>수정일자</th><th style={th}>{'최근\n수정자'}</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((row, i) => {
             const contentHighlight = isRecentlyChanged(row.contentUpdatedAt);
-            const statusHighlight = isRecentlyChanged(row.statusUpdatedAt);
-            const lastCheckedHighlight = isRecentlyChanged(row.lastCheckedDateUpdatedAt);
             return (
-              <tr key={row.id} style={{ height: ROW_H }}>
+              <tr key={row.id}
+                onClick={deleteMode ? () => onToggleSelectForDelete(row.id) : undefined}
+                style={{ height: ROW_H, background: deleteMode && selectedForDelete.has(row.id) ? '#EBF2FF' : undefined, cursor: deleteMode ? 'pointer' : undefined }}>
+                {deleteMode && (
+                  <td style={td} onClick={e => e.stopPropagation()}>
+                    <div style={cellBox}>
+                      <input type="checkbox" checked={selectedForDelete.has(row.id)} onChange={() => onToggleSelectForDelete(row.id)} style={{ accentColor: '#2A6EF0' }} />
+                    </div>
+                  </td>
+                )}
                 <td style={td}><div style={cellBox}>{i + 1}</div></td>
                 <td style={td}>
                   <div style={cellBox}>
@@ -113,27 +142,38 @@ const RegionResourceTable: React.FC<Props> = ({ rows, categories, editMode, onTo
                       : row.period}
                   </div>
                 </td>
-                <td style={{ ...td, textAlign: 'left' }}>
-                  {editMode ? (
-                    <div style={{ height: ROW_H, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 3, padding: '4px 6px' }}>
-                      <BlurTextInput value={row.orgName} onCommit={v => onCellChange(row.id, { orgName: v })} placeholder="기관명" style={{ fontSize: 11, textAlign: 'left' }} />
-                      <BlurTextInput value={row.projectName} onCommit={v => onCellChange(row.id, { projectName: v })} placeholder="사업명" style={{ textAlign: 'left' }} />
-                    </div>
-                  ) : (
-                    <div style={{ height: ROW_H, display: 'flex', flexDirection: 'column', justifyContent: 'center', overflow: 'hidden', padding: '2px 4px 2px 10px' }}>
-                      <span style={{ fontSize: 11, color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.orgName}</span>
-                      <span style={{ fontSize: 13, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={row.projectName}>{row.projectName}</span>
-                    </div>
-                  )}
+                <td style={td}>
+                  <div style={cellBox}>
+                    {editMode ? (
+                      <select value={row.majorCategory} onChange={e => onCellChange(row.id, { majorCategory: e.target.value, subCategory: '' })} style={{ ...editInputS, cursor: 'pointer' }}>
+                        <option value="">선택</option>
+                        {majorCategoryOptions.map(o => <option key={o} value={o}>{o}</option>)}
+                      </select>
+                    ) : row.majorCategory}
+                  </div>
                 </td>
                 <td style={td}>
                   <div style={cellBox}>
                     {editMode ? (
-                      <select value={row.categoryId} onChange={e => onCellChange(row.id, { categoryId: e.target.value })} style={{ ...editInputS, cursor: 'pointer' }}>
+                      <select value={row.subCategory} onChange={e => onCellChange(row.id, { subCategory: e.target.value })} disabled={!row.majorCategory} style={{ ...editInputS, cursor: 'pointer' }}>
                         <option value="">선택</option>
-                        {categories.map(c => <option key={c.id} value={c.id}>{c.label}</option>)}
+                        {subOptionsFor(row.majorCategory).map(o => <option key={o} value={o}>{o}</option>)}
                       </select>
-                    ) : categoryLabel(row.categoryId)}
+                    ) : row.subCategory}
+                  </div>
+                </td>
+                <td style={td}>
+                  <div style={cellBox}>
+                    {editMode
+                      ? <BlurTextInput value={row.orgName} onCommit={v => onCellChange(row.id, { orgName: v })} placeholder="기관명" />
+                      : row.orgName}
+                  </div>
+                </td>
+                <td style={td}>
+                  <div style={cellBox}>
+                    {editMode
+                      ? <BlurTextInput value={row.projectName} onCommit={v => onCellChange(row.id, { projectName: v })} placeholder="사업명" />
+                      : row.projectName}
                   </div>
                 </td>
                 <td style={{ ...td, textAlign: 'left' }}>
@@ -149,18 +189,16 @@ const RegionResourceTable: React.FC<Props> = ({ rows, categories, editMode, onTo
                 </td>
                 <td style={td}>
                   <div style={cellBox}>
-                    {editMode ? (
-                      <select value={row.status} onChange={e => onCellChange(row.id, { status: e.target.value as RegionResourceStatus })} style={{ ...editInputS, cursor: 'pointer' }}>
-                        {RESOURCE_STATUS_OPTIONS.map(s => <option key={s} value={s}>{s}</option>)}
-                      </select>
-                    ) : <span style={{ color: statusHighlight ? '#D94F4F' : 'var(--text)' }}>{row.status}</span>}
+                    {editMode
+                      ? <BlurTextInput value={row.districtGu} onCommit={v => onCellChange(row.id, { districtGu: v })} placeholder="구" />
+                      : row.districtGu}
                   </div>
                 </td>
                 <td style={td}>
                   <div style={cellBox}>
                     {editMode
-                      ? <BlurTextInput value={row.lastCheckedDate} onCommit={v => onCellChange(row.id, { lastCheckedDate: v })} placeholder="YYYY-MM-DD" />
-                      : <span style={{ color: lastCheckedHighlight ? '#D94F4F' : 'var(--text)' }}>{row.lastCheckedDate}</span>}
+                      ? <BlurTextInput value={row.districtDong} onCommit={v => onCellChange(row.id, { districtDong: v })} placeholder="동" />
+                      : row.districtDong}
                   </div>
                 </td>
                 <td style={td}>
@@ -180,21 +218,12 @@ const RegionResourceTable: React.FC<Props> = ({ rows, categories, editMode, onTo
                 <td style={td}><div style={cellBox}>{row.createdBy}</div></td>
                 <td style={td}><div style={cellBox}>{row.updatedAt.slice(0, 10)}</div></td>
                 <td style={td}><div style={cellBox}>{row.updatedBy}</div></td>
-                {editMode && (
-                  <td style={td}>
-                    <div style={cellBox}>
-                      <button onClick={() => onDeleteRow(row.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#E24B4A', display: 'flex' }}>
-                        <X size={12} />
-                      </button>
-                    </div>
-                  </td>
-                )}
               </tr>
             );
           })}
           {Array.from({ length: Math.max(0, MIN_VISIBLE_ROWS - rows.length) }, (_, i) => (
             <tr key={`placeholder-${i}`} style={{ height: ROW_H, background: '#FAFBFC' }}>
-              {Array.from({ length: editMode ? 13 : 12 }, (_, ci) => <td key={ci} style={td} />)}
+              {Array.from({ length: deleteMode ? 15 : 14 }, (_, ci) => <td key={ci} style={td} />)}
             </tr>
           ))}
         </tbody>
