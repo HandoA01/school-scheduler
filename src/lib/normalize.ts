@@ -11,3 +11,16 @@ export function normalizeSchool(school: string): string {
 export function normalizeRegion(region: string): string {
   return region.replace(/\s+/g, '');
 }
+
+// 지역공유자원 소재지 - "중원"이라고만 입력해도 "중원구"로, 공백 차이도 무시하고 저장한다 (normalizeSchool과 같은 패턴)
+export function normalizeDistrictGu(gu: string): string {
+  const noSpaces = gu.replace(/\s+/g, '');
+  if (!noSpaces || noSpaces.endsWith('구')) return noSpaces;
+  return `${noSpaces}구`;
+}
+
+export function normalizeDistrictDong(dong: string): string {
+  const noSpaces = dong.replace(/\s+/g, '');
+  if (!noSpaces || noSpaces.endsWith('동')) return noSpaces;
+  return `${noSpaces}동`;
+}
