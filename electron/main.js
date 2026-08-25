@@ -12,7 +12,7 @@ const attachmentsDir = path.join(dataDir, 'attachments');
 if (!fs.existsSync(attachmentsDir)) fs.mkdirSync(attachmentsDir, { recursive: true });
 
 // 필요한 파일 없으면 빈 배열로 자동 생성
-['students.json', 'counseling.json', 'schedules.json'].forEach(filename => {
+['students.json', 'counseling.json', 'schedules.json', 'caseconference.json', 'processlog.json', 'monitoring.json'].forEach(filename => {
   const filePath = path.join(dataDir, filename);
   if (!fs.existsSync(filePath)) fs.writeFileSync(filePath, '[]', 'utf-8');
 });

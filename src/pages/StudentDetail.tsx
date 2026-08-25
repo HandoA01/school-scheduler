@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { auth } from '../firebase';
 import { readData, writeData } from '../lib/storage';
 import { printSection } from '../lib/print';
-import type { Student, GradeInfo, StudentDetailExtra, CounselingRecord, HomeVisitRecord, TeacherRosterEntry } from '../types';
+import type { Student, GradeInfo, StudentDetailExtra, CounselingRecord, HomeVisitRecord, TeacherRosterEntry, CaseConferenceRecord, ProcessLogRecord, MonitoringRecord } from '../types';
 import { loadTeacherRoster, upsertTeacherRosterEntry } from '../lib/teacherRoster';
 import { EMPTY_GRADE_INFO, EMPTY_DETAIL } from '../constants/student';
 import { cardS, type FullStudent } from './studentDetail/common';
@@ -83,6 +83,9 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
   const [programs, setPrograms]   = useState<ProgramRecord[]>([]);
   const [counseling, setCounseling] = useState<CounselingRecord[]>([]);
   const [homeVisits, setHomeVisits] = useState<HomeVisitRecord[]>([]);
+  const [caseConferences, setCaseConferences] = useState<CaseConferenceRecord[]>([]);
+  const [processLogs, setProcessLogs] = useState<ProcessLogRecord[]>([]);
+  const [monitoringRecords, setMonitoringRecords] = useState<MonitoringRecord[]>([]);
   const [studentDirectory, setStudentDirectory] = useState<FullStudent[]>([]);
   const [welfareCategories, setWelfareCategories] = useState<{ label: string; items: string[] }[]>([]);
   const [teacherRoster, setTeacherRoster] = useState<TeacherRosterEntry[]>([]);
@@ -114,12 +117,15 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
     const uid = auth.currentUser?.uid;
     if (!uid) return;
     setLoading(true);
-    const [allStudents, allRes, allProgs, allCouns, allVisits, welfareItems, roster] = await Promise.all([
+    const [allStudents, allRes, allProgs, allCouns, allVisits, allCaseConfs, allProcessLogs, allMonitoring, welfareItems, roster] = await Promise.all([
       readData<FullStudent>('students.json'),
       readData<ResourceRecord & { userId: string }>('resources.json'),
       readData<ProgramRecord>('programs.json'),
       readData<CounselingRecord>('counseling.json'),
       readData<HomeVisitRecord>('homeVisit.json'),
+      readData<CaseConferenceRecord>('caseconference.json'),
+      readData<ProcessLogRecord>('processlog.json'),
+      readData<MonitoringRecord>('monitoring.json'),
       loadWelfareServiceItems(uid),
       loadTeacherRoster(uid),
     ]);
@@ -138,6 +144,9 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
       setPrograms([]);
       setCounseling([]);
       setHomeVisits([]);
+      setCaseConferences([]);
+      setProcessLogs([]);
+      setMonitoringRecords([]);
       setLoading(false);
       return;
     }
@@ -149,10 +158,17 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
     setPrograms(allProgs.filter(p => (p.userId === uid || p.userId === '') && p.participantStudentIds?.includes(studentId)));
     setCounseling(allCouns.filter(c => c.userId === uid && found && c.studentName === found.name));
     setHomeVisits(allVisits.filter(v => v.userId === uid && found && v.studentName === found.name));
+    setCaseConferences(allCaseConfs.filter(c => c.userId === uid && c.participantStudentIds.includes(studentId)));
+    setProcessLogs(allProcessLogs.filter(p => p.userId === uid && p.studentId === studentId));
+    setMonitoringRecords(allMonitoring.filter(m => m.userId === uid && m.studentId === studentId));
     setLoading(false);
   };
 
   useEffect(() => { load(); }, [studentId]);
+  // 사례회의 폼에서 선택 중인 참여자 - 새 학생 페이지로 이동하면 기본으로 현재 학생을 참여자에 넣어둔다
+  const [confParticipantIds, setConfParticipantIds] = useState<string[]>(studentId ? [studentId] : []);
+  const [confParticipantAdults, setConfParticipantAdults] = useState<string[]>([]);
+  useEffect(() => { setConfParticipantIds(studentId ? [studentId] : []); setConfParticipantAdults([]); }, [studentId]);
 
   // 역할이 없는데 역할 전용 탭이 열려 있으면 기본정보로 되돌린다.
   // 탭 노출 조건과 같은 값(수정 중이면 draft)을 봐야 한다. record만 보면
@@ -238,6 +254,52 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
 
   const handlePrint = () => {
     printSection('student-detail-print-area', `학생세부정보 - ${cur?.name ?? ''}`);
+  };
+
+  const handleSaveCaseConf = async (rec: Omit<CaseConferenceRecord, 'id' | 'userId'>) => {
+    const uid = auth.currentUser?.uid;
+    if (!uid) return;
+    const all = await readData<CaseConferenceRecord>('caseconference.json');
+    const newRecord: CaseConferenceRecord = { ...rec, id: `cc${Date.now()}`, userId: uid };
+    await writeData('caseconference.json', [...all, newRecord]);
+    if (studentId && newRecord.participantStudentIds.includes(studentId)) setCaseConferences(prev => [...prev, newRecord]);
+  };
+
+  const handleDeleteCaseConf = async (id: string) => {
+    const all = await readData<CaseConferenceRecord>('caseconference.json');
+    await writeData('caseconference.json', all.filter(r => r.id !== id));
+    setCaseConferences(prev => prev.filter(r => r.id !== id));
+  };
+
+  const handleAddProcessLog = async (rec: Omit<ProcessLogRecord, 'id' | 'userId' | 'studentId'>) => {
+    const uid = auth.currentUser?.uid;
+    if (!uid || !studentId) return;
+    const all = await readData<ProcessLogRecord>('processlog.json');
+    const newRecord: ProcessLogRecord = { ...rec, id: `pl${Date.now()}`, userId: uid, studentId };
+    await writeData('processlog.json', [...all, newRecord]);
+    setProcessLogs(prev => [...prev, newRecord]);
+  };
+
+  const handleDeleteProcessLog = async (id: string) => {
+    const all = await readData<ProcessLogRecord>('processlog.json');
+    await writeData('processlog.json', all.filter(r => r.id !== id));
+    setProcessLogs(prev => prev.filter(r => r.id !== id));
+  };
+
+  const handleSaveMonitoring = async (rec: Omit<MonitoringRecord, 'id' | 'userId' | 'studentId' | 'round'>) => {
+    const uid = auth.currentUser?.uid;
+    if (!uid || !studentId) return;
+    const all = await readData<MonitoringRecord>('monitoring.json');
+    const round = all.filter(r => r.studentId === studentId).length + 1;
+    const newRecord: MonitoringRecord = { ...rec, id: `mo${Date.now()}`, userId: uid, studentId, round };
+    await writeData('monitoring.json', [...all, newRecord]);
+    setMonitoringRecords(prev => [...prev, newRecord]);
+  };
+
+  const handleDeleteMonitoring = async (id: string) => {
+    const all = await readData<MonitoringRecord>('monitoring.json');
+    await writeData('monitoring.json', all.filter(r => r.id !== id));
+    setMonitoringRecords(prev => prev.filter(r => r.id !== id));
   };
 
   const cur = editMode ? draft : record;
@@ -450,21 +512,21 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
                   gradeNums={gradeNums} gradeData={gradeData} gradeYear={gradeYear}
                   showReferral={false}
                 />
-                <ConsentCard />
-                <PlanAttachmentCard />
-                <InterventionPlanCard />
+                <ConsentCard detail={detail} editMode={editMode} setDetail={setDetail} />
+                <PlanAttachmentCard detail={detail} editMode={editMode} setDetail={setDetail} />
+                <InterventionPlanCard detail={detail} editMode={editMode} setDetail={setDetail} />
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                <ServiceCountCard />
-                <ProcessLogCard fill />
+                <ServiceCountCard resources={resources} />
+                <ProcessLogCard fill detail={detail} editMode={editMode} setDetail={setDetail} records={processLogs} onAdd={handleAddProcessLog} onDelete={handleDeleteProcessLog} />
               </div>
             </div>
 
             <SchoolRegionServiceCard counseling={counseling} programs={programs} resources={resources} studentId={studentId} />
 
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 14, alignItems: 'start' }}>
-              <MonitoringSummaryCard />
-              <CaseConferenceCard />
+              <MonitoringSummaryCard records={monitoringRecords} />
+              <CaseConferenceCard detail={detail} editMode={editMode} setDetail={setDetail} records={caseConferences} />
             </div>
           </div>
         )}
@@ -480,9 +542,14 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
                 gradeNums={gradeNums} gradeData={gradeData} gradeYear={gradeYear}
                 showReferral={false}
               />
-              <MonitoringRoundCard fill />
+              <MonitoringRoundCard fill records={monitoringRecords} onDelete={handleDeleteMonitoring} editMode={editMode} />
             </div>
-            <MidCheckReportCard />
+            <MidCheckReportCard
+              editMode={editMode}
+              studentLabel={cur ? `${cur.grade}학년 ${cur.cls}반 ${cur.name}` : ''}
+              nextRound={monitoringRecords.length + 1}
+              onSave={handleSaveMonitoring}
+            />
           </div>
         )}
 
@@ -497,16 +564,16 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
                 gradeNums={gradeNums} gradeData={gradeData} gradeYear={gradeYear}
                 showReferral={false}
               />
-              <CaseProgressCard />
-              <ProgressReferenceCard fill />
+              <CaseProgressCard detail={detail} editMode={editMode} setDetail={setDetail} />
+              <ProgressReferenceCard fill records={processLogs} />
             </div>
-            <CloseReportCard />
+            <CloseReportCard detail={detail} editMode={editMode} setDetail={setDetail} studentLabel={cur ? `${cur.grade}학년 ${cur.cls}반 ${cur.name}` : ''} />
           </div>
         )}
 
         {pageTab === 'caseconf' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 12, pointerEvents: 'auto' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 14 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gap: 14 }}>
               <StudentSummaryCard
                 detail={detail} editMode={editMode} setDetail={setDetail} cur={cur} gd={gd} age={age}
                 studentDirectory={studentDirectory} studentId={studentId}
@@ -515,12 +582,25 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
                 gradeNums={gradeNums} gradeData={gradeData} gradeYear={gradeYear}
                 showReferral={false}
               />
-              <CaseConfListCard fill />
+              <CaseConfListCard fill records={caseConferences} studentDirectory={studentDirectory} onDelete={handleDeleteCaseConf} editMode={editMode} />
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 340px', gap: 14, alignItems: 'start' }}>
-              <CaseConfFormCard />
-              <ParticipantPanel />
+              <CaseConfFormCard
+                editMode={editMode}
+                participantStudentIds={confParticipantIds}
+                participantAdults={confParticipantAdults}
+                onSave={handleSaveCaseConf}
+                onAfterSave={() => { setConfParticipantIds(studentId ? [studentId] : []); setConfParticipantAdults([]); }}
+              />
+              <ParticipantPanel
+                editMode={editMode}
+                studentDirectory={studentDirectory}
+                studentIds={confParticipantIds}
+                onChangeStudentIds={setConfParticipantIds}
+                adults={confParticipantAdults}
+                onChangeAdults={setConfParticipantAdults}
+              />
             </div>
           </div>
         )}
