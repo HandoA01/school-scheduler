@@ -226,6 +226,33 @@ export interface StudentDetailExtra {
   assessFutureAction: string;      // 향후 조치사항
   assessDate: string;              // 작성일
   assessAuthor: string;            // 작성자
+
+  // ─── 계획Plan - 개입 계획 ───────────────────────────────────────────────────
+  planConsentGuardian: '동의' | '미동의' | '';
+  planConsentStudent: '동의' | '미동의' | '';
+  planAttachments: { id: string; name: string; storedPath: string }[];
+  planStatus: '진행중' | '종료' | '';       // 4. 개입 계획 진행상태
+  planLongTermGoal: string;
+  planPeriod: string;
+  planGoals: PlanGoal[];                    // 단기 목표 3개 (종결보고서 목표달성도 평가와 항목 공유)
+  processLogStatus: '진행중' | '종료' | ''; // 5. 과정 기록지 진행상태
+  caseConfProgress: '진행함' | '진행 예정' | '진행하지 않음' | ''; // 사례회의 진행 여부
+
+  // ─── 평가Eval - 사례 진행/종결 ──────────────────────────────────────────────
+  caseStatus: '진행중' | '종  결' | '';
+  closeDate: string;
+  closeInitialDate: string;
+  closeReason: string;
+  closeReasonDetail: string;
+  closeGoalAchievements: { achievement: string; note: string }[]; // planGoals와 같은 순서(목표1~3)
+  closeSummary: string;
+}
+
+export interface PlanGoal {
+  shortGoal: string;   // 단기 목표
+  actionPlan: string;  // 실천계획/세부 개입 내용/서비스
+  agency: string;      // 연계기관/담당자
+  cycle: string;       // 주기
 }
 
 export interface StudentFormData {
@@ -373,4 +400,52 @@ export interface HomeVisitRecord {
 
   longTermResultActions?: string[];     // 가정방문 결과 조치사항
   longTermResultNote?: string;          // 기타 조치사항 기재
+}
+
+// ─── 사례회의 ─────────────────────────────────────────────────────────────────
+
+export interface CaseConferenceRecord {
+  id: string;
+  userId: string;
+  date: string;
+  kind: '슈퍼비전' | '연수' | '교내 사례회의' | '통합 사례회의';
+  sub: string;                     // 슈퍼비전/연수 유형 (구분에 따라 옵션이 다름, 없으면 '')
+  participantStudentIds: string[]; // 참여 학생 (구분상 학생이 필요없는 유형이면 [])
+  participantAdults: string[];     // 참여 성인 이름 목록
+  topic: string;                   // 안건(회의) / 주제(그 외)
+  location: string;
+  method: string;                  // 대면/비대면/혼합
+  content: string;                 // 협의 내용(회의) / 주요 내용(그 외)
+  result: string;                  // 회의 결과(회의) / 업무적용(그 외)
+  extra1: string;                  // 관련 공문(회의) / 수퍼바이저·진행자강사명(그 외)
+  extra2: string;                  // 관련 기관(회의) / 진행시간(그 외)
+  note: string;
+}
+
+// ─── 과정기록지 ───────────────────────────────────────────────────────────────
+
+export interface ProcessLogRecord {
+  id: string;
+  userId: string;
+  studentId: string;
+  date: string;
+  category: string; // 학습 및 진로/문화체험/심리정서/보건의료/생활지원/가족지원/경제지원/지역자원연계/기타
+  content: string;   // 서비스지원 및 모니터링 내용
+  note: string;
+}
+
+// ─── 중간점검(모니터링) ────────────────────────────────────────────────────────
+
+export interface MonitoringRecord {
+  id: string;
+  userId: string;
+  studentId: string;
+  round: number;
+  date: string;             // 중간점검일
+  method: string;           // 대면/비대면
+  methodDetail: string;     // 장소 등
+  serviceChecks: { service: string; useState: string; reason: string }[];
+  evaluation: string;       // 전체 평가
+  nextCheckDate: string;
+  note: string;             // 모니터링 & 평가 상세 서술
 }

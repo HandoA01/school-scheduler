@@ -62,6 +62,15 @@ export const EMPTY_DETAIL = (): StudentDetailExtra => ({
 
   assessNeededSupport: [], assessNeededSupportOther: '',
   assessFutureAction: '', assessDate: '', assessAuthor: '',
+
+  planConsentGuardian: '', planConsentStudent: '', planAttachments: [],
+  planStatus: '진행중', planLongTermGoal: '', planPeriod: '',
+  planGoals: [{ shortGoal: '', actionPlan: '', agency: '', cycle: '' }, { shortGoal: '', actionPlan: '', agency: '', cycle: '' }, { shortGoal: '', actionPlan: '', agency: '', cycle: '' }],
+  processLogStatus: '진행중', caseConfProgress: '',
+
+  caseStatus: '진행중', closeDate: '', closeInitialDate: '', closeReason: '', closeReasonDetail: '',
+  closeGoalAchievements: [{ achievement: '', note: '' }, { achievement: '', note: '' }, { achievement: '', note: '' }],
+  closeSummary: '',
 });
 
 // ─── 학교 영역 상수 ───────────────────────────────────────────────────────────
