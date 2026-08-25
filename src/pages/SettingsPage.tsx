@@ -8,8 +8,9 @@ import {
   startHandover, cancelHandover, getMyPendingHandover,
   listClaimableHandovers, claimHandover, type HandoverRecord, type HandoverReason,
 } from '../lib/handover';
-import { normalizeSchool } from '../lib/normalize';
+import { normalizeSchool, normalizeRegion } from '../lib/normalize';
 import { toDateInput, todayDateInput } from '../lib/date';
+import { migrateRegionResources } from '../lib/regionResource';
 import PageTitle from '../components/PageTitle';
 import ToggleSwitch from '../components/ToggleSwitch';
 import ActionButton from '../components/ActionButton';
@@ -159,8 +160,13 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
     if (!uid) return;
     setSaving(true);
     setSaved(false);
+    const oldRegion = normalizeRegion(profile.region ?? '');
+    const newRegion = normalizeRegion(region);
     const updates = { name, province, region, school: normalizeSchool(school), email };
     await updateDoc(doc(db, 'users', uid), updates);
+    // 지역이 바뀌면, 예전 지역값으로 저장돼있던 지역공유자원 기록들을 새 지역값으로 옮겨서
+    // 같은 지역 동료들과의 공유가 끊기지 않게 한다.
+    if (oldRegion && newRegion !== oldRegion) await migrateRegionResources(oldRegion, newRegion);
     onProfileUpdate({ ...profile, ...updates });
     setSaving(false);
     setSaved(true);

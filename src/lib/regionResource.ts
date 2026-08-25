@@ -1,6 +1,6 @@
 import { db } from '../firebase';
 import {
-  collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, where,
+  collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, getDocs, query, where,
 } from 'firebase/firestore';
 import type { RegionResourceRecord } from '../constants/regionResource';
 
@@ -24,4 +24,15 @@ export async function updateRegionResource(id: string, patch: Partial<RegionReso
 
 export async function deleteRegionResource(id: string): Promise<void> {
   await deleteDoc(doc(db, RECORDS_COL, id));
+}
+
+// 지역 입력 방식이 자유 텍스트 -> 도/시 선택으로 바뀌면서, 예전 지역값으로 저장된 기록들이
+// 새 표준 지역값과 안 맞아 같은 지역 동료들과 공유되던 기록이 안 보이게 되는 문제가 있었다.
+// 누군가 프로필의 지역을 새 방식으로 저장할 때, 그 예전 지역값으로 달려있던 기록 전체(동료가
+// 등록한 것 포함)를 새 지역값으로 옮겨서, 이후 같은 지역을 고르는 사람들과 다시 공유되게 한다.
+export async function migrateRegionResources(oldRegion: string, newRegion: string): Promise<void> {
+  if (!oldRegion || !newRegion || oldRegion === newRegion) return;
+  const q = query(collection(db, RECORDS_COL), where('region', '==', oldRegion));
+  const snap = await getDocs(q);
+  await Promise.all(snap.docs.map(d => updateDoc(d.ref, { region: newRegion })));
 }
