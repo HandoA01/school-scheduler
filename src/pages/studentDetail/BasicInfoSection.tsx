@@ -319,11 +319,11 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
       <div style={{ display: 'flex', gap: 10 }}>
         <div style={{ flex: 0.6, display: 'flex', flexDirection: 'column', gap: 4 }}>
           <span style={labelS}>학생 연락처</span>
-          <input value={gd.studentPhone} onChange={e => gradePatch(activeGrade, { studentPhone: formatPhone(e.target.value) }, false)} onBlur={commit} placeholder="—" style={grayInputS} />
+          <input value={gd.studentPhone} onChange={e => gradePatch(activeGrade, { studentPhone: formatPhone(e.target.value) }, false)} onBlur={commit} placeholder="—" style={{ ...grayInputS, width: 'calc(100% - 5px)' }} />
         </div>
         <div style={{ flex: 0.6, display: 'flex', flexDirection: 'column', gap: 4 }}>
           <span style={labelS}>주양육자 연락처</span>
-          <input value={gd.guardianPhone} onChange={e => gradePatch(activeGrade, { guardianPhone: formatPhone(e.target.value) }, false)} onBlur={commit} placeholder="—" style={grayInputS} />
+          <input value={gd.guardianPhone} onChange={e => gradePatch(activeGrade, { guardianPhone: formatPhone(e.target.value) }, false)} onBlur={commit} placeholder="—" style={{ ...grayInputS, width: 'calc(100% - 5px)' }} />
         </div>
         <div style={{ flex: 2.1, display: 'flex', flexDirection: 'column', gap: 4 }}>
           <span style={labelS}>주소</span>
@@ -343,7 +343,7 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
             학생자격
             <span style={{ fontWeight: 700, fontSize: 11.5, color: 'var(--text-muted)' }}>(중위소득:</span>
             <input value={cur.incomeRatio ?? ''} onChange={e => fieldPatch({ incomeRatio: e.target.value.replace(/[^\d.]/g, '') }, false)} onBlur={commit}
-              placeholder="00" style={{ ...inputS, width: 38, padding: '2px 4px', fontSize: 11.5, textAlign: 'center' }} />
+              placeholder="00" style={{ border: 'none', outline: 'none', background: 'transparent', width: 22, padding: 0, fontSize: 11.5, fontWeight: 700, color: 'var(--text)', fontFamily: 'inherit', textAlign: 'center' }} />
             <span style={{ fontWeight: 700, fontSize: 11.5, color: 'var(--text-muted)' }}>%)</span>
           </div>
           <table style={{ borderCollapse: 'collapse', tableLayout: 'fixed', marginTop: 10 }}>
