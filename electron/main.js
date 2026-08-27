@@ -19,20 +19,69 @@ if (!fs.existsSync(attachmentsDir)) fs.mkdirSync(attachmentsDir, { recursive: tr
 
 function getFilePath(filename) { return path.join(dataDir, filename); }
 
-function readJSON(filename) {
+const fsp = fs.promises;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// 지난번 실행이 쓰기 도중 종료돼 남은 임시파일 청소
+try {
+  for (const f of fs.readdirSync(dataDir)) {
+    if (f.includes('.tmp-')) { try { fs.unlinkSync(path.join(dataDir, f)); } catch {} }
+  }
+} catch {}
+
+// 읽기: 파일이 다른 프로세스(OneDrive 동기화·백신)에 잠겼거나 쓰기 도중이라
+// JSON 파싱이 실패하면 잠깐 뒤 다시 시도한다. 여기서 조용히 []를 돌려주면
+// 화면이 "학생 없음" 상태가 되고, 그 상태로 저장하면 실제 데이터가 날아갈 수 있어
+// 끝까지 실패하면 에러를 던진다.
+async function readJSON(filename) {
   const filePath = getFilePath(filename);
   if (!fs.existsSync(filePath)) return [];
-  try { return JSON.parse(fs.readFileSync(filePath, 'utf-8')); }
-  catch { return []; }
+  let lastErr;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    try {
+      return JSON.parse(await fsp.readFile(filePath, 'utf-8'));
+    } catch (err) {
+      lastErr = err;
+      await sleep(50 * (attempt + 1));
+    }
+  }
+  throw lastErr;
 }
 
+// 쓰기: 임시파일에 먼저 쓰고 rename 으로 교체한다(원자적). 읽는 쪽이 반쯤 쓰인
+// 파일을 보는 일이 없어진다. 파일이 잠겨 있으면(EBUSY/EPERM/EACCES) 잠깐 뒤 재시도.
+async function writeJSONAtomic(filename, data) {
+  const filePath = getFilePath(filename);
+  const tmpPath = `${filePath}.tmp-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const json = JSON.stringify(data, null, 2);
+  let lastErr;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    try {
+      await fsp.writeFile(tmpPath, json, 'utf-8');
+      await fsp.rename(tmpPath, filePath);
+      return true;
+    } catch (err) {
+      lastErr = err;
+      try { await fsp.unlink(tmpPath); } catch {}
+      await sleep(80 * (attempt + 1));
+    }
+  }
+  throw lastErr;
+}
+
+// 같은 파일에 대한 쓰기를 직렬화한다. 여러 화면이 동시에 저장을 눌러도
+// 쓰기가 겹쳐서 파일이 깨지거나 한쪽 저장이 사라지지 않게 한다.
+const writeChains = new Map();
 function writeJSON(filename, data) {
-  fs.writeFileSync(getFilePath(filename), JSON.stringify(data, null, 2), 'utf-8');
+  const prev = writeChains.get(filename) ?? Promise.resolve();
+  const next = prev.catch(() => {}).then(() => writeJSONAtomic(filename, data));
+  writeChains.set(filename, next.catch(() => {}));
+  return next;
 }
 
 function registerIPC() {
   ipcMain.handle('read-data', (_, filename) => readJSON(filename));
-  ipcMain.handle('write-data', (_, filename, data) => { writeJSON(filename, data); return true; });
+  ipcMain.handle('write-data', (_, filename, data) => writeJSON(filename, data));
 
   // 첨부파일 저장 (원본 파일을 attachments 폴더로 복사)
   ipcMain.handle('save-attachment', async (_, sourcePath) => {
