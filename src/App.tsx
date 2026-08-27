@@ -3,6 +3,7 @@ import { auth, db } from "./firebase";
 import { onAuthStateChanged, User, signOut } from "firebase/auth";
 import { doc, getDoc, updateDoc } from "firebase/firestore";
 import AuthPage from "./AuthPage";
+import OnboardingModal from "./components/OnboardingModal";
 import { Sidebar } from "./components/Sidebar";
 import { HomePage } from "./pages/HomePage";
 import StudentList from "./pages/StudentList";
@@ -77,6 +78,14 @@ function App() {
     return () => unsubscribe();
   }, []);
 
+  // 승인 후 첫 접속에만 온보딩을 띄운다. 완료 시각을 계정에 남겨 다시 뜨지 않게 한다.
+  const finishOnboarding = async () => {
+    const now = new Date().toISOString();
+    setProfile(prev => prev ? { ...prev, onboardedAt: now } : prev);
+    const uid = auth.currentUser?.uid;
+    if (uid) { try { await updateDoc(doc(db, 'users', uid), { onboardedAt: now }); } catch { /* 기록 실패해도 이번 세션은 넘어간다 */ } }
+  };
+
   const handleLogout = () => signOut(auth);
 
   if (loading) return <div>로딩 중...</div>;
@@ -93,7 +102,6 @@ function App() {
       </div>
     );
   }
-
   const renderPage = () => {
     switch (activePage) {
       case 'home':
@@ -149,6 +157,7 @@ function App() {
     }
   };
 
+
   return (
     <div className="app-layout">
       <Sidebar
@@ -163,6 +172,7 @@ function App() {
         message={'저장하지 않은 내용이 있습니다.\n이동하시겠습니까?'}
         onConfirm={() => { useNavGuard.getState().clearAll(); if (pendingPage) setActivePage(pendingPage); setPendingPage(null); }}
         onCancel={() => setPendingPage(null)} />
+      {!profile.onboardedAt && <OnboardingModal onDone={finishOnboarding} />}
     </div>
   );
 }
