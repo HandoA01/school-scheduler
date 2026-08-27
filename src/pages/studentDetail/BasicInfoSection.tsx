@@ -22,9 +22,9 @@ const thV2: React.CSSProperties = { ...thL, whiteSpace: 'pre-line', lineHeight: 
 const thVTall: React.CSSProperties = { ...thV, height: HEADER_H_TALL };
 const thV2Tall: React.CSSProperties = { ...thV2, height: HEADER_H_TALL };
 const tdCompact: React.CSSProperties = { ...tdL, padding: '5px 4px', minWidth: 24 };
-// 학년도/학년·반·번호/담임교사/가구자격 표 - 가로 패딩 좁게
-const thGrade: React.CSSProperties = { ...thL, padding: '4px 3px' };
-const tdGrade: React.CSSProperties = { ...tdL, padding: '4px 3px' };
+// 학년도/학년·반·번호/담임교사/가구자격 표 - 내용 크기 표라 가로 패딩을 넉넉히
+const thGrade: React.CSSProperties = { ...thL, padding: '5px 12px' };
+const tdGrade: React.CSSProperties = { ...tdL, padding: '5px 12px' };
 const COL_W = 38;
 const COL_W_QUAL = 32;
 const inputGrayS: React.CSSProperties = { ...inputS, padding: '5px 12px', fontSize: 14, borderRadius: 8 };

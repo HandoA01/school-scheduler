@@ -14,9 +14,9 @@ import {
 } from './common';
 import { computeHouseholdQualLabel } from '../../lib/householdQual';
 
-// 기본정보 영역의 학년 요약 표와 동일하게 맞춘 스타일 (좁은 가로 패딩)
-const thGradeS: React.CSSProperties = { ...thL, padding: '4px 3px' };
-const tdGradeS: React.CSSProperties = { ...tdL, padding: '4px 3px' };
+// 기본정보 영역의 학년 요약 표와 동일하게 맞춘 스타일
+const thGradeS: React.CSSProperties = { ...thL, padding: '5px 12px' };
+const tdGradeS: React.CSSProperties = { ...tdL, padding: '5px 12px' };
 
 // 사정Assessment 드롭다운(가형/나형과 동일한 하늘색 알약 스타일)
 const pillSelectS: React.CSSProperties = { padding: '4px 10px', fontSize: 12.5, fontWeight: 600, border: 'none', borderRadius: 8, background: '#EFF4FF', color: '#2A6EF0', cursor: 'pointer', fontFamily: 'inherit', outline: 'none' };
