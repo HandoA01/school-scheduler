@@ -124,6 +124,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
 
   // 명단은 칸마다 따로 저장돼서 저장 버튼을 하나로 묶기 어렵다. 대신 저장된 순간을 보여준다.
   const [rosterSaved, setRosterSaved] = useState(false);
+  const [rosterAlert, setRosterAlert] = useState('');
 
   const handleTeacherRosterUpsert = async (year: number, grade: number, cls: number, teacher: string) => {
     const uid = auth.currentUser?.uid;
@@ -341,7 +342,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
           학년도·학년·반별 담임교사를 등록해두면, 학생세부정보에서 학년·반을 입력할 때 담임교사가 자동으로 채워집니다.
           이미 등록된 학생도 세부정보를 열면 비어 있던 담임교사 칸이 명단 값으로 자동 반영됩니다. 이름을 입력하고 칸을 벗어나면 바로 저장됩니다.
         </div>
-        <TeacherRosterEditor roster={teacherRoster} onUpsert={handleTeacherRosterUpsert} defaultYear={new Date().getFullYear()} />
+        <TeacherRosterEditor roster={teacherRoster} onUpsert={handleTeacherRosterUpsert} defaultYear={new Date().getFullYear()} onNotify={setRosterAlert} />
       </div>
 
       <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '16px 18px', marginBottom: 16, breakInside: 'avoid' }}>
@@ -548,6 +549,9 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
       </div>
 
       </div>
+
+      <ConfirmDialog open={!!rosterAlert} title="담임교사 명단" hideCancel message={rosterAlert}
+        onConfirm={() => setRosterAlert('')} onCancel={() => setRosterAlert('')} />
 
       <ConfirmDialog open={!!confirmAction} title="설정" message={confirmAction?.message ?? ''}
         onConfirm={() => { confirmAction?.run(); setConfirmAction(null); }}

@@ -31,6 +31,7 @@ const OnboardingModal: React.FC<Props> = ({ onDone }) => {
   const [male, setMale] = useState('');
   const [female, setFemale] = useState('');
   const [saving, setSaving] = useState(false);
+  const [rosterAlert, setRosterAlert] = useState('');
 
   useEffect(() => {
     const uid = auth.currentUser?.uid;
@@ -77,6 +78,16 @@ const OnboardingModal: React.FC<Props> = ({ onDone }) => {
   };
 
   return (
+    <>
+    {rosterAlert && (
+      <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.35)', zIndex: 2100, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ background: '#fff', borderRadius: 14, padding: '22px 26px', maxWidth: 360, textAlign: 'center', boxShadow: '0 16px 40px rgba(0,0,0,0.24)' }}>
+          <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 8 }}>담임교사 명단</div>
+          <div style={{ fontSize: 13.5, color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: 16 }}>{rosterAlert}</div>
+          <ActionButton variant="primary" onClick={() => setRosterAlert('')}>확인</ActionButton>
+        </div>
+      </div>
+    )}
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.5)', zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
       <div style={{
         background: '#fff', borderRadius: 18, width: '100%', maxWidth: 860, maxHeight: '88vh',
@@ -116,7 +127,7 @@ const OnboardingModal: React.FC<Props> = ({ onDone }) => {
               {/* 내용 크기만큼만 차지하게 해서, 표가 커져도 그 기준으로 가운데에 놓이게 한다 */}
               <div style={{ display: 'flex', justifyContent: 'center', overflowX: 'auto' }}>
                 <div style={{ display: 'inline-block', minWidth: 0 }}>
-                  <TeacherRosterEditor roster={roster} onUpsert={handleUpsertRoster} defaultYear={thisYear} centered />
+                  <TeacherRosterEditor roster={roster} onUpsert={handleUpsertRoster} defaultYear={thisYear} centered onNotify={setRosterAlert} />
                 </div>
               </div>
             </>
@@ -190,6 +201,7 @@ const OnboardingModal: React.FC<Props> = ({ onDone }) => {
         </div>
       </div>
     </div>
+    </>
   );
 };
 

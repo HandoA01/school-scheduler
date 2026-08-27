@@ -13,6 +13,8 @@ interface Props {
   fontSize?: number;
   /** 표와 추가칸을 가운데로 모은다 (온보딩처럼 가운데 정렬된 화면용) */
   centered?: boolean;
+  /** 중복 학급처럼 알려줄 일이 있을 때. 없으면 표 아래에 문구로 보여준다 */
+  onNotify?: (message: string) => void;
 }
 
 const thS = (fs: number): React.CSSProperties => ({
@@ -31,7 +33,8 @@ const addBtnS: React.CSSProperties = {
   background: '#fff', color: 'var(--text-muted)', fontFamily: 'inherit',
 };
 
-const TeacherRosterEditor: React.FC<Props> = ({ roster, onUpsert, defaultYear, fontSize = 14, centered = false }) => {
+const TeacherRosterEditor: React.FC<Props> = ({ roster, onUpsert, defaultYear, fontSize = 14, centered = false, onNotify }) => {
+  const [warn, setWarn] = useState('');
   const [newGrade, setNewGrade] = useState('');
   const [newCls, setNewCls] = useState('');
   const [newYear, setNewYear] = useState('');
@@ -79,7 +82,14 @@ const TeacherRosterEditor: React.FC<Props> = ({ roster, onUpsert, defaultYear, f
         <input value={newCls} onChange={e => setNewCls(e.target.value)} placeholder="반" style={{ ...inputS(fontSize), width: 52 }} />
         <button type="button" onClick={() => {
           if (!newGrade || !newCls) return;
-          onUpsert(baseYear, Number(newGrade), Number(newCls), '');
+          const g = Number(newGrade), c = Number(newCls);
+          // 이미 있는 학급을 다시 추가하면 담임 이름이 빈 값으로 덮어써지므로 막는다
+          if (rows.some(r => r.grade === g && r.cls === c)) {
+            const msg = `${g}-${c} 학급은 이미 등록돼 있습니다.`;
+            if (onNotify) onNotify(msg); else { setWarn(msg); window.setTimeout(() => setWarn(''), 2500); }
+            return;
+          }
+          onUpsert(baseYear, g, c, '');
           setNewGrade(''); setNewCls('');
         }} style={addBtnS}>+ 학급 추가</button>
       </div>
@@ -87,11 +97,19 @@ const TeacherRosterEditor: React.FC<Props> = ({ roster, onUpsert, defaultYear, f
         <input value={newYear} onChange={e => setNewYear(e.target.value)} placeholder="연도" style={{ ...inputS(fontSize), width: 68 }} />
         <button type="button" onClick={() => {
           const y = Number(newYear);
-          if (!y || years.includes(y)) return;
+          if (!y) return;
+          if (years.includes(y)) {
+            const msg = `${y}학년도는 이미 있습니다.`;
+            if (onNotify) onNotify(msg); else { setWarn(msg); window.setTimeout(() => setWarn(''), 2500); }
+            return;
+          }
           setExtraYears(p => [...p, y]);
           setNewYear('');
         }} style={addBtnS}>+ 연도 추가</button>
       </div>
+      {warn && (
+        <div style={{ marginTop: 8, fontSize: 12.5, color: '#d97706', textAlign: centered ? 'center' : 'left' }}>{warn}</div>
+      )}
     </div>
   );
 };
