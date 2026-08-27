@@ -16,6 +16,9 @@ import {
 import { MonitoringRoundCard, MidCheckReportCard } from './studentDetail/MidCheckSection';
 import { CaseProgressCard, ProgressReferenceCard, CloseReportCard } from './studentDetail/EvalSection';
 import { CaseConfListCard, CaseConfFormCard, ParticipantPanel } from './studentDetail/CaseConfSection';
+import AddCounselingModal from '../components/student/AddCounselingModal';
+import ResourceModal from '../components/resource/ResourceModal';
+import { EMPTY_RESOURCE_FORM } from '../constants/resource';
 import type { ProgramRecord } from '../constants/program';
 import type { ResourceRecord } from '../constants/resource';
 import ActionButton from '../components/ActionButton';
@@ -78,6 +81,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
   const [editMode, setEditMode] = useState(false);
   const [saving, setSaving]   = useState(false);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   const [resources, setResources] = useState<ResourceRecord[]>([]);
   const [programs, setPrograms]   = useState<ProgramRecord[]>([]);
@@ -115,8 +119,11 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
 
   const load = async () => {
     const uid = auth.currentUser?.uid;
-    if (!uid) return;
+    // 로그인 정보가 아직 없으면 무한 로딩에 빠지지 않도록 안내하고 끝낸다
+    if (!uid) { setLoadError('로그인 정보를 확인할 수 없습니다. 프로그램을 다시 실행해주세요.'); setLoading(false); return; }
     setLoading(true);
+    setLoadError('');
+    try {
     const [allStudents, allRes, allProgs, allCouns, allVisits, allCaseConfs, allProcessLogs, allMonitoring, welfareItems, roster] = await Promise.all([
       readData<FullStudent>('students.json'),
       readData<ResourceRecord & { userId: string }>('resources.json'),
@@ -184,10 +191,41 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
     setCaseConferences(allCaseConfs.filter(c => c.userId === uid && c.participantStudentIds.includes(studentId)));
     setProcessLogs(allProcessLogs.filter(p => p.userId === uid && p.studentId === studentId));
     setMonitoringRecords(allMonitoring.filter(m => m.userId === uid && m.studentId === studentId));
-    setLoading(false);
+    } catch (e) {
+      // 저장 폴더의 파일을 읽지 못하는 경우(맥 저장공간 최적화로 내용이 비워진 경우 등)
+      console.error(e);
+      setLoadError('데이터 파일을 읽지 못했습니다.\n바탕화면 boksil-data 폴더의 파일이 클라우드로 옮겨졌거나 저장공간이 부족할 수 있습니다.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => { load(); }, [studentId]);
+
+  // 학교 및 지역서비스 영역의 + 버튼으로 여는 추가 팝업.
+  // 상담일지·자원연계 페이지와 같은 컴포넌트를 그대로 쓰고 저장 위치도 동일하다.
+  const [addCounselingOpen, setAddCounselingOpen] = useState(false);
+  const [addResource, setAddResource] = useState<ResourceRecord | null>(null);
+
+  const openAddResource = () => {
+    const uid = auth.currentUser?.uid;
+    if (!uid || !cur) return;
+    setAddResource({
+      ...EMPTY_RESOURCE_FORM(), id: `res-${Date.now()}`, userId: uid,
+      studentId: studentId ?? '', name: cur.name ?? '',
+      grade: String(cur.currentGrade ?? cur.grade ?? ''), cls: String(gd?.class ?? cur.cls ?? ''),
+      householdQual: cur.householdQual ?? '',
+    } as ResourceRecord);
+  };
+
+  const saveResource = async (record: ResourceRecord) => {
+    const uid = auth.currentUser?.uid;
+    if (!uid) return;
+    const all = await readData<ResourceRecord & { userId: string }>('resources.json');
+    await writeData('resources.json', [...all.filter(r => r.id !== record.id), { ...record, userId: uid }]);
+    setAddResource(null);
+    await load();
+  };
   // 사례회의 폼에서 선택 중인 참여자 - 새 학생 페이지로 이동하면 기본으로 현재 학생을 참여자에 넣어둔다
   const [confParticipantIds, setConfParticipantIds] = useState<string[]>(studentId ? [studentId] : []);
   const [confParticipantAdults, setConfParticipantAdults] = useState<string[]>([]);
@@ -389,11 +427,23 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
   if (loading || !cur) {
     return (
       <div style={{ position: 'fixed', top: 0, left: 'var(--sidebar-width)', right: 0, bottom: 0, background: 'var(--bg)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        {loading ? '불러오는 중...' : '학생 정보를 찾을 수 없습니다.'}
+        {loading ? '불러오는 중...' : (
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, maxWidth: 460, textAlign: 'center' }}>
+            <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>
+              {loadError ? '데이터를 불러오지 못했습니다' : '학생 정보를 찾을 수 없습니다.'}
+            </div>
+            {loadError && (
+              <div style={{ fontSize: 13.5, color: 'var(--text-muted)', whiteSpace: 'pre-line', lineHeight: 1.6 }}>{loadError}</div>
+            )}
+            <div style={{ display: 'flex', gap: 8 }}>
+              {loadError && <ActionButton variant="primary" onClick={load}>다시 시도</ActionButton>}
+              <ActionButton variant="secondary" onClick={onBack}>닫기</ActionButton>
+            </div>
+          </div>
+        )}
       </div>
     );
   }
-
   const detail = { ...EMPTY_DETAIL(), ...cur.detail };
   const gradeData = cur.gradeData ?? {};
   const gradeNums = Array.from(new Set([...Object.keys(gradeData).map(Number), activeGrade, cur.currentGrade ?? 0].filter(n => n > 0))).sort((a, b) => a - b);
@@ -503,7 +553,8 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
 
           <FamilyAreaCard detail={detail} editMode={editMode} setDetail={setDetail} familyTab={familyTab} setFamilyTab={setFamilyTab} homeVisits={homeVisits} onNavigateToHomeVisit={onNavigateToHomeVisit} />
 
-          <SchoolRegionServiceCard counseling={counseling} programs={programs} resources={resources} studentId={studentId} />
+          <SchoolRegionServiceCard counseling={counseling} programs={programs} resources={resources} studentId={studentId}
+            onAddCounseling={() => setAddCounselingOpen(true)} onAddResource={openAddResource} />
 
           <SchoolLifeCard detail={detail} editMode={editMode} setDetail={setDetail} />
 
@@ -551,7 +602,8 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
               </div>
             </div>
 
-            <SchoolRegionServiceCard counseling={counseling} programs={programs} resources={resources} studentId={studentId} />
+            <SchoolRegionServiceCard counseling={counseling} programs={programs} resources={resources} studentId={studentId}
+            onAddCounseling={() => setAddCounselingOpen(true)} onAddResource={openAddResource} />
 
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 14, alignItems: 'start' }}>
               <MonitoringSummaryCard records={monitoringRecords} />
@@ -643,6 +695,26 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
         message={'동일 학생이 존재합니다.\n그래도 저장하시겠습니까?'}
         onConfirm={() => { setPendingDuplicateSave(false); handleSave(true); }}
         onCancel={() => setPendingDuplicateSave(false)} />
+
+      {addCounselingOpen && cur && (
+        <AddCounselingModal
+          onClose={() => setAddCounselingOpen(false)}
+          onSaved={() => { setAddCounselingOpen(false); load(); }}
+          allRecords={counseling}
+          students={studentDirectory}
+        />
+      )}
+
+      {addResource && (
+        <ResourceModal
+          record={addResource}
+          isNew
+          students={studentDirectory}
+          onSave={saveResource}
+          onDelete={() => setAddResource(null)}
+          onClose={() => setAddResource(null)}
+        />
+      )}
     </div>
   );
 }
