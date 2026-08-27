@@ -317,13 +317,13 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
       </div>
 
       <div style={{ display: 'flex', gap: 10 }}>
-        <div style={{ flex: 0.6, display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <div style={{ flex: 0.48, display: 'flex', flexDirection: 'column', gap: 4 }}>
           <span style={labelS}>학생 연락처</span>
-          <input value={gd.studentPhone} onChange={e => gradePatch(activeGrade, { studentPhone: formatPhone(e.target.value) }, false)} onBlur={commit} placeholder="—" style={{ ...grayInputS, width: 'calc(100% - 5px)' }} />
+          <input value={gd.studentPhone} onChange={e => gradePatch(activeGrade, { studentPhone: formatPhone(e.target.value) }, false)} onBlur={commit} placeholder="—" style={grayInputS} />
         </div>
-        <div style={{ flex: 0.6, display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <div style={{ flex: 0.48, display: 'flex', flexDirection: 'column', gap: 4 }}>
           <span style={labelS}>주양육자 연락처</span>
-          <input value={gd.guardianPhone} onChange={e => gradePatch(activeGrade, { guardianPhone: formatPhone(e.target.value) }, false)} onBlur={commit} placeholder="—" style={{ ...grayInputS, width: 'calc(100% - 5px)' }} />
+          <input value={gd.guardianPhone} onChange={e => gradePatch(activeGrade, { guardianPhone: formatPhone(e.target.value) }, false)} onBlur={commit} placeholder="—" style={grayInputS} />
         </div>
         <div style={{ flex: 2.1, display: 'flex', flexDirection: 'column', gap: 4 }}>
           <span style={labelS}>주소</span>
