@@ -1,10 +1,12 @@
 import React from 'react';
-import { Search, User } from 'lucide-react';
+import { User } from 'lucide-react';
 import type { Student } from '../../types';
 import type { AdultParticipant } from '../../constants/program';
 import { isWelfare } from '../../constants/program';
 import ActionButton from '../../components/ActionButton';
 import RemoveButton from '../../components/RemoveButton';
+import StudentSearchAdd from '../../components/student/StudentSearchAdd';
+import type { FullStudent } from '../../pages/studentDetail/common';
 import { inputS } from './common';
 
 interface CouncilParticipantsPanelProps {
@@ -19,13 +21,11 @@ interface CouncilParticipantsPanelProps {
   onToggleEditParticipants: () => void;
   participantView: 'student' | 'adult';
   onToggleParticipantView: () => void;
-  stuSearch: string;
-  onStuSearchChange: (v: string) => void;
-  showStuDrop: boolean;
-  onShowStuDrop: () => void;
-  searchResults: Student[];
+  allStudents: Student[];
+  activeStudentIds: string[];
   addParticipant: (id: string) => void;
   removeParticipant: (id: string) => void;
+  onStudentCreated?: (s: FullStudent) => void;
   activeAdults: AdultParticipant[];
   adultNameInput: string;
   onAdultNameInputChange: (v: string) => void;
@@ -36,7 +36,7 @@ interface CouncilParticipantsPanelProps {
 const CouncilParticipantsPanel: React.FC<CouncilParticipantsPanelProps> = ({
   showSaveDelete, isExisting, onSave, onDelete, welfareCnt, regularCnt, participants,
   editParticipants, onToggleEditParticipants, participantView, onToggleParticipantView,
-  stuSearch, onStuSearchChange, showStuDrop, onShowStuDrop, searchResults, addParticipant, removeParticipant,
+  allStudents, activeStudentIds, addParticipant, removeParticipant, onStudentCreated,
   activeAdults, adultNameInput, onAdultNameInputChange, handleAddAdult, handleRemoveAdult,
 }) => (
   <div style={{ width: 260, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -71,23 +71,9 @@ const CouncilParticipantsPanel: React.FC<CouncilParticipantsPanelProps> = ({
 
       {participantView === 'student' ? (
         <>
-          <div style={{ position: 'relative', marginBottom: 10 }}>
-            <Search size={12} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
-            <input value={stuSearch} onChange={e => { onStuSearchChange(e.target.value); onShowStuDrop(); }} onFocus={onShowStuDrop}
-              placeholder="이름 검색..." style={{ ...inputS, background: '#F4F6FA', border: '1px solid #F4F6FA', paddingLeft: 30, fontSize: 14 }} />
-            {showStuDrop && searchResults.length > 0 && (
-              <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, marginTop: 2, background: '#fff', border: '1px solid #E7E7ED', borderRadius: 8, zIndex: 30, boxShadow: '0 4px 12px rgba(0,0,0,.1)', overflow: 'hidden' }}>
-                {searchResults.map(s => (
-                  <div key={s.id} onClick={() => addParticipant(s.id)}
-                    style={{ padding: '7px 12px', fontSize: 14, cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: 'var(--text)' }}
-                    onMouseEnter={e => (e.currentTarget as HTMLDivElement).style.background = '#EBF2FF'}
-                    onMouseLeave={e => (e.currentTarget as HTMLDivElement).style.background = '#fff'}>
-                    <span style={{ fontWeight: 500 }}>{s.name}</span>
-                    <span style={{ color: 'var(--text-muted)', fontSize: 13 }}>{s.grade}-{s.cls}</span>
-                  </div>
-                ))}
-              </div>
-            )}
+          <div style={{ marginBottom: 10 }}>
+            <StudentSearchAdd students={allStudents} excludeIds={activeStudentIds}
+              onPick={s => addParticipant(s.id)} onCreated={onStudentCreated} placeholder="이름 검색..." />
           </div>
           <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
             {participants.length === 0 ? (

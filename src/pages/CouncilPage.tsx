@@ -26,8 +26,6 @@ const CouncilPage: React.FC = () => {
   const [appliedMajors, setAppliedMajors] = useState<string[]>([]);
 
   const [participantView, setParticipantView] = useState<'student' | 'adult'>('student');
-  const [stuSearch, setStuSearch] = useState('');
-  const [showStuDrop, setShowStuDrop] = useState(false);
   const [adultNameInput, setAdultNameInput] = useState('');
   const [editParticipants, setEditParticipants] = useState(false);
 
@@ -133,14 +131,9 @@ const CouncilPage: React.FC = () => {
   const participants = useMemo(() => students.filter(s => activeStudentIds.includes(s.id)), [students, activeStudentIds]);
   const welfareCnt = participants.filter(s => isWelfare(s)).length;
   const regularCnt = participants.length - welfareCnt;
-  const searchResults = useMemo(() => {
-    if (!stuSearch.trim()) return [];
-    return students.filter(s => s.name.includes(stuSearch) && !activeStudentIds.includes(s.id)).slice(0, 8);
-  }, [stuSearch, students, activeStudentIds]);
   const addParticipant = (id: string) => {
     if (linkedProgram) updateProgramParticipants({ participantStudentIds: [...activeStudentIds, id] });
     else set('participantStudentIds', [...activeStudentIds, id]);
-    setStuSearch(''); setShowStuDrop(false);
   };
   const removeParticipant = (id: string) => {
     // 프로그램에 연결된 협의회는 바로 저장되므로, 되돌릴 수 없는 삭제 전에 한 번 확인한다
@@ -233,8 +226,9 @@ const CouncilPage: React.FC = () => {
           welfareCnt={welfareCnt} regularCnt={regularCnt} participants={participants}
           editParticipants={editParticipants} onToggleEditParticipants={() => setEditParticipants(p => !p)}
           participantView={participantView} onToggleParticipantView={() => setParticipantView(v => v === 'adult' ? 'student' : 'adult')}
-          stuSearch={stuSearch} onStuSearchChange={setStuSearch} showStuDrop={showStuDrop} onShowStuDrop={() => setShowStuDrop(true)}
-          searchResults={searchResults} addParticipant={addParticipant} removeParticipant={removeParticipant}
+          allStudents={students} activeStudentIds={activeStudentIds}
+          addParticipant={addParticipant} removeParticipant={removeParticipant}
+          onStudentCreated={s => setStudents(p => [...p, s])}
           activeAdults={activeAdults} adultNameInput={adultNameInput} onAdultNameInputChange={setAdultNameInput}
           handleAddAdult={handleAddAdult} handleRemoveAdult={handleRemoveAdult}
         />
