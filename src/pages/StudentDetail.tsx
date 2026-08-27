@@ -95,6 +95,11 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
   const [welfareCategories, setWelfareCategories] = useState<{ label: string; items: string[] }[]>([]);
   const [teacherRoster, setTeacherRoster] = useState<TeacherRosterEntry[]>([]);
 
+  // 항상 편집 가능 항목의 debounce 저장용
+  const flushTimer = useRef<number | undefined>(undefined);
+  const pendingRecord = useRef<FullStudent | null>(null);
+  const cancelPendingFlush = () => { clearTimeout(flushTimer.current); pendingRecord.current = null; };
+
   // 탭 묶음이 화면보다 길면 비율을 유지한 채 줄인다.
   // offsetHeight는 transform의 영향을 받지 않으므로 축소 전 원래 높이를 그대로 준다.
   const tabStripRef = useRef<HTMLDivElement>(null);
@@ -252,6 +257,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
 
   const handleSave = async (skipDuplicateCheck = false) => {
     if (!draft) return;
+    cancelPendingFlush(); // draft를 통째로 저장하므로 대기 중인 자동저장은 취소(오래된 값으로 덮어쓰기 방지)
     setSaving(true);
     try {
       const uid = auth.currentUser?.uid;
@@ -390,22 +396,43 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
     await writeData('students.json', all.map(s => s.id === studentId ? merged : s));
   };
 
-  // 기본정보 "항상 편집 가능" 항목 전용 - 수정 버튼과 무관하게 바로 반영.
-  // save=false면 화면 상태만 바꾸고(타이핑 중), save=true면 파일에도 저장한다(blur 등).
-  // 신규 학생은 아직 파일에 없으니 draft만 바꾸고 초기 저장 때 함께 커밋된다.
+  // "항상 편집 가능" 항목 전용 - 수정 버튼과 무관하게 바로 반영/저장.
+  // save=true면 즉시 저장(체크박스·드롭다운 등), save=false면 잠깐 뒤 저장(타이핑 중 debounce).
+  // 신규 학생은 아직 파일에 없으니 상태만 바꾸고 초기 저장 때 함께 커밋된다.
+  const persistRecord = (rec: FullStudent) => {
+    pendingRecord.current = null;
+    void (async () => {
+      const all = await readData<FullStudent>('students.json');
+      await writeData('students.json', all.map(s => s.id === rec.id ? { ...s, ...rec } : s));
+      onUpdated(rec);
+    })();
+  };
   const patchNow = (mut: (s: FullStudent) => FullStudent, save = true) => {
     if (!record) return;
     const merged = mut(record);
     setRecord(merged);
     setDraft(prev => prev ? mut(prev) : prev);
-    if (save && !isNew && studentId) {
-      void (async () => {
-        const all = await readData<FullStudent>('students.json');
-        await writeData('students.json', all.map(s => s.id === studentId ? { ...s, ...merged } : s));
-        onUpdated(merged);
-      })();
-    }
+    if (isNew || !studentId) return;
+    clearTimeout(flushTimer.current);
+    if (save) { persistRecord(merged); }
+    else { pendingRecord.current = merged; flushTimer.current = window.setTimeout(() => persistRecord(merged), 500); }
   };
+  // 저장 안 된 변경분이 남은 채로 화면을 벗어나면 즉시 저장
+  useEffect(() => () => { clearTimeout(flushTimer.current); if (pendingRecord.current) persistRecord(pendingRecord.current); }, []);
+
+  // detail.* 항상 편집 가능 항목용 - 타이핑은 debounce 저장, *UpdatedAt은 함께 갱신
+  const DETAIL_STAMP: Partial<Record<keyof StudentDetailExtra, keyof StudentDetailExtra>> = {
+    note: 'noteUpdatedAt', familyMembers: 'familyUpdatedAt',
+    welfareOpinion: 'welfareOpinionUpdatedAt', teacherOpinion: 'teacherOpinionUpdatedAt', schoolOpinion: 'schoolOpinionUpdatedAt',
+  };
+  const autoDetail = <K extends keyof StudentDetailExtra>(key: K, value: StudentDetailExtra[K]) => {
+    const stamp = DETAIL_STAMP[key];
+    const now = new Date().toISOString().slice(0, 10);
+    patchNow(s => ({ ...s, detail: { ...EMPTY_DETAIL(), ...s.detail, [key]: value, ...(stamp ? { [stamp]: now } : {}) } }), false);
+  };
+  // 여러 detail 필드를 한 번에 (React 상태 갱신이 비동기라 autoDetail을 연달아 부르면 앞 값이 유실됨)
+  const patchDetail = (patch: Partial<StudentDetailExtra>) =>
+    patchNow(s => ({ ...s, detail: { ...EMPTY_DETAIL(), ...s.detail, ...patch } }), false);
   const setField = <K extends keyof FullStudent>(key: K, value: FullStudent[K]) => {
     setDraft(prev => prev ? { ...prev, [key]: value } : prev);
   };
@@ -566,12 +593,13 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
             teacherRoster={teacherRoster} patchNow={patchNow}
           />
 
-          <FamilyAreaCard detail={detail} editMode={editMode} setDetail={setDetail} familyTab={familyTab} setFamilyTab={setFamilyTab} homeVisits={homeVisits} onNavigateToHomeVisit={onNavigateToHomeVisit} />
+          <FamilyAreaCard detail={detail} editMode={editMode} alwaysEdit setDetail={autoDetail} patchDetail={patchDetail}
+            familyTab={familyTab} setFamilyTab={setFamilyTab} homeVisits={homeVisits} onNavigateToHomeVisit={onNavigateToHomeVisit} />
 
           <SchoolRegionServiceCard counseling={counseling} programs={programs} resources={resources} studentId={studentId}
             onAddCounseling={() => setAddCounselingOpen(true)} onAddResource={openAddResource} />
 
-          <SchoolLifeCard detail={detail} editMode={editMode} setDetail={setDetail} />
+          <SchoolLifeCard detail={detail} editMode setDetail={autoDetail} />
 
         </div>
         )}

@@ -13,7 +13,6 @@ import {
 // ─── 기본정보 탭 전용 스타일 ───────────────────────────────────────────────────
 
 const textareaS: React.CSSProperties = { ...inputS, width: '100%', minHeight: 40, resize: 'vertical', lineHeight: 1.4, fontSize: 13.5 };
-const textDisplayS: React.CSSProperties = { ...textareaS, border: '1px solid transparent', background: 'transparent', whiteSpace: 'pre-wrap' };
 const TITLE_H = 24;
 const SUB_H = 18;
 const HEADER_H = 46;
@@ -439,15 +438,17 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
 
 interface FamilyAreaCardProps {
   detail: StudentDetailExtra;
-  editMode: boolean;
+  editMode: boolean;         // 가족관계 표(행 추가/삭제)만 이 값에 따름
+  alwaysEdit: boolean;       // 그 외 항목(가정형태·취침시간·식사·주거환경)은 항상 편집
   setDetail: <K extends keyof StudentDetailExtra>(key: K, value: StudentDetailExtra[K]) => void;
+  patchDetail: (patch: Partial<StudentDetailExtra>) => void; // 여러 필드 동시 변경(가정형태 세부)
   familyTab: string;
   setFamilyTab: (t: string) => void;
   homeVisits: HomeVisitRecord[];
   onNavigateToHomeVisit?: (recordId: string) => void;
 }
 
-export const FamilyAreaCard: React.FC<FamilyAreaCardProps> = ({ detail, editMode, setDetail, familyTab, setFamilyTab, homeVisits, onNavigateToHomeVisit }) => {
+export const FamilyAreaCard: React.FC<FamilyAreaCardProps> = ({ detail, editMode, alwaysEdit, setDetail, patchDetail, familyTab, setFamilyTab, homeVisits, onNavigateToHomeVisit }) => {
   const latestVisit = homeVisits.slice().sort((a, b) => {
     const dc = b.date.localeCompare(a.date);
     return dc !== 0 ? dc : (b.timeFrom || '').localeCompare(a.timeFrom || '');
@@ -468,19 +469,19 @@ export const FamilyAreaCard: React.FC<FamilyAreaCardProps> = ({ detail, editMode
           { key: '보호시설(그룹홈 등)' as const, subs: [] as string[] },
         ]).map(opt => (
           <div key={opt.key} style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
-            <label style={{ display: 'flex', alignItems: 'center', gap: 4, cursor: editMode ? 'pointer' : 'default' }}>
-              <input type="checkbox" readOnly={!editMode} tabIndex={editMode ? 0 : -1} checked={detail.familyEnvType === opt.key} onChange={() => editMode && setDetail('familyEnvType', opt.key)} style={{ accentColor: '#2A6EF0', pointerEvents: editMode ? 'auto' : 'none' }} />
+            <label style={{ display: 'flex', alignItems: 'center', gap: 4, cursor: 'pointer' }}>
+              <input type="checkbox" checked={detail.familyEnvType === opt.key} onChange={() => patchDetail({ familyEnvType: opt.key })} style={{ accentColor: '#2A6EF0' }} />
               {opt.key}
             </label>
             {opt.subs.length > 0 && (
               <span style={{ display: 'flex', alignItems: 'center' }}>
                 (
                 {opt.subs.map((sub, i) => (
-                  <label key={sub} style={{ display: 'flex', alignItems: 'center', gap: 2, cursor: editMode ? 'pointer' : 'default', marginLeft: i > 0 ? 4 : 0 }}>
-                    <input type="checkbox" readOnly={!editMode} tabIndex={editMode ? 0 : -1}
+                  <label key={sub} style={{ display: 'flex', alignItems: 'center', gap: 2, cursor: 'pointer', marginLeft: i > 0 ? 4 : 0 }}>
+                    <input type="checkbox"
                       checked={detail.familyEnvType === opt.key && detail.familyEnvSub === sub}
-                      onChange={() => { if (!editMode) return; setDetail('familyEnvType', opt.key); setDetail('familyEnvSub', sub); }}
-                      style={{ accentColor: '#2A6EF0', pointerEvents: editMode ? 'auto' : 'none' }} />
+                      onChange={() => patchDetail({ familyEnvType: opt.key, familyEnvSub: sub })}
+                      style={{ accentColor: '#2A6EF0' }} />
                     {sub}
                   </label>
                 ))}
@@ -495,22 +496,16 @@ export const FamilyAreaCard: React.FC<FamilyAreaCardProps> = ({ detail, editMode
     <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: 12, display: 'flex', flexDirection: 'column', gap: 10, marginTop: 10 }}>
       <CardTitle>취침시간</CardTitle>
       <div style={{ ...grayBoxS, display: 'flex', alignItems: 'center', gap: 5, fontSize: 13.5 }}>
-        {editMode ? (
-          <>
-            <span>취침</span>
-            <input value={detail.bedTime} onChange={e => setDetail('bedTime', formatTime(e.target.value))} style={{ ...inputS, background: 'transparent', border: 'none', padding: 0, fontSize: 13.5, width: 36, textAlign: 'center' }} maxLength={5} />
-            <span>~ 기상</span>
-            <input value={detail.wakeTime} onChange={e => setDetail('wakeTime', formatTime(e.target.value))} style={{ ...inputS, background: 'transparent', border: 'none', padding: 0, fontSize: 13.5, width: 36, textAlign: 'center' }} maxLength={5} />
-          </>
-        ) : (
-          <span>{detail.bedTime || detail.wakeTime ? `취침 ${detail.bedTime || '—'} ~ 기상 ${detail.wakeTime || '—'}` : '—'}</span>
-        )}
+        <span>취침</span>
+        <input value={detail.bedTime} onChange={e => setDetail('bedTime', formatTime(e.target.value))} placeholder="00:00" style={{ ...inputS, background: 'transparent', border: 'none', padding: 0, fontSize: 13.5, width: 42, textAlign: 'center' }} maxLength={5} />
+        <span>~ 기상</span>
+        <input value={detail.wakeTime} onChange={e => setDetail('wakeTime', formatTime(e.target.value))} placeholder="00:00" style={{ ...inputS, background: 'transparent', border: 'none', padding: 0, fontSize: 13.5, width: 42, textAlign: 'center' }} maxLength={5} />
         {sleepDuration(detail.bedTime, detail.wakeTime) && <span style={{ color: 'var(--text-muted)', fontSize: 12.5 }}>({sleepDuration(detail.bedTime, detail.wakeTime)})</span>}
       </div>
 
       <div style={{ height: 1, background: '#E7E7ED' }} />
 
-      <MealResolutionFields detail={detail} editMode={editMode} setDetail={setDetail} />
+      <MealResolutionFields detail={detail} editMode={alwaysEdit} setDetail={setDetail} />
     </div>
 
     <div>
@@ -572,7 +567,7 @@ export const FamilyAreaCard: React.FC<FamilyAreaCardProps> = ({ detail, editMode
             )}
           </div>
         ) : (
-          editMode ? <textarea value={detail.housingEnv} onChange={e => setDetail('housingEnv', e.target.value)} style={textareaS} /> : <div style={textDisplayS}>{detail.housingEnv || '—'}</div>
+          <textarea value={detail.housingEnv} onChange={e => setDetail('housingEnv', e.target.value)} placeholder="—" style={textareaS} />
         )}
       </div>
     </div>
