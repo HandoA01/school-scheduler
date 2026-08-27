@@ -48,6 +48,9 @@ export interface Student {
   welfare_보훈대상: boolean; welfare_난민: boolean;
   // 학생상세 페이지 - 돌봄취약/이주배경 보강용 (학생정보 페이지에서만 사용)
   welfare_위탁: boolean; welfare_외국인: boolean;
+  // 가정유형(돌봄취약)의 한부모 - 학생자격(법정 한부모급여)의 welfare_한부모와 별개로 체크한다.
+  // 학생자격은 일반이어도 가정유형은 한부모인 경우가 있어 분리함.
+  welfare_한부모가정?: boolean;
   // 학생상세 페이지 - 재학 상태 (없으면 enrolled로부터 유추)
   enrollStatus?: '전학' | '유예' | '재학' | '졸업';
   // 학습·정서·행동 위기군

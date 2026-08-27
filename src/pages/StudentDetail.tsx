@@ -41,7 +41,7 @@ const EMPTY_NEW_STUDENT = (): FullStudent => ({
   welfare_다문화: false, welfare_조손: false, welfare_특수: false, welfare_기타: false,
   welfare_다자녀: false, welfare_탈북: false, welfare_소년소녀: false,
   welfare_보훈대상: false, welfare_난민: false,
-  welfare_위탁: false, welfare_외국인: false,
+  welfare_위탁: false, welfare_외국인: false, welfare_한부모가정: false,
   risk_미달: false, risk_정서: false, risk_스마트폰: false, risk_인터넷: false,
   risk_가족수: '', risk_형제수: '', risk_SR: false, risk_기타: false,
   siblings: '', scholarship: false, programCount: '',
@@ -166,6 +166,12 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
       // 관리유형 알약(현재 학년 role)이 학생목록 표의 관리유형 열에 반영되지 않은 기존 학생 보정
       const curRole = found.gradeData?.[baseGrade]?.role ?? '';
       if (curRole && found.manageType !== curRole) { found = { ...found, manageType: curRole }; dirty = true; }
+
+      // 예전엔 학생자격 한부모와 가정유형 한부모가 같은 필드였다. 분리하면서, 기존에 한부모로
+      // 체크돼 있던 학생은 가정유형 한부모도 켜진 상태를 유지시킨다(이후엔 각각 따로 끄고 켤 수 있음).
+      if (found.welfare_한부모 && found.welfare_한부모가정 === undefined) {
+        found = { ...found, welfare_한부모가정: true }; dirty = true;
+      }
 
       if (dirty) await writeData('students.json', allStudents.map(s => s.id === studentId ? found! : s));
     }
@@ -415,7 +421,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
     { title: '돌봄취약', tooltip: "'돌봄공백'과 '경제적취약성'이 발생하기 쉬운 가정입니다.\n기초생계지원과 방과후 돌봄, 정서적 멘토링이 우선적으로 필요한 가정입니다.", cols: [
       { label: '위탁', key: 'welfare_위탁' },
       { label: '조부모', key: 'welfare_조손' },
-      { label: '한부모', key: 'welfare_한부모' },
+      { label: '한부모', key: 'welfare_한부모가정' },
     ] },
     { title: '이주배경', cols: [
       { label: '탈북', key: 'welfare_탈북' },
