@@ -35,15 +35,34 @@ interface SchoolRegionServiceCardProps {
   programs: ProgramRecord[];
   resources: ResourceRecord[];
   studentId: string | null;
+  /** 제목 옆 + 버튼. 없으면 버튼을 숨긴다 */
+  onAddCounseling?: () => void;
+  onAddResource?: () => void;
 }
 
-export const SchoolRegionServiceCard: React.FC<SchoolRegionServiceCardProps> = ({ counseling, programs, resources, studentId }) => (
+/** 소제목 + (선택) 추가 버튼 */
+const SubTitle: React.FC<{ children: React.ReactNode; extra?: React.ReactNode; onAdd?: () => void }> = ({ children, extra, onAdd }) => (
+  <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+    <span style={{ fontSize: 14, fontWeight: 700 }}>{children}</span>
+    {extra}
+    {onAdd && (
+      <button onClick={onAdd} title="추가"
+        style={{ width: 20, height: 20, lineHeight: 1, borderRadius: 6, border: '1px solid #E7E7ED', background: '#F4F6FA',
+          color: '#2A6EF0', fontSize: 15, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit',
+          display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+        +
+      </button>
+    )}
+  </div>
+);
+
+export const SchoolRegionServiceCard: React.FC<SchoolRegionServiceCardProps> = ({ counseling, programs, resources, studentId, onAddCounseling, onAddResource }) => (
   <div style={{ ...cardS, gridColumn: '1 / -1' }}>
     <CardTitle>학교 및 지역서비스 영역</CardTitle>
 
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 0.75fr 1fr', gap: 16 }}>
       <div>
-        <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4 }}>상담 내역</div>
+        <SubTitle onAdd={onAddCounseling}>상담 내역</SubTitle>
         {counseling.length === 0 ? <div style={{ fontSize: 13.5, color: 'var(--text-muted)' }}>등록된 상담 기록이 없습니다.</div> : (
           <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed' }}>
             <colgroup>
@@ -67,7 +86,7 @@ export const SchoolRegionServiceCard: React.FC<SchoolRegionServiceCardProps> = (
       </div>
 
       <div style={{ borderLeft: '1px solid #E7E7ED', paddingLeft: 16 }}>
-        <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4 }}>교내 프로그램</div>
+        <SubTitle>교내 프로그램</SubTitle>
         {programs.length === 0 ? <div style={{ fontSize: 13.5, color: 'var(--text-muted)' }}>참여 중인 교내 프로그램이 없습니다.</div> : (
           <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed' }}>
             <colgroup>
@@ -93,7 +112,10 @@ export const SchoolRegionServiceCard: React.FC<SchoolRegionServiceCardProps> = (
       </div>
 
       <div style={{ borderLeft: '1px solid #E7E7ED', paddingLeft: 16 }}>
-        <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4 }}>외부 연계 <span style={{ fontWeight: 400, fontSize: 11, color: 'var(--text-muted)' }}>(기관연계·장학금·긴급지원금 등)</span></div>
+        <SubTitle onAdd={onAddResource}
+          extra={<span style={{ fontWeight: 400, fontSize: 11, color: 'var(--text-muted)' }}>(기관연계·장학금·긴급지원금 등)</span>}>
+          외부 연계
+        </SubTitle>
         {resources.length === 0 ? <div style={{ fontSize: 13.5, color: 'var(--text-muted)' }}>등록된 외부 연계 내역이 없습니다.</div> : (
           <div style={{ overflowX: 'auto' }}>
             <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed' }}>

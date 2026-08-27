@@ -16,6 +16,9 @@ import {
 import { MonitoringRoundCard, MidCheckReportCard } from './studentDetail/MidCheckSection';
 import { CaseProgressCard, ProgressReferenceCard, CloseReportCard } from './studentDetail/EvalSection';
 import { CaseConfListCard, CaseConfFormCard, ParticipantPanel } from './studentDetail/CaseConfSection';
+import AddCounselingModal from '../components/student/AddCounselingModal';
+import ResourceModal from '../components/resource/ResourceModal';
+import { EMPTY_RESOURCE_FORM } from '../constants/resource';
 import type { ProgramRecord } from '../constants/program';
 import type { ResourceRecord } from '../constants/resource';
 import ActionButton from '../components/ActionButton';
@@ -165,6 +168,31 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
   };
 
   useEffect(() => { load(); }, [studentId]);
+
+  // 학교 및 지역서비스 영역의 + 버튼으로 여는 추가 팝업.
+  // 상담일지·자원연계 페이지와 같은 컴포넌트를 그대로 쓰고 저장 위치도 동일하다.
+  const [addCounselingOpen, setAddCounselingOpen] = useState(false);
+  const [addResource, setAddResource] = useState<ResourceRecord | null>(null);
+
+  const openAddResource = () => {
+    const uid = auth.currentUser?.uid;
+    if (!uid || !cur) return;
+    setAddResource({
+      ...EMPTY_RESOURCE_FORM(), id: `res-${Date.now()}`, userId: uid,
+      studentId: studentId ?? '', name: cur.name ?? '',
+      grade: String(cur.currentGrade ?? cur.grade ?? ''), cls: String(gd?.class ?? cur.cls ?? ''),
+      householdQual: cur.householdQual ?? '',
+    } as ResourceRecord);
+  };
+
+  const saveResource = async (record: ResourceRecord) => {
+    const uid = auth.currentUser?.uid;
+    if (!uid) return;
+    const all = await readData<ResourceRecord & { userId: string }>('resources.json');
+    await writeData('resources.json', [...all.filter(r => r.id !== record.id), { ...record, userId: uid }]);
+    setAddResource(null);
+    await load();
+  };
   // 사례회의 폼에서 선택 중인 참여자 - 새 학생 페이지로 이동하면 기본으로 현재 학생을 참여자에 넣어둔다
   const [confParticipantIds, setConfParticipantIds] = useState<string[]>(studentId ? [studentId] : []);
   const [confParticipantAdults, setConfParticipantAdults] = useState<string[]>([]);
@@ -474,7 +502,8 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
 
           <FamilyAreaCard detail={detail} editMode={editMode} setDetail={setDetail} familyTab={familyTab} setFamilyTab={setFamilyTab} homeVisits={homeVisits} onNavigateToHomeVisit={onNavigateToHomeVisit} />
 
-          <SchoolRegionServiceCard counseling={counseling} programs={programs} resources={resources} studentId={studentId} />
+          <SchoolRegionServiceCard counseling={counseling} programs={programs} resources={resources} studentId={studentId}
+            onAddCounseling={() => setAddCounselingOpen(true)} onAddResource={openAddResource} />
 
           <SchoolLifeCard detail={detail} editMode={editMode} setDetail={setDetail} />
 
@@ -522,7 +551,8 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
               </div>
             </div>
 
-            <SchoolRegionServiceCard counseling={counseling} programs={programs} resources={resources} studentId={studentId} />
+            <SchoolRegionServiceCard counseling={counseling} programs={programs} resources={resources} studentId={studentId}
+            onAddCounseling={() => setAddCounselingOpen(true)} onAddResource={openAddResource} />
 
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 14, alignItems: 'start' }}>
               <MonitoringSummaryCard records={monitoringRecords} />
@@ -614,6 +644,26 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
         message={'동일 학생이 존재합니다.\n그래도 저장하시겠습니까?'}
         onConfirm={() => { setPendingDuplicateSave(false); handleSave(true); }}
         onCancel={() => setPendingDuplicateSave(false)} />
+
+      {addCounselingOpen && cur && (
+        <AddCounselingModal
+          onClose={() => setAddCounselingOpen(false)}
+          onSaved={() => { setAddCounselingOpen(false); load(); }}
+          allRecords={counseling}
+          students={studentDirectory}
+        />
+      )}
+
+      {addResource && (
+        <ResourceModal
+          record={addResource}
+          isNew
+          students={studentDirectory}
+          onSave={saveResource}
+          onDelete={() => setAddResource(null)}
+          onClose={() => setAddResource(null)}
+        />
+      )}
     </div>
   );
 }
