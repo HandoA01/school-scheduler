@@ -33,7 +33,7 @@ interface Props {
   onNavigateToHomeVisit?: (recordId: string) => void; // 가정방문 기록지 '이동' 버튼 - 가정방문 페이지로 이동해 해당 기록을 연다
 }
 
-const EMPTY_NEW_STUDENT = (): FullStudent => ({
+export const EMPTY_NEW_STUDENT = (): FullStudent => ({
   id: '', grade: '1', cls: '', num: '', name: '', gender: '남',
   manageType: '', householdQual: '', incomeRatio: '',
   welfare_생계: false, welfare_의료: false, welfare_주거: false, welfare_교육: false,
