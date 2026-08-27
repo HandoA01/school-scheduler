@@ -12,13 +12,14 @@ import { normalizeSchool, normalizeRegion } from '../lib/normalize';
 import { toDateInput, todayDateInput } from '../lib/date';
 import { migrateRegionResources } from '../lib/regionResource';
 import { loadTeacherRoster, upsertTeacherRosterEntry } from '../lib/teacherRoster';
+import { loadSchoolStats, upsertSchoolStats, findSchoolStats } from '../lib/schoolStats';
 import PageTitle from '../components/PageTitle';
 import ToggleSwitch from '../components/ToggleSwitch';
 import ActionButton from '../components/ActionButton';
 import ConfirmDialog from '../components/ConfirmDialog';
 import RegionSelect from '../components/RegionSelect';
 import TeacherRosterEditor from '../components/TeacherRosterEditor';
-import type { UserProfile, TeacherRosterEntry } from '../types';
+import type { UserProfile, TeacherRosterEntry, SchoolStats } from '../types';
 
 interface Props {
   profile: UserProfile;
@@ -77,11 +78,41 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
 
   const [teacherRoster, setTeacherRoster] = useState<TeacherRosterEntry[]>([]);
 
+  // 연도별 학생 수 - 실적 보고서 비율 계산에 쓰는 참고값
+  const nowYear = new Date().getFullYear();
+  const [schoolStats, setSchoolStats] = useState<SchoolStats[]>([]);
+  const [statYear, setStatYear] = useState(nowYear);
+  const [statTotal, setStatTotal] = useState('');
+  const [statMale, setStatMale] = useState('');
+  const [statFemale, setStatFemale] = useState('');
+  const [statSaving, setStatSaving] = useState(false);
+  const [statSaved, setStatSaved] = useState(false);
+
   useEffect(() => {
     getAutoLaunch().then(v => { setAutoLaunchState(v); setLoading(false); });
     const uid = auth.currentUser?.uid;
     if (uid) loadTeacherRoster(uid).then(setTeacherRoster);
+    if (uid) loadSchoolStats(uid).then(setSchoolStats);
   }, []);
+
+  useEffect(() => {
+    const cur = findSchoolStats(schoolStats, statYear);
+    setStatTotal(cur ? String(cur.total) : '');
+    setStatMale(cur ? String(cur.male) : '');
+    setStatFemale(cur ? String(cur.female) : '');
+    setStatSaved(false);
+  }, [schoolStats, statYear]);
+
+  const handleSaveSchoolStats = async () => {
+    const uid = auth.currentUser?.uid;
+    if (!uid) return;
+    setStatSaving(true);
+    setStatSaved(false);
+    try {
+      setSchoolStats(await upsertSchoolStats(uid, statYear, parseInt(statTotal, 10) || 0, parseInt(statMale, 10) || 0, parseInt(statFemale, 10) || 0));
+      setStatSaved(true);
+    } finally { setStatSaving(false); }
+  };
 
   const handleTeacherRosterUpsert = async (year: number, grade: number, cls: number, teacher: string) => {
     const uid = auth.currentUser?.uid;
@@ -291,6 +322,43 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
           이미 등록된 학생도 세부정보를 열면 비어 있던 담임교사 칸이 명단 값으로 자동 반영됩니다.
         </div>
         <TeacherRosterEditor roster={teacherRoster} onUpsert={handleTeacherRosterUpsert} defaultYear={new Date().getFullYear()} />
+      </div>
+
+      <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '16px 18px', marginTop: 16 }}>
+        <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)', marginBottom: 4 }}>학생 수</div>
+        <div style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 14, lineHeight: 1.6 }}>
+          실적 보고서에서 참여율 같은 비율을 계산할 때 쓰는 참고값입니다. 학생 명단에 전교생을 모두 등록하지 않아도 정확한 비율이 나옵니다.
+          학년도마다 따로 저장됩니다.
+        </div>
+        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10, flexWrap: 'wrap' }}>
+          <div style={{ width: 110 }}>
+            <label style={labelStyle}>학년도</label>
+            <select value={statYear} onChange={e => setStatYear(Number(e.target.value))} style={{ ...inputStyle, cursor: 'pointer' }}>
+              {[nowYear + 1, nowYear, nowYear - 1, nowYear - 2].map(y => <option key={y} value={y}>{y}</option>)}
+            </select>
+          </div>
+          <div style={{ width: 110 }}>
+            <label style={labelStyle}>남학생 수</label>
+            <input value={statMale} inputMode="numeric" placeholder="0"
+              onChange={e => { setStatMale(e.target.value); const sum = (parseInt(e.target.value, 10) || 0) + (parseInt(statFemale, 10) || 0); if (sum > 0) setStatTotal(String(sum)); }}
+              style={inputStyle} />
+          </div>
+          <div style={{ width: 110 }}>
+            <label style={labelStyle}>여학생 수</label>
+            <input value={statFemale} inputMode="numeric" placeholder="0"
+              onChange={e => { setStatFemale(e.target.value); const sum = (parseInt(statMale, 10) || 0) + (parseInt(e.target.value, 10) || 0); if (sum > 0) setStatTotal(String(sum)); }}
+              style={inputStyle} />
+          </div>
+          <div style={{ width: 120 }}>
+            <label style={labelStyle}>전교생 수</label>
+            <input value={statTotal} inputMode="numeric" placeholder="0"
+              onChange={e => setStatTotal(e.target.value)} style={{ ...inputStyle, fontWeight: 700 }} />
+          </div>
+          <ActionButton variant="primary" onClick={handleSaveSchoolStats} disabled={statSaving}>
+            {statSaving ? '저장 중...' : '저장'}
+          </ActionButton>
+          {statSaved && <span style={{ fontSize: 13, color: '#16a34a', paddingBottom: 9 }}>저장되었습니다</span>}
+        </div>
       </div>
 
       <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '16px 18px', marginTop: 16, maxWidth: 520 }}>
