@@ -1,8 +1,6 @@
-import React, { useState, useRef } from 'react';
-import { createPortal } from 'react-dom';
-import { X, Users, ChevronDown } from 'lucide-react';
+import React from 'react';
+import { ChevronDown } from 'lucide-react';
 import RemoveButton from '../../components/RemoveButton';
-import TeacherRosterEditor from '../../components/TeacherRosterEditor';
 import { computeHouseholdQualLabel } from '../../lib/householdQual';
 import type { Student, GradeInfo, FamilyMember, StudentDetailExtra, TeacherRosterEntry, HomeVisitRecord } from '../../types';
 import {
@@ -24,6 +22,9 @@ const thV2: React.CSSProperties = { ...thL, whiteSpace: 'pre-line', lineHeight: 
 const thVTall: React.CSSProperties = { ...thV, height: HEADER_H_TALL };
 const thV2Tall: React.CSSProperties = { ...thV2, height: HEADER_H_TALL };
 const tdCompact: React.CSSProperties = { ...tdL, padding: '5px 4px', minWidth: 24 };
+// 학년도/학년·반·번호/담임교사/가구자격 표 - 가로 패딩 좁게
+const thGrade: React.CSSProperties = { ...thL, padding: '4px 3px' };
+const tdGrade: React.CSSProperties = { ...tdL, padding: '4px 3px' };
 const COL_W = 38;
 const COL_W_QUAL = 32;
 const inputGrayS: React.CSSProperties = { ...inputS, padding: '5px 12px', fontSize: 14, borderRadius: 8 };
@@ -75,54 +76,15 @@ const sleepDuration = (bedTime: string, wakeTime: string): string => {
   return `평균 ${Math.floor(diff / 60)}시간 ${String(diff % 60).padStart(2, '0')}분`;
 };
 
-// 담임교사 입력칸 — 클릭하면 표 오른쪽에 연도별 학년.반 담임 명단이 플라이아웃으로 뜬다.
-// 명단은 학교(사용자) 공용이라 여기서 고치면 다른 학생 화면에도 바로 반영됨.
-const TeacherCell: React.FC<{
-  year: number; value: string; editable: boolean;
-  onChange: (v: string) => void;
-  roster: TeacherRosterEntry[];
-  onRosterUpsert: (year: number, grade: number, cls: number, teacher: string) => void;
-}> = ({ year, value, editable, onChange, roster, onRosterUpsert }) => {
-  const [show, setShow] = useState(false);
-  const [anchor, setAnchor] = useState({ top: 0, left: 0 });
-  const wrapRef = useRef<HTMLDivElement>(null);
-
-  const toggle = () => {
-    if (!show && wrapRef.current) {
-      const rect = wrapRef.current.getBoundingClientRect();
-      setAnchor({ top: rect.top, left: rect.right + 10 });
-    }
-    setShow(p => !p);
-  };
-
-  return (
-    <div ref={wrapRef} style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 3 }}>
-      {editable ? (
-        <input value={value} onChange={e => onChange(e.target.value)}
-          style={{ ...inputS, width: '100%', textAlign: 'center', padding: '4px 6px', fontSize: 12.5, borderRadius: 0 }} />
-      ) : (
-        <span style={{ flex: 1 }}>{value || '—'}</span>
-      )}
-      <button type="button" onClick={toggle} title="담임교사 명단"
-        style={{ flexShrink: 0, background: 'none', border: 'none', cursor: 'pointer', color: show ? '#2A6EF0' : 'var(--text-muted)', display: 'flex' }}>
-        <Users size={12} />
-      </button>
-      {show && createPortal(
-        <>
-          <div onClick={() => setShow(false)} style={{ position: 'fixed', inset: 0, zIndex: 2999 }} />
-          <div style={{ position: 'fixed', top: anchor.top, left: anchor.left, zIndex: 3000, background: '#fff', border: '1px solid #E7E7ED', borderRadius: 13, boxShadow: '0 8px 24px rgba(0,0,0,.18)', padding: 16, maxHeight: '70vh', overflowY: 'auto' }}>
-            <div style={{ fontSize: 17, fontWeight: 700, marginBottom: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 26 }}>
-              담임교사 명단
-              <button onClick={() => setShow(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#999', display: 'flex' }}><X size={18} /></button>
-            </div>
-            <TeacherRosterEditor roster={roster} onUpsert={onRosterUpsert} defaultYear={year} fontSize={15.5} />
-          </div>
-        </>,
-        document.body
-      )}
-    </div>
-  );
-};
+// 담임교사 입력칸. 명단(연도·학년·반→담임) 관리는 설정 화면에서 하고, 여기선 값만 보여주거나 입력한다.
+const TeacherCell: React.FC<{ value: string; editable: boolean; onChange: (v: string) => void }> = ({ value, editable, onChange }) => (
+  editable ? (
+    <input value={value} onChange={e => onChange(e.target.value)}
+      style={{ ...inputS, width: '100%', textAlign: 'center', padding: '4px 6px', fontSize: 12.5, borderRadius: 0 }} />
+  ) : (
+    <span>{value || '—'}</span>
+  )
+);
 
 // ─── 기본정보 영역 ────────────────────────────────────────────────────────────
 
@@ -156,7 +118,6 @@ interface BasicInfoCardProps {
   isPotential: boolean;
   isGeneralQual: boolean;
   teacherRoster: TeacherRosterEntry[];
-  onTeacherRosterUpsert: (year: number, grade: number, cls: number, teacher: string) => void;
 }
 
 export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
@@ -164,7 +125,7 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
   activeGrade, gd, gradeData, gradeNums, gradeYear, curEnrollStatus,
   computedHouseholdQual, computedFamilyType, computedGuardianRelation, autoProgramCount, autoScholarshipCount,
   familyTypeGroups, boolField, toggleBool, qualified60, isPotential, isGeneralQual,
-  teacherRoster, onTeacherRosterUpsert,
+  teacherRoster,
 }) => {
   const age = cur.birthDate ? (new Date().getFullYear() - Number(cur.birthDate.slice(0, 4)) + 1) : null;
 
@@ -287,10 +248,10 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
             <table style={{ borderCollapse: 'collapse', width: '100%', height: 'fit-content', border: '1px solid #E7E7ED' }}>
               <thead>
                 <tr>
-                  <th style={{ ...thL, width: 68 }} rowSpan={2}>학년도</th>
-                  <th style={{ ...thL, width: 92 }} rowSpan={2}>{editMode ? <><Req />학년·반·번호</> : '학년·반·번호'}</th>
-                  <th style={{ ...thL, width: 68 }} rowSpan={2}>담임교사</th>
-                  <th style={{ ...thL, width: 68 }} rowSpan={2}>가구자격</th>
+                  <th style={{ ...thGrade, width: 52 }} rowSpan={2}>학년도</th>
+                  <th style={{ ...thGrade, width: 78 }} rowSpan={2}>{editMode ? <><Req />학년·반·번호</> : '학년·반·번호'}</th>
+                  <th style={{ ...thGrade, width: 58 }} rowSpan={2}>담임교사</th>
+                  <th style={{ ...thGrade, width: 52 }} rowSpan={2}>가구자격</th>
                 </tr>
               </thead>
               <tbody>
@@ -298,8 +259,8 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
                   const row = gradeData[g] ?? gd;
                   return (
                     <tr key={g}>
-                      <td style={tdL}>{gradeYear(g)}</td>
-                      <td style={tdL}>
+                      <td style={tdGrade}>{gradeYear(g)}</td>
+                      <td style={tdGrade}>
                         {editMode ? (
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 2 }}>
                             {g}-
@@ -324,13 +285,11 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
                           </div>
                         ) : `${g}-${row.class ?? '—'}-${row.number ?? '—'}`}
                       </td>
-                      <td style={tdL}>
-                        <TeacherCell year={gradeYear(g)} value={row.teacher} editable={editMode}
-                          onChange={v => setGradeField(g, 'teacher', v)}
-                          roster={teacherRoster} onRosterUpsert={onTeacherRosterUpsert} />
+                      <td style={tdGrade}>
+                        <TeacherCell value={row.teacher} editable={editMode} onChange={v => setGradeField(g, 'teacher', v)} />
                       </td>
                       {/* 학생목록 표와 동일하게 축약 라벨(생계/의료/한부모 등)로 표시 — 렌더 시점 계산이라 기존 학생도 자동 반영 */}
-                      <td style={tdL}>{computeHouseholdQualLabel(row.householdQualification ? { ...cur, householdQual: row.householdQualification } : cur) || '—'}</td>
+                      <td style={tdGrade}>{computeHouseholdQualLabel(row.householdQualification ? { ...cur, householdQual: row.householdQualification } : cur) || '—'}</td>
                     </tr>
                   );
                 })}
@@ -421,8 +380,8 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
                 <td style={tdCompact}><CheckCell checked={boolField('welfare_차상위')} editable={editMode} onToggle={() => toggleBool('welfare_차상위')} /></td>
                 <td style={tdCompact}><Dot on={qualified60} /></td>
                 <td style={tdCompact}><CheckCell checked={boolField('welfare_학교장')} editable={editMode} onToggle={() => toggleBool('welfare_학교장')} /></td>
-                <td style={tdCompact}><Dot on={isPotential} /></td>
-                <td style={tdCompact}><Dot on={isGeneralQual} /></td>
+                <td style={tdCompact}><CheckCell checked={boolField('welfare_잠재적') || isPotential} editable={editMode} onToggle={() => toggleBool('welfare_잠재적')} /></td>
+                <td style={tdCompact}><CheckCell checked={boolField('welfare_일반') || isGeneralQual} editable={editMode} onToggle={() => toggleBool('welfare_일반')} /></td>
               </tr>
             </tbody>
           </table>

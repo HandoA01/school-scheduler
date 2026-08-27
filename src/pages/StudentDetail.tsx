@@ -3,7 +3,7 @@ import { auth } from '../firebase';
 import { readData, writeData } from '../lib/storage';
 import { printSection } from '../lib/print';
 import type { Student, GradeInfo, StudentDetailExtra, CounselingRecord, HomeVisitRecord, TeacherRosterEntry, CaseConferenceRecord, ProcessLogRecord, MonitoringRecord } from '../types';
-import { loadTeacherRoster, upsertTeacherRosterEntry, backfillGradeTeachers } from '../lib/teacherRoster';
+import { loadTeacherRoster, backfillGradeTeachers } from '../lib/teacherRoster';
 import { EMPTY_GRADE_INFO, EMPTY_DETAIL } from '../constants/student';
 import { cardS, type FullStudent } from './studentDetail/common';
 import { FamilyAfterSchoolSection, ComprehensiveAssessmentSection, StudentSummaryCard } from './studentDetail/AssessmentSection';
@@ -399,12 +399,6 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
       return { ...prev, gradeData: { ...gd, [grade]: { ...EMPTY_GRADE_INFO, ...gd[grade], [key]: value } } };
     });
   };
-  const handleTeacherRosterUpsert = async (year: number, grade: number, cls: number, teacher: string) => {
-    const uid = auth.currentUser?.uid;
-    if (!uid) return;
-    const next = await upsertTeacherRosterEntry(uid, year, grade, cls, teacher);
-    setTeacherRoster(next);
-  };
   // 신규 학생 입력 중 학년을 바꾸면, 지금까지 입력한 반/담임교사 등(gradeData)이 새 학년 키로 옮겨가야
   // 입력한 내용을 잃지 않는다.
   const handleGradeChange = (newGrade: number) => {
@@ -553,7 +547,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
             autoProgramCount={autoProgramCount} autoScholarshipCount={autoScholarshipCount}
             familyTypeGroups={familyTypeGroups} boolField={boolField} toggleBool={toggleBool}
             qualified60={qualified60} isPotential={isPotential} isGeneralQual={isGeneralQual}
-            teacherRoster={teacherRoster} onTeacherRosterUpsert={handleTeacherRosterUpsert}
+            teacherRoster={teacherRoster}
           />
 
           <FamilyAreaCard detail={detail} editMode={editMode} setDetail={setDetail} familyTab={familyTab} setFamilyTab={setFamilyTab} homeVisits={homeVisits} onNavigateToHomeVisit={onNavigateToHomeVisit} />
