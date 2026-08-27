@@ -19,6 +19,7 @@ import ActionButton from '../components/ActionButton';
 import ConfirmDialog from '../components/ConfirmDialog';
 import RegionSelect from '../components/RegionSelect';
 import TeacherRosterEditor from '../components/TeacherRosterEditor';
+import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 import type { UserProfile, TeacherRosterEntry, SchoolStats } from '../types';
 
 interface Props {
@@ -57,6 +58,13 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
   const [pwError, setPwError]   = useState('');
   const [pwSaving, setPwSaving] = useState(false);
   const [pwSaved, setPwSaved]   = useState(false);
+
+  // 개인정보/비밀번호 입력 중이면 사이드바 이동 시 확인 팝업
+  useUnsavedGuard(
+    name !== (profile.name ?? '') || province !== (profile.province ?? '') || region !== (profile.region ?? '')
+    || school !== (profile.school ?? '') || email !== (profile.email ?? '')
+    || !!currentPassword || !!newPassword || !!confirmPassword,
+  );
 
   const [backupBusy, setBackupBusy]     = useState(false);
   const [backupMsg, setBackupMsg]       = useState('');
