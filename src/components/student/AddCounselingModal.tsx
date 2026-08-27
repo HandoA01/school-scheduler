@@ -287,8 +287,8 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 330px', gap: 16, padding: '0 24px 24px' }}>
           <div style={{ background: '#fff', borderRadius: 14, padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: 20 }}>
 
-            {/* 학생명 검색 + 상담대상 */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
+            {/* 학생명 검색 + 상담대상 + 대상상세 */}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.25fr 0.55fr', gap: 20 }}>
               <div ref={searchRef}>
                 <label style={lS}><span style={{ color: '#e11d48' }}>*</span> 학생명</label>
                 <div style={{ position: 'relative' }}>
@@ -338,6 +338,12 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
                     );
                   })}
                 </div>
+              </div>
+
+              <div>
+                <label style={lS}>대상상세</label>
+                <input value={form.targetDetail} onChange={e => set('targetDetail', e.target.value)}
+                  placeholder="부,모,조모,00복지관 등" style={iS} />
               </div>
             </div>
 
