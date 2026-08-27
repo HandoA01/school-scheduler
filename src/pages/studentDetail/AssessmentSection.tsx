@@ -295,7 +295,7 @@ export const StudentSummaryCard: React.FC<StudentSummaryCardProps> = ({
           </div>
         </div>
 
-        <table style={{ borderCollapse: 'collapse', flex: '1 1 0', minWidth: 0, height: 'fit-content', border: '1px solid #E7E7ED' }}>
+        <table style={{ borderCollapse: 'collapse', marginLeft: 'auto', height: 'fit-content', border: '1px solid #E7E7ED' }}>
           <thead>
             <tr>
               <th style={{ ...thGradeS, width: 52 }} rowSpan={2}>학년도</th>

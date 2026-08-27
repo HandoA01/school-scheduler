@@ -244,8 +244,8 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
               </div>
             </div>
 
-            <div style={{ flex: '1 1 0', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <table style={{ borderCollapse: 'collapse', width: '100%', height: 'fit-content', border: '1px solid #E7E7ED' }}>
+            <div style={{ flexShrink: 0, marginLeft: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <table style={{ borderCollapse: 'collapse', height: 'fit-content', border: '1px solid #E7E7ED' }}>
               <thead>
                 <tr>
                   <th style={{ ...thGrade, width: 52 }} rowSpan={2}>학년도</th>
