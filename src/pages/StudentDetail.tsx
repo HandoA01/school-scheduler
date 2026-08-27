@@ -389,6 +389,23 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
     const all = await readData<FullStudent>('students.json');
     await writeData('students.json', all.map(s => s.id === studentId ? merged : s));
   };
+
+  // 기본정보 "항상 편집 가능" 항목 전용 - 수정 버튼과 무관하게 바로 반영.
+  // save=false면 화면 상태만 바꾸고(타이핑 중), save=true면 파일에도 저장한다(blur 등).
+  // 신규 학생은 아직 파일에 없으니 draft만 바꾸고 초기 저장 때 함께 커밋된다.
+  const patchNow = (mut: (s: FullStudent) => FullStudent, save = true) => {
+    if (!record) return;
+    const merged = mut(record);
+    setRecord(merged);
+    setDraft(prev => prev ? mut(prev) : prev);
+    if (save && !isNew && studentId) {
+      void (async () => {
+        const all = await readData<FullStudent>('students.json');
+        await writeData('students.json', all.map(s => s.id === studentId ? { ...s, ...merged } : s));
+        onUpdated(merged);
+      })();
+    }
+  };
   const setField = <K extends keyof FullStudent>(key: K, value: FullStudent[K]) => {
     setDraft(prev => prev ? { ...prev, [key]: value } : prev);
   };
@@ -462,7 +479,6 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
   const curEnrollStatus: '전학' | '유예' | '재학' | '졸업' = cur.enrollStatus ?? (cur.enrolled === false ? '전학' : '재학');
 
   const boolField = (key: keyof Student) => !!(cur as any)[key];
-  const toggleBool = (key: keyof Student) => setField(key as keyof FullStudent, !boolField(key) as any);
 
   const computedHouseholdQual = computeHouseholdQualLabel(cur) || '—';
 
@@ -545,9 +561,9 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
             curEnrollStatus={curEnrollStatus}
             computedHouseholdQual={computedHouseholdQual} computedFamilyType={computedFamilyType} computedGuardianRelation={computedGuardianRelation}
             autoProgramCount={autoProgramCount} autoScholarshipCount={autoScholarshipCount}
-            familyTypeGroups={familyTypeGroups} boolField={boolField} toggleBool={toggleBool}
+            familyTypeGroups={familyTypeGroups} boolField={boolField}
             qualified60={qualified60} isPotential={isPotential} isGeneralQual={isGeneralQual}
-            teacherRoster={teacherRoster}
+            teacherRoster={teacherRoster} patchNow={patchNow}
           />
 
           <FamilyAreaCard detail={detail} editMode={editMode} setDetail={setDetail} familyTab={familyTab} setFamilyTab={setFamilyTab} homeVisits={homeVisits} onNavigateToHomeVisit={onNavigateToHomeVisit} />
