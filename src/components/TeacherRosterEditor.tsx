@@ -11,6 +11,8 @@ interface Props {
   defaultYear?: number;
   /** 표 글자 크기 (플라이아웃은 크게, 설정은 기본) */
   fontSize?: number;
+  /** 표와 추가칸을 가운데로 모은다 (온보딩처럼 가운데 정렬된 화면용) */
+  centered?: boolean;
 }
 
 const thS = (fs: number): React.CSSProperties => ({
@@ -29,7 +31,7 @@ const addBtnS: React.CSSProperties = {
   background: '#fff', color: 'var(--text-muted)', fontFamily: 'inherit',
 };
 
-const TeacherRosterEditor: React.FC<Props> = ({ roster, onUpsert, defaultYear, fontSize = 14 }) => {
+const TeacherRosterEditor: React.FC<Props> = ({ roster, onUpsert, defaultYear, fontSize = 14, centered = false }) => {
   const [newGrade, setNewGrade] = useState('');
   const [newCls, setNewCls] = useState('');
   const [newYear, setNewYear] = useState('');
@@ -43,7 +45,7 @@ const TeacherRosterEditor: React.FC<Props> = ({ roster, onUpsert, defaultYear, f
   const years = Array.from(new Set([baseYear, ...roster.map(e => e.year), ...extraYears])).sort((a, b) => a - b);
 
   return (
-    <div>
+    <div style={centered ? { display: 'flex', flexDirection: 'column', alignItems: 'center' } : undefined}>
       <table style={{ borderCollapse: 'collapse', fontSize }}>
         <thead>
           <tr>
@@ -72,7 +74,7 @@ const TeacherRosterEditor: React.FC<Props> = ({ roster, onUpsert, defaultYear, f
         </tbody>
       </table>
 
-      <div style={{ display: 'flex', gap: 5, marginTop: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', gap: 5, marginTop: 12, alignItems: 'center', flexWrap: 'wrap', justifyContent: centered ? 'center' : undefined }}>
         <input value={newGrade} onChange={e => setNewGrade(e.target.value)} placeholder="학년" style={{ ...inputS(fontSize), width: 52 }} />
         <input value={newCls} onChange={e => setNewCls(e.target.value)} placeholder="반" style={{ ...inputS(fontSize), width: 52 }} />
         <button type="button" onClick={() => {
@@ -81,7 +83,7 @@ const TeacherRosterEditor: React.FC<Props> = ({ roster, onUpsert, defaultYear, f
           setNewGrade(''); setNewCls('');
         }} style={addBtnS}>+ 학급 추가</button>
       </div>
-      <div style={{ display: 'flex', gap: 5, marginTop: 8, alignItems: 'center' }}>
+      <div style={{ display: 'flex', gap: 5, marginTop: 8, alignItems: 'center', justifyContent: centered ? 'center' : undefined }}>
         <input value={newYear} onChange={e => setNewYear(e.target.value)} placeholder="연도" style={{ ...inputS(fontSize), width: 68 }} />
         <button type="button" onClick={() => {
           const y = Number(newYear);

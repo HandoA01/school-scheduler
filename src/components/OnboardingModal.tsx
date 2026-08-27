@@ -113,9 +113,10 @@ const OnboardingModal: React.FC<Props> = ({ onDone }) => {
                   나중에 등록하면 학생마다 세부정보를 열어 직접 입력해야 합니다.
                 </p>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'center' }}>
-                <div style={{ width: '100%', maxWidth: 620 }}>
-                  <TeacherRosterEditor roster={roster} onUpsert={handleUpsertRoster} defaultYear={thisYear} />
+              {/* 내용 크기만큼만 차지하게 해서, 표가 커져도 그 기준으로 가운데에 놓이게 한다 */}
+              <div style={{ display: 'flex', justifyContent: 'center', overflowX: 'auto' }}>
+                <div style={{ display: 'inline-block', minWidth: 0 }}>
+                  <TeacherRosterEditor roster={roster} onUpsert={handleUpsertRoster} defaultYear={thisYear} centered />
                 </div>
               </div>
             </>
