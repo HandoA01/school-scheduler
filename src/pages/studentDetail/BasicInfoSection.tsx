@@ -328,7 +328,7 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
         <div style={{ flex: 2.1, display: 'flex', flexDirection: 'column', gap: 4 }}>
           <span style={labelS}>주소</span>
           <div style={{ display: 'flex', gap: 6 }}>
-            <input value={gd.zipCode} onChange={e => gradePatch(activeGrade, { zipCode: e.target.value }, false)} onBlur={commit} placeholder="우편번호" style={{ ...grayInputS, width: 72, flexShrink: 0, padding: '5px 8px' }} />
+            <input value={gd.zipCode} onChange={e => gradePatch(activeGrade, { zipCode: e.target.value }, false)} onBlur={commit} placeholder="우편번호" style={{ ...grayInputS, width: 65, flexShrink: 0, padding: '5px 8px' }} />
             <input value={gd.address} onChange={e => gradePatch(activeGrade, { address: e.target.value }, false)} onBlur={commit} placeholder="—" style={{ ...grayInputS, flex: 1 }} />
           </div>
         </div>
