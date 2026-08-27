@@ -14,6 +14,7 @@ import BasicInfoBudgetCard from './programDetail/BasicInfoBudgetCard';
 import BudgetCouncilCard from './programDetail/BudgetCouncilCard';
 import ParticipantsPanel from './programDetail/ParticipantsPanel';
 import StudentDetail from './StudentDetail';
+import QuickAddStudentModal from '../components/student/QuickAddStudentModal';
 import type { FullStudent } from './studentDetail/common';
 import ConfirmDialog from '../components/ConfirmDialog';
 
@@ -424,10 +425,16 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
           onClose={() => setCouncilModal(null)}
         />
       )}
-      {studentOverlay && (
+      {studentOverlay?.id === null && (
+        <QuickAddStudentModal
+          initialName={stuSearch}
+          onClose={() => setStudentOverlay(null)}
+          onCreated={saved => { handleStudentOverlaySaved(saved); setStudentOverlay(null); }}
+        />
+      )}
+      {studentOverlay && studentOverlay.id !== null && (
         <StudentDetail
           studentId={studentOverlay.id}
-          initialName={studentOverlay.id === null ? stuSearch : undefined}
           onBack={() => setStudentOverlay(null)}
           onUpdated={handleStudentOverlaySaved}
         />

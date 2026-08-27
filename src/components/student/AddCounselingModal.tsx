@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { auth } from '../../firebase';
 import { readData, writeData } from '../../lib/storage';
 import type { CounselingRecord, Student } from '../../types';
@@ -11,6 +11,7 @@ import CalendarPicker from '../CalendarPicker';
 import ActionButton from '../ActionButton';
 import Modal from '../Modal';
 import ConfirmDialog from '../ConfirmDialog';
+import QuickAddStudentModal from './QuickAddStudentModal';
 
 interface Props {
   onClose: () => void;
@@ -137,7 +138,11 @@ const TimePicker: React.FC<TimePickerProps> = ({ value, onChange, open, onOpen, 
   );
 };
 
-export default function AddCounselingModal({ onClose, onSaved, allRecords, students, editingRecord }: Props) {
+export default function AddCounselingModal({ onClose, onSaved, allRecords, students: studentsProp, editingRecord }: Props) {
+  // 이 창에서 "새 학생"으로 방금 추가한 학생 - 부모 컴포넌트의 students 목록이 갱신되기 전까지 병합해서 쓴다
+  const [extraStudents, setExtraStudents] = useState<Student[]>([]);
+  const [quickAdd, setQuickAdd] = useState(false);
+  const students = useMemo(() => [...studentsProp, ...extraStudents], [studentsProp, extraStudents]);
   // 기존 레코드에는 typeDetail이 없을 수 있으므로 빈 폼 위에 덮어써 기본값을 채운다
   const [form, setForm] = useState({ ...EMPTY_COUNSELING_FORM, ...editingRecord });
   const [initialForm, setInitialForm] = useState(form);
@@ -176,6 +181,12 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
     }));
     setSearchQuery(s.name);
     setShowDropdown(false);
+  };
+
+  const handleQuickCreated = (s: Student) => {
+    setExtraStudents(prev => [...prev, s]);
+    selectStudent(s);
+    setQuickAdd(false);
   };
 
   const set = (key: string, value: any) => setForm(prev => ({ ...prev, [key]: value }));
@@ -278,6 +289,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
   };
 
   return (
+    <>
     <Modal onClose={handleClose} title={editingRecord ? '상담기록 수정' : '상담기록'} barColor="#3b5bdb" headerActions={<>
       <ActionButton variant="primary" onClick={handleSave} disabled={saving || !!viewingRecord}>{saving ? '저장 중...' : '저장'}</ActionButton>
       <ActionButton variant="secondary" onClick={handleSaveAndAddAnother} disabled={saving || !!viewingRecord} title="저장하고 같은 학생으로 새 상담 입력">+ 추가</ActionButton>
@@ -290,7 +302,15 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
             {/* 학생명 검색 + 상담대상 + 대상상세 */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.25fr 0.55fr', gap: 20 }}>
               <div ref={searchRef}>
-                <label style={lS}><span style={{ color: '#e11d48' }}>*</span> 학생명</label>
+                <label style={lS}>
+                  <span style={{ color: '#e11d48' }}>*</span> 학생명
+                  {!viewingRecord && (
+                    <span onClick={() => setQuickAdd(true)}
+                      style={{ marginLeft: 8, fontSize: 13, color: '#2A6EF0', fontWeight: 600, cursor: 'pointer' }}>
+                      + 새 학생
+                    </span>
+                  )}
+                </label>
                 <div style={{ position: 'relative' }}>
                   <input
                     value={searchQuery}
@@ -500,5 +520,13 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
       <ConfirmDialog open={validationAlert !== null} title="상담기록" hideCancel
         message={validationAlert ?? ''} onConfirm={() => setValidationAlert(null)} />
     </Modal>
+    {quickAdd && (
+      <QuickAddStudentModal
+        initialName={searchQuery}
+        onClose={() => setQuickAdd(false)}
+        onCreated={handleQuickCreated}
+      />
+    )}
+    </>
   );
 }

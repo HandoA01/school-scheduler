@@ -3,7 +3,7 @@ import { auth } from '../firebase';
 import { readData, writeData } from '../lib/storage';
 import { printSection } from '../lib/print';
 import type { Student, GradeInfo, StudentDetailExtra, CounselingRecord, HomeVisitRecord, TeacherRosterEntry, CaseConferenceRecord, ProcessLogRecord, MonitoringRecord } from '../types';
-import { loadTeacherRoster, upsertTeacherRosterEntry } from '../lib/teacherRoster';
+import { loadTeacherRoster, upsertTeacherRosterEntry, backfillGradeTeachers } from '../lib/teacherRoster';
 import { EMPTY_GRADE_INFO, EMPTY_DETAIL } from '../constants/student';
 import { cardS, type FullStudent } from './studentDetail/common';
 import { FamilyAfterSchoolSection, ComprehensiveAssessmentSection, StudentSummaryCard } from './studentDetail/AssessmentSection';
@@ -36,7 +36,7 @@ interface Props {
   onNavigateToHomeVisit?: (recordId: string) => void; // 가정방문 기록지 '이동' 버튼 - 가정방문 페이지로 이동해 해당 기록을 연다
 }
 
-const EMPTY_NEW_STUDENT = (): FullStudent => ({
+export const EMPTY_NEW_STUDENT = (): FullStudent => ({
   id: '', grade: '1', cls: '', num: '', name: '', gender: '남',
   manageType: '', householdQual: '', incomeRatio: '',
   welfare_생계: false, welfare_의료: false, welfare_주거: false, welfare_교육: false,
@@ -44,7 +44,7 @@ const EMPTY_NEW_STUDENT = (): FullStudent => ({
   welfare_다문화: false, welfare_조손: false, welfare_특수: false, welfare_기타: false,
   welfare_다자녀: false, welfare_탈북: false, welfare_소년소녀: false,
   welfare_보훈대상: false, welfare_난민: false,
-  welfare_위탁: false, welfare_외국인: false,
+  welfare_위탁: false, welfare_외국인: false, welfare_한부모가정: false,
   risk_미달: false, risk_정서: false, risk_스마트폰: false, risk_인터넷: false,
   risk_가족수: '', risk_형제수: '', risk_SR: false, risk_기타: false,
   siblings: '', scholarship: false, programCount: '',
@@ -158,7 +158,30 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
       return;
     }
 
-    const found = allStudents.find(s => s.id === studentId) ?? null;
+    let found = allStudents.find(s => s.id === studentId) ?? null;
+    if (found) {
+      const baseGrade = found.currentGrade ?? (Number(found.grade) || 1);
+      const thisYear = new Date().getFullYear();
+      let dirty = false;
+
+      // 예전에 등록돼 담임교사가 비어 있는 학생은, 담임교사 명단에서 찾아 소급해 채운다.
+      const { gradeData: filledGradeData, changed } = backfillGradeTeachers(
+        found.gradeData, roster, g => thisYear - (baseGrade - g),
+      );
+      if (changed) { found = { ...found, gradeData: filledGradeData }; dirty = true; }
+
+      // 관리유형 알약(현재 학년 role)이 학생목록 표의 관리유형 열에 반영되지 않은 기존 학생 보정
+      const curRole = found.gradeData?.[baseGrade]?.role ?? '';
+      if (curRole && found.manageType !== curRole) { found = { ...found, manageType: curRole }; dirty = true; }
+
+      // 예전엔 학생자격 한부모와 가정유형 한부모가 같은 필드였다. 분리하면서, 기존에 한부모로
+      // 체크돼 있던 학생은 가정유형 한부모도 켜진 상태를 유지시킨다(이후엔 각각 따로 끄고 켤 수 있음).
+      if (found.welfare_한부모 && found.welfare_한부모가정 === undefined) {
+        found = { ...found, welfare_한부모가정: true }; dirty = true;
+      }
+
+      if (dirty) await writeData('students.json', allStudents.map(s => s.id === studentId ? found! : s));
+    }
     setRecord(found);
     setActiveGrade(found?.currentGrade ?? Number(found?.grade) ?? 1);
     setResources(allRes.filter(r => (r.userId === uid || r.userId === '') && r.studentId === studentId));
@@ -231,11 +254,17 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
       const now = new Date().toISOString().slice(0, 10);
       const curGrade = draft.currentGrade ?? activeGrade;
       const curGd = draft.gradeData?.[curGrade] ?? EMPTY_GRADE_INFO;
+      // 관리유형 알약(현재 학년 role)을 학생목록 표의 관리유형 열(flat manageType)에 반영한다.
+      // 알약을 이번에 바꿨거나 아직 관리유형이 비어 있을 때만 덮어써서, 목록에서 직접 입력한 값은 보존한다.
+      const curRole = curGd.role ?? '';
+      const prevCurRole = record?.gradeData?.[curGrade]?.role ?? '';
+      const syncManageType = curRole !== prevCurRole || !(draft.manageType ?? '');
       const merged: FullStudent = {
         ...draft,
         id: isNew ? `s${Date.now()}` : draft.id,
         contact: curGd.guardianPhone ?? '',
         studentPhone: curGd.studentPhone ?? '',
+        manageType: syncManageType ? curRole : (draft.manageType ?? ''),
         cls: curGd.class != null ? String(curGd.class) : (draft.cls ?? ''),
         num: curGd.number != null ? String(curGd.number) : (draft.num ?? ''),
         // 학생목록의 "현황요약" 열은 기본정보 영역 비고칸 내용을 그대로 보여준다
@@ -442,7 +471,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
     { title: '돌봄취약', tooltip: "'돌봄공백'과 '경제적취약성'이 발생하기 쉬운 가정입니다.\n기초생계지원과 방과후 돌봄, 정서적 멘토링이 우선적으로 필요한 가정입니다.", cols: [
       { label: '위탁', key: 'welfare_위탁' },
       { label: '조부모', key: 'welfare_조손' },
-      { label: '한부모', key: 'welfare_한부모' },
+      { label: '한부모', key: 'welfare_한부모가정' },
     ] },
     { title: '이주배경', cols: [
       { label: '탈북', key: 'welfare_탈북' },
