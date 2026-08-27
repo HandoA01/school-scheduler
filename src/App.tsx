@@ -16,6 +16,8 @@ import CouncilPage from "./pages/CouncilPage";
 import RegionResourcePage from "./pages/RegionResourcePage";
 import WelfareServiceStatusPage from "./pages/WelfareServiceStatusPage";
 import { useScheduleStore } from "./store/scheduleStore";
+import { useNavGuard } from "./store/navGuardStore";
+import ConfirmDialog from "./components/ConfirmDialog";
 import { useZoomControl } from "./hooks/useZoomControl";
 import { completeApprovedHandovers, activateDueHandovers } from "./lib/handover";
 import { migrateWelfareServiceData } from "./lib/welfareServiceItems";
@@ -35,6 +37,14 @@ function App() {
   const [profile, setProfile]       = useState<UserProfile | null>(null);
   const [homeVisitOpenId, setHomeVisitOpenId] = useState<string | null>(null);
   const goToHomeVisit = (recordId: string) => { setHomeVisitOpenId(recordId); setActivePage('students-visit'); };
+
+  // 저장 안 한 편집이 있는 화면(학생세부정보·프로그램 상세 등)에서 사이드바로 이동하면 확인 팝업
+  const [pendingPage, setPendingPage] = useState<string | null>(null);
+  const navigate = (page: string) => {
+    if (page === activePage) return;
+    if (useNavGuard.getState().blocked) { setPendingPage(page); return; }
+    setActivePage(page);
+  };
   const loadSchedules = useScheduleStore((state) => state.loadSchedules);
   useZoomControl();
 
@@ -143,12 +153,16 @@ function App() {
     <div className="app-layout">
       <Sidebar
         activePage={activePage}
-        onNavigate={setActivePage}
+        onNavigate={navigate}
         teacherName={profile.name}
         schoolName={profile.school}
         onLogout={handleLogout}
       />
       <div className="app-content">{renderPage()}</div>
+      <ConfirmDialog open={pendingPage !== null} title="알림" confirmVariant="primary"
+        message={'저장하지 않은 내용이 있습니다.\n이동하시겠습니까?'}
+        onConfirm={() => { useNavGuard.getState().setBlocked(false); if (pendingPage) setActivePage(pendingPage); setPendingPage(null); }}
+        onCancel={() => setPendingPage(null)} />
     </div>
   );
 }
