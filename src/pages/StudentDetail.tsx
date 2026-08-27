@@ -608,17 +608,17 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
           <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gridAutoRows: 'auto', gap: 14, marginTop: 12, pointerEvents: 'auto' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <StudentSummaryCard
-                detail={detail} editMode={editMode} setDetail={setDetail} cur={cur} gd={gd} age={age}
+                detail={detail} editMode setDetail={autoDetail} cur={cur} gd={gd} age={age}
                 studentDirectory={studentDirectory} studentId={studentId}
                 computedHouseholdQual={computedHouseholdQual} computedFamilyType={computedFamilyType} computedGuardianRelation={computedGuardianRelation}
                 autoProgramCount={autoProgramCount} autoScholarshipCount={autoScholarshipCount}
                 gradeNums={gradeNums} gradeData={gradeData} gradeYear={gradeYear}
               />
 
-              <FamilyAfterSchoolSection detail={detail} editMode={editMode} setDetail={setDetail} />
+              <FamilyAfterSchoolSection detail={detail} editMode setDetail={autoDetail} />
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <ComprehensiveAssessmentSection detail={detail} editMode={editMode} setDetail={setDetail} onTypeChange={handleAssessmentTypeChange} welfareCategories={welfareCategories} />
+              <ComprehensiveAssessmentSection detail={detail} editMode setDetail={autoDetail} onTypeChange={handleAssessmentTypeChange} welfareCategories={welfareCategories} />
             </div>
           </div>
         )}
