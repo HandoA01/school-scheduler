@@ -81,6 +81,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
   const [editMode, setEditMode] = useState(false);
   const [saving, setSaving]   = useState(false);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   const [resources, setResources] = useState<ResourceRecord[]>([]);
   const [programs, setPrograms]   = useState<ProgramRecord[]>([]);
@@ -118,8 +119,11 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
 
   const load = async () => {
     const uid = auth.currentUser?.uid;
-    if (!uid) return;
+    // 로그인 정보가 아직 없으면 무한 로딩에 빠지지 않도록 안내하고 끝낸다
+    if (!uid) { setLoadError('로그인 정보를 확인할 수 없습니다. 프로그램을 다시 실행해주세요.'); setLoading(false); return; }
     setLoading(true);
+    setLoadError('');
+    try {
     const [allStudents, allRes, allProgs, allCouns, allVisits, allCaseConfs, allProcessLogs, allMonitoring, welfareItems, roster] = await Promise.all([
       readData<FullStudent>('students.json'),
       readData<ResourceRecord & { userId: string }>('resources.json'),
@@ -164,7 +168,13 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
     setCaseConferences(allCaseConfs.filter(c => c.userId === uid && c.participantStudentIds.includes(studentId)));
     setProcessLogs(allProcessLogs.filter(p => p.userId === uid && p.studentId === studentId));
     setMonitoringRecords(allMonitoring.filter(m => m.userId === uid && m.studentId === studentId));
-    setLoading(false);
+    } catch (e) {
+      // 저장 폴더의 파일을 읽지 못하는 경우(맥 저장공간 최적화로 내용이 비워진 경우 등)
+      console.error(e);
+      setLoadError('데이터 파일을 읽지 못했습니다.\n바탕화면 boksil-data 폴더의 파일이 클라우드로 옮겨졌거나 저장공간이 부족할 수 있습니다.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => { load(); }, [studentId]);
@@ -388,11 +398,23 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
   if (loading || !cur) {
     return (
       <div style={{ position: 'fixed', top: 0, left: 'var(--sidebar-width)', right: 0, bottom: 0, background: 'var(--bg)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        {loading ? '불러오는 중...' : '학생 정보를 찾을 수 없습니다.'}
+        {loading ? '불러오는 중...' : (
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, maxWidth: 460, textAlign: 'center' }}>
+            <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>
+              {loadError ? '데이터를 불러오지 못했습니다' : '학생 정보를 찾을 수 없습니다.'}
+            </div>
+            {loadError && (
+              <div style={{ fontSize: 13.5, color: 'var(--text-muted)', whiteSpace: 'pre-line', lineHeight: 1.6 }}>{loadError}</div>
+            )}
+            <div style={{ display: 'flex', gap: 8 }}>
+              {loadError && <ActionButton variant="primary" onClick={load}>다시 시도</ActionButton>}
+              <ActionButton variant="secondary" onClick={onBack}>닫기</ActionButton>
+            </div>
+          </div>
+        )}
       </div>
     );
   }
-
   const detail = { ...EMPTY_DETAIL(), ...cur.detail };
   const gradeData = cur.gradeData ?? {};
   const gradeNums = Array.from(new Set([...Object.keys(gradeData).map(Number), activeGrade, cur.currentGrade ?? 0].filter(n => n > 0))).sort((a, b) => a - b);
