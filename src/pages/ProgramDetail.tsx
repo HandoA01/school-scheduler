@@ -14,7 +14,6 @@ import BasicInfoBudgetCard from './programDetail/BasicInfoBudgetCard';
 import BudgetCouncilCard from './programDetail/BudgetCouncilCard';
 import ParticipantsPanel from './programDetail/ParticipantsPanel';
 import StudentDetail from './StudentDetail';
-import QuickAddStudentModal from '../components/student/QuickAddStudentModal';
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 import type { FullStudent } from './studentDetail/common';
 import ConfirmDialog from '../components/ConfirmDialog';
@@ -35,8 +34,6 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
   const [newName, setNewName]         = useState('');
   const [draft, setDraft]             = useState<ProgramRecord | null>(null);
   const [savedMsg, setSavedMsg]       = useState(false);
-  const [stuSearch, setStuSearch]     = useState('');
-  const [showStuDrop, setShowStuDrop] = useState(false);
   const [editParticipants, setEditParticipants] = useState(false);
   const [showAttendance, setShowAttendance] = useState(false);
   const [activeSubTab, setActiveSubTab] = useState<'budget' | 'council'>('budget');
@@ -273,16 +270,9 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
 
   const participants = useMemo(() =>
     students.filter(s => draft?.participantStudentIds.includes(s.id)), [draft, students]);
-  const searchResults = useMemo(() => {
-    if (!stuSearch.trim()) return [];
-    return students.filter(s => s.name.includes(stuSearch) && !draft?.participantStudentIds.includes(s.id)).slice(0, 8);
-  }, [stuSearch, students, draft]);
-
-  const addParticipant    = (id: string) => { set('participantStudentIds', [...(draft?.participantStudentIds ?? []), id]); setStuSearch(''); setShowStuDrop(false); };
+  const addParticipant    = (id: string) => set('participantStudentIds', [...(draft?.participantStudentIds ?? []), id]);
   const removeParticipant = (id: string) => set('participantStudentIds', (draft?.participantStudentIds ?? []).filter(x => x !== id));
 
-  // 학생 명단에 없는 학생을 참여자로 추가할 때: 새 학생 입력창을 열고, 저장되면 전체 학생 명단과 참여자 목록에 함께 반영
-  const handleAddNewStudent = () => setStudentOverlay({ id: null });
   const handleOpenStudent = (id: string) => setStudentOverlay({ id });
   const handleStudentOverlaySaved = (saved?: FullStudent) => {
     if (!saved) return;
@@ -388,9 +378,9 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
               welfareCnt={welfareCnt} regularCnt={regularCnt} participants={participants}
               editParticipants={editParticipants} onToggleEditParticipants={() => setEditParticipants(p => !p)}
               participantView={participantView} onToggleParticipantView={() => setParticipantView(v => v === 'adult' ? 'student' : 'adult')}
-              stuSearch={stuSearch} onStuSearchChange={setStuSearch} showStuDrop={showStuDrop} onShowStuDrop={() => setShowStuDrop(true)}
-              searchResults={searchResults} addParticipant={addParticipant} removeParticipant={removeParticipant}
-              onAddNewStudent={handleAddNewStudent} onOpenStudent={handleOpenStudent}
+              allStudents={students} addParticipant={addParticipant} removeParticipant={removeParticipant}
+              onStudentCreated={s => onStudentsChange(students.some(x => x.id === s.id) ? students : [...students, s])}
+              onOpenStudent={handleOpenStudent}
               studentTel={studentTel} guardianTel={guardianTel}
               adultNameInput={adultNameInput} onAdultNameInputChange={setAdultNameInput}
               handleAddAdult={handleAddAdult} handleRemoveAdult={handleRemoveAdult}
@@ -400,9 +390,6 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
         </div>
       </div>
 
-      {showStuDrop && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 10 }} onClick={() => setShowStuDrop(false)} />
-      )}
       {showAttendance && (
         <AttendanceModal
           draft={draft}
@@ -421,13 +408,6 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
           onSave={handleSaveCouncil}
           onDelete={() => handleDeleteCouncil(councilModal.record.id)}
           onClose={() => setCouncilModal(null)}
-        />
-      )}
-      {studentOverlay?.id === null && (
-        <QuickAddStudentModal
-          initialName={stuSearch}
-          onClose={() => setStudentOverlay(null)}
-          onCreated={saved => { handleStudentOverlaySaved(saved); setStudentOverlay(null); }}
         />
       )}
       {studentOverlay && studentOverlay.id !== null && (
