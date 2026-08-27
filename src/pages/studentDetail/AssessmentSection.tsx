@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { X, Check, ChevronDown } from 'lucide-react';
-import type { FamilyMember, StudentDetailExtra, GradeInfo } from '../../types';
+import { Check, ChevronDown } from 'lucide-react';
+import type { StudentDetailExtra, GradeInfo } from '../../types';
 import {
   ASSESSMENT_TYPE_OPTIONS, ASSESS_FUTURE_ACTION_OPTIONS,
   REFERRAL_PATH_OPTIONS, ASSESS_AFTER_SCHOOL_OPTIONS, ASSESS_HOME_ALONE_COMPANION_OPTIONS,
@@ -9,9 +9,14 @@ import {
   ASSESS_A_STUDENT_STRENGTH_OPTIONS, ASSESS_A_ENV_RESOURCE_OPTIONS,
 } from '../../constants/student';
 import {
-  cardS, inputS, labelS, thL, tdL, grayBoxS, formatPhone, CardTitle, CheckCell, MealResolutionFields, WelfareServicePicker, SiblingPicker,
+  cardS, inputS, labelS, thL, tdL, grayBoxS, CardTitle, CheckCell, MealResolutionFields, WelfareServicePicker, SiblingPicker,
   type WelfareServiceCategoryGroup, type FullStudent,
 } from './common';
+import { computeHouseholdQualLabel } from '../../lib/householdQual';
+
+// 기본정보 영역의 학년 요약 표와 동일하게 맞춘 스타일
+const thGradeS: React.CSSProperties = { ...thL, padding: '5px 12px' };
+const tdGradeS: React.CSSProperties = { ...tdL, padding: '5px 12px' };
 
 // 사정Assessment 드롭다운(가형/나형과 동일한 하늘색 알약 스타일)
 const pillSelectS: React.CSSProperties = { padding: '4px 10px', fontSize: 12.5, fontWeight: 600, border: 'none', borderRadius: 8, background: '#EFF4FF', color: '#2A6EF0', cursor: 'pointer', fontFamily: 'inherit', outline: 'none' };
@@ -290,13 +295,13 @@ export const StudentSummaryCard: React.FC<StudentSummaryCardProps> = ({
           </div>
         </div>
 
-        <table style={{ borderCollapse: 'collapse', flex: '1 1 0', minWidth: 0, height: 'fit-content', border: '1px solid #E7E7ED' }}>
+        <table style={{ borderCollapse: 'collapse', marginLeft: 'auto', height: 'fit-content', border: '1px solid #E7E7ED' }}>
           <thead>
             <tr>
-              <th style={{ ...thL, width: 68 }} rowSpan={2}>학년도</th>
-              <th style={{ ...thL, width: 92 }} rowSpan={2}>학년·반·번호</th>
-              <th style={{ ...thL, width: 68 }} rowSpan={2}>담임교사</th>
-              <th style={{ ...thL, width: 68 }} rowSpan={2}>가구자격</th>
+              <th style={{ ...thGradeS, width: 52 }} rowSpan={2}>학년도</th>
+              <th style={{ ...thGradeS, width: 78 }} rowSpan={2}>학년·반·번호</th>
+              <th style={{ ...thGradeS, width: 58 }} rowSpan={2}>담임교사</th>
+              <th style={{ ...thGradeS, width: 52 }} rowSpan={2}>가구자격</th>
             </tr>
           </thead>
           <tbody>
@@ -304,10 +309,10 @@ export const StudentSummaryCard: React.FC<StudentSummaryCardProps> = ({
               const row = gradeData[g] ?? gd;
               return (
                 <tr key={g}>
-                  <td style={tdL}>{gradeYear(g)}</td>
-                  <td style={tdL}>{g}-{row.class ?? '—'}-{row.number ?? '—'}</td>
-                  <td style={tdL}>{row.teacher || '—'}</td>
-                  <td style={tdL}>{row.householdQualification || cur.householdQual || '—'}</td>
+                  <td style={tdGradeS}>{gradeYear(g)}</td>
+                  <td style={tdGradeS}>{g}-{row.class ?? '—'}-{row.number ?? '—'}</td>
+                  <td style={tdGradeS}>{row.teacher || '—'}</td>
+                  <td style={tdGradeS}>{computeHouseholdQualLabel(row.householdQualification ? { ...cur, householdQual: row.householdQualification } : cur) || '—'}</td>
                 </tr>
               );
             })}
@@ -338,60 +343,37 @@ export const FamilyAfterSchoolSection: React.FC<AssessmentSectionProps> = ({ det
     <CardTitle>3. 가족 및 방과후 생활</CardTitle>
 
     <div>
-      <div style={{ ...labelS, fontWeight: 700, fontSize: 13, color: 'var(--text)', marginBottom: 6 }}>가족관계</div>
+      <div style={{ ...labelS, fontWeight: 700, fontSize: 13, color: 'var(--text)', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
+        가족관계 <span style={{ fontWeight: 400, fontSize: 11, color: 'var(--text-muted)' }}>기본정보 탭의 가족 영역에서 불러옵니다</span>
+      </div>
       <div style={{ overflowX: 'auto' }}>
         <table style={{ borderCollapse: 'collapse', width: '100%' }}>
           <colgroup>
             <col style={{ width: 44 }} /><col style={{ width: 70 }} /><col style={{ width: 64 }} /><col style={{ width: 50 }} />
             <col style={{ width: 70 }} /><col style={{ width: 40 }} /><col style={{ width: 125 }} /><col />
-            {editMode && <col style={{ width: 28 }} />}
           </colgroup>
           <thead>
             <tr>
               <th style={thL}>주양육자</th>
               <th style={thL}>성명</th><th style={thL}>관계</th><th style={thL}>연령</th><th style={thL}>직업</th>
               <th style={thL}>동거</th><th style={thL}>연락처</th><th style={thL}>비고 (건강·국적·형제)</th>
-              {editMode && <th style={thL} />}
             </tr>
           </thead>
           <tbody>
-            {detail.familyMembers.length === 0 && !editMode && (
+            {detail.familyMembers.length === 0 && (
               <tr><td style={tdL} colSpan={8}>등록된 가족관계가 없습니다.</td></tr>
             )}
-            {detail.familyMembers.map((m, i) => (
+            {detail.familyMembers.map(m => (
               <tr key={m.id}>
-                <td style={tdL}>
-                  <CheckCell checked={m.isPrimary} editable={editMode} onToggle={() => setDetail('familyMembers', detail.familyMembers.map((x, j) => ({ ...x, isPrimary: j === i })))} />
-                </td>
-                {(['name', 'relation', 'age', 'job'] as const).map(k => (
-                  <td key={k} style={tdL}>
-                    {editMode ? <input value={m[k]} onChange={e => setDetail('familyMembers', detail.familyMembers.map((x, j) => j === i ? { ...x, [k]: e.target.value } : x))} style={{ ...inputS, width: '100%', textAlign: 'center' }} /> : m[k] || '—'}
-                  </td>
-                ))}
-                <td style={tdL}>
-                  <span onClick={() => editMode && setDetail('familyMembers', detail.familyMembers.map((x, j) => j === i ? { ...x, cohabiting: !x.cohabiting } : x))} style={{ cursor: editMode ? 'pointer' : 'default' }}>
-                    {m.cohabiting ? 'O' : 'X'}
-                  </span>
-                </td>
-                <td style={tdL}>
-                  {editMode ? <input value={m.contact} onChange={e => setDetail('familyMembers', detail.familyMembers.map((x, j) => j === i ? { ...x, contact: formatPhone(e.target.value) } : x))} style={{ ...inputS, width: '100%', textAlign: 'center' }} /> : m.contact || '—'}
-                </td>
-                <td style={{ ...tdL, textAlign: 'left' }}>
-                  {editMode ? <input value={m.note} onChange={e => setDetail('familyMembers', detail.familyMembers.map((x, j) => j === i ? { ...x, note: e.target.value } : x))} style={{ ...inputS, width: '100%' }} /> : m.note || '—'}
-                </td>
-                {editMode && (
-                  <td style={tdL}>
-                    <button onClick={() => setDetail('familyMembers', detail.familyMembers.filter((_, j) => j !== i))} style={{ background: 'none', cursor: 'pointer', color: '#bbb' }}><X size={13} /></button>
-                  </td>
-                )}
+                <td style={tdL}><CheckCell checked={m.isPrimary} editable={false} onToggle={() => {}} /></td>
+                {(['name', 'relation', 'age', 'job'] as const).map(k => <td key={k} style={tdL}>{m[k] || '—'}</td>)}
+                <td style={tdL}>{m.cohabiting ? 'O' : 'X'}</td>
+                <td style={tdL}>{m.contact || '—'}</td>
+                <td style={{ ...tdL, textAlign: 'left' }}>{m.note || '—'}</td>
               </tr>
             ))}
           </tbody>
         </table>
-        {editMode && (
-          <button onClick={() => setDetail('familyMembers', [...detail.familyMembers, { id: `fm-${Date.now()}`, name: '', relation: '', age: '', job: '', cohabiting: false, contact: '', note: '', isPrimary: detail.familyMembers.length === 0 } as FamilyMember])}
-            style={{ marginTop: 6, padding: '5px 12px', border: '1px dashed #C7CBD6', borderRadius: 6, background: 'none', cursor: 'pointer', fontSize: 12.5, color: 'var(--text-muted)' }}>+ 가족 추가</button>
-        )}
       </div>
     </div>
 

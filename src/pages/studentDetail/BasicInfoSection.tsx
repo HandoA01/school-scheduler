@@ -1,20 +1,18 @@
-import React, { useState, useRef } from 'react';
-import { createPortal } from 'react-dom';
-import { X, Users, ChevronDown } from 'lucide-react';
+import React from 'react';
+import { ChevronDown } from 'lucide-react';
 import RemoveButton from '../../components/RemoveButton';
-import TeacherRosterEditor from '../../components/TeacherRosterEditor';
 import { computeHouseholdQualLabel } from '../../lib/householdQual';
+import { EMPTY_DETAIL, EMPTY_GRADE_INFO } from '../../constants/student';
 import type { Student, GradeInfo, FamilyMember, StudentDetailExtra, TeacherRosterEntry, HomeVisitRecord } from '../../types';
 import {
   cardS, inputS, labelS, thL, tdL, grayBoxS, formatPhone,
-  CardTitle, UpdatedBadge, Tooltip, SiblingPicker, Dot, CheckCell, WelfareServicePicker, SubTabBar, ProfilePhoto, MealResolutionFields,
+  CardTitle, UpdatedBadge, Tooltip, SiblingPicker, CheckCell, WelfareServicePicker, SubTabBar, ProfilePhoto, MealResolutionFields,
   type FullStudent, type WelfareServiceCategoryGroup,
 } from './common';
 
 // ─── 기본정보 탭 전용 스타일 ───────────────────────────────────────────────────
 
 const textareaS: React.CSSProperties = { ...inputS, width: '100%', minHeight: 40, resize: 'vertical', lineHeight: 1.4, fontSize: 13.5 };
-const textDisplayS: React.CSSProperties = { ...textareaS, border: '1px solid transparent', background: 'transparent', whiteSpace: 'pre-wrap' };
 const TITLE_H = 24;
 const SUB_H = 18;
 const HEADER_H = 46;
@@ -24,9 +22,13 @@ const thV2: React.CSSProperties = { ...thL, whiteSpace: 'pre-line', lineHeight: 
 const thVTall: React.CSSProperties = { ...thV, height: HEADER_H_TALL };
 const thV2Tall: React.CSSProperties = { ...thV2, height: HEADER_H_TALL };
 const tdCompact: React.CSSProperties = { ...tdL, padding: '5px 4px', minWidth: 24 };
+// 학년도/학년·반·번호/담임교사/가구자격 표 - 내용 크기 표라 가로 패딩을 넉넉히
+const thGrade: React.CSSProperties = { ...thL, padding: '5px 12px' };
+const tdGrade: React.CSSProperties = { ...tdL, padding: '5px 12px' };
 const COL_W = 38;
 const COL_W_QUAL = 32;
-const inputGrayS: React.CSSProperties = { ...inputS, padding: '5px 12px', fontSize: 14, borderRadius: 8 };
+// 연락처·주소 등 회색 입력칸 - 보기/편집 구분 없이 항상 이 모양(색·크기 고정)
+const grayInputS: React.CSSProperties = { ...grayBoxS, padding: '5px 12px', width: '100%', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' };
 
 // 재학상태 뱃지 색상 (재학은 기존 role 뱃지와 같은 파란색 유지)
 const ENROLL_STATUS_META: Record<'재학' | '전학' | '유예' | '졸업', { color: string; bg: string }> = {
@@ -75,55 +77,6 @@ const sleepDuration = (bedTime: string, wakeTime: string): string => {
   return `평균 ${Math.floor(diff / 60)}시간 ${String(diff % 60).padStart(2, '0')}분`;
 };
 
-// 담임교사 입력칸 — 클릭하면 표 오른쪽에 연도별 학년.반 담임 명단이 플라이아웃으로 뜬다.
-// 명단은 학교(사용자) 공용이라 여기서 고치면 다른 학생 화면에도 바로 반영됨.
-const TeacherCell: React.FC<{
-  year: number; value: string; editable: boolean;
-  onChange: (v: string) => void;
-  roster: TeacherRosterEntry[];
-  onRosterUpsert: (year: number, grade: number, cls: number, teacher: string) => void;
-}> = ({ year, value, editable, onChange, roster, onRosterUpsert }) => {
-  const [show, setShow] = useState(false);
-  const [anchor, setAnchor] = useState({ top: 0, left: 0 });
-  const wrapRef = useRef<HTMLDivElement>(null);
-
-  const toggle = () => {
-    if (!show && wrapRef.current) {
-      const rect = wrapRef.current.getBoundingClientRect();
-      setAnchor({ top: rect.top, left: rect.right + 10 });
-    }
-    setShow(p => !p);
-  };
-
-  return (
-    <div ref={wrapRef} style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 3 }}>
-      {editable ? (
-        <input value={value} onChange={e => onChange(e.target.value)}
-          style={{ ...inputS, width: '100%', textAlign: 'center', padding: '4px 6px', fontSize: 12.5, borderRadius: 0 }} />
-      ) : (
-        <span style={{ flex: 1 }}>{value || '—'}</span>
-      )}
-      <button type="button" onClick={toggle} title="담임교사 명단"
-        style={{ flexShrink: 0, background: 'none', border: 'none', cursor: 'pointer', color: show ? '#2A6EF0' : 'var(--text-muted)', display: 'flex' }}>
-        <Users size={12} />
-      </button>
-      {show && createPortal(
-        <>
-          <div onClick={() => setShow(false)} style={{ position: 'fixed', inset: 0, zIndex: 2999 }} />
-          <div style={{ position: 'fixed', top: anchor.top, left: anchor.left, zIndex: 3000, background: '#fff', border: '1px solid #E7E7ED', borderRadius: 13, boxShadow: '0 8px 24px rgba(0,0,0,.18)', padding: 16, maxHeight: '70vh', overflowY: 'auto' }}>
-            <div style={{ fontSize: 17, fontWeight: 700, marginBottom: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 26 }}>
-              담임교사 명단
-              <button onClick={() => setShow(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#999', display: 'flex' }}><X size={18} /></button>
-            </div>
-            <TeacherRosterEditor roster={roster} onUpsert={onRosterUpsert} defaultYear={year} fontSize={15.5} />
-          </div>
-        </>,
-        document.body
-      )}
-    </div>
-  );
-};
-
 // ─── 기본정보 영역 ────────────────────────────────────────────────────────────
 
 interface BasicInfoCardProps {
@@ -151,22 +104,34 @@ interface BasicInfoCardProps {
   autoScholarshipCount: number;
   familyTypeGroups: Array<{ title: string; tooltip?: string; cols: Array<{ label: string; key: keyof Student; wrap?: boolean }> }>;
   boolField: (key: keyof Student) => boolean;
-  toggleBool: (key: keyof Student) => void;
   qualified60: boolean;
   isPotential: boolean;
   isGeneralQual: boolean;
   teacherRoster: TeacherRosterEntry[];
-  onTeacherRosterUpsert: (year: number, grade: number, cls: number, teacher: string) => void;
+  // 수정 버튼과 무관하게 바로 반영/저장 (save=false면 타이핑 중이라 화면만, blur 등에서 save=true)
+  patchNow: (mut: (s: FullStudent) => FullStudent, save?: boolean) => void;
 }
 
 export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
   cur, detail, editMode, isNew, studentId, studentDirectory, welfareCategories, setDetail, setField, setGradeField, handleGradeChange,
   activeGrade, gd, gradeData, gradeNums, gradeYear, curEnrollStatus,
   computedHouseholdQual, computedFamilyType, computedGuardianRelation, autoProgramCount, autoScholarshipCount,
-  familyTypeGroups, boolField, toggleBool, qualified60, isPotential, isGeneralQual,
-  teacherRoster, onTeacherRosterUpsert,
+  familyTypeGroups, boolField, qualified60, isPotential, isGeneralQual,
+  teacherRoster, patchNow,
 }) => {
   const age = cur.birthDate ? (new Date().getFullYear() - Number(cur.birthDate.slice(0, 4)) + 1) : null;
+
+  // 항상 편집 가능한 항목용 헬퍼
+  const detailPatch = (patch: Partial<StudentDetailExtra>, save = true) =>
+    patchNow(s => ({ ...s, detail: { ...EMPTY_DETAIL(), ...s.detail, ...patch } }), save);
+  const gradePatch = (grade: number, patch: Partial<GradeInfo>, save = true) =>
+    patchNow(s => { const g = s.gradeData ?? {}; return { ...s, gradeData: { ...g, [grade]: { ...EMPTY_GRADE_INFO, ...g[grade], ...patch } } }; }, save);
+  const fieldPatch = (patch: Partial<FullStudent>, save = true) => patchNow(s => ({ ...s, ...patch }), save);
+  const boolNow = (key: keyof Student) => patchNow(s => ({ ...s, [key]: !(s as any)[key] }));
+  const roleNow = (role: GradeInfo['role']) =>
+    patchNow(s => { const g = s.gradeData ?? {}; return { ...s, manageType: role ?? '', gradeData: { ...g, [activeGrade]: { ...EMPTY_GRADE_INFO, ...g[activeGrade], role } } }; });
+  const commit = () => patchNow(s => s, true);
+  const today = () => new Date().toISOString().slice(0, 10);
 
   // curEnrollStatus도 예전 데이터에 4개 값 외의 것이 들어있을 수 있어 안전하게 기본값(재학)으로 대체
   const enrollMeta = ENROLL_STATUS_META[curEnrollStatus] ?? ENROLL_STATUS_META['재학'];
@@ -179,30 +144,19 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
     <div style={cardS}>
       <CardTitle right={
         <div style={{ display: 'flex', borderRadius: 999, overflow: 'hidden', border: '1px solid #E7E7ED', minWidth: 260 }}>
-          {editMode ? (
-            <div style={{ position: 'relative' }}>
-              <ChevronDown size={12} style={{ position: 'absolute', left: 8, top: '50%', transform: 'translateY(-50%)', color: roleMeta.color, pointerEvents: 'none' }} />
-              <select value={ROLE_META[gd.role] ? gd.role : ''}
-                onChange={e => setGradeField(activeGrade, 'role', e.target.value as GradeInfo['role'])}
-                style={{
-                  WebkitAppearance: 'none', MozAppearance: 'none', appearance: 'none',
-                  border: 'none', outline: 'none', padding: '3px 20px 3px 26px', minWidth: 130,
-                  fontSize: 12, fontWeight: 700, textAlign: 'center', fontFamily: 'inherit', cursor: 'pointer',
-                  background: roleMeta.bg, color: roleMeta.color,
-                }}>
-                {ROLE_DROPDOWN_OPTIONS.map(v => <option key={v} value={v} style={{ background: '#fff', color: 'var(--text)' }}>{ROLE_META[v].label}</option>)}
-              </select>
-            </div>
-          ) : (
-            // disabled 상태의 select는 브라우저가 자동으로 색을 흐리게 만들어버려서, 보기 모드에서는
-            // select 대신 같은 스타일의 일반 텍스트로 보여준다 (색이 연해지는 문제 방지)
-            <span style={{
-              padding: '3px 20px', minWidth: 130, fontSize: 12, fontWeight: 700, textAlign: 'center',
-              background: roleMeta.bg, color: roleMeta.color,
-            }}>
-              {roleMeta.label}
-            </span>
-          )}
+          <div style={{ position: 'relative' }}>
+            <ChevronDown size={12} style={{ position: 'absolute', left: 8, top: '50%', transform: 'translateY(-50%)', color: roleMeta.color, pointerEvents: 'none' }} />
+            <select value={ROLE_META[gd.role] ? gd.role : ''}
+              onChange={e => roleNow(e.target.value as GradeInfo['role'])}
+              style={{
+                WebkitAppearance: 'none', MozAppearance: 'none', appearance: 'none',
+                border: 'none', outline: 'none', padding: '3px 20px 3px 26px', minWidth: 130,
+                fontSize: 12, fontWeight: 700, textAlign: 'center', fontFamily: 'inherit', cursor: 'pointer',
+                background: roleMeta.bg, color: roleMeta.color,
+              }}>
+              {ROLE_DROPDOWN_OPTIONS.map(v => <option key={v} value={v} style={{ background: '#fff', color: 'var(--text)' }}>{ROLE_META[v].label}</option>)}
+            </select>
+          </div>
           <div style={{ flex: 1, background: '#fff' }} />
         </div>
       }>기본정보 영역</CardTitle>
@@ -283,14 +237,14 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
               </div>
             </div>
 
-            <div style={{ flex: '1 1 0', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <table style={{ borderCollapse: 'collapse', width: '100%', height: 'fit-content', border: '1px solid #E7E7ED' }}>
+            <div style={{ flexShrink: 0, marginLeft: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <table style={{ borderCollapse: 'collapse', height: 'fit-content', border: '1px solid #E7E7ED' }}>
               <thead>
                 <tr>
-                  <th style={{ ...thL, width: 68 }} rowSpan={2}>학년도</th>
-                  <th style={{ ...thL, width: 92 }} rowSpan={2}>{editMode ? <><Req />학년·반·번호</> : '학년·반·번호'}</th>
-                  <th style={{ ...thL, width: 68 }} rowSpan={2}>담임교사</th>
-                  <th style={{ ...thL, width: 68 }} rowSpan={2}>가구자격</th>
+                  <th style={{ ...thGrade, width: 52 }} rowSpan={2}>학년도</th>
+                  <th style={{ ...thGrade, width: 78 }} rowSpan={2}>{editMode ? <><Req />학년·반·번호</> : '학년·반·번호'}</th>
+                  <th style={{ ...thGrade, width: 58 }} rowSpan={2}>담임교사</th>
+                  <th style={{ ...thGrade, width: 52 }} rowSpan={2}>가구자격</th>
                 </tr>
               </thead>
               <tbody>
@@ -298,8 +252,8 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
                   const row = gradeData[g] ?? gd;
                   return (
                     <tr key={g}>
-                      <td style={tdL}>{gradeYear(g)}</td>
-                      <td style={tdL}>
+                      <td style={tdGrade}>{gradeYear(g)}</td>
+                      <td style={tdGrade}>
                         {editMode ? (
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 2 }}>
                             {g}-
@@ -324,13 +278,10 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
                           </div>
                         ) : `${g}-${row.class ?? '—'}-${row.number ?? '—'}`}
                       </td>
-                      <td style={tdL}>
-                        <TeacherCell year={gradeYear(g)} value={row.teacher} editable={editMode}
-                          onChange={v => setGradeField(g, 'teacher', v)}
-                          roster={teacherRoster} onRosterUpsert={onTeacherRosterUpsert} />
-                      </td>
+                      {/* 담임교사는 명단(설정)에서 불러온 값만 표시 - 직접 입력 없음 */}
+                      <td style={tdGrade}>{row.teacher || '—'}</td>
                       {/* 학생목록 표와 동일하게 축약 라벨(생계/의료/한부모 등)로 표시 — 렌더 시점 계산이라 기존 학생도 자동 반영 */}
-                      <td style={tdL}>{computeHouseholdQualLabel(row.householdQualification ? { ...cur, householdQual: row.householdQualification } : cur) || '—'}</td>
+                      <td style={tdGrade}>{computeHouseholdQualLabel(row.householdQualification ? { ...cur, householdQual: row.householdQualification } : cur) || '—'}</td>
                     </tr>
                   );
                 })}
@@ -361,29 +312,25 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <span style={{ fontSize: 12, fontWeight: 700, flexShrink: 0 }}>필요 복지서비스</span>
-            <WelfareServicePicker categories={welfareCategories} tags={detail.welfareServices} editable={editMode} onChange={t => { setDetail('welfareServices', t); setDetail('assessNeededSupport', t); }} />
+            <WelfareServicePicker categories={welfareCategories} tags={detail.welfareServices} editable onChange={t => detailPatch({ welfareServices: t, assessNeededSupport: t })} />
           </div>
       </div>
 
       <div style={{ display: 'flex', gap: 10 }}>
-        <div style={{ flex: 0.6, display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <div style={{ flex: 0.48, display: 'flex', flexDirection: 'column', gap: 4 }}>
           <span style={labelS}>학생 연락처</span>
-          {editMode ? <input value={gd.studentPhone} onChange={e => setGradeField(activeGrade, 'studentPhone', formatPhone(e.target.value))} style={inputGrayS} /> : <div style={{ ...grayBoxS, padding: '5px 12px' }}>{gd.studentPhone || '—'}</div>}
+          <input value={gd.studentPhone} onChange={e => gradePatch(activeGrade, { studentPhone: formatPhone(e.target.value) }, false)} onBlur={commit} placeholder="—" style={grayInputS} />
         </div>
-        <div style={{ flex: 0.6, display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <div style={{ flex: 0.48, display: 'flex', flexDirection: 'column', gap: 4 }}>
           <span style={labelS}>주양육자 연락처</span>
-          {editMode ? <input value={gd.guardianPhone} onChange={e => setGradeField(activeGrade, 'guardianPhone', formatPhone(e.target.value))} style={inputGrayS} /> : <div style={{ ...grayBoxS, padding: '5px 12px' }}>{gd.guardianPhone || '—'}</div>}
+          <input value={gd.guardianPhone} onChange={e => gradePatch(activeGrade, { guardianPhone: formatPhone(e.target.value) }, false)} onBlur={commit} placeholder="—" style={grayInputS} />
         </div>
         <div style={{ flex: 2.1, display: 'flex', flexDirection: 'column', gap: 4 }}>
           <span style={labelS}>주소</span>
-          {editMode ? (
-            <div style={{ display: 'flex', gap: 6 }}>
-              <input value={gd.zipCode} onChange={e => setGradeField(activeGrade, 'zipCode', e.target.value)} placeholder="우편번호" style={{ ...inputGrayS, width: 90 }} />
-              <input value={gd.address} onChange={e => setGradeField(activeGrade, 'address', e.target.value)} style={{ ...inputGrayS, flex: 1 }} />
-            </div>
-          ) : (
-            <div style={{ ...grayBoxS, padding: '5px 12px' }}>{gd.address ? `${gd.zipCode ? `(우.${gd.zipCode}) ` : ''}${gd.address}` : '—'}</div>
-          )}
+          <div style={{ display: 'flex', gap: 6 }}>
+            <input value={gd.zipCode} onChange={e => gradePatch(activeGrade, { zipCode: e.target.value }, false)} onBlur={commit} placeholder="우편번호" style={{ ...grayInputS, width: 65, flexShrink: 0, padding: '5px 8px' }} />
+            <input value={gd.address} onChange={e => gradePatch(activeGrade, { address: e.target.value }, false)} onBlur={commit} placeholder="—" style={{ ...grayInputS, flex: 1 }} />
+          </div>
         </div>
       </div>
 
@@ -392,8 +339,12 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
 
         {/* 학생자격 */}
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4 }}>
-            {editMode && <Req />}학생자격 <span style={{ fontWeight: 700, fontSize: 11.5, color: 'var(--text-muted)' }}>(중위소득: <span style={{ color: 'var(--text)' }}>{cur.incomeRatio || '00'}%</span>)</span>
+          <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
+            학생자격
+            <span style={{ fontWeight: 700, fontSize: 11.5, color: 'var(--text-muted)' }}>(중위소득:</span>
+            <input value={cur.incomeRatio ?? ''} onChange={e => fieldPatch({ incomeRatio: e.target.value.replace(/[^\d.]/g, '') }, false)} onBlur={commit}
+              placeholder="00" style={{ border: 'none', outline: 'none', background: 'transparent', width: 22, padding: 0, fontSize: 11.5, fontWeight: 700, color: 'var(--text)', fontFamily: 'inherit', textAlign: 'center' }} />
+            <span style={{ fontWeight: 700, fontSize: 11.5, color: 'var(--text-muted)' }}>%)</span>
           </div>
           <table style={{ borderCollapse: 'collapse', tableLayout: 'fixed', marginTop: 10 }}>
             <colgroup>{Array.from({ length: 10 }, (_, i) => <col key={i} style={{ width: COL_W_QUAL }} />)}</colgroup>
@@ -413,16 +364,16 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
             </thead>
             <tbody>
               <tr>
-                <td style={tdCompact}><CheckCell checked={boolField('welfare_생계')} editable={editMode} onToggle={() => toggleBool('welfare_생계')} /></td>
-                <td style={tdCompact}><CheckCell checked={boolField('welfare_의료')} editable={editMode} onToggle={() => toggleBool('welfare_의료')} /></td>
-                <td style={tdCompact}><CheckCell checked={boolField('welfare_주거')} editable={editMode} onToggle={() => toggleBool('welfare_주거')} /></td>
-                <td style={tdCompact}><CheckCell checked={boolField('welfare_교육')} editable={editMode} onToggle={() => toggleBool('welfare_교육')} /></td>
-                <td style={tdCompact}><CheckCell checked={boolField('welfare_한부모')} editable={editMode} onToggle={() => toggleBool('welfare_한부모')} /></td>
-                <td style={tdCompact}><CheckCell checked={boolField('welfare_차상위')} editable={editMode} onToggle={() => toggleBool('welfare_차상위')} /></td>
-                <td style={tdCompact}><Dot on={qualified60} /></td>
-                <td style={tdCompact}><CheckCell checked={boolField('welfare_학교장')} editable={editMode} onToggle={() => toggleBool('welfare_학교장')} /></td>
-                <td style={tdCompact}><Dot on={isPotential} /></td>
-                <td style={tdCompact}><Dot on={isGeneralQual} /></td>
+                <td style={tdCompact}><CheckCell checked={boolField('welfare_생계')} editable onToggle={() => boolNow('welfare_생계')} /></td>
+                <td style={tdCompact}><CheckCell checked={boolField('welfare_의료')} editable onToggle={() => boolNow('welfare_의료')} /></td>
+                <td style={tdCompact}><CheckCell checked={boolField('welfare_주거')} editable onToggle={() => boolNow('welfare_주거')} /></td>
+                <td style={tdCompact}><CheckCell checked={boolField('welfare_교육')} editable onToggle={() => boolNow('welfare_교육')} /></td>
+                <td style={tdCompact}><CheckCell checked={boolField('welfare_한부모')} editable onToggle={() => boolNow('welfare_한부모')} /></td>
+                <td style={tdCompact}><CheckCell checked={boolField('welfare_차상위')} editable onToggle={() => boolNow('welfare_차상위')} /></td>
+                <td style={tdCompact}><CheckCell checked={boolField('welfare_60이하') || qualified60} editable onToggle={() => boolNow('welfare_60이하')} /></td>
+                <td style={tdCompact}><CheckCell checked={boolField('welfare_학교장')} editable onToggle={() => boolNow('welfare_학교장')} /></td>
+                <td style={tdCompact}><CheckCell checked={boolField('welfare_잠재적') || isPotential} editable onToggle={() => boolNow('welfare_잠재적')} /></td>
+                <td style={tdCompact}><CheckCell checked={boolField('welfare_일반') || isGeneralQual} editable onToggle={() => boolNow('welfare_일반')} /></td>
               </tr>
             </tbody>
           </table>
@@ -446,11 +397,8 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
                   {group.title === '이주배경' && (
                     <tr>
                       <th style={{ ...thL, fontWeight: 400, padding: '0 4px', fontSize: 10.5, height: SUB_H }} colSpan={group.cols.length}>
-                        {editMode ? (
-                          <input value={detail.migrationCountry} onChange={e => setDetail('migrationCountry', e.target.value)} placeholder="국가명" style={{ ...inputS, fontSize: 10.5, padding: '0px 3px', width: 40, height: 14, textAlign: 'center' }} />
-                        ) : (
-                          <>국가: {detail.migrationCountry || '—'}</>
-                        )}
+                        <input value={detail.migrationCountry} onChange={e => detailPatch({ migrationCountry: e.target.value }, false)} onBlur={commit} placeholder="국가명"
+                          style={{ ...inputS, fontSize: 10.5, padding: '0px 3px', width: 44, height: 14, textAlign: 'center' }} />
                       </th>
                     </tr>
                   )}
@@ -463,7 +411,7 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
                 <tbody>
                   <tr>{group.cols.map(c => (
                     <td key={c.label} style={tdCompact}>
-                      <CheckCell checked={boolField(c.key)} editable={editMode} onToggle={() => toggleBool(c.key)} />
+                      <CheckCell checked={boolField(c.key)} editable onToggle={() => boolNow(c.key)} />
                     </td>
                   ))}</tr>
                 </tbody>
@@ -478,11 +426,9 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
           <span style={{ fontSize: 14, fontWeight: 700 }}>비고</span>
           <UpdatedBadge date={detail.noteUpdatedAt} />
         </div>
-        {editMode ? (
-          <textarea value={detail.note} onChange={e => setDetail('note', e.target.value)} style={{ ...textareaS, ...grayBoxS }} />
-        ) : (
-          <div style={{ ...grayBoxS, fontSize: 13.5, whiteSpace: 'pre-wrap', minHeight: 40 }}>{detail.note || '—'}</div>
-        )}
+        <textarea value={detail.note} placeholder="—"
+          onChange={e => detailPatch({ note: e.target.value, noteUpdatedAt: today() }, false)} onBlur={commit}
+          style={{ ...textareaS, ...grayBoxS }} />
       </div>
     </div>
   );
@@ -492,15 +438,17 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
 
 interface FamilyAreaCardProps {
   detail: StudentDetailExtra;
-  editMode: boolean;
+  editMode: boolean;         // 가족관계 표(행 추가/삭제)만 이 값에 따름
+  alwaysEdit: boolean;       // 그 외 항목(가정형태·취침시간·식사·주거환경)은 항상 편집
   setDetail: <K extends keyof StudentDetailExtra>(key: K, value: StudentDetailExtra[K]) => void;
+  patchDetail: (patch: Partial<StudentDetailExtra>) => void; // 여러 필드 동시 변경(가정형태 세부)
   familyTab: string;
   setFamilyTab: (t: string) => void;
   homeVisits: HomeVisitRecord[];
   onNavigateToHomeVisit?: (recordId: string) => void;
 }
 
-export const FamilyAreaCard: React.FC<FamilyAreaCardProps> = ({ detail, editMode, setDetail, familyTab, setFamilyTab, homeVisits, onNavigateToHomeVisit }) => {
+export const FamilyAreaCard: React.FC<FamilyAreaCardProps> = ({ detail, editMode, alwaysEdit, setDetail, patchDetail, familyTab, setFamilyTab, homeVisits, onNavigateToHomeVisit }) => {
   const latestVisit = homeVisits.slice().sort((a, b) => {
     const dc = b.date.localeCompare(a.date);
     return dc !== 0 ? dc : (b.timeFrom || '').localeCompare(a.timeFrom || '');
@@ -521,19 +469,19 @@ export const FamilyAreaCard: React.FC<FamilyAreaCardProps> = ({ detail, editMode
           { key: '보호시설(그룹홈 등)' as const, subs: [] as string[] },
         ]).map(opt => (
           <div key={opt.key} style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
-            <label style={{ display: 'flex', alignItems: 'center', gap: 4, cursor: editMode ? 'pointer' : 'default' }}>
-              <input type="checkbox" readOnly={!editMode} tabIndex={editMode ? 0 : -1} checked={detail.familyEnvType === opt.key} onChange={() => editMode && setDetail('familyEnvType', opt.key)} style={{ accentColor: '#2A6EF0', pointerEvents: editMode ? 'auto' : 'none' }} />
+            <label style={{ display: 'flex', alignItems: 'center', gap: 4, cursor: 'pointer' }}>
+              <input type="checkbox" checked={detail.familyEnvType === opt.key} onChange={() => patchDetail({ familyEnvType: opt.key })} style={{ accentColor: '#2A6EF0' }} />
               {opt.key}
             </label>
             {opt.subs.length > 0 && (
               <span style={{ display: 'flex', alignItems: 'center' }}>
                 (
                 {opt.subs.map((sub, i) => (
-                  <label key={sub} style={{ display: 'flex', alignItems: 'center', gap: 2, cursor: editMode ? 'pointer' : 'default', marginLeft: i > 0 ? 4 : 0 }}>
-                    <input type="checkbox" readOnly={!editMode} tabIndex={editMode ? 0 : -1}
+                  <label key={sub} style={{ display: 'flex', alignItems: 'center', gap: 2, cursor: 'pointer', marginLeft: i > 0 ? 4 : 0 }}>
+                    <input type="checkbox"
                       checked={detail.familyEnvType === opt.key && detail.familyEnvSub === sub}
-                      onChange={() => { if (!editMode) return; setDetail('familyEnvType', opt.key); setDetail('familyEnvSub', sub); }}
-                      style={{ accentColor: '#2A6EF0', pointerEvents: editMode ? 'auto' : 'none' }} />
+                      onChange={() => patchDetail({ familyEnvType: opt.key, familyEnvSub: sub })}
+                      style={{ accentColor: '#2A6EF0' }} />
                     {sub}
                   </label>
                 ))}
@@ -548,22 +496,16 @@ export const FamilyAreaCard: React.FC<FamilyAreaCardProps> = ({ detail, editMode
     <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: 12, display: 'flex', flexDirection: 'column', gap: 10, marginTop: 10 }}>
       <CardTitle>취침시간</CardTitle>
       <div style={{ ...grayBoxS, display: 'flex', alignItems: 'center', gap: 5, fontSize: 13.5 }}>
-        {editMode ? (
-          <>
-            <span>취침</span>
-            <input value={detail.bedTime} onChange={e => setDetail('bedTime', formatTime(e.target.value))} style={{ ...inputS, background: 'transparent', border: 'none', padding: 0, fontSize: 13.5, width: 36, textAlign: 'center' }} maxLength={5} />
-            <span>~ 기상</span>
-            <input value={detail.wakeTime} onChange={e => setDetail('wakeTime', formatTime(e.target.value))} style={{ ...inputS, background: 'transparent', border: 'none', padding: 0, fontSize: 13.5, width: 36, textAlign: 'center' }} maxLength={5} />
-          </>
-        ) : (
-          <span>{detail.bedTime || detail.wakeTime ? `취침 ${detail.bedTime || '—'} ~ 기상 ${detail.wakeTime || '—'}` : '—'}</span>
-        )}
+        <span>취침</span>
+        <input value={detail.bedTime} onChange={e => setDetail('bedTime', formatTime(e.target.value))} placeholder="00:00" style={{ ...inputS, background: 'transparent', border: 'none', padding: 0, fontSize: 13.5, width: 42, textAlign: 'center' }} maxLength={5} />
+        <span>~ 기상</span>
+        <input value={detail.wakeTime} onChange={e => setDetail('wakeTime', formatTime(e.target.value))} placeholder="00:00" style={{ ...inputS, background: 'transparent', border: 'none', padding: 0, fontSize: 13.5, width: 42, textAlign: 'center' }} maxLength={5} />
         {sleepDuration(detail.bedTime, detail.wakeTime) && <span style={{ color: 'var(--text-muted)', fontSize: 12.5 }}>({sleepDuration(detail.bedTime, detail.wakeTime)})</span>}
       </div>
 
       <div style={{ height: 1, background: '#E7E7ED' }} />
 
-      <MealResolutionFields detail={detail} editMode={editMode} setDetail={setDetail} />
+      <MealResolutionFields detail={detail} editMode={alwaysEdit} setDetail={setDetail} />
     </div>
 
     <div>
@@ -625,7 +567,7 @@ export const FamilyAreaCard: React.FC<FamilyAreaCardProps> = ({ detail, editMode
             )}
           </div>
         ) : (
-          editMode ? <textarea value={detail.housingEnv} onChange={e => setDetail('housingEnv', e.target.value)} style={textareaS} /> : <div style={textDisplayS}>{detail.housingEnv || '—'}</div>
+          <textarea value={detail.housingEnv} onChange={e => setDetail('housingEnv', e.target.value)} placeholder="—" style={textareaS} />
         )}
       </div>
     </div>
