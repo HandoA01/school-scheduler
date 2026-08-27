@@ -11,7 +11,7 @@ import CalendarPicker from '../CalendarPicker';
 import ActionButton from '../ActionButton';
 import Modal from '../Modal';
 import ConfirmDialog from '../ConfirmDialog';
-import QuickAddStudentModal from './QuickAddStudentModal';
+import StudentSearchAdd from './StudentSearchAdd';
 
 interface Props {
   onClose: () => void;
@@ -141,7 +141,6 @@ const TimePicker: React.FC<TimePickerProps> = ({ value, onChange, open, onOpen, 
 export default function AddCounselingModal({ onClose, onSaved, allRecords, students: studentsProp, editingRecord }: Props) {
   // 이 창에서 "새 학생"으로 방금 추가한 학생 - 부모 컴포넌트의 students 목록이 갱신되기 전까지 병합해서 쓴다
   const [extraStudents, setExtraStudents] = useState<Student[]>([]);
-  const [quickAdd, setQuickAdd] = useState(false);
   const students = useMemo(() => [...studentsProp, ...extraStudents], [studentsProp, extraStudents]);
   // 기존 레코드에는 typeDetail이 없을 수 있으므로 빈 폼 위에 덮어써 기본값을 채운다
   const [form, setForm] = useState({ ...EMPTY_COUNSELING_FORM, ...editingRecord });
@@ -153,23 +152,9 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
   const [savedForm, setSavedForm] = useState<typeof form | null>(null);
   const [savedSearchQuery, setSavedSearchQuery] = useState<string | null>(null);
 
-  // 학생 검색
+  // 학생 검색 (사이드바에서 기존 기록을 볼 때 검색어를 복원/보관하는 데만 쓰임)
   const [searchQuery, setSearchQuery] = useState(editingRecord?.studentName ?? '');
-  const [showDropdown, setShowDropdown] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (searchRef.current && !searchRef.current.contains(e.target as Node))
-        setShowDropdown(false);
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, []);
-
-  const filteredStudents = searchQuery
-    ? students.filter(s => s.name?.includes(searchQuery)).slice(0, 8)
-    : [];
 
   const selectStudent = (s: Student) => {
     setForm(prev => ({
@@ -180,13 +165,6 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
       number: String(s.num ?? ''),
     }));
     setSearchQuery(s.name);
-    setShowDropdown(false);
-  };
-
-  const handleQuickCreated = (s: Student) => {
-    setExtraStudents(prev => [...prev, s]);
-    selectStudent(s);
-    setQuickAdd(false);
   };
 
   const set = (key: string, value: any) => setForm(prev => ({ ...prev, [key]: value }));
@@ -302,44 +280,18 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
             {/* 학생명 검색 + 상담대상 + 대상상세 */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.25fr 0.55fr', gap: 20 }}>
               <div ref={searchRef}>
-                <label style={lS}>
-                  <span style={{ color: '#e11d48' }}>*</span> 학생명
-                  {!viewingRecord && (
-                    <span onClick={() => setQuickAdd(true)}
-                      style={{ marginLeft: 8, fontSize: 13, color: '#2A6EF0', fontWeight: 600, cursor: 'pointer' }}>
-                      + 새 학생
-                    </span>
-                  )}
-                </label>
-                <div style={{ position: 'relative' }}>
-                  <input
-                    value={searchQuery}
-                    onChange={e => { setSearchQuery(e.target.value); setShowDropdown(true); set('studentName', e.target.value); }}
-                    onFocus={() => setShowDropdown(true)}
-                    placeholder="이름으로 검색"
-                    style={iS}
-                  />
-                  {showDropdown && filteredStudents.length > 0 && (
-                    <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 8, boxShadow: '0 4px 16px rgba(0,0,0,0.1)', zIndex: 50, maxHeight: 220, overflowY: 'auto' }}>
-                      {filteredStudents.map(s => (
-                        <div key={s.id} onClick={() => selectStudent(s)}
-                          style={{ padding: '9px 14px', fontSize: 15, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 10, borderBottom: '1px solid #f3f4f6' }}
-                          onMouseEnter={e => (e.currentTarget.style.background = '#f0f4ff')}
-                          onMouseLeave={e => (e.currentTarget.style.background = '')}>
-                          <span style={{ fontWeight: 700, color: '#1a1a2e' }}>{s.name}</span>
-                          <span style={{ fontSize: 14, color: '#6b7280' }}>
-                            {s.grade}학년 {s.cls}반 {s.num}번
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                  {form.grade && (
-                    <div style={{ marginTop: 6, fontSize: 14, color: '#3b5bdb', fontWeight: 600 }}>
-                      {form.grade}학년 {form.classNum}반 {form.number}번
-                    </div>
-                  )}
-                </div>
+                <label style={lS}><span style={{ color: '#e11d48' }}>*</span> 학생명</label>
+                {viewingRecord ? (
+                  <div style={iS}>{form.studentName || '—'}</div>
+                ) : (
+                  <StudentSearchAdd students={students} onPick={selectStudent} placeholder="이름으로 검색"
+                    onCreated={s => setExtraStudents(prev => [...prev, s])} />
+                )}
+                {form.studentName && (
+                  <div style={{ marginTop: 6, fontSize: 14, color: '#3b5bdb', fontWeight: 600 }}>
+                    {form.studentName}{form.grade ? ` · ${form.grade}학년 ${form.classNum}반 ${form.number}번` : ''}
+                  </div>
+                )}
               </div>
 
               <div>
@@ -520,13 +472,6 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
       <ConfirmDialog open={validationAlert !== null} title="상담기록" hideCancel
         message={validationAlert ?? ''} onConfirm={() => setValidationAlert(null)} />
     </Modal>
-    {quickAdd && (
-      <QuickAddStudentModal
-        initialName={searchQuery}
-        onClose={() => setQuickAdd(false)}
-        onCreated={handleQuickCreated}
-      />
-    )}
     </>
   );
 }
