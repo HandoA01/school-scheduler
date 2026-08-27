@@ -628,20 +628,20 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gap: 14 }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                 <StudentSummaryCard
-                  detail={detail} editMode={editMode} setDetail={setDetail} cur={cur} gd={gd} age={age}
+                  detail={detail} editMode setDetail={autoDetail} cur={cur} gd={gd} age={age}
                   studentDirectory={studentDirectory} studentId={studentId}
                   computedHouseholdQual={computedHouseholdQual} computedFamilyType={computedFamilyType} computedGuardianRelation={computedGuardianRelation}
                   autoProgramCount={autoProgramCount} autoScholarshipCount={autoScholarshipCount}
                   gradeNums={gradeNums} gradeData={gradeData} gradeYear={gradeYear}
                   showReferral={false}
                 />
-                <ConsentCard detail={detail} editMode={editMode} setDetail={setDetail} />
-                <PlanAttachmentCard detail={detail} editMode={editMode} setDetail={setDetail} />
-                <InterventionPlanCard detail={detail} editMode={editMode} setDetail={setDetail} />
+                <ConsentCard detail={detail} editMode setDetail={autoDetail} />
+                <PlanAttachmentCard detail={detail} editMode setDetail={autoDetail} />
+                <InterventionPlanCard detail={detail} editMode setDetail={autoDetail} />
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                 <ServiceCountCard resources={resources} />
-                <ProcessLogCard fill detail={detail} editMode={editMode} setDetail={setDetail} records={processLogs} onAdd={handleAddProcessLog} onDelete={handleDeleteProcessLog} />
+                <ProcessLogCard fill detail={detail} editMode setDetail={autoDetail} records={processLogs} onAdd={handleAddProcessLog} onDelete={handleDeleteProcessLog} />
               </div>
             </div>
 
@@ -650,7 +650,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
 
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 14, alignItems: 'start' }}>
               <MonitoringSummaryCard records={monitoringRecords} />
-              <CaseConferenceCard detail={detail} editMode={editMode} setDetail={setDetail} records={caseConferences} />
+              <CaseConferenceCard detail={detail} editMode setDetail={autoDetail} records={caseConferences} />
             </div>
           </div>
         )}
@@ -659,17 +659,17 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
           <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gap: 14, marginTop: 12, pointerEvents: 'auto' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <StudentSummaryCard
-                detail={detail} editMode={editMode} setDetail={setDetail} cur={cur} gd={gd} age={age}
+                detail={detail} editMode setDetail={autoDetail} cur={cur} gd={gd} age={age}
                 studentDirectory={studentDirectory} studentId={studentId}
                 computedHouseholdQual={computedHouseholdQual} computedFamilyType={computedFamilyType} computedGuardianRelation={computedGuardianRelation}
                 autoProgramCount={autoProgramCount} autoScholarshipCount={autoScholarshipCount}
                 gradeNums={gradeNums} gradeData={gradeData} gradeYear={gradeYear}
                 showReferral={false}
               />
-              <MonitoringRoundCard fill records={monitoringRecords} onDelete={handleDeleteMonitoring} editMode={editMode} />
+              <MonitoringRoundCard fill records={monitoringRecords} onDelete={handleDeleteMonitoring} editMode />
             </div>
             <MidCheckReportCard
-              editMode={editMode}
+              editMode
               studentLabel={cur ? `${cur.grade}학년 ${cur.cls}반 ${cur.name}` : ''}
               nextRound={monitoringRecords.length + 1}
               onSave={handleSaveMonitoring}
@@ -681,17 +681,17 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
           <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gap: 14, marginTop: 12, pointerEvents: 'auto' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <StudentSummaryCard
-                detail={detail} editMode={editMode} setDetail={setDetail} cur={cur} gd={gd} age={age}
+                detail={detail} editMode setDetail={autoDetail} cur={cur} gd={gd} age={age}
                 studentDirectory={studentDirectory} studentId={studentId}
                 computedHouseholdQual={computedHouseholdQual} computedFamilyType={computedFamilyType} computedGuardianRelation={computedGuardianRelation}
                 autoProgramCount={autoProgramCount} autoScholarshipCount={autoScholarshipCount}
                 gradeNums={gradeNums} gradeData={gradeData} gradeYear={gradeYear}
                 showReferral={false}
               />
-              <CaseProgressCard detail={detail} editMode={editMode} setDetail={setDetail} />
+              <CaseProgressCard detail={detail} editMode setDetail={autoDetail} />
               <ProgressReferenceCard fill records={processLogs} />
             </div>
-            <CloseReportCard detail={detail} editMode={editMode} setDetail={setDetail} studentLabel={cur ? `${cur.grade}학년 ${cur.cls}반 ${cur.name}` : ''} />
+            <CloseReportCard detail={detail} editMode setDetail={autoDetail} studentLabel={cur ? `${cur.grade}학년 ${cur.cls}반 ${cur.name}` : ''} />
           </div>
         )}
 
@@ -699,26 +699,26 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 12, pointerEvents: 'auto' }}>
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gap: 14 }}>
               <StudentSummaryCard
-                detail={detail} editMode={editMode} setDetail={setDetail} cur={cur} gd={gd} age={age}
+                detail={detail} editMode setDetail={autoDetail} cur={cur} gd={gd} age={age}
                 studentDirectory={studentDirectory} studentId={studentId}
                 computedHouseholdQual={computedHouseholdQual} computedFamilyType={computedFamilyType} computedGuardianRelation={computedGuardianRelation}
                 autoProgramCount={autoProgramCount} autoScholarshipCount={autoScholarshipCount}
                 gradeNums={gradeNums} gradeData={gradeData} gradeYear={gradeYear}
                 showReferral={false}
               />
-              <CaseConfListCard fill records={caseConferences} studentDirectory={studentDirectory} onDelete={handleDeleteCaseConf} editMode={editMode} />
+              <CaseConfListCard fill records={caseConferences} studentDirectory={studentDirectory} onDelete={handleDeleteCaseConf} editMode />
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 340px', gap: 14, alignItems: 'start' }}>
               <CaseConfFormCard
-                editMode={editMode}
+                editMode
                 participantStudentIds={confParticipantIds}
                 participantAdults={confParticipantAdults}
                 onSave={handleSaveCaseConf}
                 onAfterSave={() => { setConfParticipantIds(studentId ? [studentId] : []); setConfParticipantAdults([]); }}
               />
               <ParticipantPanel
-                editMode={editMode}
+                editMode
                 studentDirectory={studentDirectory}
                 studentIds={confParticipantIds}
                 onChangeStudentIds={setConfParticipantIds}
