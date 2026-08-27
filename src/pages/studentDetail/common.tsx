@@ -184,11 +184,9 @@ export const Dot: React.FC<{ on: boolean }> = ({ on }) => (
 );
 
 export const CheckCell: React.FC<{ checked: boolean; editable: boolean; onToggle: () => void }> = ({ checked, editable, onToggle }) => (
-  editable ? (
-    <span onClick={onToggle} style={{ display: 'inline-block', width: 13, height: 13, borderRadius: '50%', border: `2.5px solid ${checked ? '#2A6EF0' : '#C7CBD6'}`, boxSizing: 'border-box', cursor: 'pointer' }} />
-  ) : (
-    <Dot on={checked} />
-  )
+  // 체크 시 파란 동그라미, 해제 시 아무것도 표시 안 함(회색 테두리 없음)
+  <span onClick={editable ? onToggle : undefined}
+    style={{ display: 'inline-block', width: 13, height: 13, borderRadius: '50%', border: `2.5px solid ${checked ? '#2A6EF0' : 'transparent'}`, boxSizing: 'border-box', cursor: editable ? 'pointer' : 'default' }} />
 );
 
 export const TagList: React.FC<{ tags: string[]; editable: boolean; color?: string; onChange?: (tags: string[]) => void }> = ({ tags, editable, color = '#2A6EF0', onChange }) => {

@@ -3,7 +3,7 @@ import { auth } from '../firebase';
 import { readData, writeData } from '../lib/storage';
 import { printSection } from '../lib/print';
 import type { Student, GradeInfo, StudentDetailExtra, CounselingRecord, HomeVisitRecord, TeacherRosterEntry, CaseConferenceRecord, ProcessLogRecord, MonitoringRecord } from '../types';
-import { loadTeacherRoster, upsertTeacherRosterEntry, backfillGradeTeachers } from '../lib/teacherRoster';
+import { loadTeacherRoster, backfillGradeTeachers } from '../lib/teacherRoster';
 import { EMPTY_GRADE_INFO, EMPTY_DETAIL } from '../constants/student';
 import { cardS, type FullStudent } from './studentDetail/common';
 import { FamilyAfterSchoolSection, ComprehensiveAssessmentSection, StudentSummaryCard } from './studentDetail/AssessmentSection';
@@ -94,6 +94,11 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
   const [studentDirectory, setStudentDirectory] = useState<FullStudent[]>([]);
   const [welfareCategories, setWelfareCategories] = useState<{ label: string; items: string[] }[]>([]);
   const [teacherRoster, setTeacherRoster] = useState<TeacherRosterEntry[]>([]);
+
+  // 항상 편집 가능 항목의 debounce 저장용
+  const flushTimer = useRef<number | undefined>(undefined);
+  const pendingRecord = useRef<FullStudent | null>(null);
+  const cancelPendingFlush = () => { clearTimeout(flushTimer.current); pendingRecord.current = null; };
 
   // 탭 묶음이 화면보다 길면 비율을 유지한 채 줄인다.
   // offsetHeight는 transform의 영향을 받지 않으므로 축소 전 원래 높이를 그대로 준다.
@@ -252,6 +257,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
 
   const handleSave = async (skipDuplicateCheck = false) => {
     if (!draft) return;
+    cancelPendingFlush(); // draft를 통째로 저장하므로 대기 중인 자동저장은 취소(오래된 값으로 덮어쓰기 방지)
     setSaving(true);
     try {
       const uid = auth.currentUser?.uid;
@@ -389,6 +395,44 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
     const all = await readData<FullStudent>('students.json');
     await writeData('students.json', all.map(s => s.id === studentId ? merged : s));
   };
+
+  // "항상 편집 가능" 항목 전용 - 수정 버튼과 무관하게 바로 반영/저장.
+  // save=true면 즉시 저장(체크박스·드롭다운 등), save=false면 잠깐 뒤 저장(타이핑 중 debounce).
+  // 신규 학생은 아직 파일에 없으니 상태만 바꾸고 초기 저장 때 함께 커밋된다.
+  const persistRecord = (rec: FullStudent) => {
+    pendingRecord.current = null;
+    void (async () => {
+      const all = await readData<FullStudent>('students.json');
+      await writeData('students.json', all.map(s => s.id === rec.id ? { ...s, ...rec } : s));
+      onUpdated(rec);
+    })();
+  };
+  const patchNow = (mut: (s: FullStudent) => FullStudent, save = true) => {
+    if (!record) return;
+    const merged = mut(record);
+    setRecord(merged);
+    setDraft(prev => prev ? mut(prev) : prev);
+    if (isNew || !studentId) return;
+    clearTimeout(flushTimer.current);
+    if (save) { persistRecord(merged); }
+    else { pendingRecord.current = merged; flushTimer.current = window.setTimeout(() => persistRecord(merged), 500); }
+  };
+  // 저장 안 된 변경분이 남은 채로 화면을 벗어나면 즉시 저장
+  useEffect(() => () => { clearTimeout(flushTimer.current); if (pendingRecord.current) persistRecord(pendingRecord.current); }, []);
+
+  // detail.* 항상 편집 가능 항목용 - 타이핑은 debounce 저장, *UpdatedAt은 함께 갱신
+  const DETAIL_STAMP: Partial<Record<keyof StudentDetailExtra, keyof StudentDetailExtra>> = {
+    note: 'noteUpdatedAt', familyMembers: 'familyUpdatedAt',
+    welfareOpinion: 'welfareOpinionUpdatedAt', teacherOpinion: 'teacherOpinionUpdatedAt', schoolOpinion: 'schoolOpinionUpdatedAt',
+  };
+  const autoDetail = <K extends keyof StudentDetailExtra>(key: K, value: StudentDetailExtra[K]) => {
+    const stamp = DETAIL_STAMP[key];
+    const now = new Date().toISOString().slice(0, 10);
+    patchNow(s => ({ ...s, detail: { ...EMPTY_DETAIL(), ...s.detail, [key]: value, ...(stamp ? { [stamp]: now } : {}) } }), false);
+  };
+  // 여러 detail 필드를 한 번에 (React 상태 갱신이 비동기라 autoDetail을 연달아 부르면 앞 값이 유실됨)
+  const patchDetail = (patch: Partial<StudentDetailExtra>) =>
+    patchNow(s => ({ ...s, detail: { ...EMPTY_DETAIL(), ...s.detail, ...patch } }), false);
   const setField = <K extends keyof FullStudent>(key: K, value: FullStudent[K]) => {
     setDraft(prev => prev ? { ...prev, [key]: value } : prev);
   };
@@ -398,12 +442,6 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
       const gd = prev.gradeData ?? {};
       return { ...prev, gradeData: { ...gd, [grade]: { ...EMPTY_GRADE_INFO, ...gd[grade], [key]: value } } };
     });
-  };
-  const handleTeacherRosterUpsert = async (year: number, grade: number, cls: number, teacher: string) => {
-    const uid = auth.currentUser?.uid;
-    if (!uid) return;
-    const next = await upsertTeacherRosterEntry(uid, year, grade, cls, teacher);
-    setTeacherRoster(next);
   };
   // 신규 학생 입력 중 학년을 바꾸면, 지금까지 입력한 반/담임교사 등(gradeData)이 새 학년 키로 옮겨가야
   // 입력한 내용을 잃지 않는다.
@@ -468,7 +506,6 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
   const curEnrollStatus: '전학' | '유예' | '재학' | '졸업' = cur.enrollStatus ?? (cur.enrolled === false ? '전학' : '재학');
 
   const boolField = (key: keyof Student) => !!(cur as any)[key];
-  const toggleBool = (key: keyof Student) => setField(key as keyof FullStudent, !boolField(key) as any);
 
   const computedHouseholdQual = computeHouseholdQualLabel(cur) || '—';
 
@@ -551,17 +588,18 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
             curEnrollStatus={curEnrollStatus}
             computedHouseholdQual={computedHouseholdQual} computedFamilyType={computedFamilyType} computedGuardianRelation={computedGuardianRelation}
             autoProgramCount={autoProgramCount} autoScholarshipCount={autoScholarshipCount}
-            familyTypeGroups={familyTypeGroups} boolField={boolField} toggleBool={toggleBool}
+            familyTypeGroups={familyTypeGroups} boolField={boolField}
             qualified60={qualified60} isPotential={isPotential} isGeneralQual={isGeneralQual}
-            teacherRoster={teacherRoster} onTeacherRosterUpsert={handleTeacherRosterUpsert}
+            teacherRoster={teacherRoster} patchNow={patchNow}
           />
 
-          <FamilyAreaCard detail={detail} editMode={editMode} setDetail={setDetail} familyTab={familyTab} setFamilyTab={setFamilyTab} homeVisits={homeVisits} onNavigateToHomeVisit={onNavigateToHomeVisit} />
+          <FamilyAreaCard detail={detail} editMode={editMode} alwaysEdit setDetail={autoDetail} patchDetail={patchDetail}
+            familyTab={familyTab} setFamilyTab={setFamilyTab} homeVisits={homeVisits} onNavigateToHomeVisit={onNavigateToHomeVisit} />
 
           <SchoolRegionServiceCard counseling={counseling} programs={programs} resources={resources} studentId={studentId}
             onAddCounseling={() => setAddCounselingOpen(true)} onAddResource={openAddResource} />
 
-          <SchoolLifeCard detail={detail} editMode={editMode} setDetail={setDetail} />
+          <SchoolLifeCard detail={detail} editMode setDetail={autoDetail} />
 
         </div>
         )}
@@ -570,17 +608,17 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
           <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gridAutoRows: 'auto', gap: 14, marginTop: 12, pointerEvents: 'auto' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <StudentSummaryCard
-                detail={detail} editMode={editMode} setDetail={setDetail} cur={cur} gd={gd} age={age}
+                detail={detail} editMode setDetail={autoDetail} cur={cur} gd={gd} age={age}
                 studentDirectory={studentDirectory} studentId={studentId}
                 computedHouseholdQual={computedHouseholdQual} computedFamilyType={computedFamilyType} computedGuardianRelation={computedGuardianRelation}
                 autoProgramCount={autoProgramCount} autoScholarshipCount={autoScholarshipCount}
                 gradeNums={gradeNums} gradeData={gradeData} gradeYear={gradeYear}
               />
 
-              <FamilyAfterSchoolSection detail={detail} editMode={editMode} setDetail={setDetail} />
+              <FamilyAfterSchoolSection detail={detail} editMode setDetail={autoDetail} />
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <ComprehensiveAssessmentSection detail={detail} editMode={editMode} setDetail={setDetail} onTypeChange={handleAssessmentTypeChange} welfareCategories={welfareCategories} />
+              <ComprehensiveAssessmentSection detail={detail} editMode setDetail={autoDetail} onTypeChange={handleAssessmentTypeChange} welfareCategories={welfareCategories} />
             </div>
           </div>
         )}
@@ -590,20 +628,20 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gap: 14 }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                 <StudentSummaryCard
-                  detail={detail} editMode={editMode} setDetail={setDetail} cur={cur} gd={gd} age={age}
+                  detail={detail} editMode setDetail={autoDetail} cur={cur} gd={gd} age={age}
                   studentDirectory={studentDirectory} studentId={studentId}
                   computedHouseholdQual={computedHouseholdQual} computedFamilyType={computedFamilyType} computedGuardianRelation={computedGuardianRelation}
                   autoProgramCount={autoProgramCount} autoScholarshipCount={autoScholarshipCount}
                   gradeNums={gradeNums} gradeData={gradeData} gradeYear={gradeYear}
                   showReferral={false}
                 />
-                <ConsentCard detail={detail} editMode={editMode} setDetail={setDetail} />
-                <PlanAttachmentCard detail={detail} editMode={editMode} setDetail={setDetail} />
-                <InterventionPlanCard detail={detail} editMode={editMode} setDetail={setDetail} />
+                <ConsentCard detail={detail} editMode setDetail={autoDetail} />
+                <PlanAttachmentCard detail={detail} editMode setDetail={autoDetail} />
+                <InterventionPlanCard detail={detail} editMode setDetail={autoDetail} />
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                 <ServiceCountCard resources={resources} />
-                <ProcessLogCard fill detail={detail} editMode={editMode} setDetail={setDetail} records={processLogs} onAdd={handleAddProcessLog} onDelete={handleDeleteProcessLog} />
+                <ProcessLogCard fill detail={detail} editMode setDetail={autoDetail} records={processLogs} onAdd={handleAddProcessLog} onDelete={handleDeleteProcessLog} />
               </div>
             </div>
 
@@ -612,7 +650,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
 
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 14, alignItems: 'start' }}>
               <MonitoringSummaryCard records={monitoringRecords} />
-              <CaseConferenceCard detail={detail} editMode={editMode} setDetail={setDetail} records={caseConferences} />
+              <CaseConferenceCard detail={detail} editMode setDetail={autoDetail} records={caseConferences} />
             </div>
           </div>
         )}
@@ -621,17 +659,17 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
           <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gap: 14, marginTop: 12, pointerEvents: 'auto' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <StudentSummaryCard
-                detail={detail} editMode={editMode} setDetail={setDetail} cur={cur} gd={gd} age={age}
+                detail={detail} editMode setDetail={autoDetail} cur={cur} gd={gd} age={age}
                 studentDirectory={studentDirectory} studentId={studentId}
                 computedHouseholdQual={computedHouseholdQual} computedFamilyType={computedFamilyType} computedGuardianRelation={computedGuardianRelation}
                 autoProgramCount={autoProgramCount} autoScholarshipCount={autoScholarshipCount}
                 gradeNums={gradeNums} gradeData={gradeData} gradeYear={gradeYear}
                 showReferral={false}
               />
-              <MonitoringRoundCard fill records={monitoringRecords} onDelete={handleDeleteMonitoring} editMode={editMode} />
+              <MonitoringRoundCard fill records={monitoringRecords} onDelete={handleDeleteMonitoring} editMode />
             </div>
             <MidCheckReportCard
-              editMode={editMode}
+              editMode
               studentLabel={cur ? `${cur.grade}학년 ${cur.cls}반 ${cur.name}` : ''}
               nextRound={monitoringRecords.length + 1}
               onSave={handleSaveMonitoring}
@@ -643,17 +681,17 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
           <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gap: 14, marginTop: 12, pointerEvents: 'auto' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <StudentSummaryCard
-                detail={detail} editMode={editMode} setDetail={setDetail} cur={cur} gd={gd} age={age}
+                detail={detail} editMode setDetail={autoDetail} cur={cur} gd={gd} age={age}
                 studentDirectory={studentDirectory} studentId={studentId}
                 computedHouseholdQual={computedHouseholdQual} computedFamilyType={computedFamilyType} computedGuardianRelation={computedGuardianRelation}
                 autoProgramCount={autoProgramCount} autoScholarshipCount={autoScholarshipCount}
                 gradeNums={gradeNums} gradeData={gradeData} gradeYear={gradeYear}
                 showReferral={false}
               />
-              <CaseProgressCard detail={detail} editMode={editMode} setDetail={setDetail} />
+              <CaseProgressCard detail={detail} editMode setDetail={autoDetail} />
               <ProgressReferenceCard fill records={processLogs} />
             </div>
-            <CloseReportCard detail={detail} editMode={editMode} setDetail={setDetail} studentLabel={cur ? `${cur.grade}학년 ${cur.cls}반 ${cur.name}` : ''} />
+            <CloseReportCard detail={detail} editMode setDetail={autoDetail} studentLabel={cur ? `${cur.grade}학년 ${cur.cls}반 ${cur.name}` : ''} />
           </div>
         )}
 
@@ -661,26 +699,26 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 12, pointerEvents: 'auto' }}>
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gap: 14 }}>
               <StudentSummaryCard
-                detail={detail} editMode={editMode} setDetail={setDetail} cur={cur} gd={gd} age={age}
+                detail={detail} editMode setDetail={autoDetail} cur={cur} gd={gd} age={age}
                 studentDirectory={studentDirectory} studentId={studentId}
                 computedHouseholdQual={computedHouseholdQual} computedFamilyType={computedFamilyType} computedGuardianRelation={computedGuardianRelation}
                 autoProgramCount={autoProgramCount} autoScholarshipCount={autoScholarshipCount}
                 gradeNums={gradeNums} gradeData={gradeData} gradeYear={gradeYear}
                 showReferral={false}
               />
-              <CaseConfListCard fill records={caseConferences} studentDirectory={studentDirectory} onDelete={handleDeleteCaseConf} editMode={editMode} />
+              <CaseConfListCard fill records={caseConferences} studentDirectory={studentDirectory} onDelete={handleDeleteCaseConf} editMode />
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 340px', gap: 14, alignItems: 'start' }}>
               <CaseConfFormCard
-                editMode={editMode}
+                editMode
                 participantStudentIds={confParticipantIds}
                 participantAdults={confParticipantAdults}
                 onSave={handleSaveCaseConf}
                 onAfterSave={() => { setConfParticipantIds(studentId ? [studentId] : []); setConfParticipantAdults([]); }}
               />
               <ParticipantPanel
-                editMode={editMode}
+                editMode
                 studentDirectory={studentDirectory}
                 studentIds={confParticipantIds}
                 onChangeStudentIds={setConfParticipantIds}
