@@ -306,10 +306,15 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
                             <input value={row.class ?? ''} onChange={e => {
                               const cls = e.target.value === '' ? null : Number(e.target.value);
                               setGradeField(g, 'class', cls);
-                              // 반을 입력하면 명단에 등록된 담임을 자동으로 채워준다 (이미 입력돼 있으면 덮어쓰지 않음)
-                              if (cls != null && !row.teacher) {
-                                const match = teacherRoster.find(e2 => e2.year === gradeYear(g) && e2.grade === g && e2.cls === cls)?.teacher;
-                                if (match) setGradeField(g, 'teacher', match);
+                              // 반을 입력/변경하면 그 반에 등록된 담임교사로 맞춰준다.
+                              // 단, 사용자가 직접 입력한 담임(비어있지도 않고 이전 반 명단값도 아님)은 지우지 않는다.
+                              if (cls != null) {
+                                const teacherOf = (c: number) => teacherRoster.find(e2 => e2.year === gradeYear(g) && e2.grade === g && e2.cls === c)?.teacher ?? '';
+                                const nextTeacher = teacherOf(cls);
+                                const prevTeacher = row.class != null ? teacherOf(row.class) : '';
+                                if (nextTeacher && nextTeacher !== row.teacher && (!row.teacher || row.teacher === prevTeacher)) {
+                                  setGradeField(g, 'teacher', nextTeacher);
+                                }
                               }
                             }}
                               placeholder="반" style={{ ...inputS, width: 26, textAlign: 'center', padding: '4px 2px', fontSize: 12.5, borderRadius: 0 }} />
