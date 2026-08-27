@@ -6,7 +6,7 @@ import { EMPTY_DETAIL, EMPTY_GRADE_INFO } from '../../constants/student';
 import type { Student, GradeInfo, FamilyMember, StudentDetailExtra, TeacherRosterEntry, HomeVisitRecord } from '../../types';
 import {
   cardS, inputS, labelS, thL, tdL, grayBoxS, formatPhone,
-  CardTitle, UpdatedBadge, Tooltip, SiblingPicker, Dot, CheckCell, WelfareServicePicker, SubTabBar, ProfilePhoto, MealResolutionFields,
+  CardTitle, UpdatedBadge, Tooltip, SiblingPicker, CheckCell, WelfareServicePicker, SubTabBar, ProfilePhoto, MealResolutionFields,
   type FullStudent, type WelfareServiceCategoryGroup,
 } from './common';
 
@@ -371,7 +371,7 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
                 <td style={tdCompact}><CheckCell checked={boolField('welfare_교육')} editable onToggle={() => boolNow('welfare_교육')} /></td>
                 <td style={tdCompact}><CheckCell checked={boolField('welfare_한부모')} editable onToggle={() => boolNow('welfare_한부모')} /></td>
                 <td style={tdCompact}><CheckCell checked={boolField('welfare_차상위')} editable onToggle={() => boolNow('welfare_차상위')} /></td>
-                <td style={tdCompact}><Dot on={qualified60} /></td>
+                <td style={tdCompact}><CheckCell checked={boolField('welfare_60이하') || qualified60} editable onToggle={() => boolNow('welfare_60이하')} /></td>
                 <td style={tdCompact}><CheckCell checked={boolField('welfare_학교장')} editable onToggle={() => boolNow('welfare_학교장')} /></td>
                 <td style={tdCompact}><CheckCell checked={boolField('welfare_잠재적') || isPotential} editable onToggle={() => boolNow('welfare_잠재적')} /></td>
                 <td style={tdCompact}><CheckCell checked={boolField('welfare_일반') || isGeneralQual} editable onToggle={() => boolNow('welfare_일반')} /></td>

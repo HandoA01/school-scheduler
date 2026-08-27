@@ -53,8 +53,8 @@ export interface Student {
   // 가정유형(돌봄취약)의 한부모 - 학생자격(법정 한부모급여)의 welfare_한부모와 별개로 체크한다.
   // 학생자격은 일반이어도 가정유형은 한부모인 경우가 있어 분리함.
   welfare_한부모가정?: boolean;
-  // 학생자격 표의 잠재적/일반 - 원래 계산값만 표시했으나 수동 체크도 가능하게 추가
-  welfare_잠재적?: boolean; welfare_일반?: boolean;
+  // 학생자격 표의 60%이하/잠재적/일반 - 원래 계산값만 표시했으나 수동 체크도 가능하게 추가
+  welfare_60이하?: boolean; welfare_잠재적?: boolean; welfare_일반?: boolean;
   // 학생상세 페이지 - 재학 상태 (없으면 enrolled로부터 유추)
   enrollStatus?: '전학' | '유예' | '재학' | '졸업';
   // 학습·정서·행동 위기군
