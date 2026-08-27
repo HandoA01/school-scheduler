@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import ActionButton from '../../components/ActionButton';
 import RemoveButton from '../../components/RemoveButton';
+import StudentSearchAdd from '../../components/student/StudentSearchAdd';
 import type { CaseConferenceRecord } from '../../types';
+import type { FullStudent } from './common';
 import { cardS, CardTitle, thL, tdL, inputS, TagList } from './common';
 
 export interface ParticipantStudentRef { id: string; name: string; grade: string; cls: string }
@@ -103,15 +105,12 @@ export const ParticipantPanel: React.FC<{
   adults: string[];
   onChangeAdults: (names: string[]) => void;
   editMode: boolean;
-}> = ({ studentDirectory, studentIds, onChangeStudentIds, adults, onChangeAdults, editMode }) => {
+  onStudentCreated?: (s: FullStudent) => void;
+}> = ({ studentDirectory, studentIds, onChangeStudentIds, adults, onChangeAdults, editMode, onStudentCreated }) => {
   const [tab, setTab] = useState<'학생' | '성인'>('학생');
-  const [query, setQuery] = useState('');
 
   const selected = studentIds.map(id => studentDirectory.find(s => s.id === id)).filter((s): s is ParticipantStudentRef => !!s);
-  const matches = editMode && query.trim()
-    ? studentDirectory.filter(s => s.name.includes(query.trim()) && !studentIds.includes(s.id)).slice(0, 8)
-    : [];
-  const addStudent = (id: string) => { onChangeStudentIds([...studentIds, id]); setQuery(''); };
+  const addStudent = (id: string) => { onChangeStudentIds([...studentIds, id]); };
   const removeStudent = (id: string) => onChangeStudentIds(studentIds.filter(x => x !== id));
 
   return (
@@ -133,19 +132,8 @@ export const ParticipantPanel: React.FC<{
 
       {tab === '학생' ? (
         <>
-          <div style={{ position: 'relative' }}>
-            <input value={query} disabled={!editMode} onChange={e => setQuery(e.target.value)} placeholder="🔍  이름 검색..."
-              style={{ ...inputS, fontSize: 13, padding: '8px 12px', width: '100%', boxSizing: 'border-box' }} />
-            {matches.length > 0 && (
-              <div style={{ position: 'absolute', top: '110%', left: 0, right: 0, zIndex: 10, background: '#fff', border: '1px solid #E7E7ED', borderRadius: 8, boxShadow: '0 4px 12px rgba(0,0,0,0.08)', maxHeight: 180, overflowY: 'auto' }}>
-                {matches.map(s => (
-                  <div key={s.id} onClick={() => addStudent(s.id)} style={{ padding: '7px 10px', fontSize: 13, cursor: 'pointer' }}>
-                    {s.name} ({s.grade}학년 {s.cls}반)
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+          <StudentSearchAdd students={studentDirectory} excludeIds={studentIds}
+            onPick={s => addStudent(s.id)} onCreated={onStudentCreated} disabled={!editMode} placeholder="이름 검색..." />
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             {selected.length === 0 ? (
               <div style={{ fontSize: 13, color: 'var(--text-muted)', textAlign: 'center', padding: '20px 0' }}>참여 학생을 검색해서 추가하세요.</div>

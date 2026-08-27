@@ -156,7 +156,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
   const [searchQuery, setSearchQuery] = useState(editingRecord?.studentName ?? '');
   const searchRef = useRef<HTMLDivElement>(null);
 
-  const selectStudent = (s: Student) => {
+  const selectStudent = (s: { name: string; grade?: string; cls?: string; num?: string }) => {
     setForm(prev => ({
       ...prev,
       studentName: s.name,

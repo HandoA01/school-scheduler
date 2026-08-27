@@ -686,6 +686,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
                 onChangeStudentIds={setConfParticipantIds}
                 adults={confParticipantAdults}
                 onChangeAdults={setConfParticipantAdults}
+                onStudentCreated={s => setStudentDirectory(p => [...p, s])}
               />
             </div>
           </div>

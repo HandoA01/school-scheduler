@@ -1,16 +1,17 @@
 import React, { useMemo, useRef, useState, useEffect } from 'react';
 import { Search, UserPlus } from 'lucide-react';
-import type { Student } from '../../types';
 import type { FullStudent } from '../../pages/studentDetail/common';
 import QuickAddStudentModal from './QuickAddStudentModal';
 
 // 학생 이름 검색 입력칸(돋보기) + 결과 드롭다운 + 옆에 학생 추가(UserPlus) 버튼.
 // 프로그램 참여자 목록의 검색 UI를 공용화한 것. 추가 버튼은 빠른 추가 팝업을 연다.
 
+export type StudentLike = { id: string; name: string; grade: string; cls: string; num?: string };
+
 interface Props {
-  students: Student[];
-  excludeIds?: string[];              // 이미 선택된 학생 (결과에서 제외)
-  onPick: (student: Student) => void; // 결과 클릭 시
+  students: StudentLike[];
+  excludeIds?: string[];                 // 이미 선택된 학생 (결과에서 제외)
+  onPick: (student: StudentLike) => void; // 결과 클릭 시
   onCreated?: (student: FullStudent) => void; // 빠른 추가로 새로 만든 학생 (부모 목록에 병합용)
   placeholder?: string;
   disabled?: boolean;
@@ -21,7 +22,7 @@ const StudentSearchAdd: React.FC<Props> = ({ students, excludeIds = [], onPick, 
   const [open, setOpen] = useState(false);
   const [quickAdd, setQuickAdd] = useState(false);
   // 이 창에서 방금 추가한 학생 - 부모 목록이 갱신되기 전까지 검색에 함께 노출
-  const [extra, setExtra] = useState<Student[]>([]);
+  const [extra, setExtra] = useState<StudentLike[]>([]);
   const wrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -37,7 +38,7 @@ const StudentSearchAdd: React.FC<Props> = ({ students, excludeIds = [], onPick, 
     return pool.filter(s => s.name?.includes(q) && !excludeIds.includes(s.id)).slice(0, 8);
   }, [query, pool, excludeIds]);
 
-  const pick = (s: Student) => { onPick(s); setQuery(''); setOpen(false); };
+  const pick = (s: StudentLike) => { onPick(s); setQuery(''); setOpen(false); };
 
   return (
     <div ref={wrapRef} style={{ display: 'flex', gap: 6, position: 'relative' }}>

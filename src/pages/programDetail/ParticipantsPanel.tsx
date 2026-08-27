@@ -1,10 +1,12 @@
 import React from 'react';
-import { Search, User, UserPlus } from 'lucide-react';
+import { User } from 'lucide-react';
 import type { Student } from '../../types';
 import type { ProgramRecord } from '../../constants/program';
 import { isWelfare } from '../../constants/program';
 import ActionButton from '../../components/ActionButton';
 import RemoveButton from '../../components/RemoveButton';
+import StudentSearchAdd from '../../components/student/StudentSearchAdd';
+import type { FullStudent } from '../../pages/studentDetail/common';
 import { inputS } from './common';
 
 interface ParticipantsPanelProps {
@@ -19,14 +21,10 @@ interface ParticipantsPanelProps {
   onToggleEditParticipants: () => void;
   participantView: 'student' | 'adult';
   onToggleParticipantView: () => void;
-  stuSearch: string;
-  onStuSearchChange: (v: string) => void;
-  showStuDrop: boolean;
-  onShowStuDrop: () => void;
-  searchResults: Student[];
+  allStudents: Student[];
   addParticipant: (id: string) => void;
   removeParticipant: (id: string) => void;
-  onAddNewStudent: () => void;
+  onStudentCreated?: (s: FullStudent) => void;
   onOpenStudent: (id: string) => void;
   studentTel: (s: Student) => string;
   guardianTel: (s: Student) => string;
@@ -41,8 +39,7 @@ interface ParticipantsPanelProps {
 const ParticipantsPanel: React.FC<ParticipantsPanelProps> = ({
   draft, savedMsg, onSave, onClose, welfareCnt, regularCnt, participants,
   editParticipants, onToggleEditParticipants, participantView, onToggleParticipantView,
-  stuSearch, onStuSearchChange, showStuDrop, onShowStuDrop, searchResults, addParticipant, removeParticipant,
-  onAddNewStudent, onOpenStudent,
+  allStudents, addParticipant, removeParticipant, onStudentCreated, onOpenStudent,
   studentTel, guardianTel, adultNameInput, onAdultNameInputChange, handleAddAdult, handleRemoveAdult,
   onShowAttendance, onDeleteProgram,
 }) => (
@@ -77,29 +74,9 @@ const ParticipantsPanel: React.FC<ParticipantsPanelProps> = ({
 
       {participantView === 'student' ? (
         <>
-          <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
-            <div style={{ position: 'relative', flex: 1 }}>
-              <Search size={12} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
-              <input value={stuSearch} onChange={e => { onStuSearchChange(e.target.value); onShowStuDrop(); }} onFocus={onShowStuDrop}
-                placeholder="이름 검색..." style={{ ...inputS, width: '100%', background: '#F4F6FA', border: '1px solid #F4F6FA', paddingLeft: 30, fontSize: 14 }} />
-              {showStuDrop && searchResults.length > 0 && (
-                <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, marginTop: 2, background: '#fff', border: '1px solid #E7E7ED', borderRadius: 8, zIndex: 30, boxShadow: '0 4px 12px rgba(0,0,0,.1)', overflow: 'hidden' }}>
-                  {searchResults.map(s => (
-                    <div key={s.id} onClick={() => addParticipant(s.id)}
-                      style={{ padding: '7px 12px', fontSize: 14, cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: 'var(--text)' }}
-                      onMouseEnter={e => (e.currentTarget as HTMLDivElement).style.background = '#EBF2FF'}
-                      onMouseLeave={e => (e.currentTarget as HTMLDivElement).style.background = '#fff'}>
-                      <span style={{ fontWeight: 500 }}>{s.name}</span>
-                      <span style={{ color: 'var(--text-muted)', fontSize: 13 }}>{s.grade}-{s.cls}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-            <button onClick={onAddNewStudent} title="명단에 없는 학생 추가"
-              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 34, flexShrink: 0, border: '1px solid #E7E7ED', borderRadius: 7, background: '#fff', color: '#2A6EF0', cursor: 'pointer' }}>
-              <UserPlus size={16} />
-            </button>
+          <div style={{ marginBottom: 10 }}>
+            <StudentSearchAdd students={allStudents} excludeIds={draft.participantStudentIds}
+              onPick={s => addParticipant(s.id)} onCreated={onStudentCreated} placeholder="이름 검색..." />
           </div>
           <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
             {participants.length === 0 ? (
