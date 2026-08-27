@@ -6,6 +6,7 @@ import { EMPTY_NEW_STUDENT } from '../../pages/StudentDetail';
 import { CheckCell, thL, tdL, type FullStudent } from '../../pages/studentDetail/common';
 import ActionButton from '../ActionButton';
 import Modal from '../Modal';
+import ConfirmDialog from '../ConfirmDialog';
 
 // 상담기록·프로그램 출석부에서 명단에 없는 학생을 빠르게 추가하는 작은 팝업.
 // 이름/학년/반/번호/성별/학생자격만 받고, 세부정보는 나중에 학생명단에서 채운다.
@@ -36,8 +37,13 @@ const QuickAddStudentModal: React.FC<Props> = ({ initialName, onClose, onCreated
   );
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
+  const [showCloseWarn, setShowCloseWarn] = useState(false);
 
   const toggle = (k: WelfareKey) => setWelfare(p => ({ ...p, [k]: !p[k] }));
+
+  const isDirty = name.trim() !== (initialName?.trim() ?? '') || grade !== '1' || !!cls || !!num
+    || gender !== '남' || Object.values(welfare).some(Boolean);
+  const handleClose = () => { if (isDirty) { setShowCloseWarn(true); return; } onClose(); };
 
   const save = async () => {
     const uid = auth.currentUser?.uid;
@@ -74,9 +80,10 @@ const QuickAddStudentModal: React.FC<Props> = ({ initialName, onClose, onCreated
   };
 
   return (
-    <Modal onClose={onClose} title="학생 추가" barColor="#3b5bdb" maxWidth={460} sizing="max" headerActions={<>
+    <>
+    <Modal onClose={handleClose} title="학생 추가" barColor="#3b5bdb" maxWidth={460} sizing="max" headerActions={<>
       <ActionButton variant="primary" onClick={save} disabled={saving}>{saving ? '저장 중...' : '저장'}</ActionButton>
-      <ActionButton variant="secondary" onClick={onClose}>닫기</ActionButton>
+      <ActionButton variant="secondary" onClick={handleClose}>닫기</ActionButton>
     </>}>
       <div style={{ padding: '0 24px 24px', display: 'flex', flexDirection: 'column', gap: 16 }}>
         <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
@@ -137,6 +144,11 @@ const QuickAddStudentModal: React.FC<Props> = ({ initialName, onClose, onCreated
         {err && <div style={{ fontSize: 13, color: '#ef4444', whiteSpace: 'pre-line' }}>{err}</div>}
       </div>
     </Modal>
+    <ConfirmDialog open={showCloseWarn} title="학생 추가" barColor="#3b5bdb" confirmVariant="primary"
+      message={'저장하지 않은 변경사항이 있습니다.\n닫으시겠습니까?'}
+      onConfirm={() => { setShowCloseWarn(false); onClose(); }}
+      onCancel={() => setShowCloseWarn(false)} />
+    </>
   );
 };
 
