@@ -18,6 +18,8 @@ export interface UserProfile {
   role: string;
   approved: boolean;
   expiresAt?: string;
+  /** 승인 후 첫 접속 온보딩을 마친 시각. 있으면 다시 띄우지 않는다 */
+  onboardedAt?: string;
 }
 
 export interface Schedule {
@@ -95,6 +97,15 @@ export interface FamilyMember {
 
 export interface SiblingRef {
   id: string; studentId: string; relation: string;
+}
+
+// ─── 연도별 학교 규모 (실적 보고서 비율 계산용 참고값) ──────────────────────────
+export interface SchoolStats {
+  id: string; userId: string;
+  year: number;      // 학년도
+  total: number;     // 전교생 수
+  male: number;      // 남학생 수
+  female: number;    // 여학생 수
 }
 
 // ─── 담임교사 명단 (학교/사용자 공용, 연도·학년·반 -> 담임 성명) ─────────────────
