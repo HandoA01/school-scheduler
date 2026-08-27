@@ -166,6 +166,7 @@ function App() {
         teacherName={profile.name}
         schoolName={profile.school}
         onLogout={handleLogout}
+        isAdmin={profile.role === 'admin'}
       />
       <div className="app-content">{renderPage()}</div>
       <ConfirmDialog open={pendingPage !== null} title="알림" confirmVariant="primary"

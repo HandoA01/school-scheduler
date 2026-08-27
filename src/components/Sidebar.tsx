@@ -11,6 +11,8 @@ interface SidebarProps {
   teacherName: string;
   schoolName: string;
   onLogout: () => void;
+  /** 관리자만 어드민 메뉴를 볼 수 있다 */
+  isAdmin?: boolean;
 }
 
 interface MenuItem {
@@ -83,8 +85,10 @@ function saveRecentVisits(ids: string[]) {
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
-  activePage, onNavigate, teacherName, schoolName, onLogout
+  activePage, onNavigate, teacherName, schoolName, onLogout, isAdmin = false
 }) => {
+  // 관리자가 아니면 어드민 메뉴는 아예 내보내지 않는다 (눌러도 빈 화면만 떴었음)
+  const visibleMenuItems = menuItems.filter(item => item.id !== 'admin' || isAdmin);
   const getDefaultOpen = () => {
     for (const item of menuItems) {
       if (item.children?.some(c => c.id === activePage)) return item.id;
@@ -134,7 +138,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       <nav className="sidebar-nav">
-        {menuItems.map((item) => {
+        {visibleMenuItems.map((item) => {
           const Icon = item.icon;
           const isOpen = openMenu === item.id;
           const parentActive = isParentActive(item);
@@ -176,7 +180,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {recentVisits.length > 0 && (
         <div className="recent-visits">
           <div className="recent-visits-title">최근 방문</div>
-          {recentVisits.map(id => (
+          {recentVisits.filter(id => id !== 'admin' || isAdmin).map(id => (
             <div key={id} className="recent-visit-item">
               <button className="recent-visit-link" onClick={() => onNavigate(id)}>
                 {pageLabels[id] ?? id}
