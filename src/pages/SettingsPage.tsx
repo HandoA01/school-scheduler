@@ -288,7 +288,10 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
     <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
       <PageTitle title="설정" breadcrumb={['설정']} />
 
-      <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '16px 18px', marginTop: 16, maxWidth: 520 }}>
+      {/* 화면이 넓으면 카드가 여러 열로 나뉜다. columnWidth 라서 열 수는 폭에 따라 자동으로 정해진다 */}
+      <div style={{ columnWidth: 470, columnGap: 16, maxWidth: 1500, marginTop: 16 }}>
+
+      <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '16px 18px', marginBottom: 16, breakInside: 'avoid' }}>
         <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)', marginBottom: 14 }}>개인정보 변경</div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div>
@@ -323,7 +326,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
         </div>
       </div>
 
-      <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '16px 18px', marginTop: 16, maxWidth: 520 }}>
+      <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '16px 18px', marginBottom: 16, breakInside: 'avoid' }}>
         <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)', marginBottom: 4 }}>담임교사 명단</div>
         <div style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 14 }}>
           학년도·학년·반별 담임교사를 등록해두면, 학생세부정보에서 학년·반을 입력할 때 담임교사가 자동으로 채워집니다.
@@ -332,7 +335,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
         <TeacherRosterEditor roster={teacherRoster} onUpsert={handleTeacherRosterUpsert} defaultYear={new Date().getFullYear()} />
       </div>
 
-      <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '16px 18px', marginTop: 16 }}>
+      <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '16px 18px', marginBottom: 16, breakInside: 'avoid' }}>
         <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)', marginBottom: 4 }}>학생 수</div>
         <div style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 14, lineHeight: 1.6 }}>
           실적 보고서에서 참여율 같은 비율을 계산할 때 쓰는 참고값입니다. 학생 명단에 전교생을 모두 등록하지 않아도 정확한 비율이 나옵니다.
@@ -369,7 +372,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
         </div>
       </div>
 
-      <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '16px 18px', marginTop: 16, maxWidth: 520 }}>
+      <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '16px 18px', marginBottom: 16, breakInside: 'avoid' }}>
         <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)', marginBottom: 14 }}>비밀번호 변경</div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div>
@@ -397,7 +400,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
         </div>
       </div>
 
-      <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '16px 18px', marginTop: 16, maxWidth: 520 }}>
+      <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '16px 18px', marginBottom: 16, breakInside: 'avoid' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
           <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)' }}>데이터 백업 / 복원</div>
           <span onClick={() => setShowGuide(p => !p)} style={{ fontSize: 12.5, color: '#2A6EF0', fontWeight: 600, cursor: 'pointer' }}>
@@ -439,7 +442,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
         </div>
       </div>
 
-      <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '16px 18px', marginTop: 16, maxWidth: 520 }}>
+      <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '16px 18px', marginBottom: 16, breakInside: 'avoid' }}>
         <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)', marginBottom: 4 }}>인수인계</div>
         <div style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 14 }}>같은 컴퓨터를 다음 담당자에게 넘길 때, 내가 입력한 데이터를 관리자 승인을 거쳐 이관합니다.</div>
 
@@ -513,7 +516,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
         )}
       </div>
 
-      <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '16px 18px', marginTop: 16, maxWidth: 520 }}>
+      <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '16px 18px', marginBottom: 16, breakInside: 'avoid' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
             <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)' }}>PC 시작 시 자동 실행</div>
@@ -523,7 +526,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
         </div>
       </div>
 
-      <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '16px 18px', marginTop: 16, maxWidth: 520 }}>
+      <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '16px 18px', marginBottom: 16, breakInside: 'avoid' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
             <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)' }}>자동로그인</div>
@@ -533,6 +536,8 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
           </div>
           <ToggleSwitch checked={autoLogin} onChange={toggleAutoLogin} />
         </div>
+      </div>
+
       </div>
 
       <ConfirmDialog open={!!confirmAction} title="설정" message={confirmAction?.message ?? ''}
