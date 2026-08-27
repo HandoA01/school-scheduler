@@ -34,7 +34,6 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
   const [newName, setNewName]         = useState('');
   const [draft, setDraft]             = useState<ProgramRecord | null>(null);
   const [savedMsg, setSavedMsg]       = useState(false);
-  const [showUnsavedWarn, setShowUnsavedWarn] = useState(false);
   const [stuSearch, setStuSearch]     = useState('');
   const [showStuDrop, setShowStuDrop] = useState(false);
   const [editParticipants, setEditParticipants] = useState(false);
@@ -58,7 +57,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
 
   useEffect(() => {
     const p = programs.find(x => x.id === selectedId);
-    if (p) { setDraft({ ...EMPTY_FORM(), ...p }); setShowUnsavedWarn(false); }
+    if (p) setDraft({ ...EMPTY_FORM(), ...p });
     setCouncilSelectMode(false);
     setSelectedCouncilIds([]);
     loadCouncils();
@@ -155,15 +154,17 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
     setTimeout(() => setSavedMsg(false), 1600);
   };
 
-  const handleClose = () => {
-    if (isDirty) { setShowUnsavedWarn(true); return; }
-    setDraft(null); setShowUnsavedWarn(false);
+  const handleForceClose = () => {
+    setDraft(null);
     onClose();
   };
 
-  const handleForceClose = () => {
-    setDraft(null); setShowUnsavedWarn(false);
-    onClose();
+  const handleClose = () => {
+    if (isDirty) {
+      setConfirmAction({ message: '저장하지 않은 변경사항이 있습니다.\n닫으시겠습니까?', run: handleForceClose });
+      return;
+    }
+    handleForceClose();
   };
 
   const handleAddProgram = async (catId: string) => {
@@ -309,7 +310,12 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
       <ProgramSidebar
         programs={programs} selectedId={selectedId} expandedIds={expandedIds} addingCatId={addingCatId} newName={newName}
         draggedId={draggedId} dragOverId={dragOverId}
-        onSelectProgram={prog => { onSelectId(prog.id); setDraft({ ...EMPTY_FORM(), ...prog }); setShowUnsavedWarn(false); }}
+        onSelectProgram={prog => {
+          if (prog.id === selectedId) return;
+          const go = () => { onSelectId(prog.id); setDraft({ ...EMPTY_FORM(), ...prog }); };
+          if (isDirty) setConfirmAction({ message: '저장하지 않은 변경사항이 있습니다.\n이동하시겠습니까?', run: go });
+          else go();
+        }}
         onQuickAdd={handleQuickAdd}
         onToggleExpand={toggleExpand}
         onStartAdding={catId => { setAddingCatId(catId); setNewName(''); setExpandedIds(prev => { const s = new Set(prev); s.add(catId); return s; }); }}
@@ -343,18 +349,6 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
             <ActionButton variant="primary">엑셀저장</ActionButton>
           </div>
         </div>
-
-        {/* 미저장 경고 */}
-        {showUnsavedWarn && (
-          <div style={{ background: '#fff7ed', borderBottom: '1px solid #fed7aa', padding: '10px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
-            <span style={{ fontSize: 15, color: '#c2410c', fontWeight: 600 }}>⚠️ 저장되지 않은 변경 사항이 있습니다!</span>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <ActionButton variant="primary" onClick={async () => { await handleSave(); handleForceClose(); }}>저장 후 닫기</ActionButton>
-              <ActionButton variant="warning" onClick={handleForceClose}>그냥 닫기</ActionButton>
-              <ActionButton variant="secondary" onClick={() => setShowUnsavedWarn(false)}>취소</ActionButton>
-            </div>
-          </div>
-        )}
 
         {/* 폼 본문 */}
         <div style={{ flex: 1, overflowY: 'auto', padding: 24, display: 'flex' }}>
