@@ -3,7 +3,7 @@ import { auth } from '../firebase';
 import { readData, writeData } from '../lib/storage';
 import { printSection } from '../lib/print';
 import type { Student, GradeInfo, StudentDetailExtra, CounselingRecord, HomeVisitRecord, TeacherRosterEntry, CaseConferenceRecord, ProcessLogRecord, MonitoringRecord } from '../types';
-import { loadTeacherRoster, upsertTeacherRosterEntry } from '../lib/teacherRoster';
+import { loadTeacherRoster, upsertTeacherRosterEntry, backfillGradeTeachers } from '../lib/teacherRoster';
 import { EMPTY_GRADE_INFO, EMPTY_DETAIL } from '../constants/student';
 import { cardS, type FullStudent } from './studentDetail/common';
 import { FamilyAfterSchoolSection, ComprehensiveAssessmentSection, StudentSummaryCard } from './studentDetail/AssessmentSection';
@@ -151,7 +151,19 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
       return;
     }
 
-    const found = allStudents.find(s => s.id === studentId) ?? null;
+    let found = allStudents.find(s => s.id === studentId) ?? null;
+    // 예전에 등록돼 담임교사가 비어 있는 학생은, 담임교사 명단에서 찾아 소급해 채우고 저장한다.
+    if (found) {
+      const baseGrade = found.currentGrade ?? (Number(found.grade) || 1);
+      const thisYear = new Date().getFullYear();
+      const { gradeData: filledGradeData, changed } = backfillGradeTeachers(
+        found.gradeData, roster, g => thisYear - (baseGrade - g),
+      );
+      if (changed) {
+        found = { ...found, gradeData: filledGradeData };
+        await writeData('students.json', allStudents.map(s => s.id === studentId ? found! : s));
+      }
+    }
     setRecord(found);
     setActiveGrade(found?.currentGrade ?? Number(found?.grade) ?? 1);
     setResources(allRes.filter(r => (r.userId === uid || r.userId === '') && r.studentId === studentId));

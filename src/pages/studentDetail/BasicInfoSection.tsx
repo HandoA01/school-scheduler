@@ -2,6 +2,8 @@ import React, { useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Users, ChevronDown } from 'lucide-react';
 import RemoveButton from '../../components/RemoveButton';
+import TeacherRosterEditor from '../../components/TeacherRosterEditor';
+import { computeHouseholdQualLabel } from '../../lib/householdQual';
 import type { Student, GradeInfo, FamilyMember, StudentDetailExtra, TeacherRosterEntry, HomeVisitRecord } from '../../types';
 import {
   cardS, inputS, labelS, thL, tdL, grayBoxS, formatPhone,
@@ -76,17 +78,13 @@ const sleepDuration = (bedTime: string, wakeTime: string): string => {
 // 담임교사 입력칸 — 클릭하면 표 오른쪽에 연도별 학년.반 담임 명단이 플라이아웃으로 뜬다.
 // 명단은 학교(사용자) 공용이라 여기서 고치면 다른 학생 화면에도 바로 반영됨.
 const TeacherCell: React.FC<{
-  grade: number; year: number; value: string; editable: boolean;
+  year: number; value: string; editable: boolean;
   onChange: (v: string) => void;
   roster: TeacherRosterEntry[];
   onRosterUpsert: (year: number, grade: number, cls: number, teacher: string) => void;
-}> = ({ grade, year, value, editable, onChange, roster, onRosterUpsert }) => {
+}> = ({ year, value, editable, onChange, roster, onRosterUpsert }) => {
   const [show, setShow] = useState(false);
   const [anchor, setAnchor] = useState({ top: 0, left: 0 });
-  const [newGrade, setNewGrade] = useState('');
-  const [newCls, setNewCls] = useState('');
-  const [newYear, setNewYear] = useState('');
-  const [extraYears, setExtraYears] = useState<number[]>([]);
   const wrapRef = useRef<HTMLDivElement>(null);
 
   const toggle = () => {
@@ -96,11 +94,6 @@ const TeacherCell: React.FC<{
     }
     setShow(p => !p);
   };
-
-  const rows = Array.from(new Set(roster.map(e => `${e.grade}-${e.cls}`)))
-    .map(k => { const [g, c] = k.split('-').map(Number); return { grade: g, cls: c }; })
-    .sort((a, b) => a.grade - b.grade || a.cls - b.cls);
-  const years = Array.from(new Set([year, ...roster.map(e => e.year), ...extraYears])).sort((a, b) => a - b);
 
   return (
     <div ref={wrapRef} style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 3 }}>
@@ -122,51 +115,7 @@ const TeacherCell: React.FC<{
               담임교사 명단
               <button onClick={() => setShow(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#999', display: 'flex' }}><X size={18} /></button>
             </div>
-            <table style={{ borderCollapse: 'collapse', fontSize: 15.5 }}>
-              <thead>
-                <tr>
-                  <th style={{ ...thL, minWidth: 57 }} />
-                  {years.map(y => <th key={y} style={{ ...thL, minWidth: 83 }}>{y}학년도</th>)}
-                </tr>
-              </thead>
-              <tbody>
-                {rows.length === 0 ? (
-                  <tr><td colSpan={years.length + 1} style={{ ...tdL, color: 'var(--text-muted)' }}>등록된 학급이 없습니다</td></tr>
-                ) : rows.map(r => (
-                  <tr key={`${r.grade}-${r.cls}`}>
-                    <td style={{ ...tdL, fontWeight: 700 }}>{r.grade}-{r.cls}</td>
-                    {years.map(y => {
-                      const t = roster.find(e => e.year === y && e.grade === r.grade && e.cls === r.cls)?.teacher ?? '';
-                      return (
-                        <td key={y} style={tdL}>
-                          <input key={`${y}-${r.grade}-${r.cls}-${t}`} defaultValue={t}
-                            onBlur={e => onRosterUpsert(y, r.grade, r.cls, e.target.value)}
-                            style={{ ...inputS, width: 73, textAlign: 'center', padding: '3px 6px', fontSize: 15.5 }} />
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <div style={{ display: 'flex', gap: 5, marginTop: 13, alignItems: 'center', flexWrap: 'wrap' }}>
-              <input value={newGrade} onChange={e => setNewGrade(e.target.value)} placeholder="학년" style={{ ...inputS, width: 57, fontSize: 15.5, padding: '4px 7px' }} />
-              <input value={newCls} onChange={e => setNewCls(e.target.value)} placeholder="반" style={{ ...inputS, width: 57, fontSize: 15.5, padding: '4px 7px' }} />
-              <button type="button" onClick={() => {
-                if (!newGrade || !newCls) return;
-                onRosterUpsert(year, Number(newGrade), Number(newCls), '');
-                setNewGrade(''); setNewCls('');
-              }} style={{ padding: '4px 10px', fontSize: 15, cursor: 'pointer', border: '1px dashed #E7E7ED', borderRadius: 6, background: '#fff', color: 'var(--text-muted)', fontFamily: 'inherit' }}>+ 학급 추가</button>
-            </div>
-            <div style={{ display: 'flex', gap: 5, marginTop: 8, alignItems: 'center' }}>
-              <input value={newYear} onChange={e => setNewYear(e.target.value)} placeholder="연도" style={{ ...inputS, width: 73, fontSize: 15.5, padding: '4px 7px' }} />
-              <button type="button" onClick={() => {
-                const y = Number(newYear);
-                if (!y || years.includes(y)) return;
-                setExtraYears(p => [...p, y]);
-                setNewYear('');
-              }} style={{ padding: '4px 10px', fontSize: 15, cursor: 'pointer', border: '1px dashed #E7E7ED', borderRadius: 6, background: '#fff', color: 'var(--text-muted)', fontFamily: 'inherit' }}>+ 연도 추가</button>
-            </div>
+            <TeacherRosterEditor roster={roster} onUpsert={onRosterUpsert} defaultYear={year} fontSize={15.5} />
           </div>
         </>,
         document.body
@@ -371,11 +320,12 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
                         ) : `${g}-${row.class ?? '—'}-${row.number ?? '—'}`}
                       </td>
                       <td style={tdL}>
-                        <TeacherCell grade={g} year={gradeYear(g)} value={row.teacher} editable={editMode}
+                        <TeacherCell year={gradeYear(g)} value={row.teacher} editable={editMode}
                           onChange={v => setGradeField(g, 'teacher', v)}
                           roster={teacherRoster} onRosterUpsert={onTeacherRosterUpsert} />
                       </td>
-                      <td style={tdL}>{row.householdQualification || cur.householdQual || '—'}</td>
+                      {/* 학생목록 표와 동일하게 축약 라벨(생계/의료/한부모 등)로 표시 — 렌더 시점 계산이라 기존 학생도 자동 반영 */}
+                      <td style={tdL}>{computeHouseholdQualLabel(row.householdQualification ? { ...cur, householdQual: row.householdQualification } : cur) || '—'}</td>
                     </tr>
                   );
                 })}

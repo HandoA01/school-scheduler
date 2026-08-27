@@ -1,5 +1,5 @@
 import { readData, writeData } from './storage';
-import type { TeacherRosterEntry } from '../types';
+import type { GradeInfo, TeacherRosterEntry } from '../types';
 
 // 학교(사용자) 공용 담임교사 명단 - 연도/학년/반 조합마다 담임 성명 하나를 저장해두고,
 // 학생세부정보에서 학년.반을 입력하면 여기서 자동으로 담임을 채워준다.
@@ -22,4 +22,23 @@ export async function upsertTeacherRosterEntry(
 
 export function findTeacherInRoster(roster: TeacherRosterEntry[], year: number, grade: number, cls: number): string {
   return roster.find(e => e.year === year && e.grade === grade && e.cls === cls)?.teacher ?? '';
+}
+
+// 학년·반은 있는데 담임교사가 비어 있는 (예전에 등록된) 학생의 gradeData를,
+// 담임교사 명단에서 찾은 값으로 소급해서 메워준다. 반 입력 시점엔 명단이 없었던
+// 학생도 이후 명단만 채우면 세부정보를 열 때 자동 반영되게 하기 위함.
+export function backfillGradeTeachers(
+  gradeData: Record<number, GradeInfo> | undefined,
+  roster: TeacherRosterEntry[],
+  gradeYear: (grade: number) => number,
+): { gradeData: Record<number, GradeInfo>; changed: boolean } {
+  const next: Record<number, GradeInfo> = { ...(gradeData ?? {}) };
+  let changed = false;
+  for (const [key, info] of Object.entries(next)) {
+    const g = Number(key);
+    if (info.teacher || info.class == null) continue;
+    const match = findTeacherInRoster(roster, gradeYear(g), g, info.class);
+    if (match) { next[g] = { ...info, teacher: match }; changed = true; }
+  }
+  return { gradeData: next, changed };
 }

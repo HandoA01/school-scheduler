@@ -11,12 +11,14 @@ import {
 import { normalizeSchool, normalizeRegion } from '../lib/normalize';
 import { toDateInput, todayDateInput } from '../lib/date';
 import { migrateRegionResources } from '../lib/regionResource';
+import { loadTeacherRoster, upsertTeacherRosterEntry } from '../lib/teacherRoster';
 import PageTitle from '../components/PageTitle';
 import ToggleSwitch from '../components/ToggleSwitch';
 import ActionButton from '../components/ActionButton';
 import ConfirmDialog from '../components/ConfirmDialog';
 import RegionSelect from '../components/RegionSelect';
-import type { UserProfile } from '../types';
+import TeacherRosterEditor from '../components/TeacherRosterEditor';
+import type { UserProfile, TeacherRosterEntry } from '../types';
 
 interface Props {
   profile: UserProfile;
@@ -73,9 +75,19 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
   const [scheduledDate, setScheduledDate] = useState(defaultScheduledDate());
   const [formError, setFormError]       = useState('');
 
+  const [teacherRoster, setTeacherRoster] = useState<TeacherRosterEntry[]>([]);
+
   useEffect(() => {
     getAutoLaunch().then(v => { setAutoLaunchState(v); setLoading(false); });
+    const uid = auth.currentUser?.uid;
+    if (uid) loadTeacherRoster(uid).then(setTeacherRoster);
   }, []);
+
+  const handleTeacherRosterUpsert = async (year: number, grade: number, cls: number, teacher: string) => {
+    const uid = auth.currentUser?.uid;
+    if (!uid) return;
+    setTeacherRoster(await upsertTeacherRosterEntry(uid, year, grade, cls, teacher));
+  };
 
   // 지금 로그인된 세션에도 바로 반영된다. 끄면 앱을 닫는 순간 로그인이 풀린다.
   const toggleAutoLogin = async (next: boolean) => {
@@ -270,6 +282,15 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
           </ActionButton>
           {saved && <span style={{ fontSize: 13, color: '#22c55e', fontWeight: 600 }}>저장되었습니다</span>}
         </div>
+      </div>
+
+      <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '16px 18px', marginTop: 16, maxWidth: 520 }}>
+        <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)', marginBottom: 4 }}>담임교사 명단</div>
+        <div style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 14 }}>
+          학년도·학년·반별 담임교사를 등록해두면, 학생세부정보에서 학년·반을 입력할 때 담임교사가 자동으로 채워집니다.
+          이미 등록된 학생도 세부정보를 열면 비어 있던 담임교사 칸이 명단 값으로 자동 반영됩니다.
+        </div>
+        <TeacherRosterEditor roster={teacherRoster} onUpsert={handleTeacherRosterUpsert} defaultYear={new Date().getFullYear()} />
       </div>
 
       <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '16px 18px', marginTop: 16, maxWidth: 520 }}>
