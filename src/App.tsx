@@ -16,7 +16,7 @@ import CouncilPage from "./pages/CouncilPage";
 import RegionResourcePage from "./pages/RegionResourcePage";
 import WelfareServiceStatusPage from "./pages/WelfareServiceStatusPage";
 import { useScheduleStore } from "./store/scheduleStore";
-import { useNavGuard } from "./store/navGuardStore";
+import { useNavGuard, isNavBlocked } from "./store/navGuardStore";
 import ConfirmDialog from "./components/ConfirmDialog";
 import { useZoomControl } from "./hooks/useZoomControl";
 import { completeApprovedHandovers, activateDueHandovers } from "./lib/handover";
@@ -42,7 +42,7 @@ function App() {
   const [pendingPage, setPendingPage] = useState<string | null>(null);
   const navigate = (page: string) => {
     if (page === activePage) return;
-    if (useNavGuard.getState().blocked) { setPendingPage(page); return; }
+    if (isNavBlocked()) { setPendingPage(page); return; }
     setActivePage(page);
   };
   const loadSchedules = useScheduleStore((state) => state.loadSchedules);
@@ -161,7 +161,7 @@ function App() {
       <div className="app-content">{renderPage()}</div>
       <ConfirmDialog open={pendingPage !== null} title="알림" confirmVariant="primary"
         message={'저장하지 않은 내용이 있습니다.\n이동하시겠습니까?'}
-        onConfirm={() => { useNavGuard.getState().setBlocked(false); if (pendingPage) setActivePage(pendingPage); setPendingPage(null); }}
+        onConfirm={() => { useNavGuard.getState().clearAll(); if (pendingPage) setActivePage(pendingPage); setPendingPage(null); }}
         onCancel={() => setPendingPage(null)} />
     </div>
   );

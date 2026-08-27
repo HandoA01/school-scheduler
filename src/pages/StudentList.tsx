@@ -18,6 +18,7 @@ import ActionButton from '../components/ActionButton';
 import SectionCard from '../components/SectionCard';
 import ConfirmDialog from '../components/ConfirmDialog';
 import ImportPreviewModal, { type ImportPreviewData } from '../components/student/ImportPreviewModal';
+import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 
 // 가구유형 필터키 → Student 필드명 매핑
 const WELFARE_FIELD_MAP: Record<string, string> = {
@@ -113,6 +114,8 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
   useEffect(() => { loadStudents(); }, []);
   const [editMode, setEditMode]   = useState(false);
   const [editDraft, setEditDraft] = useState<Student[]>([]);
+  // 인라인 표 편집 중이면 사이드바 이동 시 확인 팝업
+  useUnsavedGuard(editMode);
   const [editingIds, setEditingIds] = useState<Set<string>>(new Set());
   const [deleteMode, setDeleteMode] = useState(false);
   const [selectedForDelete, setSelectedForDelete] = useState<Set<string>>(new Set());

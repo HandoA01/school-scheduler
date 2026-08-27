@@ -25,7 +25,7 @@ import ActionButton from '../components/ActionButton';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { loadWelfareServiceItems, groupByCategory } from '../lib/welfareServiceItems';
 import { computeHouseholdQualLabel } from '../lib/householdQual';
-import { useNavGuard } from '../store/navGuardStore';
+import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 
 type PageTab = 'basic' | 'assessment' | 'caseconf' | 'plan' | 'midcheck' | 'eval';
 
@@ -205,8 +205,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
 
   // 저장 안 한 편집이 있으면 사이드바 이동 시 App이 확인 팝업을 띄우도록 등록
   const navDirty = editMode && JSON.stringify(draft) !== JSON.stringify(record);
-  const setNavBlocked = useNavGuard(s => s.setBlocked);
-  useEffect(() => { setNavBlocked(navDirty); return () => setNavBlocked(false); }, [navDirty, setNavBlocked]);
+  useUnsavedGuard(navDirty);
 
   // 학교 및 지역서비스 영역의 + 버튼으로 여는 추가 팝업.
   // 상담일지·자원연계 페이지와 같은 컴포넌트를 그대로 쓰고 저장 위치도 동일하다.

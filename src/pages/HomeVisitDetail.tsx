@@ -7,6 +7,7 @@ import CalendarPicker from '../components/CalendarPicker';
 import TimeRangePicker, { calcDuration } from '../components/TimeRangePicker';
 import ActionButton from '../components/ActionButton';
 import ConfirmDialog from '../components/ConfirmDialog';
+import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 import {
   AttachmentsField, HousingSection, SitePhotosField, BedtimeSection,
   AfterSchoolSection, MealSection, MealRatingChips, FamilySection, OpinionSection, ResultActionsSection,
@@ -65,6 +66,9 @@ function addressOf(s: Student): string {
 export default function HomeVisitDetail({ onClose, onSaved, students, allRecords, editingRecord }: Props) {
   const [form, setForm] = useState({ ...(editingRecord ?? EMPTY_HOME_VISIT_FORM) });
   const [saving, setSaving] = useState(false);
+
+  // 저장 안 한 편집이 있으면 사이드바 이동 시 확인 팝업
+  useUnsavedGuard(JSON.stringify(form) !== JSON.stringify({ ...(editingRecord ?? EMPTY_HOME_VISIT_FORM) }));
 
   const [searchQuery, setSearchQuery] = useState(editingRecord?.studentName ?? '');
   const [showDropdown, setShowDropdown] = useState(false);

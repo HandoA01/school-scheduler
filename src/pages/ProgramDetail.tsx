@@ -15,7 +15,7 @@ import BudgetCouncilCard from './programDetail/BudgetCouncilCard';
 import ParticipantsPanel from './programDetail/ParticipantsPanel';
 import StudentDetail from './StudentDetail';
 import QuickAddStudentModal from '../components/student/QuickAddStudentModal';
-import { useNavGuard } from '../store/navGuardStore';
+import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 import type { FullStudent } from './studentDetail/common';
 import ConfirmDialog from '../components/ConfirmDialog';
 
@@ -71,8 +71,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
   }, [draft, programs, selectedId]);
 
   // 저장 안 한 편집이 있으면 사이드바 이동 시 App이 확인 팝업을 띄우도록 등록
-  const setNavBlocked = useNavGuard(s => s.setBlocked);
-  useEffect(() => { setNavBlocked(isDirty); return () => setNavBlocked(false); }, [isDirty, setNavBlocked]);
+  useUnsavedGuard(isDirty);
 
   const set = <K extends keyof ProgramRecord>(key: K, value: ProgramRecord[K]) =>
     setDraft(prev => prev ? { ...prev, [key]: value } : prev);
