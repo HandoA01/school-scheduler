@@ -12,6 +12,11 @@ import {
   cardS, inputS, labelS, thL, tdL, grayBoxS, formatPhone, CardTitle, CheckCell, MealResolutionFields, WelfareServicePicker, SiblingPicker,
   type WelfareServiceCategoryGroup, type FullStudent,
 } from './common';
+import { computeHouseholdQualLabel } from '../../lib/householdQual';
+
+// 기본정보 영역의 학년 요약 표와 동일하게 맞춘 스타일 (좁은 가로 패딩)
+const thGradeS: React.CSSProperties = { ...thL, padding: '4px 3px' };
+const tdGradeS: React.CSSProperties = { ...tdL, padding: '4px 3px' };
 
 // 사정Assessment 드롭다운(가형/나형과 동일한 하늘색 알약 스타일)
 const pillSelectS: React.CSSProperties = { padding: '4px 10px', fontSize: 12.5, fontWeight: 600, border: 'none', borderRadius: 8, background: '#EFF4FF', color: '#2A6EF0', cursor: 'pointer', fontFamily: 'inherit', outline: 'none' };
@@ -293,10 +298,10 @@ export const StudentSummaryCard: React.FC<StudentSummaryCardProps> = ({
         <table style={{ borderCollapse: 'collapse', flex: '1 1 0', minWidth: 0, height: 'fit-content', border: '1px solid #E7E7ED' }}>
           <thead>
             <tr>
-              <th style={{ ...thL, width: 68 }} rowSpan={2}>학년도</th>
-              <th style={{ ...thL, width: 92 }} rowSpan={2}>학년·반·번호</th>
-              <th style={{ ...thL, width: 68 }} rowSpan={2}>담임교사</th>
-              <th style={{ ...thL, width: 68 }} rowSpan={2}>가구자격</th>
+              <th style={{ ...thGradeS, width: 52 }} rowSpan={2}>학년도</th>
+              <th style={{ ...thGradeS, width: 78 }} rowSpan={2}>학년·반·번호</th>
+              <th style={{ ...thGradeS, width: 58 }} rowSpan={2}>담임교사</th>
+              <th style={{ ...thGradeS, width: 52 }} rowSpan={2}>가구자격</th>
             </tr>
           </thead>
           <tbody>
@@ -304,10 +309,10 @@ export const StudentSummaryCard: React.FC<StudentSummaryCardProps> = ({
               const row = gradeData[g] ?? gd;
               return (
                 <tr key={g}>
-                  <td style={tdL}>{gradeYear(g)}</td>
-                  <td style={tdL}>{g}-{row.class ?? '—'}-{row.number ?? '—'}</td>
-                  <td style={tdL}>{row.teacher || '—'}</td>
-                  <td style={tdL}>{row.householdQualification || cur.householdQual || '—'}</td>
+                  <td style={tdGradeS}>{gradeYear(g)}</td>
+                  <td style={tdGradeS}>{g}-{row.class ?? '—'}-{row.number ?? '—'}</td>
+                  <td style={tdGradeS}>{row.teacher || '—'}</td>
+                  <td style={tdGradeS}>{computeHouseholdQualLabel(row.householdQualification ? { ...cur, householdQual: row.householdQualification } : cur) || '—'}</td>
                 </tr>
               );
             })}
