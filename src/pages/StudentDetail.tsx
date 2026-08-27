@@ -152,17 +152,22 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
     }
 
     let found = allStudents.find(s => s.id === studentId) ?? null;
-    // 예전에 등록돼 담임교사가 비어 있는 학생은, 담임교사 명단에서 찾아 소급해 채우고 저장한다.
     if (found) {
       const baseGrade = found.currentGrade ?? (Number(found.grade) || 1);
       const thisYear = new Date().getFullYear();
+      let dirty = false;
+
+      // 예전에 등록돼 담임교사가 비어 있는 학생은, 담임교사 명단에서 찾아 소급해 채운다.
       const { gradeData: filledGradeData, changed } = backfillGradeTeachers(
         found.gradeData, roster, g => thisYear - (baseGrade - g),
       );
-      if (changed) {
-        found = { ...found, gradeData: filledGradeData };
-        await writeData('students.json', allStudents.map(s => s.id === studentId ? found! : s));
-      }
+      if (changed) { found = { ...found, gradeData: filledGradeData }; dirty = true; }
+
+      // 관리유형 알약(현재 학년 role)이 학생목록 표의 관리유형 열에 반영되지 않은 기존 학생 보정
+      const curRole = found.gradeData?.[baseGrade]?.role ?? '';
+      if (curRole && found.manageType !== curRole) { found = { ...found, manageType: curRole }; dirty = true; }
+
+      if (dirty) await writeData('students.json', allStudents.map(s => s.id === studentId ? found! : s));
     }
     setRecord(found);
     setActiveGrade(found?.currentGrade ?? Number(found?.grade) ?? 1);
@@ -205,11 +210,17 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
       const now = new Date().toISOString().slice(0, 10);
       const curGrade = draft.currentGrade ?? activeGrade;
       const curGd = draft.gradeData?.[curGrade] ?? EMPTY_GRADE_INFO;
+      // 관리유형 알약(현재 학년 role)을 학생목록 표의 관리유형 열(flat manageType)에 반영한다.
+      // 알약을 이번에 바꿨거나 아직 관리유형이 비어 있을 때만 덮어써서, 목록에서 직접 입력한 값은 보존한다.
+      const curRole = curGd.role ?? '';
+      const prevCurRole = record?.gradeData?.[curGrade]?.role ?? '';
+      const syncManageType = curRole !== prevCurRole || !(draft.manageType ?? '');
       const merged: FullStudent = {
         ...draft,
         id: isNew ? `s${Date.now()}` : draft.id,
         contact: curGd.guardianPhone ?? '',
         studentPhone: curGd.studentPhone ?? '',
+        manageType: syncManageType ? curRole : (draft.manageType ?? ''),
         cls: curGd.class != null ? String(curGd.class) : (draft.cls ?? ''),
         num: curGd.number != null ? String(curGd.number) : (draft.num ?? ''),
         // 학생목록의 "현황요약" 열은 기본정보 영역 비고칸 내용을 그대로 보여준다
