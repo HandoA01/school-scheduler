@@ -170,13 +170,14 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
     const sel = [...selectedForDelete].map(id => records.find(r => r.id === id)).filter(Boolean) as RegionResourceRecord[];
     const blank = sel.filter(isBlankRow).length;
     const trash = sel.length - blank;
+    const affects = '\n같은 지역의 모든 담당자에게 영향을 줍니다.';
     if (blank === sel.length) {
-      return `선택한 자원 ${sel.length}건은 기관명·사업명이 입력되지 않아\n휴지통에 이동하지 않고 바로 삭제됩니다.`;
+      return `선택한 자원 ${sel.length}건은 기관명·사업명이 입력되지 않아\n휴지통에 이동하지 않고 바로 삭제됩니다.${affects}`;
     }
     if (blank === 0) {
-      return `선택한 자원 ${sel.length}건을 삭제할까요?\n휴지통으로 이동하며 30일 후 완전히 삭제됩니다.\n같은 지역의 모든 담당자에게 영향을 줍니다.`;
+      return `선택한 자원 ${sel.length}건을 삭제할까요?\n휴지통으로 이동하며 30일 후 완전히 삭제됩니다.${affects}`;
     }
-    return `선택한 ${sel.length}건 중 ${trash}건은 휴지통으로 이동(30일 후 완전 삭제)되고,\n${blank}건은 기관명·사업명이 없어 휴지통에 이동하지 않고 바로 삭제됩니다.`;
+    return `선택한 ${sel.length}건 중 ${trash}건은 휴지통으로 이동(30일 후 완전 삭제)되고,\n${blank}건은 기관명·사업명이 없어 휴지통에 이동하지 않고 바로 삭제됩니다.${affects}`;
   };
 
   if (!province || !region) {
