@@ -2,12 +2,16 @@ import React, { useEffect, useMemo, useState } from 'react';
 import PageTitle from '../components/PageTitle';
 import LabelBox from '../components/LabelBox';
 import SectionCard from '../components/SectionCard';
+import ActionButton from '../components/ActionButton';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { CheckBtn, SearchInput } from '../components/search/SearchControls';
 import RegionResourceTable from '../components/regionResource/RegionResourceTable';
+import RegionResourceTrashModal from '../components/regionResource/RegionResourceTrashModal';
 import { normalizeRegion, normalizeDistrictGu, normalizeDistrictDong } from '../lib/normalize';
 import {
-  subscribeRegionResources, addRegionResource, updateRegionResource, deleteRegionResource,
+  subscribeRegionResources, backfillRegionResourceProvince, purgeExpiredRegionResources,
+  addRegionResource, updateRegionResource, deleteRegionResource,
+  softDeleteRegionResource, restoreRegionResource,
 } from '../lib/regionResource';
 import { loadWelfareServiceItems, groupByCategory } from '../lib/welfareServiceItems';
 import { SERVICE_CATEGORY_OPTIONS } from '../constants/resource';
@@ -33,18 +37,32 @@ const inputS: React.CSSProperties = {
 };
 
 const RegionResourcePage: React.FC<Props> = ({ profile }) => {
+  const province = normalizeRegion(profile.province ?? '');
   const region = normalizeRegion(profile.region ?? '');
 
   const [records, setRecords] = useState<RegionResourceRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [subCategoryOptions, setSubCategoryOptions] = useState<{ label: string; items: string[] }[]>([]);
+  const [trashOpen, setTrashOpen] = useState(false);
 
   useEffect(() => {
-    if (!region) { setLoading(false); return; }
+    if (!province || !region) { setLoading(false); return; }
     setLoading(true);
-    const unsubRecs = subscribeRegionResources(region, list => { setRecords(list); setLoading(false); });
-    return () => { unsubRecs(); };
-  }, [region]);
+    let unsub = () => {};
+    let cancelled = false;
+    // province 필드가 없던 예전 기록을 먼저 이 도로 채운 뒤 구독한다.
+    backfillRegionResourceProvince(region, province).finally(() => {
+      if (cancelled) return;
+      unsub = subscribeRegionResources(province, region, list => { setRecords(list); setLoading(false); });
+    });
+    return () => { cancelled = true; unsub(); };
+  }, [province, region]);
+
+  const active = useMemo(() => records.filter(r => !r.deletedAt), [records]);
+  const trashed = useMemo(() => records.filter(r => r.deletedAt), [records]);
+
+  // 백엔드 스케줄러가 없어서, 페이지를 여는 사람이 만료된 휴지통 기록을 완전 삭제한다.
+  useEffect(() => { if (records.length) purgeExpiredRegionResources(records); }, [records]);
 
   // 구분(중분류) 선택지는 "필요 서비스 현황"에서 관리하는 항목을 그대로 재사용한다.
   useEffect(() => {
@@ -69,8 +87,8 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
   const [yearQuery, setYearQuery] = useState('');
 
   const districts = useMemo(
-    () => Array.from(new Set(records.map(r => r.districtGu).filter(Boolean))).sort(),
-    [records],
+    () => Array.from(new Set(active.map(r => r.districtGu).filter(Boolean))).sort(),
+    [active],
   );
   const toggleDistrict = (gu: string) => setExcludedDistricts(prev => {
     const next = new Set(prev);
@@ -78,7 +96,7 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
     return next;
   });
 
-  const filtered = useMemo(() => records.filter(r => {
+  const filtered = useMemo(() => active.filter(r => {
     // 아직 대분류를 안 고른 새 행은 필터와 무관하게 항상 보여준다
     if (r.majorCategory && !majorCategoryFilter.has(r.majorCategory)) return false;
     if (r.districtGu && excludedDistricts.has(r.districtGu)) return false;
@@ -86,7 +104,7 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
     if (authorQuery.trim() && !r.createdBy.includes(authorQuery.trim())) return false;
     if (yearQuery && !r.createdAt.startsWith(yearQuery)) return false;
     return true;
-  }), [records, majorCategoryFilter, excludedDistricts, orgQuery, authorQuery, yearQuery]);
+  }), [active, majorCategoryFilter, excludedDistricts, orgQuery, authorQuery, yearQuery]);
 
   // 상단 통계 (연도 기준)
   const now = new Date();
@@ -95,14 +113,14 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
   const nextMonth = thisMonth === 12 ? 1 : thisMonth + 1;
 
   const stats = useMemo(() => {
-    const newThisMonth = records.filter(r => {
+    const newThisMonth = active.filter(r => {
       const d = new Date(r.createdAt);
       return d.getFullYear() === year && d.getMonth() + 1 === thisMonth;
     }).length;
-    const availableThisMonth = records.filter(r => periodIncludesMonth(r.period, thisMonth)).length;
-    const availableNextMonth = records.filter(r => periodIncludesMonth(r.period, nextMonth)).length;
+    const availableThisMonth = active.filter(r => periodIncludesMonth(r.period, thisMonth)).length;
+    const availableNextMonth = active.filter(r => periodIncludesMonth(r.period, nextMonth)).length;
     return { newThisMonth, availableThisMonth, availableNextMonth };
-  }, [records, year, thisMonth, nextMonth]);
+  }, [active, year, thisMonth, nextMonth]);
 
   const yearOptions = useMemo(() => Array.from({ length: 10 }, (_, i) => String(year - i)), [year]);
 
@@ -113,8 +131,9 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
   const handleAddRow = async () => {
-    if (!region) return;
-    await addRegionResource(EMPTY_REGION_RESOURCE(region, profile.name));
+    if (!province || !region) return;
+    await addRegionResource(EMPTY_REGION_RESOURCE(province, region, profile.name));
+    setEditMode(true); // 추가하자마자 바로 입력할 수 있게 수정 모드로 전환
   };
 
   const handleCellChange = async (id: string, patch: Partial<RegionResourceRecord>) => {
@@ -135,18 +154,38 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
     if (next.has(id)) next.delete(id); else next.add(id);
     return next;
   });
+  // 기관명·사업명이 둘 다 비어 있으면(사실상 빈 행) 휴지통을 거치지 않고 바로 완전 삭제.
+  const isBlankRow = (r?: RegionResourceRecord) => !!r && !r.orgName.trim() && !r.projectName.trim();
+
   const deleteSelected = async () => {
-    await Promise.all([...selectedForDelete].map(id => deleteRegionResource(id)));
+    await Promise.all([...selectedForDelete].map(id => {
+      const r = records.find(x => x.id === id);
+      return isBlankRow(r) ? deleteRegionResource(id) : softDeleteRegionResource(id, profile.name);
+    }));
     setConfirmDeleteOpen(false);
     cancelDeleteMode();
   };
 
-  if (!region) {
+  const deleteMessage = () => {
+    const sel = [...selectedForDelete].map(id => records.find(r => r.id === id)).filter(Boolean) as RegionResourceRecord[];
+    const blank = sel.filter(isBlankRow).length;
+    const trash = sel.length - blank;
+    const affects = '\n같은 지역의 모든 담당자에게 영향을 줍니다.';
+    if (blank === sel.length) {
+      return `선택한 자원 ${sel.length}건은 기관명·사업명이 입력되지 않아\n휴지통에 이동하지 않고 바로 삭제됩니다.${affects}`;
+    }
+    if (blank === 0) {
+      return `선택한 자원 ${sel.length}건을 삭제할까요?\n휴지통으로 이동하며 30일 후 완전히 삭제됩니다.${affects}`;
+    }
+    return `선택한 ${sel.length}건 중 ${trash}건은 휴지통으로 이동(30일 후 완전 삭제)되고,\n${blank}건은 기관명·사업명이 없어 휴지통에 이동하지 않고 바로 삭제됩니다.${affects}`;
+  };
+
+  if (!province || !region) {
     return (
       <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
         <PageTitle title="지역 공유자원" breadcrumb={['네트워크', '지역 공유자원']} />
         <div style={{ marginTop: 40, textAlign: 'center', color: 'var(--text-muted)', fontSize: 14 }}>
-          내 프로필에 지역 정보가 없어 지역 공유자원을 불러올 수 없습니다. 설정 화면에서 지역을 입력해주세요.
+          내 프로필에 지역 정보(도/시)가 없어 지역 공유자원을 불러올 수 없습니다. 설정 화면에서 지역을 입력해주세요.
         </div>
       </div>
     );
@@ -154,9 +193,13 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
 
   return (
     <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
-      <PageTitle title="지역 공유자원" breadcrumb={['네트워크', '지역 공유자원']} />
+      <PageTitle title="지역 공유자원" breadcrumb={['네트워크', '지역 공유자원']} actions={
+        <ActionButton variant="secondary" onClick={() => setTrashOpen(true)}>
+          휴지통{trashed.length > 0 ? ` (${trashed.length})` : ''}
+        </ActionButton>
+      } />
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.3fr', gap: 16, marginTop: 16, marginBottom: 16, alignItems: 'start' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.3fr', gap: 16, marginTop: 16, marginBottom: 16, alignItems: 'stretch' }}>
         {/* 왼쪽: 연도별 통계 */}
         <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '12px 14px 16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
@@ -225,7 +268,6 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
       ) : (
         <RegionResourceTable
           rows={filtered}
-          majorCategoryOptions={SERVICE_CATEGORY_OPTIONS}
           subCategoryOptions={subCategoryOptions}
           editMode={editMode}
           onToggleEdit={() => setEditMode(p => !p)}
@@ -240,9 +282,16 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
         />
       )}
       <ConfirmDialog open={confirmDeleteOpen} title="지역 공유자원"
-        message={`선택한 자원 ${selectedForDelete.size}건을 삭제할까요?\n같은 지역의 모든 담당자에게 영향을 줍니다.`}
+        message={deleteMessage()}
         onConfirm={deleteSelected}
         onCancel={() => setConfirmDeleteOpen(false)} />
+      {trashOpen && (
+        <RegionResourceTrashModal
+          rows={trashed}
+          onRestore={id => restoreRegionResource(id)}
+          onClose={() => setTrashOpen(false)}
+        />
+      )}
     </div>
   );
 };
