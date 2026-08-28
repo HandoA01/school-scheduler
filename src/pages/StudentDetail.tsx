@@ -217,14 +217,34 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
   const [addCounselingOpen, setAddCounselingOpen] = useState(false);
   const [addResource, setAddResource] = useState<ResourceRecord | null>(null);
 
+  // 학생 세부정보에서 연 팝업이므로 보고 있는 학생을 미리 채워 둔다.
+  // 학년·반·번호는 저장 로직(handleSave)과 같이 "현재 학년" 기준으로 묶어,
+  // 지난 학년 탭을 열어 둔 채 추가해도 서로 다른 학년의 값이 섞이지 않게 한다.
+  // 조회 화면이 그려진 뒤(= cur 확정 후) 호출되므로 훅이 아니라 일반 함수로 둔다
+  const buildStudentSnapshot = () => {
+    // 아직 저장 전인 신규 학생은 학생목록에 없어 기록을 연결할 수 없으므로 채우지 않는다
+    if (!cur || isNew) return null;
+    const curGrade = cur.currentGrade ?? activeGrade;
+    const curGd = cur.gradeData?.[curGrade] ?? EMPTY_GRADE_INFO;
+    return {
+      studentId: studentId ?? '',
+      name: cur.name ?? '',
+      grade: String(curGrade ?? cur.grade ?? ''),
+      cls: curGd.class != null ? String(curGd.class) : (cur.cls ?? ''),
+      num: curGd.number != null ? String(curGd.number) : (cur.num ?? ''),
+      householdQual: cur.householdQual ?? '',
+    };
+  };
+
   const openAddResource = () => {
     const uid = auth.currentUser?.uid;
-    if (!uid || !cur) return;
+    const snap = buildStudentSnapshot();
+    if (!uid || !snap) return;
     setAddResource({
       ...EMPTY_RESOURCE_FORM(), id: `res-${Date.now()}`, userId: uid,
-      studentId: studentId ?? '', name: cur.name ?? '',
-      grade: String(cur.currentGrade ?? cur.grade ?? ''), cls: String(gd?.class ?? cur.cls ?? ''),
-      householdQual: cur.householdQual ?? '',
+      studentId: snap.studentId, name: snap.name,
+      grade: snap.grade, cls: snap.cls,
+      householdQual: snap.householdQual,
     } as ResourceRecord);
   };
 
@@ -746,6 +766,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
           onSaved={() => { setAddCounselingOpen(false); load(); }}
           allRecords={counseling}
           students={studentDirectory}
+          initialStudent={buildStudentSnapshot() ?? undefined}
         />
       )}
 

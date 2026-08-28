@@ -15,10 +15,11 @@ interface Props {
   onCreated?: (student: FullStudent) => void; // 빠른 추가로 새로 만든 학생 (부모 목록에 병합용)
   placeholder?: string;
   disabled?: boolean;
+  initialQuery?: string;                 // 이미 정해진 학생이 있을 때 검색칸에 이름을 채워 둔다
 }
 
-const StudentSearchAdd: React.FC<Props> = ({ students, excludeIds = [], onPick, onCreated, placeholder = '이름 검색...', disabled }) => {
-  const [query, setQuery] = useState('');
+const StudentSearchAdd: React.FC<Props> = ({ students, excludeIds = [], onPick, onCreated, placeholder = '이름 검색...', disabled, initialQuery = '' }) => {
+  const [query, setQuery] = useState(initialQuery);
   const [open, setOpen] = useState(false);
   const [quickAdd, setQuickAdd] = useState(false);
   // 이 창에서 방금 추가한 학생 - 부모 목록이 갱신되기 전까지 검색에 함께 노출
