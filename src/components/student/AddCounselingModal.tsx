@@ -301,7 +301,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
           <div style={{ background: '#fff', borderRadius: 14, padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: 20 }}>
 
             {/* 학생명 검색 + 상담대상 + 대상상세 */}
-            <div style={{ display: 'grid', gridTemplateColumns: '0.49fr 1.15fr 0.85fr', gap: 12 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '0.6fr 1.15fr 0.85fr', gap: 12 }}>
               <div ref={searchRef}>
                 <label style={lS}><span style={{ color: '#e11d48' }}>*</span> 이름</label>
                 {viewingRecord ? (
