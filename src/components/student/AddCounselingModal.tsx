@@ -203,9 +203,20 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
     }));
   };
 
+  // 상담대상이 학생본인/보호자면 학생 명단에서 골라야 하고, 교사·유관기관·기타면 학생과
+  // 무관한 상담(사업·프로그램 안내 등)이라 이름을 자유 입력한다.
+  const relationNeedsStudent = (rel?: string) => !rel || rel === '학생본인' || rel === '보호자';
+  const studentMode = relationNeedsStudent(form.relations[0]);
+
   // 상담대상은 중복 선택 없이 하나만 고를 수 있음 (같은 걸 다시 누르면 선택 해제)
   const toggleRelation = (key: string) => {
-    setForm(prev => ({ ...prev, relations: prev.relations.includes(key) ? [] : [key] }));
+    setForm(prev => {
+      const relations = prev.relations.includes(key) ? [] : [key];
+      // 비학생 대상으로 바꾸면 학년·반·번호는 의미가 없으므로 비운다
+      return relationNeedsStudent(relations[0])
+        ? { ...prev, relations }
+        : { ...prev, relations, grade: '', classNum: '', number: '' };
+    });
   };
 
   // 피커 열림 상태
@@ -215,12 +226,13 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
   // 저장 검증 + 실제 쓰기. 성공하면 true.
   const saveToStorage = async (): Promise<boolean> => {
     if (!form.studentName || !form.date) { setValidationAlert('날짜와 이름은 필수입니다.'); return false; }
-    if (!students.some(s => s.name === form.studentName)) {
+    // relations가 비어있으면 상담일지 목록 필터에서 걸러져 저장은 됐는데 안 보이는 것처럼 느껴짐 - 필수값으로 막는다
+    if (form.relations.length === 0) { setValidationAlert('상담대상을 선택해주세요.'); return false; }
+    // 학생본인/보호자 상담일 때만 학생 명단에 있는 이름이어야 한다. 교사·유관기관·기타는 자유 입력 허용.
+    if (studentMode && !students.some(s => s.name === form.studentName)) {
       setValidationAlert('학생정보에 등록되지 않은 학생입니다.\n학생 검색 목록에서 학생을 선택해주세요.');
       return false;
     }
-    // relations가 비어있으면 상담일지 목록 필터에서 걸러져 저장은 됐는데 안 보이는 것처럼 느껴짐 - 필수값으로 막는다
-    if (form.relations.length === 0) { setValidationAlert('상담대상을 선택해주세요.'); return false; }
     const uid = auth.currentUser?.uid;
     if (!uid) return false;
     setSaving(true);
@@ -291,13 +303,16 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
             {/* 학생명 검색 + 상담대상 + 대상상세 */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.25fr 0.55fr', gap: 20 }}>
               <div ref={searchRef}>
-                <label style={lS}><span style={{ color: '#e11d48' }}>*</span> 학생명</label>
+                <label style={lS}><span style={{ color: '#e11d48' }}>*</span> 이름</label>
                 {viewingRecord ? (
                   <div style={iS}>{form.studentName || '—'}</div>
-                ) : (
+                ) : studentMode ? (
                   <StudentSearchAdd students={students} onPick={selectStudent} placeholder="이름으로 검색"
                     initialQuery={form.studentName}
                     onCreated={s => setExtraStudents(prev => [...prev, s])} />
+                ) : (
+                  <input value={form.studentName} onChange={e => set('studentName', e.target.value)}
+                    placeholder="상담한 사람 이름" style={iS} />
                 )}
                 {form.studentName && (
                   <div style={{ marginTop: 6, fontSize: 14, color: '#3b5bdb', fontWeight: 600 }}>
