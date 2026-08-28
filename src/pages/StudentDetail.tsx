@@ -238,7 +238,8 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
   // 참여자는 실제로 회의에 참석한 사람만 담는다(대상 학생은 subjectStudentId로 따로 저장)
   const [confParticipantIds, setConfParticipantIds] = useState<string[]>([]);
   const [confParticipantAdults, setConfParticipantAdults] = useState<string[]>([]);
-  useEffect(() => { setConfParticipantIds(studentId ? [studentId] : []); setConfParticipantAdults([]); }, [studentId]);
+  // 학생이 바뀌면 입력 중이던 참여자를 비운다. 대상 학생은 subjectStudentId로 따로 저장되므로 여기 넣지 않는다
+  useEffect(() => { setConfParticipantIds([]); setConfParticipantAdults([]); }, [studentId]);
 
   // 역할이 없는데 역할 전용 탭이 열려 있으면 기본정보로 되돌린다.
   // 탭 노출 조건과 같은 값(수정 중이면 draft)을 봐야 한다. record만 보면
