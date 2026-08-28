@@ -97,6 +97,12 @@ const CalendarPicker: React.FC<Props> = ({ value, onChange, style, placeholder, 
   const daysInMonth = new Date(vy, vm + 1, 0).getDate();
   const firstDay = new Date(vy, vm, 1).getDay();
 
+  // 연도 드롭다운: 올해 ±5년, 단 현재 보고 있는 연도는 범위를 벗어나도 항상 포함
+  const nowY = today.getFullYear();
+  const yStart = Math.min(nowY - 5, vy);
+  const yEnd = Math.max(nowY + 5, vy);
+  const yearOptions = Array.from({ length: yEnd - yStart + 1 }, (_, i) => yStart + i);
+
   const getState = (day: number) => {
     const d = new Date(vy, vm, day);
     d.setHours(0, 0, 0, 0);
@@ -148,10 +154,19 @@ const CalendarPicker: React.FC<Props> = ({ value, onChange, style, placeholder, 
           boxShadow: '0 6px 24px rgba(0,0,0,0.13)', border: '1px solid #E7E7ED',
           width: 268, userSelect: 'none', fontFamily: 'inherit'
         }}>
-          {/* 월 네비 */}
+          {/* 월 네비 — 연/월을 드롭다운으로 바로 점프 */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
             <button onClick={prevM} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 17, color: '#6B7280', padding: '2px 8px', lineHeight: 1 }}>{'<'}</button>
-            <span style={{ fontWeight: 700, fontSize: 16, color: '#1a1a2e' }}>{vy}년 {vm + 1}월</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+              <select value={vy} onChange={e => { e.stopPropagation(); setVy(Number(e.target.value)); }}
+                style={{ fontWeight: 700, fontSize: 15, color: '#1a1a2e', border: '1px solid #E7E7ED', borderRadius: 6, padding: '2px 4px', background: '#fff', fontFamily: 'inherit', cursor: 'pointer' }}>
+                {yearOptions.map(y => <option key={y} value={y}>{y}년</option>)}
+              </select>
+              <select value={vm} onChange={e => { e.stopPropagation(); setVm(Number(e.target.value)); }}
+                style={{ fontWeight: 700, fontSize: 15, color: '#1a1a2e', border: '1px solid #E7E7ED', borderRadius: 6, padding: '2px 4px', background: '#fff', fontFamily: 'inherit', cursor: 'pointer' }}>
+                {Array.from({ length: 12 }, (_, i) => <option key={i} value={i}>{i + 1}월</option>)}
+              </select>
+            </div>
             <button onClick={nextM} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 17, color: '#6B7280', padding: '2px 8px', lineHeight: 1 }}>{'>'}</button>
           </div>
           {/* 요일 헤더 */}

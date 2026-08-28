@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { Student } from '../types';
 import { CATEGORIES, isWelfare, getComputedStatus } from '../constants/program';
 import type { ProgramRecord } from '../constants/program';
@@ -11,7 +11,55 @@ interface Props {
   students: Student[];
   onSelectProgram: (id: string) => void;
   onOpenDetail: () => void;
+  onCopyProgram: (sourceId: string, year: string) => void;
 }
+
+// 프로그램 상세정보 버튼 옆의 "복사" — 기존 프로그램을 골라 다음 년도용으로 복제한다.
+const CopyProgramButton: React.FC<{ programs: ProgramRecord[]; onCopy: (id: string, year: string) => void }> = ({ programs, onCopy }) => {
+  const [open, setOpen] = useState(false);
+  const [sourceId, setSourceId] = useState('');
+  const [year, setYear] = useState(String(new Date().getFullYear() + 1));
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const h = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener('mousedown', h);
+    return () => document.removeEventListener('mousedown', h);
+  }, [open]);
+
+  const catLabel = (id: string) => CATEGORIES.find(c => c.id === id)?.label ?? '';
+  const submit = () => {
+    if (!sourceId || !year.trim()) return;
+    onCopy(sourceId, year.trim());
+    setOpen(false);
+    setSourceId('');
+  };
+
+  return (
+    <div ref={ref} style={{ position: 'relative' }}>
+      <ActionButton variant="secondary" onClick={() => setOpen(o => !o)}>복사</ActionButton>
+      {open && (
+        <div style={{ position: 'absolute', top: '100%', right: 0, marginTop: 6, zIndex: 200, background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, boxShadow: '0 6px 24px rgba(0,0,0,0.13)', padding: 14, width: 280 }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', marginBottom: 8 }}>프로그램 복사</div>
+          <label style={{ fontSize: 12, color: 'var(--text-muted)' }}>복사할 프로그램</label>
+          <select value={sourceId} onChange={e => setSourceId(e.target.value)}
+            style={{ width: '100%', margin: '4px 0 10px', padding: '7px 8px', border: '1px solid #E7E7ED', borderRadius: 7, fontSize: 13, fontFamily: 'inherit', outline: 'none', background: '#fff' }}>
+            <option value="">선택</option>
+            {programs.map(p => <option key={p.id} value={p.id}>[{catLabel(p.categoryId)}] {p.name}</option>)}
+          </select>
+          <label style={{ fontSize: 12, color: 'var(--text-muted)' }}>복사본 년도</label>
+          <input value={year} inputMode="numeric" onChange={e => setYear(e.target.value.replace(/[^0-9]/g, ''))}
+            style={{ width: '100%', margin: '4px 0 12px', padding: '7px 8px', border: '1px solid #E7E7ED', borderRadius: 7, fontSize: 13, fontFamily: 'inherit', outline: 'none' }} />
+          <ActionButton variant="primary" onClick={submit} disabled={!sourceId || !year.trim()} style={{ width: '100%', justifyContent: 'center' }}>복사</ActionButton>
+          <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 8, lineHeight: 1.5 }}>
+            프로그램명·구분·운영회기·메모·예산만 복사됩니다.
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
 
 const ovTh: React.CSSProperties = {
   padding: '8px 12px', background: '#F4F6FA', border: '1px solid #E7E7ED',
@@ -28,7 +76,7 @@ const parseDate = (s: string): Date | null => {
   return isNaN(d.getTime()) ? null : d;
 };
 
-const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram, onOpenDetail }) => {
+const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram, onOpenDetail, onCopyProgram }) => {
   const ovMonth = (new Date().getMonth() + 1).toString();
   const filterCats: Record<string, boolean> = { '프로그램': true, '사례관리': true, '네트워크': true, '운영지원': true };
   const filterStatus: Record<string, boolean> = { '진행중': true, '계획중': true, '종료': false };
@@ -75,6 +123,7 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram,
         actions={
           <>
             <ActionButton variant="secondary" onClick={onOpenDetail}>프로그램 상세정보</ActionButton>
+            <CopyProgramButton programs={programs} onCopy={onCopyProgram} />
             <CalendarPicker align="right" value={periodFilter} onChange={setPeriodFilter} placeholder="기간 선택"
               style={{ width: 190, padding: '7px 12px', border: '1px solid #E7E7ED', borderRadius: 8, fontSize: 14, color: 'var(--text)', background: '#fff', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
           </>

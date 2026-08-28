@@ -2,9 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { readData, writeData } from '../lib/storage';
 import { auth } from '../firebase';
 import type { Student } from '../types';
+import { EMPTY_FORM, CASE_SEED_KEY, CASE_SEED_NAME } from '../constants/program';
 import type { ProgramRecord, CouncilRecord } from '../constants/program';
 import ProgramOverview from './ProgramOverview';
 import ProgramDetail from './ProgramDetail';
+
+type ProgramSeed = { userId: string; key: string };
 
 const ProgramManagePage: React.FC = () => {
   const [programs, setPrograms] = useState<ProgramRecord[]>([]);
@@ -17,12 +20,25 @@ const ProgramManagePage: React.FC = () => {
     const loadData = async () => {
       const uid = auth.currentUser?.uid;
       if (!uid) return;
-      const [allProgs, allStudents] = await Promise.all([
+      const [allProgs, allStudents, seeds] = await Promise.all([
         readData<ProgramRecord>('programs.json'),
         readData<Student & { userId: string }>('students.json'),
+        readData<ProgramSeed>('programSeeds.json'),
       ]);
-      setPrograms(allProgs.filter(p => p.userId === uid || p.userId === ''));
+      let mine = allProgs.filter(p => p.userId === uid || p.userId === '');
       setStudents(allStudents.filter(s => s.userId === uid || s.userId === ''));
+
+      // 계정당 1회: 사례관리에 "맞춤형 통합사례관리" 기본 항목을 넣어준다 (지우면 다시 안 생김)
+      if (!seeds.some(s => s.userId === uid && s.key === CASE_SEED_KEY)) {
+        const seedProg: ProgramRecord = {
+          ...EMPTY_FORM(), id: `prog-seed-${CASE_SEED_KEY}-${Date.now()}`,
+          categoryId: 'cat-case', userId: uid, name: CASE_SEED_NAME,
+        };
+        mine = [...mine, seedProg];
+        await writeData('programs.json', [...allProgs, seedProg]);
+        await writeData('programSeeds.json', [...seeds, { userId: uid, key: CASE_SEED_KEY }]);
+      }
+      setPrograms(mine);
 
       // 예전에 프로그램 안에 중첩되어 저장되던 협의회 기록을 전역 councils.json으로 1회 이관
       const existingCouncils = await readData<CouncilRecord & { userId: string }>('councils.json');
@@ -51,6 +67,24 @@ const ProgramManagePage: React.FC = () => {
     loadData();
   }, []);
 
+  // 프로그램 목록에서 기존 프로그램을 복제한다. 다음 년도용으로 다시 쓰기 위한 것이라
+  // 이름·구분·운영회기·메모·예산만 가져오고 나머지(운영기간·집행·출석·결과 등)는 비운다.
+  const handleCopyProgram = async (sourceId: string, year: string) => {
+    const uid = auth.currentUser?.uid;
+    if (!uid) return;
+    const src = programs.find(p => p.id === sourceId);
+    if (!src) return;
+    const copy: ProgramRecord = {
+      ...EMPTY_FORM(), id: `prog-${Date.now()}`, categoryId: src.categoryId, userId: uid,
+      name: src.name, division: src.division,
+      operationSessions: src.operationSessions, memo: src.memo, budget: src.budget,
+      year: year || new Date().getFullYear().toString(),
+    };
+    const all = await readData<ProgramRecord>('programs.json');
+    await writeData('programs.json', [...all, copy]);
+    setPrograms([...programs, copy]);
+  };
+
   return (
     <div style={{ display: 'flex', height: '100%', background: '#F4F6FA', overflow: 'hidden' }}>
       {view === 'detail' ? (
@@ -69,6 +103,7 @@ const ProgramManagePage: React.FC = () => {
           students={students}
           onSelectProgram={id => { setSelectedId(id); setView('detail'); }}
           onOpenDetail={() => setView('detail')}
+          onCopyProgram={handleCopyProgram}
         />
       )}
     </div>
