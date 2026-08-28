@@ -415,6 +415,12 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
               <textarea value={form.content} onChange={e => set('content', e.target.value)}
                 style={{ ...iS, minHeight: 180, resize: 'vertical', lineHeight: 1.6 }} />
             </div>
+
+            {/* 비고 */}
+            <div>
+              <label style={lS}>비고</label>
+              <input value={form.note} onChange={e => set('note', e.target.value)} style={iS} />
+            </div>
           </div>
 
           {/* 우측 최근 상담일지 */}
