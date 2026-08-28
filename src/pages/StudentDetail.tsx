@@ -55,13 +55,6 @@ export const EMPTY_NEW_STUDENT = (): FullStudent => ({
 });
 
 // 사례관리(W'er/Agt) 또는 프로그램관리(PM) 역할이 선택된 경우에만 사례회의/계획/중간점검/평가 탭 노출
-// 모든 탭은 같은 높이를 쓴다. 높이는 가장 긴 라벨(모니터링·중간점검)이
-// 세로쓰기로 들어가는 크기 기준이며, 묶음 전체가 화면보다 길어지면
-// scale로 줄여서 아래쪽 탭이 화면 밖으로 밀리지 않게 한다.
-const TAB_HEIGHT = 190;
-const TAB_GAP    = 7;
-const TAB_TOP    = 70;
-const TAB_BOTTOM = 14;
 const BASE_PAGE_TABS: Array<{ key: PageTab; label: string }> = [
   { key: 'basic', label: '기본정보' },
   { key: 'assessment', label: '사정' },
@@ -99,25 +92,6 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
   const flushTimer = useRef<number | undefined>(undefined);
   const pendingRecord = useRef<FullStudent | null>(null);
   const cancelPendingFlush = () => { clearTimeout(flushTimer.current); pendingRecord.current = null; };
-
-  // 탭 묶음이 화면보다 길면 비율을 유지한 채 줄인다.
-  // offsetHeight는 transform의 영향을 받지 않으므로 축소 전 원래 높이를 그대로 준다.
-  const tabStripRef = useRef<HTMLDivElement>(null);
-  const [tabScale, setTabScale] = useState(1);
-  useEffect(() => {
-    const el = tabStripRef.current;
-    if (!el) return;
-    const fit = () => {
-      const avail = window.innerHeight - TAB_TOP - TAB_BOTTOM;
-      if (el.offsetHeight > 0) setTabScale(Math.min(1, avail / el.offsetHeight));
-    };
-    fit();
-    // 역할 선택으로 탭 개수가 바뀔 때도 다시 계산된다
-    const ro = new ResizeObserver(fit);
-    ro.observe(el);
-    window.addEventListener('resize', fit);
-    return () => { ro.disconnect(); window.removeEventListener('resize', fit); };
-  }, [loading, record]);
 
   const [activeGrade, setActiveGrade]     = useState(1);
   const [familyTab, setFamilyTab]         = useState('가족관계');
@@ -568,21 +542,8 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
 
   return (
     <div style={{ position: 'fixed', top: 0, left: 'var(--sidebar-width)', right: 0, bottom: 0, background: 'var(--bg)', zIndex: 100, overflowY: 'auto', scrollbarGutter: 'stable' }}>
-      <div ref={tabStripRef} style={{ position: 'fixed', top: TAB_TOP, right: 12, zIndex: -1, display: 'flex', flexDirection: 'column', gap: TAB_GAP, transform: `scale(${tabScale})`, transformOrigin: 'top right' }}>
-        {(gd.role ? [...BASE_PAGE_TABS, ...ROLE_PAGE_TABS] : BASE_PAGE_TABS).map(t => (
-          <button key={t.key} onClick={() => setPageTab(t.key)} style={{
-            writingMode: 'vertical-rl', textOrientation: 'upright', letterSpacing: 2,
-            padding: '16px 6px', height: TAB_HEIGHT, flexShrink: 0, border: 'none', borderRadius: '0 10px 10px 0',
-            fontSize: 15, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer',
-            background: pageTab === t.key ? '#2A6EF0' : '#C7CBD6',
-            color: pageTab === t.key ? '#fff' : '#5b6270',
-          }}>
-            {t.label}
-          </button>
-        ))}
-      </div>
-      <div id="student-detail-print-area" style={{ padding: '24px 40px 20px 28px', pointerEvents: 'none' }}>
-        <div style={{ display: 'flex', flexDirection: 'column', flexShrink: 0, height: 60, boxSizing: 'border-box', pointerEvents: 'auto' }}>
+      <div id="student-detail-print-area" style={{ padding: '24px 28px 20px 28px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', flexShrink: 0, height: 60, boxSizing: 'border-box' }}>
           <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
             <span onClick={handleClose} style={{ fontSize: 22, fontWeight: 700, color: 'var(--text)', cursor: 'pointer', lineHeight: 1 }}>{isNew ? '학생 신규입력' : '학생세부정보'}</span>
             <span style={{ fontSize: 14, color: 'var(--text-muted)', marginLeft: 12, lineHeight: 1 }}>
@@ -605,11 +566,29 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
               <ActionButton variant="secondary" onClick={handleClose}>닫기</ActionButton>
             </div>
           </div>
-          <div style={{ height: 1, background: 'var(--border)' }} />
+        </div>
+
+        {/* 탭 - 머리말 바로 아래 가로줄. 선택한 탭이 아래 본문과 이어져 보이도록 밑선을 끊는다 */}
+        <div style={{ display: 'flex', gap: 4, borderBottom: '1px solid var(--border)' }}>
+          {(gd.role ? [...BASE_PAGE_TABS, ...ROLE_PAGE_TABS] : BASE_PAGE_TABS).map(t => {
+            const on = pageTab === t.key;
+            return (
+              <button key={t.key} onClick={() => setPageTab(t.key)} style={{
+                padding: '10px 22px', marginBottom: -1, cursor: 'pointer', fontFamily: 'inherit',
+                fontSize: 14, fontWeight: 700, whiteSpace: 'nowrap',
+                border: '1px solid var(--border)', borderBottomColor: on ? 'var(--card-bg, #fff)' : 'var(--border)',
+                borderRadius: '10px 10px 0 0',
+                background: on ? 'var(--card-bg, #fff)' : '#EFF1F5',
+                color: on ? '#2A6EF0' : 'var(--text-muted)',
+              }}>
+                {t.label}
+              </button>
+            );
+          })}
         </div>
 
         {pageTab === 'basic' && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gridAutoRows: 'auto', gap: 14, marginTop: 12, pointerEvents: 'auto' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gridAutoRows: 'auto', gap: 14, marginTop: 12 }}>
 
           <BasicInfoCard
             cur={cur} detail={detail} editMode={editMode} isNew={isNew} studentId={studentId} studentDirectory={studentDirectory} welfareCategories={welfareCategories}
@@ -635,7 +614,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
         )}
 
         {pageTab === 'assessment' && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gridAutoRows: 'auto', gap: 14, marginTop: 12, pointerEvents: 'auto' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gridAutoRows: 'auto', gap: 14, marginTop: 12 }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <StudentSummaryCard
                 detail={detail} editMode setDetail={autoDetail} cur={cur} gd={gd} age={age}
@@ -654,7 +633,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
         )}
 
         {pageTab === 'plan' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 12, pointerEvents: 'auto' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 12 }}>
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gap: 14 }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                 <StudentSummaryCard
@@ -686,7 +665,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
         )}
 
         {pageTab === 'midcheck' && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gap: 14, marginTop: 12, pointerEvents: 'auto' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gap: 14, marginTop: 12 }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <StudentSummaryCard
                 detail={detail} editMode setDetail={autoDetail} cur={cur} gd={gd} age={age}
@@ -708,7 +687,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
         )}
 
         {pageTab === 'eval' && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gap: 14, marginTop: 12, pointerEvents: 'auto' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gap: 14, marginTop: 12 }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <StudentSummaryCard
                 detail={detail} editMode setDetail={autoDetail} cur={cur} gd={gd} age={age}
@@ -726,7 +705,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
         )}
 
         {pageTab === 'caseconf' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 12, pointerEvents: 'auto' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 12 }}>
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gap: 14 }}>
               <StudentSummaryCard
                 detail={detail} editMode setDetail={autoDetail} cur={cur} gd={gd} age={age}
