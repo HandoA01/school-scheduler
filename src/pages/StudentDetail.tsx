@@ -194,7 +194,11 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
     setPrograms(allProgs.filter(p => (p.userId === uid || p.userId === '') && p.participantStudentIds?.includes(studentId)));
     setCounseling(allCouns.filter(c => c.userId === uid && found && c.studentName === found.name));
     setHomeVisits(allVisits.filter(v => v.userId === uid && found && v.studentName === found.name));
-    setCaseConferences(allCaseConfs.filter(c => c.userId === uid && c.participantStudentIds.includes(studentId)));
+    // 이 학생을 다룬 회의를 보여준다. subjectStudentId가 생기기 전에 저장된 기록은
+    // 대상 학생이 참여자에 들어가 있으므로 그쪽으로 함께 찾는다.
+    setCaseConferences(allCaseConfs.filter(c => c.userId === uid && (
+      c.subjectStudentId ? c.subjectStudentId === studentId : c.participantStudentIds.includes(studentId)
+    )));
     setProcessLogs(allProcessLogs.filter(p => p.userId === uid && p.studentId === studentId));
     setMonitoringRecords(allMonitoring.filter(m => m.userId === uid && m.studentId === studentId));
     } catch (e) {
@@ -257,7 +261,8 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
     await load();
   };
   // 사례회의 폼에서 선택 중인 참여자 - 새 학생 페이지로 이동하면 기본으로 현재 학생을 참여자에 넣어둔다
-  const [confParticipantIds, setConfParticipantIds] = useState<string[]>(studentId ? [studentId] : []);
+  // 참여자는 실제로 회의에 참석한 사람만 담는다(대상 학생은 subjectStudentId로 따로 저장)
+  const [confParticipantIds, setConfParticipantIds] = useState<string[]>([]);
   const [confParticipantAdults, setConfParticipantAdults] = useState<string[]>([]);
   useEffect(() => { setConfParticipantIds(studentId ? [studentId] : []); setConfParticipantAdults([]); }, [studentId]);
 
@@ -360,7 +365,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
     const all = await readData<CaseConferenceRecord>('caseconference.json');
     const newRecord: CaseConferenceRecord = { ...rec, id: `cc${Date.now()}`, userId: uid };
     await writeData('caseconference.json', [...all, newRecord]);
-    if (studentId && newRecord.participantStudentIds.includes(studentId)) setCaseConferences(prev => [...prev, newRecord]);
+    if (studentId && newRecord.subjectStudentId === studentId) setCaseConferences(prev => [...prev, newRecord]);
   };
 
   const handleDeleteCaseConf = async (id: string) => {
@@ -512,6 +517,11 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
   const gradeNums = Array.from(new Set([...Object.keys(gradeData).map(Number), activeGrade, cur.currentGrade ?? 0].filter(n => n > 0))).sort((a, b) => a - b);
   const gd = gradeData[activeGrade] ?? EMPTY_GRADE_INFO;
   const age = cur.birthDate ? (new Date().getFullYear() - Number(cur.birthDate.slice(0, 4)) + 1) : null;
+  // 사례회의의 관련학생 - 이 학생 화면에서 쓰는 기록이므로 지금 보고 있는 학생이 곧 대상이다
+  const caseConfSnap = buildStudentSnapshot();
+  const caseConfSubject = caseConfSnap
+    ? { id: caseConfSnap.studentId, name: caseConfSnap.name, grade: caseConfSnap.grade, cls: caseConfSnap.cls }
+    : null;
   const thisYear = new Date().getFullYear();
   const baseGrade = cur.currentGrade ?? (Number(cur.grade) || activeGrade);
   const gradeYear = (g: number) => thisYear - (baseGrade - g);
@@ -732,10 +742,11 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 340px', gap: 14, alignItems: 'start' }}>
               <CaseConfFormCard
                 editMode
+                subjectStudent={caseConfSubject}
                 participantStudentIds={confParticipantIds}
                 participantAdults={confParticipantAdults}
                 onSave={handleSaveCaseConf}
-                onAfterSave={() => { setConfParticipantIds(studentId ? [studentId] : []); setConfParticipantAdults([]); }}
+                onAfterSave={() => { setConfParticipantIds([]); setConfParticipantAdults([]); }}
               />
               <ParticipantPanel
                 editMode

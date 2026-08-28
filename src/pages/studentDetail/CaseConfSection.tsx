@@ -20,6 +20,10 @@ const SUB_TYPES: Partial<Record<ConfKind, string[]>> = {
   '연수': ['사업연관 연수', '개인관심 연수', '내부연수'],
 };
 
+// 사업 슈퍼비전과 연수는 특정 학생을 다루는 자리가 아니므로 대상 학생을 받지 않는다
+export const needsStudent = (kind: ConfKind, sub: string) =>
+  kind === '교내 사례회의' || kind === '통합 사례회의' || sub === '슈퍼비전(학생)';
+
 const isMeeting = (kind: ConfKind) => kind === '교내 사례회의' || kind === '통합 사례회의';
 
 const METHODS = ['대면', '비대면', '혼합'];
@@ -55,6 +59,16 @@ const Select: React.FC<{ value: string; onChange: (v: string) => void; options: 
     {placeholder && <option value="">{placeholder}</option>}
     {options.map(o => <option key={o}>{o}</option>)}
   </select>
+);
+
+// 관련학생은 학생 세부정보에서 자동으로 채워지므로 직접 고치지 않고 보여주기만 한다
+const StudentBox: React.FC<{ text: string }> = ({ text }) => (
+  <div title={text} style={{ ...boxS, textAlign: 'right', fontWeight: 600, background: '#F8F9FB',
+    color: text ? 'var(--text)' : 'var(--text-muted)', display: 'flex', alignItems: 'center', justifyContent: 'flex-end',
+    // 한 줄에 구분·관련학생이 같이 들어가는 자리도 있어 줄바꿈 대신 말줄임으로 처리한다
+    whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', padding: '9px 8px', fontSize: 12.5 }}>
+    {text || '학생 정보 없음'}
+  </div>
 );
 
 /* ── 사례회의 목록 (상단 우측) ───────────────────────────────────────────────── */
@@ -161,11 +175,13 @@ const EMPTY_FORM = {
 
 export const CaseConfFormCard: React.FC<{
   editMode: boolean;
+  /** 이 회의가 다루는 학생. 학생 세부정보 안에서 여는 화면이라 자동으로 채워진다. */
+  subjectStudent: ParticipantStudentRef | null;
   participantStudentIds: string[];
   participantAdults: string[];
   onSave: (rec: Omit<CaseConferenceRecord, 'id' | 'userId'>) => Promise<void> | void;
   onAfterSave: () => void;
-}> = ({ editMode, participantStudentIds, participantAdults, onSave, onAfterSave }) => {
+}> = ({ editMode, subjectStudent, participantStudentIds, participantAdults, onSave, onAfterSave }) => {
   const [form, setForm] = useState(EMPTY_FORM);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -174,6 +190,16 @@ export const CaseConfFormCard: React.FC<{
   const { kind, sub, method } = form;
   const subs = SUB_TYPES[kind];
   const meeting = isMeeting(kind);
+  const showStudent = needsStudent(kind, sub);
+  // 사례회의는 관련학생을 둘째 줄(안건 옆)에, 슈퍼비전(학생)은 첫째 줄(구분 옆)에 둔다
+  const studentInFirstRow = showStudent && !meeting;
+  const studentLabel = subjectStudent
+    ? `${subjectStudent.grade}학년 ${subjectStudent.cls}반 ${subjectStudent.name}`
+    : '';
+  // 첫 줄은 구분과 한 칸을 나눠 쓰므로 학년·반을 줄여 적는다
+  const studentLabelShort = subjectStudent
+    ? `${subjectStudent.grade}-${subjectStudent.cls} ${subjectStudent.name}`
+    : '';
   // 슈퍼비전은 수퍼바이저, 연수는 진행자/강사명을 적는다
   const hostLabel = kind === '연수' ? '진행자/강사명' : '수퍼바이저';
 
@@ -182,10 +208,16 @@ export const CaseConfFormCard: React.FC<{
   const handleSave = async () => {
     if (!form.date) { setError('일자를 입력해주세요.'); return; }
     if (subs && !sub) { setError(`${kind === '연수' ? '연수' : '슈퍼비전'} 유형을 선택해주세요.`); return; }
+    if (showStudent && !subjectStudent) { setError('관련학생을 확인할 수 없습니다.'); return; }
     setError('');
     setSaving(true);
     try {
-      await onSave({ ...form, participantStudentIds, participantAdults });
+      await onSave({
+        ...form,
+        // 학생을 다루지 않는 유형이면 대상 학생을 비워 둔다
+        subjectStudentId: showStudent && subjectStudent ? subjectStudent.id : '',
+        participantStudentIds, participantAdults,
+      });
       setForm(EMPTY_FORM);
       onAfterSave();
     } finally {
@@ -197,25 +229,33 @@ export const CaseConfFormCard: React.FC<{
     <div style={{ ...cardS, gap: GAP }}>
       <div style={{ display: 'grid', gridTemplateColumns: GRID_COLS, gap: GAP, alignItems: 'stretch' }}>
 
-        {/* 1줄: 일자 · 구분 (참여 학생/성인은 오른쪽 참여자패널에서 선택) */}
+        {/* 1줄: 일자 · 구분 · (슈퍼비전(학생)이면 관련 학생) */}
         <Label>일자</Label>
         <input type="date" disabled={!editMode} value={form.date} onChange={e => set('date', e.target.value)} style={boxS} />
         <Label>구분(필수)</Label>
-        <Select value={kind} onChange={changeKind} options={CONF_KINDS} disabled={!editMode} />
-
-        {/* 2줄: 안건(주제) · 유형(슈퍼비전·연수일 때만) */}
-        <Label>{meeting ? '안건' : '주제'}</Label>
-        {subs ? (
-          <input disabled={!editMode} value={form.topic} onChange={e => set('topic', e.target.value)} placeholder="입력" style={boxS} />
-        ) : (
-          <div style={{ gridColumn: 'span 3', display: 'flex' }}>
-            <input disabled={!editMode} value={form.topic} onChange={e => set('topic', e.target.value)} placeholder="입력" style={boxS} />
+        {studentInFirstRow ? (
+          <div style={{ display: 'flex', gap: GAP, minWidth: 0 }}>
+            {/* 구분 값("교내 사례회의")이 잘리지 않을 만큼은 고정폭을 주고, 남는 자리를 학생칸이 쓴다 */}
+            <div style={{ width: 96, flexShrink: 0 }}><Select value={kind} onChange={changeKind} options={CONF_KINDS} disabled={!editMode} /></div>
+            <div style={{ ...labelBox, width: 62, flexShrink: 0, padding: '9px 2px', fontSize: 12 }}>관련 학생</div>
+            <div style={{ flex: 1, minWidth: 0 }}><StudentBox text={studentLabelShort} /></div>
           </div>
+        ) : (
+          <Select value={kind} onChange={changeKind} options={CONF_KINDS} disabled={!editMode} />
         )}
-        {subs && (
+
+        {/* 2줄: 안건(주제) · 관련학생(사례회의) 또는 유형(슈퍼비전·연수) */}
+        <Label>{meeting ? '안건' : '주제'}</Label>
+        <input disabled={!editMode} value={form.topic} onChange={e => set('topic', e.target.value)} placeholder="입력" style={boxS} />
+        {meeting ? (
+          <>
+            <Label>관련학생(필수)</Label>
+            <StudentBox text={studentLabel} />
+          </>
+        ) : (
           <>
             <Label sub="(필수)">{kind === '연수' ? '연수 유형' : '슈퍼비전 유형'}</Label>
-            <Select value={sub} onChange={v => set('sub', v)} options={subs} placeholder={kind === '연수' ? '연수유형' : '슈퍼비전 유형'} disabled={!editMode} />
+            <Select value={sub} onChange={v => set('sub', v)} options={subs ?? []} placeholder={kind === '연수' ? '연수유형' : '슈퍼비전 유형'} disabled={!editMode} />
           </>
         )}
 

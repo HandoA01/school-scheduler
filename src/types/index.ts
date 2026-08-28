@@ -426,7 +426,11 @@ export interface CaseConferenceRecord {
   date: string;
   kind: '슈퍼비전' | '연수' | '교내 사례회의' | '통합 사례회의';
   sub: string;                     // 슈퍼비전/연수 유형 (구분에 따라 옵션이 다름, 없으면 '')
-  participantStudentIds: string[]; // 참여 학생 (구분상 학생이 필요없는 유형이면 [])
+  // 이 회의가 다루는 대상 학생. 학생 세부정보에서 이 기록을 보여줄 기준이 된다.
+  // 참석 여부와는 무관하며(어른들만 모여 학생 얘기를 하는 회의가 대부분),
+  // 대상 학생이 없는 유형(연수·슈퍼비전(사업))은 ''.
+  subjectStudentId: string;
+  participantStudentIds: string[]; // 회의에 실제로 참석한 학생 (없으면 [])
   participantAdults: string[];     // 참여 성인 이름 목록
   topic: string;                   // 안건(회의) / 주제(그 외)
   location: string;
