@@ -265,14 +265,14 @@ const CounselingPage: React.FC = () => {
             <colgroup>
               {selectMode && <col style={{ width: '4%' }} />}
               <col style={{ width: '7%' }} />{/* 날짜 */}
-              <col style={{ width: '6%' }} />{/* 교시 */}
-              <col style={{ width: '8%' }} />{/* 이름 */}
-              <col style={{ width: '6%' }} />{/* 관계 */}
+              <col style={{ width: '5%' }} />{/* 교시 */}
+              <col style={{ width: '6%' }} />{/* 이름 */}
+              <col style={{ width: '4%' }} />{/* 관계 */}
               <col style={{ width: '4%' }} />{/* 회기 */}
               <col style={{ width: '6%' }} />{/* 대상상세 */}
-              <col style={{ width: '7%' }} />{/* 상담방법 */}
+              <col style={{ width: '5%' }} />{/* 상담방법 */}
               <col style={{ width: '8%' }} />{/* 상담유형 */}
-              <col style={{ width: '40%' }} />{/* 상담내용 */}
+              <col style={{ width: '47%' }} />{/* 상담내용 */}
               <col style={{ width: '8%' }} />{/* 비고 */}
             </colgroup>
             <thead style={{ position: 'sticky', top: 0, zIndex: 5 }}>

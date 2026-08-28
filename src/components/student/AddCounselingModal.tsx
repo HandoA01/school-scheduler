@@ -301,7 +301,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
           <div style={{ background: '#fff', borderRadius: 14, padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: 20 }}>
 
             {/* 학생명 검색 + 상담대상 + 대상상세 */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.25fr 0.55fr', gap: 20 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '0.7fr 1.25fr 0.55fr', gap: 20 }}>
               <div ref={searchRef}>
                 <label style={lS}><span style={{ color: '#e11d48' }}>*</span> 이름</label>
                 {viewingRecord ? (
@@ -434,7 +434,8 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
             {/* 비고 */}
             <div>
               <label style={lS}>비고</label>
-              <input value={form.note} onChange={e => set('note', e.target.value)} style={iS} />
+              <textarea value={form.note} onChange={e => set('note', e.target.value)} rows={2}
+                style={{ ...iS, resize: 'vertical', lineHeight: 1.6 }} />
             </div>
           </div>
 
