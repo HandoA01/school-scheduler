@@ -11,11 +11,10 @@ import { isEffectivelyApproved, daysLeft, type UserRecord } from './admin/adminL
 import UsersSection from './admin/UsersSection';
 import HandoverSection from './admin/HandoverSection';
 import DeletionSection from './admin/DeletionSection';
-import PasswordResetSection from './admin/PasswordResetSection';
 import PageTitle from '../components/PageTitle';
 import ConfirmDialog from '../components/ConfirmDialog';
 
-type Tab = 'pending' | 'approved' | 'handoverRequests' | 'handoverCompleted' | 'deletion' | 'passwordReset';
+type Tab = 'pending' | 'approved' | 'handoverRequests' | 'handoverCompleted' | 'deletion';
 
 const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
 
@@ -152,7 +151,6 @@ const AdminPage: React.FC = () => {
     { key: 'handoverRequests', label: '인수인계 요청', count: pendingApprovals.length },
     { key: 'handoverCompleted', label: '인수인계 완료', count: completedHandovers.length },
     { key: 'deletion', label: '삭제 관리', count: deletionRows.length },
-    { key: 'passwordReset', label: '비밀번호 재설정', count: 0 },
   ];
 
   return (
@@ -214,8 +212,6 @@ const AdminPage: React.FC = () => {
           onApprove={handleApproveHandover}
           onReject={handleRejectHandover}
         />
-      ) : tab === 'passwordReset' ? (
-        <PasswordResetSection rows={users} />
       ) : (
         <DeletionSection rows={deletionRows} actionLoading={actionLoading} onHardDelete={handleHardDelete} />
       )}
