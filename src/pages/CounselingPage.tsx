@@ -82,7 +82,8 @@ const CounselingPage: React.FC = () => {
     if (statusTab === 'enrolled' && !isEnrolled) return false;
     if (statusTab === 'transfer' && isEnrolled)  return false;
     const activeGrades = Object.entries(filterGrade).filter(([,v]) => v).map(([k]) => k);
-    if (activeGrades.length && !activeGrades.includes(r.grade)) return false;
+    // 학년이 없는 기록(교사·유관기관 등 학생 무관 상담)은 학년 필터로 거르지 않는다
+    if (r.grade && activeGrades.length && !activeGrades.includes(r.grade)) return false;
     if (filterName && !r.studentName.includes(filterName)) return false;
     const activeRels = Object.entries(filterRelations).filter(([,v]) => v).map(([k]) => k);
     // 상담대상이 아예 비어있는(예전) 기록은 어떤 필터에도 걸리지 않아 영영 안 보이게 되므로 항상 통과시킴
