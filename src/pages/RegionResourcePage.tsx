@@ -5,6 +5,7 @@ import SectionCard from '../components/SectionCard';
 import ActionButton from '../components/ActionButton';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { CheckBtn, SearchInput } from '../components/search/SearchControls';
+import RangePicker from '../components/RangePicker';
 import RegionResourceTable from '../components/regionResource/RegionResourceTable';
 import RegionResourceTrashModal from '../components/regionResource/RegionResourceTrashModal';
 import { normalizeRegion, normalizeDistrictGu, normalizeDistrictDong } from '../lib/normalize';
@@ -17,7 +18,7 @@ import { loadWelfareServiceItems, groupByCategory } from '../lib/welfareServiceI
 import { SERVICE_CATEGORY_OPTIONS } from '../constants/resource';
 import { EMPTY_REGION_RESOURCE, periodIncludesMonth, type RegionResourceRecord } from '../constants/regionResource';
 import { auth } from '../firebase';
-import type { UserProfile } from '../types';
+import type { DateRange, UserProfile } from '../types';
 
 interface Props {
   profile: UserProfile;
@@ -84,7 +85,9 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
   const [excludedDistricts, setExcludedDistricts] = useState<Set<string>>(new Set());
   const [orgQuery, setOrgQuery] = useState('');
   const [authorQuery, setAuthorQuery] = useState('');
-  const [yearQuery, setYearQuery] = useState('');
+  // 기록일(createdAt) 구간 필터. null이면 전체.
+  const [dateRange, setDateRange] = useState<DateRange | null>(null);
+  const [datePickerOpen, setDatePickerOpen] = useState(false);
 
   const districts = useMemo(
     () => Array.from(new Set(active.map(r => r.districtGu).filter(Boolean))).sort(),
@@ -102,9 +105,14 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
     if (r.districtGu && excludedDistricts.has(r.districtGu)) return false;
     if (orgQuery.trim() && !r.orgName.includes(orgQuery.trim())) return false;
     if (authorQuery.trim() && !r.createdBy.includes(authorQuery.trim())) return false;
-    if (yearQuery && !r.createdAt.startsWith(yearQuery)) return false;
+    if (dateRange) {
+      const d = new Date(r.createdAt);
+      const from = new Date(dateRange.startYear, dateRange.startMonth - 1, dateRange.startDay, 0, 0, 0);
+      const to = new Date(dateRange.endYear, dateRange.endMonth - 1, dateRange.endDay, 23, 59, 59);
+      if (d < from || d > to) return false;
+    }
     return true;
-  }), [active, majorCategoryFilter, excludedDistricts, orgQuery, authorQuery, yearQuery]);
+  }), [active, majorCategoryFilter, excludedDistricts, orgQuery, authorQuery, dateRange]);
 
   // 상단 통계 (연도 기준)
   const now = new Date();
@@ -122,7 +130,10 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
     return { newThisMonth, availableThisMonth, availableNextMonth };
   }, [active, year, thisMonth, nextMonth]);
 
-  const yearOptions = useMemo(() => Array.from({ length: 10 }, (_, i) => String(year - i)), [year]);
+  const curYear = new Date().getFullYear();
+  const rangeForPicker: DateRange = dateRange ?? {
+    startYear: curYear, startMonth: 1, startDay: 1, endYear: curYear, endMonth: 12, endDay: 31,
+  };
 
   // 표
   const [editMode, setEditMode] = useState(false);
@@ -247,16 +258,18 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <LabelBox>세부검색</LabelBox>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1, flexWrap: 'wrap' }}>
                 <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', flexShrink: 0 }}>기관명</span>
-                <SearchInput value={orgQuery} onChange={setOrgQuery} />
+                <div style={{ width: 150, flexShrink: 0 }}><SearchInput value={orgQuery} onChange={setOrgQuery} /></div>
                 <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', flexShrink: 0 }}>입력자</span>
-                <SearchInput value={authorQuery} onChange={setAuthorQuery} />
-                <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', flexShrink: 0 }}>년도</span>
-                <select value={yearQuery} onChange={e => setYearQuery(e.target.value)} style={{ ...inputS, cursor: 'pointer', flexShrink: 0 }}>
-                  <option value="">전체</option>
-                  {yearOptions.map(y => <option key={y} value={y}>{y}년</option>)}
-                </select>
+                <div style={{ width: 120, flexShrink: 0 }}><SearchInput value={authorQuery} onChange={setAuthorQuery} /></div>
+                <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', flexShrink: 0 }}>기록일</span>
+                <RangePicker light align="left" dateRange={rangeForPicker}
+                  onChange={setDateRange} open={datePickerOpen} onToggle={() => setDatePickerOpen(o => !o)} />
+                {dateRange && (
+                  <button onClick={() => setDateRange(null)}
+                    style={{ ...inputS, cursor: 'pointer', flexShrink: 0, fontSize: 13 }}>전체</button>
+                )}
               </div>
             </div>
           </div>

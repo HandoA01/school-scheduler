@@ -11,8 +11,8 @@ interface BudgetCouncilCardProps {
   execRate: number;
   balance: number;
   curMonth: string;
-  activeSubTab: 'budget' | 'council';
-  setActiveSubTab: (tab: 'budget' | 'council') => void;
+  activeSubTab: 'budget' | 'council' | 'coop';
+  setActiveSubTab: (tab: 'budget' | 'council' | 'coop') => void;
   councils: CouncilRecord[];
   councilSelectMode: boolean;
   onEnterSelectMode: () => void;
@@ -32,7 +32,7 @@ const BudgetCouncilCard: React.FC<BudgetCouncilCardProps> = ({
   <div id="program-budget-council-print" style={{ background: '#fff', borderRadius: 12, padding: 20 }}>
     <div>
       <div style={{ display: 'flex', gap: 4, borderBottom: '1px solid #E7E7ED', marginBottom: 16 }}>
-        {([['budget', '예산'], ['council', '협의회']] as const).map(([tab, label]) => {
+        {([['budget', '예산'], ['council', '협의회'], ['coop', '공동추진']] as const).map(([tab, label]) => {
           const active = activeSubTab === tab;
           return (
             <button key={tab} onClick={() => setActiveSubTab(tab)}
@@ -72,6 +72,12 @@ const BudgetCouncilCard: React.FC<BudgetCouncilCardProps> = ({
               </tbody>
             </table>
           ))}
+        </div>
+      )}
+
+      {activeSubTab === 'coop' && (
+        <div style={{ padding: '48px 0', textAlign: 'center', color: 'var(--text-muted)', fontSize: 14 }}>
+          공동추진 기능은 준비 중입니다.
         </div>
       )}
 

@@ -82,7 +82,8 @@ const CounselingPage: React.FC = () => {
     if (statusTab === 'enrolled' && !isEnrolled) return false;
     if (statusTab === 'transfer' && isEnrolled)  return false;
     const activeGrades = Object.entries(filterGrade).filter(([,v]) => v).map(([k]) => k);
-    if (activeGrades.length && !activeGrades.includes(r.grade)) return false;
+    // 학년이 없는 기록(교사·유관기관 등 학생 무관 상담)은 학년 필터로 거르지 않는다
+    if (r.grade && activeGrades.length && !activeGrades.includes(r.grade)) return false;
     if (filterName && !r.studentName.includes(filterName)) return false;
     const activeRels = Object.entries(filterRelations).filter(([,v]) => v).map(([k]) => k);
     // 상담대상이 아예 비어있는(예전) 기록은 어떤 필터에도 걸리지 않아 영영 안 보이게 되므로 항상 통과시킴
@@ -105,14 +106,38 @@ const CounselingPage: React.FC = () => {
   const maxCount = Math.max(...monthCounts, 1);
   const curMon = new Date().getMonth() + 1;
   const sessionCountMap = useMemo(() => {
-    const byStudent: Record<string, CounselingRecord[]> = {};
-    records.forEach(r => { (byStudent[r.studentName] ??= []).push(r); });
+    // 상담 상대가 학생(본인/보호자)일 때만 회기를 센다. 교사·유관기관·기타는 세지 않음.
+    // (relations가 빈 예전 기록은 학생 상담으로 간주)
+    const isStudentCounsel = (r: CounselingRecord) =>
+      r.relations.length === 0 || r.relations.some(x => x === '학생본인' || x === '보호자');
+
+    // 상담기록을 학생 명단의 id로 묶는다: 이름이 유일하면 그 id(학년이 바뀌어도 누적),
+    // 동명이인이면 기록의 학년+번호(현재 또는 과거 학년정보)로 구분, 명단에 없으면 이름으로 폴백.
+    const keyFor = (r: CounselingRecord) => {
+      const named = students.filter(s => s.name === r.studentName);
+      if (named.length === 1) return `id:${named[0].id}`;
+      if (named.length > 1) {
+        const g = String(r.grade), n = String(r.number);
+        const hit = named.find(s => {
+          if (String(s.grade) === g && String(s.num) === n) return true;
+          const gd = (s as any).detail?.gradeData as Record<string, { number: number | null }> | undefined;
+          return !!gd && Object.entries(gd).some(([gr, gi]) => gr === g && String(gi?.number ?? '') === n);
+        });
+        return hit ? `id:${hit.id}` : `nm:${r.studentName}|${g}|${n}`;
+      }
+      return `nm:${r.studentName}`;
+    };
+
+    const byKey: Record<string, CounselingRecord[]> = {};
+    records.forEach(r => { if (isStudentCounsel(r)) (byKey[keyFor(r)] ??= []).push(r); });
     const map: Record<string, number> = {};
-    Object.values(byStudent).forEach(recs =>
-      [...recs].sort((a, b) => a.date.localeCompare(b.date)).forEach((r, i) => { map[r.id] = i + 1; })
+    Object.values(byKey).forEach(recs =>
+      [...recs]
+        .sort((a, b) => a.date.localeCompare(b.date) || (a.timeFrom || '').localeCompare(b.timeFrom || ''))
+        .forEach((r, i) => { map[r.id] = i + 1; })
     );
     return map;
-  }, [records]);
+  }, [records, students]);
   const counts = { enrolled: records.filter(r => r.enrolled !== false).length, transfer: records.filter(r => r.enrolled === false).length, all: records.length };
 
   const thS: React.CSSProperties = { padding: '5px 4px', background: '#F4F6FA', border: '1px solid var(--border)', fontSize: 13, fontWeight: 500, color: 'var(--text-muted)', textAlign: 'center', whiteSpace: 'nowrap' };
@@ -264,16 +289,16 @@ const CounselingPage: React.FC = () => {
           <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
             <colgroup>
               {selectMode && <col style={{ width: '4%' }} />}
-              <col style={{ width: '9%' }} />
-              <col style={{ width: '8%' }} />
-              <col style={{ width: '10%' }} />
-              <col style={{ width: '8%' }} />
-              <col style={{ width: '5%' }} />
-              <col style={{ width: '8%' }} />
-              <col style={{ width: '8%' }} />
-              <col style={{ width: '8%' }} />
-              <col style={{ width: '28%' }} />
-              <col style={{ width: '8%' }} />
+              <col style={{ width: '7%' }} />{/* 날짜 */}
+              <col style={{ width: '5%' }} />{/* 교시 */}
+              <col style={{ width: '6%' }} />{/* 이름 */}
+              <col style={{ width: '4%' }} />{/* 관계 */}
+              <col style={{ width: '4%' }} />{/* 회기 */}
+              <col style={{ width: '6%' }} />{/* 대상상세 */}
+              <col style={{ width: '6%' }} />{/* 상담방법 */}
+              <col style={{ width: '7%' }} />{/* 상담유형 */}
+              <col style={{ width: '47%' }} />{/* 상담내용 */}
+              <col style={{ width: '8%' }} />{/* 비고 */}
             </colgroup>
             <thead style={{ position: 'sticky', top: 0, zIndex: 5 }}>
               <tr>

@@ -1,10 +1,26 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Search } from 'lucide-react';
-import CalendarPicker from '../CalendarPicker';
+import RangePicker from '../RangePicker';
 import LabelBox from '../LabelBox';
 import ActionButton from '../ActionButton';
 import { CheckBtn, SearchInput } from '../search/SearchControls';
 import { RESOURCE_CATEGORIES, type ResourceCategoryId } from '../../constants/resource';
+import type { DateRange } from '../../types';
+
+const fmtD = (d: Date) =>
+  `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+const fmtRange = (r: DateRange) =>
+  `${fmtD(new Date(r.startYear, r.startMonth - 1, r.startDay))} ~ ${fmtD(new Date(r.endYear, r.endMonth - 1, r.endDay))}`;
+const parseRange = (s: string): DateRange | null => {
+  const [a, b] = s.split('~').map(x => x.trim().replace(/\./g, '-'));
+  const da = a ? new Date(a) : null;
+  const db = b ? new Date(b) : da;
+  if (!da || isNaN(da.getTime()) || !db || isNaN(db.getTime())) return null;
+  return {
+    startYear: da.getFullYear(), startMonth: da.getMonth() + 1, startDay: da.getDate(),
+    endYear: db.getFullYear(), endMonth: db.getMonth() + 1, endDay: db.getDate(),
+  };
+};
 
 interface Props {
   periodRange: string;
@@ -28,6 +44,17 @@ const ResourceFilters: React.FC<Props> = ({
 }) => {
   const thisYear = new Date().getFullYear();
   const years = Array.from({ length: 5 }, (_, i) => thisYear - 2 + i);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const pickerRange: DateRange = parseRange(periodRange) ?? {
+    startYear: thisYear, startMonth: 1, startDay: 1, endYear: thisYear, endMonth: 12, endDay: 31,
+  };
+
+  // N개월: 오늘(그날 포함)부터 N개월 이전까지를 구간으로 잡는다
+  const applyMonths = (n: number) => {
+    const to = new Date(); to.setHours(0, 0, 0, 0);
+    const from = new Date(to); from.setMonth(from.getMonth() - n);
+    onPeriodRangeChange(`${fmtD(from)} ~ ${fmtD(to)}`);
+  };
 
   return (
     <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '12px 14px 16px' }}>
@@ -39,21 +66,18 @@ const ResourceFilters: React.FC<Props> = ({
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 10, flexWrap: 'wrap' }}>
         <LabelBox>기간</LabelBox>
         <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
-          <CalendarPicker value={periodRange} onChange={onPeriodRangeChange} split style={{ ...inputS, width: 110 }} />
-          <select
-            onChange={e => {
-              const y = e.target.value;
-              if (y) onPeriodRangeChange(`${y}.01.01 ~ ${y}.12.31`);
-            }}
+          <RangePicker light align="left" dateRange={pickerRange}
+            onChange={r => onPeriodRangeChange(fmtRange(r))}
+            open={pickerOpen} onToggle={() => setPickerOpen(o => !o)} />
+          {periodRange && (
+            <button onClick={() => onPeriodRangeChange('')} style={{ ...inputS, cursor: 'pointer', fontSize: 13 }}>전체</button>
+          )}
+          <select value="" onChange={e => { const n = Number(e.target.value); if (n) applyMonths(n); }}
             style={{ ...inputS, cursor: 'pointer' }}>
             <option value="">개월</option>
             {Array.from({ length: 12 }, (_, i) => i + 1).map(m => <option key={m} value={m}>{m}개월</option>)}
           </select>
-          <select
-            onChange={e => {
-              const y = e.target.value;
-              if (y) onPeriodRangeChange(`${y}.01.01 ~ ${y}.12.31`);
-            }}
+          <select value="" onChange={e => { const y = e.target.value; if (y) onPeriodRangeChange(`${y}.01.01 ~ ${y}.12.31`); }}
             style={{ ...inputS, cursor: 'pointer' }}>
             <option value="">년도</option>
             {years.map(y => <option key={y} value={y}>{y}년</option>)}

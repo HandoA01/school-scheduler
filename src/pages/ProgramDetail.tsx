@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { readData, writeData, saveAttachment } from '../lib/storage';
 import { printSections } from '../lib/print';
 import { auth } from '../firebase';
@@ -25,10 +25,41 @@ interface Props {
   onSelectId: (id: string | null) => void;
   onProgramsChange: (programs: ProgramRecord[]) => void;
   onStudentsChange: (students: Student[]) => void;
+  onCopyProgram: (sourceIds: string[], year: string) => void;
   onClose: () => void;
 }
 
-const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSelectId, onProgramsChange, onStudentsChange, onClose }) => {
+// 상세정보 상단 "복사" — 지금 보고 있는 프로그램을 지정한 년도로 바로 복제한다.
+const CopyThisButton: React.FC<{ onCopy: (year: string) => void }> = ({ onCopy }) => {
+  const [open, setOpen] = useState(false);
+  const [year, setYear] = useState(String(new Date().getFullYear() + 1));
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const h = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener('mousedown', h);
+    return () => document.removeEventListener('mousedown', h);
+  }, [open]);
+  return (
+    <div ref={ref} style={{ position: 'relative' }}>
+      <ActionButton variant="secondary" onClick={() => setOpen(o => !o)}>복사</ActionButton>
+      {open && (
+        <div style={{ position: 'absolute', top: '100%', left: 0, marginTop: 6, zIndex: 200, background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, boxShadow: '0 6px 24px rgba(0,0,0,0.13)', padding: 14, width: 220 }}>
+          <div style={{ fontSize: 12.5, fontWeight: 700, marginBottom: 8, color: 'var(--text)' }}>이 프로그램 복사</div>
+          <label style={{ fontSize: 12, color: 'var(--text-muted)' }}>복사본 년도</label>
+          <input value={year} inputMode="numeric" onChange={e => setYear(e.target.value.replace(/[^0-9]/g, ''))}
+            style={{ width: '100%', margin: '4px 0 10px', padding: '7px 8px', border: '1px solid #E7E7ED', borderRadius: 7, fontSize: 13, fontFamily: 'inherit', outline: 'none' }} />
+          <ActionButton variant="primary" onClick={() => { if (year.trim()) { onCopy(year.trim()); setOpen(false); } }} disabled={!year.trim()} style={{ width: '100%', justifyContent: 'center' }}>복사</ActionButton>
+          <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 7, lineHeight: 1.5 }}>
+            프로그램명·구분·운영회기·메모·예산만 복사됩니다.
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSelectId, onProgramsChange, onStudentsChange, onCopyProgram, onClose }) => {
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set(CATEGORIES.map(c => c.id)));
   const [addingCatId, setAddingCatId] = useState<string | null>(null);
   const [newName, setNewName]         = useState('');
@@ -36,7 +67,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
   const [savedMsg, setSavedMsg]       = useState(false);
   const [editParticipants, setEditParticipants] = useState(false);
   const [showAttendance, setShowAttendance] = useState(false);
-  const [activeSubTab, setActiveSubTab] = useState<'budget' | 'council'>('budget');
+  const [activeSubTab, setActiveSubTab] = useState<'budget' | 'council' | 'coop'>('budget');
   const [participantView, setParticipantView] = useState<'student' | 'adult'>('student');
   const [adultNameInput, setAdultNameInput] = useState('');
   const [councilModal, setCouncilModal] = useState<{ record: CouncilRecord; isNew: boolean } | null>(null);
@@ -339,6 +370,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
             <span style={{ fontSize: 20, fontWeight: 700, color: 'var(--text)', paddingRight: 20 }}>{draft.name ? `${draft.name} 상세정보` : '프로그램 상세정보'}</span>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
+            <CopyThisButton onCopy={year => onCopyProgram([draft.id], year)} />
             <ActionButton variant="secondary" onClick={() => printSections(['program-basic-print', 'program-budget-council-print', 'program-participants-print'], `프로그램 - ${draft.name}`)}>프린터</ActionButton>
             <ActionButton variant="primary">엑셀저장</ActionButton>
           </div>

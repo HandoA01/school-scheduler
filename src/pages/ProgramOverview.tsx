@@ -1,17 +1,89 @@
-import React, { useMemo, useState } from 'react';
-import type { Student } from '../types';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import type { DateRange, Student } from '../types';
 import { CATEGORIES, isWelfare, getComputedStatus } from '../constants/program';
 import type { ProgramRecord } from '../constants/program';
 import PageTitle from '../components/PageTitle';
 import ActionButton from '../components/ActionButton';
-import CalendarPicker from '../components/CalendarPicker';
+import RangePicker from '../components/RangePicker';
 
 interface Props {
   programs: ProgramRecord[];
   students: Student[];
   onSelectProgram: (id: string) => void;
   onOpenDetail: () => void;
+  onCopyProgram: (sourceIds: string[], year: string) => void;
 }
+
+// 프로그램 상세정보 버튼 옆의 "복사" — 보고 있는 년도의 프로그램들을 골라(다중/전체 선택)
+// 지정한 년도로 한꺼번에 복제한다.
+const CopyProgramButton: React.FC<{
+  candidates: ProgramRecord[];
+  viewYear: number;
+  defaultYear: number;
+  onCopy: (ids: string[], year: string) => void;
+}> = ({ candidates, viewYear, defaultYear, onCopy }) => {
+  const [open, setOpen] = useState(false);
+  const [checked, setChecked] = useState<Set<string>>(new Set());
+  const [year, setYear] = useState(String(defaultYear));
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const h = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener('mousedown', h);
+    return () => document.removeEventListener('mousedown', h);
+  }, [open]);
+  useEffect(() => { if (open) { setYear(String(defaultYear)); setChecked(new Set()); } }, [open, defaultYear]);
+
+  const catLabel = (id: string) => CATEGORIES.find(c => c.id === id)?.label ?? '';
+  const allChecked = candidates.length > 0 && checked.size === candidates.length;
+  const toggleAll = () => setChecked(allChecked ? new Set() : new Set(candidates.map(p => p.id)));
+  const toggle = (id: string) => setChecked(prev => {
+    const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n;
+  });
+  const submit = () => {
+    if (checked.size === 0 || !year.trim()) return;
+    onCopy([...checked], year.trim());
+    setOpen(false);
+  };
+
+  return (
+    <div ref={ref} style={{ position: 'relative' }}>
+      <ActionButton variant="secondary" onClick={() => setOpen(o => !o)}>복사</ActionButton>
+      {open && (
+        <div style={{ position: 'absolute', top: '100%', right: 0, marginTop: 6, zIndex: 200, background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, boxShadow: '0 6px 24px rgba(0,0,0,0.13)', padding: 14, width: 300 }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', marginBottom: 8 }}>프로그램 복사 · {viewYear}년</div>
+
+          <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, fontWeight: 700, color: 'var(--text)', padding: '4px 0', borderBottom: '1px solid #EEE', marginBottom: 4, cursor: candidates.length ? 'pointer' : 'default' }}>
+            <input type="checkbox" checked={allChecked} onChange={toggleAll} disabled={candidates.length === 0} style={{ accentColor: '#2A6EF0' }} />
+            전체 선택
+          </label>
+
+          <div style={{ maxHeight: 200, overflowY: 'auto', margin: '4px 0 10px' }}>
+            {candidates.length === 0 ? (
+              <div style={{ fontSize: 12.5, color: 'var(--text-muted)', padding: '10px 2px' }}>{viewYear}년 프로그램이 없습니다.</div>
+            ) : candidates.map(p => (
+              <label key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, padding: '4px 0', cursor: 'pointer' }}>
+                <input type="checkbox" checked={checked.has(p.id)} onChange={() => toggle(p.id)} style={{ accentColor: '#2A6EF0' }} />
+                <span style={{ color: 'var(--text-muted)' }}>[{catLabel(p.categoryId)}]</span> {p.name}
+              </label>
+            ))}
+          </div>
+
+          <label style={{ fontSize: 12, color: 'var(--text-muted)' }}>복사본 년도</label>
+          <input value={year} inputMode="numeric" onChange={e => setYear(e.target.value.replace(/[^0-9]/g, ''))}
+            style={{ width: '100%', margin: '4px 0 12px', padding: '7px 8px', border: '1px solid #E7E7ED', borderRadius: 7, fontSize: 13, fontFamily: 'inherit', outline: 'none' }} />
+          <ActionButton variant="primary" onClick={submit} disabled={checked.size === 0 || !year.trim()} style={{ width: '100%', justifyContent: 'center' }}>
+            복사{checked.size > 0 ? ` (${checked.size})` : ''}
+          </ActionButton>
+          <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 8, lineHeight: 1.5 }}>
+            프로그램명·구분·운영회기·메모·예산만 복사됩니다.
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
 
 const ovTh: React.CSSProperties = {
   padding: '8px 12px', background: '#F4F6FA', border: '1px solid #E7E7ED',
@@ -28,11 +100,23 @@ const parseDate = (s: string): Date | null => {
   return isNaN(d.getTime()) ? null : d;
 };
 
-const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram, onOpenDetail }) => {
+const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram, onOpenDetail, onCopyProgram }) => {
   const ovMonth = (new Date().getMonth() + 1).toString();
+  const curYear = new Date().getFullYear();
   const filterCats: Record<string, boolean> = { '프로그램': true, '사례관리': true, '네트워크': true, '운영지원': true };
   const filterStatus: Record<string, boolean> = { '진행중': true, '계획중': true, '종료': false };
-  const [periodFilter, setPeriodFilter] = useState('');
+  const [periodRange, setPeriodRange] = useState<DateRange | null>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
+
+  // 기간이 잡혀 있으면 그 시작연도가 "보고 있는 년도". 복사 후보 목록은 이 년도의 프로그램만.
+  const viewYear = periodRange?.startYear ?? curYear;
+  const copyCandidates = useMemo(
+    () => periodRange ? programs.filter(p => String(p.year) === String(viewYear)) : programs,
+    [programs, periodRange, viewYear],
+  );
+  const rangeForPicker: DateRange = periodRange ?? {
+    startYear: curYear, startMonth: 1, startDay: 1, endYear: curYear, endMonth: 12, endDay: 31,
+  };
 
   const catPrograms = (catId: string) => programs.filter(p => p.categoryId === catId);
 
@@ -50,24 +134,22 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram,
 
   const pct = (n: number, d: number) => d > 0 ? `${(n / d * 100).toFixed(1)}% (${d}/${n})` : '-';
 
-  const [filterFrom, filterTo] = periodFilter.split('~').map(s => s.trim());
-
   const filteredProgs = useMemo(() =>
     programs.filter(p => {
       const cat = CATEGORIES.find(c => c.id === p.categoryId);
       if (!cat || !filterCats[cat.label] || !filterStatus[getComputedStatus(p.operationPeriod)]) return false;
-      if (filterFrom || filterTo) {
+      if (periodRange) {
+        const rangeFrom = new Date(periodRange.startYear, periodRange.startMonth - 1, periodRange.startDay);
+        const rangeTo = new Date(periodRange.endYear, periodRange.endMonth - 1, periodRange.endDay);
         const parts = (p.operationPeriod || '').split('~').map(s => s.trim());
         const progStart = parseDate(parts[0] || '');
         const progEnd = parts[1] ? parseDate(parts[1]) : progStart;
         if (!progStart) return false;
-        const rangeFrom = filterFrom ? parseDate(filterFrom) : null;
-        const rangeTo = filterTo ? parseDate(filterTo) : rangeFrom;
-        if (rangeFrom && progEnd && progEnd < rangeFrom) return false;
-        if (rangeTo && progStart > rangeTo) return false;
+        if (progEnd && progEnd < rangeFrom) return false;
+        if (progStart > rangeTo) return false;
       }
       return true;
-    }), [programs, filterCats, filterStatus, filterFrom, filterTo]);
+    }), [programs, filterCats, filterStatus, periodRange]);
 
   return (
     <div style={{ flex: 1, overflowY: 'auto', padding: '24px 28px' }}>
@@ -75,13 +157,13 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram,
         actions={
           <>
             <ActionButton variant="secondary" onClick={onOpenDetail}>프로그램 상세정보</ActionButton>
-            <CalendarPicker align="right" value={periodFilter} onChange={setPeriodFilter} placeholder="기간 선택"
-              style={{ width: 190, padding: '7px 12px', border: '1px solid #E7E7ED', borderRadius: 8, fontSize: 14, color: 'var(--text)', background: '#fff', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
+            <CopyProgramButton candidates={copyCandidates} viewYear={viewYear} defaultYear={viewYear + 1} onCopy={onCopyProgram} />
+            <RangePicker dateRange={rangeForPicker} onChange={setPeriodRange} open={pickerOpen} onToggle={() => setPickerOpen(p => !p)} />
           </>
         } />
 
       {/* 참여율 + 구분별 현황 (1:2 비율) */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 16, marginBottom: 16, alignItems: 'start' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 16, marginBottom: 16, alignItems: 'stretch' }}>
         <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '12px 14px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
             <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />

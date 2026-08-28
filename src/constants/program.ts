@@ -87,6 +87,11 @@ export const CATEGORIES = [
   { id: 'cat-support', label: '운영지원', color: '#7b1fa2', bg: '#f3e5f5' },
 ];
 
+// 모든 계정의 프로그램 목록 "사례관리"에 기본으로 넣어주는 항목. 계정당 1회만 시드하며
+// (programSeeds.json에 계정+키 기록), 사용자가 지우면 다시 만들지 않는다.
+export const CASE_SEED_KEY = 'case-integrated';
+export const CASE_SEED_NAME = '맞춤형 통합사례관리';
+
 export type ProgramStatus = '진행중' | '종료' | '계획중';
 export const STATUS_OPTIONS: ProgramStatus[] = ['진행중', '계획중', '종료'];
 export const DIVISION_OPTIONS = ['프로그램', '사례관리', '네트워크', '운영지원'];

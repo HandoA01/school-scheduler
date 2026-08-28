@@ -29,6 +29,7 @@ const CalendarPicker: React.FC<Props> = ({ value, onChange, style, placeholder, 
   const [start, setStart] = useState<Date | null>(null);
   const [end, setEnd] = useState<Date | null>(null);
   const [picking, setPicking] = useState(false);
+  const [ymMode, setYmMode] = useState(false); // 연/월 그리드 선택 모드
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -46,6 +47,7 @@ const CalendarPicker: React.FC<Props> = ({ value, onChange, style, placeholder, 
       if (ref.current && !ref.current.contains(e.target as Node)) {
         setShow(false);
         setPicking(false);
+        setYmMode(false);
       }
     };
     document.addEventListener('mousedown', h);
@@ -97,6 +99,12 @@ const CalendarPicker: React.FC<Props> = ({ value, onChange, style, placeholder, 
   const daysInMonth = new Date(vy, vm + 1, 0).getDate();
   const firstDay = new Date(vy, vm, 1).getDay();
 
+  // 연도 드롭다운: 올해 ±5년, 단 현재 보고 있는 연도는 범위를 벗어나도 항상 포함
+  const nowY = today.getFullYear();
+  const yStart = Math.min(nowY - 5, vy);
+  const yEnd = Math.max(nowY + 5, vy);
+  const yearOptions = Array.from({ length: yEnd - yStart + 1 }, (_, i) => yStart + i);
+
   const getState = (day: number) => {
     const d = new Date(vy, vm, day);
     d.setHours(0, 0, 0, 0);
@@ -115,6 +123,7 @@ const CalendarPicker: React.FC<Props> = ({ value, onChange, style, placeholder, 
       setStart(t); setVy(t.getFullYear()); setVm(t.getMonth());
       onChange(fmt(t));
     }
+    setYmMode(false);
     setShow(s => !s);
   };
 
@@ -148,41 +157,70 @@ const CalendarPicker: React.FC<Props> = ({ value, onChange, style, placeholder, 
           boxShadow: '0 6px 24px rgba(0,0,0,0.13)', border: '1px solid #E7E7ED',
           width: 268, userSelect: 'none', fontFamily: 'inherit'
         }}>
-          {/* 월 네비 */}
+          {/* 월 네비 — 가운데 "YYYY년 M월"을 누르면 연/월 그리드로 바로 점프 */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
             <button onClick={prevM} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 17, color: '#6B7280', padding: '2px 8px', lineHeight: 1 }}>{'<'}</button>
-            <span style={{ fontWeight: 700, fontSize: 16, color: '#1a1a2e' }}>{vy}년 {vm + 1}월</span>
+            <button onClick={e => { e.stopPropagation(); setYmMode(m => !m); }}
+              style={{ fontWeight: 700, fontSize: 15, color: '#1a1a2e', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit', padding: '4px 8px', borderRadius: 8 }}>
+              {vy}년 {vm + 1}월 ▾
+            </button>
             <button onClick={nextM} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 17, color: '#6B7280', padding: '2px 8px', lineHeight: 1 }}>{'>'}</button>
           </div>
-          {/* 요일 헤더 */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', marginBottom: 4 }}>
-            {DAYS.map((d, i) => (
-              <div key={d} style={{ textAlign: 'center', fontSize: 13, fontWeight: 600, color: i === 0 ? '#ef4444' : i === 6 ? '#2A6EF0' : '#9CA3AF', padding: '3px 0' }}>{d}</div>
-            ))}
-          </div>
-          {/* 날짜 그리드 */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)' }}>
-            {Array.from({ length: firstDay }, (_, i) => <div key={`e${i}`} />)}
-            {Array.from({ length: daysInMonth }, (_, i) => {
-              const day = i + 1;
-              const st = getState(day);
-              const filled = st === 'start' || st === 'end';
-              const inRange = st === 'range';
-              const isTod = st === 'today';
-              return (
-                <div key={day} onClick={() => handleDay(day)}
-                  style={{ textAlign: 'center', cursor: 'pointer', padding: '2px 0', background: inRange ? '#EBF2FF' : 'transparent' }}>
-                  <span style={{
-                    display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                    width: 30, height: 30, borderRadius: '50%', fontSize: 14,
-                    background: filled ? '#2A6EF0' : isTod ? '#DBEAFE' : 'transparent',
-                    color: filled ? '#fff' : isTod ? '#2A6EF0' : '#374151',
-                    fontWeight: filled || isTod ? 700 : 400,
-                  }}>{day}</span>
-                </div>
-              );
-            })}
-          </div>
+
+          {ymMode ? (
+            <>
+              {/* 연도 그리드 */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 4, marginBottom: 10 }}>
+                {yearOptions.map(y => (
+                  <button key={y} onClick={e => { e.stopPropagation(); setVy(y); }}
+                    style={{ padding: '7px 4px', borderRadius: 10, border: 'none', cursor: 'pointer', fontSize: 14, fontWeight: y === vy ? 700 : 400, background: y === vy ? '#2A6EF0' : '#f3f4f6', color: y === vy ? '#fff' : '#374151', fontFamily: 'inherit' }}>
+                    {y}
+                  </button>
+                ))}
+              </div>
+              {/* 월 그리드 */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 4 }}>
+                {Array.from({ length: 12 }, (_, i) => i).map(m => (
+                  <button key={m} onClick={e => { e.stopPropagation(); setVm(m); setYmMode(false); }}
+                    style={{ padding: '8px 0', borderRadius: 10, border: 'none', cursor: 'pointer', fontSize: 14, fontWeight: m === vm ? 700 : 400, background: m === vm ? '#2A6EF0' : '#f3f4f6', color: m === vm ? '#fff' : '#374151', fontFamily: 'inherit' }}>
+                    {m + 1}월
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : (
+            <>
+              {/* 요일 헤더 */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', marginBottom: 4 }}>
+                {DAYS.map((d, i) => (
+                  <div key={d} style={{ textAlign: 'center', fontSize: 13, fontWeight: 600, color: i === 0 ? '#ef4444' : i === 6 ? '#2A6EF0' : '#9CA3AF', padding: '3px 0' }}>{d}</div>
+                ))}
+              </div>
+              {/* 날짜 그리드 */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)' }}>
+                {Array.from({ length: firstDay }, (_, i) => <div key={`e${i}`} />)}
+                {Array.from({ length: daysInMonth }, (_, i) => {
+                  const day = i + 1;
+                  const st = getState(day);
+                  const filled = st === 'start' || st === 'end';
+                  const inRange = st === 'range';
+                  const isTod = st === 'today';
+                  return (
+                    <div key={day} onClick={() => handleDay(day)}
+                      style={{ textAlign: 'center', cursor: 'pointer', padding: '2px 0', background: inRange ? '#EBF2FF' : 'transparent' }}>
+                      <span style={{
+                        display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                        width: 30, height: 30, borderRadius: '50%', fontSize: 14,
+                        background: filled ? '#2A6EF0' : isTod ? '#DBEAFE' : 'transparent',
+                        color: filled ? '#fff' : isTod ? '#2A6EF0' : '#374151',
+                        fontWeight: filled || isTod ? 700 : 400,
+                      }}>{day}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </>
+          )}
           {/* 하단 */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 10, paddingTop: 10, borderTop: '1px solid #F3F4F6' }}>
             {picking
