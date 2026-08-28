@@ -67,22 +67,21 @@ const ProgramManagePage: React.FC = () => {
     loadData();
   }, []);
 
-  // 프로그램 목록에서 기존 프로그램을 복제한다. 다음 년도용으로 다시 쓰기 위한 것이라
+  // 기존 프로그램을 복제한다. 다음 년도용으로 다시 쓰기 위한 것이라
   // 이름·구분·운영회기·메모·예산만 가져오고 나머지(운영기간·집행·출석·결과 등)는 비운다.
-  const handleCopyProgram = async (sourceId: string, year: string) => {
+  const handleCopyProgram = async (sourceIds: string[], year: string) => {
     const uid = auth.currentUser?.uid;
-    if (!uid) return;
-    const src = programs.find(p => p.id === sourceId);
-    if (!src) return;
-    const copy: ProgramRecord = {
-      ...EMPTY_FORM(), id: `prog-${Date.now()}`, categoryId: src.categoryId, userId: uid,
+    if (!uid || sourceIds.length === 0) return;
+    const srcs = sourceIds.map(id => programs.find(p => p.id === id)).filter(Boolean) as ProgramRecord[];
+    const yr = year || new Date().getFullYear().toString();
+    const copies: ProgramRecord[] = srcs.map((src, i) => ({
+      ...EMPTY_FORM(), id: `prog-${Date.now()}-${i}`, categoryId: src.categoryId, userId: uid,
       name: src.name, division: src.division,
-      operationSessions: src.operationSessions, memo: src.memo, budget: src.budget,
-      year: year || new Date().getFullYear().toString(),
-    };
+      operationSessions: src.operationSessions, memo: src.memo, budget: src.budget, year: yr,
+    }));
     const all = await readData<ProgramRecord>('programs.json');
-    await writeData('programs.json', [...all, copy]);
-    setPrograms([...programs, copy]);
+    await writeData('programs.json', [...all, ...copies]);
+    setPrograms([...programs, ...copies]);
   };
 
   return (
@@ -95,6 +94,7 @@ const ProgramManagePage: React.FC = () => {
           onSelectId={setSelectedId}
           onProgramsChange={setPrograms}
           onStudentsChange={setStudents}
+          onCopyProgram={handleCopyProgram}
           onClose={() => setView('overview')}
         />
       ) : (
