@@ -1,8 +1,9 @@
 // "대상 학생 및 연계내용" 표의 행 1개
 export interface RegionResourceRecord {
   id: string;
-  region: string;
-  period: string;             // 운영시기 (예: "3월", "수시", "12월,1월,2월", "연중")
+  province: string;           // 도/광역시 - 같은 시(구) 이름이 여러 도에 있어 region 하나로는 못 가른다
+  region: string;             // 시/군/구 (프로필의 region 값)
+  period: string;             // 운영시기 (자유 입력, 예: "3월", "수시", "여름방학", "연중")
   orgName: string;            // 기관명
   projectName: string;        // 사업명
   majorCategory: string;      // 구분(대분류) - 필요 서비스 현황의 SERVICE_CATEGORY_OPTIONS 중 하나
@@ -17,12 +18,14 @@ export interface RegionResourceRecord {
   createdBy: string;          // 최초 입력자
   updatedAt: string;          // 수정일자
   updatedBy: string;          // 최근 수정자
+  deletedAt?: string;         // 소프트 삭제 시각(ISO). 있으면 휴지통행. 30일 뒤 완전 삭제.
+  deletedBy?: string;         // 삭제한 사람
 }
 
-export const EMPTY_REGION_RESOURCE = (region: string, author: string): Omit<RegionResourceRecord, 'id'> => {
+export const EMPTY_REGION_RESOURCE = (province: string, region: string, author: string): Omit<RegionResourceRecord, 'id'> => {
   const now = new Date().toISOString();
   return {
-    region, period: '', orgName: '', projectName: '',
+    province, region, period: '', orgName: '', projectName: '',
     majorCategory: '', subCategory: '',
     content: '', contentUpdatedAt: now,
     districtGu: '', districtDong: '',
@@ -30,6 +33,14 @@ export const EMPTY_REGION_RESOURCE = (region: string, author: string): Omit<Regi
     updatedAt: now, updatedBy: author,
   };
 };
+
+// 휴지통 보관 기간. 소프트 삭제 후 이 시간이 지나면 완전 삭제한다.
+export const TRASH_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
+
+export function trashDaysLeft(deletedAtIso: string): number {
+  const elapsed = Date.now() - new Date(deletedAtIso).getTime();
+  return Math.max(0, Math.ceil((TRASH_RETENTION_MS - elapsed) / (24 * 60 * 60 * 1000)));
+}
 
 // 조건 및 지원내용이 바뀐 지 1년 안이면 강조색으로 보여준다.
 export const CONTENT_CHANGE_HIGHLIGHT_MS = 365 * 24 * 60 * 60 * 1000;

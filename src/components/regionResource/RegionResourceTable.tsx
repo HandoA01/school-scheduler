@@ -126,7 +126,7 @@ const RegionResourceTable: React.FC<Props> = ({
             return (
               <tr key={row.id}
                 onClick={deleteMode ? () => onToggleSelectForDelete(row.id) : undefined}
-                style={{ height: ROW_H, background: deleteMode && selectedForDelete.has(row.id) ? '#EBF2FF' : undefined, cursor: deleteMode ? 'pointer' : undefined }}>
+                style={{ height: editMode ? undefined : ROW_H, background: deleteMode && selectedForDelete.has(row.id) ? '#EBF2FF' : undefined, cursor: deleteMode ? 'pointer' : undefined }}>
                 {deleteMode && (
                   <td style={td} onClick={e => e.stopPropagation()}>
                     <div style={cellBox}>
@@ -203,7 +203,7 @@ const RegionResourceTable: React.FC<Props> = ({
                 </td>
                 <td style={td}>
                   {editMode ? (
-                    <div style={{ height: ROW_H, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 3, padding: '4px 6px' }}>
+                    <div style={{ minHeight: ROW_H, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 5, padding: '5px 6px' }}>
                       <BlurTextInput value={row.managerName} onCommit={v => onCellChange(row.id, { managerName: v })} placeholder="담당자" />
                       <BlurTextInput value={row.managerContact} onCommit={v => onCellChange(row.id, { managerContact: v })} placeholder="연락처" />
                     </div>

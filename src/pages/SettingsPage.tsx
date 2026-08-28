@@ -8,9 +8,8 @@ import {
   startHandover, cancelHandover, getMyPendingHandover,
   listClaimableHandovers, claimHandover, type HandoverRecord, type HandoverReason,
 } from '../lib/handover';
-import { normalizeSchool, normalizeRegion } from '../lib/normalize';
+import { normalizeSchool } from '../lib/normalize';
 import { toDateInput, todayDateInput } from '../lib/date';
-import { migrateRegionResources } from '../lib/regionResource';
 import { loadTeacherRoster, upsertTeacherRosterEntry } from '../lib/teacherRoster';
 import { loadSchoolStats, upsertSchoolStats, findSchoolStats } from '../lib/schoolStats';
 import PageTitle from '../components/PageTitle';
@@ -217,13 +216,10 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
     if (!uid) return;
     setSaving(true);
     setSaved(false);
-    const oldRegion = normalizeRegion(profile.region ?? '');
-    const newRegion = normalizeRegion(region);
     const updates = { name, province, region, school: normalizeSchool(school), email };
     await updateDoc(doc(db, 'users', uid), updates);
-    // 지역이 바뀌면, 예전 지역값으로 저장돼있던 지역공유자원 기록들을 새 지역값으로 옮겨서
-    // 같은 지역 동료들과의 공유가 끊기지 않게 한다.
-    if (oldRegion && newRegion !== oldRegion) await migrateRegionResources(oldRegion, newRegion);
+    // 지역 공유자원은 지역(province+region)에 귀속된다. 프로필 지역을 바꾸면 보이는 지역 풀만
+    // 바뀔 뿐, 기존 기록을 새 지역으로 끌고 오지 않는다 (예전엔 옮겨서 다른 지역 자료가 통째로 이동하는 버그가 있었음).
     onProfileUpdate({ ...profile, ...updates });
     setSaving(false);
     setSaved(true);
