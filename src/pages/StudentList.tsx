@@ -579,7 +579,7 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
       {importPreview && (
         <ImportPreviewModal data={importPreview} onConfirm={confirmImport} onCancel={() => setImportPreview(null)} confirming={importing} />
       )}
-      <ConfirmDialog open={alertMsg !== null} title="학생정보" hideCancel
+      <ConfirmDialog open={alertMsg !== null} title="학생정보" hideCancel confirmVariant="primary"
         message={alertMsg ?? ''} onConfirm={() => setAlertMsg(null)} />
       <ConfirmDialog open={confirmDeleteOpen} title="학생정보"
         message={`선택한 학생 ${selectedForDelete.size}명을 삭제할까요?`}

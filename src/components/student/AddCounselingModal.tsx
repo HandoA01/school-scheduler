@@ -469,7 +469,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
         message={'저장하지 않은 변경사항이 있습니다.\n닫으시겠습니까?'}
         onConfirm={() => { setShowCloseWarn(false); onClose(); }}
         onCancel={() => setShowCloseWarn(false)} />
-      <ConfirmDialog open={validationAlert !== null} title="상담기록" hideCancel
+      <ConfirmDialog open={validationAlert !== null} title="상담기록" hideCancel confirmVariant="primary"
         message={validationAlert ?? ''} onConfirm={() => setValidationAlert(null)} />
     </Modal>
     </>

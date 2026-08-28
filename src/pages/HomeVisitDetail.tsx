@@ -385,7 +385,7 @@ export default function HomeVisitDetail({ onClose, onSaved, students, allRecords
           </div>
         </div>
       </div>
-      <ConfirmDialog open={validationAlert !== null} title="가정방문" hideCancel
+      <ConfirmDialog open={validationAlert !== null} title="가정방문" hideCancel confirmVariant="primary"
         message={validationAlert ?? ''} onConfirm={() => setValidationAlert(null)} />
     </div>
   );
