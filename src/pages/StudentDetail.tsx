@@ -57,7 +57,7 @@ export const EMPTY_NEW_STUDENT = (): FullStudent => ({
 // 사례관리(W'er/Agt) 또는 프로그램관리(PM) 역할이 선택된 경우에만 사례회의/계획/중간점검/평가 탭 노출
 const BASE_PAGE_TABS: Array<{ key: PageTab; label: string }> = [
   { key: 'basic', label: '기본정보' },
-  { key: 'assessment', label: '사정' },
+  { key: 'assessment', label: '기초조사 · 사정' },
 ];
 const ROLE_PAGE_TABS: Array<{ key: PageTab; label: string }> = [
   { key: 'caseconf', label: '사례회의' },
