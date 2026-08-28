@@ -41,9 +41,9 @@ const ENROLL_STATUS_META: Record<'재학' | '전학' | '유예' | '졸업', { co
 // 관리유형 드롭다운(교육복지사/기관연계/프로그램/해당없음) 선택 색상
 const ROLE_DROPDOWN_OPTIONS = ["W'er", 'Agt', 'PM', ''] as const;
 const ROLE_META: Record<string, { label: string; bg: string; color: string }> = {
-  "W'er": { label: '교육복지사', bg: '#4F5FE0', color: '#fff' },
-  Agt:    { label: '기관연계',   bg: '#C9A227', color: '#fff' },
-  PM:     { label: '프로그램',   bg: '#fff',    color: 'var(--text)' },
+  "W'er": { label: "W'er(교육복지사)", bg: '#4F5FE0', color: '#fff' },
+  Agt:    { label: 'Agt(기관연계)',     bg: '#C9A227', color: '#fff' },
+  PM:     { label: 'PM(프로그램)',      bg: '#fff',    color: 'var(--text)' },
   '':     { label: '해당없음',   bg: '#fff',    color: 'var(--text-muted)' },
 };
 
@@ -346,17 +346,25 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
               placeholder="00" style={{ border: 'none', outline: 'none', background: 'transparent', width: 22, padding: 0, fontSize: 11.5, fontWeight: 700, color: 'var(--text)', fontFamily: 'inherit', textAlign: 'center' }} />
             <span style={{ fontWeight: 700, fontSize: 11.5, color: 'var(--text-muted)' }}>%)</span>
           </div>
-          <table style={{ borderCollapse: 'collapse', tableLayout: 'fixed', marginTop: 10 }}>
-            <colgroup>{Array.from({ length: 10 }, (_, i) => <col key={i} style={{ width: COL_W_QUAL }} />)}</colgroup>
+          {/* 비법정대상자 문구가 길어 표가 넓어진다. 공간이 모자라면 이 영역만 가로 스크롤 */}
+          <div style={{ overflowX: 'auto', marginTop: 10 }}>
+          <table style={{ borderCollapse: 'collapse', tableLayout: 'fixed', minWidth: COL_W_QUAL * 7 + 56 + 74 + 66 }}>
+            {/* 앞 7칸은 짧은 라벨, 뒤 3칸(비법정대상자)은 문구가 길어 넓게 잡는다 */}
+            <colgroup>
+              {Array.from({ length: 7 }, (_, i) => <col key={i} style={{ width: COL_W_QUAL }} />)}
+              <col style={{ width: 56 }} />
+              <col style={{ width: 74 }} />
+              <col style={{ width: 66 }} />
+            </colgroup>
             <thead>
               <tr>
                 <th style={{ ...thL, height: TITLE_H }} colSpan={4}>수급자</th>
                 <th style={thV} rowSpan={2}>한부모</th>
                 <th style={thV} rowSpan={2}>차상위</th>
                 <th style={thV} rowSpan={2}>60%</th>
-                <th style={thV} rowSpan={2}>학교장</th>
-                <th style={thV} rowSpan={2}>잠재적</th>
-                <th style={thV} rowSpan={2}>일반</th>
+                <th style={thV2} rowSpan={2}>{'학교장\n(담임)\n추천'}</th>
+                <th style={thV2} rowSpan={2}>{'잠재적\n지원대상\n(61%~80%)'}</th>
+                <th style={thV2} rowSpan={2}>{'일반 학생\n(81%이상)'}</th>
               </tr>
               <tr>
                 <th style={thVTall}>생계</th><th style={thVTall}>의료</th><th style={thVTall}>주거</th><th style={thVTall}>교육</th>
@@ -377,6 +385,7 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
               </tr>
             </tbody>
           </table>
+          </div>
         </div>
 
         {/* 가정유형: 돌봄취약/이주배경/예우/양육가중 4개 표 */}
