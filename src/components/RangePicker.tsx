@@ -21,7 +21,9 @@ const RangePicker: React.FC<{
   onChange: (d: DateRange) => void;
   open: boolean;
   onToggle: () => void;
-}> = ({ dateRange, onChange, open, onToggle }) => {
+  light?: boolean;   // 파란 버튼 대신 흰 배경 버튼
+  align?: 'left' | 'right';
+}> = ({ dateRange, onChange, open, onToggle, light, align = 'right' }) => {
   const ref = useRef<HTMLDivElement>(null);
   const [viewYear,  setViewYear]  = useState(dateRange.startYear);
   const [viewMonth, setViewMonth] = useState(dateRange.startMonth - 1); // 0-based
@@ -96,13 +98,19 @@ const RangePicker: React.FC<{
   return (
     <div ref={ref} style={{ position: 'relative' }}>
       <button onClick={onToggle}
-        style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '9px 16px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 10, fontSize: 15, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}>
+        style={{
+          display: 'flex', alignItems: 'center', gap: 8, padding: '9px 16px', borderRadius: 10,
+          fontSize: 15, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap',
+          ...(light
+            ? { background: '#fff', color: 'var(--text)', border: '1px solid #E7E7ED' }
+            : { background: '#2A6EF0', color: '#fff', border: 'none' }),
+        }}>
         <span>날짜 선택: {btnLabel}</span>
         {open ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
       </button>
 
       {open && (
-        <div style={{ position: 'absolute', right: 0, top: 'calc(100% + 8px)', background: '#fff', borderRadius: 16, boxShadow: '0 8px 40px rgba(0,0,0,0.18)', padding: '18px 16px', zIndex: 200, width: 300, border: '1px solid #e5e7eb' }}>
+        <div style={{ position: 'absolute', ...(align === 'right' ? { right: 0 } : { left: 0 }), top: 'calc(100% + 8px)', background: '#fff', borderRadius: 16, boxShadow: '0 8px 40px rgba(0,0,0,0.18)', padding: '18px 16px', zIndex: 200, width: 300, border: '1px solid #e5e7eb' }}>
           {/* 안내 */}
           <div style={{ textAlign: 'center', fontSize: 14, fontWeight: 600, color: '#2A6EF0', marginBottom: 12 }}>
             {step === 'start' ? '🗓 시작 날짜를 선택하세요' : '🗓 종료 날짜를 선택하세요'}
