@@ -19,6 +19,8 @@ interface Props {
   allRecords: CounselingRecord[];
   students: Student[];
   editingRecord?: CounselingRecord;
+  /** 학생 세부정보에서 연 경우, 보고 있던 학생을 미리 채워 둔다 */
+  initialStudent?: { name: string; grade?: string; cls?: string; num?: string };
 }
 
 // HH:MM → 총 분
@@ -138,12 +140,21 @@ const TimePicker: React.FC<TimePickerProps> = ({ value, onChange, open, onOpen, 
   );
 };
 
-export default function AddCounselingModal({ onClose, onSaved, allRecords, students: studentsProp, editingRecord }: Props) {
+export default function AddCounselingModal({ onClose, onSaved, allRecords, students: studentsProp, editingRecord, initialStudent }: Props) {
   // 이 창에서 "새 학생"으로 방금 추가한 학생 - 부모 컴포넌트의 students 목록이 갱신되기 전까지 병합해서 쓴다
   const [extraStudents, setExtraStudents] = useState<Student[]>([]);
   const students = useMemo(() => [...studentsProp, ...extraStudents], [studentsProp, extraStudents]);
+  // 학생 세부정보에서 연 팝업이면 그 학생을 미리 채운다(수정 중일 때는 레코드 값이 우선)
+  const prefill = initialStudent && !editingRecord
+    ? {
+        studentName: initialStudent.name,
+        grade: String(initialStudent.grade ?? ''),
+        classNum: String(initialStudent.cls ?? ''),
+        number: String(initialStudent.num ?? ''),
+      }
+    : {};
   // 기존 레코드에는 typeDetail이 없을 수 있으므로 빈 폼 위에 덮어써 기본값을 채운다
-  const [form, setForm] = useState({ ...EMPTY_COUNSELING_FORM, ...editingRecord });
+  const [form, setForm] = useState({ ...EMPTY_COUNSELING_FORM, ...prefill, ...editingRecord });
   const [initialForm, setInitialForm] = useState(form);
   // "추가" 버튼으로 저장 후 폼을 리셋하면 더 이상 editingRecord(원래 수정 대상)를 가리키지 않으므로 따로 추적
   const [currentRecordId, setCurrentRecordId] = useState(editingRecord?.id);
@@ -153,7 +164,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
   const [savedSearchQuery, setSavedSearchQuery] = useState<string | null>(null);
 
   // 학생 검색 (사이드바에서 기존 기록을 볼 때 검색어를 복원/보관하는 데만 쓰임)
-  const [searchQuery, setSearchQuery] = useState(editingRecord?.studentName ?? '');
+  const [searchQuery, setSearchQuery] = useState(editingRecord?.studentName ?? initialStudent?.name ?? '');
   const searchRef = useRef<HTMLDivElement>(null);
 
   const selectStudent = (s: { name: string; grade?: string; cls?: string; num?: string }) => {
@@ -285,6 +296,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
                   <div style={iS}>{form.studentName || '—'}</div>
                 ) : (
                   <StudentSearchAdd students={students} onPick={selectStudent} placeholder="이름으로 검색"
+                    initialQuery={form.studentName}
                     onCreated={s => setExtraStudents(prev => [...prev, s])} />
                 )}
                 {form.studentName && (
