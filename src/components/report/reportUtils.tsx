@@ -51,7 +51,7 @@ export const PdfSaveButton: React.FC = () => {
   return (
     <div style={{ position: 'absolute', top: 0, right: 0 }}>
       <ActionButton variant="primary" onClick={handleSavePDF}>📄 PDF로 저장</ActionButton>
-      <ConfirmDialog open={alertMsg !== null} title="PDF 저장" hideCancel
+      <ConfirmDialog open={alertMsg !== null} title="PDF 저장" hideCancel confirmVariant="primary"
         message={alertMsg ?? ''} onConfirm={() => setAlertMsg(null)} />
     </div>
   );

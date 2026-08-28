@@ -550,7 +550,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
 
       </div>
 
-      <ConfirmDialog open={!!rosterAlert} title="담임교사 명단" hideCancel message={rosterAlert}
+      <ConfirmDialog open={!!rosterAlert} title="담임교사 명단" hideCancel confirmVariant="primary" message={rosterAlert}
         onConfirm={() => setRosterAlert('')} onCancel={() => setRosterAlert('')} />
 
       <ConfirmDialog open={!!confirmAction} title="설정" message={confirmAction?.message ?? ''}
