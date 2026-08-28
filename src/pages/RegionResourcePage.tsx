@@ -253,7 +253,6 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
       ) : (
         <RegionResourceTable
           rows={filtered}
-          majorCategoryOptions={SERVICE_CATEGORY_OPTIONS}
           subCategoryOptions={subCategoryOptions}
           editMode={editMode}
           onToggleEdit={() => setEditMode(p => !p)}

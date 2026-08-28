@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import ActionButton from '../ActionButton';
+import RegionResourceCategoryModal from './RegionResourceCategoryModal';
 import { isRecentlyChanged, type RegionResourceRecord } from '../../constants/regionResource';
 
 const th: React.CSSProperties = {
@@ -40,7 +41,6 @@ const BlurTextInput: React.FC<{ value: string; onCommit: (v: string) => void; pl
 
 interface Props {
   rows: RegionResourceRecord[];
-  majorCategoryOptions: readonly string[];
   subCategoryOptions: { label: string; items: string[] }[];
   editMode: boolean;
   onToggleEdit: () => void;
@@ -55,10 +55,11 @@ interface Props {
 }
 
 const RegionResourceTable: React.FC<Props> = ({
-  rows, majorCategoryOptions, subCategoryOptions, editMode, onToggleEdit, onCellChange, onAddRow,
+  rows, subCategoryOptions, editMode, onToggleEdit, onCellChange, onAddRow,
   deleteMode, selectedForDelete, onStartDeleteMode, onCancelDeleteMode, onToggleSelectForDelete, onConfirmDelete,
 }) => {
-  const subOptionsFor = (major: string) => subCategoryOptions.find(g => g.label === major)?.items ?? [];
+  const [catModalRow, setCatModalRow] = useState<string | null>(null);
+  const modalRow = rows.find(r => r.id === catModalRow);
 
   return (
     <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '12px 14px 16px', overflowX: 'auto' }}>
@@ -142,26 +143,21 @@ const RegionResourceTable: React.FC<Props> = ({
                       : row.period}
                   </div>
                 </td>
-                <td style={td}>
-                  <div style={cellBox}>
-                    {editMode ? (
-                      <select value={row.majorCategory} onChange={e => onCellChange(row.id, { majorCategory: e.target.value, subCategory: '' })} style={{ ...editInputS, cursor: 'pointer' }}>
-                        <option value="">선택</option>
-                        {majorCategoryOptions.map(o => <option key={o} value={o}>{o}</option>)}
-                      </select>
-                    ) : row.majorCategory}
-                  </div>
-                </td>
-                <td style={td}>
-                  <div style={cellBox}>
-                    {editMode ? (
-                      <select value={row.subCategory} onChange={e => onCellChange(row.id, { subCategory: e.target.value })} disabled={!row.majorCategory} style={{ ...editInputS, cursor: 'pointer' }}>
-                        <option value="">선택</option>
-                        {subOptionsFor(row.majorCategory).map(o => <option key={o} value={o}>{o}</option>)}
-                      </select>
-                    ) : row.subCategory}
-                  </div>
-                </td>
+                {editMode ? (
+                  <td style={td} colSpan={2}>
+                    <div style={cellBox}>
+                      <button type="button" onClick={() => setCatModalRow(row.id)}
+                        style={{ ...editInputS, cursor: 'pointer', background: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {row.majorCategory || row.subCategory ? `${row.majorCategory} / ${row.subCategory}` : '구분 선택'}
+                      </button>
+                    </div>
+                  </td>
+                ) : (
+                  <>
+                    <td style={td}><div style={cellBox}>{row.majorCategory}</div></td>
+                    <td style={td}><div style={cellBox}>{row.subCategory}</div></td>
+                  </>
+                )}
                 <td style={td}>
                   <div style={cellBox}>
                     {editMode
@@ -228,6 +224,15 @@ const RegionResourceTable: React.FC<Props> = ({
           ))}
         </tbody>
       </table>
+
+      {modalRow && (
+        <RegionResourceCategoryModal
+          categories={subCategoryOptions}
+          value={{ major: modalRow.majorCategory, sub: modalRow.subCategory }}
+          onSave={v => { onCellChange(modalRow.id, { majorCategory: v.major, subCategory: v.sub }); setCatModalRow(null); }}
+          onClose={() => setCatModalRow(null)}
+        />
+      )}
     </div>
   );
 };
