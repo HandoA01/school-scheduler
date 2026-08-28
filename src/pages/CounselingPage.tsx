@@ -106,14 +106,38 @@ const CounselingPage: React.FC = () => {
   const maxCount = Math.max(...monthCounts, 1);
   const curMon = new Date().getMonth() + 1;
   const sessionCountMap = useMemo(() => {
-    const byStudent: Record<string, CounselingRecord[]> = {};
-    records.forEach(r => { (byStudent[r.studentName] ??= []).push(r); });
+    // 상담 상대가 학생(본인/보호자)일 때만 회기를 센다. 교사·유관기관·기타는 세지 않음.
+    // (relations가 빈 예전 기록은 학생 상담으로 간주)
+    const isStudentCounsel = (r: CounselingRecord) =>
+      r.relations.length === 0 || r.relations.some(x => x === '학생본인' || x === '보호자');
+
+    // 상담기록을 학생 명단의 id로 묶는다: 이름이 유일하면 그 id(학년이 바뀌어도 누적),
+    // 동명이인이면 기록의 학년+번호(현재 또는 과거 학년정보)로 구분, 명단에 없으면 이름으로 폴백.
+    const keyFor = (r: CounselingRecord) => {
+      const named = students.filter(s => s.name === r.studentName);
+      if (named.length === 1) return `id:${named[0].id}`;
+      if (named.length > 1) {
+        const g = String(r.grade), n = String(r.number);
+        const hit = named.find(s => {
+          if (String(s.grade) === g && String(s.num) === n) return true;
+          const gd = (s as any).detail?.gradeData as Record<string, { number: number | null }> | undefined;
+          return !!gd && Object.entries(gd).some(([gr, gi]) => gr === g && String(gi?.number ?? '') === n);
+        });
+        return hit ? `id:${hit.id}` : `nm:${r.studentName}|${g}|${n}`;
+      }
+      return `nm:${r.studentName}`;
+    };
+
+    const byKey: Record<string, CounselingRecord[]> = {};
+    records.forEach(r => { if (isStudentCounsel(r)) (byKey[keyFor(r)] ??= []).push(r); });
     const map: Record<string, number> = {};
-    Object.values(byStudent).forEach(recs =>
-      [...recs].sort((a, b) => a.date.localeCompare(b.date)).forEach((r, i) => { map[r.id] = i + 1; })
+    Object.values(byKey).forEach(recs =>
+      [...recs]
+        .sort((a, b) => a.date.localeCompare(b.date) || (a.timeFrom || '').localeCompare(b.timeFrom || ''))
+        .forEach((r, i) => { map[r.id] = i + 1; })
     );
     return map;
-  }, [records]);
+  }, [records, students]);
   const counts = { enrolled: records.filter(r => r.enrolled !== false).length, transfer: records.filter(r => r.enrolled === false).length, all: records.length };
 
   const thS: React.CSSProperties = { padding: '5px 4px', background: '#F4F6FA', border: '1px solid var(--border)', fontSize: 13, fontWeight: 500, color: 'var(--text-muted)', textAlign: 'center', whiteSpace: 'nowrap' };
