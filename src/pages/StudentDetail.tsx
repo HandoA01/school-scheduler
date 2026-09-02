@@ -514,25 +514,24 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
 
   const computedHouseholdQual = computeHouseholdQualLabel(cur) || '—';
 
+  // 유형별 현황(중복체크) - 새 양식 기준 12칸 한 표.
+  // 라벨은 양식을 따르고 필드명은 기존 것을 그대로 쓴다:
+  //   조부모=조손가정(welfare_조손) / 유공=국가유공(welfare_국가유형) / 보훈=보훈대상자(welfare_보훈대상)
+  //   한부모는 수급자 줄의 법정 한부모급여(welfare_한부모)와 별개인 가정형태(welfare_한부모가정)
   const familyTypeGroups: Array<{ title: string; tooltip?: string; cols: Array<{ label: string; key: keyof Student; wrap?: boolean }> }> = [
-    { title: '돌봄취약', tooltip: "'돌봄공백'과 '경제적취약성'이 발생하기 쉬운 가정입니다.\n기초생계지원과 방과후 돌봄, 정서적 멘토링이 우선적으로 필요한 가정입니다.", cols: [
+    { title: '유형별 현황', tooltip: "돌봄공백·경제적취약성이 발생하기 쉬운 가정 유형입니다.\n해당하는 항목을 모두 체크하세요(중복 가능).", cols: [
       { label: '위탁', key: 'welfare_위탁' },
       { label: '조부모', key: 'welfare_조손' },
       { label: '한부모', key: 'welfare_한부모가정' },
-    ] },
-    { title: '이주배경', cols: [
       { label: '탈북', key: 'welfare_탈북' },
       { label: '난민', key: 'welfare_난민' },
       { label: '다\n문화', key: 'welfare_다문화', wrap: true },
       { label: '외국\n인', key: 'welfare_외국인', wrap: true },
-    ] },
-    { title: '예우', cols: [
-      { label: '국가\n유공', key: 'welfare_국가유형', wrap: true },
-      { label: '보훈\n대상', key: 'welfare_보훈대상', wrap: true },
-    ] },
-    { title: '양육가중', cols: [
+      { label: '유공', key: 'welfare_국가유형' },
+      { label: '보훈', key: 'welfare_보훈대상' },
       { label: '특수\n교육', key: 'welfare_특수', wrap: true },
       { label: '다자녀', key: 'welfare_다자녀' },
+      { label: '기타\n대상', key: 'welfare_기타', wrap: true },
     ] },
   ];
   const computedFamilyType = familyTypeGroups.flatMap(g => g.cols).find(c => boolField(c.key))?.label.replace('\n', '') || '—';
