@@ -337,8 +337,9 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
       <div style={{ display: 'flex', gap: 14, alignItems: 'stretch', marginTop: 10 }}>
         <ProfilePhoto path={detail.photoPath} editable={editMode} onPick={p => setDetail('photoPath', p)} />
 
-        {/* 학생자격 */}
-        <div style={{ flex: 1 }}>
+        {/* 학생자격 + 그 아래 유형별 현황 */}
+        <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div>
           <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
             학생자격
             <span style={{ fontWeight: 700, fontSize: 11.5, color: 'var(--text-muted)' }}>(중위소득:</span>
@@ -379,10 +380,15 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
           </table>
         </div>
 
-        {/* 가정유형: 돌봄취약/이주배경/예우/양육가중 4개 표 */}
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4 }}>
-            가정유형 <span style={{ fontWeight: 400, fontSize: 11, color: 'var(--text-muted)' }}>(일반가정 포함)중복체크 가능</span>
+        {/* 유형별 현황 - 학생자격 아래에 붙는다 */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+            <span>가정유형 <span style={{ fontWeight: 400, fontSize: 11, color: 'var(--text-muted)' }}>(일반가정 포함)중복체크 가능</span></span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontWeight: 400, fontSize: 11, color: 'var(--text-muted)' }}>
+              국가명
+              <input value={detail.migrationCountry} onChange={e => detailPatch({ migrationCountry: e.target.value }, false)} onBlur={commit} placeholder="국가명"
+                style={{ ...inputS, fontSize: 11, padding: '1px 4px', width: 72, height: 18 }} />
+            </span>
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'nowrap' }}>
             {familyTypeGroups.map(group => (
@@ -394,19 +400,9 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>{group.title}{group.tooltip && <Tooltip text={group.tooltip} />}</span>
                     </th>
                   </tr>
-                  {group.title === '이주배경' && (
-                    <tr>
-                      <th style={{ ...thL, fontWeight: 400, padding: '0 4px', fontSize: 10.5, height: SUB_H }} colSpan={group.cols.length}>
-                        <input value={detail.migrationCountry} onChange={e => detailPatch({ migrationCountry: e.target.value }, false)} onBlur={commit} placeholder="국가명"
-                          style={{ ...inputS, fontSize: 10.5, padding: '0px 3px', width: 44, height: 14, textAlign: 'center' }} />
-                      </th>
-                    </tr>
-                  )}
-                  <tr>{group.cols.map(c => {
-                    const isCountry = group.title === '이주배경';
-                    const s = c.wrap ? (isCountry ? thV2 : thV2Tall) : (isCountry ? thV : thVTall);
-                    return <th key={c.label} style={s}>{c.label}</th>;
-                  })}</tr>
+                  <tr>{group.cols.map(c => (
+                    <th key={c.label} style={c.wrap ? thV2Tall : thVTall}>{c.label}</th>
+                  ))}</tr>
                 </thead>
                 <tbody>
                   <tr>{group.cols.map(c => (
@@ -419,17 +415,9 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
             ))}
           </div>
         </div>
+        </div>
       </div>
 
-      <div>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 10, marginBottom: 4 }}>
-          <span style={{ fontSize: 14, fontWeight: 700 }}>비고</span>
-          <UpdatedBadge date={detail.noteUpdatedAt} />
-        </div>
-        <textarea value={detail.note} placeholder="—"
-          onChange={e => detailPatch({ note: e.target.value, noteUpdatedAt: today() }, false)} onBlur={commit}
-          style={{ ...textareaS, ...grayBoxS }} />
-      </div>
     </div>
   );
 };
@@ -493,23 +481,9 @@ export const FamilyAreaCard: React.FC<FamilyAreaCardProps> = ({ detail, editMode
       </div>
     </div>
 
-    <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: 12, display: 'flex', flexDirection: 'column', gap: 10, marginTop: 10 }}>
-      <CardTitle>취침시간</CardTitle>
-      <div style={{ ...grayBoxS, display: 'flex', alignItems: 'center', gap: 5, fontSize: 13.5 }}>
-        <span>취침</span>
-        <input value={detail.bedTime} onChange={e => setDetail('bedTime', formatTime(e.target.value))} placeholder="00:00" style={{ ...inputS, background: 'transparent', border: 'none', padding: 0, fontSize: 13.5, width: 42, textAlign: 'center' }} maxLength={5} />
-        <span>~ 기상</span>
-        <input value={detail.wakeTime} onChange={e => setDetail('wakeTime', formatTime(e.target.value))} placeholder="00:00" style={{ ...inputS, background: 'transparent', border: 'none', padding: 0, fontSize: 13.5, width: 42, textAlign: 'center' }} maxLength={5} />
-        {sleepDuration(detail.bedTime, detail.wakeTime) && <span style={{ color: 'var(--text-muted)', fontSize: 12.5 }}>({sleepDuration(detail.bedTime, detail.wakeTime)})</span>}
-      </div>
-
-      <div style={{ height: 1, background: '#E7E7ED' }} />
-
-      <MealResolutionFields detail={detail} editMode={alwaysEdit} setDetail={setDetail} />
-    </div>
 
     <div>
-      <SubTabBar tabs={['가족관계', '주거환경']} active={familyTab} onChange={setFamilyTab} />
+      <SubTabBar tabs={['가족관계', '주거환경', '취침시간', '식사 해결 방법']} active={familyTab} onChange={setFamilyTab} />
       <div style={{ paddingTop: 10 }}>
         {familyTab === '가족관계' ? (
           <div style={{ overflowX: 'auto' }}>
@@ -528,9 +502,6 @@ export const FamilyAreaCard: React.FC<FamilyAreaCardProps> = ({ detail, editMode
                 </tr>
               </thead>
               <tbody>
-                {detail.familyMembers.length === 0 && !editMode && (
-                  <tr><td style={tdL} colSpan={8}>등록된 가족관계가 없습니다.</td></tr>
-                )}
                 {detail.familyMembers.map((m, i) => (
                   <tr key={m.id}>
                     <td style={tdL}>
@@ -559,6 +530,12 @@ export const FamilyAreaCard: React.FC<FamilyAreaCardProps> = ({ detail, editMode
                     )}
                   </tr>
                 ))}
+                {/* 내용이 적어도 표 모양이 유지되도록 기본 3줄을 채운다 */}
+                {Array.from({ length: Math.max(0, 3 - detail.familyMembers.length) }, (_, i) => (
+                  <tr key={`blank-${i}`}>
+                    {Array.from({ length: editMode ? 9 : 8 }, (_, j) => <td key={j} style={{ ...tdL, height: 26 }} />)}
+                  </tr>
+                ))}
               </tbody>
             </table>
             {editMode && (
@@ -566,8 +543,18 @@ export const FamilyAreaCard: React.FC<FamilyAreaCardProps> = ({ detail, editMode
                 style={{ marginTop: 6, padding: '5px 12px', border: '1px dashed #C7CBD6', borderRadius: 6, background: 'none', cursor: 'pointer', fontSize: 12.5, color: 'var(--text-muted)' }}>+ 가족 추가</button>
             )}
           </div>
-        ) : (
+        ) : familyTab === '주거환경' ? (
           <textarea value={detail.housingEnv} onChange={e => setDetail('housingEnv', e.target.value)} placeholder="—" style={textareaS} />
+        ) : familyTab === '취침시간' ? (
+          <div style={{ ...grayBoxS, display: 'flex', alignItems: 'center', gap: 5, fontSize: 13.5 }}>
+            <span>취침</span>
+            <input value={detail.bedTime} onChange={e => setDetail('bedTime', formatTime(e.target.value))} placeholder="00:00" style={{ ...inputS, background: 'transparent', border: 'none', padding: 0, fontSize: 13.5, width: 42, textAlign: 'center' }} maxLength={5} />
+            <span>~ 기상</span>
+            <input value={detail.wakeTime} onChange={e => setDetail('wakeTime', formatTime(e.target.value))} placeholder="00:00" style={{ ...inputS, background: 'transparent', border: 'none', padding: 0, fontSize: 13.5, width: 42, textAlign: 'center' }} maxLength={5} />
+            {sleepDuration(detail.bedTime, detail.wakeTime) && <span style={{ color: 'var(--text-muted)', fontSize: 12.5 }}>({sleepDuration(detail.bedTime, detail.wakeTime)})</span>}
+          </div>
+        ) : (
+          <MealResolutionFields detail={detail} editMode={alwaysEdit} setDetail={setDetail} />
         )}
       </div>
     </div>
@@ -597,6 +584,17 @@ export const FamilyAreaCard: React.FC<FamilyAreaCardProps> = ({ detail, editMode
           </tr>
         </tbody>
       </table>
+    </div>
+
+    {/* 비고 - 기본정보 영역에서 옮겨왔다. 카드 맨 아래에 붙어 남는 높이를 채운다 */}
+    <div style={{ marginTop: 'auto' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 10, marginBottom: 4 }}>
+        <span style={{ fontSize: 14, fontWeight: 700 }}>비고</span>
+        <UpdatedBadge date={detail.noteUpdatedAt} />
+      </div>
+      <textarea value={detail.note} placeholder="—"
+        onChange={e => patchDetail({ note: e.target.value, noteUpdatedAt: new Date().toISOString().slice(0, 10) })}
+        style={{ ...textareaS, ...grayBoxS }} />
     </div>
   </div>
   );
