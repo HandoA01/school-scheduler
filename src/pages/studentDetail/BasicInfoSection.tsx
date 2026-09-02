@@ -22,6 +22,10 @@ const thV2: React.CSSProperties = { ...thL, whiteSpace: 'pre-line', lineHeight: 
 const thVTall: React.CSSProperties = { ...thV, height: HEADER_H_TALL };
 const thV2Tall: React.CSSProperties = { ...thV2, height: HEADER_H_TALL };
 const tdCompact: React.CSSProperties = { ...tdL, padding: '5px 4px', minWidth: 24 };
+// 묶음 제목 줄이 없는 표(위기군)용 - 옆 표의 머리글 두 줄만큼을 최소 높이로 잡고,
+// 실제 높이는 표 전체를 옆 표에 맞춰 늘려서 맞춘다(세로쓰기 글자 크기에 따라 달라지므로)
+const thVFull: React.CSSProperties = { ...thV, height: 'auto', minHeight: TITLE_H + HEADER_H_TALL };
+const thV2Full: React.CSSProperties = { ...thV2, height: 'auto', minHeight: TITLE_H + HEADER_H_TALL };
 // 학년도/학년·반·번호/담임교사/가구자격 표 - 내용 크기 표라 가로 패딩을 넉넉히
 const thGrade: React.CSSProperties = { ...thL, padding: '5px 12px' };
 const tdGrade: React.CSSProperties = { ...tdL, padding: '5px 12px' };
@@ -347,7 +351,7 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
 
         {/* 윗줄: 학생자격 + 위기군 / 아랫줄: 유형별 현황 */}
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+        <div style={{ display: 'flex', gap: 10, alignItems: 'stretch' }}>
         <div style={{ flex: 10, minWidth: 0 }}>
           <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
             학생자격
@@ -390,14 +394,16 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
         </div>
 
         {/* 학습 정서 행동 위기군 - 학생목록 표의 같은 열과 같은 필드를 쓴다 */}
-        <div style={{ flex: 5, minWidth: 0 }}>
-          <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4, whiteSpace: 'nowrap' }}>
+        <div style={{ flex: 5, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+          {/* 이 묶음은 flex 열이라 제목 아래 여백과 표 위 여백이 합쳐지지 않는다.
+              옆 학생자격(일반 블록)은 합쳐져 10px이 되므로 여기서는 제목 여백을 0으로 둔다 */}
+          <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 0, whiteSpace: 'nowrap' }}>
             학습 정서 행동 위기군
           </div>
-          <table style={{ borderCollapse: 'collapse', border: '1px solid #E7E7ED', tableLayout: 'fixed', width: '100%', marginTop: 10 }}>
+          <table style={{ borderCollapse: 'collapse', border: '1px solid #E7E7ED', tableLayout: 'fixed', width: '100%', marginTop: 10, flex: 1 }}>
             <colgroup>{RISK_COLS.map((c, i) => <col key={i} style={{ minWidth: COL_W }} />)}</colgroup>
             <thead>
-              <tr>{RISK_COLS.map(c => <th key={c.key} style={c.wrap ? thV2Tall : thVTall}>{c.label}</th>)}</tr>
+              <tr>{RISK_COLS.map(c => <th key={c.key} style={c.wrap ? thV2Full : thVFull}>{c.label}</th>)}</tr>
             </thead>
             <tbody>
               <tr>{RISK_COLS.map(c => (
