@@ -345,9 +345,10 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
       <div style={{ display: 'flex', gap: 14, alignItems: 'stretch', marginTop: 10 }}>
         <ProfilePhoto path={detail.photoPath} editable={editMode} onPick={p => setDetail('photoPath', p)} />
 
-        {/* 학생자격 + 그 아래 유형별 현황 */}
+        {/* 윗줄: 학생자격 + 위기군 / 아랫줄: 유형별 현황 */}
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <div>
+        <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+        <div style={{ flex: 10, minWidth: 0 }}>
           <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
             학생자격
             <span style={{ fontWeight: 700, fontSize: 11.5, color: 'var(--text-muted)' }}>(중위소득:</span>
@@ -388,6 +389,27 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
           </table>
         </div>
 
+        {/* 학습 정서 행동 위기군 - 학생목록 표의 같은 열과 같은 필드를 쓴다 */}
+        <div style={{ flex: 5, minWidth: 0 }}>
+          <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4, whiteSpace: 'nowrap' }}>
+            학습 정서 행동 위기군
+          </div>
+          <table style={{ borderCollapse: 'collapse', border: '1px solid #E7E7ED', tableLayout: 'fixed', width: '100%', marginTop: 10 }}>
+            <colgroup>{RISK_COLS.map((c, i) => <col key={i} style={{ minWidth: COL_W }} />)}</colgroup>
+            <thead>
+              <tr>{RISK_COLS.map(c => <th key={c.key} style={c.wrap ? thV2Tall : thVTall}>{c.label}</th>)}</tr>
+            </thead>
+            <tbody>
+              <tr>{RISK_COLS.map(c => (
+                <td key={c.key} style={tdCompact}>
+                  <CheckCell checked={boolField(c.key)} editable onToggle={() => boolNow(c.key)} />
+                </td>
+              ))}</tr>
+            </tbody>
+          </table>
+        </div>
+        </div>
+
         {/* 유형별 현황 - 학생자격 아래에 붙는다 */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
@@ -424,25 +446,6 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
           </div>
         </div>
 
-        {/* 학습 정서 행동 위기군 - 학생목록 표의 같은 열과 같은 필드를 쓴다 */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4 }}>
-            학습 정서 행동 위기군 <span style={{ fontWeight: 400, fontSize: 11, color: 'var(--text-muted)' }}>중복체크 가능</span>
-          </div>
-          <table style={{ borderCollapse: 'collapse', border: '1px solid #E7E7ED', tableLayout: 'fixed', width: '100%' }}>
-            <colgroup>{RISK_COLS.map((c, i) => <col key={i} style={{ minWidth: COL_W }} />)}</colgroup>
-            <thead>
-              <tr>{RISK_COLS.map(c => <th key={c.key} style={c.wrap ? thV2Tall : thVTall}>{c.label}</th>)}</tr>
-            </thead>
-            <tbody>
-              <tr>{RISK_COLS.map(c => (
-                <td key={c.key} style={tdCompact}>
-                  <CheckCell checked={boolField(c.key)} editable onToggle={() => boolNow(c.key)} />
-                </td>
-              ))}</tr>
-            </tbody>
-          </table>
-        </div>
         </div>
       </div>
 
