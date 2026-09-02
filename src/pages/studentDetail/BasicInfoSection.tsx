@@ -347,8 +347,8 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
               placeholder="00" style={{ border: 'none', outline: 'none', background: 'transparent', width: 22, padding: 0, fontSize: 11.5, fontWeight: 700, color: 'var(--text)', fontFamily: 'inherit', textAlign: 'center' }} />
             <span style={{ fontWeight: 700, fontSize: 11.5, color: 'var(--text-muted)' }}>%)</span>
           </div>
-          <table style={{ borderCollapse: 'collapse', tableLayout: 'fixed', marginTop: 10 }}>
-            <colgroup>{Array.from({ length: 10 }, (_, i) => <col key={i} style={{ width: COL_W_QUAL }} />)}</colgroup>
+          <table style={{ borderCollapse: 'collapse', tableLayout: 'fixed', marginTop: 10, width: '100%' }}>
+            <colgroup>{Array.from({ length: 10 }, (_, i) => <col key={i} style={{ minWidth: COL_W_QUAL }} />)}</colgroup>
             <thead>
               <tr>
                 <th style={{ ...thL, height: TITLE_H }} colSpan={4}>수급자</th>
@@ -390,10 +390,10 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
                 style={{ ...inputS, fontSize: 11, padding: '1px 4px', width: 72, height: 18 }} />
             </span>
           </div>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'nowrap' }}>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'nowrap', width: '100%' }}>
             {familyTypeGroups.map(group => (
-              <table key={group.title} style={{ borderCollapse: 'collapse', border: '1px solid #E7E7ED', tableLayout: 'fixed' }}>
-                <colgroup>{group.cols.map((c, i) => <col key={i} style={{ width: COL_W }} />)}</colgroup>
+              <table key={group.title} style={{ borderCollapse: 'collapse', border: '1px solid #E7E7ED', tableLayout: 'fixed', width: '100%' }}>
+                <colgroup>{group.cols.map((c, i) => <col key={i} style={{ minWidth: COL_W }} />)}</colgroup>
                 <thead>
                   <tr>
                     <th style={{ ...thL, whiteSpace: 'nowrap', height: TITLE_H }} colSpan={group.cols.length}>
@@ -586,15 +586,16 @@ export const FamilyAreaCard: React.FC<FamilyAreaCardProps> = ({ detail, editMode
       </table>
     </div>
 
-    {/* 비고 - 기본정보 영역에서 옮겨왔다. 카드 맨 아래에 붙어 남는 높이를 채운다 */}
-    <div style={{ marginTop: 'auto' }}>
+    {/* 비고 - 기본정보 영역에서 옮겨왔다.
+        카드가 옆 카드 높이에 맞춰 늘어나면 입력칸이 남는 높이를 채워 빈 공간이 생기지 않게 한다 */}
+    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 10, marginBottom: 4 }}>
         <span style={{ fontSize: 14, fontWeight: 700 }}>비고</span>
         <UpdatedBadge date={detail.noteUpdatedAt} />
       </div>
       <textarea value={detail.note} placeholder="—"
         onChange={e => patchDetail({ note: e.target.value, noteUpdatedAt: new Date().toISOString().slice(0, 10) })}
-        style={{ ...textareaS, ...grayBoxS }} />
+        style={{ ...textareaS, ...grayBoxS, flex: 1, minHeight: 90, resize: 'vertical' }} />
     </div>
   </div>
   );
