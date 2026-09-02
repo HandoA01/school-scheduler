@@ -46,6 +46,7 @@ export const EMPTY_NEW_STUDENT = (): FullStudent => ({
   welfare_다자녀: false, welfare_탈북: false, welfare_소년소녀: false,
   welfare_보훈대상: false, welfare_난민: false,
   welfare_위탁: false, welfare_외국인: false, welfare_한부모가정: false,
+  risk_기초학력: false,
   risk_미달: false, risk_정서: false, risk_스마트폰: false, risk_인터넷: false,
   risk_가족수: '', risk_형제수: '', risk_SR: false, risk_기타: false,
   siblings: '', scholarship: false, programCount: '',
