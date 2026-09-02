@@ -26,6 +26,14 @@ const tdCompact: React.CSSProperties = { ...tdL, padding: '5px 4px', minWidth: 2
 const thGrade: React.CSSProperties = { ...thL, padding: '5px 12px' };
 const tdGrade: React.CSSProperties = { ...tdL, padding: '5px 12px' };
 const COL_W = 38;
+// 학습 정서 행동 위기군 - 학생목록 표(ALL_COLS)의 위기군 묶음과 같은 필드·순서를 쓴다
+const RISK_COLS: Array<{ label: string; key: keyof Student; wrap?: boolean }> = [
+  { label: '기초\n학력', key: 'risk_기초학력', wrap: true },
+  { label: '3RS', key: 'risk_미달' },
+  { label: '정서\n행동', key: 'risk_정서', wrap: true },
+  { label: '스마\n트폰', key: 'risk_스마트폰', wrap: true },
+  { label: '인터넷', key: 'risk_인터넷' },
+];
 const COL_W_QUAL = 32;
 // 연락처·주소 등 회색 입력칸 - 보기/편집 구분 없이 항상 이 모양(색·크기 고정)
 const grayInputS: React.CSSProperties = { ...grayBoxS, padding: '5px 12px', width: '100%', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' };
@@ -414,6 +422,26 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
               </table>
             ))}
           </div>
+        </div>
+
+        {/* 학습 정서 행동 위기군 - 학생목록 표의 같은 열과 같은 필드를 쓴다 */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4 }}>
+            학습 정서 행동 위기군 <span style={{ fontWeight: 400, fontSize: 11, color: 'var(--text-muted)' }}>중복체크 가능</span>
+          </div>
+          <table style={{ borderCollapse: 'collapse', border: '1px solid #E7E7ED', tableLayout: 'fixed', width: '100%' }}>
+            <colgroup>{RISK_COLS.map((c, i) => <col key={i} style={{ minWidth: COL_W }} />)}</colgroup>
+            <thead>
+              <tr>{RISK_COLS.map(c => <th key={c.key} style={c.wrap ? thV2Tall : thVTall}>{c.label}</th>)}</tr>
+            </thead>
+            <tbody>
+              <tr>{RISK_COLS.map(c => (
+                <td key={c.key} style={tdCompact}>
+                  <CheckCell checked={boolField(c.key)} editable onToggle={() => boolNow(c.key)} />
+                </td>
+              ))}</tr>
+            </tbody>
+          </table>
         </div>
         </div>
       </div>
