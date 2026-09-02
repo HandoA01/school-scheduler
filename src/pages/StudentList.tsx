@@ -19,6 +19,14 @@ import SectionCard from '../components/SectionCard';
 import ConfirmDialog from '../components/ConfirmDialog';
 import ImportPreviewModal, { type ImportPreviewData } from '../components/student/ImportPreviewModal';
 
+// 학생목록 표의 체크 열(수급자·유형별 현황·위기군)
+const CHECK_COL_KEYS = ALL_COLS.filter(c => c.group).map(c => c.key);
+const withCheckDefaults = <T extends object>(s: T): T => {
+  const out: any = { ...s };
+  for (const k of CHECK_COL_KEYS) if (typeof out[k] !== 'boolean') out[k] = false;
+  return out;
+};
+
 // 가구유형 필터키 → Student 필드명 매핑
 const WELFARE_FIELD_MAP: Record<string, string> = {
   생계: 'welfare_생계', 의료: 'welfare_의료', 주거: 'welfare_주거', 교육: 'welfare_교육',
@@ -87,7 +95,8 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
       for (const s of mine) {
         if (!deduped.has(s.id) || s.userId === uid) deduped.set(s.id, s);
       }
-      setStudents([...deduped.values()].map(s => ({ ...s, enrolled: s.enrolled !== false })));
+      // 표의 체크 열은 boolean일 때만 O 표시·수정이 되므로, 예전에 저장돼 값이 없는 항목은 false로 채운다
+      setStudents([...deduped.values()].map(s => ({ ...withCheckDefaults(s), enrolled: s.enrolled !== false })));
 
       // programs.json에서 각 학생의 참여 프로그램 수 계산
       const counts: Record<string, number> = {};

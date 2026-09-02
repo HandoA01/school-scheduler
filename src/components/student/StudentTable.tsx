@@ -58,8 +58,9 @@ const thVertical: React.CSSProperties = {
 // whiteSpace: 'pre-line'(thBase)이라 \n에서 항상 그 자리로 줄바꿈된다.
 // 확대(Ctrl +)해서 칸이 좁아져도 브라우저가 아무 데서나 끊지 않고 여기서 정해둔 지점으로 끊긴다.
 const GROUP_META: Record<string, { label: string; th: React.CSSProperties; thVertical: React.CSSProperties }> = {
-  '교육복지': { label: '교육복지 대상유형',     th: thBase, thVertical },
-  '위기군':   { label: '학습 정서 행동\n위기군', th: thBase, thVertical },
+  '수급자':     { label: '수급자',                 th: thBase, thVertical },
+  '유형별현황': { label: '유형별 현황\n(중복체크)', th: thBase, thVertical },
+  '위기군':     { label: '학습 정서 행동\n위기군',  th: thBase, thVertical },
 };
 
 function formatBirthDate(raw: string | undefined): string {

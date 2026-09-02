@@ -58,6 +58,8 @@ export interface Student {
   // 학생상세 페이지 - 재학 상태 (없으면 enrolled로부터 유추)
   enrollStatus?: '전학' | '유예' | '재학' | '졸업';
   // 학습·정서·행동 위기군
+  // 기초학력 미도달 여부. 3RS·정서행동·스마트폰·인터넷과 같은 '학습 정서 행동 위기군' 묶음
+  risk_기초학력?: boolean;
   risk_미달: boolean; risk_정서: boolean; risk_스마트폰: boolean; risk_인터넷: boolean;
   risk_가족수: string; risk_형제수: string; risk_SR: boolean; risk_기타: boolean;
   // 기타
