@@ -374,7 +374,12 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
                 <th style={thV} rowSpan={2}>차상위</th>
                 <th style={thV} rowSpan={2}>60%</th>
                 <th style={thV} rowSpan={2}>
-                  <HoverTip text={SCHOOL_HEAD_PROOF}>학교장</HoverTip>
+                  <HoverTip text={SCHOOL_HEAD_PROOF}>
+                    <span style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', lineHeight: 1.15 }}>
+                      학교장
+                      <span style={{ fontSize: 10.5, color: 'var(--text-muted)' }}>(?)</span>
+                    </span>
+                  </HoverTip>
                 </th>
                 <th style={thV} rowSpan={2}>잠재적</th>
                 <th style={thV} rowSpan={2}>일반</th>
@@ -425,22 +430,30 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
 
         {/* 유형별 현황 - 학생자격 아래에 붙는다 */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-            <span>가정유형 <span style={{ fontWeight: 400, fontSize: 11, color: 'var(--text-muted)' }}>(일반가정 포함)중복체크 가능</span></span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontWeight: 400, fontSize: 11, color: 'var(--text-muted)' }}>
-              국가명
-              <input value={detail.migrationCountry} onChange={e => detailPatch({ migrationCountry: e.target.value }, false)} onBlur={commit} placeholder="국가명"
-                style={{ ...inputS, fontSize: 11, padding: '1px 4px', width: 72, height: 18 }} />
-            </span>
+          <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4 }}>
+            가정유형 <span style={{ fontWeight: 400, fontSize: 11, color: 'var(--text-muted)' }}>(일반가정 포함)중복체크 가능</span>
           </div>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'nowrap', width: '100%' }}>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'nowrap', width: '100%', alignItems: 'flex-start' }}>
             {familyTypeGroups.map(group => (
-              <table key={group.title} style={{ borderCollapse: 'collapse', border: '1px solid #E7E7ED', tableLayout: 'fixed', width: '100%' }}>
+              <table key={group.title} style={{ borderCollapse: 'collapse', border: '1px solid #E7E7ED', tableLayout: 'fixed', width: '100%', flex: group.cols.length }}>
                 <colgroup>{group.cols.map((c, i) => <col key={i} style={{ minWidth: COL_W }} />)}</colgroup>
                 <thead>
                   <tr>
                     <th style={{ ...thL, whiteSpace: 'nowrap', height: TITLE_H }} colSpan={group.cols.length}>
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>{group.title}{group.tooltip && <Tooltip text={group.tooltip} />}</span>
+                    </th>
+                  </tr>
+                  {/* 이주배경에만 어느 나라인지 적는 줄이 붙는다.
+                      다른 묶음은 같은 높이의 빈 줄을 넣어 표들의 항목명·체크 줄이 나란히 오게 한다 */}
+                  <tr>
+                    <th style={{ ...thL, fontWeight: 400, padding: '0 4px', fontSize: 10.5, height: SUB_H }} colSpan={group.cols.length}>
+                      {group.title === '이주배경' && (
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                          국가
+                          <input value={detail.migrationCountry} onChange={e => detailPatch({ migrationCountry: e.target.value }, false)} onBlur={commit} placeholder="국가명"
+                            style={{ ...inputS, fontSize: 10.5, padding: '0px 4px', width: 64, height: 15, textAlign: 'center' }} />
+                        </span>
+                      )}
                     </th>
                   </tr>
                   <tr>{group.cols.map(c => (
