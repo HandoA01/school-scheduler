@@ -490,14 +490,19 @@ export const OpinionNoteCard: React.FC<{
   // 세 칸을 한 줄에 놓아 카드가 낮아지고, 입력칸이 남는 높이를 채워
   // 옆 기본정보 영역 카드 아래에 빈 공간이 남지 않게 한다
   const col: React.CSSProperties = { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' };
-  const head: React.CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, marginBottom: 4, minHeight: 20 };
+  // 배지를 제목 바로 옆에 붙인다. space-between으로 두면 칸 오른쪽 끝까지 밀려나
+  // 그 칸이 아니라 카드 전체에 달린 표시처럼 보인다.
+  // 칸이 좁아 배지를 제목 옆에 두면 두 줄로 접히면서 입력칸 위치가 어긋난다.
+  // 제목 아래로 내리고, 배지가 없는 칸도 같은 높이를 잡아 셋의 입력칸을 맞춘다.
+  const head: React.CSSProperties = { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 2, marginBottom: 4, height: 40, minWidth: 0 };
+  const headLabel: React.CSSProperties = { fontSize: 14, fontWeight: 700, whiteSpace: 'nowrap' };
   const area: React.CSSProperties = { ...textareaS, ...grayBoxS, flex: 1, minHeight: 84, resize: 'vertical' };
   return (
     <div style={{ ...cardS, flex: 1, minHeight: 0 }}>
       <div style={{ display: 'flex', gap: 10, flex: 1, minHeight: 0 }}>
         <div style={col}>
           <div style={head}>
-            <span style={{ fontSize: 14, fontWeight: 700 }}>교육복지사 의견</span>
+            <span style={headLabel}>교육복지사 의견</span>
             <UpdatedBadge date={detail.welfareOpinionUpdatedAt} />
           </div>
           <textarea value={detail.welfareOpinion} placeholder="—"
@@ -505,7 +510,7 @@ export const OpinionNoteCard: React.FC<{
         </div>
         <div style={col}>
           <div style={head}>
-            <span style={{ fontSize: 14, fontWeight: 700 }}>담임교사 및 외부담당자 의견</span>
+            <span style={headLabel}>담임교사 및 외부담당자 의견</span>
             <UpdatedBadge date={detail.teacherOpinionUpdatedAt} />
           </div>
           <textarea value={detail.teacherOpinion} placeholder="—"
@@ -513,7 +518,7 @@ export const OpinionNoteCard: React.FC<{
         </div>
         <div style={col}>
           <div style={head}>
-            <span style={{ fontSize: 14, fontWeight: 700 }}>비고</span>
+            <span style={headLabel}>비고</span>
             <UpdatedBadge date={detail.noteUpdatedAt} />
           </div>
           <textarea value={detail.note} placeholder="—"
