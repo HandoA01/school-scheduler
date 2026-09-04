@@ -249,6 +249,8 @@ export interface StudentDetailExtra {
   planConsentGuardian: '동의' | '미동의' | '';
   planConsentStudent: '동의' | '미동의' | '';
   planAttachments: { id: string; name: string; storedPath: string }[];
+  // 학교 생활 영역 첨부파일
+  schoolAttachments?: { id: string; name: string; storedPath: string }[];
   planStatus: '진행중' | '종료' | '';       // 4. 개입 계획 진행상태
   planLongTermGoal: string;
   planPeriod: string;

@@ -7,7 +7,8 @@ import {
   SCHOOL_ATTENDANCE_OPTIONS, SCHOOL_DISCIPLINARY_OPTIONS, SCHOOL_PEER_RELATION_OPTIONS, SCHOOL_ACADEMIC_OPTIONS,
   ASSESS_AFTER_SCHOOL_OPTIONS, ASSESS_HOME_ALONE_COMPANION_OPTIONS,
 } from '../../constants/student';
-import { cardS, inputS, thL, tdL, grayBoxS, CardTitle, UpdatedBadge } from './common';
+import { saveAttachment, openAttachment } from '../../lib/storage';
+import { cardS, inputS, thL, tdL, grayBoxS, CardTitle, UpdatedBadge, FileUploadField } from './common';
 
 // ─── 학교 생활 탭 전용 스타일 ──────────────────────────────────────────────────
 
@@ -300,30 +301,17 @@ export const SchoolLifeCard: React.FC<SchoolLifeCardProps> = ({ detail, editMode
         </div>
       </div>
 
-      {/* 오른쪽: 교육복지사 의견 / 담임교사 및 외부담당자 의견 */}
-      <div style={{ borderLeft: '1px solid #E7E7ED', paddingLeft: 16, display: 'flex', gap: 10 }}>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-            <span style={{ fontSize: 14, fontWeight: 700 }}>교육복지사 의견</span>
-            <UpdatedBadge date={detail.welfareOpinionUpdatedAt} />
-          </div>
-          {editMode ? (
-            <textarea value={detail.welfareOpinion} onChange={e => setDetail('welfareOpinion', e.target.value)} style={{ ...textareaS, ...grayBoxS, minHeight: 110 }} />
-          ) : (
-            <div style={{ ...grayBoxS, fontSize: 13.5, whiteSpace: 'pre-wrap', minHeight: 110 }}>{detail.welfareOpinion || '—'}</div>
-          )}
-        </div>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-            <span style={{ fontSize: 14, fontWeight: 700 }}>담임교사 및 외부담당자 의견</span>
-            <UpdatedBadge date={detail.teacherOpinionUpdatedAt} />
-          </div>
-          {editMode ? (
-            <textarea value={detail.teacherOpinion} onChange={e => setDetail('teacherOpinion', e.target.value)} style={{ ...textareaS, ...grayBoxS, minHeight: 110 }} />
-          ) : (
-            <div style={{ ...grayBoxS, fontSize: 13.5, whiteSpace: 'pre-wrap', minHeight: 110 }}>{detail.teacherOpinion || '—'}</div>
-          )}
-        </div>
+      {/* 오른쪽: 첨부파일 - 의견 두 칸은 가족 영역으로 옮겼다 */}
+      <div style={{ borderLeft: '1px solid #E7E7ED', paddingLeft: 16, display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4 }}>첨부파일</div>
+        <FileUploadField files={detail.schoolAttachments ?? []} editable={editMode}
+          onAdd={async file => {
+            const saved = await saveAttachment(file.path);
+            if (!saved) return;
+            setDetail('schoolAttachments', [...(detail.schoolAttachments ?? []), { id: `file-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, name: saved.name, storedPath: saved.storedPath }]);
+          }}
+          onRemove={id => setDetail('schoolAttachments', (detail.schoolAttachments ?? []).filter(f => f.id !== id))}
+          onOpen={f => openAttachment(f.storedPath)} />
       </div>
     </div>
   </div>

@@ -63,7 +63,7 @@ export const EMPTY_DETAIL = (): StudentDetailExtra => ({
   assessNeededSupport: [], assessNeededSupportOther: '',
   assessFutureAction: '', assessDate: '', assessAuthor: '',
 
-  planConsentGuardian: '', planConsentStudent: '', planAttachments: [],
+  planConsentGuardian: '', planConsentStudent: '', planAttachments: [], schoolAttachments: [],
   planStatus: '진행중', planLongTermGoal: '', planPeriod: '',
   planGoals: [{ shortGoal: '', actionPlan: '', agency: '', cycle: '' }, { shortGoal: '', actionPlan: '', agency: '', cycle: '' }, { shortGoal: '', actionPlan: '', agency: '', cycle: '' }],
   processLogStatus: '진행중', caseConfProgress: '',
