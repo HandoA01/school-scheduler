@@ -479,6 +479,50 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
   );
 };
 
+// ─── 의견·비고 영역 ──────────────────────────────────────────────────────────
+// 가족 영역에 속한 내용이 아니라 카드를 따로 둔다.
+
+export const OpinionNoteCard: React.FC<{
+  detail: StudentDetailExtra;
+  patchDetail: (patch: Partial<StudentDetailExtra>) => void;
+}> = ({ detail, patchDetail }) => {
+  const today = () => new Date().toISOString().slice(0, 10);
+  return (
+    <div style={cardS}>
+      <div style={{ display: 'flex', gap: 10 }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
+            <span style={{ fontSize: 14, fontWeight: 700 }}>교육복지사 의견</span>
+            <UpdatedBadge date={detail.welfareOpinionUpdatedAt} />
+          </div>
+          <textarea value={detail.welfareOpinion} placeholder="—"
+            onChange={e => patchDetail({ welfareOpinion: e.target.value, welfareOpinionUpdatedAt: today() })}
+            style={{ ...textareaS, ...grayBoxS, minHeight: 84 }} />
+        </div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
+            <span style={{ fontSize: 14, fontWeight: 700 }}>담임교사 및 외부담당자 의견</span>
+            <UpdatedBadge date={detail.teacherOpinionUpdatedAt} />
+          </div>
+          <textarea value={detail.teacherOpinion} placeholder="—"
+            onChange={e => patchDetail({ teacherOpinion: e.target.value, teacherOpinionUpdatedAt: today() })}
+            style={{ ...textareaS, ...grayBoxS, minHeight: 84 }} />
+        </div>
+      </div>
+
+      <div>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 6, marginBottom: 4 }}>
+          <span style={{ fontSize: 14, fontWeight: 700 }}>비고</span>
+          <UpdatedBadge date={detail.noteUpdatedAt} />
+        </div>
+        <textarea value={detail.note} placeholder="—"
+          onChange={e => patchDetail({ note: e.target.value, noteUpdatedAt: today() })}
+          style={{ ...textareaS, ...grayBoxS, minHeight: 64 }} />
+      </div>
+    </div>
+  );
+};
+
 // ─── 가족 영역 ───────────────────────────────────────────────────────────────
 
 interface FamilyAreaCardProps {
@@ -643,42 +687,6 @@ export const FamilyAreaCard: React.FC<FamilyAreaCardProps> = ({ detail, editMode
       </table>
     </div>
 
-    {/* 가정방문 기록지까지가 가족 영역 본문. 아래는 의견·비고 묶음이라 선으로 나눈다 */}
-    <div style={{ height: 1, background: '#E7E7ED', marginTop: 14 }} />
-
-    {/* 의견 두 칸 - 학교 생활 카드 오른쪽에서 옮겨왔다 */}
-    <div style={{ display: 'flex', gap: 10, marginTop: 6 }}>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-          <span style={{ fontSize: 14, fontWeight: 700 }}>교육복지사 의견</span>
-          <UpdatedBadge date={detail.welfareOpinionUpdatedAt} />
-        </div>
-        <textarea value={detail.welfareOpinion} placeholder="—"
-          onChange={e => patchDetail({ welfareOpinion: e.target.value, welfareOpinionUpdatedAt: new Date().toISOString().slice(0, 10) })}
-          style={{ ...textareaS, ...grayBoxS, minHeight: 110 }} />
-      </div>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-          <span style={{ fontSize: 14, fontWeight: 700 }}>담임교사 및 외부담당자 의견</span>
-          <UpdatedBadge date={detail.teacherOpinionUpdatedAt} />
-        </div>
-        <textarea value={detail.teacherOpinion} placeholder="—"
-          onChange={e => patchDetail({ teacherOpinion: e.target.value, teacherOpinionUpdatedAt: new Date().toISOString().slice(0, 10) })}
-          style={{ ...textareaS, ...grayBoxS, minHeight: 110 }} />
-      </div>
-    </div>
-
-    {/* 비고 - 기본정보 영역에서 옮겨왔다.
-        카드가 옆 카드 높이에 맞춰 늘어나면 입력칸이 남는 높이를 채워 빈 공간이 생기지 않게 한다 */}
-    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 10, marginBottom: 4 }}>
-        <span style={{ fontSize: 14, fontWeight: 700 }}>비고</span>
-        <UpdatedBadge date={detail.noteUpdatedAt} />
-      </div>
-      <textarea value={detail.note} placeholder="—"
-        onChange={e => patchDetail({ note: e.target.value, noteUpdatedAt: new Date().toISOString().slice(0, 10) })}
-        style={{ ...textareaS, ...grayBoxS, flex: 1, minHeight: 90, resize: 'vertical' }} />
-    </div>
   </div>
   );
 };

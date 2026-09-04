@@ -7,7 +7,7 @@ import { loadTeacherRoster, backfillGradeTeachers } from '../lib/teacherRoster';
 import { EMPTY_GRADE_INFO, EMPTY_DETAIL } from '../constants/student';
 import { cardS, type FullStudent } from './studentDetail/common';
 import { FamilyAfterSchoolSection, ComprehensiveAssessmentSection, StudentSummaryCard } from './studentDetail/AssessmentSection';
-import { BasicInfoCard, FamilyAreaCard } from './studentDetail/BasicInfoSection';
+import { BasicInfoCard, FamilyAreaCard, OpinionNoteCard } from './studentDetail/BasicInfoSection';
 import { SchoolRegionServiceCard, SchoolLifeCard } from './studentDetail/SchoolSection';
 import {
   ConsentCard, PlanAttachmentCard, InterventionPlanCard,
@@ -612,8 +612,12 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
             teacherRoster={teacherRoster} patchNow={patchNow}
           />
 
-          <FamilyAreaCard detail={detail} editMode={editMode} alwaysEdit setDetail={autoDetail} patchDetail={patchDetail}
-            familyTab={familyTab} setFamilyTab={setFamilyTab} homeVisits={homeVisits} onNavigateToHomeVisit={onNavigateToHomeVisit} />
+          {/* 오른쪽 열: 가족 영역 아래에 의견·비고 카드를 따로 쌓는다 */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0 }}>
+            <FamilyAreaCard detail={detail} editMode={editMode} alwaysEdit setDetail={autoDetail} patchDetail={patchDetail}
+              familyTab={familyTab} setFamilyTab={setFamilyTab} homeVisits={homeVisits} onNavigateToHomeVisit={onNavigateToHomeVisit} />
+            <OpinionNoteCard detail={detail} patchDetail={patchDetail} />
+          </div>
 
           <SchoolRegionServiceCard counseling={counseling} programs={programs} resources={resources} studentId={studentId}
             onAddCounseling={() => setAddCounselingOpen(true)} onAddResource={openAddResource} />
