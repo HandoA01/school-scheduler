@@ -375,15 +375,18 @@ export const FileUploadField: React.FC<{
       if (p) onAdd({ name: f.name, path: p });
     });
   };
-  const rowS: React.CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', fontSize: 13.5 };
+  const rowS: React.CSSProperties = {
+    display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', fontSize: 13.5,
+    background: '#F4F6FA', border: '1px solid #E7E7ED', borderRadius: 8,
+  };
   return (
     <div>
-      <div style={{ background: '#F4F6FA', border: '1px solid #E7E7ED', borderRadius: 8, overflow: 'hidden' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         {files.map((f, i) => (
           <div key={f.id}
             onDragOver={e => editable && e.preventDefault()}
             onDrop={e => { if (!editable) return; e.preventDefault(); handleFiles(e.dataTransfer.files); }}
-            style={{ ...rowS, color: 'var(--text)', borderTop: i > 0 ? '1px solid #E7E7ED' : 'none' }}>
+            style={{ ...rowS, color: 'var(--text)' }}>
             <span onClick={() => onOpen(f)} style={{ cursor: 'pointer', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
               <FileText size={13} style={{ flexShrink: 0 }} />{f.name}
             </span>
@@ -401,7 +404,7 @@ export const FileUploadField: React.FC<{
             onDragOver={e => editable && e.preventDefault()}
             onDrop={e => { if (!editable) return; e.preventDefault(); handleFiles(e.dataTransfer.files); }}
             onClick={() => editable && inputRef.current?.click()}
-            style={{ ...rowS, cursor: editable ? 'pointer' : 'default', color: 'var(--text-muted)', borderTop: files.length + i > 0 ? '1px solid #E7E7ED' : 'none' }}>
+            style={{ ...rowS, cursor: editable ? 'pointer' : 'default', color: 'var(--text-muted)' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}><FileText size={13} />첨부된 파일 없음</span>
             {editable && <span>파일 끌어놓기 / 업로드</span>}
           </div>
