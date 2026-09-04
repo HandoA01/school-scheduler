@@ -443,21 +443,21 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>{group.title}{group.tooltip && <Tooltip text={group.tooltip} />}</span>
                     </th>
                   </tr>
-                  {/* 이주배경에만 어느 나라인지 적는 줄이 붙는다.
-                      다른 묶음은 같은 높이의 빈 줄을 넣어 표들의 항목명·체크 줄이 나란히 오게 한다 */}
-                  <tr>
-                    <th style={{ ...thL, fontWeight: 400, padding: '0 4px', fontSize: 10.5, height: SUB_H }} colSpan={group.cols.length}>
-                      {group.title === '이주배경' && (
+                  {/* 이주배경에만 어느 나라인지 적는 줄이 붙는다 */}
+                  {group.title === '이주배경' && (
+                    <tr>
+                      <th style={{ ...thL, fontWeight: 400, padding: '0 4px', fontSize: 10.5, height: SUB_H }} colSpan={group.cols.length}>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                           국가
                           <input value={detail.migrationCountry} onChange={e => detailPatch({ migrationCountry: e.target.value }, false)} onBlur={commit} placeholder="국가명"
                             style={{ ...inputS, fontSize: 10.5, padding: '0px 4px', width: 64, height: 15, textAlign: 'center' }} />
                         </span>
-                      )}
-                    </th>
-                  </tr>
+                      </th>
+                    </tr>
+                  )}
+                  {/* 국가 줄이 없는 묶음은 항목명 칸이 그 높이를 대신 먹어, 표들의 체크 줄이 나란히 온다 */}
                   <tr>{group.cols.map(c => (
-                    <th key={c.label} style={c.wrap ? thV2Tall : thVTall}>{c.label}</th>
+                    <th key={c.label} style={{ ...(c.wrap ? thV2Tall : thVTall), ...(group.title === '이주배경' ? null : { height: HEADER_H_TALL + SUB_H }) }}>{c.label}</th>
                   ))}</tr>
                 </thead>
                 <tbody>
