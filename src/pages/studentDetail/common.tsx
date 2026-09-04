@@ -47,12 +47,14 @@ export const UpdatedBadge: React.FC<{ date: string }> = ({ date }) => !date ? nu
 // 클릭해서 열고(다시 누르면 닫힘), 열린 안내창은 드래그로 옮길 수 있다.
 // 흰 카드/테이블 셀 안에 있으면 overflow에 잘리기 쉬워서, body에 포털로 그려 항상 맨 앞(레이어 기준)에 보이게 한다.
 // 마우스를 올리면 나오는 설명. (?)를 눌러 여는 Tooltip과 달리 감싼 내용 전체가 대상이다.
-export const HoverTip: React.FC<{ text: string; children: React.ReactNode }> = ({ text, children }) => {
+export const HoverTip: React.FC<{ text: string; children: React.ReactNode; placement?: 'default' | 'top-left' }> = ({ text, children, placement = 'default' }) => {
   const [anchor, setAnchor] = useState<{ top: number; left: number } | null>(null);
   const ref = useRef<HTMLSpanElement>(null);
   const open = () => {
     const r = ref.current?.getBoundingClientRect();
-    if (r) setAnchor({ top: r.bottom + 6, left: r.left });
+    if (!r) return;
+    // top-left는 화면 오른쪽·아래에 붙은 자리에서 설명이 잘리지 않도록 위/왼쪽으로 펼친다
+    setAnchor(placement === 'top-left' ? { top: r.top - 6, left: r.right } : { top: r.bottom + 6, left: r.left });
   };
   return (
     <span ref={ref} onMouseEnter={open} onMouseLeave={() => setAnchor(null)}
@@ -60,7 +62,8 @@ export const HoverTip: React.FC<{ text: string; children: React.ReactNode }> = (
       {children}
       {anchor && createPortal(
         <div style={{
-          position: 'fixed', top: anchor.top, left: anchor.left, zIndex: 3000, width: 210,
+          position: 'fixed', top: anchor.top, left: anchor.left, zIndex: 3000, width: 240,
+          transform: placement === 'top-left' ? 'translate(-100%, -100%)' : 'none',
           background: '#F4F6FA', color: '#374151', fontSize: 12.5, lineHeight: 1.6, fontWeight: 400, textAlign: 'left',
           padding: '9px 11px', borderRadius: 8, border: '1px solid #E7E7ED', boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
           whiteSpace: 'pre-line', pointerEvents: 'none',
@@ -71,69 +74,11 @@ export const HoverTip: React.FC<{ text: string; children: React.ReactNode }> = (
   );
 };
 
-export const Tooltip: React.FC<{ text: string; placement?: 'default' | 'top-left' }> = ({ text, placement = 'default' }) => {
-  const [show, setShow] = useState(false);
-  const [anchor, setAnchor] = useState({ top: 0, left: 0 });
-  const [offset, setOffset] = useState({ x: 0, y: 0 });
-  const btnRef = useRef<HTMLButtonElement>(null);
-  const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
-
-  useEffect(() => {
-    if (!show) return;
-    const onMove = (e: MouseEvent) => {
-      if (!dragRef.current) return;
-      const { startX, startY, origX, origY } = dragRef.current;
-      setOffset({ x: origX + (e.clientX - startX), y: origY + (e.clientY - startY) });
-    };
-    const onUp = () => { dragRef.current = null; };
-    document.addEventListener('mousemove', onMove);
-    document.addEventListener('mouseup', onUp);
-    return () => {
-      document.removeEventListener('mousemove', onMove);
-      document.removeEventListener('mouseup', onUp);
-    };
-  }, [show]);
-
-  const startDrag = (e: React.MouseEvent) => {
-    e.preventDefault();
-    dragRef.current = { startX: e.clientX, startY: e.clientY, origX: offset.x, origY: offset.y };
-  };
-
-  const toggle = () => {
-    if (!show && btnRef.current) {
-      const rect = btnRef.current.getBoundingClientRect();
-      setAnchor(placement === 'top-left'
-        ? { top: rect.top - 6, left: rect.right }
-        : { top: rect.bottom + 6, left: rect.left });
-    }
-    setShow(p => !p);
-    setOffset({ x: 0, y: 0 });
-  };
-
-  const baseTransform = placement === 'top-left' ? 'translate(-100%, -100%)' : 'translate(0, 0)';
-
-  return (
-    <span style={{ position: 'relative', display: 'inline-flex' }}>
-      <button ref={btnRef} type="button" onClick={toggle}
-        style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-muted)', cursor: 'pointer', background: 'none', border: 'none', padding: 0, fontFamily: 'inherit' }}>
-        (?)
-      </button>
-      {show && createPortal(
-        <div onMouseDown={startDrag}
-          style={{
-            position: 'fixed', top: anchor.top, left: anchor.left,
-            transform: `${baseTransform} translate(${offset.x}px, ${offset.y}px)`,
-            zIndex: 3000, width: 240, background: '#F4F6FA', color: '#374151', fontSize: 13, lineHeight: 1.6,
-            padding: '10px 12px', borderRadius: 8, border: '1px solid #E7E7ED', boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
-            whiteSpace: 'normal', cursor: 'move', userSelect: 'none' as const,
-          }}>
-          {text}
-        </div>,
-        document.body
-      )}
-    </span>
-  );
-};
+export const Tooltip: React.FC<{ text: string; placement?: 'default' | 'top-left' }> = ({ text, placement = 'default' }) => (
+  <HoverTip text={text} placement={placement}>
+    <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-muted)', fontFamily: 'inherit' }}>(?)</span>
+  </HoverTip>
+);
 
 // 출생년도로 한국 나이를 계산 - 나이순으로 호칭(형/누나/오빠/언니/남동생/여동생)을 정한다
 const koreanAge = (birthDate?: string): number | null =>
