@@ -487,37 +487,38 @@ export const OpinionNoteCard: React.FC<{
   patchDetail: (patch: Partial<StudentDetailExtra>) => void;
 }> = ({ detail, patchDetail }) => {
   const today = () => new Date().toISOString().slice(0, 10);
+  // 세 칸을 한 줄에 놓아 카드가 낮아지고, 입력칸이 남는 높이를 채워
+  // 옆 기본정보 영역 카드 아래에 빈 공간이 남지 않게 한다
+  const col: React.CSSProperties = { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' };
+  const head: React.CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, marginBottom: 4, minHeight: 20 };
+  const area: React.CSSProperties = { ...textareaS, ...grayBoxS, flex: 1, minHeight: 84, resize: 'vertical' };
   return (
-    <div style={cardS}>
-      <div style={{ display: 'flex', gap: 10 }}>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
+    <div style={{ ...cardS, flex: 1, minHeight: 0 }}>
+      <div style={{ display: 'flex', gap: 10, flex: 1, minHeight: 0 }}>
+        <div style={col}>
+          <div style={head}>
             <span style={{ fontSize: 14, fontWeight: 700 }}>교육복지사 의견</span>
             <UpdatedBadge date={detail.welfareOpinionUpdatedAt} />
           </div>
           <textarea value={detail.welfareOpinion} placeholder="—"
-            onChange={e => patchDetail({ welfareOpinion: e.target.value, welfareOpinionUpdatedAt: today() })}
-            style={{ ...textareaS, ...grayBoxS, minHeight: 84 }} />
+            onChange={e => patchDetail({ welfareOpinion: e.target.value, welfareOpinionUpdatedAt: today() })} style={area} />
         </div>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
+        <div style={col}>
+          <div style={head}>
             <span style={{ fontSize: 14, fontWeight: 700 }}>담임교사 및 외부담당자 의견</span>
             <UpdatedBadge date={detail.teacherOpinionUpdatedAt} />
           </div>
           <textarea value={detail.teacherOpinion} placeholder="—"
-            onChange={e => patchDetail({ teacherOpinion: e.target.value, teacherOpinionUpdatedAt: today() })}
-            style={{ ...textareaS, ...grayBoxS, minHeight: 84 }} />
+            onChange={e => patchDetail({ teacherOpinion: e.target.value, teacherOpinionUpdatedAt: today() })} style={area} />
         </div>
-      </div>
-
-      <div>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 6, marginBottom: 4 }}>
-          <span style={{ fontSize: 14, fontWeight: 700 }}>비고</span>
-          <UpdatedBadge date={detail.noteUpdatedAt} />
+        <div style={col}>
+          <div style={head}>
+            <span style={{ fontSize: 14, fontWeight: 700 }}>비고</span>
+            <UpdatedBadge date={detail.noteUpdatedAt} />
+          </div>
+          <textarea value={detail.note} placeholder="—"
+            onChange={e => patchDetail({ note: e.target.value, noteUpdatedAt: today() })} style={area} />
         </div>
-        <textarea value={detail.note} placeholder="—"
-          onChange={e => patchDetail({ note: e.target.value, noteUpdatedAt: today() })}
-          style={{ ...textareaS, ...grayBoxS, minHeight: 64 }} />
       </div>
     </div>
   );
