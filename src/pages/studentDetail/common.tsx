@@ -364,7 +364,9 @@ export const FileUploadField: React.FC<{
   onAdd: (file: { name: string; path: string }) => void;
   onRemove: (id: string) => void;
   onOpen: (file: { id: string; name: string; storedPath: string }) => void;
-}> = ({ files, editable, onAdd, onRemove, onOpen }) => {
+  /** 파일이 적어도 이 줄 수만큼은 보이게 빈 줄을 채운다 (기본 1줄) */
+  minRows?: number;
+}> = ({ files, editable, onAdd, onRemove, onOpen, minRows = 1 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const handleFiles = (fileList: FileList | null) => {
     if (!fileList) return;
@@ -377,33 +379,33 @@ export const FileUploadField: React.FC<{
   return (
     <div>
       <div style={{ background: '#F4F6FA', border: '1px solid #E7E7ED', borderRadius: 8, overflow: 'hidden' }}>
-        {files.length === 0 ? (
-          <div
+        {files.map((f, i) => (
+          <div key={f.id}
+            onDragOver={e => editable && e.preventDefault()}
+            onDrop={e => { if (!editable) return; e.preventDefault(); handleFiles(e.dataTransfer.files); }}
+            style={{ ...rowS, color: 'var(--text)', borderTop: i > 0 ? '1px solid #E7E7ED' : 'none' }}>
+            <span onClick={() => onOpen(f)} style={{ cursor: 'pointer', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
+              <FileText size={13} style={{ flexShrink: 0 }} />{f.name}
+            </span>
+            {editable && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+                <span onClick={() => inputRef.current?.click()} style={{ cursor: 'pointer', color: 'var(--text-muted)' }}>파일 끌어놓기 / 업로드</span>
+                <RemoveButton onClick={() => onRemove(f.id)} size={12} />
+              </div>
+            )}
+          </div>
+        ))}
+        {/* 자리가 비어 보이지 않게 minRows까지 빈 줄을 채운다. 빈 줄도 그대로 업로드 자리로 쓴다 */}
+        {Array.from({ length: Math.max(0, minRows - files.length) }, (_, i) => (
+          <div key={`empty-${i}`}
             onDragOver={e => editable && e.preventDefault()}
             onDrop={e => { if (!editable) return; e.preventDefault(); handleFiles(e.dataTransfer.files); }}
             onClick={() => editable && inputRef.current?.click()}
-            style={{ ...rowS, cursor: editable ? 'pointer' : 'default', color: 'var(--text-muted)' }}>
+            style={{ ...rowS, cursor: editable ? 'pointer' : 'default', color: 'var(--text-muted)', borderTop: files.length + i > 0 ? '1px solid #E7E7ED' : 'none' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}><FileText size={13} />첨부된 파일 없음</span>
             {editable && <span>파일 끌어놓기 / 업로드</span>}
           </div>
-        ) : (
-          files.map((f, i) => (
-            <div key={f.id}
-              onDragOver={e => editable && e.preventDefault()}
-              onDrop={e => { if (!editable) return; e.preventDefault(); handleFiles(e.dataTransfer.files); }}
-              style={{ ...rowS, color: 'var(--text)', borderTop: i > 0 ? '1px solid #E7E7ED' : 'none' }}>
-              <span onClick={() => onOpen(f)} style={{ cursor: 'pointer', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
-                <FileText size={13} style={{ flexShrink: 0 }} />{f.name}
-              </span>
-              {editable && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
-                  <span onClick={() => inputRef.current?.click()} style={{ cursor: 'pointer', color: 'var(--text-muted)' }}>파일 끌어놓기 / 업로드</span>
-                  <RemoveButton onClick={() => onRemove(f.id)} size={12} />
-                </div>
-              )}
-            </div>
-          ))
-        )}
+        ))}
       </div>
       {editable && <input ref={inputRef} type="file" multiple style={{ display: 'none' }} onChange={e => { handleFiles(e.target.files); e.target.value = ''; }} />}
     </div>
