@@ -6,7 +6,7 @@ import { EMPTY_DETAIL, EMPTY_GRADE_INFO } from '../../constants/student';
 import type { Student, GradeInfo, FamilyMember, StudentDetailExtra, TeacherRosterEntry, HomeVisitRecord } from '../../types';
 import {
   cardS, inputS, labelS, thL, tdL, grayBoxS, formatPhone,
-  CardTitle, UpdatedBadge, Tooltip, SiblingPicker, CheckCell, WelfareServicePicker, SubTabBar, ProfilePhoto, MealResolutionFields,
+  CardTitle, UpdatedBadge, Tooltip, HoverTip, SiblingPicker, CheckCell, WelfareServicePicker, SubTabBar, ProfilePhoto, MealResolutionFields,
   type FullStudent, type WelfareServiceCategoryGroup,
 } from './common';
 
@@ -15,10 +15,12 @@ import {
 const textareaS: React.CSSProperties = { ...inputS, width: '100%', minHeight: 40, resize: 'vertical', lineHeight: 1.4, fontSize: 13.5 };
 const TITLE_H = 24;
 const SUB_H = 18;
-const HEADER_H = 46;
-const HEADER_H_TALL = HEADER_H + SUB_H;
-const thV: React.CSSProperties = { ...thL, writingMode: 'vertical-rl', textOrientation: 'upright', padding: '5px 2px', letterSpacing: 1, minWidth: 22, height: HEADER_H, verticalAlign: 'middle' };
-const thV2: React.CSSProperties = { ...thL, whiteSpace: 'pre-line', lineHeight: 1.25, padding: '4px 3px', minWidth: 22, height: HEADER_H, verticalAlign: 'middle' };
+// 머리글은 가로쓰기. 두 줄까지 들어가는 높이만 준다(예: 특수\n교육)
+const HEADER_H = 34;
+// 항목명 줄은 두 줄만 들어가면 되므로 세로쓰기 때처럼 크게 잡지 않는다
+const HEADER_H_TALL = HEADER_H + 4;
+const thV: React.CSSProperties = { ...thL, whiteSpace: 'pre-line', wordBreak: 'keep-all', lineHeight: 1.25, padding: '4px 2px', minWidth: 22, height: HEADER_H, verticalAlign: 'middle', letterSpacing: '-0.2px' };
+const thV2: React.CSSProperties = { ...thV };
 const thVTall: React.CSSProperties = { ...thV, height: HEADER_H_TALL };
 const thV2Tall: React.CSSProperties = { ...thV2, height: HEADER_H_TALL };
 const tdCompact: React.CSSProperties = { ...tdL, padding: '5px 4px', minWidth: 24 };
@@ -29,6 +31,9 @@ const thV2Full: React.CSSProperties = { ...thV2, height: 'auto', minHeight: TITL
 // 학년도/학년·반·번호/담임교사/가구자격 표 - 내용 크기 표라 가로 패딩을 넉넉히
 const thGrade: React.CSSProperties = { ...thL, padding: '5px 12px' };
 const tdGrade: React.CSSProperties = { ...tdL, padding: '5px 12px' };
+// 학교장(담임) 추천으로 올릴 때 필요한 증빙자료 - 학교장 칸에 마우스를 올리면 보인다
+const SCHOOL_HEAD_PROOF = '[증빙자료]\n- 학교장(담임) 추천서\n- 객관적 증빙 자료\n- 보호자 신청서 및 동의서';
+
 const COL_W = 38;
 // 학습 정서 행동 위기군 - 학생목록 표(ALL_COLS)의 위기군 묶음과 같은 필드·순서를 쓴다
 const RISK_COLS: Array<{ label: string; key: keyof Student; wrap?: boolean }> = [
@@ -368,7 +373,9 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
                 <th style={thV} rowSpan={2}>한부모</th>
                 <th style={thV} rowSpan={2}>차상위</th>
                 <th style={thV} rowSpan={2}>60%</th>
-                <th style={thV} rowSpan={2}>학교장</th>
+                <th style={thV} rowSpan={2}>
+                  <HoverTip text={SCHOOL_HEAD_PROOF}>학교장</HoverTip>
+                </th>
                 <th style={thV} rowSpan={2}>잠재적</th>
                 <th style={thV} rowSpan={2}>일반</th>
               </tr>

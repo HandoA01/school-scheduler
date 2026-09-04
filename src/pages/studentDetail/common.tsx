@@ -46,6 +46,31 @@ export const UpdatedBadge: React.FC<{ date: string }> = ({ date }) => !date ? nu
 
 // 클릭해서 열고(다시 누르면 닫힘), 열린 안내창은 드래그로 옮길 수 있다.
 // 흰 카드/테이블 셀 안에 있으면 overflow에 잘리기 쉬워서, body에 포털로 그려 항상 맨 앞(레이어 기준)에 보이게 한다.
+// 마우스를 올리면 나오는 설명. (?)를 눌러 여는 Tooltip과 달리 감싼 내용 전체가 대상이다.
+export const HoverTip: React.FC<{ text: string; children: React.ReactNode }> = ({ text, children }) => {
+  const [anchor, setAnchor] = useState<{ top: number; left: number } | null>(null);
+  const ref = useRef<HTMLSpanElement>(null);
+  const open = () => {
+    const r = ref.current?.getBoundingClientRect();
+    if (r) setAnchor({ top: r.bottom + 6, left: r.left });
+  };
+  return (
+    <span ref={ref} onMouseEnter={open} onMouseLeave={() => setAnchor(null)}
+      style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'help' }}>
+      {children}
+      {anchor && createPortal(
+        <div style={{
+          position: 'fixed', top: anchor.top, left: anchor.left, zIndex: 3000, width: 210,
+          background: '#F4F6FA', color: '#374151', fontSize: 12.5, lineHeight: 1.6, fontWeight: 400, textAlign: 'left',
+          padding: '9px 11px', borderRadius: 8, border: '1px solid #E7E7ED', boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+          whiteSpace: 'pre-line', pointerEvents: 'none',
+        }}>{text}</div>,
+        document.body
+      )}
+    </span>
+  );
+};
+
 export const Tooltip: React.FC<{ text: string; placement?: 'default' | 'top-left' }> = ({ text, placement = 'default' }) => {
   const [show, setShow] = useState(false);
   const [anchor, setAnchor] = useState({ top: 0, left: 0 });
