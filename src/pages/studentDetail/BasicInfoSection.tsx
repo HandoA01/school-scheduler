@@ -487,18 +487,14 @@ export const OpinionNoteCard: React.FC<{
   patchDetail: (patch: Partial<StudentDetailExtra>) => void;
 }> = ({ detail, patchDetail }) => {
   const today = () => new Date().toISOString().slice(0, 10);
-  // 세 칸을 한 줄에 놓아 카드가 낮아지고, 입력칸이 남는 높이를 채워
-  // 옆 기본정보 영역 카드 아래에 빈 공간이 남지 않게 한다
+  // 의견 두 칸이 위, 비고가 아래.
+  // 카드가 남는 높이를 받으면 입력칸이 나눠 가져 카드 안에 빈 자리가 남지 않는다.
   const col: React.CSSProperties = { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' };
-  // 배지를 제목 바로 옆에 붙인다. space-between으로 두면 칸 오른쪽 끝까지 밀려나
-  // 그 칸이 아니라 카드 전체에 달린 표시처럼 보인다.
-  // 칸이 좁아 배지를 제목 옆에 두면 두 줄로 접히면서 입력칸 위치가 어긋난다.
-  // 제목 아래로 내리고, 배지가 없는 칸도 같은 높이를 잡아 셋의 입력칸을 맞춘다.
-  const head: React.CSSProperties = { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 2, marginBottom: 4, height: 40, minWidth: 0 };
+  const head: React.CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, marginBottom: 4 };
   const headLabel: React.CSSProperties = { fontSize: 14, fontWeight: 700, whiteSpace: 'nowrap' };
-  const area: React.CSSProperties = { ...textareaS, ...grayBoxS, flex: 1, minHeight: 84, resize: 'vertical' };
+  const area: React.CSSProperties = { ...textareaS, ...grayBoxS, flex: 1, minHeight: 72, resize: 'vertical' };
   return (
-    <div style={{ ...cardS, flex: 1, minHeight: 0 }}>
+    <div style={{ ...cardS, flex: 1, minHeight: 0, gap: 6 }}>
       <div style={{ display: 'flex', gap: 10, flex: 1, minHeight: 0 }}>
         <div style={col}>
           <div style={head}>
@@ -516,14 +512,16 @@ export const OpinionNoteCard: React.FC<{
           <textarea value={detail.teacherOpinion} placeholder="—"
             onChange={e => patchDetail({ teacherOpinion: e.target.value, teacherOpinionUpdatedAt: today() })} style={area} />
         </div>
-        <div style={col}>
-          <div style={head}>
-            <span style={headLabel}>비고</span>
-            <UpdatedBadge date={detail.noteUpdatedAt} />
-          </div>
-          <textarea value={detail.note} placeholder="—"
-            onChange={e => patchDetail({ note: e.target.value, noteUpdatedAt: today() })} style={area} />
+      </div>
+
+      <div style={{ ...col, flex: 0.7 }}>
+        <div style={head}>
+          <span style={headLabel}>비고</span>
+          <UpdatedBadge date={detail.noteUpdatedAt} />
         </div>
+        <textarea value={detail.note} placeholder="—"
+          onChange={e => patchDetail({ note: e.target.value, noteUpdatedAt: today() })}
+          style={{ ...area, minHeight: 52 }} />
       </div>
     </div>
   );
