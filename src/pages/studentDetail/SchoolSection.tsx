@@ -311,7 +311,7 @@ export const SchoolLifeCard: React.FC<SchoolLifeCardProps> = ({ detail, editMode
             setDetail('schoolAttachments', [...(detail.schoolAttachments ?? []), { id: `file-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, name: saved.name, storedPath: saved.storedPath }]);
           }}
           onRemove={id => setDetail('schoolAttachments', (detail.schoolAttachments ?? []).filter(f => f.id !== id))}
-          onOpen={f => openAttachment(f.storedPath)} />
+          onOpen={f => openAttachment(f.storedPath)} minRows={3} />
       </div>
     </div>
   </div>
