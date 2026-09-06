@@ -623,10 +623,10 @@ const TypeATable: React.FC<AssessmentSectionProps> = ({ detail, editMode, setDet
 export const ComprehensiveAssessmentSection: React.FC<ComprehensiveAssessmentSectionProps> = ({ detail, editMode, setDetail, onTypeChange, welfareCategories }) => (
   <div style={cardS}>
     <CardTitle right={
-      <AssessTypeDropdown value={detail.assessmentType || '나형'} onChange={onTypeChange} />
+      <AssessTypeDropdown value={detail.assessmentType || '가형'} onChange={onTypeChange} />
     }>4. 종합 사정</CardTitle>
 
-    {detail.assessmentType === '가형' ? (
+    {detail.assessmentType !== '나형' ? (
       <TypeATable detail={detail} editMode={editMode} setDetail={setDetail} />
     ) : (
       <div style={{ overflowX: 'auto' }}>

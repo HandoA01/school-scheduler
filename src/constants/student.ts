@@ -45,7 +45,7 @@ export const EMPTY_DETAIL = (): StudentDetailExtra => ({
   assessMealWeekdayMenuType: '', assessMealWeekendMenuType: '', assessMealVacationMenuType: '',
   assessAfterSchoolPrimary: '', assessAfterSchoolSecondary: '', assessHomeAloneCompanion: '',
 
-  assessmentType: '나형',
+  assessmentType: '가형',
   assessIndividual: '', assessFamily: '', assessSchoolLife: '', assessCommunity: '',
   assessStudentStrength: '', assessEnvResource: '', assessSummary: '',
 
