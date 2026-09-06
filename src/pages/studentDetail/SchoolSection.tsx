@@ -19,7 +19,7 @@ const inputGrayS: React.CSSProperties = { ...inputS, padding: '5px 12px', fontSi
 const SingleCheckGroup: React.FC<{ options: string[]; value: string; editable: boolean; onChange: (v: string) => void }> = ({ options, value, editable, onChange }) => (
   <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
     {options.map(opt => (
-      <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 13, cursor: editable ? 'pointer' : 'default' }}>
+      <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 13, whiteSpace: 'nowrap', cursor: editable ? 'pointer' : 'default' }}>
         <input type="checkbox" readOnly={!editable} tabIndex={editable ? 0 : -1}
           checked={value === opt} onChange={() => editable && onChange(value === opt ? '' : opt)}
           style={{ accentColor: '#2A6EF0', pointerEvents: editable ? 'auto' : 'none' }} />
@@ -121,7 +121,7 @@ export const SchoolRegionServiceCard: React.FC<SchoolRegionServiceCardProps> = (
           <div style={{ overflowX: 'auto' }}>
             <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed' }}>
               <colgroup>
-                <col style={{ width: 70 }} /><col style={{ width: 46 }} /><col /><col style={{ width: 76 }} /><col style={{ width: 70 }} />
+                <col style={{ width: 70 }} /><col style={{ width: 46 }} /><col /><col style={{ width: 99 }} /><col style={{ width: 85 }} />
               </colgroup>
               <thead><tr><th style={thL}>신청일</th><th style={thL}>구분</th><th style={thL}>연계내용</th><th style={thL}>금액</th><th style={thL}>비고</th></tr></thead>
               <tbody>
@@ -161,7 +161,7 @@ export const SchoolLifeCard: React.FC<SchoolLifeCardProps> = ({ detail, editMode
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 0.75fr 1fr', gap: 16 }}>
       {/* 왼쪽: 출결/징계/학업성취도 | 교우관계/친한친구, 아래 학교생활 만족도 */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '5.5fr 4.5fr', gap: 10 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '7fr 4.5fr', gap: 10 }}>
           <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
               <div>
@@ -311,7 +311,7 @@ export const SchoolLifeCard: React.FC<SchoolLifeCardProps> = ({ detail, editMode
             setDetail('schoolAttachments', [...(detail.schoolAttachments ?? []), { id: `file-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, name: saved.name, storedPath: saved.storedPath }]);
           }}
           onRemove={id => setDetail('schoolAttachments', (detail.schoolAttachments ?? []).filter(f => f.id !== id))}
-          onOpen={f => openAttachment(f.storedPath)} minRows={3} />
+          onOpen={f => openAttachment(f.storedPath)} />
       </div>
     </div>
   </div>

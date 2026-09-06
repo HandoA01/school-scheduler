@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
+import { User } from 'lucide-react';
 import ActionButton from '../../components/ActionButton';
 import RemoveButton from '../../components/RemoveButton';
 import StudentSearchAdd from '../../components/student/StudentSearchAdd';
 import type { CaseConferenceRecord } from '../../types';
 import type { FullStudent } from './common';
-import { cardS, CardTitle, thL, tdL, inputS, TagList } from './common';
+import { cardS, CardTitle, thL, tdL, inputS } from './common';
 
 export interface ParticipantStudentRef { id: string; name: string; grade: string; cls: string }
 
@@ -122,10 +123,17 @@ export const ParticipantPanel: React.FC<{
   onStudentCreated?: (s: FullStudent) => void;
 }> = ({ studentDirectory, studentIds, onChangeStudentIds, adults, onChangeAdults, editMode, onStudentCreated }) => {
   const [tab, setTab] = useState<'학생' | '성인'>('학생');
+  const [adultInput, setAdultInput] = useState('');
 
   const selected = studentIds.map(id => studentDirectory.find(s => s.id === id)).filter((s): s is ParticipantStudentRef => !!s);
   const addStudent = (id: string) => { onChangeStudentIds([...studentIds, id]); };
   const removeStudent = (id: string) => onChangeStudentIds(studentIds.filter(x => x !== id));
+  const addAdult = () => {
+    const v = adultInput.trim();
+    if (!v) return;
+    onChangeAdults([...adults, v]);
+    setAdultInput('');
+  };
 
   return (
     <div style={{ ...cardS, gap: 12 }}>
@@ -160,7 +168,30 @@ export const ParticipantPanel: React.FC<{
           </div>
         </>
       ) : (
-        <TagList tags={adults} editable={editMode} onChange={onChangeAdults} />
+        <>
+          <div style={{ display: 'flex', gap: 6 }}>
+            <input value={adultInput} onChange={e => setAdultInput(e.target.value)}
+              onKeyDown={e => { if (e.key === 'Enter') addAdult(); }}
+              disabled={!editMode} placeholder="이름 입력 후 추가"
+              style={{ ...inputS, background: '#F4F6FA', border: '1px solid #F4F6FA', fontSize: 14, flex: 1 }} />
+            <ActionButton variant="primary" onClick={addAdult}>추가</ActionButton>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            {adults.length === 0 ? (
+              <div style={{ fontSize: 13, color: 'var(--text-muted)', textAlign: 'center', padding: '20px 0' }}>참여 성인을 입력해서 추가하세요.</div>
+            ) : adults.map((name, i) => (
+              <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '6px 10px', background: '#F8F9FB', borderRadius: 8, fontSize: 13 }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                  <span style={{ width: 24, height: 24, borderRadius: '50%', background: '#9EB3C8', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <User size={13} color="#fff" />
+                  </span>
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
+                </span>
+                {editMode && <RemoveButton onClick={() => onChangeAdults(adults.filter((_, j) => j !== i))} />}
+              </div>
+            ))}
+          </div>
+        </>
       )}
     </div>
   );

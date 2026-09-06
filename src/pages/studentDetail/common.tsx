@@ -380,6 +380,13 @@ export const FileUploadField: React.FC<{
           </div>
         ))}
       </div>
+      {/* 파일이 하나라도 있으면 아래에 추가 버튼을 둔다 (빈 줄이 없을 때도 계속 올릴 수 있게) */}
+      {editable && files.length >= 1 && (
+        <button type="button" onClick={() => inputRef.current?.click()}
+          style={{ marginTop: 6, display: 'inline-flex', alignItems: 'center', gap: 4, padding: '5px 12px', border: '1px dashed #C4CAD6', borderRadius: 8, background: '#fff', color: 'var(--text-muted)', fontSize: 13, cursor: 'pointer', fontFamily: 'inherit' }}>
+          + 첨부 추가
+        </button>
+      )}
       {editable && <input ref={inputRef} type="file" multiple style={{ display: 'none' }} onChange={e => { handleFiles(e.target.files); e.target.value = ''; }} />}
     </div>
   );
