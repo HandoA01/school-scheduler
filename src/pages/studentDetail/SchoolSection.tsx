@@ -161,7 +161,7 @@ export const SchoolLifeCard: React.FC<SchoolLifeCardProps> = ({ detail, editMode
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 0.75fr 1fr', gap: 16 }}>
       {/* 왼쪽: 출결/징계/학업성취도 | 교우관계/친한친구, 아래 학교생활 만족도 */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '7fr 3fr', gap: 10 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '7fr 4.5fr', gap: 10 }}>
           <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
               <div>
