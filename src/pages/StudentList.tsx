@@ -480,12 +480,12 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
             <StatCard label={"법정\n차상위"} value={stat.차상위} />
             <StatCard label={"중위소득\n60% 이하"} value={stat.중위60} />
           </StatGroup>
-          <StatGroup title="비법정대상자" grow={3} minWidth={300}>
-            <StatCard label={"학교장(담임)\n추천"} value={stat.학교장} minWidth={88} />
-            <StatCard label={"잠재적 지원대상\n(61%~80%)"} value={stat.잠재적지원대상} minWidth={108} />
-            <StatCard label={"일반 학생\n(81%이상)"} value={stat.일반} minWidth={86} />
+          <StatGroup title="비법정대상자" grow={3} minWidth={240}>
+            <StatCard label={"학교장(담임)\n추천"} value={stat.학교장} minWidth={78} />
+            <StatCard label={"잠재적 대상\n(61%~80%)"} value={stat.잠재적지원대상} minWidth={84} />
+            <StatCard label={"일반 학생\n(81%이상)"} value={stat.일반} minWidth={78} />
           </StatGroup>
-          <StatGroup title="가정유형" grow={7} minWidth={430}>
+          <StatGroup title="가정유형" grow={6} minWidth={402}>
             <StatCard label={"탈북\n가정학생"} value={stat.hh탈북} />
             <StatCard label={"다문화\n가정학생"} value={stat.hh다문화} />
             <StatCard label={"기초학력\n미달학생"} value={stat.hh기초학력미달} />
@@ -493,10 +493,10 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
             <StatCard label={"가정위탁\n보호"} value={stat.hh위탁} />
             <StatCard label={"기타"} value={stat.hh기타} />
           </StatGroup>
-          <StatGroup title="학생 관리 유형" grow={3} minWidth={290}>
-            <StatCard label={"W'er\n(교육복지사)"} value={stat.Wer} minWidth={96} />
-            <StatCard label={"Agt\n(기관연계)"} value={stat.Agt} minWidth={88} />
-            <StatCard label={"PM\n(프로그램)"} value={stat.PM} minWidth={88} />
+          <StatGroup title="학생 관리 유형" grow={3} minWidth={222}>
+            <StatCard label={"W'er\n(교육복지사)"} value={stat.Wer} minWidth={78} />
+            <StatCard label={"Agt\n(기관연계)"} value={stat.Agt} minWidth={72} />
+            <StatCard label={"PM\n(프로그램)"} value={stat.PM} minWidth={72} />
           </StatGroup>
         </div>
       </Section>
