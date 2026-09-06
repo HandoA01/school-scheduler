@@ -141,7 +141,7 @@ export const MANAGE_TYPE_OPTIONS: {
   match: (manageType: string) => boolean;
 }[] = [
   { key: 'wer', badge: "W'er", label: '교육복지사 관리', filterColor: '#4F5FE0', filterBg: '#e8eafd', match: mt => mt.includes("W'er") || mt === 'W' },
-  { key: 'agt', badge: 'A.M',  label: '기관연계',       filterColor: '#8a6d3b', filterBg: '#f5efe3', match: mt => mt.includes('Agt') || mt.includes('기관연계') },
+  { key: 'agt', badge: 'A.M',  label: '기관연계 관리',   filterColor: '#8a6d3b', filterBg: '#f5efe3', match: mt => mt.includes('Agt') || mt.includes('기관연계') },
   { key: 'pm',  badge: 'P.M',  label: '프로그램 관리',   filterColor: '#4b5563', filterBg: '#eef0f2', match: mt => mt.includes('PM') || mt.includes('프로그램') },
 ];
 
@@ -173,14 +173,14 @@ export const ALL_COLS: ColDef[] = [
   // 조부모=조손가정 / 유공=국가유공 / 보훈=보훈대상자 /
   // 여기의 한부모는 가정형태(welfare_한부모가정)로, 위 수급자 줄의 법정 한부모급여와 별개다.
   { key: 'welfare_위탁',      label: '위탁',     group: '유형별현황', groupColor: '#dbeafe' },
-  { key: 'welfare_조손',      label: '조부모',   group: '유형별현황', groupColor: '#dbeafe' },
+  { key: 'welfare_조손',      label: '조손가정', group: '유형별현황', groupColor: '#dbeafe' },
   { key: 'welfare_한부모가정', label: '한부모',   group: '유형별현황', groupColor: '#dbeafe' },
   { key: 'welfare_탈북',      label: '탈북',     group: '유형별현황', groupColor: '#dbeafe' },
   { key: 'welfare_난민',      label: '난민',     group: '유형별현황', groupColor: '#dbeafe' },
   { key: 'welfare_다문화',    label: '다문화',   group: '유형별현황', groupColor: '#dbeafe' },
   { key: 'welfare_외국인',    label: '외국인',   group: '유형별현황', groupColor: '#dbeafe' },
-  { key: 'welfare_국가유형',  label: '유공',     group: '유형별현황', groupColor: '#dbeafe' },
-  { key: 'welfare_보훈대상',  label: '보훈',     group: '유형별현황', groupColor: '#dbeafe' },
+  { key: 'welfare_국가유형',  label: '국가유공', group: '유형별현황', groupColor: '#dbeafe' },
+  { key: 'welfare_보훈대상',  label: '보훈대상자', group: '유형별현황', groupColor: '#dbeafe' },
   { key: 'welfare_특수',      label: '특수교육', group: '유형별현황', groupColor: '#dbeafe' },
   { key: 'welfare_다자녀',    label: '다자녀',   group: '유형별현황', groupColor: '#dbeafe' },
   { key: 'welfare_기타',      label: '기타대상', group: '유형별현황', groupColor: '#dbeafe' },

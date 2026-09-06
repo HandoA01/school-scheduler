@@ -522,7 +522,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
   const familyTypeGroups: Array<{ title: string; tooltip?: string; cols: Array<{ label: string; key: keyof Student; wrap?: boolean }> }> = [
     { title: '돌봄취약', tooltip: "'돌봄공백'과 '경제적취약성'이 발생하기 쉬운 가정입니다.\n기초생계지원과 방과후 돌봄, 정서적 멘토링이 우선적으로 필요한 가정입니다.", cols: [
       { label: '위탁', key: 'welfare_위탁' },
-      { label: '조부모', key: 'welfare_조손' },
+      { label: '조손가정', key: 'welfare_조손' },
       { label: '한부모', key: 'welfare_한부모가정' },
     ] },
     { title: '이주배경', cols: [
@@ -532,8 +532,8 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
       { label: '외국인', key: 'welfare_외국인' },
     ] },
     { title: '예우', cols: [
-      { label: '국가\n유공', key: 'welfare_국가유형', wrap: true },
-      { label: '보훈\n대상', key: 'welfare_보훈대상', wrap: true },
+      { label: '국가유공', key: 'welfare_국가유형', wrap: true },
+      { label: '보훈대상자', key: 'welfare_보훈대상', wrap: true },
     ] },
     { title: '양육가중', cols: [
       { label: '특수\n교육', key: 'welfare_특수', wrap: true },
