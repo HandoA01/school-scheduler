@@ -28,7 +28,7 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "artifactName": "${productName}-설치파일-${version}.${ext}"
+      "artifactName": "${productName} v${version}.${ext}"
     }
   },
   "dependencies": {
