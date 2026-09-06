@@ -13,17 +13,17 @@ import {
 // ─── 기본정보 탭 전용 스타일 ───────────────────────────────────────────────────
 
 const textareaS: React.CSSProperties = { ...inputS, width: '100%', minHeight: 40, resize: 'vertical', lineHeight: 1.4, fontSize: 13.5 };
-const TITLE_H = 24;
-const SUB_H = 18;
+const TITLE_H = 20;
+const SUB_H = 15;
 // 머리글은 가로쓰기. 두 줄까지 들어가는 높이만 준다(예: 특수\n교육)
-const HEADER_H = 34;
+const HEADER_H = 24;
 // 항목명 줄은 두 줄만 들어가면 되므로 세로쓰기 때처럼 크게 잡지 않는다
 const HEADER_H_TALL = HEADER_H + 4;
 const thV: React.CSSProperties = { ...thL, whiteSpace: 'pre-line', wordBreak: 'keep-all', lineHeight: 1.25, padding: '4px 2px', minWidth: 22, height: HEADER_H, verticalAlign: 'middle', letterSpacing: '-0.2px' };
 const thV2: React.CSSProperties = { ...thV };
 const thVTall: React.CSSProperties = { ...thV, height: HEADER_H_TALL };
 const thV2Tall: React.CSSProperties = { ...thV2, height: HEADER_H_TALL };
-const tdCompact: React.CSSProperties = { ...tdL, padding: '5px 4px', minWidth: 24 };
+const tdCompact: React.CSSProperties = { ...tdL, padding: '2px 4px', minWidth: 24 };
 // 묶음 제목 줄이 없는 표(위기군)용 - 옆 표의 머리글 두 줄만큼을 최소 높이로 잡고,
 // 실제 높이는 표 전체를 옆 표에 맞춰 늘려서 맞춘다(세로쓰기 글자 크기에 따라 달라지므로)
 const thVFull: React.CSSProperties = { ...thV, height: 'auto', minHeight: TITLE_H + HEADER_H_TALL };
@@ -358,14 +358,14 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div style={{ display: 'flex', gap: 10, alignItems: 'stretch' }}>
         <div style={{ flex: 10, minWidth: 0 }}>
-          <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
+          <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 0, display: 'flex', alignItems: 'center', gap: 4 }}>
             학생자격
             <span style={{ fontWeight: 700, fontSize: 11.5, color: 'var(--text-muted)' }}>(중위소득:</span>
             <input value={cur.incomeRatio ?? ''} onChange={e => fieldPatch({ incomeRatio: e.target.value.replace(/[^\d.]/g, '') }, false)} onBlur={commit}
               placeholder="00" style={{ border: 'none', outline: 'none', background: 'transparent', width: 22, padding: 0, fontSize: 11.5, fontWeight: 700, color: 'var(--text)', fontFamily: 'inherit', textAlign: 'center' }} />
             <span style={{ fontWeight: 700, fontSize: 11.5, color: 'var(--text-muted)' }}>%)</span>
           </div>
-          <table style={{ borderCollapse: 'collapse', tableLayout: 'fixed', marginTop: 10, width: '100%' }}>
+          <table style={{ borderCollapse: 'collapse', tableLayout: 'fixed', marginTop: 3, width: '100%' }}>
             <colgroup>{Array.from({ length: 10 }, (_, i) => <col key={i} style={{ minWidth: COL_W_QUAL }} />)}</colgroup>
             <thead>
               <tr>
@@ -412,7 +412,7 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
           <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 0, whiteSpace: 'nowrap' }}>
             학습 정서 행동 위기군
           </div>
-          <table style={{ borderCollapse: 'collapse', border: '1px solid #E7E7ED', tableLayout: 'fixed', width: '100%', marginTop: 10, flex: 1 }}>
+          <table style={{ borderCollapse: 'collapse', border: '1px solid #E7E7ED', tableLayout: 'fixed', width: '100%', marginTop: 3, flex: 1 }}>
             <colgroup>{RISK_COLS.map((c, i) => <col key={i} style={{ minWidth: COL_W }} />)}</colgroup>
             <thead>
               <tr>{RISK_COLS.map(c => <th key={c.key} style={c.wrap ? thV2Full : thVFull}>{c.label}</th>)}</tr>
