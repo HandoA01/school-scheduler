@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { Users } from 'lucide-react';
+import { Users, ChevronDown, ChevronUp } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import type { Student, StudentDetailExtra, HomeVisitRecord } from '../types';
 import { ALL_COLS } from '../constants/student';
@@ -129,6 +129,7 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [statusTab, setStatusTab] = useState<'enrolled' | 'transfer' | 'graduated' | 'all'>('enrolled');
   const [colPanelOpen, setColPanelOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [visibleCols, setVisibleCols]   = useState<Set<string>>(new Set(ALL_COLS.map(c => c.key)));
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -496,8 +497,14 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
 
       {/* 2. 조건검색 */}
       <div style={{ marginBottom: 14 }}>
-        <SectionCard title="조건검색">
-          <StudentFilters filters={filters} onChange={patch => setFilters(f => ({ ...f, ...patch }))} />
+        <SectionCard title="조건검색" action={
+          <button onClick={() => setFiltersOpen(o => !o)}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '4px 10px', border: '1px solid #E7E7ED', borderRadius: 7, background: '#fff', color: 'var(--text-muted)', fontSize: 13, cursor: 'pointer', fontFamily: 'inherit' }}>
+            {filtersOpen ? '상세조건 접기' : '상세조건 펼치기'}
+            {filtersOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+          </button>
+        }>
+          <StudentFilters filters={filters} onChange={patch => setFilters(f => ({ ...f, ...patch }))} showAdvanced={filtersOpen} />
         </SectionCard>
       </div>
 

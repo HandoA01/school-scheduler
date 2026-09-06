@@ -18,6 +18,7 @@ export interface FilterState {
 interface Props {
   filters: FilterState;
   onChange: (patch: Partial<FilterState>) => void;
+  showAdvanced?: boolean;  // false면 학년/반/이름/성별 줄만 노출
 }
 
 const selectStyle: React.CSSProperties = {
@@ -25,7 +26,7 @@ const selectStyle: React.CSSProperties = {
   fontSize: 14, background: '#fff', color: 'var(--text)',
 };
 
-export default function StudentFilters({ filters, onChange }: Props) {
+export default function StudentFilters({ filters, onChange, showAdvanced = true }: Props) {
   const { grade, cls, name, genderM, genderF, household, manage, scholarship, casecare } = filters;
 
   return (
@@ -58,6 +59,7 @@ export default function StudentFilters({ filters, onChange }: Props) {
         </div>
       </div>
 
+      {showAdvanced && <>
       {/* 가구유형 / 장학금 */}
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
         <LabelBox>가구유형</LabelBox>
@@ -100,6 +102,7 @@ export default function StudentFilters({ filters, onChange }: Props) {
           </div>
         </div>
       </div>
+      </>}
 
     </div>
   );
