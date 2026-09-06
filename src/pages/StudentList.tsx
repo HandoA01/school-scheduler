@@ -146,9 +146,6 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
 
   const stat = useMemo(() => {
     const en = students.filter(s => s.enrolled !== false);
-    const PM = en.filter(s => (s.manageType || '').includes('PM')).length;
-    const Wer = en.filter(s => (s.manageType || '').includes("W'er")).length;
-    const Agt = en.filter(s => (s.manageType || '').includes('Agt')).length;
     // hh한부모: 법정 한부모급여(welfare_한부모) 전체 수 — 법정 한부모 카드에 "일반 포함" 수로 병기
     const hh한부모 = en.filter(s => s.welfare_한부모).length;
     // 가정유형 묶음 6종 (교육복지 우선지원사업 "유형별 구분" 기준, 각 필드 체크 학생 수 단순 집계)
@@ -158,7 +155,7 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
     const hh특수 = en.filter(s => s.welfare_특수).length;
     const hh위탁 = en.filter(s => s.welfare_위탁).length;
     const hh기타 = en.filter(s => s.welfare_기타).length;
-    return { ...computeStudentStats(students), PM, Wer, Agt, hh한부모, hh탈북, hh다문화, hh기초학력미달, hh특수, hh위탁, hh기타 };
+    return { ...computeStudentStats(students), hh한부모, hh탈북, hh다문화, hh기초학력미달, hh특수, hh위탁, hh기타 };
   }, [students]);
 
   const filtered = useMemo(() => students.filter(s => {
@@ -480,23 +477,18 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
             <StatCard label={"법정\n차상위"} value={stat.차상위} />
             <StatCard label={"중위소득\n60% 이하"} value={stat.중위60} />
           </StatGroup>
-          <StatGroup title="비법정대상자" grow={3} minWidth={240}>
-            <StatCard label={"학교장(담임)\n추천"} value={stat.학교장} minWidth={78} />
-            <StatCard label={"잠재적 대상\n(61%~80%)"} value={stat.잠재적지원대상} minWidth={84} />
-            <StatCard label={"일반 학생\n(81%이상)"} value={stat.일반} minWidth={78} />
+          <StatGroup title="비법정대상자" grow={3} minWidth={300}>
+            <StatCard label={"학교장(담임)\n추천"} value={stat.학교장} minWidth={88} />
+            <StatCard label={"잠재적 지원대상\n(61%~80%)"} value={stat.잠재적지원대상} minWidth={108} />
+            <StatCard label={"일반 학생\n(81%이상)"} value={stat.일반} minWidth={86} />
           </StatGroup>
-          <StatGroup title="가정유형" grow={6} minWidth={402}>
+          <StatGroup title="가정유형" grow={7} minWidth={430}>
             <StatCard label={"탈북\n가정학생"} value={stat.hh탈북} />
             <StatCard label={"다문화\n가정학생"} value={stat.hh다문화} />
             <StatCard label={"기초학력\n미달학생"} value={stat.hh기초학력미달} />
             <StatCard label={"특수교육\n대상자"} value={stat.hh특수} />
             <StatCard label={"가정위탁\n보호"} value={stat.hh위탁} />
             <StatCard label={"기타"} value={stat.hh기타} />
-          </StatGroup>
-          <StatGroup title="학생 관리 유형" grow={3} minWidth={222}>
-            <StatCard label={"W'er\n(교육복지사)"} value={stat.Wer} minWidth={78} />
-            <StatCard label={"Agt\n(기관연계)"} value={stat.Agt} minWidth={72} />
-            <StatCard label={"PM\n(프로그램)"} value={stat.PM} minWidth={72} />
           </StatGroup>
         </div>
       </Section>
