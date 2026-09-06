@@ -14,6 +14,7 @@ import ProgramManagePage from "./pages/ProgramManagePage";
 import ResourceLinkagePage from "./pages/ResourceLinkagePage";
 import SettingsPage from "./pages/SettingsPage";
 import CouncilPage from "./pages/CouncilPage";
+import CaseManagePage from "./pages/CaseManagePage";
 import RegionResourcePage from "./pages/RegionResourcePage";
 import WelfareServiceStatusPage from "./pages/WelfareServiceStatusPage";
 import { useScheduleStore } from "./store/scheduleStore";
@@ -25,7 +26,6 @@ import { migrateWelfareServiceData } from "./lib/welfareServiceItems";
 import type { UserProfile } from "./types";
 
 const placeholderPages: Record<string, string> = {
-  'students-case':     '사례관리',
   'program-attend':    '출석부 관리',
   'program-budget':    '예산 관리',
   'duty':              '복무',
@@ -119,6 +119,8 @@ function App() {
         return <StudentList onNavigateToHomeVisit={goToHomeVisit} />;
       case 'students-counsel':
         return <CounselingPage />;
+      case 'students-case':
+        return <CaseManagePage />;
       case 'students-resource':
         return <ResourceLinkagePage />;
       case 'students-visit':
