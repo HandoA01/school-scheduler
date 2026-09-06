@@ -579,7 +579,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
         </div>
 
         {/* 탭 - 머리말 바로 아래 가로줄. 선택한 탭이 아래 본문과 이어져 보이도록 밑선을 끊는다 */}
-        <div style={{ display: 'flex', gap: 4, paddingLeft: 3, borderBottom: '1px solid var(--border)' }}>
+        <div style={{ display: 'flex', gap: 4, paddingLeft: 6, borderBottom: '1px solid var(--border)' }}>
           {(gd.role ? [...BASE_PAGE_TABS, ...ROLE_PAGE_TABS] : BASE_PAGE_TABS).map(t => {
             const on = pageTab === t.key;
             return (
