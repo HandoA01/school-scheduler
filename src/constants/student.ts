@@ -141,7 +141,7 @@ export const MANAGE_TYPE_OPTIONS: {
   match: (manageType: string) => boolean;
 }[] = [
   { key: 'wer', badge: "W'er", label: '교육복지사 관리', filterColor: '#4F5FE0', filterBg: '#e8eafd', match: mt => mt.includes("W'er") || mt === 'W' },
-  { key: 'agt', badge: 'A.M',  label: '기관연계',       filterColor: '#8a6d3b', filterBg: '#f5efe3', match: mt => mt.includes('Agt') || mt.includes('기관연계') },
+  { key: 'agt', badge: 'A.M',  label: '기관연계 관리',   filterColor: '#8a6d3b', filterBg: '#f5efe3', match: mt => mt.includes('Agt') || mt.includes('기관연계') },
   { key: 'pm',  badge: 'P.M',  label: '프로그램 관리',   filterColor: '#4b5563', filterBg: '#eef0f2', match: mt => mt.includes('PM') || mt.includes('프로그램') },
 ];
 
