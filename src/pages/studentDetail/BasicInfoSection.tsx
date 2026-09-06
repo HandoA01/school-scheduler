@@ -23,7 +23,8 @@ const thV: React.CSSProperties = { ...thL, whiteSpace: 'pre-line', wordBreak: 'k
 const thV2: React.CSSProperties = { ...thV };
 const thVTall: React.CSSProperties = { ...thV, height: HEADER_H_TALL };
 const thV2Tall: React.CSSProperties = { ...thV2, height: HEADER_H_TALL };
-const tdCompact: React.CSSProperties = { ...tdL, padding: '2px 4px', minWidth: 24 };
+// 체크 행 셀 높이는 머리글보다 넉넉히 (이전 대비 약 1.5배)
+const tdCompact: React.CSSProperties = { ...tdL, padding: '4px', minWidth: 24, height: 35 };
 // 묶음 제목 줄이 없는 표(위기군)용 - 옆 표의 머리글 두 줄만큼을 최소 높이로 잡고,
 // 실제 높이는 표 전체를 옆 표에 맞춰 늘려서 맞춘다(세로쓰기 글자 크기에 따라 달라지므로)
 const thVFull: React.CSSProperties = { ...thV, height: 'auto', minHeight: TITLE_H + HEADER_H_TALL };
