@@ -579,7 +579,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
         </div>
 
         {/* 탭 - 머리말 바로 아래 가로줄. 선택한 탭이 아래 본문과 이어져 보이도록 밑선을 끊는다 */}
-        <div style={{ display: 'flex', gap: 4, borderBottom: '1px solid var(--border)' }}>
+        <div style={{ display: 'flex', gap: 4, paddingLeft: 6, borderBottom: '1px solid var(--border)' }}>
           {(gd.role ? [...BASE_PAGE_TABS, ...ROLE_PAGE_TABS] : BASE_PAGE_TABS).map(t => {
             const on = pageTab === t.key;
             return (
@@ -598,7 +598,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
         </div>
 
         {pageTab === 'basic' && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gridAutoRows: 'auto', gap: 14, marginTop: 12 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gridAutoRows: 'auto', gap: 14, marginTop: -3 }}>
 
           <BasicInfoCard
             cur={cur} detail={detail} editMode={editMode} isNew={isNew} studentId={studentId} studentDirectory={studentDirectory} welfareCategories={welfareCategories}
@@ -628,7 +628,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
         )}
 
         {pageTab === 'assessment' && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gridAutoRows: 'auto', gap: 14, marginTop: 12 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gridAutoRows: 'auto', gap: 14, marginTop: -3 }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <StudentSummaryCard
                 detail={detail} editMode setDetail={autoDetail} cur={cur} gd={gd} age={age}
@@ -647,7 +647,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
         )}
 
         {pageTab === 'plan' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 12 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: -3 }}>
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gap: 14 }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                 <StudentSummaryCard
@@ -679,7 +679,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
         )}
 
         {pageTab === 'midcheck' && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gap: 14, marginTop: 12 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gap: 14, marginTop: -3 }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <StudentSummaryCard
                 detail={detail} editMode setDetail={autoDetail} cur={cur} gd={gd} age={age}
@@ -701,7 +701,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
         )}
 
         {pageTab === 'eval' && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gap: 14, marginTop: 12 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gap: 14, marginTop: -3 }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <StudentSummaryCard
                 detail={detail} editMode setDetail={autoDetail} cur={cur} gd={gd} age={age}
@@ -719,7 +719,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
         )}
 
         {pageTab === 'caseconf' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 12 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: -3 }}>
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gap: 14 }}>
               <StudentSummaryCard
                 detail={detail} editMode setDetail={autoDetail} cur={cur} gd={gd} age={age}
