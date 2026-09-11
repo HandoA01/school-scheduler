@@ -19,9 +19,19 @@ const WELFARE_DISPLAY: { key: string; label: string }[] = [
 const thS: React.CSSProperties = { padding: '6px 8px', background: '#F4F6FA', border: '1px solid #E7E7ED', fontSize: 8.5, fontWeight: 700, color: 'var(--text-muted)', textAlign: 'center', whiteSpace: 'nowrap' };
 const tdS: React.CSSProperties = { padding: '5px 8px', border: '1px solid #E7E7ED', fontSize: 8.5, textAlign: 'center', color: 'var(--text)' };
 
+export interface ImportChange { field: string; oldValue: string | boolean; newValue: string | boolean }
+export interface ImportAppRow { parsed: ParsedStudent; status: 'new' | 'updated' | 'unchanged'; changes: ImportChange[]; existingId?: string }
+
 export type ImportPreviewData =
-  | { kind: 'application'; parsed: ParsedStudent[]; skipped: number; warnings: string[]; duplicateIds: Set<string> }
+  | { kind: 'application'; rows: ImportAppRow[]; skipped: number; warnings: string[] }
   | { kind: 'promotion'; rows: PromotionRow[]; warnings: string[]; unmatchedIdx: Set<number> };
+
+const FIELD_LABELS: Record<string, string> = {
+  householdQual: '가구자격', incomeRatio: '중위소득',
+  ...Object.fromEntries(WELFARE_DISPLAY.map(w => [w.key, w.label])),
+};
+
+const formatValue = (v: string | boolean) => typeof v === 'boolean' ? (v ? '유' : '무') : (v || '(없음)');
 
 interface Props {
   data: ImportPreviewData;
@@ -34,8 +44,11 @@ interface Props {
 // 헤더 인식이 잘못됐거나 항목이 이상하게 체크된 경우 저장 전에 바로 알아챌 수 있게 한다.
 const ImportPreviewModal: React.FC<Props> = ({ data, onConfirm, onCancel, confirming }) => {
   const isApp = data.kind === 'application';
-  const total = isApp ? data.parsed.length : data.rows.length;
-  const skipCount = isApp ? data.duplicateIds.size : data.unmatchedIdx.size;
+  const total = data.rows.length;
+  const newCount = isApp ? data.rows.filter(r => r.status === 'new').length : 0;
+  const updatedCount = isApp ? data.rows.filter(r => r.status === 'updated').length : 0;
+  const unchangedCount = isApp ? data.rows.filter(r => r.status === 'unchanged').length : 0;
+  const skipCount = isApp ? unchangedCount : data.unmatchedIdx.size;
   const willApply = total - skipCount;
 
   return (
@@ -44,7 +57,7 @@ const ImportPreviewModal: React.FC<Props> = ({ data, onConfirm, onCancel, confir
       <ActionButton variant="secondary" onClick={onCancel}>취소</ActionButton>
     </>}>
         <div style={{ padding: '0 28px 12px', fontSize: 10, color: 'var(--text-muted)', flexShrink: 0 }}>
-          총 {total}명 인식됨 · {isApp ? `신규 ${willApply}명 / 중복(기존 학생과 일치) ${skipCount}명` : `진급 반영 ${willApply}명 / 학생목록에 없어 무시 ${skipCount}명`}
+          총 {total}명 인식됨 · {isApp ? `신규 ${newCount}명 / 정보 갱신 ${updatedCount}명 / 변경없음 ${unchangedCount}명` : `진급 반영 ${willApply}명 / 학생목록에 없어 무시 ${skipCount}명`}
           {isApp && data.skipped > 0 && ` · 형식 오류로 건너뜀 ${data.skipped}건`}
           {data.warnings.length > 0 && (
             <div style={{ marginTop: 6, color: '#b45309' }}>{data.warnings.join(' / ')}</div>
@@ -58,21 +71,32 @@ const ImportPreviewModal: React.FC<Props> = ({ data, onConfirm, onCancel, confir
                 <tr>
                   <th style={thS}>상태</th><th style={thS}>학년</th><th style={thS}>반</th><th style={thS}>번호</th>
                   <th style={thS}>이름</th><th style={thS}>가구자격</th><th style={thS}>체크된 항목</th>
-                  <th style={thS}>연락처</th><th style={thS}>주소</th>
+                  <th style={thS}>변경내용</th><th style={thS}>연락처</th><th style={thS}>주소</th>
                 </tr>
               </thead>
               <tbody>
-                {data.parsed.map(p => {
-                  const isDup = data.duplicateIds.has(p.id);
+                {data.rows.map(row => {
+                  const p = row.parsed;
                   const gd = p.gradeData ? Object.values(p.gradeData)[0] : undefined;
                   const checked = WELFARE_DISPLAY.filter(w => (p as any)[w.key]).map(w => w.label).join(', ');
+                  const rowBg = row.status === 'updated' ? '#FFF8EB' : undefined;
+                  const changedFieldSet = new Set(row.changes.map(c => c.field));
                   return (
-                    <tr key={p.id} style={{ opacity: isDup ? 0.5 : 1 }}>
-                      <td style={tdS}>{isDup ? <span style={{ color: '#9ca3af' }}>중복(무시)</span> : <span style={{ color: '#2A6EF0', fontWeight: 700 }}>신규</span>}</td>
+                    <tr key={p.id} style={{ opacity: row.status === 'unchanged' ? 0.5 : 1, background: rowBg }}>
+                      <td style={tdS}>
+                        {row.status === 'new' && <span style={{ color: '#2A6EF0', fontWeight: 700 }}>신규</span>}
+                        {row.status === 'updated' && <span style={{ color: '#b45309', fontWeight: 700 }}>수정</span>}
+                        {row.status === 'unchanged' && <span style={{ color: '#9ca3af' }}>변경없음</span>}
+                      </td>
                       <td style={tdS}>{p.grade}</td><td style={tdS}>{p.cls}</td><td style={tdS}>{p.num}</td>
                       <td style={tdS}>{p.name}</td>
-                      <td style={tdS}>{computeHouseholdQualLabel(p) || '—'}</td>
-                      <td style={{ ...tdS, textAlign: 'left' }}>{checked || '—'}</td>
+                      <td style={{ ...tdS, background: changedFieldSet.has('householdQual') ? '#FDECC8' : undefined }}>{computeHouseholdQualLabel(p) || '—'}</td>
+                      <td style={{ ...tdS, textAlign: 'left', background: [...changedFieldSet].some(f => f !== 'householdQual' && f !== 'incomeRatio') ? '#FDECC8' : undefined }}>{checked || '—'}</td>
+                      <td style={{ ...tdS, textAlign: 'left', color: '#b45309' }}>
+                        {row.changes.length > 0
+                          ? row.changes.map(c => `${FIELD_LABELS[c.field] ?? c.field} ${formatValue(c.oldValue)}→${formatValue(c.newValue)}`).join(', ')
+                          : '—'}
+                      </td>
                       <td style={tdS}>{gd?.guardianPhone || '—'}</td>
                       <td style={{ ...tdS, textAlign: 'left' }}>{gd?.address ? `${gd.zipCode ? `(우.${gd.zipCode}) ` : ''}${gd.address}` : '—'}</td>
                     </tr>
