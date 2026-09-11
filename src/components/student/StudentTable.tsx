@@ -194,14 +194,14 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
 
   return (
     <div id="student-print-area" style={{ overflow: 'auto', maxHeight: '81vh' }}>
-      <table key={tableKey} style={{ borderCollapse: 'collapse', fontSize: 9, tableLayout: 'fixed', width: '100%' }}>
+      <table key={tableKey} style={{ borderCollapse: 'separate', borderSpacing: 0, fontSize: 9, tableLayout: 'fixed', width: '100%' }}>
         <colgroup>
           {deleteMode && <col style={{ width: colPct(28) }} />}
           {activeCols.map(c => (
             <col key={c.key} style={{ width: colPct(colPx(c)) }} />
           ))}
         </colgroup>
-        <thead style={{ position: 'sticky', top: 0, zIndex: 5, transform: 'translateZ(0)' }}>
+        <thead style={{ position: 'sticky', top: 0, zIndex: 5 }}>
           <tr>
             {deleteMode && <th rowSpan={2} style={thBase} />}
             {headerRow1.map(h => {
