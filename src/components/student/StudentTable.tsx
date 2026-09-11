@@ -157,11 +157,12 @@ function renderCell(
 export default function StudentTable({ displayData, activeCols, editMode, onCellChange, deleteMode, selectedForDelete, onToggleSelectForDelete, onRowClick, sortKey, sortDir, onSort }: Props) {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
-  // 헤더 1행에 걸린 rowSpan 셀 + thead 전체 sticky 조합이 스크롤시 크로미움에서
-  // 잔상을 남기는 문제가 있어, sticky를 각 행의 th에 개별로 주고 2행은 1행 실측
-  // 높이를 top으로 준다 (rowSpan/레이아웃은 그대로 유지, sticky 방식만 바꿈).
-  const row1Ref = useRef<HTMLTableRowElement>(null);
-  const [row1H, setRow1H] = useState(0);
+  // sticky thead는 rowSpan 헤더와 조합될 때 스크롤 중 잔상이 남는 크로미움
+  // 버그를 계속 만들어서, 아예 헤더 table과 본문 table을 분리했다 — 헤더는
+  // 스크롤 컨테이너 밖에 고정으로 두고, 본문만 스크롤한다. 두 table의 열
+  // 너비를 맞추려면 세로 스크롤바 폭만큼 헤더 쪽에 여백을 줘야 한다.
+  const bodyScrollRef = useRef<HTMLDivElement>(null);
+  const [scrollbarW, setScrollbarW] = useState(0);
 
   const duplicateNames = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -193,11 +194,9 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
   const tableKey = activeCols.map(c => c.key).join(',');
 
   useLayoutEffect(() => {
-    // 올림(ceil)을 쓰면 1행 실제 바닥과 2행 top 사이에 미세한 틈이 생겨 그 틈으로
-    // 스크롤되는 본문 글자가 살짝 비쳐 보인다. 내림(floor)으로 살짝 겹치게 하면
-    // 배경색이 같아 겹친 부분이 티가 안 나므로 안전한 쪽으로 1px 더 겹친다.
-    if (row1Ref.current) setRow1H(Math.floor(row1Ref.current.getBoundingClientRect().height) - 1);
-  }, [tableKey, deleteMode]);
+    const el = bodyScrollRef.current;
+    if (el) setScrollbarW(el.offsetWidth - el.clientWidth);
+  }, [displayData.length]);
 
   // COL_WIDTHS의 px값을 비율로 환산해서 %로 씀 — 표가 항상 화면 가로폭을 꽉 채우도록
   // (지정한 px 합이 화면보다 좁아도 남는 공간 없이 각 열이 비율대로 늘어남)
@@ -205,45 +204,55 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
   const totalPx = (deleteMode ? 28 : 0) + activeCols.reduce((sum, c) => sum + colPx(c), 0);
   const colPct = (px: number) => `${(px / totalPx * 100).toFixed(3)}%`;
 
+  const colgroupEl = (
+    <colgroup>
+      {deleteMode && <col style={{ width: colPct(28) }} />}
+      {activeCols.map(c => (
+        <col key={c.key} style={{ width: colPct(colPx(c)) }} />
+      ))}
+    </colgroup>
+  );
+
   return (
-    <div id="student-print-area" style={{ overflow: 'auto', maxHeight: '81vh', contain: 'paint' }}>
-      <table key={tableKey} style={{ borderCollapse: 'separate', borderSpacing: 0, fontSize: 9, tableLayout: 'fixed', width: '100%' }}>
-        <colgroup>
-          {deleteMode && <col style={{ width: colPct(28) }} />}
-          {activeCols.map(c => (
-            <col key={c.key} style={{ width: colPct(colPx(c)) }} />
-          ))}
-        </colgroup>
-        <thead>
-          <tr ref={row1Ref}>
-            {deleteMode && <th rowSpan={2} style={{ ...thBase, position: 'sticky', top: 0, zIndex: 5 }} />}
-            {headerRow1.map(h => {
-              const sortable = SORTABLE_KEYS.has(h.key);
-              const active = sortable && sortKey === h.key;
-              return (
-                <th key={h.key} colSpan={h.span} rowSpan={h.span === 1 ? 2 : 1}
-                  onClick={sortable ? () => onSort(h.key as SortKey) : undefined}
-                  style={{ ...h.style, verticalAlign: 'middle', position: 'sticky', top: 0, zIndex: 5, cursor: sortable ? 'pointer' : undefined, userSelect: sortable ? 'none' : undefined }}>
-                  <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
-                    {h.label}
-                    {sortable && (
-                      active
-                        ? (sortDir === 'asc' ? <ChevronUp size={12} /> : <ChevronDown size={12} />)
-                        : <ChevronsUpDown size={12} style={{ opacity: 0.4 }} />
-                    )}
-                  </span>
+    <div id="student-print-area">
+      <div style={{ overflow: 'hidden', paddingRight: scrollbarW }}>
+        <table style={{ borderCollapse: 'separate', borderSpacing: 0, fontSize: 9, tableLayout: 'fixed', width: '100%' }}>
+          {colgroupEl}
+          <thead>
+            <tr>
+              {deleteMode && <th rowSpan={2} style={thBase} />}
+              {headerRow1.map(h => {
+                const sortable = SORTABLE_KEYS.has(h.key);
+                const active = sortable && sortKey === h.key;
+                return (
+                  <th key={h.key} colSpan={h.span} rowSpan={h.span === 1 ? 2 : 1}
+                    onClick={sortable ? () => onSort(h.key as SortKey) : undefined}
+                    style={{ ...h.style, verticalAlign: 'middle', cursor: sortable ? 'pointer' : undefined, userSelect: sortable ? 'none' : undefined }}>
+                    <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
+                      {h.label}
+                      {sortable && (
+                        active
+                          ? (sortDir === 'asc' ? <ChevronUp size={12} /> : <ChevronDown size={12} />)
+                          : <ChevronsUpDown size={12} style={{ opacity: 0.4 }} />
+                      )}
+                    </span>
+                  </th>
+                );
+              })}
+            </tr>
+            <tr>
+              {activeCols.filter(c => c.group).map(c => (
+                <th key={c.key} style={GROUP_META[c.group!].thVertical}>
+                  {c.label}
                 </th>
-              );
-            })}
-          </tr>
-          <tr>
-            {activeCols.filter(c => c.group).map(c => (
-              <th key={c.key} style={{ ...GROUP_META[c.group!].thVertical, position: 'sticky', top: row1H, zIndex: 5 }}>
-                {c.label}
-              </th>
-            ))}
-          </tr>
-        </thead>
+              ))}
+            </tr>
+          </thead>
+        </table>
+      </div>
+      <div id="student-table-body-scroll" ref={bodyScrollRef} style={{ overflow: 'auto', maxHeight: '81vh' }}>
+      <table key={tableKey} style={{ borderCollapse: 'separate', borderSpacing: 0, fontSize: 9, tableLayout: 'fixed', width: '100%' }}>
+        {colgroupEl}
         <tbody>
           {displayData.length === 0 ? (
             <tr>
@@ -321,6 +330,7 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
           )}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }
