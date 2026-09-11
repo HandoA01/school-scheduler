@@ -12,8 +12,15 @@ export interface FilterState {
   household: { 생계: boolean; 의료: boolean; 주거: boolean; 교육: boolean; 한부모: boolean; 차상위: boolean; 기타60이하: boolean; 기타61이상80이하: boolean; 일반: boolean };
   manage: { wer: boolean; agt: boolean; pm: boolean };
   scholarship: { yes: boolean; no: boolean };
-  casecare: { yes: boolean; no: boolean };
+  enrollStatus: 'enrolled' | 'transfer' | 'graduated' | 'all';
 }
+
+export const ENROLL_STATUS_OPTIONS: { key: FilterState['enrollStatus']; label: string }[] = [
+  { key: 'enrolled', label: '재학중' },
+  { key: 'transfer', label: '전학, 유예' },
+  { key: 'graduated', label: '졸업' },
+  { key: 'all', label: '전체' },
+];
 
 interface Props {
   filters: FilterState;
@@ -27,7 +34,7 @@ const selectStyle: React.CSSProperties = {
 };
 
 export default function StudentFilters({ filters, onChange, showAdvanced = true }: Props) {
-  const { grade, cls, name, genderM, genderF, household, manage, scholarship, casecare } = filters;
+  const { grade, cls, name, genderM, genderF, household, manage, scholarship, enrollStatus } = filters;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -48,6 +55,14 @@ export default function StudentFilters({ filters, onChange, showAdvanced = true 
             <div style={{ width: 120 }}>
               <SearchInput value={name} onChange={v => onChange({ name: v })} placeholder="이름" />
             </div>
+          </div>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <LabelBox>재학상태</LabelBox>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            {ENROLL_STATUS_OPTIONS.map(opt => (
+              <CheckBtn key={opt.key} active={enrollStatus === opt.key} onClick={() => onChange({ enrollStatus: opt.key })}>{opt.label}</CheckBtn>
+            ))}
           </div>
         </div>
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -79,7 +94,7 @@ export default function StudentFilters({ filters, onChange, showAdvanced = true 
         </div>
       </div>
 
-      {/* 관리유형 / 사례관리 */}
+      {/* 관리유형 */}
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
         <LabelBox>관리유형</LabelBox>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -93,13 +108,6 @@ export default function StudentFilters({ filters, onChange, showAdvanced = true 
               </button>
             );
           })}
-        </div>
-        <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 10 }}>
-          <LabelBox>사례관리</LabelBox>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <CheckBtn active={casecare.yes} onClick={() => onChange({ casecare: { ...casecare, yes: !casecare.yes } })}>유</CheckBtn>
-            <CheckBtn active={casecare.no}  onClick={() => onChange({ casecare: { ...casecare, no: !casecare.no } })}>무</CheckBtn>
-          </div>
         </div>
       </div>
       </>}

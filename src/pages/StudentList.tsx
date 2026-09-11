@@ -127,7 +127,6 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
   const [deleteMode, setDeleteMode] = useState(false);
   const [selectedForDelete, setSelectedForDelete] = useState<Set<string>>(new Set());
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
-  const [statusTab, setStatusTab] = useState<'enrolled' | 'transfer' | 'graduated' | 'all'>('enrolled');
   const [colPanelOpen, setColPanelOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [visibleCols, setVisibleCols]   = useState<Set<string>>(new Set(ALL_COLS.map(c => c.key)));
@@ -142,7 +141,7 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
     household: { 생계: false, 의료: false, 주거: false, 교육: false, 한부모: false, 차상위: false, 기타60이하: false, 기타61이상80이하: false, 일반: false },
     manage: { wer: false, agt: false, pm: false },
     scholarship: { yes: true, no: true },
-    casecare: { yes: true, no: true },
+    enrollStatus: 'enrolled',
   });
 
   const stat = useMemo(() => {
@@ -160,9 +159,9 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
   }, [students]);
 
   const filtered = useMemo(() => students.filter(s => {
-    if (statusTab === 'enrolled' && !s.enrolled) return false;
-    if (statusTab === 'transfer' && (s.enrolled || s.enrollStatus === '졸업')) return false;
-    if (statusTab === 'graduated' && s.enrollStatus !== '졸업') return false;
+    if (filters.enrollStatus === 'enrolled' && !s.enrolled) return false;
+    if (filters.enrollStatus === 'transfer' && (s.enrolled || s.enrollStatus === '졸업')) return false;
+    if (filters.enrollStatus === 'graduated' && s.enrollStatus !== '졸업') return false;
     if (filters.grade && String(s.grade) !== filters.grade.replace('학년', '')) return false;
     if (filters.cls   && String((s as any).cls ?? (s as any).class ?? '') !== filters.cls.replace('반', '')) return false;
     if (filters.name  && !s.name.includes(filters.name)) return false;
@@ -205,22 +204,8 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
       if (!passes) return false;
     }
 
-    const activeCasecare = (Object.keys(filters.casecare) as Array<keyof typeof filters.casecare>).filter(k => filters.casecare[k]);
-    if (activeCasecare.length > 0) {
-      const cm = Boolean((s as any).caseManagement);
-      const passes = activeCasecare.some(k => k === 'yes' ? cm : !cm);
-      if (!passes) return false;
-    }
-
     return true;
-  }), [students, statusTab, filters]);
-
-  const counts = {
-    enrolled: students.filter(s => s.enrolled).length,
-    transfer: students.filter(s => !s.enrolled && s.enrollStatus !== '졸업').length,
-    graduated: students.filter(s => s.enrollStatus === '졸업').length,
-    all: students.length,
-  };
+  }), [students, filters]);
 
   type SortableKey = 'grade' | 'cls' | 'num' | 'name';
   const DEFAULT_SORT_ORDER: SortableKey[] = ['grade', 'cls', 'num', 'name'];
@@ -506,19 +491,6 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
         }>
           <StudentFilters filters={filters} onChange={patch => setFilters(f => ({ ...f, ...patch }))} showAdvanced={filtersOpen} />
         </SectionCard>
-      </div>
-
-      {/* 재학중 탭 */}
-      <div style={{ display: 'flex', alignItems: 'center', marginBottom: 10 }}>
-        {([['enrolled', '재학중'], ['transfer', '전학, 유예'], ['graduated', '졸업'], ['all', '전체']] as const).map(([key, label]) => {
-          const active = statusTab === key;
-          return (
-            <button key={key} onClick={() => setStatusTab(key)}
-              style={{ padding: '8px 20px', fontSize: 11, cursor: 'pointer', fontFamily: 'inherit', border: 'none', borderRadius: 8, background: active ? '#2A6EF0' : 'transparent', color: active ? '#fff' : 'var(--text-muted)', fontWeight: active ? 500 : 400, transition: 'all 0.15s' }}>
-              {label}({counts[key]})
-            </button>
-          );
-        })}
       </div>
 
       {/* 3. 학생 목록 */}
