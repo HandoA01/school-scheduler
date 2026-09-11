@@ -193,9 +193,10 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
   const tableKey = activeCols.map(c => c.key).join(',');
 
   useLayoutEffect(() => {
-    // 소수점 높이를 그대로 top에 쓰면 두 sticky 레이어 경계가 서브픽셀로 어긋나
-    // 스크롤 중에 실선처럼 얇은 자국이 보일 수 있어 정수로 올림한다.
-    if (row1Ref.current) setRow1H(Math.ceil(row1Ref.current.getBoundingClientRect().height));
+    // 올림(ceil)을 쓰면 1행 실제 바닥과 2행 top 사이에 미세한 틈이 생겨 그 틈으로
+    // 스크롤되는 본문 글자가 살짝 비쳐 보인다. 내림(floor)으로 살짝 겹치게 하면
+    // 배경색이 같아 겹친 부분이 티가 안 나므로 안전한 쪽으로 1px 더 겹친다.
+    if (row1Ref.current) setRow1H(Math.floor(row1Ref.current.getBoundingClientRect().height) - 1);
   }, [tableKey, deleteMode]);
 
   // COL_WIDTHS의 px값을 비율로 환산해서 %로 씀 — 표가 항상 화면 가로폭을 꽉 채우도록
