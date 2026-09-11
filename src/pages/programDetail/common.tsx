@@ -8,15 +8,15 @@ import RemoveButton from '../../components/RemoveButton';
 
 export const inputS: React.CSSProperties = {
   width: '100%', padding: '8px 10px', border: '1px solid #E7E7ED',
-  borderRadius: 7, fontSize: 16, color: 'var(--text)', background: '#fff',
+  borderRadius: 7, fontSize: 12, color: 'var(--text)', background: '#fff',
   outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box',
 };
-export const labelS: React.CSSProperties = { fontSize: 14, color: 'var(--text-muted)', marginBottom: 4, display: 'block' };
+export const labelS: React.CSSProperties = { fontSize: 10, color: 'var(--text-muted)', marginBottom: 4, display: 'block' };
 export const fieldBox = (flex?: number | string): React.CSSProperties => ({ display: 'flex', flexDirection: 'column', flex: flex ?? 1, minWidth: 0 });
-export const thLight: React.CSSProperties = { padding: '12px 10px', background: '#F0F2F5', color: 'var(--text-muted)', fontSize: 14, fontWeight: 500, textAlign: 'center', border: '1px solid #E7E7ED' };
-export const tdLight: React.CSSProperties = { border: '1px solid #E7E7ED', fontSize: 14, textAlign: 'center', color: 'var(--text)', padding: 0 };
-export const budgetRowLabelS: React.CSSProperties = { fontSize: 14, color: 'var(--text-muted)', flexShrink: 0 };
-export const budgetRowValueS: React.CSSProperties = { fontSize: 14.5, fontWeight: 700, color: 'var(--text)' };
+export const thLight: React.CSSProperties = { padding: '12px 10px', background: '#F0F2F5', color: 'var(--text-muted)', fontSize: 10, fontWeight: 500, textAlign: 'center', border: '1px solid #E7E7ED' };
+export const tdLight: React.CSSProperties = { border: '1px solid #E7E7ED', fontSize: 10, textAlign: 'center', color: 'var(--text)', padding: 0 };
+export const budgetRowLabelS: React.CSSProperties = { fontSize: 10, color: 'var(--text-muted)', flexShrink: 0 };
+export const budgetRowValueS: React.CSSProperties = { fontSize: 10.5, fontWeight: 700, color: 'var(--text)' };
 
 // ─── 프로그램 상세 공용 컴포넌트 ────────────────────────────────────────────────
 
@@ -32,7 +32,7 @@ export const Donut: React.FC<{ percent: number }> = ({ percent }) => {
   const p = Math.max(0, Math.min(100, percent));
   return (
     <div style={{ position: 'relative', width: 136, height: 136, borderRadius: '50%', background: `conic-gradient(#22c55e ${p * 3.6}deg, #E7E7ED 0deg)`, flexShrink: 0 }}>
-      <div style={{ position: 'absolute', inset: 22, borderRadius: '50%', background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26, fontWeight: 700, color: 'var(--text)' }}>
+      <div style={{ position: 'absolute', inset: 22, borderRadius: '50%', background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, fontWeight: 700, color: 'var(--text)' }}>
         {p}%
       </div>
     </div>
@@ -53,10 +53,10 @@ export const FileUploadField: React.FC<{
       if (p) onAdd({ name: f.name, path: p });
     });
   };
-  const rowS: React.CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '9px 12px', fontSize: 14 };
+  const rowS: React.CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '9px 12px', fontSize: 10 };
   return (
     <div style={{ flex: 1, minWidth: 0 }}>
-      <label style={{ ...labelS, fontSize: 14 }}><span style={{ color: '#ef4444' }}>*</span>{label}</label>
+      <label style={{ ...labelS, fontSize: 10 }}><span style={{ color: '#ef4444' }}>*</span>{label}</label>
       <div style={{ border: '1px solid #E7E7ED', borderRadius: 8, overflow: 'hidden', background: '#F7F9FC' }}>
         {files.length === 0 ? (
           <div

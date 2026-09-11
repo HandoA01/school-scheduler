@@ -22,7 +22,7 @@ const BasicInfoBudgetCard: React.FC<BasicInfoBudgetCardProps> = ({ draft, set, h
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
           <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
-          <span style={{ fontSize: 17, fontWeight: 700, color: 'var(--text)' }}>프로그램 기본 정보</span>
+          <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>프로그램 기본 정보</span>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, border: '1px solid #E7E7ED', borderRadius: 12, padding: 16, flex: 1, minHeight: 0 }}>
           <div style={{ display: 'flex', gap: 10 }}>
@@ -38,8 +38,8 @@ const BasicInfoBudgetCard: React.FC<BasicInfoBudgetCardProps> = ({ draft, set, h
               <div style={{ display: 'flex', gap: 8, minWidth: 0 }}>
                 {[['대상', welfareCnt], ['일반', regularCnt], ['성인', draft.adultParticipants.length]].map(([lbl, n]) => (
                   <div key={lbl as string} style={{ flex: '0 1 72px', minWidth: 0, textAlign: 'center', padding: '8px 2px', border: '1px solid #E7E7ED', borderRadius: 7 }}>
-                    <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>{lbl}</div>
-                    <div style={{ fontSize: 17, fontWeight: 700, color: 'var(--text)' }}>{n}명</div>
+                    <div style={{ fontSize: 9, color: 'var(--text-muted)' }}>{lbl}</div>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>{n}명</div>
                   </div>
                 ))}
               </div>

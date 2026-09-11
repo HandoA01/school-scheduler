@@ -16,11 +16,11 @@ interface Props {
 
 const thS: React.CSSProperties = {
   border: '1px solid #E7E7ED', padding: '5px 3px', textAlign: 'center',
-  fontSize: 13, fontWeight: 600, background: '#F4F6FA', color: '#6B7280', whiteSpace: 'nowrap',
+  fontSize: 9, fontWeight: 600, background: '#F4F6FA', color: '#6B7280', whiteSpace: 'nowrap',
 };
 const tdS: React.CSSProperties = {
   border: '1px solid #E7E7ED', padding: '5px 3px', textAlign: 'center',
-  fontSize: 13, color: '#374151',
+  fontSize: 9, color: '#374151',
 };
 
 const PAGE_SIZE = 12;
@@ -155,7 +155,7 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
           <div style={{ display: 'flex', background: '#F4F6FA', borderRadius: 8, padding: 2 }}>
             {(['student', 'instructor'] as const).map(t => (
               <button key={t} onClick={() => { setActiveTab(t); setPage(0); }}
-                style={{ padding: '6px 14px', fontSize: 13, fontWeight: activeTab === t ? 700 : 400, borderRadius: 6, border: 'none', cursor: 'pointer', fontFamily: 'inherit', background: activeTab === t ? '#fff' : 'transparent', color: activeTab === t ? '#2A6EF0' : '#4B5563' }}>
+                style={{ padding: '6px 14px', fontSize: 9, fontWeight: activeTab === t ? 700 : 400, borderRadius: 6, border: 'none', cursor: 'pointer', fontFamily: 'inherit', background: activeTab === t ? '#fff' : 'transparent', color: activeTab === t ? '#2A6EF0' : '#4B5563' }}>
                 {t === 'student' ? '학생 출석부' : '강사 출석부'}
               </button>
             ))}
@@ -166,19 +166,19 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
           /* 강사 정보 박스 */
           <div style={{ display: 'flex', gap: 12, marginBottom: 14 }}>
             <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 13, fontWeight: 600, color: '#6B7280', marginBottom: 4 }}>강사명</div>
+              <div style={{ fontSize: 9, fontWeight: 600, color: '#6B7280', marginBottom: 4 }}>강사명</div>
               <input value={instructor} onChange={e => setInstructor(e.target.value)}
-                style={{ width: '100%', padding: '6px 10px', border: '1px solid #E7E7ED', borderRadius: 6, fontSize: 14, color: '#374151', background: '#fff', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
+                style={{ width: '100%', padding: '6px 10px', border: '1px solid #E7E7ED', borderRadius: 6, fontSize: 10, color: '#374151', background: '#fff', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
             </div>
             <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 13, fontWeight: 600, color: '#6B7280', marginBottom: 4 }}>강사 연락처</div>
+              <div style={{ fontSize: 9, fontWeight: 600, color: '#6B7280', marginBottom: 4 }}>강사 연락처</div>
               <input value={instructorContact} onChange={e => setInstructorContact(e.target.value)} placeholder="010-0000-0000"
-                style={{ width: '100%', padding: '6px 10px', border: '1px solid #E7E7ED', borderRadius: 6, fontSize: 14, color: '#374151', background: '#fff', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
+                style={{ width: '100%', padding: '6px 10px', border: '1px solid #E7E7ED', borderRadius: 6, fontSize: 10, color: '#374151', background: '#fff', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
             </div>
             <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 13, fontWeight: 600, color: '#6B7280', marginBottom: 4 }}>강사비</div>
+              <div style={{ fontSize: 9, fontWeight: 600, color: '#6B7280', marginBottom: 4 }}>강사비</div>
               <input value={instructorFee} onChange={e => setInstructorFee(e.target.value)} placeholder="1회기 당 00,000원"
-                style={{ width: '100%', padding: '6px 10px', border: '1px solid #E7E7ED', borderRadius: 6, fontSize: 14, color: '#374151', background: '#fff', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
+                style={{ width: '100%', padding: '6px 10px', border: '1px solid #E7E7ED', borderRadius: 6, fontSize: 10, color: '#374151', background: '#fff', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
             </div>
           </div>
         ) : (
@@ -186,9 +186,9 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
-              <span style={{ fontSize: 15, fontWeight: 700, color: '#1a1a2e' }}>{titleText}</span>
+              <span style={{ fontSize: 11, fontWeight: 700, color: '#1a1a2e' }}>{titleText}</span>
             </div>
-            <span style={{ fontSize: 14, color: '#374151' }}>강사 : {instructor || '-'}</span>
+            <span style={{ fontSize: 10, color: '#374151' }}>강사 : {instructor || '-'}</span>
           </div>
         )}
 
@@ -223,7 +223,7 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
                         value={sessionDates[idx]}
                         onChange={e => { const v = formatSessionDate(e.target.value); setSessionDates(prev => prev.map((d, j) => j === idx ? v : d)); }}
                         onKeyDown={handleDateKeyDown(i)}
-                        style={{ width: '100%', border: 'none', background: 'transparent', textAlign: 'center', fontSize: 12, outline: 'none', fontFamily: 'inherit', padding: 0 }}
+                        style={{ width: '100%', border: 'none', background: 'transparent', textAlign: 'center', fontSize: 8, outline: 'none', fontFamily: 'inherit', padding: 0 }}
                         placeholder="00/00"
                       />
                     </th>
@@ -238,7 +238,7 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
                   <tr key={r.id}>
                     <td style={tdS}>{idx + 1}</td>
                     <td style={{ ...tdS, textAlign: 'left', paddingLeft: 6 }}>
-                      <div style={{ fontSize: 10, color: '#9ca3af', lineHeight: 1.3 }}>{r.gradeCls || ' '}</div>
+                      <div style={{ fontSize: 8, color: '#9ca3af', lineHeight: 1.3 }}>{r.gradeCls || ' '}</div>
                       {r.name}
                     </td>
                     <td style={tdS}>{r.groupLabel}</td>
@@ -247,14 +247,14 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
                       const v = att[sessionIdx];
                       return (
                         <td key={sessionIdx} onClick={() => toggle(r.id, sessionIdx)}
-                          style={{ ...tdS, cursor: 'pointer', fontWeight: 700, fontSize: 15, userSelect: 'none' }}>
+                          style={{ ...tdS, cursor: 'pointer', fontWeight: 700, fontSize: 11, userSelect: 'none' }}>
                           {v ? 'O' : ''}
                         </td>
                       );
                     })}
                     <td style={{ ...tdS, padding: 0 }}>
                       <input value={notes[r.id] ?? ''} onChange={e => setNotes(prev => ({ ...prev, [r.id]: e.target.value }))}
-                        style={{ width: '100%', border: 'none', padding: '5px 5px', fontSize: 12, outline: 'none', fontFamily: 'inherit', background: 'transparent' }} />
+                        style={{ width: '100%', border: 'none', padding: '5px 5px', fontSize: 8, outline: 'none', fontFamily: 'inherit', background: 'transparent' }} />
                     </td>
                   </tr>
                 );
@@ -301,23 +301,23 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
                     <td style={tdS}>{idx + 1}</td>
                     <td style={{ ...tdS, padding: 0 }}>
                       <input value={row.date} onChange={e => setLogField(idx, 'date', e.target.value)}
-                        style={{ width: '100%', border: 'none', background: 'transparent', textAlign: 'center', fontSize: 13, fontWeight: 600, outline: 'none', fontFamily: 'inherit', padding: '5px 3px', color: '#2A6EF0', boxSizing: 'border-box' }} />
+                        style={{ width: '100%', border: 'none', background: 'transparent', textAlign: 'center', fontSize: 9, fontWeight: 600, outline: 'none', fontFamily: 'inherit', padding: '5px 3px', color: '#2A6EF0', boxSizing: 'border-box' }} />
                     </td>
                     <td style={{ ...tdS, padding: 0 }}>
                       <input value={row.timeFrom} onChange={e => setLogField(idx, 'timeFrom', e.target.value)}
-                        style={{ width: '100%', border: 'none', background: 'transparent', textAlign: 'center', fontSize: 13, fontWeight: 600, outline: 'none', fontFamily: 'inherit', padding: '5px 3px', color: '#2A6EF0', boxSizing: 'border-box' }} />
+                        style={{ width: '100%', border: 'none', background: 'transparent', textAlign: 'center', fontSize: 9, fontWeight: 600, outline: 'none', fontFamily: 'inherit', padding: '5px 3px', color: '#2A6EF0', boxSizing: 'border-box' }} />
                     </td>
                     <td style={{ ...tdS, padding: 0 }}>
                       <input value={row.timeTo} onChange={e => setLogField(idx, 'timeTo', e.target.value)}
-                        style={{ width: '100%', border: 'none', background: 'transparent', textAlign: 'center', fontSize: 13, fontWeight: 600, outline: 'none', fontFamily: 'inherit', padding: '5px 3px', color: '#2A6EF0', boxSizing: 'border-box' }} />
+                        style={{ width: '100%', border: 'none', background: 'transparent', textAlign: 'center', fontSize: 9, fontWeight: 600, outline: 'none', fontFamily: 'inherit', padding: '5px 3px', color: '#2A6EF0', boxSizing: 'border-box' }} />
                     </td>
                     <td style={{ ...tdS, padding: 0 }}>
                       <input value={row.hours} onChange={e => setLogField(idx, 'hours', e.target.value)}
-                        style={{ width: '100%', border: 'none', background: 'transparent', textAlign: 'center', fontSize: 13, fontWeight: 700, outline: 'none', fontFamily: 'inherit', padding: '5px 3px', color: '#2A6EF0', boxSizing: 'border-box' }} />
+                        style={{ width: '100%', border: 'none', background: 'transparent', textAlign: 'center', fontSize: 9, fontWeight: 700, outline: 'none', fontFamily: 'inherit', padding: '5px 3px', color: '#2A6EF0', boxSizing: 'border-box' }} />
                     </td>
                     <td style={{ ...tdS, padding: 0, textAlign: 'left' }}>
                       <input value={row.content} onChange={e => setLogField(idx, 'content', e.target.value)}
-                        style={{ width: '100%', border: 'none', background: 'transparent', textAlign: 'left', fontSize: 13, outline: 'none', fontFamily: 'inherit', padding: '5px 8px', color: '#2A6EF0', boxSizing: 'border-box' }} />
+                        style={{ width: '100%', border: 'none', background: 'transparent', textAlign: 'left', fontSize: 9, outline: 'none', fontFamily: 'inherit', padding: '5px 8px', color: '#2A6EF0', boxSizing: 'border-box' }} />
                     </td>
                     <td style={tdS} />
                     <td style={tdS} />
@@ -345,7 +345,7 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
               const active = page === i;
               return (
                 <button key={i} onClick={() => setPage(i)}
-                  style={{ padding: '6px 14px', borderRadius: 8, border: '1px solid', borderColor: active ? '#2A6EF0' : '#E7E7ED', background: active ? '#2A6EF0' : '#fff', color: active ? '#fff' : '#374151', fontSize: 13, fontWeight: active ? 700 : 400, cursor: 'pointer', fontFamily: 'inherit' }}>
+                  style={{ padding: '6px 14px', borderRadius: 8, border: '1px solid', borderColor: active ? '#2A6EF0' : '#E7E7ED', background: active ? '#2A6EF0' : '#fff', color: active ? '#fff' : '#374151', fontSize: 9, fontWeight: active ? 700 : 400, cursor: 'pointer', fontFamily: 'inherit' }}>
                   {from}~{to}회기
                 </button>
               );

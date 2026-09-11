@@ -96,14 +96,14 @@ const CouncilFormCard: React.FC<CouncilFormCardProps> = ({
         <div style={{ ...gridCellS, flexDirection: 'column', alignItems: 'flex-start', gap: 10, padding: '10px 12px' }}>
           <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
             {COUNCIL_RESULT_OPTIONS.map(opt => (
-              <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: '#374151', cursor: 'pointer' }}>
+              <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 9, color: '#374151', cursor: 'pointer' }}>
                 <input type="checkbox" checked={selected.results.includes(opt)} onChange={() => toggleResult(opt)} />
                 {opt}
               </label>
             ))}
           </div>
           <input value={selected.followUp} onChange={e => set('followUp', e.target.value)} placeholder="입력"
-            style={{ width: '100%', padding: '6px 10px', border: '1px solid #E7E7ED', borderRadius: 7, fontSize: 13, fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box' }} />
+            style={{ width: '100%', padding: '6px 10px', border: '1px solid #E7E7ED', borderRadius: 7, fontSize: 9, fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box' }} />
         </div>
       </div>
 
@@ -142,14 +142,14 @@ const CouncilFormCard: React.FC<CouncilFormCardProps> = ({
         <div style={{ width: 36, height: 36, borderRadius: '50%', background: '#E3E9FD', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 8px' }}>
           <Upload size={16} color="#2A6EF0" />
         </div>
-        <span style={{ color: '#6B7280', fontSize: 13 }}>클릭하여 파일을 업로드하거나 드래그 앤 드롭하세요</span>
+        <span style={{ color: '#6B7280', fontSize: 9 }}>클릭하여 파일을 업로드하거나 드래그 앤 드롭하세요</span>
         <input type="file" multiple style={{ display: 'none' }} onChange={e => { onFilesAdded(e.target.files); e.target.value = ''; }} />
       </label>
     </div>
     {selected.files.length > 0 && (
       <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 6 }}>
         {selected.files.map(f => (
-          <div key={f.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '7px 10px', border: '1px solid #E7E7ED', borderRadius: 7, fontSize: 12 }}>
+          <div key={f.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '7px 10px', border: '1px solid #E7E7ED', borderRadius: 7, fontSize: 8 }}>
             <span onClick={() => onOpenFile(f.storedPath)} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, color: '#374151' }}>
               <FileText size={13} />{f.name}
             </span>

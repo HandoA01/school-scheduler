@@ -50,7 +50,7 @@ const YearPicker: React.FC<{
   return (
     <div ref={ref} style={{ position: 'relative' }}>
       <button onClick={onToggle}
-        style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '9px 16px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 10, fontSize: 15, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}>
+        style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '9px 16px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 10, fontSize: 11, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}>
         <span>날짜 선택: {selectedYear}년</span>
         {open ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
       </button>
@@ -60,7 +60,7 @@ const YearPicker: React.FC<{
           <div style={{ maxHeight: 240, overflowY: 'auto' }}>
             {years.map((y, idx) => (
               <div key={y} onClick={() => { onChange(y); onToggle(); }}
-                style={{ padding: '12px 16px', fontSize: 16, cursor: 'pointer', color: selectedYear === y ? '#2A6EF0' : '#1a1a2e', fontWeight: selectedYear === y ? 700 : 400, borderBottom: idx < years.length - 1 ? '1px solid #f3f4f6' : 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}
+                style={{ padding: '12px 16px', fontSize: 12, cursor: 'pointer', color: selectedYear === y ? '#2A6EF0' : '#1a1a2e', fontWeight: selectedYear === y ? 700 : 400, borderBottom: idx < years.length - 1 ? '1px solid #f3f4f6' : 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}
                 onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.background = '#f3f4f6'; }}
                 onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.background = 'transparent'; }}
               >

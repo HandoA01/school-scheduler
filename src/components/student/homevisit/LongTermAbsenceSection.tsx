@@ -22,17 +22,17 @@ export const CheckStatusSection: React.FC<SectionProps> = ({ form, set }) => (
       <SingleToggle options={RESIDING_OPTIONS} value={form.studentResiding ?? ''} onChange={v => set('studentResiding', v)} />
     </LabeledRow>
     <div>
-      <label style={lS}>가정 환경 <span style={{ fontWeight: 400, fontSize: 12.5, color: '#9ca3af' }}>(방문자가 확인한 가정환경)</span></label>
+      <label style={lS}>가정 환경 <span style={{ fontWeight: 400, fontSize: 8.5, color: '#9ca3af' }}>(방문자가 확인한 가정환경)</span></label>
       <textarea value={form.homeEnvironmentNote ?? ''} onChange={e => set('homeEnvironmentNote', e.target.value)}
         style={{ ...taS, ...grayInputStyle, minHeight: 64 }} />
     </div>
     <div>
-      <label style={lS}>학생 면담 <span style={{ fontWeight: 400, fontSize: 12.5, color: '#9ca3af' }}>(학생의 신체 발달 등 외관)</span></label>
+      <label style={lS}>학생 면담 <span style={{ fontWeight: 400, fontSize: 8.5, color: '#9ca3af' }}>(학생의 신체 발달 등 외관)</span></label>
       <textarea value={form.studentInterviewNote ?? ''} onChange={e => set('studentInterviewNote', e.target.value)}
         style={{ ...taS, ...grayInputStyle, minHeight: 64 }} />
     </div>
     <div>
-      <label style={lS}>보호자 면담 <span style={{ fontWeight: 400, fontSize: 12.5, color: '#9ca3af' }}>(향후 계획)</span></label>
+      <label style={lS}>보호자 면담 <span style={{ fontWeight: 400, fontSize: 8.5, color: '#9ca3af' }}>(향후 계획)</span></label>
       <textarea value={form.guardianInterviewNote ?? ''} onChange={e => set('guardianInterviewNote', e.target.value)}
         style={{ ...taS, ...grayInputStyle, minHeight: 64 }} />
     </div>
@@ -46,7 +46,7 @@ const AbsenceReasonRow: React.FC<{
   other: string; onOtherChange: (v: string) => void;
 }> = ({ label, options, value, onChange, other, onOtherChange }) => (
   <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
-    <span style={{ fontSize: 15, fontWeight: 600, color: '#374151', flexShrink: 0, width: 60 }}>{label}</span>
+    <span style={{ fontSize: 11, fontWeight: 600, color: '#374151', flexShrink: 0, width: 60 }}>{label}</span>
     <div style={{ flex: 1, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
       <MultiToggle options={options} value={value} onChange={onChange} />
       {value.includes('기타') && (

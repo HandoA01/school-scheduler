@@ -23,7 +23,7 @@ interface Props {
 
 const selectStyle: React.CSSProperties = {
   padding: '7px 8px', border: '1px solid #E7E7ED', borderRadius: 7,
-  fontSize: 14, background: '#fff', color: 'var(--text)',
+  fontSize: 10, background: '#fff', color: 'var(--text)',
 };
 
 export default function StudentFilters({ filters, onChange, showAdvanced = true }: Props) {
@@ -87,8 +87,8 @@ export default function StudentFilters({ filters, onChange, showAdvanced = true 
             const active = manage[opt.key];
             return (
               <button key={opt.key} onClick={() => onChange({ manage: { ...manage, [opt.key]: !manage[opt.key] } })}
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 10px', borderRadius: 6, fontSize: 13, cursor: 'pointer', fontFamily: 'inherit', border: `1px solid ${active ? opt.filterColor : 'rgba(17,17,17,0.32)'}`, background: active ? opt.filterBg : '#FFFFFF', color: active ? opt.filterColor : 'var(--text)', whiteSpace: 'nowrap' }}>
-                <span style={{ padding: '1px 5px', borderRadius: 4, background: opt.filterBg, color: opt.filterColor, fontSize: 11, fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', whiteSpace: 'nowrap' }}>{opt.badge}</span>
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 10px', borderRadius: 6, fontSize: 9, cursor: 'pointer', fontFamily: 'inherit', border: `1px solid ${active ? opt.filterColor : 'rgba(17,17,17,0.32)'}`, background: active ? opt.filterBg : '#FFFFFF', color: active ? opt.filterColor : 'var(--text)', whiteSpace: 'nowrap' }}>
+                <span style={{ padding: '1px 5px', borderRadius: 4, background: opt.filterBg, color: opt.filterColor, fontSize: 8, fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', whiteSpace: 'nowrap' }}>{opt.badge}</span>
                 {opt.label}
               </button>
             );

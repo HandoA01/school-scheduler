@@ -14,11 +14,11 @@ import ConfirmDialog from '../../components/ConfirmDialog';
 // ─── 학생세부정보 공용 스타일 ────────────────────────────────────────────────
 
 export const cardS: React.CSSProperties = { background: '#fff', border: '1px solid #E7E7ED', borderRadius: 12, padding: 14, display: 'flex', flexDirection: 'column', gap: 8 };
-export const inputS: React.CSSProperties = { padding: '5px 8px', border: '1px solid #E7E7ED', borderRadius: 6, fontSize: 13, color: 'var(--text)', background: '#fff', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' };
-export const labelS: React.CSSProperties = { fontSize: 12, color: 'var(--text-muted)', flexShrink: 0 };
-export const thL: React.CSSProperties = { padding: '4px 6px', background: '#F4F6FA', border: '1px solid #E7E7ED', fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, textAlign: 'center', whiteSpace: 'nowrap' };
-export const tdL: React.CSSProperties = { padding: '4px 6px', border: '1px solid #E7E7ED', fontSize: 12.5, textAlign: 'center', color: 'var(--text)' };
-export const grayBoxS: React.CSSProperties = { background: '#f9fafb', border: '1px solid #E7E7ED', borderRadius: 8, padding: '8px 12px', fontSize: 14, color: 'var(--text)' };
+export const inputS: React.CSSProperties = { padding: '5px 8px', border: '1px solid #E7E7ED', borderRadius: 6, fontSize: 9, color: 'var(--text)', background: '#fff', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' };
+export const labelS: React.CSSProperties = { fontSize: 8, color: 'var(--text-muted)', flexShrink: 0 };
+export const thL: React.CSSProperties = { padding: '4px 6px', background: '#F4F6FA', border: '1px solid #E7E7ED', fontSize: 8, color: 'var(--text-muted)', fontWeight: 600, textAlign: 'center', whiteSpace: 'nowrap' };
+export const tdL: React.CSSProperties = { padding: '4px 6px', border: '1px solid #E7E7ED', fontSize: 8.5, textAlign: 'center', color: 'var(--text)' };
+export const grayBoxS: React.CSSProperties = { background: '#f9fafb', border: '1px solid #E7E7ED', borderRadius: 8, padding: '8px 12px', fontSize: 10, color: 'var(--text)' };
 
 export const formatPhone = (v: string) => {
   const d = v.replace(/\D/g, '').slice(0, 11);
@@ -33,7 +33,7 @@ export const CardTitle: React.FC<{ children: React.ReactNode; titleExtra?: React
   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
       <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
-      <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>{children}</span>
+      <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>{children}</span>
       {titleExtra}
     </div>
     {right}
@@ -41,7 +41,7 @@ export const CardTitle: React.FC<{ children: React.ReactNode; titleExtra?: React
 );
 
 export const UpdatedBadge: React.FC<{ date: string }> = ({ date }) => !date ? null : (
-  <span style={{ fontSize: 11, color: 'var(--text-muted)', background: '#F4F6FA', padding: '2px 8px', borderRadius: 10 }}>최신 변경일 {date}</span>
+  <span style={{ fontSize: 8, color: 'var(--text-muted)', background: '#F4F6FA', padding: '2px 8px', borderRadius: 10 }}>최신 변경일 {date}</span>
 );
 
 // 클릭해서 열고(다시 누르면 닫힘), 열린 안내창은 드래그로 옮길 수 있다.
@@ -64,7 +64,7 @@ export const HoverTip: React.FC<{ text: string; children: React.ReactNode; place
         <div style={{
           position: 'fixed', top: anchor.top, left: anchor.left, zIndex: 3000, width: 240,
           transform: placement === 'top-left' ? 'translate(-100%, -100%)' : 'none',
-          background: '#F4F6FA', color: '#374151', fontSize: 12.5, lineHeight: 1.6, fontWeight: 400, textAlign: 'left',
+          background: '#F4F6FA', color: '#374151', fontSize: 8.5, lineHeight: 1.6, fontWeight: 400, textAlign: 'left',
           padding: '9px 11px', borderRadius: 8, border: '1px solid #E7E7ED', boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
           whiteSpace: 'pre-line', pointerEvents: 'none',
         }}>{text}</div>,
@@ -76,7 +76,7 @@ export const HoverTip: React.FC<{ text: string; children: React.ReactNode; place
 
 export const Tooltip: React.FC<{ text: string; placement?: 'default' | 'top-left' }> = ({ text, placement = 'default' }) => (
   <HoverTip text={text} placement={placement}>
-    <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-muted)', fontFamily: 'inherit' }}>(?)</span>
+    <span style={{ fontSize: 9, fontWeight: 700, color: 'var(--text-muted)', fontFamily: 'inherit' }}>(?)</span>
   </HoverTip>
 );
 
@@ -119,7 +119,7 @@ export const SiblingPicker: React.FC<{
         const s = resolve(r.studentId);
         const label = siblingRelationLabel(self?.gender, koreanAge((self as any)?.birthDate), s?.gender, koreanAge((s as any)?.birthDate));
         return (
-          <div key={r.id} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, color: 'var(--text-muted)' }}>
+          <div key={r.id} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 8, color: 'var(--text-muted)' }}>
             <span>{label}.{s ? `${s.name} (${s.grade}-${s.cls})` : '학생 정보 없음'}</span>
             {editable && <X size={11} style={{ cursor: 'pointer' }} onClick={() => removeSibling(r.id)} />}
           </div>
@@ -129,13 +129,13 @@ export const SiblingPicker: React.FC<{
         <div style={{ position: 'relative' }}>
           <input value={search} onChange={e => { setSearch(e.target.value); setShowList(true); }}
             onFocus={() => setShowList(true)}
-            placeholder="형제자매 추가" style={{ ...inputS, fontSize: 11.5, padding: '3px 6px', width: 90 }} />
+            placeholder="형제자매 추가" style={{ ...inputS, fontSize: 8, padding: '3px 6px', width: 90 }} />
           {showList && search.trim() && (
             <div style={{ position: 'absolute', top: '110%', left: 0, zIndex: 10, background: '#fff', border: '1px solid #E7E7ED', borderRadius: 8, boxShadow: '0 4px 12px rgba(0,0,0,0.08)', maxHeight: 160, overflowY: 'auto', width: 160 }}>
               {matches.length === 0 ? (
-                <div style={{ padding: '6px 8px', fontSize: 12, color: 'var(--text-muted)' }}>검색 결과 없음</div>
+                <div style={{ padding: '6px 8px', fontSize: 8, color: 'var(--text-muted)' }}>검색 결과 없음</div>
               ) : matches.map(s => (
-                <div key={s.id} onClick={() => addSibling(s)} style={{ padding: '5px 8px', fontSize: 12, cursor: 'pointer' }}>
+                <div key={s.id} onClick={() => addSibling(s)} style={{ padding: '5px 8px', fontSize: 8, cursor: 'pointer' }}>
                   {s.name} ({s.grade}-{s.cls})
                 </div>
               ))}
@@ -143,7 +143,7 @@ export const SiblingPicker: React.FC<{
           )}
         </div>
       )}
-      {!editable && refs.length === 0 && <span style={{ fontSize: 11.5, color: '#A0A0B8' }}>—</span>}
+      {!editable && refs.length === 0 && <span style={{ fontSize: 8, color: '#A0A0B8' }}>—</span>}
     </div>
   );
 };
@@ -172,7 +172,7 @@ export const TagList: React.FC<{ tags: string[]; editable: boolean; color?: stri
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
       {tags.map((t, i) => (
-        <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '4px 10px', borderRadius: 14, background: `${color}18`, color, fontSize: 12.5, fontWeight: 600 }}>
+        <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '4px 10px', borderRadius: 14, background: `${color}18`, color, fontSize: 8.5, fontWeight: 600 }}>
           {t}
           {editable && onChange && <X size={11} style={{ cursor: 'pointer' }} onClick={() => onChange(tags.filter((_, j) => j !== i))} />}
         </span>
@@ -182,13 +182,13 @@ export const TagList: React.FC<{ tags: string[]; editable: boolean; color?: stri
           <input autoFocus value={input} onChange={e => setInput(e.target.value)}
             onBlur={() => { add(); setOpen(false); }}
             onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); add(); } if (e.key === 'Escape') { setInput(''); setOpen(false); } }}
-            placeholder="입력 후 Enter" style={{ border: '1px dashed #C7CBD6', borderRadius: 14, padding: '4px 10px', fontSize: 12.5, outline: 'none', width: 90, fontFamily: 'inherit' }} />
+            placeholder="입력 후 Enter" style={{ border: '1px dashed #C7CBD6', borderRadius: 14, padding: '4px 10px', fontSize: 8.5, outline: 'none', width: 90, fontFamily: 'inherit' }} />
         ) : (
           <button onClick={() => setOpen(true)}
-            style={{ width: 22, height: 22, borderRadius: '50%', border: '1px dashed #C7CBD6', background: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 14, lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>+</button>
+            style={{ width: 22, height: 22, borderRadius: '50%', border: '1px dashed #C7CBD6', background: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 10, lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>+</button>
         )
       )}
-      {tags.length === 0 && !editable && <span style={{ fontSize: 13, color: '#A0A0B8' }}>—</span>}
+      {tags.length === 0 && !editable && <span style={{ fontSize: 9, color: '#A0A0B8' }}>—</span>}
     </div>
   );
 };
@@ -214,11 +214,11 @@ const WelfareServiceModal: React.FC<{ categories: WelfareServiceCategoryGroup[];
             <tbody>
               {categories.map((cat, i) => (
                 <tr key={cat.label}>
-                  <td style={{ border: '1px solid #1a1a2e', padding: '10px 12px', fontWeight: 700, fontSize: 13.5, width: 150, verticalAlign: 'middle' }}>{i + 1}. {cat.label}</td>
+                  <td style={{ border: '1px solid #1a1a2e', padding: '10px 12px', fontWeight: 700, fontSize: 9.5, width: 150, verticalAlign: 'middle' }}>{i + 1}. {cat.label}</td>
                   <td style={{ border: '1px solid #1a1a2e', padding: '10px 12px' }}>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 18px' }}>
                       {cat.items.map(item => (
-                        <label key={item} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 13, cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                        <label key={item} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 9, cursor: 'pointer', whiteSpace: 'nowrap' }}>
                           <input type="checkbox" checked={selected.includes(item)} onChange={() => toggle(item)} style={{ accentColor: '#2A6EF0' }} />
                           {item}
                         </label>
@@ -243,16 +243,16 @@ export const WelfareServicePicker: React.FC<{ categories: WelfareServiceCategory
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
       {tags.map((t, i) => (
-        <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '4px 10px', borderRadius: 8, background: '#EFF4FF', color: '#2A6EF0', fontSize: 12.5, fontWeight: 600, whiteSpace: 'nowrap' }}>
+        <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '4px 10px', borderRadius: 8, background: '#EFF4FF', color: '#2A6EF0', fontSize: 8.5, fontWeight: 600, whiteSpace: 'nowrap' }}>
           {t}
           {editable && onChange && <X size={11} style={{ cursor: 'pointer' }} onClick={() => onChange(tags.filter((_, j) => j !== i))} />}
         </span>
       ))}
       {editable && onChange && (
         <button onClick={() => setOpen(true)}
-          style={{ width: 22, height: 22, borderRadius: '50%', border: '1px dashed #C7CBD6', background: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 14, lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>+</button>
+          style={{ width: 22, height: 22, borderRadius: '50%', border: '1px dashed #C7CBD6', background: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 10, lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>+</button>
       )}
-      {tags.length === 0 && !editable && <span style={{ fontSize: 13, color: '#A0A0B8' }}>—</span>}
+      {tags.length === 0 && !editable && <span style={{ fontSize: 9, color: '#A0A0B8' }}>—</span>}
       {open && onChange && (
         <WelfareServiceModal categories={categories} tags={tags} onSave={t => { onChange(t); setOpen(false); }} onClose={() => setOpen(false)} />
       )}
@@ -261,7 +261,7 @@ export const WelfareServicePicker: React.FC<{ categories: WelfareServiceCategory
 };
 
 // 사정Assessment 드롭다운(가형/나형과 동일한 하늘색 알약 스타일) - 식사 해결 방법에서도 재사용
-const pillSelectS: React.CSSProperties = { padding: '4px 10px', fontSize: 12.5, fontWeight: 600, border: 'none', borderRadius: 8, background: '#EFF4FF', color: '#2A6EF0', cursor: 'pointer', fontFamily: 'inherit', outline: 'none' };
+const pillSelectS: React.CSSProperties = { padding: '4px 10px', fontSize: 8.5, fontWeight: 600, border: 'none', borderRadius: 8, background: '#EFF4FF', color: '#2A6EF0', cursor: 'pointer', fontFamily: 'inherit', outline: 'none' };
 
 // 취침시간 카드와 함께 쓰이는 "식사 해결 방법" - 학생상세정보 기본정보 탭과 사정Assessment 탭이 같은 필드(assessMeal*)를 공유한다
 export const MealResolutionFields: React.FC<{
@@ -276,7 +276,7 @@ export const MealResolutionFields: React.FC<{
           const active = detail.assessMealRating === opt;
           return (
             <button key={opt} disabled={!editMode} onClick={() => setDetail('assessMealRating', active ? '' : opt as StudentDetailExtra['assessMealRating'])}
-              style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '3px 10px', borderRadius: 16, fontSize: 12, fontWeight: 700, cursor: editMode ? 'pointer' : 'default', fontFamily: 'inherit', border: `1.5px solid ${active ? '#2A6EF0' : '#e5e7eb'}`, background: active ? '#EFF4FF' : '#fff', color: active ? '#2A6EF0' : 'var(--text-muted)' }}>
+              style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '3px 10px', borderRadius: 16, fontSize: 8, fontWeight: 700, cursor: editMode ? 'pointer' : 'default', fontFamily: 'inherit', border: `1.5px solid ${active ? '#2A6EF0' : '#e5e7eb'}`, background: active ? '#EFF4FF' : '#fff', color: active ? '#2A6EF0' : 'var(--text-muted)' }}>
               {active && <Check size={11} />}
               {opt}
             </button>
@@ -295,14 +295,14 @@ export const MealResolutionFields: React.FC<{
         return (
           <div key={key} style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ fontSize: 12, color: 'var(--text-muted)', width: 52, flexShrink: 0 }}>{label}</span>
+              <span style={{ fontSize: 8, color: 'var(--text-muted)', width: 52, flexShrink: 0 }}>{label}</span>
               <select value={value} onChange={e => { setDetail(key, e.target.value); setDetail(menuKey, ''); }} style={{ ...pillSelectS, flex: 1, minWidth: 0 }}>
                 <option value="">선택</option>
                 {ASSESS_MEAL_METHOD_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
               </select>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ fontSize: 12, color: 'var(--text-muted)', width: 52, flexShrink: 0 }}>{idx === 0 ? '메뉴형태' : ''}</span>
+              <span style={{ fontSize: 8, color: 'var(--text-muted)', width: 52, flexShrink: 0 }}>{idx === 0 ? '메뉴형태' : ''}</span>
               <select value={menuValue} onChange={e => setDetail(menuKey, e.target.value)} disabled={menuOptions.length === 0} style={{ ...pillSelectS, flex: 1, minWidth: 0, opacity: menuOptions.length === 0 ? 0.5 : 1 }}>
                 <option value="">선택</option>
                 {menuOptions.map(o => <option key={o} value={o}>{o}</option>)}
@@ -319,7 +319,7 @@ export const SubTabBar: React.FC<{ tabs: string[]; active: string; onChange: (t:
   <div style={{ display: 'flex', gap: 4, borderBottom: '1px solid #E7E7ED' }}>
     {tabs.map(t => (
       <button key={t} onClick={() => onChange(t)}
-        style={{ padding: '7px 12px', border: 'none', background: 'none', cursor: 'pointer', fontSize: 13.5, fontFamily: 'inherit',
+        style={{ padding: '7px 12px', border: 'none', background: 'none', cursor: 'pointer', fontSize: 9.5, fontFamily: 'inherit',
           fontWeight: active === t ? 700 : 500, color: active === t ? '#2A6EF0' : 'var(--text-muted)',
           borderBottom: active === t ? '2px solid #2A6EF0' : '2px solid transparent', marginBottom: -1 }}>
         {t}
@@ -346,7 +346,7 @@ export const FileUploadField: React.FC<{
     });
   };
   const rowS: React.CSSProperties = {
-    display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', fontSize: 13.5,
+    display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', fontSize: 9.5,
     background: '#F4F6FA', border: '1px solid #E7E7ED', borderRadius: 8,
   };
   return (
@@ -383,7 +383,7 @@ export const FileUploadField: React.FC<{
       {/* 파일이 하나라도 있으면 아래에 추가 버튼을 둔다 (빈 줄이 없을 때도 계속 올릴 수 있게) */}
       {editable && files.length >= 1 && (
         <button type="button" onClick={() => inputRef.current?.click()}
-          style={{ marginTop: 6, display: 'inline-flex', alignItems: 'center', gap: 4, padding: '5px 12px', border: '1px dashed #C4CAD6', borderRadius: 8, background: '#fff', color: 'var(--text-muted)', fontSize: 13, cursor: 'pointer', fontFamily: 'inherit' }}>
+          style={{ marginTop: 6, display: 'inline-flex', alignItems: 'center', gap: 4, padding: '5px 12px', border: '1px dashed #C4CAD6', borderRadius: 8, background: '#fff', color: 'var(--text-muted)', fontSize: 9, cursor: 'pointer', fontFamily: 'inherit' }}>
           + 첨부 추가
         </button>
       )}
@@ -424,7 +424,7 @@ export const ProfilePhoto: React.FC<{ path: string; editable: boolean; onPick: (
     <div
       onClick={() => editable && inputRef.current?.click()}
       style={{ width: 88, height: 150, flexShrink: 0, borderRadius: 8, background: '#F4F6FA', border: '1px dashed #C7CBD6', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', cursor: editable ? 'pointer' : 'default' }}>
-      {url ? <img src={url} alt="프로필" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <span style={{ fontSize: 12, color: 'var(--text-muted)', textAlign: 'center' }}>프로필<br />사진</span>}
+      {url ? <img src={url} alt="프로필" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <span style={{ fontSize: 8, color: 'var(--text-muted)', textAlign: 'center' }}>프로필<br />사진</span>}
       {editable && <input ref={inputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={e => { handlePick(e.target.files); e.target.value = ''; }} />}
     </div>
   );

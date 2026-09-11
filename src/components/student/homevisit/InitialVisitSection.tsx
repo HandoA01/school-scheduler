@@ -18,22 +18,22 @@ export interface SectionProps {
   set: <K extends keyof HomeVisitForm>(key: K, value: HomeVisitForm[K]) => void;
 }
 
-export const lS: React.CSSProperties = { fontSize: 15, fontWeight: 600, color: '#374151', marginBottom: 6, display: 'block' };
+export const lS: React.CSSProperties = { fontSize: 11, fontWeight: 600, color: '#374151', marginBottom: 6, display: 'block' };
 export const iS: React.CSSProperties = {
   width: '100%', padding: '5px 12px', border: '1.5px solid #e5e7eb',
-  borderRadius: 8, fontSize: 15, fontFamily: 'inherit', outline: 'none',
+  borderRadius: 8, fontSize: 11, fontFamily: 'inherit', outline: 'none',
   background: '#fff', boxSizing: 'border-box' as const,
 };
-export const taS: React.CSSProperties = { ...iS, padding: '4px 10px', fontSize: 13.5, minHeight: 64, resize: 'vertical', lineHeight: 1.5 };
+export const taS: React.CSSProperties = { ...iS, padding: '4px 10px', fontSize: 9.5, minHeight: 64, resize: 'vertical', lineHeight: 1.5 };
 
 // 사람이 직접 타이핑하는 입력칸(선택형 칩의 비활성 배경색과 동일하게 맞춤) — iS/taS와 함께 스프레드해서 사용
 export const grayInputStyle: React.CSSProperties = { background: '#f9fafb', border: '1.5px solid #e5e7eb' };
 
 // 학생 상세정보(사정 섹션)와 동일한 하늘색 알약 드롭다운 스타일
-export const pillSelectS: React.CSSProperties = { padding: '4px 10px', fontSize: 12.5, fontWeight: 600, border: 'none', borderRadius: 8, background: '#EFF4FF', color: '#2A6EF0', cursor: 'pointer', fontFamily: 'inherit', outline: 'none' };
+export const pillSelectS: React.CSSProperties = { padding: '4px 10px', fontSize: 8.5, fontWeight: 600, border: 'none', borderRadius: 8, background: '#EFF4FF', color: '#2A6EF0', cursor: 'pointer', fontFamily: 'inherit', outline: 'none' };
 
 export const chipStyle = (active: boolean, danger: boolean): React.CSSProperties => ({
-  padding: '5px 10px', borderRadius: 14, fontSize: 13.5, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit',
+  padding: '5px 10px', borderRadius: 14, fontSize: 9.5, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit',
   whiteSpace: 'nowrap',
   border: `1.5px solid ${active ? (danger ? '#ef4444' : '#3b5bdb') : '#e5e7eb'}`,
   background: active ? (danger ? '#fef2f2' : '#e7edff') : '#fff',
@@ -72,11 +72,11 @@ export const InfoTooltip: React.FC<{ text: string }> = ({ text }) => {
   return (
     <span style={{ position: 'relative', display: 'inline-flex' }}>
       <button type="button" onClick={() => setShow(p => !p)} onBlur={() => setShow(false)}
-        style={{ width: 16, height: 16, borderRadius: '50%', border: '1px solid #9ca3af', background: '#fff', color: '#9ca3af', fontSize: 10, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, lineHeight: 1, fontFamily: 'inherit' }}>
+        style={{ width: 16, height: 16, borderRadius: '50%', border: '1px solid #9ca3af', background: '#fff', color: '#9ca3af', fontSize: 8, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, lineHeight: 1, fontFamily: 'inherit' }}>
         ?
       </button>
       {show && (
-        <div style={{ position: 'absolute', top: '130%', left: 0, zIndex: 50, background: '#1a1a2e', color: '#fff', fontSize: 12, padding: '6px 10px', borderRadius: 6, whiteSpace: 'nowrap', boxShadow: '0 4px 12px rgba(0,0,0,0.15)' }}>
+        <div style={{ position: 'absolute', top: '130%', left: 0, zIndex: 50, background: '#1a1a2e', color: '#fff', fontSize: 8, padding: '6px 10px', borderRadius: 6, whiteSpace: 'nowrap', boxShadow: '0 4px 12px rgba(0,0,0,0.15)' }}>
           {text}
         </div>
       )}
@@ -90,7 +90,7 @@ export const InfoTooltip: React.FC<{ text: string }> = ({ text }) => {
 // 주거환경처럼 라벨이 전부 4글자로 고정폭이면 폭을 줄여야 라벨-버튼 간격이 벌어져 보이지 않는다.
 export const LabeledRow: React.FC<{ label: string; children: React.ReactNode; width?: number }> = ({ label, children, width = 150 }) => (
   <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-    <span style={{ fontSize: 15, fontWeight: 600, color: '#374151', flexShrink: 0, width, whiteSpace: 'nowrap' as const }}>{label}</span>
+    <span style={{ fontSize: 11, fontWeight: 600, color: '#374151', flexShrink: 0, width, whiteSpace: 'nowrap' as const }}>{label}</span>
     <div style={{ flex: 1 }}>{children}</div>
   </div>
 );
@@ -117,7 +117,7 @@ export const RoomLocationSelect: React.FC<{ value: string; onChange: (v: string)
   return (
     <div ref={ref} style={{ position: 'relative', display: 'inline-block' }}>
       <button type="button" onClick={() => setOpen(p => !p)}
-        style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '5px 8px 5px 10px', borderRadius: 14, fontSize: 13.5, fontWeight: 700, fontFamily: 'inherit', border: `1.5px solid ${border}`, background: bg, color, cursor: 'pointer' }}>
+        style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '5px 8px 5px 10px', borderRadius: 14, fontSize: 9.5, fontWeight: 700, fontFamily: 'inherit', border: `1.5px solid ${border}`, background: bg, color, cursor: 'pointer' }}>
         {value || '선택'}
         <ChevronDown size={12} />
       </button>
@@ -125,7 +125,7 @@ export const RoomLocationSelect: React.FC<{ value: string; onChange: (v: string)
         <div style={{ position: 'absolute', top: 'calc(100% + 4px)', left: 0, zIndex: 30, background: '#fff', border: '1px solid #e5e7eb', borderRadius: 10, boxShadow: '0 4px 12px rgba(0,0,0,0.12)', overflow: 'hidden', minWidth: 68 }}>
           {ROOM_LOCATION_OPTIONS.map(o => (
             <div key={o} onClick={() => { onChange(o); setOpen(false); }}
-              style={{ padding: '7px 12px', fontSize: 13, fontWeight: 600, cursor: 'pointer', color: o === '내부' ? '#3b5bdb' : '#ef4444' }}
+              style={{ padding: '7px 12px', fontSize: 9, fontWeight: 600, cursor: 'pointer', color: o === '내부' ? '#3b5bdb' : '#ef4444' }}
               onMouseEnter={e => { e.currentTarget.style.background = '#f5f5f7'; }}
               onMouseLeave={e => { e.currentTarget.style.background = '#fff'; }}>
               {o}
@@ -163,14 +163,14 @@ export const AttachmentsField: React.FC<SectionProps> = ({ form, set }) => {
         onDrop={e => { e.preventDefault(); handleAddAttachment(e.dataTransfer.files); }}
         onClick={() => fileInputRef.current?.click()}
         style={{ background: '#F5F7FF', border: '1px solid #E7E7ED', borderRadius: 12, padding: '10px 16px', textAlign: 'center', cursor: 'pointer' }}>
-        <div style={{ fontSize: 13, color: '#6B7280' }}>클릭하여 업로드하거나 드래그 앤 드롭</div>
-        <div style={{ fontSize: 12, color: '#9ca3af', marginTop: 2 }}>PDF, JPG, PNG · 최대 20MB</div>
+        <div style={{ fontSize: 9, color: '#6B7280' }}>클릭하여 업로드하거나 드래그 앤 드롭</div>
+        <div style={{ fontSize: 8, color: '#9ca3af', marginTop: 2 }}>PDF, JPG, PNG · 최대 20MB</div>
       </div>
       <input ref={fileInputRef} type="file" multiple style={{ display: 'none' }} onChange={e => { handleAddAttachment(e.target.files); e.target.value = ''; }} />
       {attachments.length > 0 && (
         <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
           {attachments.map(f => (
-            <div key={f.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '7px 10px', border: '1px solid #E7E7ED', borderRadius: 7, fontSize: 12 }}>
+            <div key={f.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '7px 10px', border: '1px solid #E7E7ED', borderRadius: 7, fontSize: 8 }}>
               <span onClick={() => openAttachment(f.storedPath)} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, color: '#374151' }}>
                 <FileText size={13} />{f.name}
               </span>
@@ -195,18 +195,18 @@ export const HousingSection: React.FC<SectionProps> = ({ form, set }) => (
     </LabeledRow>
     <LabeledRow label="주거시설" width={76}>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-        <span style={{ fontSize: 14, color: '#6b7280' }}>평수(약)</span>
-        <input value={form.housingPyeong ?? ''} onChange={e => set('housingPyeong', e.target.value)} placeholder="00" style={{ ...iS, ...grayInputStyle, width: 60, fontSize: 13.5, padding: '4px 10px' }} />
-        <span style={{ fontSize: 14, color: '#6b7280' }}>평</span>
+        <span style={{ fontSize: 10, color: '#6b7280' }}>평수(약)</span>
+        <input value={form.housingPyeong ?? ''} onChange={e => set('housingPyeong', e.target.value)} placeholder="00" style={{ ...iS, ...grayInputStyle, width: 60, fontSize: 9.5, padding: '4px 10px' }} />
+        <span style={{ fontSize: 10, color: '#6b7280' }}>평</span>
         <InfoTooltip text="1. 거실 겸 주방   2. 거실, 주방 독립" />
-        <span style={{ fontSize: 14, color: '#6b7280' }}>방</span>
-        <input value={form.housingRoomCount ?? ''} onChange={e => set('housingRoomCount', e.target.value)} placeholder="0" style={{ ...iS, ...grayInputStyle, width: 50, fontSize: 13.5, padding: '4px 10px' }} />
-        <span style={{ fontSize: 14, color: '#6b7280' }}>개</span>
-        <span style={{ fontSize: 14, color: '#6b7280', marginLeft: 8 }}>주방</span>
+        <span style={{ fontSize: 10, color: '#6b7280' }}>방</span>
+        <input value={form.housingRoomCount ?? ''} onChange={e => set('housingRoomCount', e.target.value)} placeholder="0" style={{ ...iS, ...grayInputStyle, width: 50, fontSize: 9.5, padding: '4px 10px' }} />
+        <span style={{ fontSize: 10, color: '#6b7280' }}>개</span>
+        <span style={{ fontSize: 10, color: '#6b7280', marginLeft: 8 }}>주방</span>
         <RoomLocationSelect value={form.kitchenLocation ?? ''} onChange={v => set('kitchenLocation', v)} />
-        <span style={{ fontSize: 14, color: '#6b7280' }}>욕실</span>
+        <span style={{ fontSize: 10, color: '#6b7280' }}>욕실</span>
         <RoomLocationSelect value={form.bathLocation ?? ''} onChange={v => set('bathLocation', v)} />
-        <span style={{ fontSize: 14, color: '#6b7280' }}>화장실</span>
+        <span style={{ fontSize: 10, color: '#6b7280' }}>화장실</span>
         <RoomLocationSelect value={form.toiletLocation ?? ''} onChange={v => set('toiletLocation', v)} />
       </div>
     </LabeledRow>
@@ -215,7 +215,7 @@ export const HousingSection: React.FC<SectionProps> = ({ form, set }) => (
         <SingleToggle options={HOUSING_CLEANLINESS_OPTIONS} value={form.housingCleanliness ?? ''} onChange={v => set('housingCleanliness', v)} danger={HOUSING_CLEANLINESS_DANGER} />
         {form.housingCleanliness === '불량' && (
           <input value={form.housingCleanlinessDetail ?? ''} onChange={e => set('housingCleanlinessDetail', e.target.value)}
-            placeholder="불량 상태작성: 곰팡이, 쓰레기더미" style={{ ...iS, ...grayInputStyle, flex: 1, minWidth: 200, fontSize: 13.5, padding: '4px 10px' }} />
+            placeholder="불량 상태작성: 곰팡이, 쓰레기더미" style={{ ...iS, ...grayInputStyle, flex: 1, minWidth: 200, fontSize: 9.5, padding: '4px 10px' }} />
         )}
       </div>
     </LabeledRow>
@@ -223,7 +223,7 @@ export const HousingSection: React.FC<SectionProps> = ({ form, set }) => (
       <MultiToggle options={STUDY_ENV_OPTIONS} value={form.studyEnvironment ?? []} onChange={v => set('studyEnvironment', v)} danger={STUDY_ENV_DANGER} />
     </LabeledRow>
     <LabeledRow label="특이사항" width={76}>
-      <input value={form.housingNote ?? ''} onChange={e => set('housingNote', e.target.value)} placeholder="가정 내 특이한 점, 주변환경, 대중교통 접근성 등 기술" style={{ ...iS, ...grayInputStyle, fontSize: 13.5, padding: '4px 10px' }} />
+      <input value={form.housingNote ?? ''} onChange={e => set('housingNote', e.target.value)} placeholder="가정 내 특이한 점, 주변환경, 대중교통 접근성 등 기술" style={{ ...iS, ...grayInputStyle, fontSize: 9.5, padding: '4px 10px' }} />
     </LabeledRow>
   </div>
 );
@@ -256,12 +256,12 @@ export const SitePhotosField: React.FC<SectionProps> = ({ form, set }) => {
         <div key={i} style={{ aspectRatio: '1', display: 'flex' }}>
           {photo ? (
             <div style={{ position: 'relative', flex: 1, border: '1px solid #E7E7ED', borderRadius: 10, padding: '8px 6px', textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <span onClick={() => openAttachment(photo.storedPath)} style={{ cursor: 'pointer', fontSize: 11, color: '#374151', wordBreak: 'break-all' }}>{photo.name}</span>
+              <span onClick={() => openAttachment(photo.storedPath)} style={{ cursor: 'pointer', fontSize: 8, color: '#374151', wordBreak: 'break-all' }}>{photo.name}</span>
               <RemoveButton onClick={() => removePhoto(i)} size={12} style={{ position: 'absolute', top: 4, right: 4 }} />
             </div>
           ) : (
             <div onClick={() => photoInputRefs.current[i]?.click()}
-              style={{ flex: 1, background: '#f9fafb', border: '1px dashed #E7E7ED', borderRadius: 10, textAlign: 'center', cursor: 'pointer', color: '#9ca3af', fontSize: 13, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              style={{ flex: 1, background: '#f9fafb', border: '1px dashed #E7E7ED', borderRadius: 10, textAlign: 'center', cursor: 'pointer', color: '#9ca3af', fontSize: 9, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               사진 {i + 1}
             </div>
           )}
@@ -278,10 +278,10 @@ export const SitePhotosField: React.FC<SectionProps> = ({ form, set }) => {
 
 export const BedtimeSection: React.FC<SectionProps> = ({ form, set }) => (
   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-    <span style={{ fontSize: 14, color: '#6b7280' }}>취침</span>
-    <input value={form.bedTime ?? ''} onChange={e => set('bedTime', e.target.value)} placeholder="23:30" style={{ ...iS, ...grayInputStyle, width: 90, fontSize: 13.5, padding: '4px 10px', textAlign: 'center' }} />
-    <span style={{ fontSize: 14, color: '#6b7280' }}>~ 기상</span>
-    <input value={form.wakeTime ?? ''} onChange={e => set('wakeTime', e.target.value)} placeholder="07:00" style={{ ...iS, ...grayInputStyle, width: 90, fontSize: 13.5, padding: '4px 10px', textAlign: 'center' }} />
+    <span style={{ fontSize: 10, color: '#6b7280' }}>취침</span>
+    <input value={form.bedTime ?? ''} onChange={e => set('bedTime', e.target.value)} placeholder="23:30" style={{ ...iS, ...grayInputStyle, width: 90, fontSize: 9.5, padding: '4px 10px', textAlign: 'center' }} />
+    <span style={{ fontSize: 10, color: '#6b7280' }}>~ 기상</span>
+    <input value={form.wakeTime ?? ''} onChange={e => set('wakeTime', e.target.value)} placeholder="07:00" style={{ ...iS, ...grayInputStyle, width: 90, fontSize: 9.5, padding: '4px 10px', textAlign: 'center' }} />
   </div>
 );
 
@@ -290,20 +290,20 @@ export const BedtimeSection: React.FC<SectionProps> = ({ form, set }) => (
 export const AfterSchoolSection: React.FC<SectionProps> = ({ form, set }) => (
   <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
     <div style={{ display: 'flex', gap: 12 }}>
-      <span style={{ flex: 2, textAlign: 'center', padding: '4px 10px', borderRadius: 8, background: '#EFF4FF', color: '#2A6EF0', fontSize: 12.5, fontWeight: 700 }}>외부 기관 보호</span>
-      <span style={{ flex: 1, textAlign: 'center', padding: '4px 10px', borderRadius: 8, background: '#EFF4FF', color: '#2A6EF0', fontSize: 12.5, fontWeight: 700 }}>자택 체류</span>
+      <span style={{ flex: 2, textAlign: 'center', padding: '4px 10px', borderRadius: 8, background: '#EFF4FF', color: '#2A6EF0', fontSize: 8.5, fontWeight: 700 }}>외부 기관 보호</span>
+      <span style={{ flex: 1, textAlign: 'center', padding: '4px 10px', borderRadius: 8, background: '#EFF4FF', color: '#2A6EF0', fontSize: 8.5, fontWeight: 700 }}>자택 체류</span>
     </div>
     <div style={{ display: 'flex', gap: 12 }}>
       <div style={{ flex: 2, minWidth: 0, display: 'flex', gap: 16 }}>
         <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontSize: 11, color: 'var(--text-muted)', flexShrink: 0, whiteSpace: 'nowrap' }}>주 이용기관(1순위)</span>
+          <span style={{ fontSize: 8, color: 'var(--text-muted)', flexShrink: 0, whiteSpace: 'nowrap' }}>주 이용기관(1순위)</span>
           <select value={form.afterSchoolPrimary ?? ''} onChange={e => set('afterSchoolPrimary', e.target.value)} style={{ ...pillSelectS, flex: 1, minWidth: 0 }}>
             <option value="">선택</option>
             {ASSESS_AFTER_SCHOOL_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
           </select>
         </div>
         <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontSize: 11, color: 'var(--text-muted)', flexShrink: 0, whiteSpace: 'nowrap' }}>주 이용기관(2순위)</span>
+          <span style={{ fontSize: 8, color: 'var(--text-muted)', flexShrink: 0, whiteSpace: 'nowrap' }}>주 이용기관(2순위)</span>
           <select value={form.afterSchoolSecondary ?? ''} onChange={e => set('afterSchoolSecondary', e.target.value)} style={{ ...pillSelectS, flex: 1, minWidth: 0 }}>
             <option value="">선택</option>
             {ASSESS_AFTER_SCHOOL_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
@@ -311,7 +311,7 @@ export const AfterSchoolSection: React.FC<SectionProps> = ({ form, set }) => (
         </div>
       </div>
       <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
-        <span style={{ fontSize: 11, color: 'var(--text-muted)', flexShrink: 0, whiteSpace: 'nowrap' }}>자택 체류시 동반자</span>
+        <span style={{ fontSize: 8, color: 'var(--text-muted)', flexShrink: 0, whiteSpace: 'nowrap' }}>자택 체류시 동반자</span>
         <select value={form.homeAloneCompanion ?? ''} onChange={e => set('homeAloneCompanion', e.target.value)} style={{ ...pillSelectS, flex: 1, minWidth: 0 }}>
           <option value="">선택</option>
           {ASSESS_HOME_ALONE_COMPANION_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
@@ -335,7 +335,7 @@ export const MealRatingChips: React.FC<SectionProps> = ({ form, set }) => (
     {MEAL_RATING_OPTIONS.map(opt => {
       const active = form.mealRating === opt;
       return (
-        <button key={opt} onClick={() => set('mealRating', active ? '' : opt)} style={{ ...chipStyle(active, false), padding: '3px 10px', fontSize: 12.5 }}>
+        <button key={opt} onClick={() => set('mealRating', active ? '' : opt)} style={{ ...chipStyle(active, false), padding: '3px 10px', fontSize: 8.5 }}>
           {opt}
         </button>
       );
@@ -354,14 +354,14 @@ export const MealSection: React.FC<SectionProps> = ({ form, set }) => (
         return (
           <div key={key} style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ fontSize: 12, color: 'var(--text-muted)', width: 52, flexShrink: 0 }}>{label}</span>
+              <span style={{ fontSize: 8, color: 'var(--text-muted)', width: 52, flexShrink: 0 }}>{label}</span>
               <select value={value} onChange={e => { set(key, e.target.value); set(menuKey, ''); }} style={{ ...pillSelectS, flex: 1, minWidth: 0 }}>
                 <option value="">선택</option>
                 {ASSESS_MEAL_METHOD_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
               </select>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ fontSize: 12, color: 'var(--text-muted)', width: 52, flexShrink: 0 }}>{idx === 0 ? '메뉴형태' : ''}</span>
+              <span style={{ fontSize: 8, color: 'var(--text-muted)', width: 52, flexShrink: 0 }}>{idx === 0 ? '메뉴형태' : ''}</span>
               <select value={menuValue} onChange={e => set(menuKey, e.target.value)} disabled={menuOptions.length === 0}
                 style={{ ...pillSelectS, flex: 1, minWidth: 0, opacity: menuOptions.length === 0 ? 0.5 : 1 }}>
                 <option value="">선택</option>
@@ -386,10 +386,10 @@ export const FamilySection: React.FC<SectionProps> = ({ form, set }) => (
     <div>
       <label style={lS}>
         가족이 원하는 도움{' '}
-        <span style={{ fontWeight: 400, fontSize: 12.5, color: '#9ca3af' }}>(보호자가 느끼는 자녀의 가장 큰 어려움 및 학교에 바라는 점)</span>
+        <span style={{ fontWeight: 400, fontSize: 8.5, color: '#9ca3af' }}>(보호자가 느끼는 자녀의 가장 큰 어려움 및 학교에 바라는 점)</span>
       </label>
       <MultiToggle options={FAMILY_NEEDS_OPTIONS} value={form.familyNeeds ?? []} onChange={v => set('familyNeeds', v)} />
-      <div style={{ fontSize: 13, color: '#6b7280', marginTop: 10, marginBottom: 4 }}>
+      <div style={{ fontSize: 9, color: '#6b7280', marginTop: 10, marginBottom: 4 }}>
         상세 서술: <span style={{ color: '#9ca3af' }}>(위 체크된 내용을 바탕으로 구체적인 상황 및 보호자의 주요 발언 기재)</span>
       </div>
       <textarea value={form.familyNeedsDetail ?? ''} onChange={e => set('familyNeedsDetail', e.target.value)}
@@ -410,7 +410,7 @@ export const ResultActionsSection: React.FC<SectionProps> = ({ form, set }) => (
   <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
     <MultiToggle options={INITIAL_RESULT_ACTION_OPTIONS} value={form.resultActions ?? []} onChange={v => set('resultActions', v)} />
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-      <span style={{ fontSize: 14, color: '#6b7280' }}>추후 재방문 예정일</span>
+      <span style={{ fontSize: 10, color: '#6b7280' }}>추후 재방문 예정일</span>
       <input type="date" value={form.nextVisitDate ?? ''} onChange={e => { set('nextVisitDate', e.target.value); set('noNextVisitPlanned', false); }}
         style={{ ...iS, ...grayInputStyle, width: 170 }} disabled={!!form.noNextVisitPlanned} />
       <button onClick={() => { set('noNextVisitPlanned', !form.noNextVisitPlanned); if (!form.noNextVisitPlanned) set('nextVisitDate', ''); }}

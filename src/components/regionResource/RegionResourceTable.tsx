@@ -5,10 +5,10 @@ import { isRecentlyChanged, type RegionResourceRecord } from '../../constants/re
 
 const th: React.CSSProperties = {
   padding: '6px 8px', background: '#F4F6FA', border: '1px solid #E7E7ED',
-  fontSize: 13, color: 'var(--text-muted)', fontWeight: 700, textAlign: 'center', whiteSpace: 'pre-line',
+  fontSize: 9, color: 'var(--text-muted)', fontWeight: 700, textAlign: 'center', whiteSpace: 'pre-line',
 };
 const td: React.CSSProperties = {
-  border: '1px solid #E7E7ED', fontSize: 13, textAlign: 'center', color: 'var(--text)', padding: '0 6px',
+  border: '1px solid #E7E7ED', fontSize: 9, textAlign: 'center', color: 'var(--text)', padding: '0 6px',
 };
 const ROW_H = 42;
 // 데이터가 없어도 표 모양이 보이도록 최소 이만큼은 빈 행으로 채워둔다.
@@ -19,7 +19,7 @@ const cellBox: React.CSSProperties = {
 };
 const editInputS: React.CSSProperties = {
   width: '100%', border: '1px solid #E7E7ED', borderRadius: 5, padding: '3px 5px',
-  fontSize: 13, fontFamily: 'inherit', textAlign: 'center', outline: 'none',
+  fontSize: 9, fontFamily: 'inherit', textAlign: 'center', outline: 'none',
 };
 
 // 로컬에서 타이핑하다가 포커스를 벗어날 때만 커밋한다 (Firestore 실시간 반영 중 매 keystroke 쓰기 방지)
@@ -66,7 +66,7 @@ const RegionResourceTable: React.FC<Props> = ({
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
-          <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>대상 학생 및 연계내용</span>
+          <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>대상 학생 및 연계내용</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           {editMode ? (
@@ -205,8 +205,8 @@ const RegionResourceTable: React.FC<Props> = ({
                     </div>
                   ) : (
                     <div style={{ height: ROW_H, display: 'flex', flexDirection: 'column', justifyContent: 'center', overflow: 'hidden' }}>
-                      <span style={{ fontSize: 12, color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.managerName}</span>
-                      <span style={{ fontSize: 12.5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.managerContact}</span>
+                      <span style={{ fontSize: 8, color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.managerName}</span>
+                      <span style={{ fontSize: 8.5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.managerContact}</span>
                     </div>
                   )}
                 </td>

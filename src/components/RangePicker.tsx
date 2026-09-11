@@ -100,7 +100,7 @@ const RangePicker: React.FC<{
       <button onClick={onToggle}
         style={{
           display: 'flex', alignItems: 'center', gap: 8, padding: '9px 16px', borderRadius: 10,
-          fontSize: 15, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap',
+          fontSize: 11, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap',
           ...(light
             ? { background: '#fff', color: 'var(--text)', border: '1px solid #E7E7ED' }
             : { background: '#2A6EF0', color: '#fff', border: 'none' }),
@@ -112,7 +112,7 @@ const RangePicker: React.FC<{
       {open && (
         <div style={{ position: 'absolute', ...(align === 'right' ? { right: 0 } : { left: 0 }), top: 'calc(100% + 8px)', background: '#fff', borderRadius: 16, boxShadow: '0 8px 40px rgba(0,0,0,0.18)', padding: '18px 16px', zIndex: 200, width: 300, border: '1px solid #e5e7eb' }}>
           {/* 안내 */}
-          <div style={{ textAlign: 'center', fontSize: 14, fontWeight: 600, color: '#2A6EF0', marginBottom: 12 }}>
+          <div style={{ textAlign: 'center', fontSize: 10, fontWeight: 600, color: '#2A6EF0', marginBottom: 12 }}>
             {step === 'start' ? '🗓 시작 날짜를 선택하세요' : '🗓 종료 날짜를 선택하세요'}
           </div>
 
@@ -123,7 +123,7 @@ const RangePicker: React.FC<{
             {/* 년/월 클릭 → ymMode */}
             <button
               onClick={() => setYmMode(p => !p)}
-              style={{ fontSize: 17, fontWeight: 700, color: '#1a1a2e', background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4, padding: '4px 8px', borderRadius: 8 }}
+              style={{ fontSize: 13, fontWeight: 700, color: '#1a1a2e', background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4, padding: '4px 8px', borderRadius: 8 }}
               onMouseEnter={e => e.currentTarget.style.background = '#f3f4f6'}
               onMouseLeave={e => e.currentTarget.style.background = 'none'}
             >
@@ -141,7 +141,7 @@ const RangePicker: React.FC<{
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 4, marginBottom: 10 }}>
                 {years.map(y => (
                   <button key={y} onClick={() => setViewYear(y)}
-                    style={{ padding: '7px 4px', borderRadius: 10, border: 'none', cursor: 'pointer', fontSize: 15, fontWeight: y === viewYear ? 700 : 400, background: y === viewYear ? '#2A6EF0' : '#f3f4f6', color: y === viewYear ? '#fff' : '#374151' }}>
+                    style={{ padding: '7px 4px', borderRadius: 10, border: 'none', cursor: 'pointer', fontSize: 11, fontWeight: y === viewYear ? 700 : 400, background: y === viewYear ? '#2A6EF0' : '#f3f4f6', color: y === viewYear ? '#fff' : '#374151' }}>
                     {y}
                   </button>
                 ))}
@@ -150,7 +150,7 @@ const RangePicker: React.FC<{
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 4 }}>
                 {months.map(m => (
                   <button key={m} onClick={() => { setViewMonth(m); setYmMode(false); }}
-                    style={{ padding: '8px 0', borderRadius: 10, border: 'none', cursor: 'pointer', fontSize: 15, fontWeight: m === viewMonth ? 700 : 400, background: m === viewMonth ? '#2A6EF0' : '#f3f4f6', color: m === viewMonth ? '#fff' : '#374151' }}>
+                    style={{ padding: '8px 0', borderRadius: 10, border: 'none', cursor: 'pointer', fontSize: 11, fontWeight: m === viewMonth ? 700 : 400, background: m === viewMonth ? '#2A6EF0' : '#f3f4f6', color: m === viewMonth ? '#fff' : '#374151' }}>
                     {m + 1}월
                   </button>
                 ))}
@@ -163,7 +163,7 @@ const RangePicker: React.FC<{
             <>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', marginBottom: 4 }}>
                 {WEEKDAYS.map((w, i) => (
-                  <div key={w} style={{ textAlign: 'center', fontSize: 13, fontWeight: 600, padding: '3px 0', color: i === 0 ? '#ef4444' : i === 6 ? '#2A6EF0' : '#9ca3af' }}>{w}</div>
+                  <div key={w} style={{ textAlign: 'center', fontSize: 9, fontWeight: 600, padding: '3px 0', color: i === 0 ? '#ef4444' : i === 6 ? '#2A6EF0' : '#9ca3af' }}>{w}</div>
                 ))}
               </div>
 
@@ -180,7 +180,7 @@ const RangePicker: React.FC<{
                     <div key={d} onClick={() => handleDayClick(d)}
                       style={{
                         height: 34, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        fontSize: 15, cursor: 'pointer', borderRadius: '50%',
+                        fontSize: 11, cursor: 'pointer', borderRadius: '50%',
                         background: isStart ? '#1a1a2e' : isIn ? '#EBF2FF' : 'transparent',
                         color: isStart ? '#fff' : isToday ? '#ef4444' : col === 0 ? '#ef4444' : col === 6 ? '#2A6EF0' : '#1a1a2e',
                         fontWeight: isStart || isToday ? 700 : 400,

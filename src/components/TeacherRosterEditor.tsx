@@ -33,7 +33,7 @@ const addBtnS: React.CSSProperties = {
   background: '#fff', color: 'var(--text-muted)', fontFamily: 'inherit',
 };
 
-const TeacherRosterEditor: React.FC<Props> = ({ roster, onUpsert, defaultYear, fontSize = 14, centered = false, onNotify }) => {
+const TeacherRosterEditor: React.FC<Props> = ({ roster, onUpsert, defaultYear, fontSize = 10, centered = false, onNotify }) => {
   const [warn, setWarn] = useState('');
   const [newGrade, setNewGrade] = useState('');
   const [newCls, setNewCls] = useState('');
@@ -108,7 +108,7 @@ const TeacherRosterEditor: React.FC<Props> = ({ roster, onUpsert, defaultYear, f
         }} style={addBtnS}>+ 연도 추가</button>
       </div>
       {warn && (
-        <div style={{ marginTop: 8, fontSize: 12.5, color: '#d97706', textAlign: centered ? 'center' : 'left' }}>{warn}</div>
+        <div style={{ marginTop: 8, fontSize: 8.5, color: '#d97706', textAlign: centered ? 'center' : 'left' }}>{warn}</div>
       )}
     </div>
   );

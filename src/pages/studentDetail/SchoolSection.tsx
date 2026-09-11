@@ -12,14 +12,14 @@ import { cardS, inputS, thL, tdL, grayBoxS, CardTitle, UpdatedBadge, FileUploadF
 
 // ─── 학교 생활 탭 전용 스타일 ──────────────────────────────────────────────────
 
-const textareaS: React.CSSProperties = { ...inputS, width: '100%', minHeight: 40, resize: 'vertical', lineHeight: 1.4, fontSize: 13.5 };
-const inputGrayS: React.CSSProperties = { ...inputS, padding: '5px 12px', fontSize: 14, borderRadius: 8 };
+const textareaS: React.CSSProperties = { ...inputS, width: '100%', minHeight: 40, resize: 'vertical', lineHeight: 1.4, fontSize: 9.5 };
+const inputGrayS: React.CSSProperties = { ...inputS, padding: '5px 12px', fontSize: 10, borderRadius: 8 };
 
 // 클릭해서 선택/해제하는 단일선택 체크그룹 (출결/징계여부/교우관계/학업성취도 등에서 재사용)
 const SingleCheckGroup: React.FC<{ options: string[]; value: string; editable: boolean; onChange: (v: string) => void }> = ({ options, value, editable, onChange }) => (
   <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
     {options.map(opt => (
-      <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 13, whiteSpace: 'nowrap', cursor: editable ? 'pointer' : 'default' }}>
+      <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 9, whiteSpace: 'nowrap', cursor: editable ? 'pointer' : 'default' }}>
         <input type="checkbox" readOnly={!editable} tabIndex={editable ? 0 : -1}
           checked={value === opt} onChange={() => editable && onChange(value === opt ? '' : opt)}
           style={{ accentColor: '#2A6EF0', pointerEvents: editable ? 'auto' : 'none' }} />
@@ -44,12 +44,12 @@ interface SchoolRegionServiceCardProps {
 /** 소제목 + (선택) 추가 버튼 */
 const SubTitle: React.FC<{ children: React.ReactNode; extra?: React.ReactNode; onAdd?: () => void }> = ({ children, extra, onAdd }) => (
   <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
-    <span style={{ fontSize: 14, fontWeight: 700 }}>{children}</span>
+    <span style={{ fontSize: 10, fontWeight: 700 }}>{children}</span>
     {extra}
     {onAdd && (
       <button onClick={onAdd} title="추가"
         style={{ width: 20, height: 20, lineHeight: 1, borderRadius: 6, border: '1px solid #E7E7ED', background: '#F4F6FA',
-          color: '#2A6EF0', fontSize: 15, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit',
+          color: '#2A6EF0', fontSize: 11, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit',
           display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
         +
       </button>
@@ -64,7 +64,7 @@ export const SchoolRegionServiceCard: React.FC<SchoolRegionServiceCardProps> = (
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 0.75fr 1fr', gap: 16 }}>
       <div>
         <SubTitle onAdd={onAddCounseling}>상담 내역</SubTitle>
-        {counseling.length === 0 ? <div style={{ fontSize: 13.5, color: 'var(--text-muted)' }}>등록된 상담 기록이 없습니다.</div> : (
+        {counseling.length === 0 ? <div style={{ fontSize: 9.5, color: 'var(--text-muted)' }}>등록된 상담 기록이 없습니다.</div> : (
           <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed' }}>
             <colgroup>
               <col style={{ width: 68 }} /><col style={{ width: 34 }} /><col style={{ width: 96 }} /><col />
@@ -88,7 +88,7 @@ export const SchoolRegionServiceCard: React.FC<SchoolRegionServiceCardProps> = (
 
       <div style={{ borderLeft: '1px solid #E7E7ED', paddingLeft: 16 }}>
         <SubTitle>교내 프로그램</SubTitle>
-        {programs.length === 0 ? <div style={{ fontSize: 13.5, color: 'var(--text-muted)' }}>참여 중인 교내 프로그램이 없습니다.</div> : (
+        {programs.length === 0 ? <div style={{ fontSize: 9.5, color: 'var(--text-muted)' }}>참여 중인 교내 프로그램이 없습니다.</div> : (
           <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed' }}>
             <colgroup>
               <col style={{ width: 42 }} /><col /><col style={{ width: 70 }} /><col style={{ width: 60 }} />
@@ -114,10 +114,10 @@ export const SchoolRegionServiceCard: React.FC<SchoolRegionServiceCardProps> = (
 
       <div style={{ borderLeft: '1px solid #E7E7ED', paddingLeft: 16 }}>
         <SubTitle onAdd={onAddResource}
-          extra={<span style={{ fontWeight: 400, fontSize: 11, color: 'var(--text-muted)' }}>(기관연계·장학금·긴급지원금 등)</span>}>
+          extra={<span style={{ fontWeight: 400, fontSize: 8, color: 'var(--text-muted)' }}>(기관연계·장학금·긴급지원금 등)</span>}>
           외부 연계
         </SubTitle>
-        {resources.length === 0 ? <div style={{ fontSize: 13.5, color: 'var(--text-muted)' }}>등록된 외부 연계 내역이 없습니다.</div> : (
+        {resources.length === 0 ? <div style={{ fontSize: 9.5, color: 'var(--text-muted)' }}>등록된 외부 연계 내역이 없습니다.</div> : (
           <div style={{ overflowX: 'auto' }}>
             <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed' }}>
               <colgroup>
@@ -130,7 +130,7 @@ export const SchoolRegionServiceCard: React.FC<SchoolRegionServiceCardProps> = (
                     <td style={tdL}>{r.appliedDate || '—'}</td>
                     <td style={tdL}>{RESOURCE_CATEGORIES.find(c => c.id === r.categoryId)?.label || '—'}</td>
                     <td style={{ ...tdL, textAlign: 'left', padding: '4px 6px 4px 10px' }}>
-                      {r.orgName && <div style={{ fontSize: 10.5, color: 'var(--text-muted)' }}>{r.orgName}</div>}
+                      {r.orgName && <div style={{ fontSize: 8, color: 'var(--text-muted)' }}>{r.orgName}</div>}
                       <div>{r.content || '—'}</div>
                     </td>
                     <td style={tdL}>{r.amount ? Number(r.amount).toLocaleString() : '—'}</td>
@@ -165,18 +165,18 @@ export const SchoolLifeCard: React.FC<SchoolLifeCardProps> = ({ detail, editMode
           <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
               <div>
-                <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>출결</div>
+                <div style={{ fontSize: 9, fontWeight: 700, marginBottom: 4 }}>출결</div>
                 <SingleCheckGroup options={SCHOOL_ATTENDANCE_OPTIONS} value={detail.schoolAttendance} editable={editMode}
                   onChange={v => setDetail('schoolAttendance', v as StudentDetailExtra['schoolAttendance'])} />
               </div>
               <div>
-                <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>징계여부</div>
+                <div style={{ fontSize: 9, fontWeight: 700, marginBottom: 4 }}>징계여부</div>
                 <SingleCheckGroup options={SCHOOL_DISCIPLINARY_OPTIONS} value={detail.schoolDisciplinary} editable={editMode}
                   onChange={v => setDetail('schoolDisciplinary', v as StudentDetailExtra['schoolDisciplinary'])} />
               </div>
             </div>
             <div>
-              <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>학업성취도 <span style={{ fontWeight: 400, fontSize: 11, color: 'var(--text-muted)' }}>(학생기준)</span></div>
+              <div style={{ fontSize: 9, fontWeight: 700, marginBottom: 4 }}>학업성취도 <span style={{ fontWeight: 400, fontSize: 8, color: 'var(--text-muted)' }}>(학생기준)</span></div>
               <SingleCheckGroup options={SCHOOL_ACADEMIC_OPTIONS} value={detail.schoolAcademicAchievement} editable={editMode}
                 onChange={v => setDetail('schoolAcademicAchievement', v as StudentDetailExtra['schoolAcademicAchievement'])} />
             </div>
@@ -184,12 +184,12 @@ export const SchoolLifeCard: React.FC<SchoolLifeCardProps> = ({ detail, editMode
 
           <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div>
-              <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>교우관계</div>
+              <div style={{ fontSize: 9, fontWeight: 700, marginBottom: 4 }}>교우관계</div>
               <SingleCheckGroup options={SCHOOL_PEER_RELATION_OPTIONS} value={detail.schoolPeerRelation} editable={editMode}
                 onChange={v => setDetail('schoolPeerRelation', v as StudentDetailExtra['schoolPeerRelation'])} />
             </div>
             <div>
-              <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>친한친구</div>
+              <div style={{ fontSize: 9, fontWeight: 700, marginBottom: 4 }}>친한친구</div>
               {editMode ? (
                 <input value={detail.closeFriends} onChange={e => setDetail('closeFriends', e.target.value)} style={{ ...inputGrayS, width: '100%', boxSizing: 'border-box' }} />
               ) : (
@@ -201,14 +201,14 @@ export const SchoolLifeCard: React.FC<SchoolLifeCardProps> = ({ detail, editMode
 
         <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: 10 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
-            <span style={{ fontSize: 13, fontWeight: 700 }}>학교생활 만족도 <span style={{ fontWeight: 400, fontSize: 11, color: 'var(--text-muted)' }}>(10점 만점)</span></span>
-            <span style={{ fontSize: 13, fontWeight: 700, color: '#2A6EF0' }}>· {detail.schoolLifeSatisfaction}</span>
+            <span style={{ fontSize: 9, fontWeight: 700 }}>학교생활 만족도 <span style={{ fontWeight: 400, fontSize: 8, color: 'var(--text-muted)' }}>(10점 만점)</span></span>
+            <span style={{ fontSize: 9, fontWeight: 700, color: '#2A6EF0' }}>· {detail.schoolLifeSatisfaction}</span>
           </div>
           <input type="range" min={0} max={10} step={1} value={detail.schoolLifeSatisfaction} disabled={!editMode}
             onChange={e => setDetail('schoolLifeSatisfaction', Number(e.target.value))}
             style={{ width: '100%', accentColor: '#2A6EF0' }} />
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 6 }}>
-            <span style={{ fontSize: 12, color: 'var(--text-muted)', flexShrink: 0 }}>이유</span>
+            <span style={{ fontSize: 8, color: 'var(--text-muted)', flexShrink: 0 }}>이유</span>
             {editMode ? (
               <input value={detail.schoolLifeSatisfactionReason} onChange={e => setDetail('schoolLifeSatisfactionReason', e.target.value)} style={{ ...inputGrayS, flex: 1, boxSizing: 'border-box' }} />
             ) : (
@@ -221,15 +221,15 @@ export const SchoolLifeCard: React.FC<SchoolLifeCardProps> = ({ detail, editMode
       {/* 중간: 참여 희망 프로그램/장래희망/취미특기/방과후 활동 */}
       <div style={{ borderLeft: '1px solid #E7E7ED', paddingLeft: 16, display: 'flex', flexDirection: 'column', gap: 4 }}>
         <div>
-          <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>참여 희망 프로그램 <span style={{ fontWeight: 400, fontSize: 11, color: 'var(--text-muted)' }}>(배우고 싶은 것)</span></div>
+          <div style={{ fontSize: 9, fontWeight: 700, marginBottom: 4 }}>참여 희망 프로그램 <span style={{ fontWeight: 400, fontSize: 8, color: 'var(--text-muted)' }}>(배우고 싶은 것)</span></div>
           <div style={{ display: 'flex', gap: 8 }}>
             {([['desiredProgram1', '1'], ['desiredProgram2', '2'], ['desiredProgram3', '3']] as const).map(([key, num]) => (
               <div key={key} style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 4 }}>
-                <span style={{ fontSize: 12, color: 'var(--text-muted)', flexShrink: 0 }}>{num}</span>
+                <span style={{ fontSize: 8, color: 'var(--text-muted)', flexShrink: 0 }}>{num}</span>
                 {editMode ? (
-                  <input value={detail[key]} onChange={e => setDetail(key, e.target.value)} style={{ ...inputGrayS, flex: 1, minWidth: 0, boxSizing: 'border-box', fontSize: 12.5, padding: '4px 8px' }} />
+                  <input value={detail[key]} onChange={e => setDetail(key, e.target.value)} style={{ ...inputGrayS, flex: 1, minWidth: 0, boxSizing: 'border-box', fontSize: 8.5, padding: '4px 8px' }} />
                 ) : (
-                  <div style={{ ...grayBoxS, flex: 1, minWidth: 0, padding: '4px 8px', fontSize: 12.5 }}>{detail[key] || '—'}</div>
+                  <div style={{ ...grayBoxS, flex: 1, minWidth: 0, padding: '4px 8px', fontSize: 8.5 }}>{detail[key] || '—'}</div>
                 )}
               </div>
             ))}
@@ -238,7 +238,7 @@ export const SchoolLifeCard: React.FC<SchoolLifeCardProps> = ({ detail, editMode
 
         <div style={{ display: 'flex', gap: 10, marginTop: 6 }}>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>장래희망</div>
+            <div style={{ fontSize: 9, fontWeight: 700, marginBottom: 4 }}>장래희망</div>
             {editMode ? (
               <input value={detail.futureGoal} onChange={e => setDetail('futureGoal', e.target.value)} style={{ ...inputGrayS, width: '100%', boxSizing: 'border-box' }} />
             ) : (
@@ -246,7 +246,7 @@ export const SchoolLifeCard: React.FC<SchoolLifeCardProps> = ({ detail, editMode
             )}
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>취미·특기</div>
+            <div style={{ fontSize: 9, fontWeight: 700, marginBottom: 4 }}>취미·특기</div>
             {editMode ? (
               <input value={detail.hobby} onChange={e => setDetail('hobby', e.target.value)} style={{ ...inputGrayS, width: '100%', boxSizing: 'border-box' }} />
             ) : (
@@ -256,7 +256,7 @@ export const SchoolLifeCard: React.FC<SchoolLifeCardProps> = ({ detail, editMode
         </div>
 
         <div style={{ marginTop: 6 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>방과후 활동(보호)</div>
+          <div style={{ fontSize: 9, fontWeight: 700, marginBottom: 4 }}>방과후 활동(보호)</div>
           <div style={{ display: 'flex', gap: 10 }}>
             {([
               { label: '1순위', typeKey: 'afterSchool1Type' as const, detailKey: 'afterSchool1Detail' as const },
@@ -268,30 +268,30 @@ export const SchoolLifeCard: React.FC<SchoolLifeCardProps> = ({ detail, editMode
               return (
                 <div key={typeKey} style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                    <span style={{ fontSize: 11, color: 'var(--text-muted)', flexShrink: 0 }}>{label}</span>
+                    <span style={{ fontSize: 8, color: 'var(--text-muted)', flexShrink: 0 }}>{label}</span>
                     {editMode ? (
-                      <select value={type} onChange={e => setDetail(typeKey, e.target.value)} style={{ ...inputS, flex: 1, minWidth: 0, fontSize: 12.5, padding: '3px 4px' }}>
+                      <select value={type} onChange={e => setDetail(typeKey, e.target.value)} style={{ ...inputS, flex: 1, minWidth: 0, fontSize: 8.5, padding: '3px 4px' }}>
                         <option value="">선택</option>
                         {ASSESS_AFTER_SCHOOL_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
                       </select>
                     ) : (
-                      <span style={{ fontSize: 12.5, fontWeight: 700 }}>{type || '—'}</span>
+                      <span style={{ fontSize: 8.5, fontWeight: 700 }}>{type || '—'}</span>
                     )}
                   </div>
                   {isHome ? (
                     editMode ? (
-                      <select value={detail[detailKey]} onChange={e => setDetail(detailKey, e.target.value)} style={{ ...inputGrayS, fontSize: 12, padding: '4px 6px' }}>
+                      <select value={detail[detailKey]} onChange={e => setDetail(detailKey, e.target.value)} style={{ ...inputGrayS, fontSize: 8, padding: '4px 6px' }}>
                         <option value="">동반자 선택</option>
                         {ASSESS_HOME_ALONE_COMPANION_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
                       </select>
                     ) : (
-                      <div style={{ ...grayBoxS, padding: '4px 6px', fontSize: 12 }}>동반자: {detail[detailKey] || '—'}</div>
+                      <div style={{ ...grayBoxS, padding: '4px 6px', fontSize: 8 }}>동반자: {detail[detailKey] || '—'}</div>
                     )
                   ) : (
                     editMode ? (
-                      <input value={detail[detailKey]} onChange={e => setDetail(detailKey, e.target.value)} placeholder="기관명 입력" style={{ ...inputGrayS, fontSize: 12, padding: '4px 6px', boxSizing: 'border-box' }} />
+                      <input value={detail[detailKey]} onChange={e => setDetail(detailKey, e.target.value)} placeholder="기관명 입력" style={{ ...inputGrayS, fontSize: 8, padding: '4px 6px', boxSizing: 'border-box' }} />
                     ) : (
-                      <div style={{ ...grayBoxS, padding: '4px 6px', fontSize: 12 }}>{detail[detailKey] || '—'}</div>
+                      <div style={{ ...grayBoxS, padding: '4px 6px', fontSize: 8 }}>{detail[detailKey] || '—'}</div>
                     )
                   )}
                 </div>
@@ -303,7 +303,7 @@ export const SchoolLifeCard: React.FC<SchoolLifeCardProps> = ({ detail, editMode
 
       {/* 오른쪽: 첨부파일 - 의견 두 칸은 가족 영역으로 옮겼다 */}
       <div style={{ borderLeft: '1px solid #E7E7ED', paddingLeft: 16, display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4 }}>첨부파일</div>
+        <div style={{ fontSize: 10, fontWeight: 700, marginBottom: 4 }}>첨부파일</div>
         <FileUploadField files={detail.schoolAttachments ?? []} editable={editMode}
           onAdd={async file => {
             const saved = await saveAttachment(file.path);
