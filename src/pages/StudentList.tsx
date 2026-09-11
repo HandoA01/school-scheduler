@@ -17,7 +17,7 @@ import PageTitle from '../components/PageTitle';
 import ActionButton from '../components/ActionButton';
 import SectionCard from '../components/SectionCard';
 import ConfirmDialog from '../components/ConfirmDialog';
-import ImportPreviewModal, { type ImportPreviewData } from '../components/student/ImportPreviewModal';
+import ImportPreviewModal, { type ImportPreviewData, type ImportAppRow, type ImportChange } from '../components/student/ImportPreviewModal';
 
 // 학생목록 표의 체크 열(수급자·유형별 현황·위기군)
 const CHECK_COL_KEYS = ALL_COLS.filter(c => c.group).map(c => c.key);
@@ -64,7 +64,7 @@ const StatGroup: React.FC<{ title: string; children: React.ReactNode; grow: numb
 const StatCard: React.FC<{ label: string; value: number; sub?: number; minWidth?: number }> = ({ label, value, sub, minWidth = 48 }) => (
   <div style={{ flex: '1 1 0%', minWidth, border: '1px solid #E7E7ED', borderRadius: 10, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
     <div style={{ flex: 1, padding: '5px 4px', background: '#F8F9FB', textAlign: 'center', fontSize: 9, color: 'var(--text-muted)', whiteSpace: 'pre-line', lineHeight: 1.3, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 36 }}>{label}</div>
-    <div style={{ borderTop: '1px solid #E7E7ED', background: '#fff', padding: '6px 4px', textAlign: 'center' }}>
+    <div style={{ borderTop: '1px solid #E7E7ED', background: '#fff', padding: '4px 4px', textAlign: 'center' }}>
       <span style={{ fontSize: 13, fontWeight: 400, color: 'var(--text)' }}>{value}</span>
       {sub != null && <span style={{ fontSize: 9, fontWeight: 400, color: 'var(--text-muted)' }}>({sub})</span>}
     </div>
@@ -331,16 +331,34 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
     const kind = detectWorkbookKind(wb);
 
     if (kind === 'application') {
-      const { students: parsed, skipped, warnings } = parseStudentWorkbook(wb);
+      const { students: parsed, skipped, warnings, syncableFields } = parseStudentWorkbook(wb);
       if (parsed.length === 0) {
         setAlertMsg(['불러올 학생 데이터를 찾지 못했습니다.', ...warnings].join('\n'));
         return;
       }
       const all = await readData<Student & { userId: string }>('students.json');
       const mine = all.filter(s => s.userId === uid || s.userId === '');
-      const duplicateIds = new Set<string>();
-      parsed.forEach(p => { if (findExistingStudentIndex(mine, p) !== -1) duplicateIds.add(p.id); });
-      setImportPreview({ kind: 'application', parsed, skipped, warnings, duplicateIds });
+
+      const rows: ImportAppRow[] = parsed.map(p => {
+        const existingIdx = findExistingStudentIndex(mine, p);
+        if (existingIdx === -1) return { parsed: p, status: 'new', changes: [] };
+        const existing = mine[existingIdx];
+        const changes: ImportChange[] = [];
+        syncableFields.forEach(field => {
+          const newValue = (p as any)[field];
+          const oldValue = (existing as any)[field];
+          // 새 값이 빈 문자열이면 "이 행엔 값이 없다"가 아니라 "열은 찾았는데 이 학생 칸이 비어있다"일 수
+          // 있어, 빈 값으로 기존 값을 지우지는 않는다 (체크박스는 false도 유효한 값이라 그대로 비교)
+          if (typeof newValue === 'string' && newValue.trim() === '') return;
+          if (newValue !== oldValue) changes.push({ field, oldValue, newValue });
+        });
+        return { parsed: p, status: changes.length > 0 ? 'updated' : 'unchanged', changes, existingId: existing.id };
+      });
+      // 신규/수정이 위로, 변경없음은 아래로 (같은 상태 안에서는 원래 순서 유지)
+      const statusOrder = { new: 0, updated: 1, unchanged: 2 } as const;
+      rows.sort((a, b) => statusOrder[a.status] - statusOrder[b.status]);
+
+      setImportPreview({ kind: 'application', rows, skipped, warnings });
     } else if (kind === 'promotion') {
       const { rows: promoRows, warnings } = parsePromotionWorkbook(wb);
       if (promoRows.length === 0) {
@@ -371,20 +389,28 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
       const others = all.filter(s => !(s.userId === uid || s.userId === ''));
 
       if (importPreview.kind === 'application') {
-        let created = 0, duplicated = 0;
+        let created = 0, updated = 0, unchanged = 0;
         const merged = [...mine];
-        importPreview.parsed.forEach(p => {
-          if (findExistingStudentIndex(merged, p) !== -1) {
-            duplicated++; // 겹치는 학생 -> 무시(기존 데이터 유지, 덮어쓰지 않음)
-          } else {
-            merged.push({ ...p, userId: uid } as unknown as Student & { userId: string });
+        importPreview.rows.forEach(row => {
+          if (row.status === 'new') {
+            merged.push({ ...row.parsed, userId: uid } as unknown as Student & { userId: string });
             created++;
+          } else if (row.status === 'updated') {
+            const idx = merged.findIndex(s => s.id === row.existingId);
+            if (idx !== -1) {
+              const patch: Record<string, string | boolean> = {};
+              row.changes.forEach(c => { patch[c.field] = c.newValue; });
+              merged[idx] = { ...merged[idx], ...patch };
+              updated++;
+            }
+          } else {
+            unchanged++;
           }
         });
         await writeData('students.json', [...others, ...merged]);
         await loadStudents();
         setImportPreview(null);
-        setAlertMsg(`${created}명 신규 추가, ${duplicated}명 중복(기존 학생과 일치)으로 무시${importPreview.skipped ? `, ${importPreview.skipped}건 형식 오류로 건너뜀` : ''}`);
+        setAlertMsg(`${created}명 신규 추가, ${updated}명 정보 갱신, ${unchanged}명 변경사항 없음${importPreview.skipped ? `, ${importPreview.skipped}건 형식 오류로 건너뜀` : ''}`);
       } else {
         let promoted = 0, unmatched = 0;
         const merged = mine.map(s => ({ ...s }));

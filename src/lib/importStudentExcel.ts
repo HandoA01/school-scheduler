@@ -2,7 +2,7 @@ import * as XLSX from 'xlsx';
 import type { Student } from '../types';
 
 // 신청서 엑셀 "학생자격" 열 이름 -> 앱 필드명 (표 디자인과 동일한 이름 기준)
-const WELFARE_HEADER_MAP: Record<string, keyof Student> = {
+export const WELFARE_HEADER_MAP: Record<string, keyof Student> = {
   '생계': 'welfare_생계', '의료': 'welfare_의료', '주거': 'welfare_주거', '교육': 'welfare_교육',
   '한부모': 'welfare_한부모', '차상위': 'welfare_차상위',
   '학교장': 'welfare_학교장', '국가유형': 'welfare_국가유형',
@@ -217,6 +217,10 @@ export interface ImportResult {
   students: ParsedStudent[];
   skipped: number;
   warnings: string[];
+  // 이 파일에서 실제로 열을 인식한 필드들 (가구자격/중위소득/학생자격 체크 항목).
+  // 재불러오기로 기존 학생을 갱신할 때, 열을 못 찾은 필드는 비교/덮어쓰기 대상에서 아예 제외해야
+  // "파일에 그 열이 없어서 빈 값으로 읽힌 것"과 "실제로 체크가 해제된 것"이 섞이지 않는다.
+  syncableFields: (keyof Student)[];
 }
 
 export function parseStudentWorkbook(workbook: XLSX.WorkBook): ImportResult {
@@ -225,7 +229,7 @@ export function parseStudentWorkbook(workbook: XLSX.WorkBook): ImportResult {
 
   const headerRowIdx = findHeaderRow(rows);
   if (headerRowIdx === -1) {
-    return { students: [], skipped: 0, warnings: ['학년/반/번호/성명 헤더 행을 찾지 못했습니다. 엑셀 양식을 확인해주세요.'] };
+    return { students: [], skipped: 0, warnings: ['학년/반/번호/성명 헤더 행을 찾지 못했습니다. 엑셀 양식을 확인해주세요.'], syncableFields: [] };
   }
   const { headers, dataStartRow, headerRowCount } = buildEffectiveHeaders(rows, headerRowIdx);
 
@@ -257,6 +261,12 @@ export function parseStudentWorkbook(workbook: XLSX.WorkBook): ImportResult {
 
   if (idx.householdQual === -1) warnings.push("'가구자격' 열을 찾지 못했습니다.");
   if (idx.incomeRatio === -1) warnings.push("'중위소득(%)' 열을 찾지 못했습니다.");
+
+  const syncableFields: (keyof Student)[] = [
+    ...(idx.householdQual !== -1 ? (['householdQual'] as const) : []),
+    ...(idx.incomeRatio !== -1 ? (['incomeRatio'] as const) : []),
+    ...welfareIdx.filter(([i]) => i !== -1).map(([, field]) => field),
+  ];
 
   const students: ParsedStudent[] = [];
   let skipped = 0;
@@ -325,7 +335,7 @@ export function parseStudentWorkbook(workbook: XLSX.WorkBook): ImportResult {
     students.push(student);
   }
 
-  return { students, skipped, warnings };
+  return { students, skipped, warnings, syncableFields };
 }
 
 // ─── 반편성내역(진급) 엑셀 ────────────────────────────────────────────────────
