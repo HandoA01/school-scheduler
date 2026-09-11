@@ -57,7 +57,7 @@ export default function StudentFilters({ filters, onChange, showAdvanced = true 
             </div>
           </div>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginLeft: 76 }}>
           <LabelBox>재학상태</LabelBox>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             {ENROLL_STATUS_OPTIONS.map(opt => (
