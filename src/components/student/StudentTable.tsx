@@ -193,7 +193,9 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
   const tableKey = activeCols.map(c => c.key).join(',');
 
   useLayoutEffect(() => {
-    if (row1Ref.current) setRow1H(row1Ref.current.getBoundingClientRect().height);
+    // 소수점 높이를 그대로 top에 쓰면 두 sticky 레이어 경계가 서브픽셀로 어긋나
+    // 스크롤 중에 실선처럼 얇은 자국이 보일 수 있어 정수로 올림한다.
+    if (row1Ref.current) setRow1H(Math.ceil(row1Ref.current.getBoundingClientRect().height));
   }, [tableKey, deleteMode]);
 
   // COL_WIDTHS의 px값을 비율로 환산해서 %로 씀 — 표가 항상 화면 가로폭을 꽉 채우도록
