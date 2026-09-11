@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useLayoutEffect } from 'react';
 import { ChevronUp, ChevronDown, ChevronsUpDown } from 'lucide-react';
 import type { Student } from '../../types';
 import type { ColDef } from '../../constants/student';
@@ -157,6 +157,12 @@ function renderCell(
 export default function StudentTable({ displayData, activeCols, editMode, onCellChange, deleteMode, selectedForDelete, onToggleSelectForDelete, onRowClick, sortKey, sortDir, onSort }: Props) {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
+  // 헤더 1행에 걸린 rowSpan 셀 + thead 전체 sticky 조합이 스크롤시 크로미움에서
+  // 잔상을 남기는 문제가 있어, sticky를 각 행의 th에 개별로 주고 2행은 1행 실측
+  // 높이를 top으로 준다 (rowSpan/레이아웃은 그대로 유지, sticky 방식만 바꿈).
+  const row1Ref = useRef<HTMLTableRowElement>(null);
+  const [row1H, setRow1H] = useState(0);
+
   const duplicateNames = useMemo(() => {
     const counts: Record<string, number> = {};
     displayData.forEach(s => { counts[s.name] = (counts[s.name] || 0) + 1; });
@@ -186,6 +192,10 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
 
   const tableKey = activeCols.map(c => c.key).join(',');
 
+  useLayoutEffect(() => {
+    if (row1Ref.current) setRow1H(row1Ref.current.getBoundingClientRect().height);
+  }, [tableKey, deleteMode]);
+
   // COL_WIDTHS의 px값을 비율로 환산해서 %로 씀 — 표가 항상 화면 가로폭을 꽉 채우도록
   // (지정한 px 합이 화면보다 좁아도 남는 공간 없이 각 열이 비율대로 늘어남)
   const colPx = (c: ColDef) => c.group ? GROUP_COL_WIDTH : (COL_WIDTHS[c.key] ?? DEFAULT_COL_WIDTH);
@@ -201,16 +211,16 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
             <col key={c.key} style={{ width: colPct(colPx(c)) }} />
           ))}
         </colgroup>
-        <thead style={{ position: 'sticky', top: 0, zIndex: 5 }}>
-          <tr>
-            {deleteMode && <th rowSpan={2} style={thBase} />}
+        <thead>
+          <tr ref={row1Ref}>
+            {deleteMode && <th rowSpan={2} style={{ ...thBase, position: 'sticky', top: 0, zIndex: 5 }} />}
             {headerRow1.map(h => {
               const sortable = SORTABLE_KEYS.has(h.key);
               const active = sortable && sortKey === h.key;
               return (
                 <th key={h.key} colSpan={h.span} rowSpan={h.span === 1 ? 2 : 1}
                   onClick={sortable ? () => onSort(h.key as SortKey) : undefined}
-                  style={{ ...h.style, verticalAlign: 'middle', cursor: sortable ? 'pointer' : undefined, userSelect: sortable ? 'none' : undefined }}>
+                  style={{ ...h.style, verticalAlign: 'middle', position: 'sticky', top: 0, zIndex: 5, cursor: sortable ? 'pointer' : undefined, userSelect: sortable ? 'none' : undefined }}>
                   <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
                     {h.label}
                     {sortable && (
@@ -225,7 +235,7 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
           </tr>
           <tr>
             {activeCols.filter(c => c.group).map(c => (
-              <th key={c.key} style={GROUP_META[c.group!].thVertical}>
+              <th key={c.key} style={{ ...GROUP_META[c.group!].thVertical, position: 'sticky', top: row1H, zIndex: 5 }}>
                 {c.label}
               </th>
             ))}
