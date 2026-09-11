@@ -203,14 +203,14 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
         </colgroup>
         <thead style={{ position: 'sticky', top: 0, zIndex: 5 }}>
           <tr>
-            {deleteMode && <th rowSpan={2} style={{ ...thBase, borderTop: '3px solid var(--border)' }} />}
+            {deleteMode && <th rowSpan={2} style={thBase} />}
             {headerRow1.map(h => {
               const sortable = SORTABLE_KEYS.has(h.key);
               const active = sortable && sortKey === h.key;
               return (
                 <th key={h.key} colSpan={h.span} rowSpan={h.span === 1 ? 2 : 1}
                   onClick={sortable ? () => onSort(h.key as SortKey) : undefined}
-                  style={{ ...h.style, verticalAlign: 'middle', borderTop: '3px solid var(--border)', cursor: sortable ? 'pointer' : undefined, userSelect: sortable ? 'none' : undefined }}>
+                  style={{ ...h.style, verticalAlign: 'middle', cursor: sortable ? 'pointer' : undefined, userSelect: sortable ? 'none' : undefined }}>
                   <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
                     {h.label}
                     {sortable && (
