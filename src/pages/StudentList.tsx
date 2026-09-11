@@ -65,7 +65,7 @@ const StatCard: React.FC<{ label: string; value: number; sub?: number; minWidth?
   <div style={{ flex: '1 1 0%', minWidth, border: '1px solid #E7E7ED', borderRadius: 10, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
     <div style={{ flex: 1, padding: '5px 4px', background: '#F8F9FB', textAlign: 'center', fontSize: 9, color: 'var(--text-muted)', whiteSpace: 'pre-line', lineHeight: 1.3, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 36 }}>{label}</div>
     <div style={{ borderTop: '1px solid #E7E7ED', background: '#fff', padding: '6px 4px', textAlign: 'center' }}>
-      <span style={{ fontSize: 16, fontWeight: 400, color: 'var(--text)' }}>{value}</span>
+      <span style={{ fontSize: 13, fontWeight: 400, color: 'var(--text)' }}>{value}</span>
       {sub != null && <span style={{ fontSize: 9, fontWeight: 400, color: 'var(--text-muted)' }}>({sub})</span>}
     </div>
   </div>
@@ -451,7 +451,7 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
             <span style={{ fontSize: 13, fontWeight: 500, textAlign: 'center', lineHeight: 1.3, whiteSpace: 'nowrap' }}>우선지원학생수</span>
             <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10 }}>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 3 }}>
-                <span style={{ fontSize: 34, fontWeight: 800, lineHeight: 1 }}>{stat.계}</span>
+                <span style={{ fontSize: 31, fontWeight: 800, lineHeight: 1 }}>{stat.계}</span>
                 <span style={{ fontSize: 13, fontWeight: 500 }}>명</span>
               </div>
               <Users size={18} color="rgba(255,255,255,0.85)" style={{ marginBottom: 3 }} />

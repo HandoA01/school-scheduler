@@ -193,7 +193,7 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
   const colPct = (px: number) => `${(px / totalPx * 100).toFixed(3)}%`;
 
   return (
-    <div id="student-print-area" style={{ overflow: 'auto', maxHeight: '62vh' }}>
+    <div id="student-print-area" style={{ overflow: 'auto', maxHeight: '81vh' }}>
       <table key={tableKey} style={{ borderCollapse: 'collapse', fontSize: 9, tableLayout: 'fixed', width: '100%' }}>
         <colgroup>
           {deleteMode && <col style={{ width: colPct(28) }} />}
