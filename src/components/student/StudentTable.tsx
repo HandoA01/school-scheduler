@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useLayoutEffect } from 'react';
 import { ChevronUp, ChevronDown, ChevronsUpDown } from 'lucide-react';
 import type { Student } from '../../types';
 import type { ColDef } from '../../constants/student';
@@ -12,7 +12,7 @@ const HOUSEHOLD_QUAL_EDIT_OPTIONS = ['생계', '의료', '주거', '교육', '�
 type SortKey = 'grade' | 'cls' | 'num' | 'name';
 const SORTABLE_KEYS = new Set<string>(['grade', 'cls', 'num', 'name']);
 // 학년~중위소득까지의 "학생 식별" 열만 눌러서 학생세부정보로 이동, 그 뒤 교육복지/위기군 등은 이동 안 함
-const NAV_KEYS = new Set<string>(['seq', 'grade', 'cls', 'num', 'name', 'gender', 'manageType', 'householdQual', 'incomeRatio']);
+const NAV_KEYS = new Set<string>(['seq', 'grade', 'cls', 'name', 'gender', 'manageType', 'householdQual', 'incomeRatio']);
 
 interface Props {
   displayData: Student[];
@@ -31,7 +31,7 @@ interface Props {
 const thBase: React.CSSProperties = {
   padding: '5px 4px', background: '#F4F6FA', color: 'var(--text-muted)',
   border: '1px solid var(--border)', textAlign: 'center', fontWeight: 500,
-  fontSize: 13, whiteSpace: 'pre-line', verticalAlign: 'middle',
+  fontSize: 9, whiteSpace: 'pre-line', verticalAlign: 'middle',
 };
 const COL_WIDTHS: Record<string, number> = {
   seq: 46, grade: 52, cls: 48, num: 56, name: 76, gender: 52,
@@ -44,7 +44,7 @@ const GROUP_COL_WIDTH = 34;
 
 const tdBase: React.CSSProperties = {
   padding: '4px 3px', border: '1px solid var(--border)',
-  textAlign: 'center', fontSize: 13, color: 'var(--text)',
+  textAlign: 'center', fontSize: 9, color: 'var(--text)',
   verticalAlign: 'middle',
 };
 
@@ -58,9 +58,9 @@ const thVertical: React.CSSProperties = {
 // whiteSpace: 'pre-line'(thBase)이라 \n에서 항상 그 자리로 줄바꿈된다.
 // 확대(Ctrl +)해서 칸이 좁아져도 브라우저가 아무 데서나 끊지 않고 여기서 정해둔 지점으로 끊긴다.
 const GROUP_META: Record<string, { label: string; th: React.CSSProperties; thVertical: React.CSSProperties }> = {
-  '수급자':     { label: '수급자',                 th: thBase, thVertical },
-  '유형별현황': { label: '유형별 현황\n(중복체크)', th: thBase, thVertical },
-  '위기군':     { label: '학습 정서 행동\n위기군',  th: thBase, thVertical },
+  '수급자':     { label: '수급자',               th: thBase, thVertical },
+  '유형별현황': { label: '유형별 현황(중복체크)', th: thBase, thVertical },
+  '위기군':     { label: '학습 위기군',           th: thBase, thVertical },
 };
 
 function formatBirthDate(raw: string | undefined): string {
@@ -85,7 +85,7 @@ function renderCell(
 
   if (typeof val === 'boolean') {
     return (
-      <span style={{ color: 'var(--text)', fontSize: 16, userSelect: 'none' }}>
+      <span style={{ color: 'var(--text)', fontSize: 12, userSelect: 'none' }}>
         {val ? 'O' : ''}
       </span>
     );
@@ -98,7 +98,7 @@ function renderCell(
         onChange={e => onChange(key, e.target.value)}
         onClick={e => e.stopPropagation()}
         style={{ width: '100%', border: 'none', background: '#EFF4FF',
-          textAlign: 'center', fontSize: 13, color: 'var(--text)', padding: '1px 2px', cursor: 'pointer' }}
+          textAlign: 'center', fontSize: 9, color: 'var(--text)', padding: '1px 2px', cursor: 'pointer' }}
       >
         <option value="">선택</option>
         {HOUSEHOLD_QUAL_EDIT_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
@@ -113,7 +113,7 @@ function renderCell(
         onChange={e => onChange(key, e.target.value)}
         onClick={e => e.stopPropagation()}
         style={{ width: '100%', border: 'none', background: '#EFF4FF',
-          textAlign: 'center', fontSize: 13, color: 'var(--text)', padding: '1px 2px',
+          textAlign: 'center', fontSize: 9, color: 'var(--text)', padding: '1px 2px',
           minWidth: 30 }}
       />
     );
@@ -143,7 +143,7 @@ function renderCell(
     return (
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 3, justifyContent: 'center' }}>
         {matched.map(opt => (
-          <span key={opt.key} title={opt.label} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: '1px 6px', borderRadius: 4, fontSize: 11, fontWeight: 800, color: opt.filterColor, background: opt.filterBg, whiteSpace: 'nowrap' }}>
+          <span key={opt.key} title={opt.label} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: '1px 6px', borderRadius: 4, fontSize: 8, fontWeight: 800, color: opt.filterColor, background: opt.filterBg, whiteSpace: 'nowrap' }}>
             {opt.badge}
           </span>
         ))}
@@ -156,6 +156,13 @@ function renderCell(
 
 export default function StudentTable({ displayData, activeCols, editMode, onCellChange, deleteMode, selectedForDelete, onToggleSelectForDelete, onRowClick, sortKey, sortDir, onSort }: Props) {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+
+  // sticky thead는 rowSpan 헤더와 조합될 때 스크롤 중 잔상이 남는 크로미움
+  // 버그를 계속 만들어서, 아예 헤더 table과 본문 table을 분리했다 — 헤더는
+  // 스크롤 컨테이너 밖에 고정으로 두고, 본문만 스크롤한다. 두 table의 열
+  // 너비를 맞추려면 세로 스크롤바 폭만큼 헤더 쪽에 여백을 줘야 한다.
+  const bodyScrollRef = useRef<HTMLDivElement>(null);
+  const [scrollbarW, setScrollbarW] = useState(0);
 
   const duplicateNames = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -186,51 +193,66 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
 
   const tableKey = activeCols.map(c => c.key).join(',');
 
+  useLayoutEffect(() => {
+    const el = bodyScrollRef.current;
+    if (el) setScrollbarW(el.offsetWidth - el.clientWidth);
+  }, [displayData.length]);
+
   // COL_WIDTHS의 px값을 비율로 환산해서 %로 씀 — 표가 항상 화면 가로폭을 꽉 채우도록
   // (지정한 px 합이 화면보다 좁아도 남는 공간 없이 각 열이 비율대로 늘어남)
   const colPx = (c: ColDef) => c.group ? GROUP_COL_WIDTH : (COL_WIDTHS[c.key] ?? DEFAULT_COL_WIDTH);
   const totalPx = (deleteMode ? 28 : 0) + activeCols.reduce((sum, c) => sum + colPx(c), 0);
   const colPct = (px: number) => `${(px / totalPx * 100).toFixed(3)}%`;
 
+  const colgroupEl = (
+    <colgroup>
+      {deleteMode && <col style={{ width: colPct(28) }} />}
+      {activeCols.map(c => (
+        <col key={c.key} style={{ width: colPct(colPx(c)) }} />
+      ))}
+    </colgroup>
+  );
+
   return (
-    <div id="student-print-area" style={{ overflow: 'auto', maxHeight: '62vh' }}>
-      <table key={tableKey} style={{ borderCollapse: 'collapse', fontSize: 13, tableLayout: 'fixed', width: '100%' }}>
-        <colgroup>
-          {deleteMode && <col style={{ width: colPct(28) }} />}
-          {activeCols.map(c => (
-            <col key={c.key} style={{ width: colPct(colPx(c)) }} />
-          ))}
-        </colgroup>
-        <thead style={{ position: 'sticky', top: 0, zIndex: 5 }}>
-          <tr>
-            {deleteMode && <th rowSpan={2} style={thBase} />}
-            {headerRow1.map(h => {
-              const sortable = SORTABLE_KEYS.has(h.key);
-              const active = sortable && sortKey === h.key;
-              return (
-                <th key={h.key} colSpan={h.span} rowSpan={h.span === 1 ? 2 : 1}
-                  onClick={sortable ? () => onSort(h.key as SortKey) : undefined}
-                  style={{ ...h.style, verticalAlign: 'middle', cursor: sortable ? 'pointer' : undefined, userSelect: sortable ? 'none' : undefined }}>
-                  <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
-                    {h.label}
-                    {sortable && (
-                      active
-                        ? (sortDir === 'asc' ? <ChevronUp size={12} /> : <ChevronDown size={12} />)
-                        : <ChevronsUpDown size={12} style={{ opacity: 0.4 }} />
-                    )}
-                  </span>
+    <div id="student-print-area">
+      <div style={{ overflow: 'hidden', paddingRight: scrollbarW }}>
+        <table style={{ borderCollapse: 'separate', borderSpacing: 0, fontSize: 9, tableLayout: 'fixed', width: '100%' }}>
+          {colgroupEl}
+          <thead>
+            <tr>
+              {deleteMode && <th rowSpan={2} style={thBase} />}
+              {headerRow1.map(h => {
+                const sortable = SORTABLE_KEYS.has(h.key);
+                const active = sortable && sortKey === h.key;
+                return (
+                  <th key={h.key} colSpan={h.span} rowSpan={h.span === 1 ? 2 : 1}
+                    onClick={sortable ? () => onSort(h.key as SortKey) : undefined}
+                    style={{ ...h.style, verticalAlign: 'middle', cursor: sortable ? 'pointer' : undefined, userSelect: sortable ? 'none' : undefined }}>
+                    <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
+                      {h.label}
+                      {sortable && (
+                        active
+                          ? (sortDir === 'asc' ? <ChevronUp size={12} /> : <ChevronDown size={12} />)
+                          : <ChevronsUpDown size={12} style={{ opacity: 0.4 }} />
+                      )}
+                    </span>
+                  </th>
+                );
+              })}
+            </tr>
+            <tr>
+              {activeCols.filter(c => c.group).map(c => (
+                <th key={c.key} style={GROUP_META[c.group!].thVertical}>
+                  {c.label}
                 </th>
-              );
-            })}
-          </tr>
-          <tr>
-            {activeCols.filter(c => c.group).map(c => (
-              <th key={c.key} style={GROUP_META[c.group!].thVertical}>
-                {c.label}
-              </th>
-            ))}
-          </tr>
-        </thead>
+              ))}
+            </tr>
+          </thead>
+        </table>
+      </div>
+      <div id="student-table-body-scroll" ref={bodyScrollRef} style={{ overflow: 'auto', maxHeight: '81vh' }}>
+      <table key={tableKey} style={{ borderCollapse: 'separate', borderSpacing: 0, fontSize: 9, tableLayout: 'fixed', width: '100%' }}>
+        {colgroupEl}
         <tbody>
           {displayData.length === 0 ? (
             <tr>
@@ -255,7 +277,7 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
 
                   // 순번은 학생 데이터가 아니라 화면에 표시된 순서 그대로 매기는 값
                   if (c.key === 'seq') {
-                    return <td key={c.key} style={{ ...tdBase, cursor: navigable ? 'pointer' : undefined }} onClick={navigable ? () => onRowClick(s) : undefined}>{idx + 1}</td>;
+                    return <td key={c.key} style={{ ...tdBase, background: '#F4F6FA', fontWeight: 700, cursor: navigable ? 'pointer' : undefined }} onClick={navigable ? () => onRowClick(s) : undefined}>{idx + 1}</td>;
                   }
 
                   const cellVal = (s as any)[c.key];
@@ -279,7 +301,7 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
                               top: '110%', zIndex: 200, background: '#fff',
                               border: '1px solid #ccc', borderRadius: 6,
                               padding: '8px 14px', whiteSpace: 'nowrap',
-                              fontSize: 14, lineHeight: 1.7,
+                              fontSize: 10, lineHeight: 1.7,
                               boxShadow: '0 2px 10px rgba(0,0,0,0.15)',
                             }}>
                               동명이인이 존재합니다.<br />
@@ -308,6 +330,7 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
           )}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }

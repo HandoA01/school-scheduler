@@ -22,9 +22,9 @@ type WelfareKey = typeof WELFARE_COLS[number];
 
 const iS: React.CSSProperties = {
   width: '100%', padding: '8px 10px', border: '1px solid #E7E7ED', borderRadius: 8,
-  fontSize: 14, fontFamily: 'inherit', outline: 'none', background: '#fff', boxSizing: 'border-box',
+  fontSize: 10, fontFamily: 'inherit', outline: 'none', background: '#fff', boxSizing: 'border-box',
 };
-const lS: React.CSSProperties = { fontSize: 13, fontWeight: 600, color: 'var(--text)', marginBottom: 6, display: 'block' };
+const lS: React.CSSProperties = { fontSize: 9, fontWeight: 600, color: 'var(--text)', marginBottom: 6, display: 'block' };
 
 const QuickAddStudentModal: React.FC<Props> = ({ initialName, onClose, onCreated }) => {
   const [name, setName] = useState(initialName?.trim() ?? '');
@@ -86,7 +86,7 @@ const QuickAddStudentModal: React.FC<Props> = ({ initialName, onClose, onCreated
       <ActionButton variant="secondary" onClick={handleClose}>닫기</ActionButton>
     </>}>
       <div style={{ padding: '0 24px 24px', display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
+        <div style={{ fontSize: 8.5, color: 'var(--text-muted)' }}>
           필수 정보만 입력합니다. 세부정보는 나중에 학생명단에서 이어서 입력하세요.
         </div>
 
@@ -117,7 +117,7 @@ const QuickAddStudentModal: React.FC<Props> = ({ initialName, onClose, onCreated
           <div style={{ display: 'flex', border: '1px solid #E7E7ED', borderRadius: 8, overflow: 'hidden', width: 140 }}>
             {(['남', '여'] as const).map(gd => (
               <button key={gd} type="button" onClick={() => setGender(gd)}
-                style={{ flex: 1, padding: '8px 0', border: 'none', cursor: 'pointer', fontSize: 14, fontFamily: 'inherit',
+                style={{ flex: 1, padding: '8px 0', border: 'none', cursor: 'pointer', fontSize: 10, fontFamily: 'inherit',
                   background: gender === gd ? '#2A6EF0' : '#fff', color: gender === gd ? '#fff' : 'var(--text)' }}>
                 {gd}
               </button>
@@ -141,7 +141,7 @@ const QuickAddStudentModal: React.FC<Props> = ({ initialName, onClose, onCreated
           </table>
         </div>
 
-        {err && <div style={{ fontSize: 13, color: '#ef4444', whiteSpace: 'pre-line' }}>{err}</div>}
+        {err && <div style={{ fontSize: 9, color: '#ef4444', whiteSpace: 'pre-line' }}>{err}</div>}
       </div>
     </Modal>
     <ConfirmDialog open={showCloseWarn} title="학생 추가" barColor="#3b5bdb" confirmVariant="primary"

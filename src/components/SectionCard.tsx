@@ -14,7 +14,7 @@ const SectionCard: React.FC<Props> = ({ title, action, children }) => (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 14 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
-        <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>{title}</span>
+        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>{title}</span>
       </div>
       {action}
     </div>

@@ -35,11 +35,11 @@ const HandoverSection: React.FC<Props> = ({
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {pendingClaims.map(h => (
                 <div key={h.id} style={{ display: 'flex', flexDirection: 'column', gap: 6, background: '#f8f9fa', border: '1px solid #e8eaed', borderRadius: 8, padding: '10px 14px' }}>
-                  <span style={{ fontSize: 15, color: '#1a1d23' }}>
+                  <span style={{ fontSize: 11, color: '#1a1d23' }}>
                     <strong>{h.fromName}</strong> ({h.fromSchool}) · {dateOnly(h.createdAt)} · <span style={s.badgeGray}>{h.reason}</span>
                     {h.successorName && <> · 후임자: {h.successorName}</>}
                   </span>
-                  <span style={{ fontSize: 13, color: '#868e96' }}>아직 받는 사람이 선택되지 않았습니다.</span>
+                  <span style={{ fontSize: 9, color: '#868e96' }}>아직 받는 사람이 선택되지 않았습니다.</span>
                 </div>
               ))}
             </div>
@@ -55,7 +55,7 @@ const HandoverSection: React.FC<Props> = ({
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {pendingApprovals.map(h => (
                 <div key={h.id} style={{ display: 'flex', flexDirection: 'column', gap: 8, background: '#f8f9fa', border: '1px solid #e8eaed', borderRadius: 8, padding: '10px 14px' }}>
-                  <span style={{ fontSize: 15, color: '#1a1d23' }}>
+                  <span style={{ fontSize: 11, color: '#1a1d23' }}>
                     <strong>{h.fromName}</strong> ({h.fromSchool}) · {dateOnly(h.createdAt)} · <span style={s.badgeGray}>{h.reason}</span>
                     {h.successorName && <> · 후임자: {h.successorName}</>}
                     {' → '}<strong>{h.toName}</strong>

@@ -12,8 +12,15 @@ export interface FilterState {
   household: { 생계: boolean; 의료: boolean; 주거: boolean; 교육: boolean; 한부모: boolean; 차상위: boolean; 기타60이하: boolean; 기타61이상80이하: boolean; 일반: boolean };
   manage: { wer: boolean; agt: boolean; pm: boolean };
   scholarship: { yes: boolean; no: boolean };
-  casecare: { yes: boolean; no: boolean };
+  enrollStatus: 'enrolled' | 'transfer' | 'graduated' | 'all';
 }
+
+export const ENROLL_STATUS_OPTIONS: { key: FilterState['enrollStatus']; label: string }[] = [
+  { key: 'enrolled', label: '재학중' },
+  { key: 'transfer', label: '전학, 유예' },
+  { key: 'graduated', label: '졸업' },
+  { key: 'all', label: '전체' },
+];
 
 interface Props {
   filters: FilterState;
@@ -23,11 +30,11 @@ interface Props {
 
 const selectStyle: React.CSSProperties = {
   padding: '7px 8px', border: '1px solid #E7E7ED', borderRadius: 7,
-  fontSize: 14, background: '#fff', color: 'var(--text)',
+  fontSize: 10, background: '#fff', color: 'var(--text)',
 };
 
 export default function StudentFilters({ filters, onChange, showAdvanced = true }: Props) {
-  const { grade, cls, name, genderM, genderF, household, manage, scholarship, casecare } = filters;
+  const { grade, cls, name, genderM, genderF, household, manage, scholarship, enrollStatus } = filters;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -48,6 +55,14 @@ export default function StudentFilters({ filters, onChange, showAdvanced = true 
             <div style={{ width: 120 }}>
               <SearchInput value={name} onChange={v => onChange({ name: v })} placeholder="이름" />
             </div>
+          </div>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginLeft: 76 }}>
+          <LabelBox>재학상태</LabelBox>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            {ENROLL_STATUS_OPTIONS.map(opt => (
+              <CheckBtn key={opt.key} active={enrollStatus === opt.key} onClick={() => onChange({ enrollStatus: opt.key })}>{opt.label}</CheckBtn>
+            ))}
           </div>
         </div>
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -79,7 +94,7 @@ export default function StudentFilters({ filters, onChange, showAdvanced = true 
         </div>
       </div>
 
-      {/* 관리유형 / 사례관리 */}
+      {/* 관리유형 */}
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
         <LabelBox>관리유형</LabelBox>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -87,19 +102,12 @@ export default function StudentFilters({ filters, onChange, showAdvanced = true 
             const active = manage[opt.key];
             return (
               <button key={opt.key} onClick={() => onChange({ manage: { ...manage, [opt.key]: !manage[opt.key] } })}
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 10px', borderRadius: 6, fontSize: 13, cursor: 'pointer', fontFamily: 'inherit', border: `1px solid ${active ? opt.filterColor : 'rgba(17,17,17,0.32)'}`, background: active ? opt.filterBg : '#FFFFFF', color: active ? opt.filterColor : 'var(--text)', whiteSpace: 'nowrap' }}>
-                <span style={{ padding: '1px 5px', borderRadius: 4, background: opt.filterBg, color: opt.filterColor, fontSize: 11, fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', whiteSpace: 'nowrap' }}>{opt.badge}</span>
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 10px', borderRadius: 6, fontSize: 9, cursor: 'pointer', fontFamily: 'inherit', border: `1px solid ${active ? opt.filterColor : 'rgba(17,17,17,0.32)'}`, background: active ? opt.filterBg : '#FFFFFF', color: active ? opt.filterColor : 'var(--text)', whiteSpace: 'nowrap' }}>
+                <span style={{ padding: '1px 5px', borderRadius: 4, background: opt.filterBg, color: opt.filterColor, fontSize: 8, fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', whiteSpace: 'nowrap' }}>{opt.badge}</span>
                 {opt.label}
               </button>
             );
           })}
-        </div>
-        <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 10 }}>
-          <LabelBox>사례관리</LabelBox>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <CheckBtn active={casecare.yes} onClick={() => onChange({ casecare: { ...casecare, yes: !casecare.yes } })}>유</CheckBtn>
-            <CheckBtn active={casecare.no}  onClick={() => onChange({ casecare: { ...casecare, no: !casecare.no } })}>무</CheckBtn>
-          </div>
         </div>
       </div>
       </>}

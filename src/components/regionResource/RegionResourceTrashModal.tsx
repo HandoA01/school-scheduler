@@ -5,10 +5,10 @@ import { trashDaysLeft, type RegionResourceRecord } from '../../constants/region
 
 const th: React.CSSProperties = {
   padding: '6px 8px', background: '#F4F6FA', border: '1px solid #E7E7ED',
-  fontSize: 12.5, fontWeight: 700, color: 'var(--text-muted)', textAlign: 'center', whiteSpace: 'nowrap',
+  fontSize: 8.5, fontWeight: 700, color: 'var(--text-muted)', textAlign: 'center', whiteSpace: 'nowrap',
 };
 const td: React.CSSProperties = {
-  padding: '5px 8px', border: '1px solid #E7E7ED', fontSize: 12.5, textAlign: 'center', color: 'var(--text)',
+  padding: '5px 8px', border: '1px solid #E7E7ED', fontSize: 8.5, textAlign: 'center', color: 'var(--text)',
 };
 
 interface Props {
@@ -22,12 +22,12 @@ const RegionResourceTrashModal: React.FC<Props> = ({ rows, onRestore, onClose })
   <Modal onClose={onClose} title="휴지통" sizing="max" maxWidth={1000} headerActions={
     <ActionButton variant="secondary" onClick={onClose}>닫기</ActionButton>
   }>
-    <div style={{ padding: '0 28px 12px', fontSize: 13.5, color: 'var(--text-muted)', flexShrink: 0 }}>
+    <div style={{ padding: '0 28px 12px', fontSize: 9.5, color: 'var(--text-muted)', flexShrink: 0 }}>
       삭제된 자원은 30일간 여기 보관되며, 그 후 완전히 삭제됩니다. 같은 지역 담당자 누구나 복원할 수 있습니다.
     </div>
     <div style={{ padding: '0 28px 28px', overflow: 'auto' }}>
       {rows.length === 0 ? (
-        <div style={{ padding: '40px 0', textAlign: 'center', color: 'var(--text-muted)', fontSize: 14 }}>
+        <div style={{ padding: '40px 0', textAlign: 'center', color: 'var(--text-muted)', fontSize: 10 }}>
           휴지통이 비어 있습니다.
         </div>
       ) : (

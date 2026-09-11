@@ -44,7 +44,7 @@ export const ServiceCheckSection: React.FC<SectionProps> = ({ form, set }) => {
           </LabeledRow>
           <LabeledRow label="이용하지 않는경우 원인">
             <input value={c.reason} onChange={e => updateAt(i, { reason: e.target.value })} placeholder="예) 거리가 멀어서, 아이가 싫어해서 등"
-              style={{ ...iS, ...grayInputStyle, fontSize: 15.5, padding: '4px 10px' }} />
+              style={{ ...iS, ...grayInputStyle, fontSize: 11.5, padding: '4px 10px' }} />
           </LabeledRow>
         </div>
       ))}
@@ -68,12 +68,12 @@ const ChangeRow: React.FC<{
   detail: string; onDetailChange: (v: string) => void;
 }> = ({ label, options, value, onChange, detail, onDetailChange }) => (
   <div style={{ display: 'flex', gap: 14 }}>
-    <span style={{ fontSize: 14, fontWeight: 600, color: '#374151', flexShrink: 0, width: 130 }}>{label}</span>
+    <span style={{ fontSize: 10, fontWeight: 600, color: '#374151', flexShrink: 0, width: 130 }}>{label}</span>
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
       <SingleToggle options={options} value={value} onChange={onChange} />
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <span style={{ fontSize: 13, color: '#9ca3af', flexShrink: 0 }}>세부내용:</span>
-        <input value={detail} onChange={e => onDetailChange(e.target.value)} style={{ ...iS, ...grayInputStyle, flex: 1, fontSize: 13.5, padding: '4px 10px' }} />
+        <span style={{ fontSize: 9, color: '#9ca3af', flexShrink: 0 }}>세부내용:</span>
+        <input value={detail} onChange={e => onDetailChange(e.target.value)} style={{ ...iS, ...grayInputStyle, flex: 1, fontSize: 9.5, padding: '4px 10px' }} />
       </div>
     </div>
   </div>
@@ -82,8 +82,8 @@ const ChangeRow: React.FC<{
 export const ChangeComparisonSection: React.FC<SectionProps> = ({ form, set }) => (
   <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
     <div style={{ display: 'flex', gap: 14, paddingBottom: 6, borderBottom: '1px solid #f3f4f6' }}>
-      <span style={{ fontSize: 12, color: '#9ca3af', flexShrink: 0, width: 130 }}>구분</span>
-      <span style={{ fontSize: 12, color: '#9ca3af' }}>주요 변화 및 현황(이전 방문 시점과 비교)</span>
+      <span style={{ fontSize: 8, color: '#9ca3af', flexShrink: 0, width: 130 }}>구분</span>
+      <span style={{ fontSize: 8, color: '#9ca3af' }}>주요 변화 및 현황(이전 방문 시점과 비교)</span>
     </div>
     <ChangeRow label="가. 주거 / 위생환경" options={CHANGE_HOUSING_OPTIONS}
       value={form.changeHousing ?? ''} onChange={v => set('changeHousing', v)}
@@ -150,7 +150,7 @@ export const EvaluationSection: React.FC<SectionProps> = ({ form, set }) => {
                   <span style={{ fontWeight: 400 }}>(이유:</span>
                   <input value={form.futureActionReason ?? ''} onChange={e => set('futureActionReason', e.target.value)}
                     onClick={e => e.stopPropagation()} placeholder="입력"
-                    style={{ border: 'none', background: grayInputStyle.background, borderRadius: 4, outline: 'none', fontFamily: 'inherit', fontSize: 13, color: 'inherit', width: 100, padding: '1px 4px' }} />
+                    style={{ border: 'none', background: grayInputStyle.background, borderRadius: 4, outline: 'none', fontFamily: 'inherit', fontSize: 9, color: 'inherit', width: 100, padding: '1px 4px' }} />
                   <span style={{ fontWeight: 400 }}>)</span>
                 </div>
               );
@@ -162,12 +162,12 @@ export const EvaluationSection: React.FC<SectionProps> = ({ form, set }) => {
             </button>
             {futureActions.includes('차기 재방문 계획') && (
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ fontSize: 13, color: '#6b7280' }}>예정일:</span>
+                <span style={{ fontSize: 9, color: '#6b7280' }}>예정일:</span>
                 <input type="date" value={form.nextVisitPlanDate ?? ''} onChange={e => set('nextVisitPlanDate', e.target.value)}
-                  style={{ ...iS, ...grayInputStyle, width: 150, fontSize: 13.5, padding: '4px 10px' }} />
-                <span style={{ fontSize: 13, color: '#6b7280' }}>사유:</span>
+                  style={{ ...iS, ...grayInputStyle, width: 150, fontSize: 9.5, padding: '4px 10px' }} />
+                <span style={{ fontSize: 9, color: '#6b7280' }}>사유:</span>
                 <input value={form.nextVisitPlanReason ?? ''} onChange={e => set('nextVisitPlanReason', e.target.value)}
-                  style={{ ...iS, ...grayInputStyle, width: 160, fontSize: 13.5, padding: '4px 10px' }} />
+                  style={{ ...iS, ...grayInputStyle, width: 160, fontSize: 9.5, padding: '4px 10px' }} />
               </div>
             )}
           </div>

@@ -41,7 +41,7 @@ const Section: React.FC<{ title: string; action?: React.ReactNode; children: Rea
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
-        <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>{title}</span>
+        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>{title}</span>
       </div>
       {action}
     </div>
@@ -55,7 +55,7 @@ const StatGroup: React.FC<{ title: string; children: React.ReactNode; grow: numb
   <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '8px 10px', flex: `${grow} 1 0%`, minWidth }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 7 }}>
       <div style={{ width: 4, height: 14, background: '#2A6EF0', borderRadius: 2 }} />
-      <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)', whiteSpace: 'nowrap' }}>{title}</span>
+      <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text)', whiteSpace: 'nowrap' }}>{title}</span>
     </div>
     <div style={{ display: 'flex', alignItems: 'stretch', gap: 5 }}>{children}</div>
   </div>
@@ -63,10 +63,10 @@ const StatGroup: React.FC<{ title: string; children: React.ReactNode; grow: numb
 
 const StatCard: React.FC<{ label: string; value: number; sub?: number; minWidth?: number }> = ({ label, value, sub, minWidth = 48 }) => (
   <div style={{ flex: '1 1 0%', minWidth, border: '1px solid #E7E7ED', borderRadius: 10, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-    <div style={{ flex: 1, padding: '5px 4px', background: '#F8F9FB', textAlign: 'center', fontSize: 13, color: 'var(--text-muted)', whiteSpace: 'pre-line', lineHeight: 1.3, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 36 }}>{label}</div>
+    <div style={{ flex: 1, padding: '5px 4px', background: '#F8F9FB', textAlign: 'center', fontSize: 9, color: 'var(--text-muted)', whiteSpace: 'pre-line', lineHeight: 1.3, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 36 }}>{label}</div>
     <div style={{ borderTop: '1px solid #E7E7ED', background: '#fff', padding: '6px 4px', textAlign: 'center' }}>
-      <span style={{ fontSize: 20, fontWeight: 400, color: 'var(--text)' }}>{value}</span>
-      {sub != null && <span style={{ fontSize: 13, fontWeight: 400, color: 'var(--text-muted)' }}>({sub})</span>}
+      <span style={{ fontSize: 13, fontWeight: 400, color: 'var(--text)' }}>{value}</span>
+      {sub != null && <span style={{ fontSize: 9, fontWeight: 400, color: 'var(--text-muted)' }}>({sub})</span>}
     </div>
   </div>
 );
@@ -127,7 +127,6 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
   const [deleteMode, setDeleteMode] = useState(false);
   const [selectedForDelete, setSelectedForDelete] = useState<Set<string>>(new Set());
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
-  const [statusTab, setStatusTab] = useState<'enrolled' | 'transfer' | 'graduated' | 'all'>('enrolled');
   const [colPanelOpen, setColPanelOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [visibleCols, setVisibleCols]   = useState<Set<string>>(new Set(ALL_COLS.map(c => c.key)));
@@ -142,7 +141,7 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
     household: { 생계: false, 의료: false, 주거: false, 교육: false, 한부모: false, 차상위: false, 기타60이하: false, 기타61이상80이하: false, 일반: false },
     manage: { wer: false, agt: false, pm: false },
     scholarship: { yes: true, no: true },
-    casecare: { yes: true, no: true },
+    enrollStatus: 'enrolled',
   });
 
   const stat = useMemo(() => {
@@ -160,9 +159,9 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
   }, [students]);
 
   const filtered = useMemo(() => students.filter(s => {
-    if (statusTab === 'enrolled' && !s.enrolled) return false;
-    if (statusTab === 'transfer' && (s.enrolled || s.enrollStatus === '졸업')) return false;
-    if (statusTab === 'graduated' && s.enrollStatus !== '졸업') return false;
+    if (filters.enrollStatus === 'enrolled' && !s.enrolled) return false;
+    if (filters.enrollStatus === 'transfer' && (s.enrolled || s.enrollStatus === '졸업')) return false;
+    if (filters.enrollStatus === 'graduated' && s.enrollStatus !== '졸업') return false;
     if (filters.grade && String(s.grade) !== filters.grade.replace('학년', '')) return false;
     if (filters.cls   && String((s as any).cls ?? (s as any).class ?? '') !== filters.cls.replace('반', '')) return false;
     if (filters.name  && !s.name.includes(filters.name)) return false;
@@ -205,22 +204,8 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
       if (!passes) return false;
     }
 
-    const activeCasecare = (Object.keys(filters.casecare) as Array<keyof typeof filters.casecare>).filter(k => filters.casecare[k]);
-    if (activeCasecare.length > 0) {
-      const cm = Boolean((s as any).caseManagement);
-      const passes = activeCasecare.some(k => k === 'yes' ? cm : !cm);
-      if (!passes) return false;
-    }
-
     return true;
-  }), [students, statusTab, filters]);
-
-  const counts = {
-    enrolled: students.filter(s => s.enrolled).length,
-    transfer: students.filter(s => !s.enrolled && s.enrollStatus !== '졸업').length,
-    graduated: students.filter(s => s.enrollStatus === '졸업').length,
-    all: students.length,
-  };
+  }), [students, filters]);
 
   type SortableKey = 'grade' | 'cls' | 'num' | 'name';
   const DEFAULT_SORT_ORDER: SortableKey[] = ['grade', 'cls', 'num', 'name'];
@@ -463,11 +448,11 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
         <div style={{ display: 'flex', gap: 6, alignItems: 'stretch', justifyContent: 'flex-start', overflowX: 'auto', overflowY: 'hidden' }}>
           {/* 우선지원학생수 */}
           <div style={{ background: '#2A6EF0', borderRadius: 14, padding: '14px 22px', flex: '1 1 0%', minWidth: 100, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#fff', gap: 6 }}>
-            <span style={{ fontSize: 17, fontWeight: 500, textAlign: 'center', lineHeight: 1.3, whiteSpace: 'nowrap' }}>우선지원학생수</span>
+            <span style={{ fontSize: 13, fontWeight: 500, textAlign: 'center', lineHeight: 1.3, whiteSpace: 'nowrap' }}>우선지원학생수</span>
             <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10 }}>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 3 }}>
-                <span style={{ fontSize: 38, fontWeight: 800, lineHeight: 1 }}>{stat.계}</span>
-                <span style={{ fontSize: 17, fontWeight: 500 }}>명</span>
+                <span style={{ fontSize: 31, fontWeight: 800, lineHeight: 1 }}>{stat.계}</span>
+                <span style={{ fontSize: 13, fontWeight: 500 }}>명</span>
               </div>
               <Users size={18} color="rgba(255,255,255,0.85)" style={{ marginBottom: 3 }} />
             </div>
@@ -499,7 +484,7 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
       <div style={{ marginBottom: 14 }}>
         <SectionCard title="조건검색" action={
           <button onClick={() => setFiltersOpen(o => !o)}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '4px 10px', border: '1px solid #E7E7ED', borderRadius: 7, background: '#fff', color: 'var(--text-muted)', fontSize: 13, cursor: 'pointer', fontFamily: 'inherit' }}>
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '4px 10px', border: '1px solid #E7E7ED', borderRadius: 7, background: '#fff', color: 'var(--text-muted)', fontSize: 9, cursor: 'pointer', fontFamily: 'inherit' }}>
             {filtersOpen ? '상세조건 접기' : '상세조건 펼치기'}
             {filtersOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
           </button>
@@ -508,33 +493,20 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
         </SectionCard>
       </div>
 
-      {/* 재학중 탭 */}
-      <div style={{ display: 'flex', alignItems: 'center', marginBottom: 10 }}>
-        {([['enrolled', '재학중'], ['transfer', '전학, 유예'], ['graduated', '졸업'], ['all', '전체']] as const).map(([key, label]) => {
-          const active = statusTab === key;
-          return (
-            <button key={key} onClick={() => setStatusTab(key)}
-              style={{ padding: '8px 20px', fontSize: 15, cursor: 'pointer', fontFamily: 'inherit', border: 'none', borderRadius: 8, background: active ? '#2A6EF0' : 'transparent', color: active ? '#fff' : 'var(--text-muted)', fontWeight: active ? 500 : 400, transition: 'all 0.15s' }}>
-              {label}({counts[key]})
-            </button>
-          );
-        })}
-      </div>
-
       {/* 3. 학생 목록 */}
       <div id="student-table-print">
       <Section title="학생 목록" action={
         <div style={{ display: 'flex', gap: 6, alignItems: 'center', paddingRight: 14 }}>
           <div style={{ position: 'relative' }}>
-            <button onClick={() => setColPanelOpen(p => !p)} style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 12px', border: '0.5px solid var(--border)', borderRadius: 7, fontSize: 14, cursor: 'pointer', background: 'var(--surface-2)', color: 'var(--text)' }}>
+            <button onClick={() => setColPanelOpen(p => !p)} style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 12px', border: '0.5px solid var(--border)', borderRadius: 7, fontSize: 10, cursor: 'pointer', background: 'var(--surface-2)', color: 'var(--text)' }}>
               열 설정
             </button>
             {colPanelOpen && (
               <div style={{ position: 'absolute', right: 0, top: 'calc(100% + 4px)', background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 10, padding: 14, zIndex: 50, width: 280, boxShadow: '0 4px 16px rgba(0,0,0,.1)' }}>
-                <div style={{ fontSize: 14, fontWeight: 500, color: 'var(--text)', marginBottom: 10 }}>표시할 열 선택</div>
+                <div style={{ fontSize: 10, fontWeight: 500, color: 'var(--text)', marginBottom: 10 }}>표시할 열 선택</div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
                   {ALL_COLS.filter(c => !c.always).map(c => (
-                    <label key={c.key} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 13, cursor: 'pointer', color: 'var(--text)' }}>
+                    <label key={c.key} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 9, cursor: 'pointer', color: 'var(--text)' }}>
                       <input type="checkbox" checked={visibleCols.has(c.key)} onChange={() => toggleCol(c.key)} style={{ accentColor: '#2A6EF0' }} />
                       {c.label}
                     </label>

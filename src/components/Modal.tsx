@@ -37,7 +37,7 @@ const Modal: React.FC<Props> = ({
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '22px 28px 18px', flexShrink: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <div style={{ width: 5, height: 22, background: barColor, borderRadius: 3 }} />
-            <span style={{ fontSize: 20, fontWeight: 800, color: '#1a1a2e' }}>{title}</span>
+            <span style={{ fontSize: 16, fontWeight: 800, color: '#1a1a2e' }}>{title}</span>
           </div>
           {headerActions && <div style={{ display: 'flex', gap: 10 }}>{headerActions}</div>}
         </div>

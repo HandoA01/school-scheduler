@@ -6,7 +6,7 @@ import { Search, User } from 'lucide-react';
 export const CheckBtn: React.FC<{ active: boolean; onClick: () => void; children: React.ReactNode }> = ({ active, onClick, children }) => (
   <button onClick={onClick} style={{
     display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 10px',
-    borderRadius: 6, fontSize: 14, cursor: 'pointer', fontFamily: 'inherit',
+    borderRadius: 6, fontSize: 10, cursor: 'pointer', fontFamily: 'inherit',
     border: `1.5px solid ${active ? '#2A6EF0' : 'rgba(17,17,17,0.14)'}`,
     background: '#fff', color: 'var(--text)',
   }}>
@@ -28,7 +28,7 @@ export const CheckBtn: React.FC<{ active: boolean; onClick: () => void; children
 
 const searchInputS: React.CSSProperties = {
   padding: '7px 10px', border: '1px solid #E7E7ED', borderRadius: 7,
-  fontSize: 14, color: 'var(--text)', background: '#fff', outline: 'none', fontFamily: 'inherit',
+  fontSize: 10, color: 'var(--text)', background: '#fff', outline: 'none', fontFamily: 'inherit',
 };
 
 export const SearchInput: React.FC<{ value: string; onChange: (v: string) => void; placeholder?: string }> = ({ value, onChange, placeholder = '입력' }) => (

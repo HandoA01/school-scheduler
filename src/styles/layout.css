@@ -26,4 +26,4 @@
   display: flex; flex-direction: column; align-items: center;
   justify-content: center; height: 100%; gap: 12px; color: var(--text-muted); padding: 60px;
 }
-.placeholder-page h2 { font-size: 26px; font-weight: 700; color: var(--text-muted); }
+.placeholder-page h2 { font-size: 22px; font-weight: 700; color: var(--text-muted); }

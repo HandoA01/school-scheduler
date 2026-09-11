@@ -15,10 +15,10 @@ import ConfirmDialog from '../components/ConfirmDialog';
 
 const StatCard: React.FC<{ label: string; value: number; unit: string; icon: React.ReactNode }> = ({ label, value, unit, icon }) => (
   <div style={{ background: '#2A6EF0', borderRadius: 16, padding: '20px 24px', color: '#fff', flex: 1, display: 'flex', flexDirection: 'column', gap: 8, minWidth: 160 }}>
-    <span style={{ fontSize: 15, opacity: 0.85 }}>{label}</span>
+    <span style={{ fontSize: 11, opacity: 0.85 }}>{label}</span>
     <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
-      <span style={{ fontSize: 38, fontWeight: 800, letterSpacing: -1 }}>
-        {value}<span style={{ fontSize: 18, fontWeight: 600, marginLeft: 2 }}>{unit}</span>
+      <span style={{ fontSize: 34, fontWeight: 800, letterSpacing: -1 }}>
+        {value}<span style={{ fontSize: 14, fontWeight: 600, marginLeft: 2 }}>{unit}</span>
       </span>
       <span style={{ display: 'flex', alignItems: 'center', color: '#fff' }}>{icon}</span>
     </div>
@@ -26,7 +26,7 @@ const StatCard: React.FC<{ label: string; value: number; unit: string; icon: Rea
 );
 
 const TargetBadge: React.FC<{ target: string }> = ({ target }) => (
-  <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: '2px 8px', borderRadius: 6, fontSize: 12, fontWeight: 700, background: '#e7edff', color: '#3b5bdb' }}>
+  <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: '2px 8px', borderRadius: 6, fontSize: 8, fontWeight: 700, background: '#e7edff', color: '#3b5bdb' }}>
     {target}
   </span>
 );
@@ -113,8 +113,8 @@ const HomeVisitPage: React.FC<Props> = ({ openRecordId, onOpened }) => {
   const curMon = new Date().getMonth() + 1;
   const counts = { enrolled: records.filter(r => r.enrolled !== false).length, transfer: records.filter(r => r.enrolled === false).length, all: records.length };
 
-  const thS: React.CSSProperties = { padding: '5px 4px', background: '#F4F6FA', border: '1px solid var(--border)', fontSize: 13, fontWeight: 500, color: 'var(--text-muted)', textAlign: 'center', whiteSpace: 'nowrap' };
-  const tdS: React.CSSProperties = { padding: '6px 8px', border: '1px solid var(--border)', fontSize: 13, textAlign: 'center', verticalAlign: 'middle' };
+  const thS: React.CSSProperties = { padding: '5px 4px', background: '#F4F6FA', border: '1px solid var(--border)', fontSize: 9, fontWeight: 500, color: 'var(--text-muted)', textAlign: 'center', whiteSpace: 'nowrap' };
+  const tdS: React.CSSProperties = { padding: '6px 8px', border: '1px solid var(--border)', fontSize: 9, textAlign: 'center', verticalAlign: 'middle' };
 
   const closeModal = () => { setShowModal(false); setEditingRecord(null); };
 
@@ -191,7 +191,7 @@ const HomeVisitPage: React.FC<Props> = ({ openRecordId, onOpened }) => {
                   const isSelected = filterMonth === mon;
                   return (
                     <th key={m} onClick={() => setFilterMonth(isSelected ? null : mon)}
-                      style={{ border: '1px solid var(--border)', padding: '5px 2px', fontSize: 13, textAlign: 'center', fontWeight: isSelected ? 700 : 500, color: isSelected ? '#2A6EF0' : 'var(--text-muted)', background: isSelected ? '#EBF2FF' : '#f8f9fa', cursor: 'pointer', userSelect: 'none' as const }}>
+                      style={{ border: '1px solid var(--border)', padding: '5px 2px', fontSize: 9, textAlign: 'center', fontWeight: isSelected ? 700 : 500, color: isSelected ? '#2A6EF0' : 'var(--text-muted)', background: isSelected ? '#EBF2FF' : '#f8f9fa', cursor: 'pointer', userSelect: 'none' as const }}>
                       {m}
                     </th>
                   );
@@ -203,7 +203,7 @@ const HomeVisitPage: React.FC<Props> = ({ openRecordId, onOpened }) => {
                   const isSelected = filterMonth === mon;
                   return (
                     <td key={m} onClick={() => setFilterMonth(isSelected ? null : mon)}
-                      style={{ border: '1px solid var(--border)', padding: '6px 2px', fontSize: 13, textAlign: 'center', color: 'var(--text)', height: 32, cursor: 'pointer', background: isSelected ? '#EBF2FF' : '' }}>
+                      style={{ border: '1px solid var(--border)', padding: '6px 2px', fontSize: 9, textAlign: 'center', color: 'var(--text)', height: 32, cursor: 'pointer', background: isSelected ? '#EBF2FF' : '' }}>
                       {monthCounts[i] || ''}
                     </td>
                   );
@@ -220,7 +220,7 @@ const HomeVisitPage: React.FC<Props> = ({ openRecordId, onOpened }) => {
           const active = statusTab === key;
           return (
             <button key={key} onClick={() => setStatusTab(key)}
-              style={{ padding: '9px 22px', fontSize: 15, cursor: 'pointer', fontFamily: 'inherit', border: 'none', borderRadius: 8, background: active ? '#2A6EF0' : 'transparent', color: active ? '#fff' : 'var(--text-muted)', fontWeight: active ? 600 : 400, transition: 'all 0.15s' }}>
+              style={{ padding: '9px 22px', fontSize: 11, cursor: 'pointer', fontFamily: 'inherit', border: 'none', borderRadius: 8, background: active ? '#2A6EF0' : 'transparent', color: active ? '#fff' : 'var(--text-muted)', fontWeight: active ? 600 : 400, transition: 'all 0.15s' }}>
               {label}({counts[key]})
             </button>
           );
@@ -285,11 +285,11 @@ const HomeVisitPage: React.FC<Props> = ({ openRecordId, onOpened }) => {
                           <input type="checkbox" checked={selectedIds.includes(r.id)} onChange={() => toggleSelect(r.id)} onClick={e => e.stopPropagation()} style={{ accentColor: '#2A6EF0' }} />
                         </td>
                       )}
-                      <td style={{ ...tdS, fontSize: 13 }}>{r.date.slice(2)}</td>
-                      <td style={{ ...tdS, fontSize: 13 }}>{r.timeFrom}{r.timeTo ? `~${r.timeTo}` : ''}</td>
+                      <td style={{ ...tdS, fontSize: 9 }}>{r.date.slice(2)}</td>
+                      <td style={{ ...tdS, fontSize: 9 }}>{r.timeFrom}{r.timeTo ? `~${r.timeTo}` : ''}</td>
                       <td style={tdS}>
                         {(r.grade || r.classNum) && (
-                          <div style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.3, marginBottom: 2 }}>
+                          <div style={{ fontSize: 8, color: 'var(--text-muted)', lineHeight: 1.3, marginBottom: 2 }}>
                             {r.grade}{r.classNum ? `-${r.classNum}` : ''}
                           </div>
                         )}

@@ -44,7 +44,7 @@ export function printSections(ids: string[], title: string): void {
     th,td{border:0.5px solid #999;padding:4px 6px;}
     input,textarea,select{font-family:inherit;}
     /* 학생목록 표는 화면에서는 내부 스크롤(고정 높이)로 보이지만, 인쇄할 때는 잘리지 않고 전체가 나와야 함 */
-    #student-print-area{overflow:visible!important;max-height:none!important}
+    #student-table-body-scroll{overflow:visible!important;max-height:none!important}
     @page{margin:12mm}
   </style></head><body>${htmlParts.join('<div style="height:24px"></div>')}</body></html>`);
   win.document.close();

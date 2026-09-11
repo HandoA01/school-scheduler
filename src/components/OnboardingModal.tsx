@@ -16,11 +16,11 @@ const thisYear = new Date().getFullYear();
 
 const inputS: React.CSSProperties = {
   width: '100%', padding: '10px 12px', border: '1px solid #E7E7ED', borderRadius: 8,
-  fontSize: 15, color: 'var(--text)', fontFamily: 'inherit', boxSizing: 'border-box',
+  fontSize: 11, color: 'var(--text)', fontFamily: 'inherit', boxSizing: 'border-box',
   outline: 'none', textAlign: 'center',
 };
 const labelS: React.CSSProperties = {
-  fontSize: 12.5, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6, display: 'block', textAlign: 'center',
+  fontSize: 8.5, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6, display: 'block', textAlign: 'center',
 };
 
 const OnboardingModal: React.FC<Props> = ({ onDone }) => {
@@ -82,8 +82,8 @@ const OnboardingModal: React.FC<Props> = ({ onDone }) => {
     {rosterAlert && (
       <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.35)', zIndex: 2100, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <div style={{ background: '#fff', borderRadius: 14, padding: '22px 26px', maxWidth: 360, textAlign: 'center', boxShadow: '0 16px 40px rgba(0,0,0,0.24)' }}>
-          <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 8 }}>담임교사 명단</div>
-          <div style={{ fontSize: 13.5, color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: 16 }}>{rosterAlert}</div>
+          <div style={{ fontSize: 11, fontWeight: 700, marginBottom: 8 }}>담임교사 명단</div>
+          <div style={{ fontSize: 9.5, color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: 16 }}>{rosterAlert}</div>
           <ActionButton variant="primary" onClick={() => setRosterAlert('')}>확인</ActionButton>
         </div>
       </div>
@@ -95,18 +95,18 @@ const OnboardingModal: React.FC<Props> = ({ onDone }) => {
       }}>
         {/* 머리말 + 단계 */}
         <div style={{ padding: '26px 32px 18px', borderBottom: '1px solid #F1F2F6', textAlign: 'center' }}>
-          <div style={{ fontSize: 12.5, fontWeight: 700, color: '#2A6EF0', letterSpacing: 1 }}>처음 설정</div>
+          <div style={{ fontSize: 8.5, fontWeight: 700, color: '#2A6EF0', letterSpacing: 1 }}>처음 설정</div>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 12 }}>
             {STEPS.map((s, i) => (
               <React.Fragment key={s}>
                 {i > 0 && <div style={{ width: 28, height: 1.5, background: i <= step ? '#2A6EF0' : '#E7E7ED' }} />}
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <span style={{
-                    width: 22, height: 22, borderRadius: '50%', fontSize: 12, fontWeight: 700,
+                    width: 22, height: 22, borderRadius: '50%', fontSize: 8, fontWeight: 700,
                     display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                     background: i <= step ? '#2A6EF0' : '#EDEFF3', color: i <= step ? '#fff' : '#9aa3b2',
                   }}>{i + 1}</span>
-                  <span style={{ fontSize: 12.5, fontWeight: i === step ? 700 : 500, color: i <= step ? 'var(--text)' : 'var(--text-muted)' }}>{s}</span>
+                  <span style={{ fontSize: 8.5, fontWeight: i === step ? 700 : 500, color: i <= step ? 'var(--text)' : 'var(--text-muted)' }}>{s}</span>
                 </div>
               </React.Fragment>
             ))}
@@ -118,8 +118,8 @@ const OnboardingModal: React.FC<Props> = ({ onDone }) => {
           {step === 0 && (
             <>
               <div style={{ textAlign: 'center', marginBottom: 18 }}>
-                <h3 style={{ fontSize: 20, fontWeight: 800, margin: '0 0 8px' }}>담임교사 명단부터 등록해주세요</h3>
-                <p style={{ fontSize: 13.5, color: 'var(--text-muted)', lineHeight: 1.7, margin: 0 }}>
+                <h3 style={{ fontSize: 16, fontWeight: 800, margin: '0 0 8px' }}>담임교사 명단부터 등록해주세요</h3>
+                <p style={{ fontSize: 9.5, color: 'var(--text-muted)', lineHeight: 1.7, margin: 0 }}>
                   먼저 등록해두면 학생 명단을 엑셀로 불러올 때 담임교사가 자동으로 채워집니다.<br />
                   나중에 등록하면 학생마다 세부정보를 열어 직접 입력해야 합니다.
                 </p>
@@ -136,8 +136,8 @@ const OnboardingModal: React.FC<Props> = ({ onDone }) => {
           {step === 1 && (
             <>
               <div style={{ textAlign: 'center', marginBottom: 22 }}>
-                <h3 style={{ fontSize: 20, fontWeight: 800, margin: '0 0 8px' }}>학생 수를 알려주세요</h3>
-                <p style={{ fontSize: 13.5, color: 'var(--text-muted)', lineHeight: 1.7, margin: 0 }}>
+                <h3 style={{ fontSize: 16, fontWeight: 800, margin: '0 0 8px' }}>학생 수를 알려주세요</h3>
+                <p style={{ fontSize: 9.5, color: 'var(--text-muted)', lineHeight: 1.7, margin: 0 }}>
                   실적 보고서에서 참여율 같은 비율을 계산할 때 쓰는 참고값입니다.<br />
                   학생 명단에 전교생을 모두 등록하지 않아도 정확한 비율이 나옵니다.
                 </p>
@@ -167,7 +167,7 @@ const OnboardingModal: React.FC<Props> = ({ onDone }) => {
                   </div>
                 </div>
               </div>
-              <p style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 14, textAlign: 'center' }}>
+              <p style={{ fontSize: 8.5, color: 'var(--text-muted)', marginTop: 14, textAlign: 'center' }}>
                 남·여를 입력하면 전교생 수가 자동으로 더해집니다. 직접 고쳐도 됩니다.
               </p>
             </>
@@ -175,9 +175,9 @@ const OnboardingModal: React.FC<Props> = ({ onDone }) => {
 
           {step === 2 && (
             <div style={{ padding: '26px 0 18px', textAlign: 'center' }}>
-              <div style={{ fontSize: 44, lineHeight: 1, marginBottom: 16 }}>🐾</div>
-              <h3 style={{ fontSize: 20, fontWeight: 800, margin: '0 0 14px' }}>준비가 끝났습니다</h3>
-              <p style={{ fontSize: 15, color: 'var(--text)', lineHeight: 1.9, margin: 0 }}>
+              <div style={{ fontSize: 40, lineHeight: 1, marginBottom: 16 }}>🐾</div>
+              <h3 style={{ fontSize: 16, fontWeight: 800, margin: '0 0 14px' }}>준비가 끝났습니다</h3>
+              <p style={{ fontSize: 11, color: 'var(--text)', lineHeight: 1.9, margin: 0 }}>
                 심사보장 결정관리 학생명단 자료(추천),<br />
                 교육복지 수급자 관리를 넣어 편하게 관리해주세요
               </p>
@@ -188,7 +188,7 @@ const OnboardingModal: React.FC<Props> = ({ onDone }) => {
         {/* 아래 버튼 */}
         <div style={{ borderTop: '1px solid #F1F2F6', padding: '14px 32px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
           {!canNext && (
-            <span style={{ fontSize: 12.5, color: '#d97706', marginRight: 'auto' }}>{hint}</span>
+            <span style={{ fontSize: 8.5, color: '#d97706', marginRight: 'auto' }}>{hint}</span>
           )}
           <div style={{ display: 'flex', gap: 8, marginLeft: canNext ? 'auto' : 0, marginRight: 'auto' }}>
             {step > 0 && (
