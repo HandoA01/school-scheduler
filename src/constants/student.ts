@@ -155,7 +155,6 @@ export const ALL_COLS: ColDef[] = [
   { key: 'seq',            label: '순번',           always: true },
   { key: 'grade',         label: '학년',           always: true },
   { key: 'cls',           label: '반',             always: true },
-  { key: 'num',           label: '번호',           always: true },
   { key: 'name',          label: '성명',           always: true },
   { key: 'gender',        label: '성별' },
   { key: 'manageType',    label: '관리유형' },

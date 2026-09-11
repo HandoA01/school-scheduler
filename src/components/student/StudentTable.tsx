@@ -12,7 +12,7 @@ const HOUSEHOLD_QUAL_EDIT_OPTIONS = ['생계', '의료', '주거', '교육', '�
 type SortKey = 'grade' | 'cls' | 'num' | 'name';
 const SORTABLE_KEYS = new Set<string>(['grade', 'cls', 'num', 'name']);
 // 학년~중위소득까지의 "학생 식별" 열만 눌러서 학생세부정보로 이동, 그 뒤 교육복지/위기군 등은 이동 안 함
-const NAV_KEYS = new Set<string>(['seq', 'grade', 'cls', 'num', 'name', 'gender', 'manageType', 'householdQual', 'incomeRatio']);
+const NAV_KEYS = new Set<string>(['seq', 'grade', 'cls', 'name', 'gender', 'manageType', 'householdQual', 'incomeRatio']);
 
 interface Props {
   displayData: Student[];
@@ -201,7 +201,7 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
             <col key={c.key} style={{ width: colPct(colPx(c)) }} />
           ))}
         </colgroup>
-        <thead style={{ position: 'sticky', top: 0, zIndex: 5 }}>
+        <thead style={{ position: 'sticky', top: 0, zIndex: 5, transform: 'translateZ(0)' }}>
           <tr>
             {deleteMode && <th rowSpan={2} style={thBase} />}
             {headerRow1.map(h => {
@@ -255,7 +255,7 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
 
                   // 순번은 학생 데이터가 아니라 화면에 표시된 순서 그대로 매기는 값
                   if (c.key === 'seq') {
-                    return <td key={c.key} style={{ ...tdBase, cursor: navigable ? 'pointer' : undefined }} onClick={navigable ? () => onRowClick(s) : undefined}>{idx + 1}</td>;
+                    return <td key={c.key} style={{ ...tdBase, background: '#F4F6FA', fontWeight: 700, cursor: navigable ? 'pointer' : undefined }} onClick={navigable ? () => onRowClick(s) : undefined}>{idx + 1}</td>;
                   }
 
                   const cellVal = (s as any)[c.key];
