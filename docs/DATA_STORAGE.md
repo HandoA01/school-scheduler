@@ -7,10 +7,10 @@
 
 | 구분 | 위치 | 무엇이 들어가나 |
 |---|---|---|
-| **로컬 JSON 파일** | `바탕화면/boksil-data/` | 학생·상담·프로그램 등 실제 업무 데이터 전부 |
+| **로컬 JSON 파일** | `문서/boksil-data/` | 학생·상담·프로그램 등 실제 업무 데이터 전부 |
 | **Firebase Firestore** | `users` / `usernames` 컬렉션 | 계정·승인 상태·프로필 |
 
-로컬 파일 경로는 `electron/main.js`에 `os.homedir()/Desktop/boksil-data`로 하드코딩돼 있습니다.
+로컬 파일 경로는 `electron/main.js`에 `os.homedir()/Documents/boksil-data`로 하드코딩돼 있습니다(예전 바탕화면 경로에 데이터가 있으면 최초 실행 시 자동 이동).
 렌더러에서는 반드시 `src/lib/storage.ts`의 `readData<T>(파일명)` / `writeData<T>(파일명, 배열)`로만 접근합니다 (Electron IPC 경유).
 
 각 레코드는 `userId` 필드로 소유자(교사)를 구분합니다. 한 PC에 여러 교사 데이터가 공존할 수 있어, 읽을 때 보통 아래처럼 거릅니다.
@@ -38,7 +38,7 @@ const mine = all.filter(r => r.userId === uid || r.userId === '');
 | `welfareServiceItems.json` | 필요 복지서비스 항목 | `WelfareServiceItem` | `src/lib/welfareServiceItems.ts` |
 | `schoolStats.json` | **연도별 학교 규모** (전교생/남/여) | `SchoolStats` | `src/lib/schoolStats.ts` |
 
-첨부파일 원본은 `바탕화면/boksil-data/attachments/`에 복사되고, 레코드에는 상대 경로만 저장됩니다.
+첨부파일 원본은 `문서/boksil-data/attachments/`에 복사되고, 레코드에는 상대 경로만 저장됩니다.
 
 ## 새로 추가된 것 — `schoolStats.json`
 

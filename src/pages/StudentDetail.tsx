@@ -179,7 +179,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
     } catch (e) {
       // 저장 폴더의 파일을 읽지 못하는 경우(맥 저장공간 최적화로 내용이 비워진 경우 등)
       console.error(e);
-      setLoadError('데이터 파일을 읽지 못했습니다.\n바탕화면 boksil-data 폴더의 파일이 클라우드로 옮겨졌거나 저장공간이 부족할 수 있습니다.');
+      setLoadError('데이터 파일을 읽지 못했습니다.\n문서 폴더의 boksil-data 폴더 파일이 클라우드로 옮겨졌거나 저장공간이 부족할 수 있습니다.');
     } finally {
       setLoading(false);
     }

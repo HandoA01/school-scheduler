@@ -19,12 +19,13 @@
 
 ## 데이터 저장 구조
 
-- 로컬 저장 경로: `C:\Users\<사용자>\Desktop\boksil-data\` (Electron `main.js`에 하드코딩)
+- 로컬 저장 경로: `C:\Users\<사용자>\Documents\boksil-data\` (Electron `main.js`에 하드코딩)
   - `students.json`, `counseling.json`, `schedules.json`, `programs.json`, `councils.json`, `resources.json` 등
   - 첨부파일은 `boksil-data\attachments\` 하위에 복사 저장
+  - 기존에 바탕화면(`Desktop\boksil-data`)에 있던 데이터는 앱 최초 실행 시 문서 폴더로 자동 이동됨(1회성 마이그레이션)
 - 렌더러(React)에서는 `src/lib/storage.ts`의 `readData<T>(filename)` / `writeData<T>(filename, data)`로만 접근 (IPC 경유)
 - 사용자 인증/승인 상태는 Firebase Firestore에 저장되고, 각 로컬 레코드는 `userId` 필드로 소유자(교사)를 태그하여 한 PC에 여러 교사 데이터가 공존 가능
-- ⚠️ 데이터 폴더 경로가 하드코딩되어 있어, 후임자에게 인수인계 시 정확히 "바탕화면의 boksil-data" 폴더명이 아니면 앱이 데이터를 찾지 못함 — 설정에서 경로를 지정/변경하는 기능은 아직 미구현 (예정 작업)
+- ⚠️ 데이터 폴더 경로가 하드코딩되어 있어, 후임자에게 인수인계 시 정확히 "문서의 boksil-data" 폴더명이 아니면 앱이 데이터를 찾지 못함 — 설정에서 경로를 지정/변경하는 기능은 아직 미구현 (예정 작업)
 
 ## 인증 및 접근 제어
 
