@@ -259,11 +259,11 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <LabelBox>세부검색</LabelBox>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1, flexWrap: 'wrap' }}>
-                <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', flexShrink: 0 }}>기관명</span>
+                <span style={{ fontSize: 10, color: 'var(--text-muted)', flexShrink: 0 }}>기관명</span>
                 <div style={{ width: 150, flexShrink: 0 }}><SearchInput value={orgQuery} onChange={setOrgQuery} /></div>
-                <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', flexShrink: 0 }}>입력자</span>
+                <span style={{ fontSize: 10, color: 'var(--text-muted)', flexShrink: 0 }}>입력자</span>
                 <div style={{ width: 120, flexShrink: 0 }}><SearchInput value={authorQuery} onChange={setAuthorQuery} /></div>
-                <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', flexShrink: 0 }}>기록일</span>
+                <span style={{ fontSize: 10, color: 'var(--text-muted)', flexShrink: 0 }}>기록일</span>
                 <RangePicker light align="left" dateRange={rangeForPicker}
                   onChange={setDateRange} open={datePickerOpen} onToggle={() => setDatePickerOpen(o => !o)} />
                 {dateRange && (
