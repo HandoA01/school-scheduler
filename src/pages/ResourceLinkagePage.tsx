@@ -13,11 +13,11 @@ import ConfirmDialog from '../components/ConfirmDialog';
 
 const statTh: React.CSSProperties = {
   padding: '8px 12px', background: '#F4F6FA', border: '1px solid #E7E7ED',
-  fontSize: 14, color: 'var(--text-muted)', fontWeight: 500, textAlign: 'center',
+  fontSize: 10, color: 'var(--text-muted)', fontWeight: 500, textAlign: 'center',
 };
 const statTd: React.CSSProperties = {
-  padding: '10px 12px', border: '1px solid #E7E7ED',
-  fontSize: 16, textAlign: 'center', color: 'var(--text)', fontWeight: 400, background: '#fff',
+  padding: '8px 12px', border: '1px solid #E7E7ED',
+  fontSize: 10, textAlign: 'center', color: 'var(--text)', fontWeight: 400, background: '#fff',
 };
 
 
@@ -137,7 +137,7 @@ const ResourceLinkagePage: React.FC = () => {
               <tr>
                 <td style={{ ...statTd, fontWeight: 500, background: '#F8F9FB' }}>총 합계</td>
                 <td style={statTd} colSpan={2}>{stat.grandTotal.toLocaleString()} 원</td>
-                <td style={{ ...statTd, fontSize: 14, fontWeight: 500 }}>총인원 {stat.totalHeadcount}명</td>
+                <td style={{ ...statTd, fontWeight: 500 }}>총인원 {stat.totalHeadcount}명</td>
               </tr>
             </tbody>
           </table>

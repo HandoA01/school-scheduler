@@ -27,7 +27,6 @@ import type { UserProfile } from "./types";
 const placeholderPages: Record<string, string> = {
   'students-focus':        '집중지원 학생',
   'students-case':         '사례 협의회',
-  'program-detail':        '프로그램 상세',
   'program-participation': '학생별 참여현황',
   'program-budget':        '예산관리',
   'council-training':      '연수·워크샵',
@@ -139,7 +138,9 @@ function App() {
       // 프로그램
       case 'program':
       case 'program-manage':
-        return <ProgramManagePage />;
+        return <ProgramManagePage key="program-manage" initialView="overview" />;
+      case 'program-detail':
+        return <ProgramManagePage key="program-detail" initialView="detail" />;
 
       // 어드민
       case 'admin':
