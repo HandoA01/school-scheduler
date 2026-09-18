@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Users, ChevronDown, ChevronUp } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import type { Student, StudentDetailExtra, HomeVisitRecord } from '../types';
-import { ALL_COLS } from '../constants/student';
+import { ALL_COLS, type ColDef } from '../constants/student';
 import { readData, writeData } from '../lib/storage';
 import { computeStudentStats } from '../lib/studentStats';
 import { computeHouseholdQualLabel } from '../lib/householdQual';
@@ -21,6 +21,18 @@ import ImportPreviewModal, { type ImportPreviewData, type ImportAppRow, type Imp
 
 // 학생목록 표의 체크 열(수급자·유형별 현황·위기군)
 const CHECK_COL_KEYS = ALL_COLS.filter(c => c.group).map(c => c.key);
+
+// 열 설정 패널에서 보여줄 그룹 묶음. ALL_COLS의 group은 표 헤더용이라 값이 3종류뿐이라,
+// 나머지 열(기본정보·기타영역)은 여기서 키를 직접 지정해 채운다.
+const PANEL_GROUP_LABELS: Record<string, string> = { 수급자: '수급유형', 유형별현황: '유형별 현황', 위기군: '위기유형' };
+const PANEL_EXTRA_GROUPS: Record<string, string[]> = {
+  '기본 정보': ['gender', 'manageType', 'householdQual', 'incomeRatio'],
+  '기타영역': ['risk_가족수', 'siblings', 'scholarship', 'programCount', 'afterSchool', 'homeVisit', 'summary'],
+};
+const COL_PANEL_GROUPS: { title: string; cols: ColDef[] }[] = ['기본 정보', '수급유형', '유형별 현황', '위기유형', '기타영역'].map(title => ({
+  title,
+  cols: ALL_COLS.filter(c => !c.always && (PANEL_GROUP_LABELS[c.group ?? ''] === title || PANEL_EXTRA_GROUPS[title]?.includes(c.key))),
+}));
 const withCheckDefaults = <T extends object>(s: T): T => {
   const out: any = { ...s };
   for (const k of CHECK_COL_KEYS) if (typeof out[k] !== 'boolean') out[k] = false;
@@ -285,6 +297,12 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
   };
 
   const toggleCol = (key: string) => setVisibleCols(prev => { const n = new Set(prev); n.has(key) ? n.delete(key) : n.add(key); return n; });
+  const toggleColGroup = (keys: string[]) => setVisibleCols(prev => {
+    const allOn = keys.every(k => prev.has(k));
+    const n = new Set(prev);
+    keys.forEach(k => allOn ? n.delete(k) : n.add(k));
+    return n;
+  });
 
   const startDeleteMode  = () => { setSelectedForDelete(new Set()); setDeleteMode(true); };
   const cancelDeleteMode = () => { setSelectedForDelete(new Set()); setDeleteMode(false); };
@@ -528,17 +546,29 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
               열 설정
             </button>
             {colPanelOpen && (
-              <div style={{ position: 'absolute', right: 0, top: 'calc(100% + 4px)', background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 10, padding: 14, zIndex: 50, width: 280, boxShadow: '0 4px 16px rgba(0,0,0,.1)' }}>
+              <div style={{ position: 'absolute', right: 0, top: 'calc(100% + 4px)', background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 10, padding: 14, zIndex: 50, width: 300, maxHeight: 480, overflowY: 'auto', boxShadow: '0 4px 16px rgba(0,0,0,.1)' }}>
                 <div style={{ fontSize: 10, fontWeight: 500, color: 'var(--text)', marginBottom: 10 }}>표시할 열 선택</div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
-                  {ALL_COLS.filter(c => !c.always).map(c => (
-                    <label key={c.key} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 9, cursor: 'pointer', color: 'var(--text)' }}>
-                      <input type="checkbox" checked={visibleCols.has(c.key)} onChange={() => toggleCol(c.key)} style={{ accentColor: '#2A6EF0' }} />
-                      {c.label}
-                    </label>
-                  ))}
-                </div>
-                <ActionButton variant="secondary" onClick={() => setColPanelOpen(false)} style={{ width: '100%', marginTop: 10, justifyContent: 'center' }}>닫기</ActionButton>
+                {COL_PANEL_GROUPS.map(group => {
+                  const groupKeys = group.cols.map(c => c.key);
+                  const allChecked = groupKeys.length > 0 && groupKeys.every(k => visibleCols.has(k));
+                  return (
+                    <div key={group.title} style={{ marginBottom: 12 }}>
+                      <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 10, fontWeight: 700, color: 'var(--text)', cursor: 'pointer', border: '1px solid var(--border)', borderRadius: 12, padding: '3px 10px', marginBottom: 8 }}>
+                        <input type="checkbox" checked={allChecked} onChange={() => toggleColGroup(groupKeys)} style={{ accentColor: '#2A6EF0' }} />
+                        {group.title}
+                      </label>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, paddingLeft: 4 }}>
+                        {group.cols.map(c => (
+                          <label key={c.key} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 9, cursor: 'pointer', color: 'var(--text)' }}>
+                            <input type="checkbox" checked={visibleCols.has(c.key)} onChange={() => toggleCol(c.key)} style={{ accentColor: '#2A6EF0' }} />
+                            {c.label}
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+                <ActionButton variant="secondary" onClick={() => setColPanelOpen(false)} style={{ width: '100%', marginTop: 4, justifyContent: 'center' }}>닫기</ActionButton>
               </div>
             )}
           </div>
