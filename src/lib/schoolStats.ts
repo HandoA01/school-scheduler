@@ -3,7 +3,7 @@ import type { SchoolStats } from '../types';
 
 // 연도별 학교 규모(전교생/남/여). 실적 보고서의 비율 계산에만 쓰는 참고값이라
 // 학생 명단과 별개로 사용자가 직접 입력해 보관한다.
-// 저장 파일: 바탕화면/boksil-data/schoolStats.json
+// 저장 파일: 문서/boksil-data/schoolStats.json
 
 export async function loadSchoolStats(uid: string): Promise<SchoolStats[]> {
   const all = await readData<SchoolStats>('schoolStats.json');
