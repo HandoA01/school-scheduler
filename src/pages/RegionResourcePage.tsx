@@ -25,12 +25,12 @@ interface Props {
 }
 
 const statTh: React.CSSProperties = {
-  padding: '8px 10px', background: '#F4F6FA', border: '1px solid #E7E7ED',
-  fontSize: 13.5, color: 'var(--text-muted)', fontWeight: 500, textAlign: 'center',
+  padding: '8px 12px', background: '#F4F6FA', border: '1px solid #E7E7ED',
+  fontSize: 10, color: 'var(--text-muted)', fontWeight: 500, textAlign: 'center',
 };
 const statTd: React.CSSProperties = {
-  padding: '10px 12px', border: '1px solid #E7E7ED',
-  fontSize: 18, textAlign: 'center', color: 'var(--text)', fontWeight: 700, background: '#fff',
+  padding: '8px 12px', border: '1px solid #E7E7ED',
+  fontSize: 10, textAlign: 'center', color: 'var(--text)', fontWeight: 700, background: '#fff',
 };
 const inputS: React.CSSProperties = {
   padding: '6px 10px', border: '1px solid #E7E7ED', borderRadius: 7,
@@ -259,11 +259,11 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <LabelBox>세부검색</LabelBox>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1, flexWrap: 'wrap' }}>
-                <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', flexShrink: 0 }}>기관명</span>
+                <span style={{ fontSize: 10, color: 'var(--text-muted)', flexShrink: 0 }}>기관명</span>
                 <div style={{ width: 150, flexShrink: 0 }}><SearchInput value={orgQuery} onChange={setOrgQuery} /></div>
-                <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', flexShrink: 0 }}>입력자</span>
+                <span style={{ fontSize: 10, color: 'var(--text-muted)', flexShrink: 0 }}>입력자</span>
                 <div style={{ width: 120, flexShrink: 0 }}><SearchInput value={authorQuery} onChange={setAuthorQuery} /></div>
-                <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', flexShrink: 0 }}>기록일</span>
+                <span style={{ fontSize: 10, color: 'var(--text-muted)', flexShrink: 0 }}>기록일</span>
                 <RangePicker light align="left" dateRange={rangeForPicker}
                   onChange={setDateRange} open={datePickerOpen} onToggle={() => setDatePickerOpen(o => !o)} />
                 {dateRange && (

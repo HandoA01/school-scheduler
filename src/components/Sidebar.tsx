@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Home, Users, Radio, Layout, Briefcase,
+  Home, Calendar, ClipboardList, Wifi, User,
   Settings, Shield, LogOut, ChevronDown, ChevronRight, X
 } from 'lucide-react';
 import { auth } from '../firebase';
@@ -27,36 +27,54 @@ const menuItems: MenuItem[] = [
   {
     id: 'students',
     label: '학생관리',
-    icon: Users,
+    icon: Calendar,
     children: [
-      { id: 'students-info',    label: '학생정보' },
+      { id: 'students-info',    label: '학생현황 및 조회' },
       { id: 'students-counsel', label: '상담일지' },
-      { id: 'students-case',    label: '사례관리' },
-      { id: 'students-resource',label: '자원연계' },
       { id: 'students-visit',   label: '가정방문' },
-      { id: 'students-service-status', label: '필요 서비스 현황' },
-    ],
-  },
-  {
-    id: 'network',
-    label: '네트워크',
-    icon: Radio,
-    children: [
-      { id: 'network-meeting',  label: '협의회' },
-      { id: 'network-local',    label: '지역 공유자원' },
+      { id: 'students-focus',   label: '집중지원 학생' },
     ],
   },
   {
     id: 'program',
-    label: '프로그램',
-    icon: Layout,
+    label: '프로그램 관리',
+    icon: ClipboardList,
     children: [
-      { id: 'program-manage',   label: '프로그램 관리' },
-      { id: 'program-attend',   label: '출석부 관리' },
-      { id: 'program-budget',   label: '예산 관리' },
+      { id: 'program-manage',        label: '프로그램 현황' },
+      { id: 'program-detail',        label: '프로그램 상세' },
+      { id: 'program-participation', label: '학생별 참여현황' },
+      { id: 'program-budget',        label: '예산관리' },
     ],
   },
-  { id: 'duty',    label: '복무',   icon: Briefcase },
+  {
+    id: 'council',
+    label: '협의회',
+    icon: Wifi,
+    children: [
+      { id: 'network-meeting',  label: '교내·외 협의회' },
+      { id: 'students-case',    label: '사례 협의회' },
+      { id: 'council-training', label: '연수·워크샵' },
+    ],
+  },
+  {
+    id: 'resources',
+    label: '자원관리',
+    icon: Wifi,
+    children: [
+      { id: 'students-resource',       label: '자원 연계' },
+      { id: 'students-service-status', label: '서비스 필요학생 조회' },
+      { id: 'network-local',           label: "[공유] 지역자원 풀(Pool)" },
+    ],
+  },
+  {
+    id: 'duty-group',
+    label: '복무·개인연수',
+    icon: User,
+    children: [
+      { id: 'duty',          label: '개별 복무' },
+      { id: 'duty-training', label: '개인참여 교육' },
+    ],
+  },
   { id: 'settings',label: '설정',   icon: Settings },
   { id: 'admin',   label: '어드민', icon: Shield },
 ];

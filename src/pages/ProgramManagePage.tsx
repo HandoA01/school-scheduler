@@ -9,10 +9,14 @@ import ProgramDetail from './ProgramDetail';
 
 type ProgramSeed = { userId: string; key: string };
 
-const ProgramManagePage: React.FC = () => {
+interface Props {
+  initialView?: 'overview' | 'detail';
+}
+
+const ProgramManagePage: React.FC<Props> = ({ initialView = 'overview' }) => {
   const [programs, setPrograms] = useState<ProgramRecord[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
-  const [view, setView] = useState<'overview' | 'detail'>('overview');
+  const [view, setView] = useState<'overview' | 'detail'>(initialView);
   // 마지막으로 열어본 프로그램 id — 목록에서 "프로그램 상세정보"로 다시 들어오면 이걸 이어서 보여줌
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
