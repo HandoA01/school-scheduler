@@ -10,11 +10,11 @@ interface Props {
 }
 
 const SectionCard: React.FC<Props> = ({ title, action, children }) => (
-  <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, padding: '12px 14px' }}>
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 14 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
-        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>{title}</span>
+  <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-12)', padding: 'var(--sp-12) var(--sp-14)' }}>
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--sp-8)', marginBottom: 'var(--sp-14)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-8)' }}>
+        <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 'var(--r-2)' }} />
+        <span style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: 'var(--text)' }}>{title}</span>
       </div>
       {action}
     </div>

@@ -3,10 +3,10 @@ import React from 'react';
 export type ActionButtonVariant = 'primary' | 'secondary' | 'danger' | 'warning';
 
 const VARIANT_STYLES: Record<ActionButtonVariant, React.CSSProperties> = {
-  primary:   { background: '#2A6EF0', color: '#fff', border: 'none' },
-  secondary: { background: '#fff', color: 'var(--text)', border: '1px solid #E7E7ED' },
-  danger:    { background: '#fff', color: '#ef4444', border: '1px solid #fecaca' },
-  warning:   { background: '#fff', color: '#c2410c', border: '1px solid #fed7aa' },
+  primary:   { background: 'var(--primary)', color: 'var(--on-primary)', border: 'none' },
+  secondary: { background: 'var(--surface)', color: 'var(--text)', border: '1px solid var(--border)' },
+  danger:    { background: 'var(--surface)', color: 'var(--danger)', border: '1px solid var(--danger-border)' },
+  warning:   { background: 'var(--surface)', color: 'var(--warning)', border: '1px solid var(--warning-border)' },
 };
 
 interface Props {
@@ -26,8 +26,8 @@ export const ActionButton: React.FC<Props> = ({ variant = 'secondary', onClick, 
     disabled={disabled}
     title={title}
     style={{
-      display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5,
-      padding: '7px 20px', borderRadius: 8, fontSize: 10, fontWeight: 600,
+      display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--sp-5)',
+      padding: 'var(--sp-7) var(--sp-20)', borderRadius: 'var(--r-8)', fontSize: 'var(--fs-10)', fontWeight: 600,
       cursor: disabled ? 'default' : 'pointer', fontFamily: 'inherit',
       opacity: disabled ? 0.6 : 1,
       ...VARIANT_STYLES[variant],

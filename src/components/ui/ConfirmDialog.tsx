@@ -17,19 +17,19 @@ interface Props {
   onCancel?: () => void;
 }
 
-const ConfirmDialog: React.FC<Props> = ({ open, title = '알림', message, barColor = '#2A6EF0', confirmLabel = '확인', cancelLabel = '취소', confirmVariant = 'warning', hideCancel, onConfirm, onCancel }) => {
+const ConfirmDialog: React.FC<Props> = ({ open, title = '알림', message, barColor = 'var(--primary)', confirmLabel = '확인', cancelLabel = '취소', confirmVariant = 'warning', hideCancel, onConfirm, onCancel }) => {
   if (!open) return null;
   return (
     <div onClick={() => (onCancel ?? onConfirm)()}
       style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', zIndex: 4000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <div onClick={e => e.stopPropagation()}
-        style={{ background: '#fff', borderRadius: 18, width: 360, boxShadow: '0 12px 40px rgba(0,0,0,.22)', overflow: 'hidden' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '16px 20px', borderBottom: '1px solid #F0F1F5' }}>
-          <div style={{ width: 5, height: 18, background: barColor, borderRadius: 3 }} />
-          <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text)' }}>{title}</span>
+        style={{ background: 'var(--surface)', borderRadius: 'var(--r-18)', width: 360, boxShadow: '0 12px 40px rgba(0,0,0,.22)', overflow: 'hidden' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-8)', padding: 'var(--sp-16) var(--sp-20)', borderBottom: '1px solid var(--divider)' }}>
+          <div style={{ width: 5, height: 18, background: barColor, borderRadius: 'var(--r-3)' }} />
+          <span style={{ fontSize: 'var(--fs-11)', fontWeight: 700, color: 'var(--text)' }}>{title}</span>
         </div>
-        <div style={{ padding: '22px 24px', fontSize: 11, color: 'var(--text)', lineHeight: 1.6, textAlign: 'center', whiteSpace: 'pre-line' }}>{message}</div>
-        <div style={{ display: 'flex', gap: 8, padding: '0 20px 20px' }}>
+        <div style={{ padding: 'var(--sp-22) var(--sp-24)', fontSize: 'var(--fs-11)', color: 'var(--text)', lineHeight: 1.6, textAlign: 'center', whiteSpace: 'pre-line' }}>{message}</div>
+        <div style={{ display: 'flex', gap: 'var(--sp-8)', padding: '0 var(--sp-20) var(--sp-20)' }}>
           <ActionButton variant={confirmVariant} onClick={onConfirm} style={{ flex: 1, justifyContent: 'center' }}>{confirmLabel}</ActionButton>
           {!hideCancel && <ActionButton variant="secondary" onClick={onCancel} style={{ flex: 1, justifyContent: 'center' }}>{cancelLabel}</ActionButton>}
         </div>

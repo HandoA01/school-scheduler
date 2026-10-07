@@ -58,27 +58,27 @@ const TimeRangePicker: React.FC<Props> = ({ value, onChange, open, onOpen, onClo
   return (
     <div ref={ref} style={{ position: 'relative', flex: '0 1 56px', minWidth: 56 }}>
       <button onClick={() => { if (!open && !value) onChange(nowHHMM()); onOpen(); }}
-        style={{ ...iS, padding: '4px 6px', cursor: 'pointer', textAlign: 'left', background: open ? '#eef2ff' : iS.background, borderColor: open ? '#3b5bdb' : '#e5e7eb' }}>
-        <span style={{ fontSize: 10, color: value ? '#1a1a2e' : '#9ca3af', whiteSpace: 'nowrap' }}>{display}</span>
+        style={{ ...iS, padding: 'var(--sp-4) var(--sp-6)', cursor: 'pointer', textAlign: 'left', background: open ? 'var(--program-tint)' : iS.background, borderColor: open ? 'var(--program)' : 'var(--gray-200)' }}>
+        <span style={{ fontSize: 'var(--fs-10)', color: value ? 'var(--dark)' : 'var(--text-light)', whiteSpace: 'nowrap' }}>{display}</span>
       </button>
       {open && (
-        <div style={{ position: 'absolute', top: 'calc(100% + 4px)', left: 0, background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 12, boxShadow: '0 8px 24px rgba(0,0,0,0.12)', zIndex: 200, padding: 14, width: 220 }}>
+        <div style={{ position: 'absolute', top: 'calc(100% + 4px)', left: 0, background: 'var(--surface)', border: '1.5px solid var(--gray-200)', borderRadius: 'var(--r-12)', boxShadow: '0 8px 24px rgba(0,0,0,0.12)', zIndex: 200, padding: 'var(--sp-14)', width: 220 }}>
           {/* 시 (0~23) */}
-          <div style={{ fontSize: 9, color: '#9ca3af', marginBottom: 6, textAlign: 'center' }}>시</div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 4, marginBottom: 12 }}>
+          <div style={{ fontSize: 'var(--fs-9)', color: 'var(--text-light)', marginBottom: 'var(--sp-6)', textAlign: 'center' }}>시</div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 'var(--sp-4)', marginBottom: 'var(--sp-12)' }}>
             {HOURS.map(hh => (
               <button key={hh} onClick={() => apply(hh, mm ?? 0)}
-                style={{ padding: '5px 0', borderRadius: 6, border: 'none', background: h === hh ? '#3b5bdb' : '#f3f4f6', color: h === hh ? '#fff' : '#374151', fontSize: 9, fontWeight: h === hh ? 700 : 400, cursor: 'pointer', fontFamily: 'inherit' }}>
+                style={{ padding: 'var(--sp-5) 0', borderRadius: 'var(--r-6)', border: 'none', background: h === hh ? 'var(--program)' : 'var(--gray-100)', color: h === hh ? 'var(--surface)' : 'var(--gray-700)', fontSize: 'var(--fs-9)', fontWeight: h === hh ? 700 : 400, cursor: 'pointer', fontFamily: 'inherit' }}>
                 {hh}
               </button>
             ))}
           </div>
           {/* 분 */}
-          <div style={{ fontSize: 9, color: '#9ca3af', marginBottom: 6, textAlign: 'center' }}>분</div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 4 }}>
+          <div style={{ fontSize: 'var(--fs-9)', color: 'var(--text-light)', marginBottom: 'var(--sp-6)', textAlign: 'center' }}>분</div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 'var(--sp-4)' }}>
             {MINUTES.map(m => (
               <button key={m} onClick={() => { apply(h ?? 0, m); onClose(); }}
-                style={{ padding: '5px 0', borderRadius: 6, border: 'none', background: mm === m ? '#3b5bdb' : '#f3f4f6', color: mm === m ? '#fff' : '#374151', fontSize: 9, fontWeight: mm === m ? 700 : 400, cursor: 'pointer', fontFamily: 'inherit' }}>
+                style={{ padding: 'var(--sp-5) 0', borderRadius: 'var(--r-6)', border: 'none', background: mm === m ? 'var(--program)' : 'var(--gray-100)', color: mm === m ? 'var(--surface)' : 'var(--gray-700)', fontSize: 'var(--fs-9)', fontWeight: mm === m ? 700 : 400, cursor: 'pointer', fontFamily: 'inherit' }}>
                 {String(m).padStart(2, '0')}
               </button>
             ))}

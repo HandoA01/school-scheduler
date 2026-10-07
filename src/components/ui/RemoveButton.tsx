@@ -13,7 +13,7 @@ interface Props {
 
 const RemoveButton: React.FC<Props> = ({ onClick, size = 13, style, title }) => (
   <button onClick={onClick} title={title}
-    style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#bbb', padding: 0, display: 'flex', alignItems: 'center', flexShrink: 0, ...style }}>
+    style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-ghost)', padding: 0, display: 'flex', alignItems: 'center', flexShrink: 0, ...style }}>
     <X size={size} />
   </button>
 );
