@@ -44,6 +44,73 @@
   --radius-sm:  10px;
   --radius-xs:  7px;
   --font:       'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
+
+  /* ── 공용 부품 크기/색상 토큰 (간결 모드는 [data-ui-mode="simple"] 에서 덮어쓴다) ── */
+  --fs-8: 8px;
+  --fs-8-5: 8.5px;
+  --fs-9: 9px;
+  --fs-9-5: 9.5px;
+  --fs-10: 10px;
+  --fs-11: 11px;
+  --fs-12: 12px;
+  --fs-13: 13px;
+  --fs-16: 16px;
+  --fs-18: 18px;
+
+  --sp-2: 2px;
+  --sp-3: 3px;
+  --sp-4: 4px;
+  --sp-5: 5px;
+  --sp-6: 6px;
+  --sp-7: 7px;
+  --sp-8: 8px;
+  --sp-9: 9px;
+  --sp-10: 10px;
+  --sp-11: 11px;
+  --sp-12: 12px;
+  --sp-14: 14px;
+  --sp-16: 16px;
+  --sp-18: 18px;
+  --sp-20: 20px;
+  --sp-22: 22px;
+  --sp-24: 24px;
+  --sp-28: 28px;
+
+  --r-2: 2px;
+  --r-3: 3px;
+  --r-6: 6px;
+  --r-7: 7px;
+  --r-8: 8px;
+  --r-10: 10px;
+  --r-12: 12px;
+  --r-14: 14px;
+  --r-16: 16px;
+  --r-18: 18px;
+  --r-20: 20px;
+
+  --on-primary: #ffffff;
+  --danger: #ef4444;
+  --danger-border: #fecaca;
+  --warning: #c2410c;
+  --warning-border: #fed7aa;
+  --gray-100: #f3f4f6;
+  --gray-700: #374151;
+  --blue-100: #dbeafe;
+  --divider: #f0f1f5;
+  --surface-th: #f4f6fa;
+  --program: #3b5bdb;
+  --gray-200: #e5e7eb;
+  --text-ghost: #bbb;
+  --program-tint: #eef2ff;
+  --gray-300: #d1d5db;
+  --text-faint: #a0a0b8;
+  --border-strong: #c7cbd6;
+  --primary-tint: #eff4ff;
+  --border-strong-alt: #c4cad6;
+}
+
+/* 간결 모드: 위 토큰만 덮어쓴다. 값은 아직 없음 (예: --fs-9: 11px;) */
+:root[data-ui-mode="simple"] {
 }
 
 html, body, #root {

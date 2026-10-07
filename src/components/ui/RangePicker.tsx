@@ -12,7 +12,7 @@ const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
 const navBtn: React.CSSProperties = {
   width: 30, height: 30, borderRadius: '50%', border: 'none',
-  background: '#f3f4f6', cursor: 'pointer', display: 'flex',
+  background: 'var(--gray-100)', cursor: 'pointer', display: 'flex',
   alignItems: 'center', justifyContent: 'center',
 };
 
@@ -99,32 +99,32 @@ const RangePicker: React.FC<{
     <div ref={ref} style={{ position: 'relative' }}>
       <button onClick={onToggle}
         style={{
-          display: 'flex', alignItems: 'center', gap: 8, padding: '9px 16px', borderRadius: 10,
-          fontSize: 11, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap',
+          display: 'flex', alignItems: 'center', gap: 'var(--sp-8)', padding: 'var(--sp-9) var(--sp-16)', borderRadius: 'var(--r-10)',
+          fontSize: 'var(--fs-11)', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap',
           ...(light
-            ? { background: '#fff', color: 'var(--text)', border: '1px solid #E7E7ED' }
-            : { background: '#2A6EF0', color: '#fff', border: 'none' }),
+            ? { background: 'var(--surface)', color: 'var(--text)', border: '1px solid var(--border)' }
+            : { background: 'var(--primary)', color: 'var(--on-primary)', border: 'none' }),
         }}>
         <span>날짜 선택: {btnLabel}</span>
         {open ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
       </button>
 
       {open && (
-        <div style={{ position: 'absolute', ...(align === 'right' ? { right: 0 } : { left: 0 }), top: 'calc(100% + 8px)', background: '#fff', borderRadius: 16, boxShadow: '0 8px 40px rgba(0,0,0,0.18)', padding: '18px 16px', zIndex: 200, width: 300, border: '1px solid #e5e7eb' }}>
+        <div style={{ position: 'absolute', ...(align === 'right' ? { right: 0 } : { left: 0 }), top: 'calc(100% + 8px)', background: 'var(--surface)', borderRadius: 'var(--r-16)', boxShadow: '0 8px 40px rgba(0,0,0,0.18)', padding: 'var(--sp-18) var(--sp-16)', zIndex: 200, width: 300, border: '1px solid var(--gray-200)' }}>
           {/* 안내 */}
-          <div style={{ textAlign: 'center', fontSize: 10, fontWeight: 600, color: '#2A6EF0', marginBottom: 12 }}>
+          <div style={{ textAlign: 'center', fontSize: 'var(--fs-10)', fontWeight: 600, color: 'var(--primary)', marginBottom: 'var(--sp-12)' }}>
             {step === 'start' ? '🗓 시작 날짜를 선택하세요' : '🗓 종료 날짜를 선택하세요'}
           </div>
 
           {/* 헤더 */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'var(--sp-12)' }}>
             <button onClick={() => moveMonth(-1)} style={navBtn}><ChevronLeft size={16} color="#6b7280" /></button>
 
             {/* 년/월 클릭 → ymMode */}
             <button
               onClick={() => setYmMode(p => !p)}
-              style={{ fontSize: 13, fontWeight: 700, color: '#1a1a2e', background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4, padding: '4px 8px', borderRadius: 8 }}
-              onMouseEnter={e => e.currentTarget.style.background = '#f3f4f6'}
+              style={{ fontSize: 'var(--fs-13)', fontWeight: 700, color: 'var(--dark)', background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 'var(--sp-4)', padding: 'var(--sp-4) var(--sp-8)', borderRadius: 'var(--r-8)' }}
+              onMouseEnter={e => e.currentTarget.style.background = 'var(--gray-100)'}
               onMouseLeave={e => e.currentTarget.style.background = 'none'}
             >
               {viewYear}년 {viewMonth + 1}월
@@ -136,21 +136,21 @@ const RangePicker: React.FC<{
 
           {/* 년/월 선택 패널 - 이미지처럼 년도 5열 그리드 */}
           {ymMode && (
-            <div style={{ marginBottom: 12 }}>
+            <div style={{ marginBottom: 'var(--sp-12)' }}>
               {/* 연도 그리드 */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 4, marginBottom: 10 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 'var(--sp-4)', marginBottom: 'var(--sp-10)' }}>
                 {years.map(y => (
                   <button key={y} onClick={() => setViewYear(y)}
-                    style={{ padding: '7px 4px', borderRadius: 10, border: 'none', cursor: 'pointer', fontSize: 11, fontWeight: y === viewYear ? 700 : 400, background: y === viewYear ? '#2A6EF0' : '#f3f4f6', color: y === viewYear ? '#fff' : '#374151' }}>
+                    style={{ padding: 'var(--sp-7) var(--sp-4)', borderRadius: 'var(--r-10)', border: 'none', cursor: 'pointer', fontSize: 'var(--fs-11)', fontWeight: y === viewYear ? 700 : 400, background: y === viewYear ? 'var(--primary)' : 'var(--gray-100)', color: y === viewYear ? 'var(--surface)' : 'var(--gray-700)' }}>
                     {y}
                   </button>
                 ))}
               </div>
               {/* 월 그리드 */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 4 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 'var(--sp-4)' }}>
                 {months.map(m => (
                   <button key={m} onClick={() => { setViewMonth(m); setYmMode(false); }}
-                    style={{ padding: '8px 0', borderRadius: 10, border: 'none', cursor: 'pointer', fontSize: 11, fontWeight: m === viewMonth ? 700 : 400, background: m === viewMonth ? '#2A6EF0' : '#f3f4f6', color: m === viewMonth ? '#fff' : '#374151' }}>
+                    style={{ padding: 'var(--sp-8) 0', borderRadius: 'var(--r-10)', border: 'none', cursor: 'pointer', fontSize: 'var(--fs-11)', fontWeight: m === viewMonth ? 700 : 400, background: m === viewMonth ? 'var(--primary)' : 'var(--gray-100)', color: m === viewMonth ? 'var(--surface)' : 'var(--gray-700)' }}>
                     {m + 1}월
                   </button>
                 ))}
@@ -161,14 +161,14 @@ const RangePicker: React.FC<{
           {/* 요일 헤더 */}
           {!ymMode && (
             <>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', marginBottom: 4 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', marginBottom: 'var(--sp-4)' }}>
                 {WEEKDAYS.map((w, i) => (
-                  <div key={w} style={{ textAlign: 'center', fontSize: 9, fontWeight: 600, padding: '3px 0', color: i === 0 ? '#ef4444' : i === 6 ? '#2A6EF0' : '#9ca3af' }}>{w}</div>
+                  <div key={w} style={{ textAlign: 'center', fontSize: 'var(--fs-9)', fontWeight: 600, padding: 'var(--sp-3) 0', color: i === 0 ? 'var(--danger)' : i === 6 ? 'var(--primary)' : 'var(--text-light)' }}>{w}</div>
                 ))}
               </div>
 
               {/* 날짜 그리드 */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 2 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 'var(--sp-2)' }}>
                 {Array.from({ length: firstDow }).map((_, i) => <div key={`e${i}`} />)}
                 {Array.from({ length: daysInMonth }).map((_, i) => {
                   const d   = i + 1;
@@ -180,14 +180,14 @@ const RangePicker: React.FC<{
                     <div key={d} onClick={() => handleDayClick(d)}
                       style={{
                         height: 34, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        fontSize: 11, cursor: 'pointer', borderRadius: '50%',
-                        background: isStart ? '#1a1a2e' : isIn ? '#EBF2FF' : 'transparent',
-                        color: isStart ? '#fff' : isToday ? '#ef4444' : col === 0 ? '#ef4444' : col === 6 ? '#2A6EF0' : '#1a1a2e',
+                        fontSize: 'var(--fs-11)', cursor: 'pointer', borderRadius: '50%',
+                        background: isStart ? 'var(--dark)' : isIn ? 'var(--accent-light)' : 'transparent',
+                        color: isStart ? 'var(--surface)' : isToday ? 'var(--danger)' : col === 0 ? 'var(--danger)' : col === 6 ? 'var(--primary)' : 'var(--dark)',
                         fontWeight: isStart || isToday ? 700 : 400,
                         transition: 'background .1s',
                       }}
-                      onMouseEnter={e => { if (!isStart) (e.currentTarget as HTMLDivElement).style.background = '#f3f4f6'; }}
-                      onMouseLeave={e => { if (!isStart) (e.currentTarget as HTMLDivElement).style.background = isIn ? '#EBF2FF' : 'transparent'; }}
+                      onMouseEnter={e => { if (!isStart) (e.currentTarget as HTMLDivElement).style.background = 'var(--gray-100)'; }}
+                      onMouseLeave={e => { if (!isStart) (e.currentTarget as HTMLDivElement).style.background = isIn ? 'var(--accent-light)' : 'transparent'; }}
                     >
                       {d}
                     </div>

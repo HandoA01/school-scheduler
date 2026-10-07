@@ -130,12 +130,12 @@ const CalendarPicker: React.FC<Props> = ({ value, onChange, style, placeholder, 
   return (
     <div ref={ref} style={{ position: 'relative', flex: 1 }}>
       {split ? (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-10)' }}>
           <input
             readOnly value={parts[0] || ''} onClick={openPicker}
             placeholder="시작일" style={{ ...style, cursor: 'pointer', caretColor: 'transparent', flex: 1 }}
           />
-          <span style={{ color: 'var(--text-muted)', fontSize: 10 }}>~</span>
+          <span style={{ color: 'var(--text-muted)', fontSize: 'var(--fs-10)' }}>~</span>
           <input
             readOnly value={parts[1] || ''} onClick={openPicker}
             placeholder="종료일" style={{ ...style, cursor: 'pointer', caretColor: 'transparent', flex: 1 }}
@@ -152,37 +152,37 @@ const CalendarPicker: React.FC<Props> = ({ value, onChange, style, placeholder, 
       )}
       {show && (
         <div style={{
-          position: 'absolute', top: '100%', ...(align === 'right' ? { right: 0 } : { left: 0 }), zIndex: 200, marginTop: 4,
-          background: '#fff', borderRadius: 12, padding: '16px 14px',
-          boxShadow: '0 6px 24px rgba(0,0,0,0.13)', border: '1px solid #E7E7ED',
+          position: 'absolute', top: '100%', ...(align === 'right' ? { right: 0 } : { left: 0 }), zIndex: 200, marginTop: 'var(--sp-4)',
+          background: 'var(--surface)', borderRadius: 'var(--r-12)', padding: 'var(--sp-16) var(--sp-14)',
+          boxShadow: '0 6px 24px rgba(0,0,0,0.13)', border: '1px solid var(--border)',
           width: 268, userSelect: 'none', fontFamily: 'inherit'
         }}>
           {/* 월 네비 — 가운데 "YYYY년 M월"을 누르면 연/월 그리드로 바로 점프 */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-            <button onClick={prevM} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 13, color: '#6B7280', padding: '2px 8px', lineHeight: 1 }}>{'<'}</button>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'var(--sp-10)' }}>
+            <button onClick={prevM} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 'var(--fs-13)', color: 'var(--text-muted)', padding: 'var(--sp-2) var(--sp-8)', lineHeight: 1 }}>{'<'}</button>
             <button onClick={e => { e.stopPropagation(); setYmMode(m => !m); }}
-              style={{ fontWeight: 700, fontSize: 11, color: '#1a1a2e', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit', padding: '4px 8px', borderRadius: 8 }}>
+              style={{ fontWeight: 700, fontSize: 'var(--fs-11)', color: 'var(--dark)', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit', padding: 'var(--sp-4) var(--sp-8)', borderRadius: 'var(--r-8)' }}>
               {vy}년 {vm + 1}월 ▾
             </button>
-            <button onClick={nextM} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 13, color: '#6B7280', padding: '2px 8px', lineHeight: 1 }}>{'>'}</button>
+            <button onClick={nextM} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 'var(--fs-13)', color: 'var(--text-muted)', padding: 'var(--sp-2) var(--sp-8)', lineHeight: 1 }}>{'>'}</button>
           </div>
 
           {ymMode ? (
             <>
               {/* 연도 그리드 */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 4, marginBottom: 10 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 'var(--sp-4)', marginBottom: 'var(--sp-10)' }}>
                 {yearOptions.map(y => (
                   <button key={y} onClick={e => { e.stopPropagation(); setVy(y); }}
-                    style={{ padding: '7px 4px', borderRadius: 10, border: 'none', cursor: 'pointer', fontSize: 10, fontWeight: y === vy ? 700 : 400, background: y === vy ? '#2A6EF0' : '#f3f4f6', color: y === vy ? '#fff' : '#374151', fontFamily: 'inherit' }}>
+                    style={{ padding: 'var(--sp-7) var(--sp-4)', borderRadius: 'var(--r-10)', border: 'none', cursor: 'pointer', fontSize: 'var(--fs-10)', fontWeight: y === vy ? 700 : 400, background: y === vy ? 'var(--primary)' : 'var(--gray-100)', color: y === vy ? 'var(--surface)' : 'var(--gray-700)', fontFamily: 'inherit' }}>
                     {y}
                   </button>
                 ))}
               </div>
               {/* 월 그리드 */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 4 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 'var(--sp-4)' }}>
                 {Array.from({ length: 12 }, (_, i) => i).map(m => (
                   <button key={m} onClick={e => { e.stopPropagation(); setVm(m); setYmMode(false); }}
-                    style={{ padding: '8px 0', borderRadius: 10, border: 'none', cursor: 'pointer', fontSize: 10, fontWeight: m === vm ? 700 : 400, background: m === vm ? '#2A6EF0' : '#f3f4f6', color: m === vm ? '#fff' : '#374151', fontFamily: 'inherit' }}>
+                    style={{ padding: 'var(--sp-8) 0', borderRadius: 'var(--r-10)', border: 'none', cursor: 'pointer', fontSize: 'var(--fs-10)', fontWeight: m === vm ? 700 : 400, background: m === vm ? 'var(--primary)' : 'var(--gray-100)', color: m === vm ? 'var(--surface)' : 'var(--gray-700)', fontFamily: 'inherit' }}>
                     {m + 1}월
                   </button>
                 ))}
@@ -191,9 +191,9 @@ const CalendarPicker: React.FC<Props> = ({ value, onChange, style, placeholder, 
           ) : (
             <>
               {/* 요일 헤더 */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', marginBottom: 4 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', marginBottom: 'var(--sp-4)' }}>
                 {DAYS.map((d, i) => (
-                  <div key={d} style={{ textAlign: 'center', fontSize: 9, fontWeight: 600, color: i === 0 ? '#ef4444' : i === 6 ? '#2A6EF0' : '#9CA3AF', padding: '3px 0' }}>{d}</div>
+                  <div key={d} style={{ textAlign: 'center', fontSize: 'var(--fs-9)', fontWeight: 600, color: i === 0 ? 'var(--danger)' : i === 6 ? 'var(--primary)' : 'var(--text-light)', padding: 'var(--sp-3) 0' }}>{d}</div>
                 ))}
               </div>
               {/* 날짜 그리드 */}
@@ -207,12 +207,12 @@ const CalendarPicker: React.FC<Props> = ({ value, onChange, style, placeholder, 
                   const isTod = st === 'today';
                   return (
                     <div key={day} onClick={() => handleDay(day)}
-                      style={{ textAlign: 'center', cursor: 'pointer', padding: '2px 0', background: inRange ? '#EBF2FF' : 'transparent' }}>
+                      style={{ textAlign: 'center', cursor: 'pointer', padding: 'var(--sp-2) 0', background: inRange ? 'var(--accent-light)' : 'transparent' }}>
                       <span style={{
                         display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                        width: 30, height: 30, borderRadius: '50%', fontSize: 10,
-                        background: filled ? '#2A6EF0' : isTod ? '#DBEAFE' : 'transparent',
-                        color: filled ? '#fff' : isTod ? '#2A6EF0' : '#374151',
+                        width: 30, height: 30, borderRadius: '50%', fontSize: 'var(--fs-10)',
+                        background: filled ? 'var(--primary)' : isTod ? 'var(--blue-100)' : 'transparent',
+                        color: filled ? 'var(--surface)' : isTod ? 'var(--primary)' : 'var(--gray-700)',
                         fontWeight: filled || isTod ? 700 : 400,
                       }}>{day}</span>
                     </div>
@@ -222,12 +222,12 @@ const CalendarPicker: React.FC<Props> = ({ value, onChange, style, placeholder, 
             </>
           )}
           {/* 하단 */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 10, paddingTop: 10, borderTop: '1px solid #F3F4F6' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'var(--sp-10)', paddingTop: 'var(--sp-10)', borderTop: '1px solid var(--gray-100)' }}>
             {picking
-              ? <span style={{ fontSize: 9, color: '#2A6EF0' }}>종료일을 선택하세요</span>
+              ? <span style={{ fontSize: 'var(--fs-9)', color: 'var(--primary)' }}>종료일을 선택하세요</span>
               : <span />}
             <button onClick={() => { onChange(''); setStart(null); setEnd(null); setPicking(false); }}
-              style={{ background: 'none', border: '1px solid #E7E7ED', borderRadius: 6, padding: '4px 10px', fontSize: 9, cursor: 'pointer', color: '#6B7280', fontFamily: 'inherit' }}>
+              style={{ background: 'none', border: '1px solid var(--border)', borderRadius: 'var(--r-6)', padding: 'var(--sp-4) var(--sp-10)', fontSize: 'var(--fs-9)', cursor: 'pointer', color: 'var(--text-muted)', fontFamily: 'inherit' }}>
               초기화
             </button>
           </div>
