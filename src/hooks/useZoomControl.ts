@@ -1,48 +1,31 @@
-import { useEffect, useRef } from 'react';
-import { zoomSet, zoomGet } from '../lib/storage';
+import { useEffect } from 'react';
+import { zoomSet } from '../lib/storage';
 
-const MIN_ZOOM = 0.7;
-const MAX_ZOOM = 2;
-const STEP = 0.1;
 const STORAGE_KEY = 'app-zoom';
 
-// Ctrl(+Cmd) + '+'/'-'/'0' 또는 Ctrl+휠로 Electron 네이티브 줌 조절 (레이아웃까지 다시 계산되어 화면을 꽉 채움)
+export const ZOOM_OPTIONS = [0.8, 0.9, 1, 1.1, 1.25, 1.5];
+
+export function getSavedZoom(): number {
+  const saved = parseFloat(localStorage.getItem(STORAGE_KEY) || '');
+  // 예전 Ctrl+휠로 저장된 선택지 밖의 값(1.3 등)은 기본 배율로 되돌림
+  return ZOOM_OPTIONS.includes(saved) ? saved : 1;
+}
+
+// 설정 화면에서 고른 배율 적용 (Electron 네이티브 줌 — 레이아웃까지 다시 계산되어 화면을 꽉 채움)
+export async function applyZoom(z: number) {
+  const applied = await zoomSet(z);
+  localStorage.setItem(STORAGE_KEY, String(applied ?? z));
+}
+
+// 실행 시 저장된 배율 적용 + Ctrl+휠 확대/축소 차단 (Ctrl +/-/0 단축키는 main.js에서 차단)
 export function useZoomControl() {
-  const zoomRef = useRef(1);
-
   useEffect(() => {
-    const apply = async (z: number) => {
-      const clamped = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.round(z * 100) / 100));
-      zoomRef.current = clamped;
-      const applied = await zoomSet(clamped);
-      if (applied != null) zoomRef.current = applied;
-      localStorage.setItem(STORAGE_KEY, String(zoomRef.current));
-    };
-
-    (async () => {
-      const saved = parseFloat(localStorage.getItem(STORAGE_KEY) || '');
-      if (!isNaN(saved)) await apply(saved);
-      else zoomRef.current = await zoomGet();
-    })();
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (!(e.ctrlKey || e.metaKey)) return;
-      if (e.key === '=' || e.key === '+') { e.preventDefault(); apply(zoomRef.current + STEP); }
-      else if (e.key === '-') { e.preventDefault(); apply(zoomRef.current - STEP); }
-      else if (e.key === '0') { e.preventDefault(); apply(1); }
-    };
+    applyZoom(getSavedZoom());
 
     const onWheel = (e: WheelEvent) => {
-      if (!(e.ctrlKey || e.metaKey)) return;
-      e.preventDefault();
-      apply(zoomRef.current + (e.deltaY < 0 ? STEP : -STEP));
+      if (e.ctrlKey || e.metaKey) e.preventDefault();
     };
-
-    window.addEventListener('keydown', onKeyDown);
     window.addEventListener('wheel', onWheel, { passive: false });
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('wheel', onWheel);
-    };
+    return () => window.removeEventListener('wheel', onWheel);
   }, []);
 }

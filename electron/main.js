@@ -220,6 +220,12 @@ function createWindow() {
     win.loadFile(path.join(__dirname, '../dist/index.html'));
   }
 
+  // 배율은 설정 화면에서만 바꾸도록 Ctrl(+Cmd) + '+'/'-'/'0' 확대/축소 단축키와 핀치 줌 차단
+  win.webContents.on('before-input-event', (event, input) => {
+    if ((input.control || input.meta) && ['+', '=', '-', '_', '0'].includes(input.key)) event.preventDefault();
+  });
+  win.webContents.setVisualZoomLevelLimits(1, 1);
+
   win.once('ready-to-show', () => win.show());
 }
 
