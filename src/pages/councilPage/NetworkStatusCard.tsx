@@ -60,7 +60,8 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
         <div onClick={() => setShowTaxonomy(v => !v)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', marginBottom: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
-            <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>{showTaxonomy ? '소분류 관리' : '네트워크 실적 현황'}</span>
+            <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>{showTaxonomy ? '소분류 관리' : '이번 달 네트워크 실적 (자동 집계)'}</span>
+            {!showTaxonomy && <span style={{ fontSize: 8.5, color: 'var(--text-muted)' }}>협의회를 등록하면 자동으로 세어집니다</span>}
           </div>
           <span style={{ fontSize: 8.5, color: 'var(--text-muted)' }}>{showTaxonomy ? '◂ 실적 현황 보기' : '소분류 관리 ▸'}</span>
         </div>

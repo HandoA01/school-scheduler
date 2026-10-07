@@ -4,7 +4,7 @@ import type { TeacherRosterEntry } from '../types';
 // 학년도·학년·반별 담임교사 명단을 편집하는 공용 표.
 // 설정 화면과 처음 설정(온보딩)에서 같이 쓴다.
 // 명단은 학교(사용자) 공용이라 한 곳에서 고치면 다른 화면에도 바로 반영된다.
-// 학년도마다 학년별 열(3개씩 한 줄 — 초등은 1~3 / 4~6 두 줄)로 보여주고,
+// 드롭다운에서 고른 학년도를 학년별 열(3개씩 한 줄 — 초등은 1~3 / 4~6 두 줄)로 보여주고,
 // 학년마다 '+ 추가'를 누르면 다음 반이 자동으로 생긴다.
 
 interface Props {
@@ -18,8 +18,6 @@ interface Props {
   fontSize?: number;
   /** 가운데 정렬된 화면용 (온보딩) */
   centered?: boolean;
-  /** 중복 연도처럼 알려줄 일이 있을 때. 없으면 아래에 문구로 보여준다 */
-  onNotify?: (message: string) => void;
 }
 
 const cellS: React.CSSProperties = { padding: '4px 6px', border: '1px solid #E7E7ED', textAlign: 'center', color: 'var(--text)' };
@@ -35,28 +33,15 @@ const delBtnS: React.CSSProperties = {
   border: 'none', background: 'transparent', cursor: 'pointer', color: '#9aa3b2', padding: '0 2px', fontFamily: 'inherit', lineHeight: 1,
 };
 
-const TeacherRosterEditor: React.FC<Props> = ({ roster, onUpsert, onDelete, defaultYear, gradeCount = 3, fontSize = 10, centered = false, onNotify }) => {
-  const [warn, setWarn] = useState('');
-  const [newYear, setNewYear] = useState('');
-  const [extraYears, setExtraYears] = useState<number[]>([]);
-
+const TeacherRosterEditor: React.FC<Props> = ({ roster, onUpsert, onDelete, defaultYear, gradeCount = 3, fontSize = 10, centered = false }) => {
   const baseYear = defaultYear ?? new Date().getFullYear();
-  const years = Array.from(new Set([baseYear, ...roster.map(e => e.year), ...extraYears])).sort((a, b) => b - a);
+  const [year, setYear] = useState(baseYear);
+
+  // 다음 학년도 ~ 3년 전 + 명단에 이미 있는 연도를 드롭다운으로 고른다
+  const years = Array.from(new Set([baseYear + 1, baseYear, baseYear - 1, baseYear - 2, baseYear - 3, ...roster.map(e => e.year)])).sort((a, b) => b - a);
   const maxGrade = Math.max(gradeCount, ...roster.map(e => e.grade));
   const gradeRows: number[][] = [];
   for (let g = 1; g <= maxGrade; g += 3) gradeRows.push([g, g + 1, g + 2].filter(x => x <= maxGrade));
-
-  const notify = (msg: string) => {
-    if (onNotify) onNotify(msg); else { setWarn(msg); window.setTimeout(() => setWarn(''), 2500); }
-  };
-
-  const addYear = () => {
-    const y = Number(newYear);
-    if (!y) return;
-    if (years.includes(y)) { notify(`${y}학년도는 이미 있습니다.`); return; }
-    setExtraYears(p => [...p, y]);
-    setNewYear('');
-  };
 
   // 등록된 반이 없는 학년은 1반 칸을 빈 채로 보여준다 (이름을 적으면 그때 저장)
   const classesOf = (y: number, g: number) => {
@@ -104,28 +89,17 @@ const TeacherRosterEditor: React.FC<Props> = ({ roster, onUpsert, onDelete, defa
 
   return (
     <div style={centered ? { display: 'inline-flex', flexDirection: 'column' } : undefined}>
-      <div style={{ display: 'flex', gap: 5, justifyContent: 'flex-end', marginBottom: 12 }}>
-        <input value={newYear} onChange={e => setNewYear(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') addYear(); }}
-          placeholder="연도" inputMode="numeric" style={{ ...inputS(fontSize), width: 68 }} />
-        <button type="button" onClick={addYear} style={{ ...addBtnS, fontSize }}>+ 추가</button>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
+        <select value={year} onChange={e => setYear(Number(e.target.value))} style={{ ...inputS(fontSize), cursor: 'pointer' }}>
+          {years.map(y => <option key={y} value={y}>{y} 학년도</option>)}
+        </select>
       </div>
 
-      {years.map(y => (
-        <div key={y} style={{ marginBottom: 18 }}>
-          <div style={{ background: '#F4F6FA', border: '1px solid #E7E7ED', borderRadius: 8, padding: '6px 0', textAlign: 'center', fontSize: fontSize + 1, fontWeight: 700, color: 'var(--text)', marginBottom: 10 }}>
-            {y} 학년도
-          </div>
-          {gradeRows.map(row => (
-            <div key={row[0]} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', marginBottom: 10, justifyContent: centered ? 'center' : undefined }}>
-              {row.map(g => gradeTable(y, g))}
-            </div>
-          ))}
+      {gradeRows.map(row => (
+        <div key={row[0]} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', marginBottom: 10, justifyContent: centered ? 'center' : undefined }}>
+          {row.map(g => gradeTable(year, g))}
         </div>
       ))}
-
-      {warn && (
-        <div style={{ marginTop: 8, fontSize: 8.5, color: '#d97706', textAlign: centered ? 'center' : 'left' }}>{warn}</div>
-      )}
     </div>
   );
 };
