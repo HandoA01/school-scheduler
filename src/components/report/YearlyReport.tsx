@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { C_ALT, thS, tdS, EmptyTd, SectionTitle, PdfSaveButton, type ReportProps } from './report/reportUtils';
-import { useStudentStats } from '../lib/studentStats';
+import { C_ALT, thS, tdS, EmptyTd, SectionTitle, PdfSaveButton, type ReportProps } from './reportUtils';
+import { useStudentStats } from '../../lib/studentStats';
 
 // 부가설명 토글 버튼 + 메모창
 const MemoToggle: React.FC = () => {

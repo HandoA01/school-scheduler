@@ -1,7 +1,7 @@
 import React from 'react';
 import { FileText, Upload } from 'lucide-react';
-import CalendarPicker from '../../components/CalendarPicker';
-import RemoveButton from '../../components/RemoveButton';
+import CalendarPicker from '../../components/ui/CalendarPicker';
+import RemoveButton from '../../components/ui/RemoveButton';
 import {
   COUNCIL_MAJOR_OPTIONS, COUNCIL_MAJOR_LABELS, COUNCIL_MIDDLE_OPTIONS,
   COUNCIL_METHOD_OPTIONS, COUNCIL_MEETING_TYPE_OPTIONS, COUNCIL_RESULT_OPTIONS,

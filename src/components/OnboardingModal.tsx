@@ -3,8 +3,8 @@ import { auth } from '../firebase';
 import { loadTeacherRoster, upsertTeacherRosterEntry, deleteTeacherRosterEntry } from '../lib/teacherRoster';
 import { gradeCountOf } from '../lib/normalize';
 import { loadSchoolStats, upsertSchoolStats, findSchoolStats } from '../lib/schoolStats';
-import TeacherRosterEditor from './TeacherRosterEditor';
-import ActionButton from './ActionButton';
+import TeacherRosterEditor from './teacher/TeacherRosterEditor';
+import ActionButton from './ui/ActionButton';
 import type { TeacherRosterEntry } from '../types';
 
 interface Props {

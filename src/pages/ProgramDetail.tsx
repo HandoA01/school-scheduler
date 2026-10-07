@@ -5,9 +5,9 @@ import { auth } from '../firebase';
 import type { Student } from '../types';
 import { CATEGORIES, EMPTY_FORM, EMPTY_COUNCIL, isWelfare } from '../constants/program';
 import type { ProgramRecord, ProgramFile, AdultParticipant, CouncilRecord } from '../constants/program';
-import AttendanceModal from '../components/AttendanceModal';
-import CouncilModal from '../components/CouncilModal';
-import ActionButton from '../components/ActionButton';
+import AttendanceModal from '../components/program/AttendanceModal';
+import CouncilModal from '../components/program/CouncilModal';
+import ActionButton from '../components/ui/ActionButton';
 import { FileUploadField } from './programDetail/common';
 import ProgramSidebar from './programDetail/ProgramSidebar';
 import BasicInfoBudgetCard from './programDetail/BasicInfoBudgetCard';
@@ -16,7 +16,7 @@ import ParticipantsPanel from './programDetail/ParticipantsPanel';
 import StudentDetail from './StudentDetail';
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 import type { FullStudent } from './studentDetail/common';
-import ConfirmDialog from '../components/ConfirmDialog';
+import ConfirmDialog from '../components/ui/ConfirmDialog';
 
 interface Props {
   programs: ProgramRecord[];

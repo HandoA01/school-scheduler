@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Search } from 'lucide-react';
-import RangePicker from '../RangePicker';
-import LabelBox from '../LabelBox';
-import ActionButton from '../ActionButton';
+import RangePicker from '../ui/RangePicker';
+import LabelBox from '../ui/LabelBox';
+import ActionButton from '../ui/ActionButton';
 import { CheckBtn, SearchInput } from '../search/SearchControls';
 import { RESOURCE_CATEGORIES, type ResourceCategoryId } from '../../constants/resource';
 import type { DateRange } from '../../types';

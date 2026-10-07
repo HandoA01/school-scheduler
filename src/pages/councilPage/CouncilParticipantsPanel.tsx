@@ -3,10 +3,10 @@ import { User } from 'lucide-react';
 import type { Student } from '../../types';
 import type { AdultParticipant } from '../../constants/program';
 import { isWelfare } from '../../constants/program';
-import ActionButton from '../../components/ActionButton';
-import RemoveButton from '../../components/RemoveButton';
+import ActionButton from '../../components/ui/ActionButton';
+import RemoveButton from '../../components/ui/RemoveButton';
 import StudentSearchAdd from '../../components/student/StudentSearchAdd';
-import type { FullStudent } from '../../pages/studentDetail/common';
+import type { FullStudent } from '../studentDetail/common';
 import { inputS } from './common';
 
 interface CouncilParticipantsPanelProps {

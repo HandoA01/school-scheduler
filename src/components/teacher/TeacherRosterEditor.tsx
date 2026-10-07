@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import type { TeacherRosterEntry } from '../types';
+import type { TeacherRosterEntry } from '../../types';
 
 // 학년도·학년·반별 담임교사 명단을 편집하는 공용 표.
 // 설정 화면과 처음 설정(온보딩)에서 같이 쓴다.

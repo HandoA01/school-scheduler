@@ -4,9 +4,9 @@ import { readData, writeData } from '../../lib/storage';
 import { EMPTY_GRADE_INFO } from '../../constants/student';
 import { EMPTY_NEW_STUDENT } from '../../pages/StudentDetail';
 import { CheckCell, thL, tdL, type FullStudent } from '../../pages/studentDetail/common';
-import ActionButton from '../ActionButton';
-import Modal from '../Modal';
-import ConfirmDialog from '../ConfirmDialog';
+import ActionButton from '../ui/ActionButton';
+import Modal from '../ui/Modal';
+import ConfirmDialog from '../ui/ConfirmDialog';
 
 // 상담기록·프로그램 출석부에서 명단에 없는 학생을 빠르게 추가하는 작은 팝업.
 // 이름/학년/반/번호/성별/학생자격만 받고, 세부정보는 나중에 학생명단에서 채운다.

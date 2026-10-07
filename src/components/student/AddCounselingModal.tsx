@@ -7,10 +7,10 @@ import {
   COUNSELING_TYPE_OPTIONS, TYPE_DETAIL_PARENT, COUNSELING_TYPE_DETAIL_OPTIONS,
   PERIOD_OPTIONS, PERIOD_CUSTOM,
 } from '../../constants/counseling';
-import CalendarPicker from '../CalendarPicker';
-import ActionButton from '../ActionButton';
-import Modal from '../Modal';
-import ConfirmDialog from '../ConfirmDialog';
+import CalendarPicker from '../ui/CalendarPicker';
+import ActionButton from '../ui/ActionButton';
+import Modal from '../ui/Modal';
+import ConfirmDialog from '../ui/ConfirmDialog';
 import StudentSearchAdd from './StudentSearchAdd';
 
 interface Props {

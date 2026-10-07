@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { X, Trash2 } from 'lucide-react';
-import { useScheduleStore } from '../store/scheduleStore';
-import { auth } from '../firebase';
-import { Category } from '../types';
-import ConfirmDialog from './ConfirmDialog';
+import { useScheduleStore } from '../../store/scheduleStore';
+import { auth } from '../../firebase';
+import { Category } from '../../types';
+import ConfirmDialog from '../ui/ConfirmDialog';
 
 interface SchedulePanelProps {
   date: string | null;

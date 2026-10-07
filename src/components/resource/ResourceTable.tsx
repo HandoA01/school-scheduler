@@ -1,8 +1,8 @@
 import React from 'react';
 import { RESOURCE_CATEGORIES, type ResourceRecord } from '../../constants/resource';
 import { Tooltip } from '../../pages/studentDetail/common';
-import ToggleSwitch from '../ToggleSwitch';
-import ActionButton from '../ActionButton';
+import ToggleSwitch from '../ui/ToggleSwitch';
+import ActionButton from '../ui/ActionButton';
 
 const ROW_H = 40;
 

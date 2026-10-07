@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { C_BORDER, C_ALT, thS, tdS, EmptyTd, SectionTitle, PdfSaveButton, type ReportProps } from './report/reportUtils';
-import { useStudentStats } from '../lib/studentStats';
+import { C_BORDER, C_ALT, thS, tdS, EmptyTd, SectionTitle, PdfSaveButton, type ReportProps } from './reportUtils';
+import { useStudentStats } from '../../lib/studentStats';
 
 export const MonthlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, dateRange }) => {
   const printRef = useRef<HTMLDivElement>(null);

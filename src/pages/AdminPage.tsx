@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { db } from '../firebase';
 import { collection, getDocs, updateDoc, deleteDoc, doc } from 'firebase/firestore';
-import ActionButton from '../components/ActionButton';
+import ActionButton from '../components/ui/ActionButton';
 import {
   listAllPendingClaims, listPendingApprovals, listCompletedHandovers,
   approveHandover, rejectHandover, type HandoverRecord,
@@ -11,8 +11,8 @@ import { isEffectivelyApproved, daysLeft, type UserRecord } from './admin/adminL
 import UsersSection from './admin/UsersSection';
 import HandoverSection from './admin/HandoverSection';
 import DeletionSection from './admin/DeletionSection';
-import PageTitle from '../components/PageTitle';
-import ConfirmDialog from '../components/ConfirmDialog';
+import PageTitle from '../components/ui/PageTitle';
+import ConfirmDialog from '../components/ui/ConfirmDialog';
 
 type Tab = 'pending' | 'approved' | 'handoverRequests' | 'handoverCompleted' | 'deletion';
 

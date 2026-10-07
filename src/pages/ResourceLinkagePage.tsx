@@ -5,11 +5,11 @@ import type { Student } from '../types';
 import { EMPTY_RESOURCE_FORM, SERVICE_CATEGORY_OPTIONS, type ResourceRecord, type ResourceCategoryId } from '../constants/resource';
 import { computeResourceStats, computeServiceCategoryCounts } from '../lib/resourceStats';
 import { byGradeClsNumName } from '../lib/sortOrder';
-import PageTitle from '../components/PageTitle';
+import PageTitle from '../components/ui/PageTitle';
 import ResourceFilters from '../components/resource/ResourceFilters';
 import ResourceTable from '../components/resource/ResourceTable';
 import ResourceModal from '../components/resource/ResourceModal';
-import ConfirmDialog from '../components/ConfirmDialog';
+import ConfirmDialog from '../components/ui/ConfirmDialog';
 
 const statTh: React.CSSProperties = {
   padding: '8px 12px', background: '#F4F6FA', border: '1px solid #E7E7ED',

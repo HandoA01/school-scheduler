@@ -10,7 +10,7 @@ import { doc, setDoc, getDoc } from "firebase/firestore";
 import { normalizeSchool } from "./lib/normalize";
 import { getAutoLogin, setAutoLogin, applyAutoLoginPersistence } from "./lib/autoLogin";
 import boksilLogo from "./assets/boksil_logo.svg";
-import ConfirmDialog from "./components/ConfirmDialog";
+import ConfirmDialog from "./components/ui/ConfirmDialog";
 import RegionSelect from "./components/RegionSelect";
 
 type Page = "login" | "signup" | "reset";

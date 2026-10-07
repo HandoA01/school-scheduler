@@ -1,11 +1,11 @@
 import React, { useState, useMemo, useRef } from 'react';
-import type { Student } from '../types';
-import { CATEGORIES } from '../constants/program';
-import type { ProgramRecord, InstructorLogRow } from '../constants/program';
-import ActionButton from './ActionButton';
-import Modal from './Modal';
-import ConfirmDialog from './ConfirmDialog';
-import { printSection } from '../lib/print';
+import type { Student } from '../../types';
+import { CATEGORIES } from '../../constants/program';
+import type { ProgramRecord, InstructorLogRow } from '../../constants/program';
+import ActionButton from '../ui/ActionButton';
+import Modal from '../ui/Modal';
+import ConfirmDialog from '../ui/ConfirmDialog';
+import { printSection } from '../../lib/print';
 
 interface Props {
   draft: ProgramRecord;

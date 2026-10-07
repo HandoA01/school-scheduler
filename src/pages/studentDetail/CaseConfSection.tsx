@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { User } from 'lucide-react';
-import ActionButton from '../../components/ActionButton';
-import RemoveButton from '../../components/RemoveButton';
+import ActionButton from '../../components/ui/ActionButton';
+import RemoveButton from '../../components/ui/RemoveButton';
 import StudentSearchAdd from '../../components/student/StudentSearchAdd';
 import type { CaseConferenceRecord } from '../../types';
 import type { FullStudent } from './common';

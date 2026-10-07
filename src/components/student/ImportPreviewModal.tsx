@@ -1,6 +1,6 @@
 import React from 'react';
-import ActionButton from '../ActionButton';
-import Modal from '../Modal';
+import ActionButton from '../ui/ActionButton';
+import Modal from '../ui/Modal';
 import { computeHouseholdQualLabel } from '../../lib/householdQual';
 import type { ParsedStudent, PromotionRow } from '../../lib/importStudentExcel';
 

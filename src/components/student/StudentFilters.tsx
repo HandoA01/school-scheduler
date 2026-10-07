@@ -1,5 +1,5 @@
 import React from 'react';
-import LabelBox from '../LabelBox';
+import LabelBox from '../ui/LabelBox';
 import { CheckBtn, SearchInput } from '../search/SearchControls';
 import { MANAGE_TYPE_OPTIONS } from '../../constants/student';
 

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import ActionButton from '../../components/ActionButton';
-import RemoveButton from '../../components/RemoveButton';
+import ActionButton from '../../components/ui/ActionButton';
+import RemoveButton from '../../components/ui/RemoveButton';
 import type { MonitoringRecord } from '../../types';
 import { cardS, CardTitle, thL, tdL, grayBoxS } from './common';
 

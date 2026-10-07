@@ -1,5 +1,5 @@
 import React from 'react';
-import ActionButton from '../../components/ActionButton';
+import ActionButton from '../../components/ui/ActionButton';
 import { s } from './adminStyles';
 import type { UserRecord } from './adminLogic';
 import type { HandoverRecord } from '../../lib/handover';

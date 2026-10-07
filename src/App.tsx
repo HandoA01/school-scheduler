@@ -18,7 +18,7 @@ import RegionResourcePage from "./pages/RegionResourcePage";
 import WelfareServiceStatusPage from "./pages/WelfareServiceStatusPage";
 import { useScheduleStore } from "./store/scheduleStore";
 import { useNavGuard, isNavBlocked } from "./store/navGuardStore";
-import ConfirmDialog from "./components/ConfirmDialog";
+import ConfirmDialog from "./components/ui/ConfirmDialog";
 import { useZoomControl } from "./hooks/useZoomControl";
 import { completeApprovedHandovers, activateDueHandovers } from "./lib/handover";
 import { migrateWelfareServiceData } from "./lib/welfareServiceItems";

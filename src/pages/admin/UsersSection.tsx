@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import ActionButton from '../../components/ActionButton';
+import ActionButton from '../../components/ui/ActionButton';
 import { s } from './adminStyles';
 import { daysLeft, sortBySchoolThenName, type UserRecord } from './adminLogic';
 import { todayDateInput } from '../../lib/date';
