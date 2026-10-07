@@ -7,6 +7,7 @@ import { readData, writeData } from '../lib/storage';
 import { computeStudentStats } from '../lib/studentStats';
 import { computeHouseholdQualLabel } from '../lib/householdQual';
 import { byGradeClsNumName } from '../lib/sortOrder';
+import { gradeCountOf } from '../lib/normalize';
 import { printSections } from '../lib/print';
 import { parseStudentWorkbook, parsePromotionWorkbook, detectWorkbookKind, buildStudentExportRows, type ParsedStudent } from '../lib/importStudentExcel';
 import { auth } from '../firebase';
@@ -87,9 +88,10 @@ const StatCard: React.FC<{ label: string; value: number; sub?: number; minWidth?
 
 interface Props {
   onNavigateToHomeVisit?: (recordId: string) => void;
+  school?: string;
 }
 
-const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
+const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit, school = '' }) => {
   const [students, setStudents]       = useState<Student[]>([]);
   const [programParticipants, setProgramParticipants] = useState<Record<string, number>>({});
   const [lastHomeVisit, setLastHomeVisit] = useState<Record<string, string>>({});
@@ -533,7 +535,7 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit }) => {
             {filtersOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
           </button>
         }>
-          <StudentFilters filters={filters} onChange={patch => setFilters(f => ({ ...f, ...patch }))} showAdvanced={filtersOpen} />
+          <StudentFilters filters={filters} onChange={patch => setFilters(f => ({ ...f, ...patch }))} showAdvanced={filtersOpen} gradeCount={gradeCountOf(school)} />
         </SectionCard>
       </div>
 

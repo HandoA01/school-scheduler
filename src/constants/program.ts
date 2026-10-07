@@ -175,5 +175,5 @@ export const isExpiredFromList = (operationPeriod: string): boolean => {
   return nowYM > endYM;
 };
 
-// 대상(법정/중위60 이하) vs 일반(학교장·잠재적 등 비법정) — 학생자격 체크박스 기준
-export const isWelfare = (s: Student) => isLegallyQualified(s);
+// 대상(법정/중위60 이하 + 학교장 추천) vs 일반(잠재적 등 비법정) — 학생자격 체크박스 기준
+export const isWelfare = (s: Student) => isLegallyQualified(s) || !!s.welfare_학교장;

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { auth } from '../firebase';
-import { loadTeacherRoster, upsertTeacherRosterEntry } from '../lib/teacherRoster';
+import { loadTeacherRoster, upsertTeacherRosterEntry, deleteTeacherRosterEntry } from '../lib/teacherRoster';
+import { gradeCountOf } from '../lib/normalize';
 import { loadSchoolStats, upsertSchoolStats, findSchoolStats } from '../lib/schoolStats';
 import TeacherRosterEditor from './TeacherRosterEditor';
 import ActionButton from './ActionButton';
@@ -9,6 +10,7 @@ import type { TeacherRosterEntry } from '../types';
 interface Props {
   /** 마지막 단계까지 마쳤을 때 (다시 띄우지 않도록 기록) */
   onDone: () => void;
+  school: string;
 }
 
 const STEPS = ['담임교사 명단', '학생 수', '시작하기'];
@@ -23,7 +25,7 @@ const labelS: React.CSSProperties = {
   fontSize: 8.5, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6, display: 'block', textAlign: 'center',
 };
 
-const OnboardingModal: React.FC<Props> = ({ onDone }) => {
+const OnboardingModal: React.FC<Props> = ({ onDone, school }) => {
   const [step, setStep] = useState(0);
   const [roster, setRoster] = useState<TeacherRosterEntry[]>([]);
   const [year, setYear] = useState(thisYear);
@@ -31,7 +33,6 @@ const OnboardingModal: React.FC<Props> = ({ onDone }) => {
   const [male, setMale] = useState('');
   const [female, setFemale] = useState('');
   const [saving, setSaving] = useState(false);
-  const [rosterAlert, setRosterAlert] = useState('');
 
   useEffect(() => {
     const uid = auth.currentUser?.uid;
@@ -47,6 +48,11 @@ const OnboardingModal: React.FC<Props> = ({ onDone }) => {
     const uid = auth.currentUser?.uid;
     if (!uid) return;
     setRoster(await upsertTeacherRosterEntry(uid, y, grade, cls, teacher));
+  };
+  const handleDeleteRoster = async (y: number, grade: number, cls: number) => {
+    const uid = auth.currentUser?.uid;
+    if (!uid) return;
+    setRoster(await deleteTeacherRosterEntry(uid, y, grade, cls));
   };
 
   // 남+여를 적으면 전교생은 자동으로 채워둔다 (직접 고쳐도 됨)
@@ -79,15 +85,6 @@ const OnboardingModal: React.FC<Props> = ({ onDone }) => {
 
   return (
     <>
-    {rosterAlert && (
-      <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.35)', zIndex: 2100, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <div style={{ background: '#fff', borderRadius: 14, padding: '22px 26px', maxWidth: 360, textAlign: 'center', boxShadow: '0 16px 40px rgba(0,0,0,0.24)' }}>
-          <div style={{ fontSize: 11, fontWeight: 700, marginBottom: 8 }}>담임교사 명단</div>
-          <div style={{ fontSize: 9.5, color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: 16 }}>{rosterAlert}</div>
-          <ActionButton variant="primary" onClick={() => setRosterAlert('')}>확인</ActionButton>
-        </div>
-      </div>
-    )}
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.5)', zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
       <div style={{
         background: '#fff', borderRadius: 18, width: '100%', maxWidth: 860, maxHeight: '88vh',
@@ -127,7 +124,8 @@ const OnboardingModal: React.FC<Props> = ({ onDone }) => {
               {/* 내용 크기만큼만 차지하게 해서, 표가 커져도 그 기준으로 가운데에 놓이게 한다 */}
               <div style={{ display: 'flex', justifyContent: 'center', overflowX: 'auto' }}>
                 <div style={{ display: 'inline-block', minWidth: 0 }}>
-                  <TeacherRosterEditor roster={roster} onUpsert={handleUpsertRoster} defaultYear={thisYear} centered onNotify={setRosterAlert} />
+                  <TeacherRosterEditor roster={roster} onUpsert={handleUpsertRoster} onDelete={handleDeleteRoster}
+                    defaultYear={thisYear} gradeCount={gradeCountOf(school)} centered />
                 </div>
               </div>
             </>

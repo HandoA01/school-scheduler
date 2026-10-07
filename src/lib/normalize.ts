@@ -6,6 +6,11 @@ export function normalizeSchool(school: string): string {
   return `${noSpaces}학교`;
 }
 
+// 초등학교는 6학년, 그 외(중·고)는 3학년까지 — 학교명("OO초", "OO초등학교")으로 판단
+export function gradeCountOf(school: string): number {
+  return /초(등)?학교$/.test(normalizeSchool(school)) ? 6 : 3;
+}
+
 // 지역 공유자원처럼 같은 시(지역) 사용자끼리 데이터를 공유할 때, 공백 차이로 다른 그룹으로
 // 갈라지지 않도록 저장/조회 양쪽에서 항상 이 함수를 거친 값으로 비교한다.
 export function normalizeRegion(region: string): string {
