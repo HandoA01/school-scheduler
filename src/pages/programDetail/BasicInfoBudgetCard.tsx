@@ -1,7 +1,7 @@
 import React from 'react';
 import { CATEGORIES, DIVISION_OPTIONS } from '../../constants/program';
 import type { ProgramRecord } from '../../constants/program';
-import CalendarPicker from '../../components/CalendarPicker';
+import CalendarPicker from '../../components/ui/CalendarPicker';
 import { inputS, labelS, fieldBox, FillTextarea, Donut, budgetRowLabelS, budgetRowValueS } from './common';
 
 interface BasicInfoBudgetCardProps {

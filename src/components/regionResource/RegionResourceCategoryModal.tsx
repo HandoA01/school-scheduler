@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import Modal from '../Modal';
-import ActionButton from '../ActionButton';
+import Modal from '../ui/Modal';
+import ActionButton from '../ui/ActionButton';
 
 export interface CategoryGroup { label: string; items: string[] }
 

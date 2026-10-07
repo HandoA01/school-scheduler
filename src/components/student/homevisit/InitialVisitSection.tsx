@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { FileText, ChevronDown } from 'lucide-react';
 import { saveAttachment, openAttachment } from '../../../lib/storage';
-import RemoveButton from '../../RemoveButton';
+import RemoveButton from '../../ui/RemoveButton';
 import { EMPTY_HOME_VISIT_FORM } from '../../../constants/homeVisit';
 import {
   HOUSING_OWNERSHIP_OPTIONS, HOUSING_TYPE_OPTIONS, HOUSING_CLEANLINESS_OPTIONS, HOUSING_CLEANLINESS_DANGER,

@@ -2,14 +2,14 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { readData, writeData, saveAttachment, openAttachment } from '../lib/storage';
 import { auth } from '../firebase';
 import type { Student } from '../types';
-import PageTitle from '../components/PageTitle';
+import PageTitle from '../components/ui/PageTitle';
 import { COUNCIL_MAJOR_OPTIONS, COUNCIL_MIDDLE_OPTIONS, COUNCIL_MAJOR_COLORS, COUNCIL_MIDDLE_SHORT, EMPTY_COUNCIL, isWelfare } from '../constants/program';
 import type { CouncilRecord, CouncilSubCategory, ProgramFile, AdultParticipant, ProgramRecord } from '../constants/program';
 import { cardS, listTh, listTd, BlueBar, shortDate } from './councilPage/common';
 import NetworkStatusCard from './councilPage/NetworkStatusCard';
 import CouncilFormCard from './councilPage/CouncilFormCard';
 import CouncilParticipantsPanel from './councilPage/CouncilParticipantsPanel';
-import ConfirmDialog from '../components/ConfirmDialog';
+import ConfirmDialog from '../components/ui/ConfirmDialog';
 
 const blankCouncil = (): CouncilRecord => ({ id: `council-${Date.now()}`, ...EMPTY_COUNCIL() });
 

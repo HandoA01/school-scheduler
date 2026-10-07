@@ -3,10 +3,10 @@ import { auth } from '../firebase';
 import { readData, writeData } from '../lib/storage';
 import type { HomeVisitRecord, Student, StudentDetailExtra } from '../types';
 import { VISIT_TYPE_OPTIONS, INTERVIEW_TARGET_OPTIONS, VISIT_LOCATION_OPTIONS, EMPTY_HOME_VISIT_FORM } from '../constants/homeVisit';
-import CalendarPicker from '../components/CalendarPicker';
-import TimeRangePicker, { calcDuration } from '../components/TimeRangePicker';
-import ActionButton from '../components/ActionButton';
-import ConfirmDialog from '../components/ConfirmDialog';
+import CalendarPicker from '../components/ui/CalendarPicker';
+import TimeRangePicker, { calcDuration } from '../components/ui/TimeRangePicker';
+import ActionButton from '../components/ui/ActionButton';
+import ConfirmDialog from '../components/ui/ConfirmDialog';
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 import {
   AttachmentsField, HousingSection, SitePhotosField, BedtimeSection,

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import ActionButton from '../ActionButton';
+import ActionButton from '../ui/ActionButton';
 import RegionResourceCategoryModal from './RegionResourceCategoryModal';
 import { isRecentlyChanged, type RegionResourceRecord } from '../../constants/regionResource';
 

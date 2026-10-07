@@ -1,16 +1,16 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { BarChart3, Users } from 'lucide-react';
-import PageTitle from '../components/PageTitle';
-import LabelBox from '../components/LabelBox';
-import ActionButton from '../components/ActionButton';
-import SectionCard from '../components/SectionCard';
+import PageTitle from '../components/ui/PageTitle';
+import LabelBox from '../components/ui/LabelBox';
+import ActionButton from '../components/ui/ActionButton';
+import SectionCard from '../components/ui/SectionCard';
 import { auth } from '../firebase';
 import { readData, writeData } from '../lib/storage';
 import type { CounselingRecord, Student } from '../types';
 import { RELATION_OPTIONS } from '../constants/counseling';
 import AddCounselingModal from '../components/student/AddCounselingModal';
 import { CheckBtn, SearchInput } from '../components/search/SearchControls';
-import ConfirmDialog from '../components/ConfirmDialog';
+import ConfirmDialog from '../components/ui/ConfirmDialog';
 
 // ─── 서브 컴포넌트 ────────────────────────────────────────────────────────────
 

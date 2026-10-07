@@ -1,6 +1,6 @@
 import React from 'react';
 import { ChevronDown } from 'lucide-react';
-import RemoveButton from '../../components/RemoveButton';
+import RemoveButton from '../../components/ui/RemoveButton';
 import { computeHouseholdQualLabel } from '../../lib/householdQual';
 import { EMPTY_DETAIL, EMPTY_GRADE_INFO } from '../../constants/student';
 import type { Student, GradeInfo, FamilyMember, StudentDetailExtra, TeacherRosterEntry, HomeVisitRecord } from '../../types';

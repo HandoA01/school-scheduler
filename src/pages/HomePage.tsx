@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Calendar } from '../components/Calendar';
-import { SchedulePanel } from '../components/SchedulePanel';
-import { MonthlyReport } from '../components/MonthlyReport';
-import { YearlyReport } from '../components/YearlyReport';
+import { SchedulePanel } from '../components/home/SchedulePanel';
+import { MonthlyReport } from '../components/report/MonthlyReport';
+import { YearlyReport } from '../components/report/YearlyReport';
 import { useScheduleStore } from '../store/scheduleStore';
 import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Check } from 'lucide-react';
-import RangePicker from '../components/RangePicker';
+import RangePicker from '../components/ui/RangePicker';
 import type { DateRange } from '../types';
 
 type TabType = 'calendar' | 'report-monthly' | 'report-yearly';

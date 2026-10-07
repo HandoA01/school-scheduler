@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import type { DateRange } from '../../types';
-import ActionButton from '../ActionButton';
-import ConfirmDialog from '../ConfirmDialog';
+import ActionButton from '../ui/ActionButton';
+import ConfirmDialog from '../ui/ConfirmDialog';
 
 // ─── 공통 색상 상수 ───────────────────────────────────────────────────────────
 

@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import PageTitle from '../components/PageTitle';
-import LabelBox from '../components/LabelBox';
-import SectionCard from '../components/SectionCard';
-import ActionButton from '../components/ActionButton';
-import ConfirmDialog from '../components/ConfirmDialog';
+import PageTitle from '../components/ui/PageTitle';
+import LabelBox from '../components/ui/LabelBox';
+import SectionCard from '../components/ui/SectionCard';
+import ActionButton from '../components/ui/ActionButton';
+import ConfirmDialog from '../components/ui/ConfirmDialog';
 import { CheckBtn, SearchInput } from '../components/search/SearchControls';
-import RangePicker from '../components/RangePicker';
+import RangePicker from '../components/ui/RangePicker';
 import RegionResourceTable from '../components/regionResource/RegionResourceTable';
 import RegionResourceTrashModal from '../components/regionResource/RegionResourceTrashModal';
 import { normalizeRegion, normalizeDistrictGu, normalizeDistrictDong } from '../lib/normalize';

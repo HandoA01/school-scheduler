@@ -2,9 +2,9 @@ import React, { useState } from 'react';
 import { Search, Plus } from 'lucide-react';
 import { readData, writeData } from '../../lib/storage';
 import { auth } from '../../firebase';
-import LabelBox from '../../components/LabelBox';
-import CalendarPicker from '../../components/CalendarPicker';
-import ActionButton from '../../components/ActionButton';
+import LabelBox from '../../components/ui/LabelBox';
+import CalendarPicker from '../../components/ui/CalendarPicker';
+import ActionButton from '../../components/ui/ActionButton';
 import { CheckBtn } from '../../components/search/SearchControls';
 import {
   COUNCIL_MAJOR_OPTIONS, COUNCIL_MAJOR_LABELS, COUNCIL_MIDDLE_OPTIONS,

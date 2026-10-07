@@ -14,10 +14,10 @@ import { auth } from '../firebase';
 import StudentFilters, { FilterState } from '../components/student/StudentFilters';
 import StudentTable from '../components/student/StudentTable';
 import StudentDetail from './StudentDetail';
-import PageTitle from '../components/PageTitle';
-import ActionButton from '../components/ActionButton';
-import SectionCard from '../components/SectionCard';
-import ConfirmDialog from '../components/ConfirmDialog';
+import PageTitle from '../components/ui/PageTitle';
+import ActionButton from '../components/ui/ActionButton';
+import SectionCard from '../components/ui/SectionCard';
+import ConfirmDialog from '../components/ui/ConfirmDialog';
 import ImportPreviewModal, { type ImportPreviewData, type ImportAppRow, type ImportChange } from '../components/student/ImportPreviewModal';
 
 // 학생목록 표의 체크 열(수급자·유형별 현황·위기군)

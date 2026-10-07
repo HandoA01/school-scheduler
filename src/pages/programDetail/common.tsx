@@ -2,7 +2,7 @@ import React, { useRef } from 'react';
 import { FileText } from 'lucide-react';
 import { openAttachment } from '../../lib/storage';
 import type { ProgramFile } from '../../constants/program';
-import RemoveButton from '../../components/RemoveButton';
+import RemoveButton from '../../components/ui/RemoveButton';
 
 // ─── 프로그램 상세 공용 스타일 ─────────────────────────────────────────────────
 

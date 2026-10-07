@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import ActionButton from '../ActionButton';
-import Modal from '../Modal';
-import ConfirmDialog from '../ConfirmDialog';
-import CalendarPicker from '../CalendarPicker';
+import ActionButton from '../ui/ActionButton';
+import Modal from '../ui/Modal';
+import ConfirmDialog from '../ui/ConfirmDialog';
+import CalendarPicker from '../ui/CalendarPicker';
 import {
   RESOURCE_CATEGORIES, LINK_STATUS_OPTIONS, SERVICE_CATEGORY_OPTIONS,
   type ResourceRecord, type ResourceCategoryId, type LinkStatus, type ServiceCategory,

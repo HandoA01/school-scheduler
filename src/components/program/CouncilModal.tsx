@@ -1,19 +1,19 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { FileText, Upload, Plus } from 'lucide-react';
-import { saveAttachment, openAttachment, readData, writeData } from '../lib/storage';
-import { printSection } from '../lib/print';
-import { auth } from '../firebase';
-import CalendarPicker from './CalendarPicker';
-import ActionButton from './ActionButton';
-import Modal from './Modal';
-import RemoveButton from './RemoveButton';
-import ConfirmDialog from './ConfirmDialog';
+import { saveAttachment, openAttachment, readData, writeData } from '../../lib/storage';
+import { printSection } from '../../lib/print';
+import { auth } from '../../firebase';
+import CalendarPicker from '../ui/CalendarPicker';
+import ActionButton from '../ui/ActionButton';
+import Modal from '../ui/Modal';
+import RemoveButton from '../ui/RemoveButton';
+import ConfirmDialog from '../ui/ConfirmDialog';
 import {
   COUNCIL_MAJOR_OPTIONS, COUNCIL_MAJOR_LABELS, COUNCIL_MIDDLE_OPTIONS,
   SUBCATEGORY_COLORS, SUBCATEGORY_DEFAULT_COLOR, COUNCIL_METHOD_OPTIONS,
   COUNCIL_MEETING_TYPE_OPTIONS, COUNCIL_RESULT_OPTIONS,
-} from '../constants/program';
-import type { CouncilRecord, CouncilSubCategory, ProgramFile } from '../constants/program';
+} from '../../constants/program';
+import type { CouncilRecord, CouncilSubCategory, ProgramFile } from '../../constants/program';
 
 interface Props {
   record: CouncilRecord;

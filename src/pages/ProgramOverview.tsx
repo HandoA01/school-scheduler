@@ -2,9 +2,9 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { DateRange, Student } from '../types';
 import { CATEGORIES, isWelfare, getComputedStatus } from '../constants/program';
 import type { ProgramRecord } from '../constants/program';
-import PageTitle from '../components/PageTitle';
-import ActionButton from '../components/ActionButton';
-import RangePicker from '../components/RangePicker';
+import PageTitle from '../components/ui/PageTitle';
+import ActionButton from '../components/ui/ActionButton';
+import RangePicker from '../components/ui/RangePicker';
 
 interface Props {
   programs: ProgramRecord[];

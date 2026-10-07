@@ -6,7 +6,7 @@ import { loadWelfareServiceItems, addWelfareServiceItem, removeWelfareServiceIte
 import { computeHouseholdQualLabel } from '../lib/householdQual';
 import { SERVICE_CATEGORY_OPTIONS } from '../constants/resource';
 import type { Student, WelfareServiceItem, StudentDetailExtra } from '../types';
-import PageTitle from '../components/PageTitle';
+import PageTitle from '../components/ui/PageTitle';
 import { thL, tdL } from './studentDetail/common';
 
 type FullStudent = Student & { detail?: StudentDetailExtra; userId?: string };

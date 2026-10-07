@@ -1,7 +1,7 @@
 import React from 'react';
 import { S1, S2, COUNCIL_MAJOR_COLORS, COUNCIL_MIDDLE_SHORT } from '../../constants/program';
 import type { ProgramRecord, CouncilRecord } from '../../constants/program';
-import ActionButton from '../../components/ActionButton';
+import ActionButton from '../../components/ui/ActionButton';
 import { thLight, tdLight } from './common';
 
 interface BudgetCouncilCardProps {

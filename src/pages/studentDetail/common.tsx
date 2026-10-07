@@ -6,10 +6,10 @@ import type { Student, SiblingRef, StudentDetailExtra, StudentFormData } from '.
 
 export type FullStudent = Student & Partial<StudentFormData> & { userId?: string };
 import { MEAL_RATING_OPTIONS, ASSESS_MEAL_METHOD_OPTIONS, ASSESS_MEAL_MENU_OUTSIDE_OPTIONS, ASSESS_MEAL_MENU_HOME_OPTIONS } from '../../constants/student';
-import ActionButton from '../../components/ActionButton';
-import Modal from '../../components/Modal';
-import RemoveButton from '../../components/RemoveButton';
-import ConfirmDialog from '../../components/ConfirmDialog';
+import ActionButton from '../../components/ui/ActionButton';
+import Modal from '../../components/ui/Modal';
+import RemoveButton from '../../components/ui/RemoveButton';
+import ConfirmDialog from '../../components/ui/ConfirmDialog';
 
 // ─── 학생세부정보 공용 스타일 ────────────────────────────────────────────────
 

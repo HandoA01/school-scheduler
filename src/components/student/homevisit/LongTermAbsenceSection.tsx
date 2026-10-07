@@ -8,7 +8,7 @@ import {
   ABSENCE_REASON_HOME_OPTIONS, ABSENCE_REASON_CONDUCT_OPTIONS, ABSENCE_REASON_MALADAPT_OPTIONS, ABSENCE_REASON_ETC_OPTIONS,
   LONG_TERM_RESULT_ACTION_OPTIONS,
 } from '../../../constants/homeVisit';
-import CalendarPicker from '../../CalendarPicker';
+import CalendarPicker from '../../ui/CalendarPicker';
 
 // ─── 2. 점검 결과 ──────────────────────────────────────────────────────────────
 
