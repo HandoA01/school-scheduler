@@ -19,6 +19,7 @@ import ConfirmDialog from '../components/ConfirmDialog';
 import RegionSelect from '../components/RegionSelect';
 import TeacherRosterEditor from '../components/TeacherRosterEditor';
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
+import { ZOOM_OPTIONS, getSavedZoom, applyZoom } from '../hooks/useZoomControl';
 import type { UserProfile, TeacherRosterEntry, SchoolStats } from '../types';
 
 interface Props {
@@ -42,6 +43,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
   const [autoLaunch, setAutoLaunchState] = useState(false);
   const [loading, setLoading] = useState(true);
   const [autoLogin, setAutoLoginState] = useState(getAutoLogin);
+  const [zoom, setZoom] = useState(getSavedZoom);
 
   const [name, setName]         = useState(profile.name ?? '');
   const [province, setProvince] = useState(profile.province ?? '');
@@ -541,6 +543,19 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
             </div>
           </div>
           <ToggleSwitch checked={autoLogin} onChange={toggleAutoLogin} />
+        </div>
+      </div>
+
+      <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '16px 18px', marginBottom: 16, breakInside: 'avoid' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div>
+            <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text)' }}>화면 배율</div>
+            <div style={{ fontSize: 9, color: 'var(--text-muted)', marginTop: 2 }}>글자와 화면 크기를 조절합니다. 고른 배율은 다음 실행 때도 유지됩니다.</div>
+          </div>
+          <select value={zoom} onChange={e => { const z = Number(e.target.value); setZoom(z); applyZoom(z); }}
+            style={{ ...inputStyle, width: 'auto', cursor: 'pointer' }}>
+            {ZOOM_OPTIONS.map(z => <option key={z} value={z}>{Math.round(z * 100)}%{z === 1 ? ' (기본)' : ''}</option>)}
+          </select>
         </div>
       </div>
 
