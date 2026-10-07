@@ -570,15 +570,19 @@ export const FamilyAreaCard: React.FC<FamilyAreaCardProps> = ({ detail, editMode
             {opt.subs.length > 0 && (
               <span style={{ display: 'flex', alignItems: 'center' }}>
                 (
-                {opt.subs.map((sub, i) => (
-                  <label key={sub} style={{ display: 'flex', alignItems: 'center', gap: 2, cursor: 'pointer', marginLeft: i > 0 ? 4 : 0 }}>
-                    <input type="checkbox"
-                      checked={detail.familyEnvType === opt.key && detail.familyEnvSub === sub}
-                      onChange={() => patchDetail({ familyEnvType: opt.key, familyEnvSub: sub })}
-                      style={{ accentColor: '#2A6EF0' }} />
-                    {sub}
-                  </label>
-                ))}
+                {opt.subs.map((sub, i) => {
+                  // 부·모 / 조부·조모는 둘 다 고를 수 있어 쉼표로 이어 저장 (예: "부,모")
+                  const picked = detail.familyEnvType === opt.key ? detail.familyEnvSub.split(',').filter(Boolean) : [];
+                  const on = picked.includes(sub);
+                  return (
+                    <label key={sub} style={{ display: 'flex', alignItems: 'center', gap: 2, cursor: 'pointer', marginLeft: i > 0 ? 4 : 0 }}>
+                      <input type="checkbox" checked={on}
+                        onChange={() => patchDetail({ familyEnvType: opt.key, familyEnvSub: opt.subs.filter(x => x === sub ? !on : picked.includes(x)).join(',') })}
+                        style={{ accentColor: '#2A6EF0' }} />
+                      {sub}
+                    </label>
+                  );
+                })}
                 )
               </span>
             )}

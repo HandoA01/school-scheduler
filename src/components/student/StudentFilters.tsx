@@ -26,6 +26,7 @@ interface Props {
   filters: FilterState;
   onChange: (patch: Partial<FilterState>) => void;
   showAdvanced?: boolean;  // false면 학년/반/이름/성별 줄만 노출
+  gradeCount?: number;     // 학년 선택지 수 (초등 6, 중·고 3)
 }
 
 const selectStyle: React.CSSProperties = {
@@ -33,7 +34,7 @@ const selectStyle: React.CSSProperties = {
   fontSize: 10, background: '#fff', color: 'var(--text)',
 };
 
-export default function StudentFilters({ filters, onChange, showAdvanced = true }: Props) {
+export default function StudentFilters({ filters, onChange, showAdvanced = true, gradeCount = 3 }: Props) {
   const { grade, cls, name, genderM, genderF, household, manage, scholarship, enrollStatus } = filters;
 
   return (
@@ -46,7 +47,7 @@ export default function StudentFilters({ filters, onChange, showAdvanced = true 
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <select value={grade} onChange={e => onChange({ grade: e.target.value })} style={{ ...selectStyle, width: 130 }}>
               <option value="">학년 선택</option>
-              {['1학년', '2학년', '3학년'].map(g => <option key={g}>{g}</option>)}
+              {Array.from({ length: gradeCount }, (_, i) => `${i + 1}학년`).map(g => <option key={g}>{g}</option>)}
             </select>
             <select value={cls} onChange={e => onChange({ cls: e.target.value })} style={{ ...selectStyle, width: 120 }}>
               <option value="">반 선택</option>

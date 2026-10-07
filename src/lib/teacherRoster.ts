@@ -20,6 +20,15 @@ export async function upsertTeacherRosterEntry(
   return next.filter(e => e.userId === uid || e.userId === '');
 }
 
+export async function deleteTeacherRosterEntry(
+  uid: string, year: number, grade: number, cls: number
+): Promise<TeacherRosterEntry[]> {
+  const all = await readData<TeacherRosterEntry>('teacherRoster.json');
+  const next = all.filter(e => !((e.userId === uid || e.userId === '') && e.year === year && e.grade === grade && e.cls === cls));
+  await writeData('teacherRoster.json', next);
+  return next.filter(e => e.userId === uid || e.userId === '');
+}
+
 export function findTeacherInRoster(roster: TeacherRosterEntry[], year: number, grade: number, cls: number): string {
   return roster.find(e => e.year === year && e.grade === grade && e.cls === cls)?.teacher ?? '';
 }

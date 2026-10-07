@@ -58,7 +58,9 @@ const ResourceLinkagePage: React.FC = () => {
     if (orgSearch.trim() && !r.orgName.includes(orgSearch.trim())) return false;
     if (nameSearch.trim() && !r.name.includes(nameSearch.trim())) return false;
     return true;
-  }).sort(byGradeClsNumName(r => ({ grade: r.grade, cls: r.cls, name: r.name }))),
+  // 신청일(YYYY.MM.DD) 최근순, 같은 날이면 학년>반>이름 순. 신청일 없는 건 맨 아래
+  }).sort(byGradeClsNumName(r => ({ grade: r.grade, cls: r.cls, name: r.name })))
+    .sort((a, b) => (b.appliedDate || '').localeCompare(a.appliedDate || '')),
   [records, catFilter, orgSearch, nameSearch]);
 
   const handleOpenNew = () => {

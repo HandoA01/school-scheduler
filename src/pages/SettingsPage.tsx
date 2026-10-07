@@ -8,9 +8,9 @@ import {
   startHandover, cancelHandover, getMyPendingHandover,
   listClaimableHandovers, claimHandover, type HandoverRecord, type HandoverReason,
 } from '../lib/handover';
-import { normalizeSchool } from '../lib/normalize';
+import { normalizeSchool, gradeCountOf } from '../lib/normalize';
 import { toDateInput, todayDateInput } from '../lib/date';
-import { loadTeacherRoster, upsertTeacherRosterEntry } from '../lib/teacherRoster';
+import { loadTeacherRoster, upsertTeacherRosterEntry, deleteTeacherRosterEntry } from '../lib/teacherRoster';
 import { loadSchoolStats, upsertSchoolStats, findSchoolStats } from '../lib/schoolStats';
 import PageTitle from '../components/PageTitle';
 import ToggleSwitch from '../components/ToggleSwitch';
@@ -131,6 +131,11 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
     setTeacherRoster(await upsertTeacherRosterEntry(uid, year, grade, cls, teacher));
     setRosterSaved(true);
     window.setTimeout(() => setRosterSaved(false), 2000);
+  };
+  const handleTeacherRosterDelete = async (year: number, grade: number, cls: number) => {
+    const uid = auth.currentUser?.uid;
+    if (!uid) return;
+    setTeacherRoster(await deleteTeacherRosterEntry(uid, year, grade, cls));
   };
 
   // 지금 로그인된 세션에도 바로 반영된다. 끄면 앱을 닫는 순간 로그인이 풀린다.
@@ -338,7 +343,8 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
           학년도·학년·반별 담임교사를 등록해두면, 학생세부정보에서 학년·반을 입력할 때 담임교사가 자동으로 채워집니다.
           이미 등록된 학생도 세부정보를 열면 비어 있던 담임교사 칸이 명단 값으로 자동 반영됩니다. 이름을 입력하고 칸을 벗어나면 바로 저장됩니다.
         </div>
-        <TeacherRosterEditor roster={teacherRoster} onUpsert={handleTeacherRosterUpsert} defaultYear={new Date().getFullYear()} onNotify={setRosterAlert} />
+        <TeacherRosterEditor roster={teacherRoster} onUpsert={handleTeacherRosterUpsert} onDelete={handleTeacherRosterDelete}
+          defaultYear={new Date().getFullYear()} gradeCount={gradeCountOf(profile.school ?? '')} onNotify={setRosterAlert} />
       </div>
 
       <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '16px 18px', marginBottom: 16, breakInside: 'avoid' }}>

@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef } from 'react';
 import type { Student } from '../types';
-import { CATEGORIES, isWelfare } from '../constants/program';
+import { CATEGORIES } from '../constants/program';
 import type { ProgramRecord, InstructorLogRow } from '../constants/program';
 import ActionButton from './ActionButton';
 import Modal from './Modal';
@@ -39,7 +39,7 @@ interface Row {
   kind: 'adult' | 'student';
   name: string;
   gradeCls: string;
-  groupLabel: string;
+  contact: string;
 }
 
 const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChange }) => {
@@ -84,12 +84,14 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
       if (cd) return cd;
       return a.name.localeCompare(b.name, 'ko');
     });
-    const targetStudents = sortedStudents.filter(s => isWelfare(s));
-    const regularStudents = sortedStudents.filter(s => !isWelfare(s));
+    // 연락처: 최신 값은 현재 학년 gradeData에 있고, 예전 데이터는 평탄화된 최상위 필드에만 있을 수 있어 둘 다 확인 (학생 → 보호자 순)
+    const tel = (s: Student) => {
+      const gd = (s as any).gradeData?.[(s as any).currentGrade];
+      return gd?.studentPhone || s.studentPhone || gd?.guardianPhone || s.contact || '';
+    };
     return [
-      ...draft.adultParticipants.map(a => ({ id: a.id, kind: 'adult' as const, name: a.name, gradeCls: '', groupLabel: '성인' })),
-      ...targetStudents.map(s => ({ id: s.id, kind: 'student' as const, name: s.name, gradeCls: `${s.grade}-${s.cls}`, groupLabel: '대상' })),
-      ...regularStudents.map(s => ({ id: s.id, kind: 'student' as const, name: s.name, gradeCls: `${s.grade}-${s.cls}`, groupLabel: '일반' })),
+      ...draft.adultParticipants.map(a => ({ id: a.id, kind: 'adult' as const, name: a.name, gradeCls: '', contact: '' })),
+      ...sortedStudents.map(s => ({ id: s.id, kind: 'student' as const, name: s.name, gradeCls: `${s.grade}-${s.cls}`, contact: tel(s) })),
     ];
   }, [participants, draft.adultParticipants]);
 
@@ -205,7 +207,7 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
             </colgroup>
             <thead>
               <tr>
-                {['순번', '이름', '대상구분'].map(h => (
+                {['순번', '이름', '연락처'].map(h => (
                   <th key={h} style={thS} rowSpan={2}>{h}</th>
                 ))}
                 {Array.from({ length: pageLen }, (_, i) => (
@@ -241,7 +243,7 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
                       <div style={{ fontSize: 8, color: '#9ca3af', lineHeight: 1.3 }}>{r.gradeCls || ' '}</div>
                       {r.name}
                     </td>
-                    <td style={tdS}>{r.groupLabel}</td>
+                    <td style={{ ...tdS, fontSize: 8 }}>{r.contact}</td>
                     {Array.from({ length: pageLen }, (_, i) => {
                       const sessionIdx = pageStart + i;
                       const v = att[sessionIdx];

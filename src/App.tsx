@@ -119,7 +119,7 @@ function App() {
       // 학생관리
       case 'students':
       case 'students-info':
-        return <StudentList onNavigateToHomeVisit={goToHomeVisit} />;
+        return <StudentList onNavigateToHomeVisit={goToHomeVisit} school={profile.school} />;
       case 'students-counsel':
         return <CounselingPage />;
       case 'students-resource':
@@ -177,7 +177,7 @@ function App() {
         message={'저장하지 않은 내용이 있습니다.\n이동하시겠습니까?'}
         onConfirm={() => { useNavGuard.getState().clearAll(); if (pendingPage) setActivePage(pendingPage); setPendingPage(null); }}
         onCancel={() => setPendingPage(null)} />
-      {!profile.onboardedAt && <OnboardingModal onDone={finishOnboarding} />}
+      {!profile.onboardedAt && <OnboardingModal onDone={finishOnboarding} school={profile.school} />}
     </div>
   );
 }
