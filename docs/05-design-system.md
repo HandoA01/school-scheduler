@@ -5,7 +5,7 @@
 - 데이터와 기능은 하나다. 디자인은 `<html data-theme="bright">` 속성으로 토큰 값만 바꾼다.
 - 토큰은 `src/styles/base.css`에 있다. `:root`가 기본값, `:root[data-theme="bright"]`가 새 디자인 값이다.
 - bright는 색과 모서리만 덮어쓴다. 글자 크기와 여백은 간결 모드(`data-ui-mode`, [todo/simple-mode.md](todo/simple-mode.md)) 몫이라 두 속성은 함께 쓸 수 있다.
-- 아직 설정에서 고르는 UI는 없다. 개발 중 미리보기는 개발자도구 콘솔에서 `document.documentElement.dataset.theme = 'bright'`.
+- 설정 화면의 '디자인' 항목(기본 / 컬러)에서 고른다. 선택값은 `store/themeStore.ts`가 localStorage `app-theme`에 저장하고 `<html data-theme>`에 반영한다. 기본값은 `default`(지금 디자인)다.
 
 ## 규칙
 - 화면 코드에 색 hex를 직접 쓰지 않는다. 토큰을 쓴다.
@@ -59,6 +59,5 @@
 - 레퍼런스끼리 다른 부분은 다음으로 정했다: 프로그램은 초록, 카드 모서리 8px, 사이드바 네이비, 사례관리는 사례회의와 같은 보라.
 
 ## 남은 일
-- 설정 화면의 디자인 선택 UI (선택값 저장은 `uiModeStore`와 같은 방식)
 - 공용 부품(`SectionCard`, `Modal`, 표)에 `--radius-card`, `--shadow-card` 적용
 - 페이지별 상태 배지와 영역 칩을 `--tone-*`, `--cat-*`로 교체

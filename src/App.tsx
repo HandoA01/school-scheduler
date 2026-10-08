@@ -21,6 +21,7 @@ import { useNavGuard, isNavBlocked } from "./store/navGuardStore";
 import ConfirmDialog from "./components/ui/ConfirmDialog";
 import { useZoomControl } from "./hooks/useZoomControl";
 import "./store/uiModeStore";
+import "./store/themeStore";
 import { completeApprovedHandovers, activateDueHandovers } from "./lib/handover";
 import { migrateWelfareServiceData } from "./lib/welfareServiceItems";
 import type { UserProfile } from "./types";
