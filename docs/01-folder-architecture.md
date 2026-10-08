@@ -38,6 +38,7 @@ docs/            문서
 
 ## src/store/
 - `scheduleStore.ts`: 일정. `navGuardStore.ts`: 저장하지 않은 편집이 있을 때 페이지 이동 차단.
+- `uiModeStore.ts`: 상세/간결 모드 값. 자세한 내용은 [todo/simple-mode.md](todo/simple-mode.md).
 
 ## src/styles/
 - `base.css`: 리셋과 `:root` CSS 변수(색상, 글자 크기, 여백, 모서리). `app.css`가 나머지 CSS를 import한다.
