@@ -1,0 +1,111 @@
+# 복실이 (boksil) — 교육복지 학생 관리 시스템
+
+학교 교육복지사가 학생 관리·상담 기록·가정방문·자원연계·프로그램 운영·협의회를 하나의 데스크탑 앱에서 관리할 수 있도록 만든 도구입니다.
+
+> 기술 스택, 데이터 저장, 구현 규칙은 [02-specs.md](02-specs.md), 로컬 파일/Firestore 목록은 [DATA_STORAGE.md](DATA_STORAGE.md), 폴더 구조는 [01-folder-architecture.md](01-folder-architecture.md)를 봅니다. 이 문서는 화면과 기능 개요만 다룹니다.
+
+## 인증 및 접근 제어
+
+- Firebase Auth로 로그인, 최초 가입 시 관리자 승인 대기 상태(`approved: false`)로 시작
+- 관리자가 승인하면 `expiresAt`(승인일 + 1년)이 부여됨. 로그인할 때 만료일이 지났으면 `approved: false`로 바뀌어 접근이 막힘 (admin 제외)
+- 승인 후 첫 접속에는 온보딩 모달이 뜸 (`onboardedAt`이 없을 때)
+- `role: 'admin'`인 사용자만 어드민 메뉴 접근 가능
+
+## 사이드바 메뉴 구조
+
+```
+메인화면
+학생관리
+ ├─ 학생현황 및 조회
+ ├─ 상담일지
+ ├─ 가정방문
+ └─ 집중지원 학생          (준비중)
+프로그램 관리
+ ├─ 프로그램 현황
+ ├─ 프로그램 상세
+ ├─ 학생별 참여현황        (준비중)
+ └─ 예산관리              (준비중)
+협의회
+ ├─ 교내·외 협의회
+ ├─ 사례 협의회            (준비중)
+ └─ 연수·워크샵            (준비중)
+자원관리
+ ├─ 자원 연계
+ ├─ 서비스 필요학생 조회
+ └─ [공유] 지역자원 풀(Pool)
+복무·개인연수
+ ├─ 개별 복무              (준비중)
+ └─ 개인참여 교육          (준비중)
+설정
+어드민                    (admin 권한 전용)
+```
+최근 방문한 페이지 최대 5개를 사이드바 하단에 표시(계정별로 localStorage에 저장). 준비중 페이지는 "이 페이지는 준비 중입니다."만 보여줌 (`src/App.tsx`의 `placeholderPages`).
+
+## 주요 기능
+
+### 1. 메인화면 (HomePage)
+- 달력, 일정 관리(월별/연말 실적표, `MonthlyReport`/`YearlyReport`)
+- 일정 카테고리: 상담(counseling) / 협의회(meeting) / 후원물품(donation)
+- Zustand `scheduleStore`로 로그인한 사용자의 일정을 로드
+
+### 2. 학생관리
+- **학생현황 및 조회 (StudentList / StudentDetail)**
+  - 학생 기본정보, 교육복지 대상유형(생계·의료·주거·교육·한부모·차상위 등 다수), 위기군(학습미달·정서·스마트폰·인터넷 등) 관리
+  - 학년별 데이터(`GradeInfo`): 반/번호, 자격구분, 사례관리 여부, 연락처, 주소, 위험수준, 강점/어려움, 장학금, 의견 등
+  - 학생상세(StudentDetail)는 탭으로 나뉨: 기본정보, 기초조사·사정, 사례회의, 계획·과정기록, 모니터링·중간점검, 평가·종결. 사례회의 이후 탭은 해당 학년에 역할(`role`)이 지정된 학생에게만 보임
+  - 기본정보 영역: 가족구성원, 형제자매 연결, 식사계획, 사진, 학교생활, 방과후, 복지서비스, 담임/복지사 의견 등 학년 비종속 정보
+  - **사정(Assessment) 서식**: 가형/나형 두 가지 양식 지원 — 의뢰경위, 사전지원현황, 가족·방과후생활, 종합사정(개인/가족/학교생활/지역사회, 강점 및 자원), 필요지원 판정까지 포함한 정식 사정 서식 (`src/pages/studentDetail/AssessmentSection.tsx`)
+  - 엑셀로 학생 명단 일괄 가져오기 (`lib/importStudentExcel.ts`)
+- **상담일지 (CounselingPage)**: 상담 일시, 대상, 관계, 방법, 상담유형, 분류/세부분류, 내용, 비고 기록
+- **자원연계 (ResourceLinkagePage)**: 학생별 자원연계 내역(현금지원/물품지원/투자성지원/네트워크연계 등 카테고리), 기관명, 내용, 연계여부, 금액 등을 표로 관리·통계
+- **서비스 필요학생 조회 (WelfareServiceStatusPage)**: 필요 복지서비스 기준으로 학생 현황 조회
+- **가정방문 (HomeVisitPage / HomeVisitDetail)**: 방문유형별(초기방문/재방문/장기결석) 전용 서식
+  - 초기방문: 주거환경(소유형태·주택유형·청결상태 등), 방과후 생활, 식사, 가족분위기, 방문자 의견, 결과조치, 현장사진 4슬롯, 첨부파일
+  - 재방문: 서비스 점검, 주거/양육태도/학생태도/방과후 변화 관찰, 목표달성도, 향후조치
+  - 장기결석: 결석사유(가사/품행/부적응/기타), 가정환경·학생·보호자 면담 기록, 조치사항
+
+### 3. 협의회 (CouncilPage)
+- 교내·외 협의회 기록: 대분류/중분류/세부분류, 방법, 회의유형, 결과, 참석자, 첨부파일 관리
+- 네트워크 실적 현황 카드는 자동 집계(조회용)
+
+### 4. 지역자원 풀 (RegionResourcePage)
+- 같은 지역(시도+시군구) 교사들이 함께 보는 공유 자원 목록 (Firestore, `src/lib/regionResource.ts`)
+
+### 5. 프로그램 관리 (ProgramManagePage)
+- `ProgramOverview`(목록/필터/통계) + `ProgramDetail`(사이드바+상세폼)로 구성된 얇은 오케스트레이터 구조. 사이드바의 "프로그램 현황"은 목록, "프로그램 상세"는 상세 화면으로 바로 진입
+- 프로그램별 카테고리, 참여자, 시기(학기1/학기2 등) 관리, 출석부(`AttendanceModal`)
+
+### 6. 어드민 (AdminPage) — admin 권한 전용
+- 탭: 승인 대기 / 승인된 유저 / 인수인계 요청 / 인수인계 완료 / 삭제 관리
+- 승인 시 1년 만료일 자동 부여, "1년 연장" 또는 만료일 직접 지정 연장
+- 만료 임박(30일 이내) 사용자 카운트 표시
+- **인수인계(Handover)**: 퇴사/인사이동 시 담당 교사가 자신의 로컬 데이터를 후임자에게 이관
+  - 이관 대상 파일: 학생, 프로그램, 협의회, 자원연계, 상담, 일정 (`src/lib/handover.ts`의 `HANDOVER_FILES`)
+  - 상태: 예정일 지정(`scheduled`, 예정일까지 데이터 계속 사용) → 요청(`pending_claim`) → 후임자 수락(`pending_approval`) → 관리자 승인(`approved`) → 데이터 소유자(`userId`) 일괄 재할당(`completed`). 취소는 `cancelled`
+
+### 7. 설정 (SettingsPage)
+- 프로필(이름/지역/학교/이메일) 수정
+- 담임교사 명단 관리
+- 데이터 백업 / 복원 (고른 폴더로 복사)
+- PC 시작 시 자동 실행, 자동로그인 토글
+- 화면 배율 선택
+- 인수인계 시작/취소, 인계받기(claim) UI
+
+## 공통 컴포넌트/유틸
+
+- 공용 부품은 `components/ui/`에 있음 (ActionButton, Modal, ConfirmDialog, SectionCard, PageTitle, LabelBox, ToggleSwitch, RemoveButton, CalendarPicker, RangePicker, TimeRangePicker)
+- `lib/print.ts`: 인쇄/PDF 저장 (Electron `save-pdf` IPC로 A4 landscape PDF 생성)
+- `lib/sortOrder.ts`: 학년-반-번호-이름 정렬
+- `lib/normalize.ts`: 학교명 등 정규화
+- `lib/studentStats.ts`, `lib/resourceStats.ts`: 통계 계산
+- `hooks/useZoomControl.ts`: Chromium 네이티브 줌 제어
+
+## Electron 메인 프로세스 (electron/main.js)
+
+- 로컬 데이터 디렉터리 자동 생성 및 IPC 핸들러 등록: `read-data`/`write-data`, `save-attachment`/`open-attachment`/`read-attachment-bytes`, `zoom-set`/`zoom-get`, `get-auto-launch`/`set-auto-launch`, `select-folder`, `backup-data`/`restore-data`, `open-folder`, `save-pdf`
+- 개발 모드는 Vite 개발서버(`localhost:5173`)를 로드, 배포 빌드는 `dist/index.html`을 로드
+- Windows NSIS 인스톨러로 패키징 (`electron-builder`)
+
+## 알려진 이슈 / 예정 작업
+
+- 사이드바 메뉴 중 "집중지원 학생", "학생별 참여현황", "예산관리", "사례 협의회", "연수·워크샵", "개별 복무", "개인참여 교육"은 아직 준비중 placeholder 상태

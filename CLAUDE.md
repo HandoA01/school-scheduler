@@ -11,5 +11,6 @@
 - [docs/01-folder-architecture.md](docs/01-folder-architecture.md): 폴더 구조와 각 폴더의 역할
 - [docs/02-specs.md](docs/02-specs.md): 기술 스택, 데이터 저장 방식, 구현 규칙
 - [docs/03-product-plan.md](docs/03-product-plan.md): 제품 목적, 사용자
+- [docs/04-feature-overview.md](docs/04-feature-overview.md): 화면과 기능 개요 (메뉴 구조, 준비중 페이지)
 - [docs/todo/simple-mode.md](docs/todo/simple-mode.md): 간결 모드 준비 현황과 규칙
 - [docs/DATA_STORAGE.md](docs/DATA_STORAGE.md): 로컬 JSON 파일과 Firestore 컬렉션 목록
