@@ -2,7 +2,7 @@
 
 학교 교육복지사가 학생 관리·상담 기록·가정방문·자원연계·프로그램 운영·협의회를 하나의 데스크탑 앱에서 관리할 수 있도록 만든 도구입니다.
 
-> 기술 스택, 데이터 저장, 구현 규칙은 [docs/02-specs.md](docs/02-specs.md), 로컬 파일/Firestore 목록은 [docs/DATA_STORAGE.md](docs/DATA_STORAGE.md), 폴더 구조는 [docs/01-folder-architecture.md](docs/01-folder-architecture.md)를 봅니다. 이 문서는 화면과 기능 개요만 다룹니다.
+> 기술 스택, 데이터 저장, 구현 규칙은 [02-specs.md](02-specs.md), 로컬 파일/Firestore 목록은 [DATA_STORAGE.md](DATA_STORAGE.md), 폴더 구조는 [01-folder-architecture.md](01-folder-architecture.md)를 봅니다. 이 문서는 화면과 기능 개요만 다룹니다.
 
 ## 인증 및 접근 제어
 
