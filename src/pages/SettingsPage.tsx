@@ -19,7 +19,7 @@ import ConfirmDialog from '../components/ui/ConfirmDialog';
 import RegionSelect from '../components/RegionSelect';
 import TeacherRosterEditor from '../components/teacher/TeacherRosterEditor';
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
-import { ZOOM_OPTIONS, getSavedZoom, applyZoom } from '../hooks/useZoomControl';
+import { ZOOM_OPTIONS, DEFAULT_ZOOM, getSavedZoom, applyZoom } from '../hooks/useZoomControl';
 import type { UserProfile, TeacherRosterEntry, SchoolStats } from '../types';
 
 interface Props {
@@ -559,7 +559,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
           </div>
           <select value={zoom} onChange={e => { const z = Number(e.target.value); setZoom(z); applyZoom(z); }}
             style={{ ...inputStyle, width: 'auto', cursor: 'pointer' }}>
-            {ZOOM_OPTIONS.map(z => <option key={z} value={z}>{Math.round(z * 100)}%{z === 1 ? ' (기본)' : ''}</option>)}
+            {ZOOM_OPTIONS.map(z => <option key={z} value={z}>{Math.round(z * 100)}%{z === DEFAULT_ZOOM ? ' (기본)' : ''}</option>)}
           </select>
         </div>
       </div>
