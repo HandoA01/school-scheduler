@@ -1,0 +1,64 @@
+# 디자인 시스템
+
+## 구조
+- 디자인은 두 가지다. **기본**은 지금 화면(의뢰하신 선생님 디자인), **bright**는 새 디자인(다른 선생님들이 준 레퍼런스 기반)이다.
+- 데이터와 기능은 하나다. 디자인은 `<html data-theme="bright">` 속성으로 토큰 값만 바꾼다.
+- 토큰은 `src/styles/base.css`에 있다. `:root`가 기본값, `:root[data-theme="bright"]`가 새 디자인 값이다.
+- bright는 색과 모서리만 덮어쓴다. 글자 크기와 여백은 간결 모드(`data-ui-mode`, [todo/simple-mode.md](todo/simple-mode.md)) 몫이라 두 속성은 함께 쓸 수 있다.
+- 아직 설정에서 고르는 UI는 없다. 개발 중 미리보기는 개발자도구 콘솔에서 `document.documentElement.dataset.theme = 'bright'`.
+
+## 규칙
+- 화면 코드에 색 hex를 직접 쓰지 않는다. 토큰을 쓴다.
+- 역할 토큰이 있으면 역할 토큰을 쓴다. 상태 배지는 `--tone-*`, 지원 영역 칩은 `--cat-*`, 카드는 `--radius-card`/`--shadow-card`.
+- 새 토큰의 기본값은 지금 화면과 같게 둔다. 기본 디자인 화면은 bright 작업 전후로 같아야 한다.
+- 레퍼런스에만 있고 앱에 없는 영역(장학금, 문화체험, 사업관리 등)은 토큰을 만들지 않는다.
+- `--program`은 덮어쓰지 않는다. 프로그램 화면 말고도 상담 대상 칩, 협의회/자원 모달의 보조 파랑으로 쓰인다. 프로그램 초록은 `--cat-program-*`다.
+
+## 토큰
+
+### 사이드바
+`--sidebar-bg` `--sidebar-border` `--sidebar-brand`(학교명) `--sidebar-fg` `--sidebar-fg-faint` `--sidebar-fg-hover` `--sidebar-hover` `--sidebar-active-bg/fg`(1단 메뉴) `--sidebar-sub-active-bg/fg`(2단 메뉴) `--sidebar-link`(최근 방문) `--sidebar-danger-hover`(로그아웃).
+기본은 흰 사이드바, bright는 네이비(`#1c3050`)다. `sidebar.css`가 이 토큰만 쓴다.
+
+### 카드와 표
+| 토큰 | 기본 | bright |
+|---|---|---|
+| `--radius-card` | `--radius`(16px) | 8px |
+| `--shadow-card` | `--shadow-sm` | `0 1px 3px` 옅은 그림자 |
+| `--row-selected` | `--primary-tint` | `#e6f2fe` |
+
+### 상태 톤
+상태마다 색을 만들지 않고 톤 5개에 연결한다. 새 상태가 생겨도 토큰은 늘리지 않는다. 각 톤은 `-bg`와 `-fg` 한 쌍이다.
+
+| 톤 | 쓰는 상태 |
+|---|---|
+| `--tone-success-*` | 진행중, 선정, 졸업 |
+| `--tone-info-*` | 계획중, 심사중 |
+| `--tone-neutral-*` | 종료, 전학, 해당없음 |
+| `--tone-warning-*` | 유예 |
+| `--tone-danger-*` | 탈락, 오류 |
+
+재학은 톤이 아니라 `--primary` 진한 배지다(기본 상태라 가장 눈에 띄게).
+
+### 지원 영역 카테고리
+`--cat-{영역}-bg/fg`.
+
+| 토큰 | 영역 | 색 |
+|---|---|---|
+| `--cat-counsel-*` | 상담 | 파랑 |
+| `--cat-program-*` | 프로그램 | 초록 |
+| `--cat-resource-*` | 자원연계 | 주황 |
+| `--cat-homevisit-*` | 가정방문 | 분홍 |
+| `--cat-caseconf-*` | 사례회의(사례관리 포함) | 보라 |
+| `--cat-council-*` | 협의회 | 청록 |
+
+지금 화면엔 영역별 색 규칙이 없어서 이 토큰은 두 디자인이 같은 값을 쓴다.
+
+## bright 값의 출처
+- 선생님이 준 레퍼런스 이미지 17장의 픽셀을 샘플링해 정했다(네이비 사이드바, 주 파랑 `#1c68d4`, 배경 `#f0f4fc`, 테두리 `#e6edf6` 등).
+- 레퍼런스끼리 다른 부분은 다음으로 정했다: 프로그램은 초록, 카드 모서리 8px, 사이드바 네이비, 사례관리는 사례회의와 같은 보라.
+
+## 남은 일
+- 설정 화면의 디자인 선택 UI (선택값 저장은 `uiModeStore`와 같은 방식)
+- 공용 부품(`SectionCard`, `Modal`, 표)에 `--radius-card`, `--shadow-card` 적용
+- 페이지별 상태 배지와 영역 칩을 `--tone-*`, `--cat-*`로 교체

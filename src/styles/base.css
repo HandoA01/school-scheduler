@@ -107,10 +107,93 @@
   --border-strong: #c7cbd6;
   --primary-tint: #eff4ff;
   --border-strong-alt: #c4cad6;
+
+  /* ── 디자인 테마 토큰 (새 디자인은 [data-theme="bright"] 에서 덮어쓴다, docs/05-design-system.md) ── */
+  /* 기본값은 현재 화면과 같다 */
+  --sidebar-bg:            var(--surface);
+  --sidebar-border:        var(--border);
+  --sidebar-brand:         var(--primary);
+  --sidebar-fg:            var(--text-muted);
+  --sidebar-fg-faint:      var(--text-light);
+  --sidebar-hover:         var(--gray-100);
+  --sidebar-fg-hover:      var(--text);
+  --sidebar-link:          var(--primary);
+  --sidebar-danger-hover:  #fef2f2;
+  --sidebar-active-bg:     var(--primary);
+  --sidebar-active-fg:     var(--on-primary);
+  --sidebar-sub-active-bg: var(--accent-light);
+  --sidebar-sub-active-fg: var(--primary);
+
+  --radius-card:  var(--radius);
+  --shadow-card:  var(--shadow-sm);
+  --row-selected: var(--primary-tint);
+
+  /* 상태 톤: 상태 이름이 아니라 톤으로 쓴다 (진행중/선정/졸업 → success 등) */
+  --tone-success-bg: #dcfce7;  --tone-success-fg: #166534;
+  --tone-info-bg:    var(--blue-100); --tone-info-fg: var(--primary);
+  --tone-neutral-bg: #f0f0f0;  --tone-neutral-fg: var(--text-muted);
+  --tone-warning-bg: #fff7ed;  --tone-warning-fg: var(--warning);
+  --tone-danger-bg:  #fef2f2;  --tone-danger-fg:  var(--danger);
+
+  /* 지원 영역 카테고리: 지금 화면엔 영역별 색 규칙이 없어 두 디자인이 같이 쓴다 */
+  --cat-counsel-bg:   #e2edfc; --cat-counsel-fg:   #2f69c9;
+  --cat-program-bg:   #ddf5e9; --cat-program-fg:   #24835a;
+  --cat-resource-bg:  #fcebd8; --cat-resource-fg:  #b5622c;
+  --cat-homevisit-bg: #fce6ec; --cat-homevisit-fg: #c24a6f;
+  --cat-caseconf-bg:  #ebe0fc; --cat-caseconf-fg:  #7149c4;
+  --cat-council-bg:   #cff3f7; --cat-council-fg:   #24739f;
 }
 
 /* 간결 모드: 위 토큰만 덮어쓴다. 값은 아직 없음 (예: --fs-9: 11px;) */
 :root[data-ui-mode="simple"] {
+}
+
+/* 새 디자인(bright): 색과 모서리만 덮어쓴다. 크기는 간결 모드 몫이라 건드리지 않는다 */
+:root[data-theme="bright"] {
+  --primary:       #1c68d4;
+  --primary-hover: #1558b8;
+  --accent:        #1c68d4;
+  --accent-blue:   #1c68d4;
+  --accent-light:  #e6effc;
+  --border-focus:  #1c68d4;
+  --primary-tint:  #e6effc;
+  /* --program은 상담/협의회 모달의 보조 파랑으로도 쓰여 덮어쓰지 않는다. 프로그램 초록은 --cat-program-* */
+
+  --bg:          #f0f4fc;
+  --surface-2:   #f7f9fc;
+  --surface-th:  #f4f7fb;
+  --border:      #e6edf6;
+  --border-strong: #c7cfdc;
+  --gray-100:    #f1f4f9;
+  --text:        #4a5b78;
+  --text-sub:    #4a5b78;
+  --text-muted:  #76839d;
+  --text-light:  #9aa5b8;
+  --gray-700:    #0f1b3d;
+
+  --sidebar-bg:            #1c3050;
+  --sidebar-border:        rgba(255, 255, 255, 0.08);
+  --sidebar-brand:         #ffffff;
+  --sidebar-fg:            #c9d4e6;
+  --sidebar-fg-faint:      #8a9bb8;
+  --sidebar-hover:         rgba(255, 255, 255, 0.06);
+  --sidebar-fg-hover:      #ffffff;
+  --sidebar-link:          #9cc2f5;
+  --sidebar-danger-hover:  rgba(239, 68, 68, 0.12);
+  --sidebar-active-bg:     #1c68d4;
+  --sidebar-active-fg:     #ffffff;
+  --sidebar-sub-active-bg: #204c90;
+  --sidebar-sub-active-fg: #ffffff;
+
+  --radius-card:  var(--r-8);
+  --shadow-card:  0 1px 3px rgba(28, 48, 80, 0.06);
+  --row-selected: #e6f2fe;
+
+  --tone-success-bg: #e0f6e9;  --tone-success-fg: #24835a;
+  --tone-info-bg:    #e2edfc;  --tone-info-fg:    #2f69c9;
+  --tone-neutral-bg: #eceff4;  --tone-neutral-fg: #5a6782;
+  --tone-warning-bg: #fdf1de;  --tone-warning-fg: #a5671a;
+  --tone-danger-bg:  #fde3e5;  --tone-danger-fg:  #c0394a;
 }
 
 html, body, #root {

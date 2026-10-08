@@ -22,5 +22,6 @@
 - 새 데이터 타입은 `src/types/index.ts` 또는 `src/constants/`에 추가한다.
 - 버튼은 `components/ui/ActionButton`을 쓴다.
 - 공용 부품의 글자 크기, 여백, 모서리, 색상은 `base.css`의 CSS 변수로 쓴다(`--fs-N`, `--sp-N`, `--r-N`). 변수 이름의 N은 px 값이다.
+- 색은 hex 대신 CSS 변수로 쓴다. 상태 배지, 영역 칩, 사이드바, 카드처럼 역할 토큰이 있으면 그것을 쓴다([05-design-system.md](05-design-system.md)).
 - 화면 배율은 Electron 네이티브 줌이다(`hooks/useZoomControl.ts`). 선택지는 80~150%이고 기본값은 80%(`DEFAULT_ZOOM`)다. 설정에서 고른 값은 localStorage에 저장하며, 이미 저장값이 있는 PC는 그 값을 유지한다.
 - 창 기본 크기 1920x1080, 최소 900x600.
