@@ -5,7 +5,7 @@
 - 상태: Zustand(일정, 이동 차단), 나머지는 React local state
 - 인증/계정: Firebase Auth, Firestore
 - 스타일: 인라인 style, `src/styles/*.css`의 CSS 변수. 아이콘은 lucide-react
-- 기타: xlsx(엑셀 가져오기), mammoth
+- 기타: xlsx(엑셀 가져오기). mammoth은 설치돼 있으나 현재 코드에서 쓰지 않는다.
 - 빌드: `npm run build`(tsc → vite build → electron-builder), Windows NSIS 인스톨러
 - 개발 실행: `npm run dev`
 
