@@ -11,11 +11,11 @@ import { thL, tdL } from './studentDetail/common';
 
 type FullStudent = Student & { detail?: StudentDetailExtra; userId?: string };
 
-const cardS: React.CSSProperties = { background: '#fff', border: '1px solid #E7E7ED', borderRadius: 12, padding: 14 };
+const cardS: React.CSSProperties = { background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, padding: 14 };
 
 const CardHeader: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-    <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
+    <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
     <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>{children}</span>
   </div>
 );
@@ -124,27 +124,27 @@ const WelfareServiceStatusPage: React.FC = () => {
               const isEditing = editingCategory === cat;
               const isAdding = addingCategory === cat;
               return (
-                <div key={cat} style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: '12px 14px' }}>
+                <div key={cat} style={{ border: '1px solid var(--border)', borderRadius: 10, padding: '12px 14px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <span style={{ width: 20, height: 20, borderRadius: '50%', background: '#2A6EF0', color: '#fff', fontSize: 12, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{i + 1}</span>
+                      <span style={{ width: 20, height: 20, borderRadius: '50%', background: 'var(--primary)', color: 'var(--on-primary)', fontSize: 12, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{i + 1}</span>
                       <span style={{ fontSize: 15, fontWeight: 700 }}>{cat}</span>
                     </div>
                     <div style={{ display: 'flex', gap: 6 }}>
                       <button onClick={() => setEditingCategory(isEditing ? null : cat)}
-                        style={{ padding: '4px 10px', borderRadius: 6, fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', border: `1px solid ${isEditing ? '#2A6EF0' : '#e5e7eb'}`, background: isEditing ? '#EFF4FF' : '#fff', color: isEditing ? '#2A6EF0' : 'var(--text-muted)' }}>수정</button>
+                        style={{ padding: '4px 10px', borderRadius: 6, fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', border: `1px solid ${isEditing ? 'var(--primary)' : 'var(--border)'}`, background: isEditing ? 'var(--primary-tint)' : 'var(--surface)', color: isEditing ? 'var(--primary)' : 'var(--text-muted)' }}>수정</button>
                       <button onClick={() => { setAddingCategory(isAdding ? null : cat); setNewLabel(''); }}
-                        style={{ width: 24, height: 24, borderRadius: '50%', border: '1px solid #e5e7eb', background: '#fff', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 15, lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>+</button>
+                        style={{ width: 24, height: 24, borderRadius: '50%', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 15, lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>+</button>
                     </div>
                   </div>
 
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 18px' }}>
                     {catItems.map(it => (
                       <label key={it.id} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 13, cursor: 'pointer', whiteSpace: 'nowrap' }}>
-                        <input type="checkbox" checked={checked.has(it.label)} onChange={() => toggleChecked(it.label)} style={{ accentColor: '#2A6EF0' }} />
+                        <input type="checkbox" checked={checked.has(it.label)} onChange={() => toggleChecked(it.label)} style={{ accentColor: 'var(--primary)' }} />
                         {it.label}<span style={{ color: 'var(--text-muted)' }}>({countFor(it.label)})</span>
                         {isEditing && (
-                          <X size={12} style={{ cursor: 'pointer', color: '#ef4444' }} onClick={() => handleRemove(it.id)} />
+                          <X size={12} style={{ cursor: 'pointer', color: 'var(--danger)' }} onClick={() => handleRemove(it.id)} />
                         )}
                       </label>
                     ))}
@@ -156,7 +156,7 @@ const WelfareServiceStatusPage: React.FC = () => {
                       <input value={newLabel} onChange={e => setNewLabel(e.target.value)}
                         onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleAdd(cat); } if (e.key === 'Escape') setAddingCategory(null); }}
                         placeholder="새 항목 이름 입력 후 Enter" autoFocus
-                        style={{ flex: 1, padding: '6px 10px', border: '1px solid #E7E7ED', borderRadius: 7, fontSize: 13, outline: 'none', fontFamily: 'inherit' }} />
+                        style={{ flex: 1, padding: '6px 10px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 13, outline: 'none', fontFamily: 'inherit' }} />
                     </div>
                   )}
                 </div>

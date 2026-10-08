@@ -16,8 +16,8 @@ const WELFARE_DISPLAY: { key: string; label: string }[] = [
   { key: 'welfare_기타', label: '기타' },
 ];
 
-const thS: React.CSSProperties = { padding: '6px 8px', background: '#F4F6FA', border: '1px solid #E7E7ED', fontSize: 8.5, fontWeight: 700, color: 'var(--text-muted)', textAlign: 'center', whiteSpace: 'nowrap' };
-const tdS: React.CSSProperties = { padding: '5px 8px', border: '1px solid #E7E7ED', fontSize: 8.5, textAlign: 'center', color: 'var(--text)' };
+const thS: React.CSSProperties = { padding: '6px 8px', background: 'var(--surface-th)', border: '1px solid var(--border)', fontSize: 8.5, fontWeight: 700, color: 'var(--text-muted)', textAlign: 'center', whiteSpace: 'nowrap' };
+const tdS: React.CSSProperties = { padding: '5px 8px', border: '1px solid var(--border)', fontSize: 8.5, textAlign: 'center', color: 'var(--text)' };
 
 export interface ImportChange { field: string; oldValue: string | boolean; newValue: string | boolean }
 export interface ImportAppRow { parsed: ParsedStudent; status: 'new' | 'updated' | 'unchanged'; changes: ImportChange[]; existingId?: string }
@@ -84,9 +84,9 @@ const ImportPreviewModal: React.FC<Props> = ({ data, onConfirm, onCancel, confir
                   return (
                     <tr key={p.id} style={{ opacity: row.status === 'unchanged' ? 0.5 : 1, background: rowBg }}>
                       <td style={tdS}>
-                        {row.status === 'new' && <span style={{ color: '#2A6EF0', fontWeight: 700 }}>신규</span>}
+                        {row.status === 'new' && <span style={{ color: 'var(--primary)', fontWeight: 700 }}>신규</span>}
                         {row.status === 'updated' && <span style={{ color: '#b45309', fontWeight: 700 }}>수정</span>}
-                        {row.status === 'unchanged' && <span style={{ color: '#9ca3af' }}>변경없음</span>}
+                        {row.status === 'unchanged' && <span style={{ color: 'var(--text-light)' }}>변경없음</span>}
                       </td>
                       <td style={tdS}>{p.grade}</td><td style={tdS}>{p.cls}</td><td style={tdS}>{p.num}</td>
                       <td style={tdS}>{p.name}</td>
@@ -118,7 +118,7 @@ const ImportPreviewModal: React.FC<Props> = ({ data, onConfirm, onCancel, confir
                   const isUnmatched = data.unmatchedIdx.has(i);
                   return (
                     <tr key={i} style={{ opacity: isUnmatched ? 0.5 : 1 }}>
-                      <td style={tdS}>{isUnmatched ? <span style={{ color: '#ef4444' }}>미매칭</span> : <span style={{ color: '#2A6EF0', fontWeight: 700 }}>반영</span>}</td>
+                      <td style={tdS}>{isUnmatched ? <span style={{ color: 'var(--danger)' }}>미매칭</span> : <span style={{ color: 'var(--primary)', fontWeight: 700 }}>반영</span>}</td>
                       <td style={tdS}>{r.oldGrade}</td><td style={tdS}>{r.oldCls}</td><td style={tdS}>{r.oldNum}</td><td style={tdS}>{r.oldName}</td>
                       <td style={tdS}>→</td>
                       <td style={tdS}>{r.newGrade}</td><td style={tdS}>{r.newCls}</td><td style={tdS}>{r.newNum}</td><td style={tdS}>{r.newName}</td>

@@ -7,11 +7,11 @@ import ActionButton from '../ui/ActionButton';
 const ROW_H = 40;
 
 const th: React.CSSProperties = {
-  padding: '5px 4px', background: '#F4F6FA', border: '1px solid #E7E7ED',
+  padding: '5px 4px', background: 'var(--surface-th)', border: '1px solid var(--border)',
   fontSize: 9, color: 'var(--text-muted)', fontWeight: 500, textAlign: 'center', whiteSpace: 'pre-line',
 };
 const td: React.CSSProperties = {
-  border: '1px solid #E7E7ED', fontSize: 9, textAlign: 'center', color: 'var(--text)', padding: '0 6px',
+  border: '1px solid var(--border)', fontSize: 9, textAlign: 'center', color: 'var(--text)', padding: '0 6px',
 };
 const cellBox = (h: number): React.CSSProperties => ({
   height: h, display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -19,9 +19,9 @@ const cellBox = (h: number): React.CSSProperties => ({
 });
 
 const LINK_STATUS_STYLE: Record<string, { bg: string; color: string }> = {
-  '심사중': { bg: '#F0F2F5', color: '#6b7280' },
+  '심사중': { bg: 'var(--gray-100)', color: 'var(--text-muted)' },
   '선정':   { bg: '#e6f4ea', color: '#1d6f42' },
-  '탈락':   { bg: '#fef2f2', color: '#ef4444' },
+  '탈락':   { bg: '#fef2f2', color: 'var(--danger)' },
 };
 
 interface Props {
@@ -44,10 +44,10 @@ const ResourceTable: React.FC<Props> = ({
   const catLabel = (id: string) => RESOURCE_CATEGORIES.find(c => c.id === id)?.label ?? id;
 
   return (
-    <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '12px 14px 16px' }}>
+    <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: '12px 14px 16px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
+          <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
           <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>대상 학생 및 연계내용</span>
         </div>
         {selectMode ? (
@@ -106,7 +106,7 @@ const ResourceTable: React.FC<Props> = ({
                   {selectMode && (
                     <td style={td} onClick={e => e.stopPropagation()}>
                       <div style={cellBox(ROW_H)}>
-                        <input type="checkbox" checked={selectedIds.has(row.id)} onChange={() => onToggleSelect(row.id)} style={{ accentColor: '#2A6EF0' }} />
+                        <input type="checkbox" checked={selectedIds.has(row.id)} onChange={() => onToggleSelect(row.id)} style={{ accentColor: 'var(--primary)' }} />
                       </div>
                     </td>
                   )}

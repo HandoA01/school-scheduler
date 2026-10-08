@@ -48,14 +48,14 @@ const StudentSearchAdd: React.FC<Props> = ({ students, excludeIds = [], onPick, 
         <input value={query} disabled={disabled}
           onChange={e => { setQuery(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)}
           placeholder={placeholder}
-          style={{ width: '100%', background: '#F4F6FA', border: '1px solid #F4F6FA', borderRadius: 6, padding: '8px 12px 8px 30px', fontSize: 10, color: 'var(--text)', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
+          style={{ width: '100%', background: 'var(--surface-th)', border: '1px solid var(--surface-th)', borderRadius: 6, padding: '8px 12px 8px 30px', fontSize: 10, color: 'var(--text)', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
         {open && results.length > 0 && (
-          <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, marginTop: 2, background: '#fff', border: '1px solid #E7E7ED', borderRadius: 8, zIndex: 30, boxShadow: '0 4px 12px rgba(0,0,0,.1)', overflow: 'hidden' }}>
+          <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, marginTop: 2, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, zIndex: 30, boxShadow: '0 4px 12px rgba(0,0,0,.1)', overflow: 'hidden' }}>
             {results.map(s => (
               <div key={s.id} onClick={() => pick(s)}
                 style={{ padding: '7px 12px', fontSize: 10, cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: 'var(--text)' }}
                 onMouseEnter={e => (e.currentTarget as HTMLDivElement).style.background = '#EBF2FF'}
-                onMouseLeave={e => (e.currentTarget as HTMLDivElement).style.background = '#fff'}>
+                onMouseLeave={e => (e.currentTarget as HTMLDivElement).style.background = 'var(--surface)'}>
                 <span style={{ fontWeight: 500 }}>{s.name}</span>
                 <span style={{ color: 'var(--text-muted)', fontSize: 9 }}>{s.grade}-{s.cls}</span>
               </div>
@@ -64,7 +64,7 @@ const StudentSearchAdd: React.FC<Props> = ({ students, excludeIds = [], onPick, 
         )}
       </div>
       <button type="button" onClick={() => setQuickAdd(true)} disabled={disabled} title="명단에 없는 학생 추가"
-        style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 34, flexShrink: 0, border: '1px solid #E7E7ED', borderRadius: 7, background: '#fff', color: '#2A6EF0', cursor: disabled ? 'default' : 'pointer' }}>
+        style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 34, flexShrink: 0, border: '1px solid var(--border)', borderRadius: 7, background: 'var(--surface)', color: 'var(--primary)', cursor: disabled ? 'default' : 'pointer' }}>
         <UserPlus size={16} />
       </button>
 

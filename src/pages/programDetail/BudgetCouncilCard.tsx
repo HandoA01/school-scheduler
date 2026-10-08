@@ -29,14 +29,14 @@ const BudgetCouncilCard: React.FC<BudgetCouncilCardProps> = ({
   councils, councilSelectMode, onEnterSelectMode, onCancelSelectMode, selectedCouncilIds, toggleCouncilSelect,
   handleDeleteSelectedCouncils, handleOpenNewCouncil, handleOpenEditCouncil,
 }) => (
-  <div id="program-budget-council-print" style={{ background: '#fff', borderRadius: 12, padding: 20 }}>
+  <div id="program-budget-council-print" style={{ background: 'var(--surface)', borderRadius: 12, padding: 20 }}>
     <div>
-      <div style={{ display: 'flex', gap: 4, borderBottom: '1px solid #E7E7ED', marginBottom: 16 }}>
+      <div style={{ display: 'flex', gap: 4, borderBottom: '1px solid var(--border)', marginBottom: 16 }}>
         {([['budget', '예산'], ['council', '협의회'], ['coop', '공동추진']] as const).map(([tab, label]) => {
           const active = activeSubTab === tab;
           return (
             <button key={tab} onClick={() => setActiveSubTab(tab)}
-              style={{ padding: '8px 14px', fontSize: 12, fontWeight: active ? 700 : 400, cursor: 'pointer', background: 'none', border: 'none', color: active ? '#2A6EF0' : 'var(--text-muted)', borderBottom: active ? '2px solid #2A6EF0' : '2px solid transparent', marginBottom: -1, fontFamily: 'inherit' }}>
+              style={{ padding: '8px 14px', fontSize: 12, fontWeight: active ? 700 : 400, cursor: 'pointer', background: 'none', border: 'none', color: active ? 'var(--primary)' : 'var(--text-muted)', borderBottom: active ? '2px solid var(--primary)' : '2px solid transparent', marginBottom: -1, fontFamily: 'inherit' }}>
               {label}
             </button>
           );
@@ -46,11 +46,11 @@ const BudgetCouncilCard: React.FC<BudgetCouncilCardProps> = ({
       {activeSubTab === 'budget' && (
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 14px', border: '1px solid #E7E7ED', background: '#fff', borderRadius: 8, fontSize: 9.5, color: 'var(--text)' }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 14px', border: '1px solid var(--border)', background: 'var(--surface)', borderRadius: 8, fontSize: 9.5, color: 'var(--text)' }}>
               집행률&nbsp;<strong style={{ fontSize: 11, color: '#16a34a' }}>{budgetNum > 0 ? `${execRate}%` : '-'}</strong>
             </span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 14px', border: '1px solid #E7E7ED', background: '#fff', borderRadius: 8, fontSize: 9.5, color: 'var(--text)' }}>
-              잔액&nbsp;<strong style={{ fontSize: 11, color: '#2A6EF0' }}>{budgetNum > 0 ? balance.toLocaleString() : '-'}</strong>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 14px', border: '1px solid var(--border)', background: 'var(--surface)', borderRadius: 8, fontSize: 9.5, color: 'var(--text)' }}>
+              잔액&nbsp;<strong style={{ fontSize: 11, color: 'var(--primary)' }}>{budgetNum > 0 ? balance.toLocaleString() : '-'}</strong>
             </span>
           </div>
           {[{ label: '1학기', months: S1 }, { label: '2학기', months: S2 }].map(({ label, months }) => (
@@ -61,9 +61,9 @@ const BudgetCouncilCard: React.FC<BudgetCouncilCardProps> = ({
                   {months.map(m => <td key={m} style={thLight}>{m}월</td>)}
                 </tr>
                 <tr>
-                  <td style={{ ...tdLight, background: '#F8F9FB' }} />
+                  <td style={{ ...tdLight, background: 'var(--surface-2)' }} />
                   {months.map(m => (
-                    <td key={m} style={{ ...tdLight, background: m === curMonth ? '#f0f4ff' : '#fff' }}>
+                    <td key={m} style={{ ...tdLight, background: m === curMonth ? 'var(--primary-tint)' : 'var(--surface)' }}>
                       <input value={draft.monthlyExpenses[m] ? Number(draft.monthlyExpenses[m]).toLocaleString() : ''} onChange={e => setExp(m, e.target.value.replace(/[^0-9]/g, ''))}
                         style={{ width: '100%', border: 'none', background: 'transparent', fontSize: 11, fontWeight: 700, textAlign: 'center', outline: 'none', fontFamily: 'inherit', color: 'var(--text)', padding: '20px 4px', boxSizing: 'border-box' }} placeholder="0" />
                     </td>
@@ -117,22 +117,22 @@ const BudgetCouncilCard: React.FC<BudgetCouncilCardProps> = ({
                 <tr><td colSpan={councilSelectMode ? 8 : 7} style={{ ...tdLight, padding: '28px 0', color: 'var(--text-muted)' }}>등록된 협의회가 없습니다</td></tr>
               ) : (
                 councils.map(c => {
-                  const majorColor = COUNCIL_MAJOR_COLORS[c.majorCategory] ?? { bg: '#F0F2F5', color: 'var(--text-muted)' };
+                  const majorColor = COUNCIL_MAJOR_COLORS[c.majorCategory] ?? { bg: 'var(--gray-100)', color: 'var(--text-muted)' };
                   const participantCount = c.participants.split(/[,、\s]+/).filter(Boolean).length;
                   return (
                     <tr key={c.id} onClick={() => councilSelectMode ? toggleCouncilSelect(c.id) : handleOpenEditCouncil(c)} style={{ cursor: 'pointer' }}>
                       {councilSelectMode && (
                         <td style={{ ...tdLight, padding: '10px 8px', textAlign: 'center' }}>
-                          <input type="checkbox" checked={selectedCouncilIds.includes(c.id)} onChange={() => toggleCouncilSelect(c.id)} onClick={e => e.stopPropagation()} style={{ accentColor: '#2A6EF0' }} />
+                          <input type="checkbox" checked={selectedCouncilIds.includes(c.id)} onChange={() => toggleCouncilSelect(c.id)} onClick={e => e.stopPropagation()} style={{ accentColor: 'var(--primary)' }} />
                         </td>
                       )}
                       <td style={{ ...tdLight, padding: '10px 8px' }}>{c.date}</td>
                       <td style={{ ...tdLight, padding: '10px 8px' }}>
-                        <span style={{ display: 'inline-block', padding: '2px 10px', borderRadius: 10, fontSize: 8, fontWeight: 600, background: majorColor.color, color: '#fff' }}>{c.majorCategory}</span>
+                        <span style={{ display: 'inline-block', padding: '2px 10px', borderRadius: 10, fontSize: 8, fontWeight: 600, background: majorColor.color, color: 'var(--on-primary)' }}>{c.majorCategory}</span>
                       </td>
                       <td style={{ ...tdLight, padding: '10px 8px' }}>
                         {c.minorCategory && (
-                          <span style={{ display: 'inline-block', padding: '2px 10px', borderRadius: 10, fontSize: 8, fontWeight: 600, background: '#fff', border: `1px solid ${majorColor.color}`, color: majorColor.color }}>
+                          <span style={{ display: 'inline-block', padding: '2px 10px', borderRadius: 10, fontSize: 8, fontWeight: 600, background: 'var(--surface)', border: `1px solid ${majorColor.color}`, color: majorColor.color }}>
                             {COUNCIL_MIDDLE_SHORT[c.minorCategory] ?? c.minorCategory}
                           </span>
                         )}

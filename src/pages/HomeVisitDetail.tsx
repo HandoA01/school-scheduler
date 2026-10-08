@@ -30,9 +30,9 @@ interface Props {
 }
 
 const Box: React.FC<{ title: string; titleExtra?: React.ReactNode; right?: React.ReactNode; children: React.ReactNode }> = ({ title, titleExtra, right, children }) => (
-  <div style={{ background: '#fff', border: '1px solid var(--border)', borderRadius: 12, padding: '14px 16px' }}>
+  <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, padding: '14px 16px' }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-      <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
+      <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
       <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>{title}</span>
       {titleExtra}
       {right && <div style={{ marginLeft: 'auto', display: 'flex', gap: 6 }}>{right}</div>}
@@ -42,11 +42,11 @@ const Box: React.FC<{ title: string; titleExtra?: React.ReactNode; right?: React
 );
 
 const iS: React.CSSProperties = {
-  width: '100%', padding: '5px 12px', border: '1.5px solid #e5e7eb',
+  width: '100%', padding: '5px 12px', border: '1.5px solid var(--border)',
   borderRadius: 8, fontSize: 11, fontFamily: 'inherit', outline: 'none',
-  background: '#fff', boxSizing: 'border-box' as const,
+  background: 'var(--surface)', boxSizing: 'border-box' as const,
 };
-const lS: React.CSSProperties = { fontSize: 11, fontWeight: 600, color: '#374151', marginBottom: 6, display: 'block' };
+const lS: React.CSSProperties = { fontSize: 11, fontWeight: 600, color: 'var(--gray-700)', marginBottom: 6, display: 'block' };
 
 // 학생 목록(students.json)에는 상담/프로그램 등에서 쓰는 평탄화된 연락처가 있고,
 // 실제 최신 값은 학년별 gradeData 안에 있을 수 있어(ProgramDetail.tsx와 동일 패턴) 둘 다 확인한다.
@@ -188,15 +188,15 @@ export default function HomeVisitDetail({ onClose, onSaved, students, allRecords
                   <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 20, alignItems: 'start' }}>
                     <div ref={searchRef} style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 12 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <label style={{ fontSize: 11, fontWeight: 600, color: '#374151', flexShrink: 0 }}>학년</label>
+                        <label style={{ fontSize: 11, fontWeight: 600, color: 'var(--gray-700)', flexShrink: 0 }}>학년</label>
                         <input value={form.grade} onChange={e => set('grade', e.target.value)} style={{ ...iS, width: 40 }} />
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <label style={{ fontSize: 11, fontWeight: 600, color: '#374151', flexShrink: 0 }}>반</label>
+                        <label style={{ fontSize: 11, fontWeight: 600, color: 'var(--gray-700)', flexShrink: 0 }}>반</label>
                         <input value={form.classNum} onChange={e => set('classNum', e.target.value)} style={{ ...iS, width: 40 }} />
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1 }}>
-                        <label style={{ fontSize: 11, fontWeight: 600, color: '#374151', flexShrink: 0 }}>이름</label>
+                        <label style={{ fontSize: 11, fontWeight: 600, color: 'var(--gray-700)', flexShrink: 0 }}>이름</label>
                         <div style={{ position: 'relative', flex: 1 }}>
                           <input
                             value={searchQuery}
@@ -206,14 +206,14 @@ export default function HomeVisitDetail({ onClose, onSaved, students, allRecords
                             style={{ ...iS, fontWeight: 700 }}
                           />
                           {showDropdown && filteredStudents.length > 0 && (
-                            <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 8, boxShadow: '0 4px 16px rgba(0,0,0,0.1)', zIndex: 50, maxHeight: 220, overflowY: 'auto' }}>
+                            <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, background: 'var(--surface)', border: '1.5px solid var(--border)', borderRadius: 8, boxShadow: '0 4px 16px rgba(0,0,0,0.1)', zIndex: 50, maxHeight: 220, overflowY: 'auto' }}>
                               {filteredStudents.map(s => (
                                 <div key={s.id} onClick={() => selectStudent(s)}
-                                  style={{ padding: '9px 14px', fontSize: 11, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 10, borderBottom: '1px solid #f3f4f6' }}
+                                  style={{ padding: '9px 14px', fontSize: 11, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 10, borderBottom: '1px solid var(--gray-100)' }}
                                   onMouseEnter={e => (e.currentTarget.style.background = '#f0f4ff')}
                                   onMouseLeave={e => (e.currentTarget.style.background = '')}>
-                                  <span style={{ fontWeight: 700, color: '#1a1a2e' }}>{s.name}</span>
-                                  <span style={{ fontSize: 10, color: '#6b7280' }}>{s.grade}학년 {s.cls}반 {s.num}번</span>
+                                  <span style={{ fontWeight: 700, color: 'var(--dark)' }}>{s.name}</span>
+                                  <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>{s.grade}학년 {s.cls}반 {s.num}번</span>
                                 </div>
                               ))}
                             </div>
@@ -225,7 +225,7 @@ export default function HomeVisitDetail({ onClose, onSaved, students, allRecords
                     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,2fr) minmax(0,5fr)', gap: 10 }}>
                       <div>
                         <label style={lS}>방문구분</label>
-                        <select value={form.visitType} onChange={e => set('visitType', e.target.value as HomeVisitRecord['visitType'])} style={{ ...iS, cursor: 'pointer', background: '#e7edff', color: '#3b5bdb', fontWeight: 700 }}>
+                        <select value={form.visitType} onChange={e => set('visitType', e.target.value as HomeVisitRecord['visitType'])} style={{ ...iS, cursor: 'pointer', background: '#e7edff', color: 'var(--program)', fontWeight: 700 }}>
                           {VISIT_TYPE_OPTIONS.map(v => <option key={v} value={v}>{v}</option>)}
                         </select>
                       </div>
@@ -238,14 +238,14 @@ export default function HomeVisitDetail({ onClose, onSaved, students, allRecords
 
                   {/* 왼쪽 네모: 연락처 / 면담대상 / 장소, 오른쪽 네모: 방문일시 / 동행자 */}
                   <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 20, alignItems: 'start' }}>
-                    <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 12, marginTop: -18 }}>
+                    <div style={{ border: '1px solid var(--border)', borderRadius: 10, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 12, marginTop: -18 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                          <label style={{ fontSize: 8, fontWeight: 600, color: '#374151', flexShrink: 0 }}>학생</label>
+                          <label style={{ fontSize: 8, fontWeight: 600, color: 'var(--gray-700)', flexShrink: 0 }}>학생</label>
                           <input value={form.studentPhone} onChange={e => set('studentPhone', e.target.value)} placeholder="010-0000-0000" style={{ ...iS, ...grayInputStyle, fontSize: 9, width: 120 }} />
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                          <label style={{ fontSize: 8, fontWeight: 600, color: '#374151', flexShrink: 0 }}>주양육자</label>
+                          <label style={{ fontSize: 8, fontWeight: 600, color: 'var(--gray-700)', flexShrink: 0 }}>주양육자</label>
                           <input value={form.guardianPhone} onChange={e => set('guardianPhone', e.target.value)} placeholder="010-0000-0000" style={{ ...iS, ...grayInputStyle, fontSize: 9, width: 120 }} />
                         </div>
                       </div>
@@ -257,7 +257,7 @@ export default function HomeVisitDetail({ onClose, onSaved, students, allRecords
                             const active = form.interviewTargets.includes(opt);
                             return (
                               <button key={opt} onClick={() => toggleTarget(opt)}
-                                style={{ padding: '5px 10px', borderRadius: 16, fontSize: 10, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', border: `1.5px solid ${active ? '#3b5bdb' : '#e5e7eb'}`, background: active ? '#e7edff' : '#fff', color: active ? '#3b5bdb' : '#9ca3af' }}>
+                                style={{ padding: '5px 10px', borderRadius: 16, fontSize: 10, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', border: `1.5px solid ${active ? 'var(--program)' : 'var(--border)'}`, background: active ? '#e7edff' : 'var(--surface)', color: active ? 'var(--program)' : 'var(--text-light)' }}>
                                 {opt}
                               </button>
                             );
@@ -270,13 +270,13 @@ export default function HomeVisitDetail({ onClose, onSaved, students, allRecords
                       </div>
 
                       <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                        <label style={{ fontSize: 11, fontWeight: 600, color: '#374151', flexShrink: 0 }}>장소 (면담장소)</label>
+                        <label style={{ fontSize: 11, fontWeight: 600, color: 'var(--gray-700)', flexShrink: 0 }}>장소 (면담장소)</label>
                         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
                           {VISIT_LOCATION_OPTIONS.map(opt => {
                             const active = form.location === opt;
                             return (
                               <button key={opt} onClick={() => set('location', opt)}
-                                style={{ padding: '5px 10px', borderRadius: 16, fontSize: 10, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', border: `1.5px solid ${active ? '#3b5bdb' : '#e5e7eb'}`, background: active ? '#e7edff' : '#fff', color: active ? '#3b5bdb' : '#9ca3af' }}>
+                                style={{ padding: '5px 10px', borderRadius: 16, fontSize: 10, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', border: `1.5px solid ${active ? 'var(--program)' : 'var(--border)'}`, background: active ? '#e7edff' : 'var(--surface)', color: active ? 'var(--program)' : 'var(--text-light)' }}>
                                 {opt}
                               </button>
                             );
@@ -289,18 +289,18 @@ export default function HomeVisitDetail({ onClose, onSaved, students, allRecords
                       </div>
                     </div>
 
-                    <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: '14px 15px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+                    <div style={{ border: '1px solid var(--border)', borderRadius: 10, padding: '14px 15px', display: 'flex', flexDirection: 'column', gap: 12 }}>
                       <div>
                         <label style={lS}>방문일시</label>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                           <CalendarPicker singleDate value={form.date} onChange={v => set('date', v)} style={{ ...iS, ...grayInputStyle, padding: '5px 8px', width: 100, flexShrink: 0, fontSize: 10 }} />
                           <TimeRangePicker value={form.timeFrom} onChange={v => set('timeFrom', v)}
                             open={openPicker === 'from'} onOpen={() => setOpenPicker(openPicker === 'from' ? null : 'from')} onClose={() => setOpenPicker(null)} iS={{ ...iS, ...grayInputStyle }} />
-                          <span style={{ fontSize: 9, color: '#6b7280', whiteSpace: 'nowrap', flexShrink: 0 }}>부터</span>
+                          <span style={{ fontSize: 9, color: 'var(--text-muted)', whiteSpace: 'nowrap', flexShrink: 0 }}>부터</span>
                           <TimeRangePicker value={form.timeTo} onChange={v => set('timeTo', v)}
                             open={openPicker === 'to'} onOpen={() => setOpenPicker(openPicker === 'to' ? null : 'to')} onClose={() => setOpenPicker(null)} iS={{ ...iS, ...grayInputStyle }} />
-                          <span style={{ fontSize: 9, color: '#6b7280', whiteSpace: 'nowrap', flexShrink: 0 }}>까지</span>
-                          <div style={{ padding: '5px 8px', background: duration !== null ? '#3b5bdb' : '#e5e7eb', color: duration !== null ? '#fff' : '#9ca3af', borderRadius: 7, fontSize: 9, fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0, minWidth: 40, textAlign: 'center' }}>
+                          <span style={{ fontSize: 9, color: 'var(--text-muted)', whiteSpace: 'nowrap', flexShrink: 0 }}>까지</span>
+                          <div style={{ padding: '5px 8px', background: duration !== null ? 'var(--program)' : 'var(--border)', color: duration !== null ? 'var(--surface)' : 'var(--text-light)', borderRadius: 7, fontSize: 9, fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0, minWidth: 40, textAlign: 'center' }}>
                             {duration !== null ? `${duration}분` : '--분'}
                           </div>
                         </div>
@@ -318,7 +318,7 @@ export default function HomeVisitDetail({ onClose, onSaved, students, allRecords
 
                   {/* 주소 (학생 선택 시 자동 입력, 필요하면 직접 수정 가능) */}
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <label style={{ fontSize: 11, fontWeight: 600, color: '#374151', flexShrink: 0 }}>주소</label>
+                    <label style={{ fontSize: 11, fontWeight: 600, color: 'var(--gray-700)', flexShrink: 0 }}>주소</label>
                     <input value={form.address} onChange={e => set('address', e.target.value)} placeholder="입력" style={{ ...iS, ...grayInputStyle, flex: 1 }} />
                   </div>
                 </div>

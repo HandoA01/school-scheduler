@@ -81,9 +81,9 @@ export interface ProgramRecord {
 }
 
 export const CATEGORIES = [
-  { id: 'cat-program', label: '프로그램', color: '#3b5bdb', bg: '#e7edff' },
+  { id: 'cat-program', label: '프로그램', color: 'var(--program)', bg: '#e7edff' },
   { id: 'cat-case',    label: '사례관리', color: '#e07b00', bg: '#fff0d6' },
-  { id: 'cat-network', label: '네트워크', color: '#374151', bg: '#E8EAED' },
+  { id: 'cat-network', label: '네트워크', color: 'var(--gray-700)', bg: 'var(--border)' },
   { id: 'cat-support', label: '운영지원', color: '#7b1fa2', bg: '#f3e5f5' },
 ];
 
@@ -104,7 +104,7 @@ export const COUNCIL_MAJOR_LABELS: Record<string, string> = {
 };
 export const COUNCIL_MAJOR_COLORS: Record<string, { bg: string; color: string }> = {
   '교내': { bg: '#dcfce7', color: '#16a34a' },
-  '교외': { bg: '#dbeafe', color: '#2A6EF0' },
+  '교외': { bg: 'var(--blue-100)', color: 'var(--primary)' },
   '공동': { bg: '#fce7f3', color: '#9d174d' },
 };
 // 중분류: 대분류에 종속된 고정 선택지 (2026-07-19 재구성, 추후 변경 가능)

@@ -142,7 +142,7 @@ export const MANAGE_TYPE_OPTIONS: {
 }[] = [
   { key: 'wer', badge: "W'er", label: '교육복지사 관리', filterColor: '#4F5FE0', filterBg: '#e8eafd', match: mt => mt.includes("W'er") || mt === 'W' },
   { key: 'agt', badge: 'A.M',  label: '기관연계 관리',   filterColor: '#8a6d3b', filterBg: '#f5efe3', match: mt => mt.includes('Agt') || mt.includes('기관연계') },
-  { key: 'pm',  badge: 'P.M',  label: '프로그램 관리',   filterColor: '#4b5563', filterBg: '#eef0f2', match: mt => mt.includes('PM') || mt.includes('프로그램') },
+  { key: 'pm',  badge: 'P.M',  label: '프로그램 관리',   filterColor: 'var(--text)', filterBg: '#eef0f2', match: mt => mt.includes('PM') || mt.includes('프로그램') },
 ];
 
 // ─── StudentList 컬럼 정의 ────────────────────────────────────────────────────
@@ -161,28 +161,28 @@ export const ALL_COLS: ColDef[] = [
   { key: 'householdQual', label: '가구자격' },
   { key: 'incomeRatio',   label: '중위소득\n(%)' },
   // 수급자 - 법정 자격
-  { key: 'welfare_생계',   label: '생계',   group: '수급자', groupColor: '#dbeafe' },
-  { key: 'welfare_의료',   label: '의료',   group: '수급자', groupColor: '#dbeafe' },
-  { key: 'welfare_주거',   label: '주거',   group: '수급자', groupColor: '#dbeafe' },
-  { key: 'welfare_교육',   label: '교육',   group: '수급자', groupColor: '#dbeafe' },
-  { key: 'welfare_한부모', label: '한부모', group: '수급자', groupColor: '#dbeafe' },
-  { key: 'welfare_차상위', label: '차상위', group: '수급자', groupColor: '#dbeafe' },
-  { key: 'welfare_학교장', label: '학교장', group: '수급자', groupColor: '#dbeafe' },
+  { key: 'welfare_생계',   label: '생계',   group: '수급자', groupColor: 'var(--blue-100)' },
+  { key: 'welfare_의료',   label: '의료',   group: '수급자', groupColor: 'var(--blue-100)' },
+  { key: 'welfare_주거',   label: '주거',   group: '수급자', groupColor: 'var(--blue-100)' },
+  { key: 'welfare_교육',   label: '교육',   group: '수급자', groupColor: 'var(--blue-100)' },
+  { key: 'welfare_한부모', label: '한부모', group: '수급자', groupColor: 'var(--blue-100)' },
+  { key: 'welfare_차상위', label: '차상위', group: '수급자', groupColor: 'var(--blue-100)' },
+  { key: 'welfare_학교장', label: '학교장', group: '수급자', groupColor: 'var(--blue-100)' },
   // 유형별 현황(중복체크) - 라벨은 양식을 따르고 필드명은 기존 것을 그대로 쓴다.
   // 조부모=조손가정 / 유공=국가유공 / 보훈=보훈대상자 /
   // 여기의 한부모는 가정형태(welfare_한부모가정)로, 위 수급자 줄의 법정 한부모급여와 별개다.
-  { key: 'welfare_위탁',      label: '위탁',     group: '유형별현황', groupColor: '#dbeafe' },
-  { key: 'welfare_조손',      label: '조손',     group: '유형별현황', groupColor: '#dbeafe' },
-  { key: 'welfare_한부모가정', label: '한부모',   group: '유형별현황', groupColor: '#dbeafe' },
-  { key: 'welfare_탈북',      label: '탈북',     group: '유형별현황', groupColor: '#dbeafe' },
-  { key: 'welfare_난민',      label: '난민',     group: '유형별현황', groupColor: '#dbeafe' },
-  { key: 'welfare_다문화',    label: '다문화',   group: '유형별현황', groupColor: '#dbeafe' },
-  { key: 'welfare_외국인',    label: '외국인',   group: '유형별현황', groupColor: '#dbeafe' },
-  { key: 'welfare_국가유형',  label: '유공자',   group: '유형별현황', groupColor: '#dbeafe' },
-  { key: 'welfare_보훈대상',  label: '보훈',     group: '유형별현황', groupColor: '#dbeafe' },
-  { key: 'welfare_특수',      label: '특수',     group: '유형별현황', groupColor: '#dbeafe' },
-  { key: 'welfare_다자녀',    label: '다자녀',   group: '유형별현황', groupColor: '#dbeafe' },
-  { key: 'welfare_기타',      label: '기타',     group: '유형별현황', groupColor: '#dbeafe' },
+  { key: 'welfare_위탁',      label: '위탁',     group: '유형별현황', groupColor: 'var(--blue-100)' },
+  { key: 'welfare_조손',      label: '조손',     group: '유형별현황', groupColor: 'var(--blue-100)' },
+  { key: 'welfare_한부모가정', label: '한부모',   group: '유형별현황', groupColor: 'var(--blue-100)' },
+  { key: 'welfare_탈북',      label: '탈북',     group: '유형별현황', groupColor: 'var(--blue-100)' },
+  { key: 'welfare_난민',      label: '난민',     group: '유형별현황', groupColor: 'var(--blue-100)' },
+  { key: 'welfare_다문화',    label: '다문화',   group: '유형별현황', groupColor: 'var(--blue-100)' },
+  { key: 'welfare_외국인',    label: '외국인',   group: '유형별현황', groupColor: 'var(--blue-100)' },
+  { key: 'welfare_국가유형',  label: '유공자',   group: '유형별현황', groupColor: 'var(--blue-100)' },
+  { key: 'welfare_보훈대상',  label: '보훈',     group: '유형별현황', groupColor: 'var(--blue-100)' },
+  { key: 'welfare_특수',      label: '특수',     group: '유형별현황', groupColor: 'var(--blue-100)' },
+  { key: 'welfare_다자녀',    label: '다자녀',   group: '유형별현황', groupColor: 'var(--blue-100)' },
+  { key: 'welfare_기타',      label: '기타',     group: '유형별현황', groupColor: 'var(--blue-100)' },
   // 학습 정서 행동 위기군
   { key: 'risk_기초학력', label: '기초',       group: '위기군', groupColor: '#dcfce7' },
   { key: 'risk_미달',     label: '3RS',        group: '위기군', groupColor: '#dcfce7' },

@@ -586,10 +586,10 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
               <button key={t.key} onClick={() => setPageTab(t.key)} style={{
                 padding: '10px 22px', marginBottom: -1, cursor: 'pointer', fontFamily: 'inherit',
                 fontSize: 10, fontWeight: 700, whiteSpace: 'nowrap',
-                border: '1px solid #C4CAD6', borderBottomColor: on ? 'var(--card-bg, #fff)' : '#C4CAD6',
+                border: '1px solid var(--border-strong)', borderBottomColor: on ? 'var(--card-bg, var(--surface))' : 'var(--border-strong)',
                 borderRadius: '10px 10px 0 0',
-                background: on ? 'var(--card-bg, #fff)' : '#D9DEE7',
-                color: on ? '#2A6EF0' : '#495264',
+                background: on ? 'var(--card-bg, var(--surface))' : '#D9DEE7',
+                color: on ? 'var(--primary)' : '#495264',
               }}>
                 {t.label}
               </button>

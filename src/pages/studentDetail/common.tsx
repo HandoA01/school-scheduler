@@ -172,7 +172,7 @@ export const TagList: React.FC<{ tags: string[]; editable: boolean; color?: stri
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-6)', alignItems: 'center' }}>
       {tags.map((t, i) => (
-        <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-4)', padding: 'var(--sp-4) var(--sp-10)', borderRadius: 'var(--r-14)', background: `${color}18`, color, fontSize: 'var(--fs-8-5)', fontWeight: 600 }}>
+        <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-4)', padding: 'var(--sp-4) var(--sp-10)', borderRadius: 'var(--r-14)', background: `color-mix(in srgb, ${color} 9.4%, transparent)`, color, fontSize: 'var(--fs-8-5)', fontWeight: 600 }}>
           {t}
           {editable && onChange && <X size={11} style={{ cursor: 'pointer' }} onClick={() => onChange(tags.filter((_, j) => j !== i))} />}
         </span>

@@ -34,11 +34,11 @@ const ProgramSidebar: React.FC<ProgramSidebarProps> = ({
   const catPrograms = (catId: string) => programs.filter(p => p.categoryId === catId && !isExpiredFromList(p.operationPeriod));
 
   return (
-    <aside style={{ width: 240, minWidth: 240, background: '#F4F6FA', borderRight: '1px solid #E7E7ED', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-      <div style={{ padding: '16px 16px 10px', fontSize: 13, fontWeight: 700, color: 'var(--text)', borderBottom: '1px solid #E7E7ED', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+    <aside style={{ width: 240, minWidth: 240, background: 'var(--surface-th)', borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+      <div style={{ padding: '16px 16px 10px', fontSize: 13, fontWeight: 700, color: 'var(--text)', borderBottom: '1px solid var(--border)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         프로그램 목록
         <button onClick={onQuickAdd} title="새 프로그램 추가"
-          style={{ width: 22, height: 22, borderRadius: 5, border: '1px solid #E7E7ED', background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
+          style={{ width: 22, height: 22, borderRadius: 5, border: '1px solid var(--border)', background: 'var(--surface)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
           <Plus size={13} color="var(--text-muted)" />
         </button>
       </div>
@@ -58,7 +58,7 @@ const ProgramSidebar: React.FC<ProgramSidebarProps> = ({
                 <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--text)' }}>{cat.label}</span>
               </button>
               <button onClick={() => onStartAdding(cat.id)}
-                style={{ width: 20, height: 20, borderRadius: 4, border: '1px solid #E7E7ED', background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
+                style={{ width: 20, height: 20, borderRadius: 4, border: '1px solid var(--border)', background: 'var(--surface)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
                 <Plus size={11} color="var(--text-muted)" />
               </button>
             </div>
@@ -87,11 +87,11 @@ const ProgramSidebar: React.FC<ProgramSidebarProps> = ({
                     style={{
                       display: 'flex', alignItems: 'center', gap: 6, padding: '5px 12px 5px 38px', fontSize: 10,
                       cursor: draggedId === prog.id ? 'grabbing' : 'pointer',
-                      color: selectedId === prog.id ? '#2A6EF0' : 'var(--text-muted)',
+                      color: selectedId === prog.id ? 'var(--primary)' : 'var(--text-muted)',
                       background: selectedId === prog.id ? '#dce8ff' : 'transparent',
                       fontWeight: selectedId === prog.id ? 600 : 400,
                       opacity: draggedId === prog.id ? 0.4 : 1,
-                      borderTop: dragOverId === prog.id && draggedId !== prog.id ? '2px solid #2A6EF0' : '2px solid transparent',
+                      borderTop: dragOverId === prog.id && draggedId !== prog.id ? '2px solid var(--primary)' : '2px solid transparent',
                     }}
                     onMouseEnter={e => { if (selectedId !== prog.id) (e.currentTarget as HTMLDivElement).style.background = '#e8edf5'; }}
                     onMouseLeave={e => { if (selectedId !== prog.id) (e.currentTarget as HTMLDivElement).style.background = 'transparent'; }}>
@@ -104,11 +104,11 @@ const ProgramSidebar: React.FC<ProgramSidebarProps> = ({
                     <input autoFocus value={newName} onChange={e => onNewNameChange(e.target.value)}
                       onKeyDown={e => { if (e.key === 'Enter') onAddProgram(cat.id); if (e.key === 'Escape') onCancelAdding(); }}
                       placeholder="프로그램 이름"
-                      style={{ flex: 1, fontSize: 10, padding: '4px 8px', border: '1.5px solid #2A6EF0', borderRadius: 6, outline: 'none', background: '#fff', minWidth: 0 }} />
+                      style={{ flex: 1, fontSize: 10, padding: '4px 8px', border: '1.5px solid var(--primary)', borderRadius: 6, outline: 'none', background: 'var(--surface)', minWidth: 0 }} />
                     <button onClick={() => onAddProgram(cat.id)}
-                      style={{ padding: '3px 8px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 6, fontSize: 9, cursor: 'pointer', fontWeight: 600 }}>추가</button>
+                      style={{ padding: '3px 8px', background: 'var(--primary)', color: 'var(--on-primary)', border: 'none', borderRadius: 6, fontSize: 9, cursor: 'pointer', fontWeight: 600 }}>추가</button>
                     <button onClick={onCancelAdding}
-                      style={{ padding: '3px 5px', background: 'none', border: '1px solid #E7E7ED', borderRadius: 6, cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
+                      style={{ padding: '3px 5px', background: 'none', border: '1px solid var(--border)', borderRadius: 6, cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
                       <X size={11} color="var(--text-muted)" />
                     </button>
                   </div>

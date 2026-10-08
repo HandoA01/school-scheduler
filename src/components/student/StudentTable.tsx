@@ -29,7 +29,7 @@ interface Props {
 }
 
 const thBase: React.CSSProperties = {
-  padding: '5px 4px', background: '#F4F6FA', color: 'var(--text-muted)',
+  padding: '5px 4px', background: 'var(--surface-th)', color: 'var(--text-muted)',
   border: '1px solid var(--border)', textAlign: 'center', fontWeight: 500,
   fontSize: 9, whiteSpace: 'pre-line', verticalAlign: 'middle',
 };
@@ -97,7 +97,7 @@ function renderCell(
         value={HOUSEHOLD_QUAL_EDIT_OPTIONS.includes(val) ? val : ''}
         onChange={e => onChange(key, e.target.value)}
         onClick={e => e.stopPropagation()}
-        style={{ width: '100%', border: 'none', background: '#EFF4FF',
+        style={{ width: '100%', border: 'none', background: 'var(--primary-tint)',
           textAlign: 'center', fontSize: 9, color: 'var(--text)', padding: '1px 2px', cursor: 'pointer' }}
       >
         <option value="">선택</option>
@@ -112,7 +112,7 @@ function renderCell(
         value={val ?? ''}
         onChange={e => onChange(key, e.target.value)}
         onClick={e => e.stopPropagation()}
-        style={{ width: '100%', border: 'none', background: '#EFF4FF',
+        style={{ width: '100%', border: 'none', background: 'var(--primary-tint)',
           textAlign: 'center', fontSize: 9, color: 'var(--text)', padding: '1px 2px',
           minWidth: 30 }}
       />
@@ -121,10 +121,10 @@ function renderCell(
 
   if (key === 'name') {
     return deleteMode ? (
-      <span style={{ color: '#4A5565', whiteSpace: 'nowrap' }}>{val}</span>
+      <span style={{ color: 'var(--text)', whiteSpace: 'nowrap' }}>{val}</span>
     ) : (
       <span onClick={e => { e.stopPropagation(); onRowClick(); }}
-        style={{ color: '#4A5565', whiteSpace: 'nowrap' }}>
+        style={{ color: 'var(--text)', whiteSpace: 'nowrap' }}>
         {val}
       </span>
     );
@@ -265,11 +265,11 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
             displayData.map((s, idx) => (
               <tr key={s.id}
                 onClick={deleteMode ? () => onToggleSelectForDelete(s.id) : undefined}
-                style={{ background: deleteMode && selectedForDelete.has(s.id) ? '#EBF2FF' : '#fff', cursor: deleteMode ? 'pointer' : undefined }}>
+                style={{ background: deleteMode && selectedForDelete.has(s.id) ? 'var(--accent-light)' : 'var(--surface)', cursor: deleteMode ? 'pointer' : undefined }}>
                 {deleteMode && (
                   <td style={tdBase}>
                     <input type="checkbox" checked={selectedForDelete.has(s.id)} onChange={() => onToggleSelectForDelete(s.id)}
-                      onClick={e => e.stopPropagation()} style={{ accentColor: '#2A6EF0' }} />
+                      onClick={e => e.stopPropagation()} style={{ accentColor: 'var(--primary)' }} />
                   </td>
                 )}
                 {activeCols.map(c => {
@@ -277,7 +277,7 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
 
                   // 순번은 학생 데이터가 아니라 화면에 표시된 순서 그대로 매기는 값
                   if (c.key === 'seq') {
-                    return <td key={c.key} style={{ ...tdBase, background: '#F4F6FA', fontWeight: 700, cursor: navigable ? 'pointer' : undefined }} onClick={navigable ? () => onRowClick(s) : undefined}>{idx + 1}</td>;
+                    return <td key={c.key} style={{ ...tdBase, background: 'var(--surface-th)', fontWeight: 700, cursor: navigable ? 'pointer' : undefined }} onClick={navigable ? () => onRowClick(s) : undefined}>{idx + 1}</td>;
                   }
 
                   const cellVal = (s as any)[c.key];
@@ -292,13 +292,13 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
                           onMouseLeave={() => setHoveredId(null)}>
                           <span
                             onClick={e => { e.stopPropagation(); onRowClick(s); }}
-                            style={{ color: '#2A6EF0', cursor: 'pointer', textDecoration: 'underline', whiteSpace: 'nowrap' }}>
+                            style={{ color: 'var(--primary)', cursor: 'pointer', textDecoration: 'underline', whiteSpace: 'nowrap' }}>
                             {s.name}
                           </span>
                           {hoveredId === s.id && (
                             <div style={{
                               position: 'absolute', left: '50%', transform: 'translateX(-50%)',
-                              top: '110%', zIndex: 200, background: '#fff',
+                              top: '110%', zIndex: 200, background: 'var(--surface)',
                               border: '1px solid #ccc', borderRadius: 6,
                               padding: '8px 14px', whiteSpace: 'nowrap',
                               fontSize: 10, lineHeight: 1.7,

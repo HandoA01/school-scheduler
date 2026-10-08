@@ -9,8 +9,8 @@ interface CalendarProps {
 
 const categoryColors = {
   counseling: '#4f6ef7',
-  meeting:    '#22c55e',
-  donation:   '#f59e0b',
+  meeting:    'var(--accent-green)',
+  donation:   'var(--accent-yellow)',
 };
 
 export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate }) => {

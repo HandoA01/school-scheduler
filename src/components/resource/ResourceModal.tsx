@@ -20,11 +20,11 @@ interface Props {
 }
 
 const iS: React.CSSProperties = {
-  width: '100%', padding: '9px 12px', border: '1.5px solid #e5e7eb',
+  width: '100%', padding: '9px 12px', border: '1.5px solid var(--border)',
   borderRadius: 8, fontSize: 11, fontFamily: 'inherit', outline: 'none',
-  background: '#fff', boxSizing: 'border-box' as const,
+  background: 'var(--surface)', boxSizing: 'border-box' as const,
 };
-const lS: React.CSSProperties = { fontSize: 11, fontWeight: 600, color: '#374151', marginBottom: 6, display: 'block' };
+const lS: React.CSSProperties = { fontSize: 11, fontWeight: 600, color: 'var(--gray-700)', marginBottom: 6, display: 'block' };
 
 const ResourceModal: React.FC<Props> = ({ record, isNew, students, onSave, onDelete, onClose }) => {
   const [form, setForm] = useState<ResourceRecord>(record);
@@ -63,7 +63,7 @@ const ResourceModal: React.FC<Props> = ({ record, isNew, students, onSave, onDel
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   return (
-    <Modal onClose={handleClose} title={isNew ? '자원연계 추가' : '자원연계 정보'} barColor="#3b5bdb" headerActions={<>
+    <Modal onClose={handleClose} title={isNew ? '자원연계 추가' : '자원연계 정보'} barColor="var(--program)" headerActions={<>
       {!isNew && (
         <ActionButton variant="danger" onClick={() => setShowDeleteConfirm(true)}>삭제</ActionButton>
       )}
@@ -78,14 +78,14 @@ const ResourceModal: React.FC<Props> = ({ record, isNew, students, onSave, onDel
               <input value={searchQuery} onChange={e => { setSearchQuery(e.target.value); setShowDropdown(true); set('name', e.target.value); }}
                 onFocus={() => setShowDropdown(true)} placeholder="이름으로 검색" style={iS} />
               {showDropdown && results.length > 0 && (
-                <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 8, boxShadow: '0 4px 16px rgba(0,0,0,0.1)', zIndex: 50, maxHeight: 200, overflowY: 'auto' }}>
+                <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, background: 'var(--surface)', border: '1.5px solid var(--border)', borderRadius: 8, boxShadow: '0 4px 16px rgba(0,0,0,0.1)', zIndex: 50, maxHeight: 200, overflowY: 'auto' }}>
                   {results.map(s => (
                     <div key={s.id} onClick={() => selectStudent(s)}
-                      style={{ padding: '9px 14px', fontSize: 10, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 10, borderBottom: '1px solid #f3f4f6' }}
+                      style={{ padding: '9px 14px', fontSize: 10, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 10, borderBottom: '1px solid var(--gray-100)' }}
                       onMouseEnter={e => (e.currentTarget.style.background = '#f0f4ff')}
                       onMouseLeave={e => (e.currentTarget.style.background = '')}>
-                      <span style={{ fontWeight: 700, color: '#1a1a2e' }}>{s.name}</span>
-                      <span style={{ fontSize: 9, color: '#6b7280' }}>{s.grade}학년 {s.cls}반</span>
+                      <span style={{ fontWeight: 700, color: 'var(--dark)' }}>{s.name}</span>
+                      <span style={{ fontSize: 9, color: 'var(--text-muted)' }}>{s.grade}학년 {s.cls}반</span>
                     </div>
                   ))}
                 </div>
@@ -95,14 +95,14 @@ const ResourceModal: React.FC<Props> = ({ record, isNew, students, onSave, onDel
               <label style={lS}>가구자격</label>
               <input value={form.householdQual} onChange={e => set('householdQual', e.target.value)} placeholder="입력" style={iS} />
             </div>
-            <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: '10px 14px' }}>
+            <div style={{ border: '1px solid var(--border)', borderRadius: 10, padding: '10px 14px' }}>
               <label style={lS}>연계 여부</label>
               <div style={{ display: 'flex', gap: 6 }}>
                 {LINK_STATUS_OPTIONS.map(opt => {
                   const active = form.linked === opt;
                   return (
                     <button key={opt} onClick={() => set('linked', (active ? '' : opt) as LinkStatus)}
-                      style={{ padding: '5px 10px', borderRadius: 14, fontSize: 9, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', border: `1.5px solid ${active ? '#3b5bdb' : '#e5e7eb'}`, background: active ? '#e7edff' : '#fff', color: active ? '#3b5bdb' : '#9ca3af' }}>
+                      style={{ padding: '5px 10px', borderRadius: 14, fontSize: 9, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', border: `1.5px solid ${active ? 'var(--program)' : 'var(--border)'}`, background: active ? '#e7edff' : 'var(--surface)', color: active ? 'var(--program)' : 'var(--text-light)' }}>
                       {opt}
                     </button>
                   );
@@ -165,11 +165,11 @@ const ResourceModal: React.FC<Props> = ({ record, isNew, students, onSave, onDel
               style={{ ...iS, minHeight: 88, resize: 'none' as const, overflow: 'hidden', lineHeight: 1.5, fontFamily: 'inherit' }} />
           </div>
         </div>
-      <ConfirmDialog open={showCloseWarn} title={isNew ? '자원연계 추가' : '자원연계 정보'} barColor="#3b5bdb" confirmVariant="primary"
+      <ConfirmDialog open={showCloseWarn} title={isNew ? '자원연계 추가' : '자원연계 정보'} barColor="var(--program)" confirmVariant="primary"
         message={'저장하지 않은 변경사항이 있습니다.\n닫으시겠습니까?'}
         onConfirm={() => { setShowCloseWarn(false); onClose(); }}
         onCancel={() => setShowCloseWarn(false)} />
-      <ConfirmDialog open={showDeleteConfirm} title={isNew ? '자원연계 추가' : '자원연계 정보'} barColor="#3b5bdb"
+      <ConfirmDialog open={showDeleteConfirm} title={isNew ? '자원연계 추가' : '자원연계 정보'} barColor="var(--program)"
         message="정말 삭제하시겠습니까?"
         onConfirm={() => { setShowDeleteConfirm(false); onDelete(); }}
         onCancel={() => setShowDeleteConfirm(false)} />

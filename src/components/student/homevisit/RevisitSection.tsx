@@ -35,7 +35,7 @@ export const ServiceCheckSection: React.FC<SectionProps> = ({ form, set }) => {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       {checks.map((c, i) => (
-        <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 8, ...(i > 0 ? { paddingTop: 14, borderTop: '1px solid #f3f4f6' } : {}) }}>
+        <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 8, ...(i > 0 ? { paddingTop: 14, borderTop: '1px solid var(--gray-100)' } : {}) }}>
           <LabeledRow label="제공된 서비스">
             <SingleToggle options={SERVICE_TYPE_OPTIONS} value={c.type} onChange={v => updateAt(i, { type: v })} />
           </LabeledRow>
@@ -68,11 +68,11 @@ const ChangeRow: React.FC<{
   detail: string; onDetailChange: (v: string) => void;
 }> = ({ label, options, value, onChange, detail, onDetailChange }) => (
   <div style={{ display: 'flex', gap: 14 }}>
-    <span style={{ fontSize: 10, fontWeight: 600, color: '#374151', flexShrink: 0, width: 130 }}>{label}</span>
+    <span style={{ fontSize: 10, fontWeight: 600, color: 'var(--gray-700)', flexShrink: 0, width: 130 }}>{label}</span>
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
       <SingleToggle options={options} value={value} onChange={onChange} />
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <span style={{ fontSize: 9, color: '#9ca3af', flexShrink: 0 }}>세부내용:</span>
+        <span style={{ fontSize: 9, color: 'var(--text-light)', flexShrink: 0 }}>세부내용:</span>
         <input value={detail} onChange={e => onDetailChange(e.target.value)} style={{ ...iS, ...grayInputStyle, flex: 1, fontSize: 9.5, padding: '4px 10px' }} />
       </div>
     </div>
@@ -81,9 +81,9 @@ const ChangeRow: React.FC<{
 
 export const ChangeComparisonSection: React.FC<SectionProps> = ({ form, set }) => (
   <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-    <div style={{ display: 'flex', gap: 14, paddingBottom: 6, borderBottom: '1px solid #f3f4f6' }}>
-      <span style={{ fontSize: 8, color: '#9ca3af', flexShrink: 0, width: 130 }}>구분</span>
-      <span style={{ fontSize: 8, color: '#9ca3af' }}>주요 변화 및 현황(이전 방문 시점과 비교)</span>
+    <div style={{ display: 'flex', gap: 14, paddingBottom: 6, borderBottom: '1px solid var(--gray-100)' }}>
+      <span style={{ fontSize: 8, color: 'var(--text-light)', flexShrink: 0, width: 130 }}>구분</span>
+      <span style={{ fontSize: 8, color: 'var(--text-light)' }}>주요 변화 및 현황(이전 방문 시점과 비교)</span>
     </div>
     <ChangeRow label="가. 주거 / 위생환경" options={CHANGE_HOUSING_OPTIONS}
       value={form.changeHousing ?? ''} onChange={v => set('changeHousing', v)}
@@ -162,10 +162,10 @@ export const EvaluationSection: React.FC<SectionProps> = ({ form, set }) => {
             </button>
             {futureActions.includes('차기 재방문 계획') && (
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ fontSize: 9, color: '#6b7280' }}>예정일:</span>
+                <span style={{ fontSize: 9, color: 'var(--text-muted)' }}>예정일:</span>
                 <input type="date" value={form.nextVisitPlanDate ?? ''} onChange={e => set('nextVisitPlanDate', e.target.value)}
                   style={{ ...iS, ...grayInputStyle, width: 150, fontSize: 9.5, padding: '4px 10px' }} />
-                <span style={{ fontSize: 9, color: '#6b7280' }}>사유:</span>
+                <span style={{ fontSize: 9, color: 'var(--text-muted)' }}>사유:</span>
                 <input value={form.nextVisitPlanReason ?? ''} onChange={e => set('nextVisitPlanReason', e.target.value)}
                   style={{ ...iS, ...grayInputStyle, width: 160, fontSize: 9.5, padding: '4px 10px' }} />
               </div>

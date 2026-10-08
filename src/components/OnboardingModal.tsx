@@ -17,7 +17,7 @@ const STEPS = ['담임교사 명단', '학생 수', '시작하기'];
 const thisYear = new Date().getFullYear();
 
 const inputS: React.CSSProperties = {
-  width: '100%', padding: '10px 12px', border: '1px solid #E7E7ED', borderRadius: 8,
+  width: '100%', padding: '10px 12px', border: '1px solid var(--border)', borderRadius: 8,
   fontSize: 11, color: 'var(--text)', fontFamily: 'inherit', boxSizing: 'border-box',
   outline: 'none', textAlign: 'center',
 };
@@ -87,21 +87,21 @@ const OnboardingModal: React.FC<Props> = ({ onDone, school }) => {
     <>
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.5)', zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
       <div style={{
-        background: '#fff', borderRadius: 18, width: '100%', maxWidth: 860, maxHeight: '88vh',
+        background: 'var(--surface)', borderRadius: 18, width: '100%', maxWidth: 860, maxHeight: '88vh',
         boxShadow: '0 24px 70px rgba(0,0,0,0.28)', display: 'flex', flexDirection: 'column', overflow: 'hidden',
       }}>
         {/* 머리말 + 단계 */}
         <div style={{ padding: '26px 32px 18px', borderBottom: '1px solid #F1F2F6', textAlign: 'center' }}>
-          <div style={{ fontSize: 8.5, fontWeight: 700, color: '#2A6EF0', letterSpacing: 1 }}>처음 설정</div>
+          <div style={{ fontSize: 8.5, fontWeight: 700, color: 'var(--primary)', letterSpacing: 1 }}>처음 설정</div>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 12 }}>
             {STEPS.map((s, i) => (
               <React.Fragment key={s}>
-                {i > 0 && <div style={{ width: 28, height: 1.5, background: i <= step ? '#2A6EF0' : '#E7E7ED' }} />}
+                {i > 0 && <div style={{ width: 28, height: 1.5, background: i <= step ? 'var(--primary)' : 'var(--border)' }} />}
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <span style={{
                     width: 22, height: 22, borderRadius: '50%', fontSize: 8, fontWeight: 700,
                     display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                    background: i <= step ? '#2A6EF0' : '#EDEFF3', color: i <= step ? '#fff' : '#9aa3b2',
+                    background: i <= step ? 'var(--primary)' : '#EDEFF3', color: i <= step ? 'var(--surface)' : '#9aa3b2',
                   }}>{i + 1}</span>
                   <span style={{ fontSize: 8.5, fontWeight: i === step ? 700 : 500, color: i <= step ? 'var(--text)' : 'var(--text-muted)' }}>{s}</span>
                 </div>
@@ -161,7 +161,7 @@ const OnboardingModal: React.FC<Props> = ({ onDone, school }) => {
                   <div>
                     <label style={labelS}>전교생 수</label>
                     <input value={total} onChange={e => setTotal(e.target.value)} inputMode="numeric" placeholder="0"
-                      style={{ ...inputS, fontWeight: 700, borderColor: statsFilled ? '#2A6EF0' : '#E7E7ED' }} />
+                      style={{ ...inputS, fontWeight: 700, borderColor: statsFilled ? 'var(--primary)' : 'var(--border)' }} />
                   </div>
                 </div>
               </div>

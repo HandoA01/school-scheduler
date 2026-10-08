@@ -29,6 +29,23 @@ function cloneWithLiveValues(id: string): HTMLElement | null {
   return clone;
 }
 
+// 새 창에는 base.css가 없어 var(--…) 색/크기가 비게 되므로, 화면의 :root 변수를 그대로 복사해 넣는다.
+function rootVarsCss(): string {
+  let out = '';
+  for (const sheet of Array.from(document.styleSheets)) {
+    try {
+      for (const rule of Array.from(sheet.cssRules)) {
+        if (rule instanceof CSSStyleRule && rule.selectorText === ':root') {
+          for (const name of Array.from(rule.style)) {
+            if (name.startsWith('--')) out += `${name}:${rule.style.getPropertyValue(name)};`;
+          }
+        }
+      }
+    } catch { /* 외부 스타일시트(폰트 등)는 읽을 수 없어 건너뜀 */ }
+  }
+  return `:root{${out}}`;
+}
+
 // id로 지정한 영역들을 순서대로 이어붙여 새 창에서 프린트한다 (사이드바/버튼 등은 애초에 포함되지 않음).
 export function printSections(ids: string[], title: string): void {
   const htmlParts = ids
@@ -39,6 +56,7 @@ export function printSections(ids: string[], title: string): void {
   const win = window.open('', '_blank');
   if (!win) return;
   win.document.write(`<html><head><title>${title}</title><style>
+    ${rootVarsCss()}
     body{font-family:'Noto Sans KR',sans-serif;color:#1a1d23;padding:16px}
     table{border-collapse:collapse;width:100%}
     th,td{border:0.5px solid #999;padding:4px 6px;}

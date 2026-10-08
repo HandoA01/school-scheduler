@@ -9,13 +9,13 @@ const MemoToggle: React.FC = () => {
   return (
     <div style={{ marginTop: 6, marginBottom: 4 }}>
       <button onClick={() => setOpen(p => !p)}
-        style={{ padding: '3px 12px', background: '#fff', border: '1px solid #d1d5db', borderRadius: 6, fontSize: 9, color: '#6b7280', cursor: 'pointer', fontFamily: 'inherit' }}>
+        style={{ padding: '3px 12px', background: 'var(--surface)', border: '1px solid var(--gray-300)', borderRadius: 6, fontSize: 9, color: 'var(--text-muted)', cursor: 'pointer', fontFamily: 'inherit' }}>
         {open ? '부가설명 닫기 ▲' : '부가설명 ▼'}
       </button>
       {open && (
         <textarea value={memo} onChange={e => setMemo(e.target.value)}
           placeholder="부가 설명을 입력하세요"
-          style={{ display: 'block', marginTop: 6, width: '100%', minHeight: 64, border: '1px solid #d1d5db', borderRadius: 6, padding: '7px 10px', fontSize: 10, fontFamily: 'inherit', resize: 'vertical', outline: 'none', boxSizing: 'border-box' as const }} />
+          style={{ display: 'block', marginTop: 6, width: '100%', minHeight: 64, border: '1px solid var(--gray-300)', borderRadius: 6, padding: '7px 10px', fontSize: 10, fontFamily: 'inherit', resize: 'vertical', outline: 'none', boxSizing: 'border-box' as const }} />
       )}
     </div>
   );
@@ -32,7 +32,7 @@ export const YearlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, d
     <div style={{ padding: '0 0 40px', position: 'relative' }}>
       <PdfSaveButton />
 
-      <div ref={printRef} style={{ background: '#fff', fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif" }}>
+      <div ref={printRef} style={{ background: 'var(--surface)', fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif" }}>
         <h1 style={{ textAlign: 'center', fontSize: 15, fontWeight: 700, margin: '0 0 20px' }}>
           {periodLabel} {schoolName} 실적보고서
         </h1>

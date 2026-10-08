@@ -100,7 +100,7 @@ function App() {
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100vh', gap: 16, fontFamily: 'Noto Sans KR, sans-serif' }}>
         <h2 style={{ fontSize: 20, fontWeight: 700 }}>승인 대기 중</h2>
         <p style={{ color: '#868e96' }}>관리자의 승인을 기다리고 있습니다.</p>
-        <button onClick={handleLogout} style={{ marginTop: 8, padding: '10px 24px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
+        <button onClick={handleLogout} style={{ marginTop: 8, padding: '10px 24px', background: 'var(--primary)', color: 'var(--on-primary)', border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
           로그아웃
         </button>
       </div>
