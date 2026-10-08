@@ -1,6 +1,6 @@
 {
   "name": "boksil-v4",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "School Teacher Dashboard",
   "author": "gaeun1961",
   "main": "electron/main.js",
