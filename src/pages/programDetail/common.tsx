@@ -7,14 +7,14 @@ import RemoveButton from '../../components/ui/RemoveButton';
 // ─── 프로그램 상세 공용 스타일 ─────────────────────────────────────────────────
 
 export const inputS: React.CSSProperties = {
-  width: '100%', padding: '8px 10px', border: '1px solid #E7E7ED',
-  borderRadius: 7, fontSize: 12, color: 'var(--text)', background: '#fff',
+  width: '100%', padding: '8px 10px', border: '1px solid var(--border)',
+  borderRadius: 7, fontSize: 12, color: 'var(--text)', background: 'var(--surface)',
   outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box',
 };
 export const labelS: React.CSSProperties = { fontSize: 10, color: 'var(--text-muted)', marginBottom: 4, display: 'block' };
 export const fieldBox = (flex?: number | string): React.CSSProperties => ({ display: 'flex', flexDirection: 'column', flex: flex ?? 1, minWidth: 0 });
-export const thLight: React.CSSProperties = { padding: '12px 10px', background: '#F0F2F5', color: 'var(--text-muted)', fontSize: 10, fontWeight: 500, textAlign: 'center', border: '1px solid #E7E7ED' };
-export const tdLight: React.CSSProperties = { border: '1px solid #E7E7ED', fontSize: 10, textAlign: 'center', color: 'var(--text)', padding: 0 };
+export const thLight: React.CSSProperties = { padding: '12px 10px', background: 'var(--gray-100)', color: 'var(--text-muted)', fontSize: 10, fontWeight: 500, textAlign: 'center', border: '1px solid var(--border)' };
+export const tdLight: React.CSSProperties = { border: '1px solid var(--border)', fontSize: 10, textAlign: 'center', color: 'var(--text)', padding: 0 };
 export const budgetRowLabelS: React.CSSProperties = { fontSize: 10, color: 'var(--text-muted)', flexShrink: 0 };
 export const budgetRowValueS: React.CSSProperties = { fontSize: 10.5, fontWeight: 700, color: 'var(--text)' };
 
@@ -31,8 +31,8 @@ export const FillTextarea: React.FC<{ value: string; onChange: (v: string) => vo
 export const Donut: React.FC<{ percent: number }> = ({ percent }) => {
   const p = Math.max(0, Math.min(100, percent));
   return (
-    <div style={{ position: 'relative', width: 136, height: 136, borderRadius: '50%', background: `conic-gradient(#22c55e ${p * 3.6}deg, #E7E7ED 0deg)`, flexShrink: 0 }}>
-      <div style={{ position: 'absolute', inset: 22, borderRadius: '50%', background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, fontWeight: 700, color: 'var(--text)' }}>
+    <div style={{ position: 'relative', width: 136, height: 136, borderRadius: '50%', background: `conic-gradient(var(--accent-green) ${p * 3.6}deg, var(--border) 0deg)`, flexShrink: 0 }}>
+      <div style={{ position: 'absolute', inset: 22, borderRadius: '50%', background: 'var(--surface)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, fontWeight: 700, color: 'var(--text)' }}>
         {p}%
       </div>
     </div>
@@ -56,8 +56,8 @@ export const FileUploadField: React.FC<{
   const rowS: React.CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '9px 12px', fontSize: 10 };
   return (
     <div style={{ flex: 1, minWidth: 0 }}>
-      <label style={{ ...labelS, fontSize: 10 }}><span style={{ color: '#ef4444' }}>*</span>{label}</label>
-      <div style={{ border: '1px solid #E7E7ED', borderRadius: 8, overflow: 'hidden', background: '#F7F9FC' }}>
+      <label style={{ ...labelS, fontSize: 10 }}><span style={{ color: 'var(--danger)' }}>*</span>{label}</label>
+      <div style={{ border: '1px solid var(--border)', borderRadius: 8, overflow: 'hidden', background: '#F7F9FC' }}>
         {files.length === 0 ? (
           <div
             onDragOver={e => e.preventDefault()}
@@ -72,7 +72,7 @@ export const FileUploadField: React.FC<{
             <div key={f.id}
               onDragOver={e => e.preventDefault()}
               onDrop={e => { e.preventDefault(); handleFiles(e.dataTransfer.files); }}
-              style={{ ...rowS, color: 'var(--text)', borderTop: i > 0 ? '1px solid #E7E7ED' : 'none' }}>
+              style={{ ...rowS, color: 'var(--text)', borderTop: i > 0 ? '1px solid var(--border)' : 'none' }}>
               <span onClick={() => openAttachment(f.storedPath)}
                 style={{ cursor: 'pointer', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
                 <FileText size={13} style={{ flexShrink: 0 }} />{f.name}

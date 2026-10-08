@@ -9,15 +9,15 @@ const emptyRows = (n: number) => Array.from({ length: n }, (_, i) => i);
 /* 보고서 안에서 쓰는 파란 세로줄 소제목 */
 const FieldLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 5 }}>
-    <div style={{ width: 3, height: 13, background: '#2A6EF0', borderRadius: 2 }} />
+    <div style={{ width: 3, height: 13, background: 'var(--primary)', borderRadius: 2 }} />
     <span style={{ fontSize: 9, fontWeight: 700, color: 'var(--text)' }}>{children}</span>
   </div>
 );
 
 const RadioOption: React.FC<{ label: string; checked: boolean; onSelect: () => void; disabled?: boolean }> = ({ label, checked, onSelect, disabled }) => (
   <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, cursor: disabled ? 'default' : 'pointer', userSelect: 'none', flex: 1, minWidth: 0 }}>
-    <input type="checkbox" checked={checked} disabled={disabled} onChange={onSelect} style={{ width: 15, height: 15, accentColor: '#2A6EF0', cursor: disabled ? 'default' : 'pointer', margin: 0, flexShrink: 0 }} />
-    <span style={{ fontSize: 8.5, whiteSpace: 'nowrap', fontWeight: checked ? 700 : 400, color: checked ? '#2A6EF0' : 'var(--text)' }}>{label}</span>
+    <input type="checkbox" checked={checked} disabled={disabled} onChange={onSelect} style={{ width: 15, height: 15, accentColor: 'var(--primary)', cursor: disabled ? 'default' : 'pointer', margin: 0, flexShrink: 0 }} />
+    <span style={{ fontSize: 8.5, whiteSpace: 'nowrap', fontWeight: checked ? 700 : 400, color: checked ? 'var(--primary)' : 'var(--text)' }}>{label}</span>
   </label>
 );
 
@@ -50,10 +50,10 @@ const USE_STATES = ['적극 이용 중', '불규칙적 이용', '이용중단', 
 interface ServiceCheck { service: string; useState: string; reason: string }
 
 const ServiceCheckBlock: React.FC<{ index: number; value: ServiceCheck; onChange: (v: ServiceCheck) => void; disabled: boolean }> = ({ index, value, onChange, disabled }) => (
-  <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+  <div style={{ border: '1px solid var(--border)', borderRadius: 10, padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
       <span style={{ fontSize: 9, fontWeight: 600, width: 142, flexShrink: 0, whiteSpace: 'nowrap' }}>제공된 서비스({index})</span>
-      <input disabled={disabled} value={value.service} onChange={e => onChange({ ...value, service: e.target.value })} style={{ ...grayBoxS, flex: 1, background: '#fff', fontSize: 9, outline: 'none', fontFamily: 'inherit', padding: '6px 10px' }} />
+      <input disabled={disabled} value={value.service} onChange={e => onChange({ ...value, service: e.target.value })} style={{ ...grayBoxS, flex: 1, background: 'var(--surface)', fontSize: 9, outline: 'none', fontFamily: 'inherit', padding: '6px 10px' }} />
     </div>
     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
       <span style={{ fontSize: 9, fontWeight: 600, width: 142, flexShrink: 0, whiteSpace: 'nowrap' }}>서비스 이용상태</span>
@@ -63,7 +63,7 @@ const ServiceCheckBlock: React.FC<{ index: number; value: ServiceCheck; onChange
     </div>
     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
       <span style={{ fontSize: 9, fontWeight: 600, width: 142, flexShrink: 0, whiteSpace: 'nowrap' }}>이용하지 않는경우 원인</span>
-      <input disabled={disabled} value={value.reason} onChange={e => onChange({ ...value, reason: e.target.value })} style={{ ...grayBoxS, flex: 1, background: '#fff', fontSize: 9, outline: 'none', fontFamily: 'inherit', padding: '6px 10px' }} />
+      <input disabled={disabled} value={value.reason} onChange={e => onChange({ ...value, reason: e.target.value })} style={{ ...grayBoxS, flex: 1, background: 'var(--surface)', fontSize: 9, outline: 'none', fontFamily: 'inherit', padding: '6px 10px' }} />
     </div>
   </div>
 );
@@ -110,19 +110,19 @@ export const MidCheckReportCard: React.FC<{
 
       <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8 }}>
         <FieldLabel>회차</FieldLabel>
-        <div style={{ ...grayBoxS, background: '#fff', fontSize: 9, fontWeight: 600, padding: '6px 10px', marginBottom: 5 }}>{nextRound} 회차</div>
+        <div style={{ ...grayBoxS, background: 'var(--surface)', fontSize: 9, fontWeight: 600, padding: '6px 10px', marginBottom: 5 }}>{nextRound} 회차</div>
       </div>
 
-      <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: 12, display: 'grid', gridTemplateColumns: '1.1fr 1fr 1fr', gap: 12 }}>
-        <div><FieldLabel>학생명(학년/반)</FieldLabel><div style={{ ...grayBoxS, background: '#fff', minHeight: 34, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 9, fontWeight: 600 }}>{studentLabel}</div></div>
-        <div><FieldLabel>중간점검일</FieldLabel><input disabled={!editMode} type="date" value={form.date} onChange={e => setForm(p => ({ ...p, date: e.target.value }))} style={{ ...grayBoxS, background: '#fff', minHeight: 34, width: '100%', fontSize: 9, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} /></div>
+      <div style={{ border: '1px solid var(--border)', borderRadius: 10, padding: 12, display: 'grid', gridTemplateColumns: '1.1fr 1fr 1fr', gap: 12 }}>
+        <div><FieldLabel>학생명(학년/반)</FieldLabel><div style={{ ...grayBoxS, background: 'var(--surface)', minHeight: 34, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 9, fontWeight: 600 }}>{studentLabel}</div></div>
+        <div><FieldLabel>중간점검일</FieldLabel><input disabled={!editMode} type="date" value={form.date} onChange={e => setForm(p => ({ ...p, date: e.target.value }))} style={{ ...grayBoxS, background: 'var(--surface)', minHeight: 34, width: '100%', fontSize: 9, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} /></div>
         <div>
           <FieldLabel>점검 방법</FieldLabel>
           <div style={{ display: 'flex', gap: 8 }}>
-            <select disabled={!editMode} value={form.method} onChange={e => setForm(p => ({ ...p, method: e.target.value }))} style={{ ...grayBoxS, flex: 1, background: '#fff', fontSize: 9, outline: 'none', fontFamily: 'inherit', cursor: editMode ? 'pointer' : 'default' }}>
+            <select disabled={!editMode} value={form.method} onChange={e => setForm(p => ({ ...p, method: e.target.value }))} style={{ ...grayBoxS, flex: 1, background: 'var(--surface)', fontSize: 9, outline: 'none', fontFamily: 'inherit', cursor: editMode ? 'pointer' : 'default' }}>
               <option>대면</option><option>비대면</option>
             </select>
-            <input disabled={!editMode} value={form.methodDetail} onChange={e => setForm(p => ({ ...p, methodDetail: e.target.value }))} style={{ ...grayBoxS, flex: 1, background: '#fff', fontSize: 9, outline: 'none', fontFamily: 'inherit' }} />
+            <input disabled={!editMode} value={form.methodDetail} onChange={e => setForm(p => ({ ...p, methodDetail: e.target.value }))} style={{ ...grayBoxS, flex: 1, background: 'var(--surface)', fontSize: 9, outline: 'none', fontFamily: 'inherit' }} />
           </div>
           <div style={{ fontSize: 8, color: 'var(--text-muted)', textAlign: 'right', marginTop: 2 }}>방법 or 장소</div>
         </div>
@@ -142,19 +142,19 @@ export const MidCheckReportCard: React.FC<{
       <div>
         <FieldLabel>중간점검 평가</FieldLabel>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 8 }}>
-          <div><FieldLabel>전체 평가</FieldLabel><input disabled={!editMode} value={form.evaluation} onChange={e => setForm(p => ({ ...p, evaluation: e.target.value }))} style={{ ...grayBoxS, background: '#fff', minHeight: 34, width: '100%', fontSize: 9, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} /></div>
-          <div><FieldLabel>다음 점검일</FieldLabel><input disabled={!editMode} type="date" value={form.nextCheckDate} onChange={e => setForm(p => ({ ...p, nextCheckDate: e.target.value }))} style={{ ...grayBoxS, background: '#fff', minHeight: 34, width: '100%', fontSize: 9, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} /></div>
+          <div><FieldLabel>전체 평가</FieldLabel><input disabled={!editMode} value={form.evaluation} onChange={e => setForm(p => ({ ...p, evaluation: e.target.value }))} style={{ ...grayBoxS, background: 'var(--surface)', minHeight: 34, width: '100%', fontSize: 9, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} /></div>
+          <div><FieldLabel>다음 점검일</FieldLabel><input disabled={!editMode} type="date" value={form.nextCheckDate} onChange={e => setForm(p => ({ ...p, nextCheckDate: e.target.value }))} style={{ ...grayBoxS, background: 'var(--surface)', minHeight: 34, width: '100%', fontSize: 9, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} /></div>
         </div>
         <textarea
           disabled={!editMode}
           value={form.note} onChange={e => setForm(p => ({ ...p, note: e.target.value }))}
           placeholder={'• (사례관리 개입 후 학생에게 나타난 주요변화와 긍정적 성과 작성 )\n• (추후 점검 일정, 필요한 사후 지원 조치 또는 담임교사 전달사항 기재)'}
-          style={{ ...grayBoxS, width: '100%', minHeight: 120, background: '#fff', fontSize: 9, lineHeight: 1.7, resize: 'vertical', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }}
+          style={{ ...grayBoxS, width: '100%', minHeight: 120, background: 'var(--surface)', fontSize: 9, lineHeight: 1.7, resize: 'vertical', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }}
         />
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 10 }}>
-        {error && <span style={{ fontSize: 8.5, color: '#ef4444' }}>{error}</span>}
+        {error && <span style={{ fontSize: 8.5, color: 'var(--danger)' }}>{error}</span>}
         <ActionButton variant="primary" onClick={handleSave} disabled={saving || !editMode}>{saving ? '저장 중...' : '저장'}</ActionButton>
       </div>
     </div>
@@ -163,6 +163,6 @@ export const MidCheckReportCard: React.FC<{
 
 const pillBtn = (primary: boolean): React.CSSProperties => ({
   padding: '3px 12px', borderRadius: 14, fontSize: 8, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit',
-  border: `1px solid ${primary ? '#2A6EF0' : '#E7E7ED'}`,
-  background: primary ? '#2A6EF0' : '#F8F9FB', color: primary ? '#fff' : 'var(--text-muted)',
+  border: `1px solid ${primary ? 'var(--primary)' : 'var(--border)'}`,
+  background: primary ? 'var(--primary)' : 'var(--surface-2)', color: primary ? 'var(--surface)' : 'var(--text-muted)',
 });

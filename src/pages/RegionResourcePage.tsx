@@ -25,15 +25,15 @@ interface Props {
 }
 
 const statTh: React.CSSProperties = {
-  padding: '8px 12px', background: '#F4F6FA', border: '1px solid #E7E7ED',
+  padding: '8px 12px', background: 'var(--surface-th)', border: '1px solid var(--border)',
   fontSize: 10, color: 'var(--text-muted)', fontWeight: 500, textAlign: 'center',
 };
 const statTd: React.CSSProperties = {
-  padding: '8px 12px', border: '1px solid #E7E7ED',
-  fontSize: 10, textAlign: 'center', color: 'var(--text)', fontWeight: 700, background: '#fff',
+  padding: '8px 12px', border: '1px solid var(--border)',
+  fontSize: 10, textAlign: 'center', color: 'var(--text)', fontWeight: 700, background: 'var(--surface)',
 };
 const inputS: React.CSSProperties = {
-  padding: '6px 10px', border: '1px solid #E7E7ED', borderRadius: 7,
+  padding: '6px 10px', border: '1px solid var(--border)', borderRadius: 7,
   fontSize: 13, fontFamily: 'inherit', outline: 'none', color: 'var(--text)',
 };
 
@@ -212,9 +212,9 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.3fr', gap: 16, marginTop: 16, marginBottom: 16, alignItems: 'stretch' }}>
         {/* 왼쪽: 연도별 통계 */}
-        <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '12px 14px 16px' }}>
+        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: '12px 14px 16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-            <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
+            <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
             <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>{year}년도 지역 자원</span>
           </div>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>

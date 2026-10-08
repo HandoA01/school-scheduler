@@ -30,7 +30,7 @@ export const EmptyTd: React.FC<{ h?: number }> = ({ h = 38 }) => (
 
 export const SectionTitle: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <div style={{ display: 'flex', alignItems: 'center', gap: 7, margin: '22px 0 8px' }}>
-    <span style={{ width: 4, height: 18, background: '#2A6EF0', display: 'inline-block', borderRadius: 2 }} />
+    <span style={{ width: 4, height: 18, background: 'var(--primary)', display: 'inline-block', borderRadius: 2 }} />
     <span style={{ fontSize: 12, fontWeight: 700 }}>{children}</span>
   </div>
 );

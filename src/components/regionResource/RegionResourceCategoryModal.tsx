@@ -24,18 +24,18 @@ const RegionResourceCategoryModal: React.FC<Props> = ({ categories, value, onSav
       <ActionButton variant="secondary" onClick={onClose}>닫기</ActionButton>
     </>}>
       <div style={{ padding: '0 28px 28px' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', border: '1px solid #1a1a2e' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', border: '1px solid var(--dark)' }}>
           <tbody>
             {categories.map((cat, i) => (
               <tr key={cat.label}>
-                <td style={{ border: '1px solid #1a1a2e', padding: '10px 12px', fontWeight: 700, fontSize: 9.5, width: 150, verticalAlign: 'middle' }}>{i + 1}. {cat.label}</td>
-                <td style={{ border: '1px solid #1a1a2e', padding: '10px 12px' }}>
+                <td style={{ border: '1px solid var(--dark)', padding: '10px 12px', fontWeight: 700, fontSize: 9.5, width: 150, verticalAlign: 'middle' }}>{i + 1}. {cat.label}</td>
+                <td style={{ border: '1px solid var(--dark)', padding: '10px 12px' }}>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 18px' }}>
                     {cat.items.length === 0 && <span style={{ fontSize: 8.5, color: 'var(--text-muted)' }}>항목 없음</span>}
                     {cat.items.map(item => (
                       <label key={item} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 9, cursor: 'pointer', whiteSpace: 'nowrap' }}>
                         <input type="checkbox" checked={sel.major === cat.label && sel.sub === item}
-                          onChange={() => pick(cat.label, item)} style={{ accentColor: '#2A6EF0' }} />
+                          onChange={() => pick(cat.label, item)} style={{ accentColor: 'var(--primary)' }} />
                         {item}
                       </label>
                     ))}

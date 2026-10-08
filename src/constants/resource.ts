@@ -2,7 +2,7 @@ export const RESOURCE_CATEGORIES = [
   { id: 'cat-cash',    label: '현금',     color: '#1d6f42', bg: '#e6f4ea' },
   { id: 'cat-goods',   label: '현물',     color: '#b45309', bg: '#fef3c7' },
   { id: 'cat-invest',  label: '대응투자', color: '#7b1fa2', bg: '#f3e5f5' },
-  { id: 'cat-network', label: '기관연계', color: '#374151', bg: '#E8EAED' },
+  { id: 'cat-network', label: '기관연계', color: 'var(--gray-700)', bg: 'var(--border)' },
 ] as const;
 
 export type ResourceCategoryId = (typeof RESOURCE_CATEGORIES)[number]['id'];

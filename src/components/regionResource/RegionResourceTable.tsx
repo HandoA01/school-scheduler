@@ -4,11 +4,11 @@ import RegionResourceCategoryModal from './RegionResourceCategoryModal';
 import { isRecentlyChanged, type RegionResourceRecord } from '../../constants/regionResource';
 
 const th: React.CSSProperties = {
-  padding: '6px 8px', background: '#F4F6FA', border: '1px solid #E7E7ED',
+  padding: '6px 8px', background: 'var(--surface-th)', border: '1px solid var(--border)',
   fontSize: 9, color: 'var(--text-muted)', fontWeight: 700, textAlign: 'center', whiteSpace: 'pre-line',
 };
 const td: React.CSSProperties = {
-  border: '1px solid #E7E7ED', fontSize: 9, textAlign: 'center', color: 'var(--text)', padding: '0 6px',
+  border: '1px solid var(--border)', fontSize: 9, textAlign: 'center', color: 'var(--text)', padding: '0 6px',
 };
 const ROW_H = 42;
 // 데이터가 없어도 표 모양이 보이도록 최소 이만큼은 빈 행으로 채워둔다.
@@ -18,7 +18,7 @@ const cellBox: React.CSSProperties = {
   overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis',
 };
 const editInputS: React.CSSProperties = {
-  width: '100%', border: '1px solid #E7E7ED', borderRadius: 5, padding: '3px 5px',
+  width: '100%', border: '1px solid var(--border)', borderRadius: 5, padding: '3px 5px',
   fontSize: 9, fontFamily: 'inherit', textAlign: 'center', outline: 'none',
 };
 
@@ -62,10 +62,10 @@ const RegionResourceTable: React.FC<Props> = ({
   const modalRow = rows.find(r => r.id === catModalRow);
 
   return (
-    <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '12px 14px 16px', overflowX: 'auto' }}>
+    <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: '12px 14px 16px', overflowX: 'auto' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
+          <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
           <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>대상 학생 및 연계내용</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -127,11 +127,11 @@ const RegionResourceTable: React.FC<Props> = ({
             return (
               <tr key={row.id}
                 onClick={deleteMode ? () => onToggleSelectForDelete(row.id) : undefined}
-                style={{ height: editMode ? undefined : ROW_H, background: deleteMode && selectedForDelete.has(row.id) ? '#EBF2FF' : undefined, cursor: deleteMode ? 'pointer' : undefined }}>
+                style={{ height: editMode ? undefined : ROW_H, background: deleteMode && selectedForDelete.has(row.id) ? 'var(--accent-light)' : undefined, cursor: deleteMode ? 'pointer' : undefined }}>
                 {deleteMode && (
                   <td style={td} onClick={e => e.stopPropagation()}>
                     <div style={cellBox}>
-                      <input type="checkbox" checked={selectedForDelete.has(row.id)} onChange={() => onToggleSelectForDelete(row.id)} style={{ accentColor: '#2A6EF0' }} />
+                      <input type="checkbox" checked={selectedForDelete.has(row.id)} onChange={() => onToggleSelectForDelete(row.id)} style={{ accentColor: 'var(--primary)' }} />
                     </div>
                   </td>
                 )}
@@ -147,7 +147,7 @@ const RegionResourceTable: React.FC<Props> = ({
                   <td style={td} colSpan={2}>
                     <div style={cellBox}>
                       <button type="button" onClick={() => setCatModalRow(row.id)}
-                        style={{ ...editInputS, cursor: 'pointer', background: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        style={{ ...editInputS, cursor: 'pointer', background: 'var(--surface)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {row.majorCategory || row.subCategory ? `${row.majorCategory} / ${row.subCategory}` : '구분 선택'}
                       </button>
                     </div>

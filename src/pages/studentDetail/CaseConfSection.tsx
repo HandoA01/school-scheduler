@@ -38,12 +38,12 @@ const GAP = 8;
 const GRID_COLS = `${LABEL_W}px minmax(0,1fr) ${LABEL_W}px minmax(0,1fr)`;
 
 const labelBox: React.CSSProperties = {
-  background: '#F4F6FA', border: '1px solid #E7E7ED', borderRadius: 8,
+  background: 'var(--surface-th)', border: '1px solid var(--border)', borderRadius: 8,
   display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
   fontSize: 9, fontWeight: 600, color: 'var(--text)', padding: '9px 6px', textAlign: 'center', lineHeight: 1.3,
 };
 const boxS: React.CSSProperties = {
-  ...inputS, borderRadius: 8, border: '1px solid #E7E7ED', background: '#fff',
+  ...inputS, borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface)',
   fontSize: 9, padding: '9px 12px', width: '100%', outline: 'none', fontFamily: 'inherit',
 };
 
@@ -64,7 +64,7 @@ const Select: React.FC<{ value: string; onChange: (v: string) => void; options: 
 
 // 관련학생은 학생 세부정보에서 자동으로 채워지므로 직접 고치지 않고 보여주기만 한다
 const StudentBox: React.FC<{ text: string }> = ({ text }) => (
-  <div title={text} style={{ ...boxS, textAlign: 'right', fontWeight: 600, background: '#F8F9FB',
+  <div title={text} style={{ ...boxS, textAlign: 'right', fontWeight: 600, background: 'var(--surface-2)',
     color: text ? 'var(--text)' : 'var(--text-muted)', display: 'flex', alignItems: 'center', justifyContent: 'flex-end',
     // 한 줄에 구분·관련학생이 같이 들어가는 자리도 있어 줄바꿈 대신 말줄임으로 처리한다
     whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', padding: '9px 8px', fontSize: 8.5 }}>
@@ -142,11 +142,11 @@ export const ParticipantPanel: React.FC<{
         <div style={{ fontSize: 8, color: 'var(--text-muted)', marginTop: 2 }}>대상 {studentIds.length}명 · 일반 {adults.length}명</div>
       </div>
 
-      <div style={{ display: 'flex', background: '#F4F6FA', borderRadius: 8, padding: 3 }}>
+      <div style={{ display: 'flex', background: 'var(--surface-th)', borderRadius: 8, padding: 3 }}>
         {(['학생', '성인'] as const).map(t => (
           <button key={t} onClick={() => setTab(t)}
             style={{ flex: 1, padding: '7px 0', borderRadius: 6, border: 'none', cursor: 'pointer', fontFamily: 'inherit',
-              fontSize: 9, fontWeight: 700, background: tab === t ? '#fff' : 'transparent', color: tab === t ? 'var(--text)' : 'var(--text-muted)' }}>
+              fontSize: 9, fontWeight: 700, background: tab === t ? 'var(--surface)' : 'transparent', color: tab === t ? 'var(--text)' : 'var(--text-muted)' }}>
             {t}
           </button>
         ))}
@@ -160,7 +160,7 @@ export const ParticipantPanel: React.FC<{
             {selected.length === 0 ? (
               <div style={{ fontSize: 9, color: 'var(--text-muted)', textAlign: 'center', padding: '20px 0' }}>참여 학생을 검색해서 추가하세요.</div>
             ) : selected.map(s => (
-              <div key={s.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '6px 10px', background: '#F8F9FB', borderRadius: 8, fontSize: 9 }}>
+              <div key={s.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '6px 10px', background: 'var(--surface-2)', borderRadius: 8, fontSize: 9 }}>
                 <span>{s.name} ({s.grade}학년 {s.cls}반)</span>
                 {editMode && <RemoveButton onClick={() => removeStudent(s.id)} />}
               </div>
@@ -173,14 +173,14 @@ export const ParticipantPanel: React.FC<{
             <input value={adultInput} onChange={e => setAdultInput(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter') addAdult(); }}
               disabled={!editMode} placeholder="이름 입력 후 추가"
-              style={{ ...inputS, background: '#F4F6FA', border: '1px solid #F4F6FA', fontSize: 10, flex: 1 }} />
+              style={{ ...inputS, background: 'var(--surface-th)', border: '1px solid var(--surface-th)', fontSize: 10, flex: 1 }} />
             <ActionButton variant="primary" onClick={addAdult}>추가</ActionButton>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             {adults.length === 0 ? (
               <div style={{ fontSize: 9, color: 'var(--text-muted)', textAlign: 'center', padding: '20px 0' }}>참여 성인을 입력해서 추가하세요.</div>
             ) : adults.map((name, i) => (
-              <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '6px 10px', background: '#F8F9FB', borderRadius: 8, fontSize: 9 }}>
+              <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '6px 10px', background: 'var(--surface-2)', borderRadius: 8, fontSize: 9 }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
                   <span style={{ width: 24, height: 24, borderRadius: '50%', background: '#9EB3C8', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                     <User size={13} color="#fff" />
@@ -325,13 +325,13 @@ export const CaseConfFormCard: React.FC<{
       </div>
 
       {/* 첨부 - 아직 미연결 */}
-      <div style={{ border: '1.5px dashed #C7CBD6', borderRadius: 10, padding: '16px 0', textAlign: 'center', background: '#FBFCFE', cursor: 'not-allowed', marginTop: 4, opacity: 0.6 }}>
+      <div style={{ border: '1.5px dashed var(--border-strong)', borderRadius: 10, padding: '16px 0', textAlign: 'center', background: '#FBFCFE', cursor: 'not-allowed', marginTop: 4, opacity: 0.6 }}>
         <div style={{ fontSize: 12, color: '#9aa3b2', lineHeight: 1 }}>⬆</div>
         <div style={{ fontSize: 9, color: 'var(--text)', marginTop: 5 }}>첨부는 추후 지원 예정입니다</div>
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 10, marginTop: 4 }}>
-        {error && <span style={{ fontSize: 8.5, color: '#ef4444' }}>{error}</span>}
+        {error && <span style={{ fontSize: 8.5, color: 'var(--danger)' }}>{error}</span>}
         <ActionButton variant="primary" onClick={handleSave} disabled={saving || !editMode}>{saving ? '저장 중...' : '저장'}</ActionButton>
       </div>
     </div>

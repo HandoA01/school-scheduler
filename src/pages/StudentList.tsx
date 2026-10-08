@@ -53,7 +53,7 @@ const Section: React.FC<{ title: string; action?: React.ReactNode; children: Rea
   <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, marginBottom: 14 }}>
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
+        <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
         <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>{title}</span>
       </div>
       {action}
@@ -65,9 +65,9 @@ const Section: React.FC<{ title: string; action?: React.ReactNode; children: Rea
 // ─── 타입 ─────────────────────────────────────────────────────────────────────
 
 const StatGroup: React.FC<{ title: string; children: React.ReactNode; grow: number; minWidth: number }> = ({ title, children, grow, minWidth }) => (
-  <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '8px 10px', flex: `${grow} 1 0%`, minWidth }}>
+  <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: '8px 10px', flex: `${grow} 1 0%`, minWidth }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 7 }}>
-      <div style={{ width: 4, height: 14, background: '#2A6EF0', borderRadius: 2 }} />
+      <div style={{ width: 4, height: 14, background: 'var(--primary)', borderRadius: 2 }} />
       <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text)', whiteSpace: 'nowrap' }}>{title}</span>
     </div>
     <div style={{ display: 'flex', alignItems: 'stretch', gap: 5 }}>{children}</div>
@@ -75,9 +75,9 @@ const StatGroup: React.FC<{ title: string; children: React.ReactNode; grow: numb
 );
 
 const StatCard: React.FC<{ label: string; value: number; sub?: number; minWidth?: number }> = ({ label, value, sub, minWidth = 48 }) => (
-  <div style={{ flex: '1 1 0%', minWidth, border: '1px solid #E7E7ED', borderRadius: 10, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-    <div style={{ flex: 1, padding: '5px 4px', background: '#F8F9FB', textAlign: 'center', fontSize: 9, color: 'var(--text-muted)', whiteSpace: 'pre-line', lineHeight: 1.3, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 36 }}>{label}</div>
-    <div style={{ borderTop: '1px solid #E7E7ED', background: '#fff', padding: '4px 4px', textAlign: 'center' }}>
+  <div style={{ flex: '1 1 0%', minWidth, border: '1px solid var(--border)', borderRadius: 10, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ flex: 1, padding: '5px 4px', background: 'var(--surface-2)', textAlign: 'center', fontSize: 9, color: 'var(--text-muted)', whiteSpace: 'pre-line', lineHeight: 1.3, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 36 }}>{label}</div>
+    <div style={{ borderTop: '1px solid var(--border)', background: 'var(--surface)', padding: '4px 4px', textAlign: 'center' }}>
       <span style={{ fontSize: 13, fontWeight: 400, color: 'var(--text)' }}>{value}</span>
       {sub != null && <span style={{ fontSize: 9, fontWeight: 400, color: 'var(--text-muted)' }}>({sub})</span>}
     </div>
@@ -493,7 +493,7 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit, school = '' }) =>
       <Section title="2026학년도 학생현황">
         <div style={{ display: 'flex', gap: 6, alignItems: 'stretch', justifyContent: 'flex-start', overflowX: 'auto', overflowY: 'hidden' }}>
           {/* 우선지원학생수 */}
-          <div style={{ background: '#2A6EF0', borderRadius: 14, padding: '14px 22px', flex: '1 1 0%', minWidth: 100, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#fff', gap: 6 }}>
+          <div style={{ background: 'var(--primary)', borderRadius: 14, padding: '14px 22px', flex: '1 1 0%', minWidth: 100, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: 'var(--on-primary)', gap: 6 }}>
             <span style={{ fontSize: 13, fontWeight: 500, textAlign: 'center', lineHeight: 1.3, whiteSpace: 'nowrap' }}>우선지원학생수</span>
             <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10 }}>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 3 }}>
@@ -530,7 +530,7 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit, school = '' }) =>
       <div style={{ marginBottom: 14 }}>
         <SectionCard title="조건검색" action={
           <button onClick={() => setFiltersOpen(o => !o)}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '4px 10px', border: '1px solid #E7E7ED', borderRadius: 7, background: '#fff', color: 'var(--text-muted)', fontSize: 9, cursor: 'pointer', fontFamily: 'inherit' }}>
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '4px 10px', border: '1px solid var(--border)', borderRadius: 7, background: 'var(--surface)', color: 'var(--text-muted)', fontSize: 9, cursor: 'pointer', fontFamily: 'inherit' }}>
             {filtersOpen ? '상세조건 접기' : '상세조건 펼치기'}
             {filtersOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
           </button>
@@ -556,13 +556,13 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit, school = '' }) =>
                   return (
                     <div key={group.title} style={{ marginBottom: 12 }}>
                       <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 10, fontWeight: 700, color: 'var(--text)', cursor: 'pointer', border: '1px solid var(--border)', borderRadius: 12, padding: '3px 10px', marginBottom: 8 }}>
-                        <input type="checkbox" checked={allChecked} onChange={() => toggleColGroup(groupKeys)} style={{ accentColor: '#2A6EF0' }} />
+                        <input type="checkbox" checked={allChecked} onChange={() => toggleColGroup(groupKeys)} style={{ accentColor: 'var(--primary)' }} />
                         {group.title}
                       </label>
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, paddingLeft: 4 }}>
                         {group.cols.map(c => (
                           <label key={c.key} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 9, cursor: 'pointer', color: 'var(--text)' }}>
-                            <input type="checkbox" checked={visibleCols.has(c.key)} onChange={() => toggleCol(c.key)} style={{ accentColor: '#2A6EF0' }} />
+                            <input type="checkbox" checked={visibleCols.has(c.key)} onChange={() => toggleCol(c.key)} style={{ accentColor: 'var(--primary)' }} />
                             {c.label}
                           </label>
                         ))}

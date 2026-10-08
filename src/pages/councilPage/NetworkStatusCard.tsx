@@ -59,7 +59,7 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
       <div style={{ ...cardS, marginTop: 16, marginBottom: 16 }}>
         <div onClick={() => setShowTaxonomy(v => !v)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', marginBottom: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
+            <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
             <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>{showTaxonomy ? '소분류 관리' : '이번 달 네트워크 실적 (자동 집계)'}</span>
             {!showTaxonomy && <span style={{ fontSize: 8.5, color: 'var(--text-muted)' }}>협의회를 등록하면 자동으로 세어집니다</span>}
           </div>
@@ -79,24 +79,24 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
                   return (
                     <tr key={`${major}-${mid}`}>
                       {mi === 0 && (
-                        <td rowSpan={mids.length} style={{ width: 90, padding: '10px 8px', border: '1px solid #E7E7ED', background: '#F8F9FB', fontSize: 9, fontWeight: 600, color: '#374151', textAlign: 'center', verticalAlign: 'middle' }}>
+                        <td rowSpan={mids.length} style={{ width: 90, padding: '10px 8px', border: '1px solid var(--border)', background: 'var(--surface-2)', fontSize: 9, fontWeight: 600, color: 'var(--gray-700)', textAlign: 'center', verticalAlign: 'middle' }}>
                           {COUNCIL_MAJOR_LABELS[major]}
                         </td>
                       )}
-                      <td style={{ padding: '8px 10px', border: '1px solid #E7E7ED', background: '#F8F9FB', width: 160, position: 'relative' }}>
+                      <td style={{ padding: '8px 10px', border: '1px solid var(--border)', background: 'var(--surface-2)', width: 160, position: 'relative' }}>
                         <div style={{ textAlign: 'center' }}>{mid}</div>
                         <button onClick={() => openAddSub(major, mid)} title="소분류 추가"
-                          style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #E7E7ED', borderRadius: 4, background: '#fff', cursor: 'pointer', color: 'var(--text-muted)' }}>
+                          style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid var(--border)', borderRadius: 4, background: 'var(--surface)', cursor: 'pointer', color: 'var(--text-muted)' }}>
                           <Plus size={11} />
                         </button>
                       </td>
-                      <td style={{ padding: '8px 10px', border: '1px solid #E7E7ED' }}>
+                      <td style={{ padding: '8px 10px', border: '1px solid var(--border)' }}>
                         {tags.length === 0 ? (
                           <span style={{ color: 'var(--text-muted)', fontSize: 8.5 }}>—</span>
                         ) : (
                           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                             {tags.map(t => (
-                              <span key={t.id} style={{ padding: '3px 10px', borderRadius: 10, fontSize: 8, fontWeight: 600, background: t.color, color: '#fff' }}>
+                              <span key={t.id} style={{ padding: '3px 10px', borderRadius: 10, fontSize: 8, fontWeight: 600, background: t.color, color: 'var(--on-primary)' }}>
                                 {t.label}
                               </span>
                             ))}
@@ -135,7 +135,7 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
           </table>
         )}
 
-        <div style={{ height: 1, background: '#E7E7ED', margin: '18px 0 16px' }} />
+        <div style={{ height: 1, background: 'var(--border)', margin: '18px 0 16px' }} />
 
         <BlueBar title="네트워크 검색" />
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
@@ -160,20 +160,20 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
       {addSubTarget && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.35)', zIndex: 500, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
           onClick={() => setAddSubTarget(null)}>
-          <div onClick={e => e.stopPropagation()} style={{ background: '#fff', borderRadius: 14, padding: 32, width: '100%', maxWidth: 920, boxShadow: '0 12px 40px rgba(0,0,0,.18)' }}>
+          <div onClick={e => e.stopPropagation()} style={{ background: 'var(--surface)', borderRadius: 14, padding: 32, width: '100%', maxWidth: 920, boxShadow: '0 12px 40px rgba(0,0,0,.18)' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 22, flexWrap: 'wrap', gap: 12 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <div style={{ width: 5, height: 22, background: '#2A6EF0', borderRadius: 2 }} />
+                <div style={{ width: 5, height: 22, background: 'var(--primary)', borderRadius: 2 }} />
                 <span style={{ fontWeight: 700, fontSize: 16 }}>소분류 추가</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>색상선택</span>
                 {SUBCATEGORY_COLORS.map(c => (
                   <button key={c} onClick={() => setNewSubColor(c)}
-                    style={{ width: 28, height: 28, borderRadius: '50%', background: c, border: newSubColor === c ? '2.5px solid #1a1a2e' : '2.5px solid transparent', cursor: 'pointer', padding: 0 }} />
+                    style={{ width: 28, height: 28, borderRadius: '50%', background: c, border: newSubColor === c ? '2.5px solid var(--dark)' : '2.5px solid transparent', cursor: 'pointer', padding: 0 }} />
                 ))}
                 <button key="default" onClick={() => setNewSubColor('')}
-                  style={{ width: 28, height: 28, borderRadius: '50%', background: SUBCATEGORY_DEFAULT_COLOR, border: newSubColor === '' ? '2.5px solid #1a1a2e' : '2.5px solid transparent', cursor: 'pointer', padding: 0 }} />
+                  style={{ width: 28, height: 28, borderRadius: '50%', background: SUBCATEGORY_DEFAULT_COLOR, border: newSubColor === '' ? '2.5px solid var(--dark)' : '2.5px solid transparent', cursor: 'pointer', padding: 0 }} />
                 <ActionButton variant="primary" onClick={saveNewSub} disabled={!newSubLabel.trim()}>저장</ActionButton>
                 <ActionButton variant="secondary" onClick={() => setAddSubTarget(null)}>취소</ActionButton>
               </div>
@@ -181,12 +181,12 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
               <tbody>
                 <tr>
-                  <td style={{ padding: '16px 14px', border: '1px solid #E7E7ED', background: '#F4F6FA', fontWeight: 600, color: '#374151', textAlign: 'center', width: 90 }}>대분류</td>
-                  <td style={{ padding: '16px 14px', border: '1px solid #E7E7ED', background: '#fff', textAlign: 'center', width: 120 }}>{COUNCIL_MAJOR_LABELS[addSubTarget.major]}</td>
-                  <td style={{ padding: '16px 14px', border: '1px solid #E7E7ED', background: '#F4F6FA', fontWeight: 600, color: '#374151', textAlign: 'center', width: 90 }}>중분류</td>
-                  <td style={{ padding: '16px 14px', border: '1px solid #E7E7ED', background: '#fff', textAlign: 'center', width: 170 }}>{addSubTarget.mid}</td>
-                  <td style={{ padding: '16px 14px', border: '1px solid #E7E7ED', background: '#F4F6FA', fontWeight: 600, color: '#374151', textAlign: 'center', width: 180, whiteSpace: 'nowrap' }}>소분류 (협의회명)</td>
-                  <td style={{ padding: '6px 14px', border: '1px solid #E7E7ED', background: '#fff' }}>
+                  <td style={{ padding: '16px 14px', border: '1px solid var(--border)', background: 'var(--surface-th)', fontWeight: 600, color: 'var(--gray-700)', textAlign: 'center', width: 90 }}>대분류</td>
+                  <td style={{ padding: '16px 14px', border: '1px solid var(--border)', background: 'var(--surface)', textAlign: 'center', width: 120 }}>{COUNCIL_MAJOR_LABELS[addSubTarget.major]}</td>
+                  <td style={{ padding: '16px 14px', border: '1px solid var(--border)', background: 'var(--surface-th)', fontWeight: 600, color: 'var(--gray-700)', textAlign: 'center', width: 90 }}>중분류</td>
+                  <td style={{ padding: '16px 14px', border: '1px solid var(--border)', background: 'var(--surface)', textAlign: 'center', width: 170 }}>{addSubTarget.mid}</td>
+                  <td style={{ padding: '16px 14px', border: '1px solid var(--border)', background: 'var(--surface-th)', fontWeight: 600, color: 'var(--gray-700)', textAlign: 'center', width: 180, whiteSpace: 'nowrap' }}>소분류 (협의회명)</td>
+                  <td style={{ padding: '6px 14px', border: '1px solid var(--border)', background: 'var(--surface)' }}>
                     <input value={newSubLabel} onChange={e => setNewSubLabel(e.target.value)} placeholder="입력"
                       style={{ width: '100%', padding: '8px 0', border: 'none', outline: 'none', fontSize: 12, fontFamily: 'inherit', background: 'transparent', textAlign: 'center' }} />
                   </td>

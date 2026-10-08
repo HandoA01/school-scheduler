@@ -50,19 +50,19 @@ const grayInputS: React.CSSProperties = { ...grayBoxS, padding: '5px 12px', widt
 
 // 재학상태 뱃지 색상 (재학은 기존 role 뱃지와 같은 파란색 유지)
 const ENROLL_STATUS_META: Record<'재학' | '전학' | '유예' | '졸업', { color: string; bg: string }> = {
-  재학: { color: '#fff', bg: '#2A6EF0' },
-  전학: { color: '#6b7280', bg: '#f0f0f0' },
-  유예: { color: '#c2410c', bg: '#fff7ed' },
+  재학: { color: 'var(--on-primary)', bg: 'var(--primary)' },
+  전학: { color: 'var(--text-muted)', bg: '#f0f0f0' },
+  유예: { color: 'var(--warning)', bg: '#fff7ed' },
   졸업: { color: '#166534', bg: '#dcfce7' },
 };
 
 // 관리유형 드롭다운(교육복지사/기관연계/프로그램/해당없음) 선택 색상
 const ROLE_DROPDOWN_OPTIONS = ["W'er", 'Agt', 'PM', ''] as const;
 const ROLE_META: Record<string, { label: string; bg: string; color: string }> = {
-  "W'er": { label: '교육복지사', bg: '#4F5FE0', color: '#fff' },
-  Agt:    { label: '기관연계',   bg: '#C9A227', color: '#fff' },
-  PM:     { label: '프로그램',   bg: '#fff',    color: 'var(--text)' },
-  '':     { label: '해당없음',   bg: '#fff',    color: 'var(--text-muted)' },
+  "W'er": { label: '교육복지사', bg: '#4F5FE0', color: 'var(--on-primary)' },
+  Agt:    { label: '기관연계',   bg: '#C9A227', color: 'var(--on-primary)' },
+  PM:     { label: '프로그램',   bg: 'var(--surface)',    color: 'var(--text)' },
+  '':     { label: '해당없음',   bg: 'var(--surface)',    color: 'var(--text-muted)' },
 };
 
 const Req: React.FC = () => <span style={{ color: '#e11d48', fontSize: 10, fontWeight: 700, marginRight: 3 }}>*</span>;
@@ -161,7 +161,7 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
   return (
     <div style={cardS}>
       <CardTitle right={
-        <div style={{ display: 'flex', borderRadius: 999, overflow: 'hidden', border: '1px solid #E7E7ED', minWidth: 260 }}>
+        <div style={{ display: 'flex', borderRadius: 999, overflow: 'hidden', border: '1px solid var(--border)', minWidth: 260 }}>
           <div style={{ position: 'relative' }}>
             <ChevronDown size={12} style={{ position: 'absolute', left: 8, top: '50%', transform: 'translateY(-50%)', color: roleMeta.color, pointerEvents: 'none' }} />
             <select value={ROLE_META[gd.role] ? gd.role : ''}
@@ -172,14 +172,14 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
                 fontSize: 8, fontWeight: 700, textAlign: 'center', fontFamily: 'inherit', cursor: 'pointer',
                 background: roleMeta.bg, color: roleMeta.color,
               }}>
-              {ROLE_DROPDOWN_OPTIONS.map(v => <option key={v} value={v} style={{ background: '#fff', color: 'var(--text)' }}>{ROLE_META[v].label}</option>)}
+              {ROLE_DROPDOWN_OPTIONS.map(v => <option key={v} value={v} style={{ background: 'var(--surface)', color: 'var(--text)' }}>{ROLE_META[v].label}</option>)}
             </select>
           </div>
-          <div style={{ flex: 1, background: '#fff' }} />
+          <div style={{ flex: 1, background: 'var(--surface)' }} />
         </div>
       }>기본정보 영역</CardTitle>
 
-      <div style={{ border: '1px solid #E7E7ED', borderRadius: 10, padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div style={{ border: '1px solid var(--border)', borderRadius: 10, padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div style={{ display: 'flex', gap: 14 }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4, justifyContent: 'center', minWidth: 100, flexShrink: 0 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -229,7 +229,7 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
               <SiblingPicker refs={detail.siblingRefs} editable={editMode} students={studentDirectory} selfId={studentId ?? ''} onChange={t => setDetail('siblingRefs', t)} />
             </div>
 
-            <div style={{ width: 1, background: '#E7E7ED', flexShrink: 0 }} />
+            <div style={{ width: 1, background: 'var(--border)', flexShrink: 0 }} />
 
             <div style={{ display: 'flex', flexWrap: 'nowrap', alignItems: 'flex-start', gap: 14, flexShrink: 0, whiteSpace: 'nowrap' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -256,7 +256,7 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
             </div>
 
             <div style={{ flexShrink: 0, marginLeft: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <table style={{ borderCollapse: 'collapse', height: 'fit-content', border: '1px solid #E7E7ED' }}>
+            <table style={{ borderCollapse: 'collapse', height: 'fit-content', border: '1px solid var(--border)' }}>
               <thead>
                 <tr>
                   <th style={{ ...thGrade, width: 52 }} rowSpan={2}>학년도</th>
@@ -312,7 +312,7 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
                 <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
                   {missing.map(n => (
                     <button key={n} type="button" onClick={() => setGradeField(n, 'teacher', gradeData[n]?.teacher ?? '')}
-                      style={{ padding: '3px 8px', border: '1px dashed #E7E7ED', borderRadius: 6, background: '#fff', color: 'var(--text-muted)', fontSize: 8, cursor: 'pointer', fontFamily: 'inherit' }}>
+                      style={{ padding: '3px 8px', border: '1px dashed var(--border)', borderRadius: 6, background: 'var(--surface)', color: 'var(--text-muted)', fontSize: 8, cursor: 'pointer', fontFamily: 'inherit' }}>
                       + {n}학년 추가
                     </button>
                   ))}
@@ -326,7 +326,7 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
             <div style={{ fontSize: 8, color: 'var(--text-muted)' }}>가구자격/가정유형은 아래 표 체크값, 주양육자는 가족 영역 가족관계 표 체크값, 참여P/G·장학금은 자동 집계됩니다</div>
           )}
 
-          <div style={{ height: 1, background: '#E7E7ED' }} />
+          <div style={{ height: 1, background: 'var(--border)' }} />
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <span style={{ fontSize: 8, fontWeight: 700, flexShrink: 0 }}>필요 복지서비스</span>
@@ -413,7 +413,7 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
           <div style={{ fontSize: 10, fontWeight: 700, marginBottom: 0, whiteSpace: 'nowrap' }}>
             학습 정서 행동 위기군
           </div>
-          <table style={{ borderCollapse: 'collapse', border: '1px solid #E7E7ED', tableLayout: 'fixed', width: '100%', marginTop: 3, flex: 1 }}>
+          <table style={{ borderCollapse: 'collapse', border: '1px solid var(--border)', tableLayout: 'fixed', width: '100%', marginTop: 3, flex: 1 }}>
             <colgroup>{RISK_COLS.map((c, i) => <col key={i} style={{ minWidth: COL_W }} />)}</colgroup>
             <thead>
               <tr>{RISK_COLS.map(c => <th key={c.key} style={c.wrap ? thV2Full : thVFull}>{c.label}</th>)}</tr>
@@ -436,7 +436,7 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'nowrap', width: '100%', alignItems: 'flex-start' }}>
             {familyTypeGroups.map(group => (
-              <table key={group.title} style={{ borderCollapse: 'collapse', border: '1px solid #E7E7ED', tableLayout: 'fixed', width: '100%', flex: group.cols.length }}>
+              <table key={group.title} style={{ borderCollapse: 'collapse', border: '1px solid var(--border)', tableLayout: 'fixed', width: '100%', flex: group.cols.length }}>
                 <colgroup>{group.cols.map((c, i) => <col key={i} style={{ minWidth: COL_W }} />)}</colgroup>
                 <thead>
                   <tr>
@@ -564,7 +564,7 @@ export const FamilyAreaCard: React.FC<FamilyAreaCardProps> = ({ detail, editMode
         ]).map(opt => (
           <div key={opt.key} style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
             <label style={{ display: 'flex', alignItems: 'center', gap: 4, cursor: 'pointer' }}>
-              <input type="checkbox" checked={detail.familyEnvType === opt.key} onChange={() => patchDetail({ familyEnvType: opt.key })} style={{ accentColor: '#2A6EF0' }} />
+              <input type="checkbox" checked={detail.familyEnvType === opt.key} onChange={() => patchDetail({ familyEnvType: opt.key })} style={{ accentColor: 'var(--primary)' }} />
               {opt.key}
             </label>
             {opt.subs.length > 0 && (
@@ -578,7 +578,7 @@ export const FamilyAreaCard: React.FC<FamilyAreaCardProps> = ({ detail, editMode
                     <label key={sub} style={{ display: 'flex', alignItems: 'center', gap: 2, cursor: 'pointer', marginLeft: i > 0 ? 4 : 0 }}>
                       <input type="checkbox" checked={on}
                         onChange={() => patchDetail({ familyEnvType: opt.key, familyEnvSub: opt.subs.filter(x => x === sub ? !on : picked.includes(x)).join(',') })}
-                        style={{ accentColor: '#2A6EF0' }} />
+                        style={{ accentColor: 'var(--primary)' }} />
                       {sub}
                     </label>
                   );
@@ -650,7 +650,7 @@ export const FamilyAreaCard: React.FC<FamilyAreaCardProps> = ({ detail, editMode
             </table>
             {editMode && (
               <button onClick={() => setDetail('familyMembers', [...detail.familyMembers, { id: `fm-${Date.now()}`, name: '', relation: '', age: '', job: '', cohabiting: false, contact: '', note: '', isPrimary: detail.familyMembers.length === 0 } as FamilyMember])}
-                style={{ marginTop: 6, padding: '5px 12px', border: '1px dashed #C7CBD6', borderRadius: 6, background: 'none', cursor: 'pointer', fontSize: 8.5, color: 'var(--text-muted)' }}>+ 가족 추가</button>
+                style={{ marginTop: 6, padding: '5px 12px', border: '1px dashed var(--border-strong)', borderRadius: 6, background: 'none', cursor: 'pointer', fontSize: 8.5, color: 'var(--text-muted)' }}>+ 가족 추가</button>
             )}
           </div>
         ) : familyTab === '주거환경' ? (
@@ -671,7 +671,7 @@ export const FamilyAreaCard: React.FC<FamilyAreaCardProps> = ({ detail, editMode
 
     <div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, marginBottom: 4 }}>
-        <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
+        <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
         <span style={{ fontSize: 10, fontWeight: 700 }}>가정방문 기록지</span>
       </div>
       <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed' }}>
@@ -689,7 +689,7 @@ export const FamilyAreaCard: React.FC<FamilyAreaCardProps> = ({ detail, editMode
             <td style={tdL}>{latestVisit?.date || '—'}</td>
             <td style={tdL}>
               <span onClick={() => latestVisit && onNavigateToHomeVisit?.(latestVisit.id)}
-                style={{ fontWeight: 700, color: latestVisit ? '#2A6EF0' : 'var(--text-muted)', cursor: latestVisit ? 'pointer' : 'default' }}>이동</span>
+                style={{ fontWeight: 700, color: latestVisit ? 'var(--primary)' : 'var(--text-muted)', cursor: latestVisit ? 'pointer' : 'default' }}>이동</span>
             </td>
           </tr>
         </tbody>

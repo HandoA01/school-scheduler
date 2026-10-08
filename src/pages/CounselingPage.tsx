@@ -15,13 +15,13 @@ import ConfirmDialog from '../components/ui/ConfirmDialog';
 // ─── 서브 컴포넌트 ────────────────────────────────────────────────────────────
 
 const StatCard: React.FC<{ label: string; value: number; unit: string; icon: React.ReactNode }> = ({ label, value, unit, icon }) => (
-  <div style={{ background: '#2A6EF0', borderRadius: 16, padding: '20px 24px', color: '#fff', flex: 1, display: 'flex', flexDirection: 'column', gap: 8, minWidth: 160 }}>
+  <div style={{ background: 'var(--primary)', borderRadius: 16, padding: '20px 24px', color: 'var(--on-primary)', flex: 1, display: 'flex', flexDirection: 'column', gap: 8, minWidth: 160 }}>
     <span style={{ fontSize: 11, opacity: 0.85 }}>{label}</span>
     <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
       <span style={{ fontSize: 34, fontWeight: 800, letterSpacing: -1 }}>
         {value}<span style={{ fontSize: 14, fontWeight: 600, marginLeft: 2 }}>{unit}</span>
       </span>
-      <span style={{ display: 'flex', alignItems: 'center', color: '#fff' }}>{icon}</span>
+      <span style={{ display: 'flex', alignItems: 'center', color: 'var(--on-primary)' }}>{icon}</span>
     </div>
   </div>
 );
@@ -140,7 +140,7 @@ const CounselingPage: React.FC = () => {
   }, [records, students]);
   const counts = { enrolled: records.filter(r => r.enrolled !== false).length, transfer: records.filter(r => r.enrolled === false).length, all: records.length };
 
-  const thS: React.CSSProperties = { padding: '5px 4px', background: '#F4F6FA', border: '1px solid var(--border)', fontSize: 9, fontWeight: 500, color: 'var(--text-muted)', textAlign: 'center', whiteSpace: 'nowrap' };
+  const thS: React.CSSProperties = { padding: '5px 4px', background: 'var(--surface-th)', border: '1px solid var(--border)', fontSize: 9, fontWeight: 500, color: 'var(--text-muted)', textAlign: 'center', whiteSpace: 'nowrap' };
   const tdS: React.CSSProperties = { padding: '6px 8px', border: '1px solid var(--border)', fontSize: 9, textAlign: 'center', verticalAlign: 'middle' };
 
   const closeModal = () => { setShowModal(false); setEditingRecord(null); };
@@ -198,7 +198,7 @@ const CounselingPage: React.FC = () => {
                     const active = filterRelations[opt.key];
                     return (
                       <button key={opt.key} onClick={() => setFilterRelations(p => ({ ...p, [opt.key]: !p[opt.key] }))}
-                        style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 10px', borderRadius: 6, fontSize: 9, cursor: 'pointer', fontFamily: 'inherit', border: `1px solid ${active ? opt.color : 'rgba(17,17,17,0.32)'}`, background: active ? opt.bg : '#FFFFFF', color: active ? opt.color : 'var(--text)', whiteSpace: 'nowrap' as const }}>
+                        style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 10px', borderRadius: 6, fontSize: 9, cursor: 'pointer', fontFamily: 'inherit', border: `1px solid ${active ? opt.color : 'rgba(17,17,17,0.32)'}`, background: active ? opt.bg : 'var(--surface)', color: active ? opt.color : 'var(--text)', whiteSpace: 'nowrap' as const }}>
                         <span style={{ width: 13, height: 13, borderRadius: 3, background: opt.bg, color: opt.color, fontSize: 8, fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{opt.short}</span>
                         {opt.key}
                       </button>
@@ -222,7 +222,7 @@ const CounselingPage: React.FC = () => {
                   const isCurrent = mon === curMon;
                   return (
                     <td key={m} style={{ verticalAlign: 'bottom', padding: '0 3px', height: 168, border: 'none' }}>
-                      <div style={{ width: '100%', height: h, borderRadius: 4, background: isSelected ? '#1a4fa0' : isCurrent ? '#2A6EF0' : '#c5d0f0', transition: 'height 0.3s' }} />
+                      <div style={{ width: '100%', height: h, borderRadius: 4, background: isSelected ? '#1a4fa0' : isCurrent ? 'var(--primary)' : '#c5d0f0', transition: 'height 0.3s' }} />
                     </td>
                   );
                 })}
@@ -233,7 +233,7 @@ const CounselingPage: React.FC = () => {
                   const isSelected = filterMonth === mon;
                   return (
                     <th key={m} onClick={() => setFilterMonth(isSelected ? null : mon)}
-                      style={{ border: '1px solid var(--border)', padding: '5px 2px', fontSize: 9, textAlign: 'center', fontWeight: isSelected ? 700 : 500, color: isSelected ? '#2A6EF0' : 'var(--text-muted)', background: isSelected ? '#EBF2FF' : '#f8f9fa', cursor: 'pointer', userSelect: 'none' as const }}>
+                      style={{ border: '1px solid var(--border)', padding: '5px 2px', fontSize: 9, textAlign: 'center', fontWeight: isSelected ? 700 : 500, color: isSelected ? 'var(--primary)' : 'var(--text-muted)', background: isSelected ? 'var(--accent-light)' : 'var(--surface-2)', cursor: 'pointer', userSelect: 'none' as const }}>
                       {m}
                     </th>
                   );
@@ -245,7 +245,7 @@ const CounselingPage: React.FC = () => {
                   const isSelected = filterMonth === mon;
                   return (
                     <td key={m} onClick={() => setFilterMonth(isSelected ? null : mon)}
-                      style={{ border: '1px solid var(--border)', padding: '6px 2px', fontSize: 9, textAlign: 'center', color: 'var(--text)', height: 32, cursor: 'pointer', background: isSelected ? '#EBF2FF' : '' }}>
+                      style={{ border: '1px solid var(--border)', padding: '6px 2px', fontSize: 9, textAlign: 'center', color: 'var(--text)', height: 32, cursor: 'pointer', background: isSelected ? 'var(--accent-light)' : '' }}>
                       {monthCounts[i] || ''}
                     </td>
                   );
@@ -262,7 +262,7 @@ const CounselingPage: React.FC = () => {
           const active = statusTab === key;
           return (
             <button key={key} onClick={() => setStatusTab(key)}
-              style={{ padding: '9px 22px', fontSize: 11, cursor: 'pointer', fontFamily: 'inherit', border: 'none', borderRadius: 8, background: active ? '#2A6EF0' : 'transparent', color: active ? '#fff' : 'var(--text-muted)', fontWeight: active ? 600 : 400, transition: 'all 0.15s' }}>
+              style={{ padding: '9px 22px', fontSize: 11, cursor: 'pointer', fontFamily: 'inherit', border: 'none', borderRadius: 8, background: active ? 'var(--primary)' : 'transparent', color: active ? 'var(--surface)' : 'var(--text-muted)', fontWeight: active ? 600 : 400, transition: 'all 0.15s' }}>
               {label}({counts[key]})
             </button>
           );
@@ -332,7 +332,7 @@ const CounselingPage: React.FC = () => {
                       onMouseLeave={e => (e.currentTarget.style.background = '')}>
                       {selectMode && (
                         <td style={tdS}>
-                          <input type="checkbox" checked={selectedIds.includes(r.id)} onChange={() => toggleSelect(r.id)} onClick={e => e.stopPropagation()} style={{ accentColor: '#2A6EF0' }} />
+                          <input type="checkbox" checked={selectedIds.includes(r.id)} onChange={() => toggleSelect(r.id)} onClick={e => e.stopPropagation()} style={{ accentColor: 'var(--primary)' }} />
                         </td>
                       )}
                       <td style={{ ...tdS, fontSize: 9 }}>{r.date}</td>

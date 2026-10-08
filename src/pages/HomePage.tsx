@@ -50,17 +50,17 @@ const YearPicker: React.FC<{
   return (
     <div ref={ref} style={{ position: 'relative' }}>
       <button onClick={onToggle}
-        style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '9px 16px', background: '#2A6EF0', color: '#fff', border: 'none', borderRadius: 10, fontSize: 15, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}>
+        style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '9px 16px', background: 'var(--primary)', color: 'var(--on-primary)', border: 'none', borderRadius: 10, fontSize: 15, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}>
         <span>날짜 선택: {selectedYear}년</span>
         {open ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
       </button>
 
       {open && (
-        <div style={{ position: 'absolute', right: 0, top: 'calc(100% + 8px)', background: '#fff', borderRadius: 12, boxShadow: '0 8px 32px rgba(0,0,0,0.15)', zIndex: 200, width: 200, border: '1px solid #e5e7eb', overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', right: 0, top: 'calc(100% + 8px)', background: 'var(--surface)', borderRadius: 12, boxShadow: '0 8px 32px rgba(0,0,0,0.15)', zIndex: 200, width: 200, border: '1px solid var(--border)', overflow: 'hidden' }}>
           <div style={{ maxHeight: 240, overflowY: 'auto' }}>
             {years.map((y, idx) => (
               <div key={y} onClick={() => { onChange(y); onToggle(); }}
-                style={{ padding: '12px 16px', fontSize: 16, cursor: 'pointer', color: selectedYear === y ? '#2A6EF0' : '#1a1a2e', fontWeight: selectedYear === y ? 700 : 400, borderBottom: idx < years.length - 1 ? '1px solid #f3f4f6' : 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}
+                style={{ padding: '12px 16px', fontSize: 16, cursor: 'pointer', color: selectedYear === y ? 'var(--primary)' : 'var(--dark)', fontWeight: selectedYear === y ? 700 : 400, borderBottom: idx < years.length - 1 ? '1px solid var(--gray-100)' : 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}
                 onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.background = '#f3f4f6'; }}
                 onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.background = 'transparent'; }}
               >

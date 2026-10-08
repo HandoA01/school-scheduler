@@ -69,12 +69,12 @@ function InputField({ label, type = "text", placeholder, value, onChange, onEnte
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter") onEnter?.(); }}
           style={{ ...s.input, paddingRight: isPassword ? 60 : 16 }}
-          onFocus={(e) => { e.currentTarget.style.borderColor = "#2A6EF0"; e.currentTarget.style.boxShadow = "0 0 0 3px rgba(42,110,240,0.12)"; }}
+          onFocus={(e) => { e.currentTarget.style.borderColor = "var(--primary)"; e.currentTarget.style.boxShadow = "0 0 0 3px rgba(42,110,240,0.12)"; }}
           onBlur={(e) => { e.currentTarget.style.borderColor = "#E2E2EC"; e.currentTarget.style.boxShadow = "none"; }}
         />
         {isPassword && (
           <button onClick={() => setShow(p => !p)}
-            style={{ position: "absolute", right: 14, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "#A0A0B8", fontSize: 14, fontWeight: 600, padding: 0, fontFamily: "inherit" }}>
+            style={{ position: "absolute", right: 14, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "var(--text-faint)", fontSize: 14, fontWeight: 600, padding: 0, fontFamily: "inherit" }}>
             {show ? "숨기기" : "보기"}
           </button>
         )}
@@ -174,8 +174,8 @@ function LoginPanel({ onGoSignup, onGoReset }: { onGoSignup: () => void; onGoRes
       {error && <p style={s.error}>{error}</p>}
       <button onClick={handleLogin} disabled={loading}
         style={{ ...s.primaryBtn, marginTop: 32, opacity: loading ? 0.75 : 1 }}
-        onMouseEnter={e => { if (!loading) e.currentTarget.style.background = "#1A5ED8"; }}
-        onMouseLeave={e => { e.currentTarget.style.background = "#2A6EF0"; }}>
+        onMouseEnter={e => { if (!loading) e.currentTarget.style.background = "var(--primary-hover)"; }}
+        onMouseLeave={e => { e.currentTarget.style.background = "var(--primary)"; }}>
         {loading ? "로그인 중..." : "로그인"}
       </button>
 
@@ -252,8 +252,8 @@ function SignupPanel({ onGoLogin }: { onGoLogin: () => void }) {
       {error && <p style={s.error}>{error}</p>}
       <button onClick={handleSignup} disabled={loading}
         style={{ ...s.primaryBtn, marginTop: 28, opacity: loading ? 0.75 : 1 }}
-        onMouseEnter={e => { if (!loading) e.currentTarget.style.background = "#1A5ED8"; }}
-        onMouseLeave={e => { e.currentTarget.style.background = "#2A6EF0"; }}>
+        onMouseEnter={e => { if (!loading) e.currentTarget.style.background = "var(--primary-hover)"; }}
+        onMouseLeave={e => { e.currentTarget.style.background = "var(--primary)"; }}>
         {loading ? "처리 중..." : "회원가입"}
       </button>
       <div style={s.dividerRow}>
@@ -291,8 +291,8 @@ function ResetPanel({ onGoLogin }: { onGoLogin: () => void }) {
       {success ? (
         <div style={{ textAlign: "center", padding: "48px 0" }}>
           <div style={{ fontSize: 50, marginBottom: 16 }}>📧</div>
-          <p style={{ fontSize: 17, fontWeight: 700, color: "#1A1A2E", marginBottom: 8 }}>이메일을 확인해주세요</p>
-          <p style={{ fontSize: 15, color: "#A0A0B8", marginBottom: 28 }}>비밀번호 재설정 링크가 발송됐어요</p>
+          <p style={{ fontSize: 17, fontWeight: 700, color: "var(--dark)", marginBottom: 8 }}>이메일을 확인해주세요</p>
+          <p style={{ fontSize: 15, color: "var(--text-faint)", marginBottom: 28 }}>비밀번호 재설정 링크가 발송됐어요</p>
           <button onClick={onGoLogin} style={{ ...s.primaryBtn, cursor: "pointer" }}>로그인으로 돌아가기</button>
         </div>
       ) : (
@@ -303,8 +303,8 @@ function ResetPanel({ onGoLogin }: { onGoLogin: () => void }) {
           {error && <p style={s.error}>{error}</p>}
           <button onClick={handleReset} disabled={loading}
             style={{ ...s.primaryBtn, marginTop: 28, opacity: loading ? 0.75 : 1 }}
-            onMouseEnter={e => { if (!loading) e.currentTarget.style.background = "#1A5ED8"; }}
-            onMouseLeave={e => { e.currentTarget.style.background = "#2A6EF0"; }}>
+            onMouseEnter={e => { if (!loading) e.currentTarget.style.background = "var(--primary-hover)"; }}
+            onMouseLeave={e => { e.currentTarget.style.background = "var(--primary)"; }}>
             {loading ? "전송 중..." : "재설정 링크 보내기"}
           </button>
           <div style={s.dividerRow}>
@@ -350,7 +350,7 @@ const s: Record<string, React.CSSProperties> = {
   /* 왼쪽 - 이미지와 동일한 파란 배경 */
   left: {
     flex: "0 0 38%",
-    background: "#2A6EF0",
+    background: "var(--primary)",
     padding: "60px 52px",
     display: "flex",
     flexDirection: "column",
@@ -361,7 +361,7 @@ const s: Record<string, React.CSSProperties> = {
   leftTitle: {
     fontSize: 56,
     fontWeight: 800,
-    color: "#fff",
+    color: 'var(--on-primary)',
     lineHeight: 1.25,
     margin: "0 0 28px",
     letterSpacing: "-0.5px",
@@ -423,7 +423,7 @@ const s: Record<string, React.CSSProperties> = {
   formTitle: {
     fontSize: 32,
     fontWeight: 800,
-    color: "#1A1A2E",
+    color: "var(--dark)",
     margin: "0 0 6px",
     letterSpacing: "-0.3px",
   },
@@ -445,8 +445,8 @@ const s: Record<string, React.CSSProperties> = {
     border: "1.5px solid #E2E2EC",
     borderRadius: 10,
     fontSize: 16,
-    color: "#1A1A2E",
-    background: "#fff",
+    color: "var(--dark)",
+    background: "var(--surface)",
     outline: "none",
     transition: "border-color 0.18s, box-shadow 0.18s",
     boxSizing: "border-box" as const,
@@ -457,8 +457,8 @@ const s: Record<string, React.CSSProperties> = {
   primaryBtn: {
     width: "100%",
     padding: "14px",
-    background: "#2A6EF0",
-    color: "#fff",
+    background: "var(--primary)",
+    color: 'var(--on-primary)',
     border: "none",
     borderRadius: 10,
     fontSize: 17,
@@ -489,7 +489,7 @@ const s: Record<string, React.CSSProperties> = {
   checkbox: {
     width: 17,
     height: 17,
-    accentColor: "#2A6EF0",
+    accentColor: "var(--primary)",
     cursor: "pointer",
     margin: 0,
   },
@@ -529,7 +529,7 @@ const s: Record<string, React.CSSProperties> = {
     color: "#888899",
   },
   link: {
-    color: "#2A6EF0",
+    color: "var(--primary)",
     fontWeight: 700,
     fontSize: 15,
     cursor: "pointer",
@@ -547,7 +547,7 @@ const s: Record<string, React.CSSProperties> = {
     padding: 20,
   },
   modalCard: {
-    background: "#fff",
+    background: "var(--surface)",
     borderRadius: 16,
     width: "100%",
     maxWidth: 400,
@@ -557,7 +557,7 @@ const s: Record<string, React.CSSProperties> = {
   modalTitle: {
     fontSize: 19,
     fontWeight: 800,
-    color: "#1A1A2E",
+    color: "var(--dark)",
     margin: "0 0 12px",
   },
   modalBody: {

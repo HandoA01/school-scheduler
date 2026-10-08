@@ -51,11 +51,11 @@ const CopyProgramButton: React.FC<{
     <div ref={ref} style={{ position: 'relative' }}>
       <ActionButton variant="secondary" onClick={() => setOpen(o => !o)}>복사</ActionButton>
       {open && (
-        <div style={{ position: 'absolute', top: '100%', right: 0, marginTop: 6, zIndex: 200, background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, boxShadow: '0 6px 24px rgba(0,0,0,0.13)', padding: 14, width: 300 }}>
+        <div style={{ position: 'absolute', top: '100%', right: 0, marginTop: 6, zIndex: 200, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, boxShadow: '0 6px 24px rgba(0,0,0,0.13)', padding: 14, width: 300 }}>
           <div style={{ fontSize: 9, fontWeight: 700, color: 'var(--text)', marginBottom: 8 }}>프로그램 복사 · {viewYear}년</div>
 
           <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 8.5, fontWeight: 700, color: 'var(--text)', padding: '4px 0', borderBottom: '1px solid #EEE', marginBottom: 4, cursor: candidates.length ? 'pointer' : 'default' }}>
-            <input type="checkbox" checked={allChecked} onChange={toggleAll} disabled={candidates.length === 0} style={{ accentColor: '#2A6EF0' }} />
+            <input type="checkbox" checked={allChecked} onChange={toggleAll} disabled={candidates.length === 0} style={{ accentColor: 'var(--primary)' }} />
             전체 선택
           </label>
 
@@ -64,7 +64,7 @@ const CopyProgramButton: React.FC<{
               <div style={{ fontSize: 8.5, color: 'var(--text-muted)', padding: '10px 2px' }}>{viewYear}년 프로그램이 없습니다.</div>
             ) : candidates.map(p => (
               <label key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 8.5, padding: '4px 0', cursor: 'pointer' }}>
-                <input type="checkbox" checked={checked.has(p.id)} onChange={() => toggle(p.id)} style={{ accentColor: '#2A6EF0' }} />
+                <input type="checkbox" checked={checked.has(p.id)} onChange={() => toggle(p.id)} style={{ accentColor: 'var(--primary)' }} />
                 <span style={{ color: 'var(--text-muted)' }}>[{catLabel(p.categoryId)}]</span> {p.name}
               </label>
             ))}
@@ -72,7 +72,7 @@ const CopyProgramButton: React.FC<{
 
           <label style={{ fontSize: 8, color: 'var(--text-muted)' }}>복사본 년도</label>
           <input value={year} inputMode="numeric" onChange={e => setYear(e.target.value.replace(/[^0-9]/g, ''))}
-            style={{ width: '100%', margin: '4px 0 12px', padding: '7px 8px', border: '1px solid #E7E7ED', borderRadius: 7, fontSize: 9, fontFamily: 'inherit', outline: 'none' }} />
+            style={{ width: '100%', margin: '4px 0 12px', padding: '7px 8px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 9, fontFamily: 'inherit', outline: 'none' }} />
           <ActionButton variant="primary" onClick={submit} disabled={checked.size === 0 || !year.trim()} style={{ width: '100%', justifyContent: 'center' }}>
             복사{checked.size > 0 ? ` (${checked.size})` : ''}
           </ActionButton>
@@ -86,12 +86,12 @@ const CopyProgramButton: React.FC<{
 };
 
 const ovTh: React.CSSProperties = {
-  padding: '8px 12px', background: '#F4F6FA', border: '1px solid #E7E7ED',
+  padding: '8px 12px', background: 'var(--surface-th)', border: '1px solid var(--border)',
   fontSize: 10, color: 'var(--text-muted)', fontWeight: 500, textAlign: 'center',
 };
 const ovTd: React.CSSProperties = {
-  padding: '8px 12px', border: '1px solid #E7E7ED',
-  fontSize: 10, textAlign: 'center', color: 'var(--text)', background: '#fff',
+  padding: '8px 12px', border: '1px solid var(--border)',
+  fontSize: 10, textAlign: 'center', color: 'var(--text)', background: 'var(--surface)',
 };
 
 const parseDate = (s: string): Date | null => {
@@ -164,12 +164,12 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram,
 
       {/* 참여율 + 구분별 현황 (1:2 비율) */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 16, marginBottom: 16, alignItems: 'stretch' }}>
-        <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '12px 14px' }}>
+        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: '12px 14px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-            <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
+            <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
             <span style={{ fontSize: 12, fontWeight: 700 }}>참여율</span>
           </div>
-          <table style={{ width: '100%', borderCollapse: 'collapse', background: '#fff' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', background: 'var(--surface)' }}>
             <tbody>
               {([
                 ['참여율(전체)', pct(ovStats.part, ovStats.total)],
@@ -185,12 +185,12 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram,
           </table>
         </div>
 
-        <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '12px 14px' }}>
+        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: '12px 14px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-            <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
+            <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
             <span style={{ fontSize: 12, fontWeight: 700 }}>구분별 현황</span>
           </div>
-          <table style={{ width: '100%', borderCollapse: 'collapse', background: '#fff' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', background: 'var(--surface)' }}>
             <thead>
               <tr>
                 <th style={ovTh}>구분</th>
@@ -222,13 +222,13 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram,
       </div>
 
       {/* 프로그램 목록 표: 별도 흰 바탕 카드 */}
-      <div style={{ background: '#fff', border: '1px solid var(--border)', borderRadius: 12 }}>
+      <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '12px 14px' }}>
-          <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
+          <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
           <span style={{ fontSize: 12, fontWeight: 700 }}>프로그램 목록</span>
         </div>
         <div style={{ padding: '0 14px 14px' }}>
-      <table style={{ width: '100%', borderCollapse: 'collapse', background: '#fff' }}>
+      <table style={{ width: '100%', borderCollapse: 'collapse', background: 'var(--surface)' }}>
         <thead>
           <tr>
             <th style={{ ...ovTh, width: 90 }} rowSpan={2}>구분</th>

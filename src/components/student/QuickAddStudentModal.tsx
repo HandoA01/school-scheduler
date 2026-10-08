@@ -21,8 +21,8 @@ const WELFARE_COLS = ['생계', '의료', '주거', '교육', '한부모', '차�
 type WelfareKey = typeof WELFARE_COLS[number];
 
 const iS: React.CSSProperties = {
-  width: '100%', padding: '8px 10px', border: '1px solid #E7E7ED', borderRadius: 8,
-  fontSize: 10, fontFamily: 'inherit', outline: 'none', background: '#fff', boxSizing: 'border-box',
+  width: '100%', padding: '8px 10px', border: '1px solid var(--border)', borderRadius: 8,
+  fontSize: 10, fontFamily: 'inherit', outline: 'none', background: 'var(--surface)', boxSizing: 'border-box',
 };
 const lS: React.CSSProperties = { fontSize: 9, fontWeight: 600, color: 'var(--text)', marginBottom: 6, display: 'block' };
 
@@ -81,7 +81,7 @@ const QuickAddStudentModal: React.FC<Props> = ({ initialName, onClose, onCreated
 
   return (
     <>
-    <Modal onClose={handleClose} title="학생 추가" barColor="#3b5bdb" maxWidth={460} sizing="max" headerActions={<>
+    <Modal onClose={handleClose} title="학생 추가" barColor="var(--program)" maxWidth={460} sizing="max" headerActions={<>
       <ActionButton variant="primary" onClick={save} disabled={saving}>{saving ? '저장 중...' : '저장'}</ActionButton>
       <ActionButton variant="secondary" onClick={handleClose}>닫기</ActionButton>
     </>}>
@@ -114,11 +114,11 @@ const QuickAddStudentModal: React.FC<Props> = ({ initialName, onClose, onCreated
 
         <div>
           <label style={lS}>성별</label>
-          <div style={{ display: 'flex', border: '1px solid #E7E7ED', borderRadius: 8, overflow: 'hidden', width: 140 }}>
+          <div style={{ display: 'flex', border: '1px solid var(--border)', borderRadius: 8, overflow: 'hidden', width: 140 }}>
             {(['남', '여'] as const).map(gd => (
               <button key={gd} type="button" onClick={() => setGender(gd)}
                 style={{ flex: 1, padding: '8px 0', border: 'none', cursor: 'pointer', fontSize: 10, fontFamily: 'inherit',
-                  background: gender === gd ? '#2A6EF0' : '#fff', color: gender === gd ? '#fff' : 'var(--text)' }}>
+                  background: gender === gd ? 'var(--primary)' : 'var(--surface)', color: gender === gd ? 'var(--surface)' : 'var(--text)' }}>
                 {gd}
               </button>
             ))}
@@ -141,10 +141,10 @@ const QuickAddStudentModal: React.FC<Props> = ({ initialName, onClose, onCreated
           </table>
         </div>
 
-        {err && <div style={{ fontSize: 9, color: '#ef4444', whiteSpace: 'pre-line' }}>{err}</div>}
+        {err && <div style={{ fontSize: 9, color: 'var(--danger)', whiteSpace: 'pre-line' }}>{err}</div>}
       </div>
     </Modal>
-    <ConfirmDialog open={showCloseWarn} title="학생 추가" barColor="#3b5bdb" confirmVariant="primary"
+    <ConfirmDialog open={showCloseWarn} title="학생 추가" barColor="var(--program)" confirmVariant="primary"
       message={'저장하지 않은 변경사항이 있습니다.\n닫으시겠습니까?'}
       onConfirm={() => { setShowCloseWarn(false); onClose(); }}
       onCancel={() => setShowCloseWarn(false)} />

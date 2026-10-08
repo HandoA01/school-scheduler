@@ -34,8 +34,8 @@ interface Props {
 }
 
 const inputS: React.CSSProperties = {
-  padding: '7px 10px', border: '1px solid #E7E7ED', borderRadius: 7,
-  fontSize: 10, color: 'var(--text)', background: '#fff', outline: 'none', fontFamily: 'inherit',
+  padding: '7px 10px', border: '1px solid var(--border)', borderRadius: 7,
+  fontSize: 10, color: 'var(--text)', background: 'var(--surface)', outline: 'none', fontFamily: 'inherit',
 };
 
 const ResourceFilters: React.FC<Props> = ({
@@ -57,9 +57,9 @@ const ResourceFilters: React.FC<Props> = ({
   };
 
   return (
-    <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '12px 14px 16px' }}>
+    <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: '12px 14px 16px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-        <div style={{ width: 4, height: 18, background: '#2A6EF0', borderRadius: 2 }} />
+        <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
         <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>네트워크 검색창</span>
       </div>
 

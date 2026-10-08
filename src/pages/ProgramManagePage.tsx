@@ -89,7 +89,7 @@ const ProgramManagePage: React.FC<Props> = ({ initialView = 'overview' }) => {
   };
 
   return (
-    <div style={{ display: 'flex', height: '100%', background: '#F4F6FA', overflow: 'hidden' }}>
+    <div style={{ display: 'flex', height: '100%', background: 'var(--surface-th)', overflow: 'hidden' }}>
       {view === 'detail' ? (
         <ProgramDetail
           programs={programs}

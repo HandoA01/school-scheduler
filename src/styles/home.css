@@ -67,11 +67,11 @@
   align-items: center; justify-content: flex-start; gap: 4px;
   cursor: pointer; border-radius: var(--radius-sm); transition: background 0.12s; padding: 6px 4px 4px;
 }
-.calendar-day:hover { background: #f3f4f6; }
+.calendar-day:hover { background: var(--gray-100); }
 .calendar-day.other-month { pointer-events: none; }
-.calendar-day.other-month .day-number { color: #d1d5db; }
+.calendar-day.other-month .day-number { color: var(--gray-300); }
 .day-number { font-size: 12px; font-weight: 500; color: var(--text); line-height: 1; }
-.day-sun .day-number { color: #ef4444; }
+.day-sun .day-number { color: var(--danger); }
 .day-sat .day-number { color: var(--primary); }
 .calendar-day.selected { background: var(--primary) !important; }
 .calendar-day.selected .day-number { color: white; }
@@ -104,7 +104,7 @@
 .panel-label { font-size: 11px; font-weight: 600; color: var(--text-muted); }
 
 .schedule-list {
-  background: #f8f9fb; border-radius: var(--radius-sm); padding: 12px;
+  background: var(--surface-2); border-radius: var(--radius-sm); padding: 12px;
   min-height: 60px; flex: 1; display: flex; flex-direction: column; gap: 6px; overflow-y: auto;
 }
 .no-schedule { font-size: 10px; color: var(--text-light); text-align: center; padding: 8px 0; }
@@ -117,10 +117,10 @@
 .schedule-title { font-size: 11px; color: var(--text); flex: 1; }
 .delete-btn { color: var(--text-light); padding: 2px; border-radius: 4px; transition: all 0.15s; opacity: 0; }
 .schedule-item:hover .delete-btn { opacity: 1; }
-.delete-btn:hover { color: #ef4444; background: #fef2f2; }
+.delete-btn:hover { color: var(--danger); background: #fef2f2; }
 
 .panel-select {
-  background: #f8f9fb; border: 1.5px solid var(--border);
+  background: var(--surface-2); border: 1.5px solid var(--border);
   border-radius: var(--radius-sm); padding: 10px 32px 10px 14px;
   font-size: 11.5px; color: var(--text); cursor: pointer; appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
@@ -130,7 +130,7 @@
 .panel-select:focus { border-color: var(--primary); }
 
 .panel-input, .panel-textarea {
-  background: #f8f9fb; border: 1.5px solid var(--border);
+  background: var(--surface-2); border: 1.5px solid var(--border);
   border-radius: var(--radius-sm); padding: 10px 14px;
   font-size: 11.5px; color: var(--text); transition: border-color 0.15s; width: 100%;
 }

@@ -20,14 +20,14 @@ interface Props {
   centered?: boolean;
 }
 
-const cellS: React.CSSProperties = { padding: '4px 6px', border: '1px solid #E7E7ED', textAlign: 'center', color: 'var(--text)' };
+const cellS: React.CSSProperties = { padding: '4px 6px', border: '1px solid var(--border)', textAlign: 'center', color: 'var(--text)' };
 const inputS = (fs: number): React.CSSProperties => ({
-  border: '1px solid #E7E7ED', borderRadius: 6, background: '#fff', outline: 'none',
+  border: '1px solid var(--border)', borderRadius: 6, background: 'var(--surface)', outline: 'none',
   fontFamily: 'inherit', color: 'var(--text)', fontSize: fs, padding: '4px 7px', boxSizing: 'border-box',
 });
 const addBtnS: React.CSSProperties = {
-  padding: '4px 10px', cursor: 'pointer', border: '1px dashed #E7E7ED', borderRadius: 6,
-  background: '#fff', color: 'var(--text-muted)', fontFamily: 'inherit', whiteSpace: 'nowrap',
+  padding: '4px 10px', cursor: 'pointer', border: '1px dashed var(--border)', borderRadius: 6,
+  background: 'var(--surface)', color: 'var(--text-muted)', fontFamily: 'inherit', whiteSpace: 'nowrap',
 };
 const delBtnS: React.CSSProperties = {
   border: 'none', background: 'transparent', cursor: 'pointer', color: '#9aa3b2', padding: '0 2px', fontFamily: 'inherit', lineHeight: 1,

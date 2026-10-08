@@ -120,7 +120,7 @@ const UsersSection: React.FC<Props> = ({
                       value={user.role}
                       onChange={e => onRoleChange(user.uid, e.target.value)}
                       disabled={actionLoading === user.uid + '_role'}
-                      style={{ ...s.select, color: user.role === 'admin' ? '#3b5bdb' : '#495057' }}
+                      style={{ ...s.select, color: user.role === 'admin' ? 'var(--program)' : '#495057' }}
                     >
                       <option value="user">user</option>
                       <option value="admin">admin</option>
@@ -129,7 +129,7 @@ const UsersSection: React.FC<Props> = ({
                   <td style={s.td}>
                     {user.expiresAt ? (
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                        <span style={{ color: urgent ? '#c2410c' : '#1a1d23' }}>{user.expiresAt.slice(0, 10)}</span>
+                        <span style={{ color: urgent ? 'var(--warning)' : '#1a1d23' }}>{user.expiresAt.slice(0, 10)}</span>
                         <span style={urgent ? s.badgeOrange : s.badgeGreen}>{urgent ? `D-${left}` : '유효'}</span>
                       </span>
                     ) : '—'}

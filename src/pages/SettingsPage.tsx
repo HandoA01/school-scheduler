@@ -28,7 +28,7 @@ interface Props {
 }
 
 const inputStyle: React.CSSProperties = {
-  width: '100%', padding: '9px 12px', border: '1px solid #E7E7ED', borderRadius: 8,
+  width: '100%', padding: '9px 12px', border: '1px solid var(--border)', borderRadius: 8,
   fontSize: 10, color: 'var(--text)', fontFamily: 'inherit', boxSizing: 'border-box',
 };
 const labelStyle: React.CSSProperties = { fontSize: 9, fontWeight: 600, color: 'var(--text)', marginBottom: 6, display: 'block' };
@@ -299,7 +299,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
       {/* 화면이 넓으면 카드가 여러 열로 나뉜다. columnWidth 라서 열 수는 폭에 따라 자동으로 정해진다 */}
       <div style={{ columnWidth: 470, columnGap: 16, maxWidth: 1500, marginTop: 16 }}>
 
-      <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '16px 18px', marginBottom: 16, breakInside: 'avoid' }}>
+      <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: '16px 18px', marginBottom: 16, breakInside: 'avoid' }}>
         <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text)', marginBottom: 14 }}>개인정보 변경</div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div>
@@ -330,14 +330,14 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
           <ActionButton variant="primary" onClick={handleSaveProfile} disabled={saving}>
             {saving ? '저장 중...' : '저장'}
           </ActionButton>
-          {saved && <span style={{ fontSize: 9, color: '#22c55e', fontWeight: 600 }}>저장되었습니다</span>}
+          {saved && <span style={{ fontSize: 9, color: 'var(--accent-green)', fontWeight: 600 }}>저장되었습니다</span>}
         </div>
       </div>
 
-      <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '16px 18px', marginBottom: 16, breakInside: 'avoid' }}>
+      <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: '16px 18px', marginBottom: 16, breakInside: 'avoid' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
           <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--text)' }}>담임교사 명단</span>
-          <span style={{ fontSize: 8, color: 'var(--text-muted)', background: '#F4F6FA', border: '1px solid #E7E7ED', borderRadius: 10, padding: '1px 8px' }}>자동 저장</span>
+          <span style={{ fontSize: 8, color: 'var(--text-muted)', background: 'var(--surface-th)', border: '1px solid var(--border)', borderRadius: 10, padding: '1px 8px' }}>자동 저장</span>
           {rosterSaved && <span style={{ fontSize: 8.5, color: '#16a34a', fontWeight: 600 }}>저장되었습니다</span>}
         </div>
         <div style={{ fontSize: 9, color: 'var(--text-muted)', marginBottom: 14 }}>
@@ -348,7 +348,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
           defaultYear={new Date().getFullYear()} gradeCount={gradeCountOf(profile.school ?? '')} />
       </div>
 
-      <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '16px 18px', marginBottom: 16, breakInside: 'avoid' }}>
+      <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: '16px 18px', marginBottom: 16, breakInside: 'avoid' }}>
         <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text)', marginBottom: 4 }}>학생 수</div>
         <div style={{ fontSize: 9, color: 'var(--text-muted)', marginBottom: 14, lineHeight: 1.6 }}>
           실적 보고서에서 참여율 같은 비율을 계산할 때 쓰는 참고값입니다. 학생 명단에 전교생을 모두 등록하지 않아도 정확한 비율이 나옵니다.
@@ -385,7 +385,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
         </div>
       </div>
 
-      <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '16px 18px', marginBottom: 16, breakInside: 'avoid' }}>
+      <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: '16px 18px', marginBottom: 16, breakInside: 'avoid' }}>
         <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text)', marginBottom: 14 }}>비밀번호 변경</div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div>
@@ -404,19 +404,19 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
               onChange={e => { setConfirmPassword(e.target.value); setPwSaved(false); }} />
           </div>
         </div>
-        {pwError && <div style={{ fontSize: 9, color: '#ef4444', marginTop: 10 }}>{pwError}</div>}
+        {pwError && <div style={{ fontSize: 9, color: 'var(--danger)', marginTop: 10 }}>{pwError}</div>}
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 16 }}>
           <ActionButton variant="primary" onClick={handleChangePassword} disabled={pwSaving}>
             {pwSaving ? '변경 중...' : '비밀번호 변경'}
           </ActionButton>
-          {pwSaved && <span style={{ fontSize: 9, color: '#22c55e', fontWeight: 600 }}>변경되었습니다</span>}
+          {pwSaved && <span style={{ fontSize: 9, color: 'var(--accent-green)', fontWeight: 600 }}>변경되었습니다</span>}
         </div>
       </div>
 
-      <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '16px 18px', marginBottom: 16, breakInside: 'avoid' }}>
+      <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: '16px 18px', marginBottom: 16, breakInside: 'avoid' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
           <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text)' }}>데이터 백업 / 복원</div>
-          <span onClick={() => setShowGuide(p => !p)} style={{ fontSize: 8.5, color: '#2A6EF0', fontWeight: 600, cursor: 'pointer' }}>
+          <span onClick={() => setShowGuide(p => !p)} style={{ fontSize: 8.5, color: 'var(--primary)', fontWeight: 600, cursor: 'pointer' }}>
             {showGuide ? '가이드 닫기' : '안내 보기'}
           </span>
         </div>
@@ -425,7 +425,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
         </div>
 
         {showGuide && (
-          <div style={{ background: '#F8F9FB', border: '1px solid #E7E7ED', borderRadius: 8, padding: '12px 14px', marginBottom: 14, fontSize: 9, color: 'var(--text)', lineHeight: 1.7 }}>
+          <div style={{ background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 8, padding: '12px 14px', marginBottom: 14, fontSize: 9, color: 'var(--text)', lineHeight: 1.7 }}>
             <div style={{ fontWeight: 600, marginBottom: 6 }}>새 컴퓨터로 옮기는 방법</div>
             <div>1. 기존 컴퓨터에서 아래 <b>백업</b> 버튼을 눌러 USB나 외장하드를 백업 위치로 선택합니다.</div>
             <div>2. USB를 새 컴퓨터에 연결하고, 새 컴퓨터에 이 프로그램을 설치·실행합니다.</div>
@@ -455,7 +455,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
         </div>
       </div>
 
-      <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '16px 18px', marginBottom: 16, breakInside: 'avoid' }}>
+      <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: '16px 18px', marginBottom: 16, breakInside: 'avoid' }}>
         <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text)', marginBottom: 4 }}>인수인계</div>
         <div style={{ fontSize: 9, color: 'var(--text-muted)', marginBottom: 14 }}>같은 컴퓨터를 다음 담당자에게 넘길 때, 내가 입력한 데이터를 관리자 승인을 거쳐 이관합니다.</div>
 
@@ -465,7 +465,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div>
               {myHandover ? (
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#F8F9FB', border: '1px solid #E7E7ED', borderRadius: 8, padding: '10px 12px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 8, padding: '10px 12px' }}>
                   <span style={{ fontSize: 9, color: 'var(--text)' }}>
                     {myHandover.status === 'scheduled'
                       ? `${formatKoreanDate(myHandover.scheduledAt!)}에 인수인계 예약됨 — 그 전까지는 평소처럼 데이터를 사용할 수 있어요.`
@@ -474,7 +474,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
                   <ActionButton variant="warning" onClick={handleCancelHandover} disabled={handoverBusy}>취소</ActionButton>
                 </div>
               ) : showHandoverForm ? (
-                <div style={{ background: '#F8F9FB', border: '1px solid #E7E7ED', borderRadius: 8, padding: '12px' }}>
+                <div style={{ background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 8, padding: '12px' }}>
                   <div style={{ fontSize: 8.5, color: 'var(--text-muted)', marginBottom: 12 }}>
                     인수인계는 보통 2주~한 달 정도 걸려요. 예정일을 여유 있게 잡아두면 그 전까지는 평소처럼 데이터를 계속 사용할 수 있고, 예정일이 되면 자동으로 화면에서 숨겨져 인계 절차가 시작됩니다. 오늘 날짜를 선택하면 지금 바로 시작돼요.
                   </div>
@@ -498,7 +498,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
                       <label style={labelStyle}>후임자 이름 (선택)</label>
                       <input style={inputStyle} value={successorName} onChange={e => setSuccessorName(e.target.value)} placeholder="아직 모르면 비워두세요" />
                     </div>
-                    {formError && <div style={{ fontSize: 9, color: '#ef4444' }}>{formError}</div>}
+                    {formError && <div style={{ fontSize: 9, color: 'var(--danger)' }}>{formError}</div>}
                     <div style={{ display: 'flex', gap: 8 }}>
                       <ActionButton variant="primary" onClick={handleSubmitHandover} disabled={handoverBusy}>요청 제출</ActionButton>
                       <ActionButton variant="secondary" onClick={() => { setShowHandoverForm(false); setReason(''); setSuccessorName(''); setScheduledDate(defaultScheduledDate()); setFormError(''); }} disabled={handoverBusy}>취소</ActionButton>
@@ -515,7 +515,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
               {claimable.length > 0 ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                   {claimable.map(h => (
-                    <div key={h.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#F8F9FB', border: '1px solid #E7E7ED', borderRadius: 8, padding: '10px 12px' }}>
+                    <div key={h.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 8, padding: '10px 12px' }}>
                       <span style={{ fontSize: 9, color: 'var(--text)' }}>{h.fromName} 선생님으로부터 ({h.reason})</span>
                       <ActionButton variant="primary" onClick={() => handleClaim(h)} disabled={handoverBusy}>인수인계 받기</ActionButton>
                     </div>
@@ -529,7 +529,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
         )}
       </div>
 
-      <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '16px 18px', marginBottom: 16, breakInside: 'avoid' }}>
+      <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: '16px 18px', marginBottom: 16, breakInside: 'avoid' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
             <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text)' }}>PC 시작 시 자동 실행</div>
@@ -539,7 +539,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
         </div>
       </div>
 
-      <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '16px 18px', marginBottom: 16, breakInside: 'avoid' }}>
+      <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: '16px 18px', marginBottom: 16, breakInside: 'avoid' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
             <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text)' }}>자동로그인</div>
@@ -551,7 +551,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
         </div>
       </div>
 
-      <div style={{ background: '#fff', border: '1px solid #E7E7ED', borderRadius: 10, padding: '16px 18px', marginBottom: 16, breakInside: 'avoid' }}>
+      <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: '16px 18px', marginBottom: 16, breakInside: 'avoid' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
             <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text)' }}>화면 배율</div>

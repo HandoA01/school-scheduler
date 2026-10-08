@@ -25,7 +25,7 @@ export const MonthlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, 
     <div style={{ padding: '0 0 40px', position: 'relative' }}>
       <PdfSaveButton />
 
-      <div ref={printRef} style={{ background: '#fff', fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif" }}>
+      <div ref={printRef} style={{ background: 'var(--surface)', fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif" }}>
         <h2 style={{ textAlign: 'center', fontSize: 15, fontWeight: 700, margin: '0 0 20px' }}>
           {periodLabel} {schoolName} 실적보고서
         </h2>
@@ -149,14 +149,14 @@ export const MonthlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, 
               <tr>
                 <td style={tdS({background:C_ALT,fontWeight:700})}>{monthLabel}</td>
                 {Array.from({length:7},(_,i)=><EmptyTd key={i}/>)}
-                <td style={tdS({color:'#9ca3af'})}>건 / 명</td>
-                <td style={tdS({color:'#9ca3af'})}>만원</td>
+                <td style={tdS({color:'var(--text-light)'})}>건 / 명</td>
+                <td style={tdS({color:'var(--text-light)'})}>만원</td>
               </tr>
               <tr>
                 <td style={tdS({background:C_ALT,fontWeight:700})}>누계</td>
                 {Array.from({length:7},(_,i)=><EmptyTd key={i}/>)}
-                <td style={tdS({color:'#9ca3af'})}>건 / 명</td>
-                <td style={tdS({color:'#9ca3af'})}>만원</td>
+                <td style={tdS({color:'var(--text-light)'})}>건 / 명</td>
+                <td style={tdS({color:'var(--text-light)'})}>만원</td>
               </tr>
             </tbody>
           </table>

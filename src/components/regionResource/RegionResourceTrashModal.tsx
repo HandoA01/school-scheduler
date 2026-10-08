@@ -4,11 +4,11 @@ import ActionButton from '../ui/ActionButton';
 import { trashDaysLeft, type RegionResourceRecord } from '../../constants/regionResource';
 
 const th: React.CSSProperties = {
-  padding: '6px 8px', background: '#F4F6FA', border: '1px solid #E7E7ED',
+  padding: '6px 8px', background: 'var(--surface-th)', border: '1px solid var(--border)',
   fontSize: 8.5, fontWeight: 700, color: 'var(--text-muted)', textAlign: 'center', whiteSpace: 'nowrap',
 };
 const td: React.CSSProperties = {
-  padding: '5px 8px', border: '1px solid #E7E7ED', fontSize: 8.5, textAlign: 'center', color: 'var(--text)',
+  padding: '5px 8px', border: '1px solid var(--border)', fontSize: 8.5, textAlign: 'center', color: 'var(--text)',
 };
 
 interface Props {
