@@ -20,6 +20,7 @@ import RegionSelect from '../components/RegionSelect';
 import TeacherRosterEditor from '../components/teacher/TeacherRosterEditor';
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 import { ZOOM_OPTIONS, DEFAULT_ZOOM, getSavedZoom, applyZoom } from '../hooks/useZoomControl';
+import { useTheme, type Theme } from '../store/themeStore';
 import type { UserProfile, TeacherRosterEntry, SchoolStats } from '../types';
 
 interface Props {
@@ -44,6 +45,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
   const [loading, setLoading] = useState(true);
   const [autoLogin, setAutoLoginState] = useState(getAutoLogin);
   const [zoom, setZoom] = useState(getSavedZoom);
+  const { theme, setTheme } = useTheme();
 
   const [name, setName]         = useState(profile.name ?? '');
   const [province, setProvince] = useState(profile.province ?? '');
@@ -548,6 +550,20 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
             </div>
           </div>
           <ToggleSwitch checked={autoLogin} onChange={toggleAutoLogin} />
+        </div>
+      </div>
+
+      <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: '16px 18px', marginBottom: 16, breakInside: 'avoid' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div>
+            <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text)' }}>디자인</div>
+            <div style={{ fontSize: 9, color: 'var(--text-muted)', marginTop: 2 }}>화면 색과 모양을 고릅니다. 입력한 내용과 기능은 같습니다.</div>
+          </div>
+          <select value={theme} onChange={e => setTheme(e.target.value as Theme)}
+            style={{ ...inputStyle, width: 'auto', cursor: 'pointer' }}>
+            <option value="default">기본</option>
+            <option value="bright">컬러</option>
+          </select>
         </div>
       </div>
 
