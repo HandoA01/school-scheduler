@@ -44,7 +44,7 @@ const CopyThisButton: React.FC<{ onCopy: (year: string) => void }> = ({ onCopy }
     <div ref={ref} style={{ position: 'relative' }}>
       <ActionButton variant="secondary" onClick={() => setOpen(o => !o)}>복사</ActionButton>
       {open && (
-        <div style={{ position: 'absolute', top: '100%', left: 0, marginTop: 6, zIndex: 200, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, boxShadow: '0 6px 24px rgba(0,0,0,0.13)', padding: 14, width: 220 }}>
+        <div style={{ position: 'absolute', top: '100%', left: 0, marginTop: 6, zIndex: 200, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 10px)', boxShadow: '0 6px 24px rgba(0,0,0,0.13)', padding: 14, width: 220 }}>
           <div style={{ fontSize: 8.5, fontWeight: 700, marginBottom: 8, color: 'var(--text)' }}>이 프로그램 복사</div>
           <label style={{ fontSize: 8, color: 'var(--text-muted)' }}>복사본 년도</label>
           <input value={year} inputMode="numeric" onChange={e => setYear(e.target.value.replace(/[^0-9]/g, ''))}

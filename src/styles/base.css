@@ -124,8 +124,8 @@
   --sidebar-sub-active-bg: var(--accent-light);
   --sidebar-sub-active-fg: var(--primary);
 
-  --radius-card:  var(--radius);
-  --shadow-card:  var(--shadow-sm);
+  /* --radius-card, --shadow-card는 기본에서 정의하지 않는다. 카드마다 모서리가 달라
+     var(--radius-card, 원래값)의 대체값으로 기본 모양을 유지하고, bright에서만 덮어쓴다 */
   --row-selected: var(--primary-tint);
 
   /* 상태 톤: 상태 이름이 아니라 톤으로 쓴다 (진행중/선정/졸업 → success 등) */

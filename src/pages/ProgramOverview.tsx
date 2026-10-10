@@ -51,7 +51,7 @@ const CopyProgramButton: React.FC<{
     <div ref={ref} style={{ position: 'relative' }}>
       <ActionButton variant="secondary" onClick={() => setOpen(o => !o)}>복사</ActionButton>
       {open && (
-        <div style={{ position: 'absolute', top: '100%', right: 0, marginTop: 6, zIndex: 200, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, boxShadow: '0 6px 24px rgba(0,0,0,0.13)', padding: 14, width: 300 }}>
+        <div style={{ position: 'absolute', top: '100%', right: 0, marginTop: 6, zIndex: 200, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 10px)', boxShadow: '0 6px 24px rgba(0,0,0,0.13)', padding: 14, width: 300 }}>
           <div style={{ fontSize: 9, fontWeight: 700, color: 'var(--text)', marginBottom: 8 }}>프로그램 복사 · {viewYear}년</div>
 
           <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 8.5, fontWeight: 700, color: 'var(--text)', padding: '4px 0', borderBottom: '1px solid #EEE', marginBottom: 4, cursor: candidates.length ? 'pointer' : 'default' }}>
@@ -164,7 +164,7 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram,
 
       {/* 참여율 + 구분별 현황 (1:2 비율) */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 16, marginBottom: 16, alignItems: 'stretch' }}>
-        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: '12px 14px' }}>
+        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)', padding: '12px 14px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
             <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
             <span style={{ fontSize: 12, fontWeight: 700 }}>참여율</span>
@@ -185,7 +185,7 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram,
           </table>
         </div>
 
-        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: '12px 14px' }}>
+        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)', padding: '12px 14px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
             <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
             <span style={{ fontSize: 12, fontWeight: 700 }}>구분별 현황</span>
@@ -222,7 +222,7 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram,
       </div>
 
       {/* 프로그램 목록 표: 별도 흰 바탕 카드 */}
-      <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12 }}>
+      <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 12px)', boxShadow: 'var(--shadow-card, none)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '12px 14px' }}>
           <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
           <span style={{ fontSize: 12, fontWeight: 700 }}>프로그램 목록</span>

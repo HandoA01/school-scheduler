@@ -122,7 +122,7 @@ export const RoomLocationSelect: React.FC<{ value: string; onChange: (v: string)
         <ChevronDown size={12} />
       </button>
       {open && (
-        <div style={{ position: 'absolute', top: 'calc(100% + 4px)', left: 0, zIndex: 30, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, boxShadow: '0 4px 12px rgba(0,0,0,0.12)', overflow: 'hidden', minWidth: 68 }}>
+        <div style={{ position: 'absolute', top: 'calc(100% + 4px)', left: 0, zIndex: 30, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 10px)', boxShadow: '0 4px 12px rgba(0,0,0,0.12)', overflow: 'hidden', minWidth: 68 }}>
           {ROOM_LOCATION_OPTIONS.map(o => (
             <div key={o} onClick={() => { onChange(o); setOpen(false); }}
               style={{ padding: '7px 12px', fontSize: 9, fontWeight: 600, cursor: 'pointer', color: o === '내부' ? 'var(--program)' : 'var(--danger)' }}

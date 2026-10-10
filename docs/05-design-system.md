@@ -23,9 +23,15 @@
 ### 카드와 표
 | 토큰 | 기본 | bright |
 |---|---|---|
-| `--radius-card` | `--radius`(16px) | 8px |
-| `--shadow-card` | `--shadow-sm` | `0 1px 3px` 옅은 그림자 |
+| `--radius-card` | 정의 안 함 | 8px |
+| `--shadow-card` | 정의 안 함 | `0 1px 3px` 옅은 그림자 |
 | `--row-selected` | `--primary-tint` | `#e6f2fe` |
+
+카드는 지금 화면에서 모서리가 10/12/14px로 제각각이라, 카드 토큰은 기본에서 정의하지 않는다. 카드를 만들 때는 원래 값을 대체값으로 둔다.
+```tsx
+borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)'
+```
+기본 디자인은 대체값(원래 모양)으로, bright는 토큰 값으로 그려진다. 표 머리줄은 `--surface-th`를 쓰면 bright에서 자동으로 바뀐다.
 
 ### 상태 톤
 상태마다 색을 만들지 않고 톤 5개에 연결한다. 새 상태가 생겨도 토큰은 늘리지 않는다. 각 톤은 `-bg`와 `-fg` 한 쌍이다.
@@ -59,5 +65,5 @@
 - 레퍼런스끼리 다른 부분은 다음으로 정했다: 프로그램은 초록, 카드 모서리 8px, 사이드바 네이비, 사례관리는 사례회의와 같은 보라.
 
 ## 남은 일
-- 공용 부품(`SectionCard`, `Modal`, 표)에 `--radius-card`, `--shadow-card` 적용
+- 여러 줄로 나뉜 카드 스타일에 `--radius-card`, `--shadow-card` 적용 (한 줄 카드와 `SectionCard`, 메인화면 카드는 #330에서 적용)
 - 페이지별 상태 배지와 영역 칩을 `--tone-*`, `--cat-*`로 교체

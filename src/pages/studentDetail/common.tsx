@@ -13,7 +13,7 @@ import ConfirmDialog from '../../components/ui/ConfirmDialog';
 
 // ─── 학생세부정보 공용 스타일 ────────────────────────────────────────────────
 
-export const cardS: React.CSSProperties = { background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-12)', padding: 'var(--sp-14)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' };
+export const cardS: React.CSSProperties = { background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, var(--r-12))', boxShadow: 'var(--shadow-card, none)', padding: 'var(--sp-14)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' };
 export const inputS: React.CSSProperties = { padding: 'var(--sp-5) var(--sp-8)', border: '1px solid var(--border)', borderRadius: 'var(--r-6)', fontSize: 'var(--fs-9)', color: 'var(--text)', background: 'var(--surface)', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' };
 export const labelS: React.CSSProperties = { fontSize: 'var(--fs-8)', color: 'var(--text-muted)', flexShrink: 0 };
 export const thL: React.CSSProperties = { padding: 'var(--sp-4) var(--sp-6)', background: 'var(--surface-th)', border: '1px solid var(--border)', fontSize: 'var(--fs-8)', color: 'var(--text-muted)', fontWeight: 600, textAlign: 'center', whiteSpace: 'nowrap' };
