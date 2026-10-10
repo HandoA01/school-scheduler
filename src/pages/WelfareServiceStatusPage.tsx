@@ -11,7 +11,7 @@ import { thL, tdL } from './studentDetail/common';
 
 type FullStudent = Student & { detail?: StudentDetailExtra; userId?: string };
 
-const cardS: React.CSSProperties = { background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, padding: 14 };
+const cardS: React.CSSProperties = { background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 12px)', boxShadow: 'var(--shadow-card, none)', padding: 14 };
 
 const CardHeader: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>

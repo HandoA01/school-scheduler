@@ -2,7 +2,7 @@ import React from 'react';
 
 // ─── 협의회 페이지 공용 스타일 ─────────────────────────────────────────────────
 
-export const cardS: React.CSSProperties = { background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: '12px 14px' };
+export const cardS: React.CSSProperties = { background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)', padding: '12px 14px' };
 export const statTh: React.CSSProperties = { padding: '8px 10px', background: 'var(--surface-th)', border: '1px solid var(--border)', fontSize: 9, color: 'var(--text-muted)', fontWeight: 600, textAlign: 'center' };
 export const statTd: React.CSSProperties = { padding: '8px 10px', border: '1px solid var(--border)', fontSize: 10, textAlign: 'center', color: 'var(--text)', background: 'var(--surface)' };
 export const listTh: React.CSSProperties = { padding: '8px 8px', background: 'var(--surface-th)', border: '1px solid var(--border)', fontSize: 8.5, color: 'var(--text-muted)', fontWeight: 600, textAlign: 'center' };

@@ -212,7 +212,7 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.3fr', gap: 16, marginTop: 16, marginBottom: 16, alignItems: 'stretch' }}>
         {/* 왼쪽: 연도별 통계 */}
-        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: '12px 14px 16px' }}>
+        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)', padding: '12px 14px 16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
             <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
             <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>{year}년도 지역 자원</span>
