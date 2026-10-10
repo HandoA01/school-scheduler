@@ -81,10 +81,10 @@ export interface ProgramRecord {
 }
 
 export const CATEGORIES = [
-  { id: 'cat-program', label: '프로그램', color: 'var(--program)', bg: '#e7edff' },
-  { id: 'cat-case',    label: '사례관리', color: '#e07b00', bg: '#fff0d6' },
-  { id: 'cat-network', label: '네트워크', color: 'var(--gray-700)', bg: 'var(--border)' },
-  { id: 'cat-support', label: '운영지원', color: '#7b1fa2', bg: '#f3e5f5' },
+  { id: 'cat-program', label: '프로그램', color: 'var(--cat-program-fg, var(--program))', bg: 'var(--cat-program-bg, #e7edff)' },
+  { id: 'cat-case',    label: '사례관리', color: 'var(--cat-caseconf-fg, #e07b00)', bg: 'var(--cat-caseconf-bg, #fff0d6)' },
+  { id: 'cat-network', label: '네트워크', color: 'var(--cat-council-fg, var(--gray-700))', bg: 'var(--cat-council-bg, var(--border))' },
+  { id: 'cat-support', label: '운영지원', color: 'var(--tone-neutral-fg, #7b1fa2)', bg: 'var(--tone-neutral-bg, #f3e5f5)' },
 ];
 
 // 모든 계정의 프로그램 목록 "사례관리"에 기본으로 넣어주는 항목. 계정당 1회만 시드하며

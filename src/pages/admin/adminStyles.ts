@@ -24,10 +24,10 @@ export const s: Record<string, React.CSSProperties> = {
   empty: { padding: '48px', textAlign: 'center', color: '#868e96', fontSize: 12 },
 
   // 만료/상태 배지
-  badgeGreen:  { background: '#dcfce7', color: '#166534', padding: '3px 10px', borderRadius: 6, fontSize: 9, fontWeight: 700, whiteSpace: 'nowrap' as const },
-  badgeOrange: { background: '#fff3e0', color: 'var(--warning)', padding: '3px 10px', borderRadius: 6, fontSize: 9, fontWeight: 700, whiteSpace: 'nowrap' as const },
-  badgeGray:   { background: '#f1f3f5', color: '#495057', padding: '3px 10px', borderRadius: 6, fontSize: 9, fontWeight: 700, whiteSpace: 'nowrap' as const },
-  badgeBlue:   { background: '#e7f5ff', color: '#1971c2', padding: '3px 10px', borderRadius: 6, fontSize: 9, fontWeight: 700, whiteSpace: 'nowrap' as const },
+  badgeGreen:  { background: 'var(--tone-success-bg, #dcfce7)', color: 'var(--tone-success-fg, #166534)', padding: '3px 10px', borderRadius: 6, fontSize: 9, fontWeight: 700, whiteSpace: 'nowrap' as const },
+  badgeOrange: { background: 'var(--tone-warning-bg, #fff3e0)', color: 'var(--tone-warning-fg, var(--warning))', padding: '3px 10px', borderRadius: 6, fontSize: 9, fontWeight: 700, whiteSpace: 'nowrap' as const },
+  badgeGray:   { background: 'var(--tone-neutral-bg, #f1f3f5)', color: 'var(--tone-neutral-fg, #495057)', padding: '3px 10px', borderRadius: 6, fontSize: 9, fontWeight: 700, whiteSpace: 'nowrap' as const },
+  badgeBlue:   { background: 'var(--tone-info-bg, #e7f5ff)', color: 'var(--tone-info-fg, #1971c2)', padding: '3px 10px', borderRadius: 6, fontSize: 9, fontWeight: 700, whiteSpace: 'nowrap' as const },
   sectionCard: { background: 'var(--surface)', borderRadius: 14, border: '1px solid var(--border)', padding: '16px 20px' },
   sectionTitle: { fontSize: 12, fontWeight: 700, color: '#1a1d23', marginBottom: 4 },
   sectionDesc: { fontSize: 10, color: '#868e96', marginBottom: 14 },

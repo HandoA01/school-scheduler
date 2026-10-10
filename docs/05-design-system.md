@@ -36,6 +36,8 @@ borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)'
 ### 상태 톤
 상태마다 색을 만들지 않고 톤 5개에 연결한다. 새 상태가 생겨도 토큰은 늘리지 않는다. 각 톤은 `-bg`와 `-fg` 한 쌍이다.
 
+카드처럼 기본에서는 정의하지 않고 bright에서만 정의한다. 지금 화면은 같은 톤이라도 자리마다 색이 조금씩 달라서, 원래 색을 대체값으로 둔다: `bg: 'var(--tone-success-bg, #dcfce7)'`.
+
 | 톤 | 쓰는 상태 |
 |---|---|
 | `--tone-success-*` | 진행중, 선정, 졸업 |
@@ -58,7 +60,11 @@ borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)'
 | `--cat-caseconf-*` | 사례회의(사례관리 포함) | 보라 |
 | `--cat-council-*` | 협의회 | 청록 |
 
-지금 화면엔 영역별 색 규칙이 없어서 이 토큰은 두 디자인이 같은 값을 쓴다.
+이 토큰도 bright에서만 정의하고, 쓰는 자리에 원래 색을 대체값으로 둔다.
+
+적용된 곳(#332): 프로그램 구분(프로그램→program, 사례관리→caseconf, 네트워크→council, 운영지원→neutral 톤), 메인화면 달력 일정(상담→counsel, 협의회→council, 후원물품→resource).
+상태 톤 적용: 재학상태(전학/유예/졸업), 자원 연계여부(심사중/선정/탈락), 어드민 배지.
+구분용 색(상담 대상, 협의회 대분류, 자원 카테고리, 관리유형, 사례회의 종류)은 토큰을 쓰지 않는다.
 
 ## bright 값의 출처
 - 선생님이 준 레퍼런스 이미지 17장의 픽셀을 샘플링해 정했다(네이비 사이드바, 주 파랑 `#1c68d4`, 배경 `#f0f4fc`, 테두리 `#e6edf6` 등).
@@ -66,4 +72,3 @@ borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)'
 
 ## 남은 일
 - 여러 줄로 나뉜 카드 스타일에 `--radius-card`, `--shadow-card` 적용 (한 줄 카드와 `SectionCard`, 메인화면 카드는 #330에서 적용)
-- 페이지별 상태 배지와 영역 칩을 `--tone-*`, `--cat-*`로 교체

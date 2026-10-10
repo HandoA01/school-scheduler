@@ -19,9 +19,9 @@ const cellBox = (h: number): React.CSSProperties => ({
 });
 
 const LINK_STATUS_STYLE: Record<string, { bg: string; color: string }> = {
-  '심사중': { bg: 'var(--gray-100)', color: 'var(--text-muted)' },
-  '선정':   { bg: '#e6f4ea', color: '#1d6f42' },
-  '탈락':   { bg: '#fef2f2', color: 'var(--danger)' },
+  '심사중': { bg: 'var(--tone-info-bg, var(--gray-100))', color: 'var(--tone-info-fg, var(--text-muted))' },
+  '선정':   { bg: 'var(--tone-success-bg, #e6f4ea)', color: 'var(--tone-success-fg, #1d6f42)' },
+  '탈락':   { bg: 'var(--tone-danger-bg, #fef2f2)', color: 'var(--tone-danger-fg, var(--danger))' },
 };
 
 interface Props {

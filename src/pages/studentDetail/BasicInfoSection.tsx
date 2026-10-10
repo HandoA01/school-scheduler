@@ -51,9 +51,9 @@ const grayInputS: React.CSSProperties = { ...grayBoxS, padding: '5px 12px', widt
 // 재학상태 뱃지 색상 (재학은 기존 role 뱃지와 같은 파란색 유지)
 const ENROLL_STATUS_META: Record<'재학' | '전학' | '유예' | '졸업', { color: string; bg: string }> = {
   재학: { color: 'var(--on-primary)', bg: 'var(--primary)' },
-  전학: { color: 'var(--text-muted)', bg: '#f0f0f0' },
-  유예: { color: 'var(--warning)', bg: '#fff7ed' },
-  졸업: { color: '#166534', bg: '#dcfce7' },
+  전학: { color: 'var(--tone-neutral-fg, var(--text-muted))', bg: 'var(--tone-neutral-bg, #f0f0f0)' },
+  유예: { color: 'var(--tone-warning-fg, var(--warning))', bg: 'var(--tone-warning-bg, #fff7ed)' },
+  졸업: { color: 'var(--tone-success-fg, #166534)', bg: 'var(--tone-success-bg, #dcfce7)' },
 };
 
 // 관리유형 드롭다운(교육복지사/기관연계/프로그램/해당없음) 선택 색상
