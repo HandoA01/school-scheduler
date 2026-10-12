@@ -14,4 +14,5 @@
 - [docs/04-feature-overview.md](docs/04-feature-overview.md): 화면과 기능 개요 (메뉴 구조, 준비중 페이지)
 - [docs/05-design-system.md](docs/05-design-system.md): 기본/새 디자인(bright) 테마 구조와 색 토큰 규칙
 - [docs/todo/simple-mode.md](docs/todo/simple-mode.md): 간결 모드 준비 현황과 규칙
+- [docs/todo/redesign-check.md](docs/todo/redesign-check.md): 새 디자인 구조 적용 가능 범위와 레퍼런스에서 빠진 필수 항목
 - [docs/DATA_STORAGE.md](docs/DATA_STORAGE.md): 로컬 JSON 파일과 Firestore 컬렉션 목록
