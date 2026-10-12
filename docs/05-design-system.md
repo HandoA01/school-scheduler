@@ -70,5 +70,11 @@ borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)'
 - 선생님이 준 레퍼런스 이미지 17장의 픽셀을 샘플링해 정했다(네이비 사이드바, 주 파랑 `#1c68d4`, 배경 `#f0f4fc`, 테두리 `#e6edf6` 등).
 - 레퍼런스끼리 다른 부분은 다음으로 정했다: 프로그램은 초록, 카드 모서리 8px, 사이드바 네이비, 사례관리는 사례회의와 같은 보라.
 
+## 컬러 디자인 전용 구조
+- 배치가 달라지는 부분은 `src/components/bright/`에 별도 컴포넌트로 두고, bright일 때만 그린다. 기본 디자인 코드는 건드리지 않는다.
+- `TopHeader.tsx`: 상단 헤더(로고, 오늘 날짜, 학교명, 사용자, 설정 버튼). `App.tsx`가 bright일 때 `.app-shell`로 감싸 사이드바 위에 둔다. 사이드바 상단 학교명은 bright에서 숨긴다(`layout.css`).
+- `PageTitleBright.tsx`: 경로를 위에, 큰 제목 옆에 한 줄 설명. `ui/PageTitle`이 bright일 때 이걸 그린다. 페이지 설명은 이 파일의 `DESCRIPTIONS`에 제목별로 모은다.
+- 구조 변경 가능 범위와 주의점은 [todo/redesign-check.md](todo/redesign-check.md).
+
 ## 남은 일
 - 여러 줄로 나뉜 카드 스타일에 `--radius-card`, `--shadow-card` 적용 (한 줄 카드와 `SectionCard`, 메인화면 카드는 #330에서 적용)

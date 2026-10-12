@@ -21,7 +21,8 @@ import { useNavGuard, isNavBlocked } from "./store/navGuardStore";
 import ConfirmDialog from "./components/ui/ConfirmDialog";
 import { useZoomControl } from "./hooks/useZoomControl";
 import "./store/uiModeStore";
-import "./store/themeStore";
+import { useTheme } from "./store/themeStore";
+import TopHeader from "./components/bright/TopHeader";
 import { completeApprovedHandovers, activateDueHandovers } from "./lib/handover";
 import { migrateWelfareServiceData } from "./lib/welfareServiceItems";
 import type { UserProfile } from "./types";
@@ -53,6 +54,7 @@ function App() {
   };
   const loadSchedules = useScheduleStore((state) => state.loadSchedules);
   useZoomControl();
+  const theme = useTheme((s) => s.theme);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (u) => {
@@ -164,7 +166,7 @@ function App() {
   };
 
 
-  return (
+  const layout = (
     <div className="app-layout">
       <Sidebar
         activePage={activePage}
@@ -180,6 +182,15 @@ function App() {
         onConfirm={() => { useNavGuard.getState().clearAll(); if (pendingPage) setActivePage(pendingPage); setPendingPage(null); }}
         onCancel={() => setPendingPage(null)} />
       {!profile.onboardedAt && <OnboardingModal onDone={finishOnboarding} school={profile.school} />}
+    </div>
+  );
+
+  // 컬러 디자인은 레퍼런스처럼 상단 헤더 아래에 사이드바와 본문을 둔다
+  if (theme !== 'bright') return layout;
+  return (
+    <div className="app-shell">
+      <TopHeader schoolName={profile.school} teacherName={profile.name} onOpenSettings={() => navigate('settings')} />
+      {layout}
     </div>
   );
 }
