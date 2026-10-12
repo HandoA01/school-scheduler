@@ -23,6 +23,7 @@ import { useZoomControl } from "./hooks/useZoomControl";
 import "./store/uiModeStore";
 import { useTheme } from "./store/themeStore";
 import TopHeader from "./components/bright/TopHeader";
+import { BRIGHT_PAGES } from "./pages/bright";
 import { completeApprovedHandovers, activateDueHandovers } from "./lib/handover";
 import { migrateWelfareServiceData } from "./lib/welfareServiceItems";
 import type { UserProfile } from "./types";
@@ -110,6 +111,9 @@ function App() {
     );
   }
   const renderPage = () => {
+    // 컬러 디자인 전용 페이지가 있으면 그걸 쓴다 (pages/bright/index.tsx)
+    const brightPage = theme === 'bright' ? BRIGHT_PAGES[activePage] : undefined;
+    if (brightPage) return brightPage({ profile, navigate, goToHomeVisit });
     switch (activePage) {
       case 'home':
         return (
