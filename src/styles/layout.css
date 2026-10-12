@@ -27,3 +27,20 @@
   justify-content: center; height: 100%; gap: 12px; color: var(--text-muted); padding: 60px;
 }
 .placeholder-page h2 { font-size: 22px; font-weight: 700; color: var(--text-muted); }
+
+
+/* ═══════════════════════════════════════════════════════
+   컬러 디자인(bright): 상단 헤더 + 사이드바/본문
+═══════════════════════════════════════════════════════ */
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+}
+.app-shell .app-layout { height: auto; flex: 1; min-height: 0; }
+
+/* 학교명/선생님 이름은 상단 헤더로 옮겨 사이드바에서는 숨긴다 */
+:root[data-theme="bright"] .sidebar-header { display: none; }
