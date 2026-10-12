@@ -128,20 +128,8 @@
      var(--radius-card, 원래값)의 대체값으로 기본 모양을 유지하고, bright에서만 덮어쓴다 */
   --row-selected: var(--primary-tint);
 
-  /* 상태 톤: 상태 이름이 아니라 톤으로 쓴다 (진행중/선정/졸업 → success 등) */
-  --tone-success-bg: #dcfce7;  --tone-success-fg: #166534;
-  --tone-info-bg:    var(--blue-100); --tone-info-fg: var(--primary);
-  --tone-neutral-bg: #f0f0f0;  --tone-neutral-fg: var(--text-muted);
-  --tone-warning-bg: #fff7ed;  --tone-warning-fg: var(--warning);
-  --tone-danger-bg:  #fef2f2;  --tone-danger-fg:  var(--danger);
-
-  /* 지원 영역 카테고리: 지금 화면엔 영역별 색 규칙이 없어 두 디자인이 같이 쓴다 */
-  --cat-counsel-bg:   #e2edfc; --cat-counsel-fg:   #2f69c9;
-  --cat-program-bg:   #ddf5e9; --cat-program-fg:   #24835a;
-  --cat-resource-bg:  #fcebd8; --cat-resource-fg:  #b5622c;
-  --cat-homevisit-bg: #fce6ec; --cat-homevisit-fg: #c24a6f;
-  --cat-caseconf-bg:  #ebe0fc; --cat-caseconf-fg:  #7149c4;
-  --cat-council-bg:   #cff3f7; --cat-council-fg:   #24739f;
+  /* 상태 톤(--tone-*)과 지원 영역(--cat-*)도 기본에서 정의하지 않는다. 지금 화면은 같은 톤이라도
+     자리마다 색이 조금씩 달라, var(--tone-success-bg, 원래색)의 대체값으로 기본 모양을 유지한다 */
 }
 
 /* 간결 모드: 위 토큰만 덮어쓴다. 값은 아직 없음 (예: --fs-9: 11px;) */
@@ -194,6 +182,13 @@
   --tone-neutral-bg: #eceff4;  --tone-neutral-fg: #5a6782;
   --tone-warning-bg: #fdf1de;  --tone-warning-fg: #a5671a;
   --tone-danger-bg:  #fde3e5;  --tone-danger-fg:  #c0394a;
+
+  --cat-counsel-bg:   #e2edfc; --cat-counsel-fg:   #2f69c9;
+  --cat-program-bg:   #ddf5e9; --cat-program-fg:   #24835a;
+  --cat-resource-bg:  #fcebd8; --cat-resource-fg:  #b5622c;
+  --cat-homevisit-bg: #fce6ec; --cat-homevisit-fg: #c24a6f;
+  --cat-caseconf-bg:  #ebe0fc; --cat-caseconf-fg:  #7149c4;
+  --cat-council-bg:   #cff3f7; --cat-council-fg:   #24739f;
 }
 
 html, body, #root {
