@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Home, Calendar, ClipboardList, Wifi, User,
+  Home, Calendar, Newspaper, Radio, UserCircle,
   Settings, Shield, LogOut, ChevronDown, ChevronRight, X
 } from 'lucide-react';
 import { auth } from '../firebase';
@@ -37,39 +37,47 @@ const menuItems: MenuItem[] = [
   },
   {
     id: 'program',
-    label: '프로그램 관리',
-    icon: ClipboardList,
+    label: '사업관리',
+    icon: Newspaper,
     children: [
-      { id: 'program-manage',        label: '프로그램 현황' },
+      { id: 'program-manage',        label: '사업 총괄표' },
       { id: 'program-detail',        label: '프로그램 상세' },
       { id: 'program-participation', label: '학생별 참여현황' },
       { id: 'program-budget',        label: '예산관리' },
     ],
   },
   {
-    id: 'council',
-    label: '협의회',
-    icon: Wifi,
-    children: [
-      { id: 'network-meeting',  label: '교내·외 협의회' },
-      { id: 'students-case',    label: '사례 협의회' },
-      { id: 'council-training', label: '연수·워크샵' },
-    ],
-  },
-  {
     id: 'resources',
     label: '자원관리',
-    icon: Wifi,
+    icon: Radio,
     children: [
       { id: 'students-resource',       label: '자원 연계' },
       { id: 'students-service-status', label: '서비스 필요학생 조회' },
       { id: 'network-local',           label: "[공유] 지역자원 풀(Pool)" },
+      { id: 'resources-contacts',      label: '기관·담당자 연락처' },
+    ],
+  },
+  {
+    id: 'professional',
+    label: '전문성 향상',
+    icon: Radio,
+    children: [
+      { id: 'council-training', label: '연수·워크샵' },
+    ],
+  },
+  {
+    id: 'council',
+    label: '통계·조회',
+    icon: Radio,
+    children: [
+      { id: 'network-meeting', label: '교내·외 협의회 등' },
+      { id: 'students-case',   label: '사례 협의회' },
     ],
   },
   {
     id: 'duty-group',
     label: '복무·개인연수',
-    icon: User,
+    icon: UserCircle,
     children: [
       { id: 'duty',          label: '개별 복무' },
       { id: 'duty-training', label: '개인참여 교육' },
@@ -152,7 +160,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <aside className="sidebar">
       <div className="sidebar-header">
         <h1 className="school-name">{schoolName || '학교명'}</h1>
-        <p className="teacher-name">{teacherName ? `${teacherName} 선생님` : '선생님'}</p>
+        <p className="teacher-name">{teacherName ? `${teacherName}님의 작업` : '나의 작업'}</p>
       </div>
 
       <nav className="sidebar-nav">
