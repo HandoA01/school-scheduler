@@ -74,6 +74,10 @@ borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)'
 - 배치가 달라지는 부분은 `src/components/bright/`에 별도 컴포넌트로 두고, bright일 때만 그린다. 기본 디자인 코드는 건드리지 않는다.
 - `TopHeader.tsx`: 상단 헤더(로고, 오늘 날짜, 학교명, 사용자, 설정 버튼). `App.tsx`가 bright일 때 `.app-shell`로 감싸 사이드바 위에 둔다. 사이드바 상단 학교명은 bright에서 숨긴다(`layout.css`).
 - `PageTitleBright.tsx`: 경로를 위에, 큰 제목 옆에 한 줄 설명. `ui/PageTitle`이 bright일 때 이걸 그린다. 페이지 설명은 이 파일의 `DESCRIPTIONS`에 제목별로 모은다.
+- 페이지 단위로 배치가 다른 화면은 `src/pages/bright/`에 `○○Bright.tsx`로 만들고 `pages/bright/index.tsx`의 `BRIGHT_PAGES`에 메뉴 id로 등록한다. `App.tsx`는 bright이고 등록된 메뉴면 그 화면을, 아니면 기존 페이지를 그린다. 기존 페이지 파일은 수정하지 않는다.
+  - 데이터는 `readData`로 읽는다. 저장이 필요하면 기존 화면(예: `StudentDetail`)을 그대로 띄워 거기서 저장한다.
+  - 엑셀·열 설정처럼 기존 화면에만 있는 기능은 기존 페이지 컴포넌트를 탭 안에서 그대로 렌더링해 쓴다.
+  - 등록된 화면: 학생정보(`students`, `students-info` → `StudentListBright`, #338)
 - 구조 변경 가능 범위와 주의점은 [todo/redesign-check.md](todo/redesign-check.md).
 
 ## 남은 일
