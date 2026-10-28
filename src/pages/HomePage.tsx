@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Calendar } from '../components/Calendar';
+import { loadAutoEvents, type AutoEvent } from '../lib/calendarAuto';
 import { SchedulePanel } from '../components/home/SchedulePanel';
 import { MonthlyReport } from '../components/report/MonthlyReport';
 import { YearlyReport } from '../components/report/YearlyReport';
@@ -91,6 +92,9 @@ export const HomePage: React.FC<{ userId: string; schoolName: string; teacherNam
   const { loadSchedules } = useScheduleStore();
 
   useEffect(() => { loadSchedules(userId); }, [userId]);
+  // 상담일지/협의회/자원연계에 입력한 기록을 달력에 자동으로 세어 보여준다 (홈으로 올 때마다 다시 읽음)
+  const [autoEvents, setAutoEvents] = useState<AutoEvent[]>([]);
+  useEffect(() => { loadAutoEvents(userId).then(setAutoEvents).catch(() => setAutoEvents([])); }, [userId]);
 
   return (
     <main className="home-page">
@@ -115,9 +119,9 @@ export const HomePage: React.FC<{ userId: string; schoolName: string; teacherNam
       {activeTab === 'calendar' && (
         <div className="calendar-section">
           <div className="calendar-card">
-            <Calendar selectedDate={selectedDate} onSelectDate={setSelectedDate} />
+            <Calendar selectedDate={selectedDate} onSelectDate={setSelectedDate} autoEvents={autoEvents} />
           </div>
-          <SchedulePanel date={selectedDate} onClose={() => setSelectedDate(null)} />
+          <SchedulePanel date={selectedDate} onClose={() => setSelectedDate(null)} autoEvents={autoEvents} />
         </div>
       )}
 

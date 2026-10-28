@@ -1,11 +1,25 @@
 import React, { useRef, useState } from 'react';
 import { C_BORDER, C_ALT, thS, tdS, EmptyTd, SectionTitle, PdfSaveButton, type ReportProps } from './reportUtils';
 import { useStudentStats } from '../../lib/studentStats';
+import { useReportData, type PeriodCounts } from '../../lib/reportData';
+import { CATEGORIES } from '../../constants/program';
+
+const numTd = (n: number | string, extra?: React.CSSProperties) => <td style={tdS(extra)}>{n}</td>;
+
 
 export const MonthlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, dateRange }) => {
   const printRef = useRef<HTMLDivElement>(null);
   const { startYear, startMonth, startDay, endYear, endMonth, endDay } = dateRange;
   const stat = useStudentStats();
+  const rd = useReportData(dateRange);
+  const caseTotal = rd.case.프로그램연계 + rd.case.복지사 + rd.case.기관연계;
+  // 사례관리 운영현황 한 줄 — 대상 인원은 학생에게 지정된 관리유형(현재 재학생), 나머지는 기간 안의 기록 수
+  const caseCells = (p: PeriodCounts) => [
+    caseTotal, rd.case.프로그램연계, rd.case.복지사, rd.case.기관연계,
+    p.상담, p.가정방문, null, p.교내사례회의, p.통합사례회의, p.수퍼비전, p.연수,
+  ].map((v, i) => v === null ? <EmptyTd key={i} /> : numTd(v));
+  const networkCells = (p: PeriodCounts) => (['소위원회', '기타협의회', '기관장협의회', '지역협의회', '공동사업협의회', '공동추진', '단순연계'] as const)
+    .map(k => numTd(p.협의회[k]));
 
   const [notesByRow, setNotesByRow] = useState<Record<string, string>>({});
 
@@ -114,11 +128,11 @@ export const MonthlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, 
           <tbody>
             <tr>
               <td style={tdS({background:C_ALT,fontWeight:700})}>{monthLabel}</td>
-              {Array.from({length:11},(_,i)=><EmptyTd key={i}/>)}
+              {caseCells(rd.month).map((c, i) => React.cloneElement(c, { key: i }))}
             </tr>
             <tr>
               <td style={tdS({background:C_ALT,fontWeight:700})}>누계</td>
-              {Array.from({length:11},(_,i)=><EmptyTd key={i}/>)}
+              {caseCells(rd.total).map((c, i) => React.cloneElement(c, { key: i }))}
             </tr>
           </tbody>
         </table>
@@ -148,15 +162,15 @@ export const MonthlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, 
             <tbody>
               <tr>
                 <td style={tdS({background:C_ALT,fontWeight:700})}>{monthLabel}</td>
-                {Array.from({length:7},(_,i)=><EmptyTd key={i}/>)}
-                <td style={tdS({color:'var(--text-light)'})}>건 / 명</td>
-                <td style={tdS({color:'var(--text-light)'})}>만원</td>
+                {networkCells(rd.month).map((c, i) => React.cloneElement(c, { key: i }))}
+                <td style={tdS()}>{rd.month.자원연계건} / {rd.month.자원연계명}</td>
+                <td style={tdS()}>{rd.month.자원연계만원}만원</td>
               </tr>
               <tr>
                 <td style={tdS({background:C_ALT,fontWeight:700})}>누계</td>
-                {Array.from({length:7},(_,i)=><EmptyTd key={i}/>)}
-                <td style={tdS({color:'var(--text-light)'})}>건 / 명</td>
-                <td style={tdS({color:'var(--text-light)'})}>만원</td>
+                {networkCells(rd.total).map((c, i) => React.cloneElement(c, { key: i }))}
+                <td style={tdS()}>{rd.total.자원연계건} / {rd.total.자원연계명}</td>
+                <td style={tdS()}>{rd.total.자원연계만원}만원</td>
               </tr>
             </tbody>
           </table>
@@ -199,16 +213,25 @@ export const MonthlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, 
             <tbody>
               {(['프로그램', '사례관리', '네트워크'] as const).map((label, li) => {
                 const count = li === 2 ? 3 : 5;
-                return Array.from({length: count}, (_, i) => (
+                const progs = rd.programs[CATEGORIES[li].id as 'cat-program' | 'cat-case' | 'cat-network'];
+                return Array.from({length: count}, (_, i) => { const p = progs[i]; return (
                   <tr key={`${label}-${i}`}>
                     {i === 0 && (
                       <td rowSpan={count} style={tdS({ background:'#f7f9ff', fontWeight:600, textAlign:'center', fontSize: 9 })}>
                         {label}
                       </td>
                     )}
-                    {Array.from({length:7},(__,c)=><EmptyTd key={c} h={34}/>)}
+                    {p ? (<>
+                      {numTd(p.name, { height: 34, textAlign: 'left' })}
+                      {numTd(p.people || '', { height: 34 })}
+                      {numTd(p.monthPeople || '', { height: 34 })}
+                      {numTd(p.budget ? p.budget.toLocaleString() : '', { height: 34 })}
+                      {numTd(p.budget ? `${Math.round(p.spent / p.budget * 100)}%` : '', { height: 34 })}
+                      {numTd(p.monthSpent ? p.monthSpent.toLocaleString() : '', { height: 34 })}
+                      {numTd(p.budget ? (p.budget - p.spent).toLocaleString() : '', { height: 34 })}
+                    </>) : Array.from({length:7},(__,c)=><EmptyTd key={c} h={34}/>)}
                   </tr>
-                ));
+                ); });
               })}
             </tbody>
           </table>

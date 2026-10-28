@@ -1,6 +1,8 @@
 import React, { useRef, useState } from 'react';
 import { C_ALT, thS, tdS, EmptyTd, SectionTitle, PdfSaveButton, type ReportProps } from './reportUtils';
 import { useStudentStats } from '../../lib/studentStats';
+import { useYearlyData, AREA_IDS, type PeriodCounts } from '../../lib/reportData';
+import { CATEGORIES } from '../../constants/program';
 
 // 부가설명 토글 버튼 + 메모창
 const MemoToggle: React.FC = () => {
@@ -23,10 +25,19 @@ const MemoToggle: React.FC = () => {
 
 export const YearlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, dateRange }) => {
   const printRef = useRef<HTMLDivElement>(null);
-  const { startYear, startMonth } = dateRange;
+  const { startYear } = dateRange;
   const periodLabel = `${startYear}학년도`;
-  const monthLabel  = `${startMonth}월`;
   const stat = useStudentStats();
+  const yd = useYearlyData(startYear);
+  const lbl = (t: string) => <td style={tdS({ background: C_ALT, fontWeight: 700 })}>{t}</td>;
+  const nTd = (n: number | string, i: number) => <td key={i} style={tdS()}>{n}</td>;
+  const SEMESTERS = [['1학기', yd.s1], ['2학기', yd.s2], ['계', yd.total]] as const;
+  const caseTotal = yd.case.프로그램연계 + yd.case.복지사 + yd.case.기관연계;
+  // 열 순서: 교육복지 소위원회, 기타 협의회, 기관장 협의회, 공동사업 협의회, 지역 협의회, 단순연계, 공동추진, 계
+  const councilCells = (p: PeriodCounts) => {
+    const v = [p.협의회.소위원회, p.협의회.기타협의회, p.협의회.기관장협의회, p.협의회.공동사업협의회, p.협의회.지역협의회, p.협의회.단순연계, p.협의회.공동추진];
+    return [...v, v.reduce((a, b) => a + b, 0)].map((n, i) => nTd(n, i));
+  };
 
   return (
     <div style={{ padding: '0 0 40px', position: 'relative' }}>
@@ -48,7 +59,7 @@ export const YearlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, d
           <thead>
             <tr>
               <th rowSpan={3} style={thS()}>{'총\n학생 수'}</th>
-              <th colSpan={6} style={thS()}>2025학년도 교육복지우선지원사업 학생현황</th>
+              <th colSpan={6} style={thS()}>{startYear}학년도 교육복지우선지원사업 학생현황</th>
               <th colSpan={4} style={thS()}>성인지 결산 자료 현황</th>
             </tr>
             <tr>
@@ -98,6 +109,7 @@ export const YearlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, d
             <table style={{ borderCollapse:'collapse', width:'100%', tableLayout:'fixed' }}>
               <thead>
                 <tr>
+                  <th rowSpan={2} style={thS()}>구분</th>
                   <th rowSpan={2} style={thS()}>{'총 우선지원\n학생 수'}</th>
                   <th colSpan={2} style={thS()}>우선지원학생 프로그램 참여여부</th>
                   <th rowSpan={2} style={thS()}>참여율</th>
@@ -108,9 +120,15 @@ export const YearlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, d
                 </tr>
               </thead>
               <tbody>
-                {Array.from({length:4},(_,i)=>(
-                  <tr key={i}><EmptyTd h={36}/><EmptyTd h={36}/><EmptyTd h={36}/><EmptyTd h={36}/></tr>
-                ))}
+                {AREA_IDS.map((id, i) => {
+                  const a = yd.areas[id], part = a.welfare, total = yd.priorityTotal;
+                  return (
+                    <tr key={id}>
+                      {lbl(CATEGORIES[i].label)}
+                      {[total, part, Math.max(total - part, 0), total ? `${(part / total * 100).toFixed(1)}%` : '-'].map((n, j) => nTd(n, j))}
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
             <MemoToggle />
@@ -137,9 +155,16 @@ export const YearlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, d
                 </tr>
               </thead>
               <tbody>
-                {Array.from({length:4},(_,i)=>(
-                  <tr key={i}>{Array.from({length:9},(__,c)=><EmptyTd key={c} h={36}/>)}</tr>
-                ))}
+                {AREA_IDS.map((id, i) => {
+                  const a = yd.areas[id], sub = a.welfare + a.general;
+                  return (
+                    <tr key={id}>
+                      {lbl(CATEGORIES[i].label)}
+                      {nTd(a.programs, 1)}<EmptyTd h={36} /><EmptyTd h={36} />
+                      {[a.welfare, a.general, sub, a.adults, sub + a.adults].map((n, j) => nTd(n, j + 4))}
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
             <MemoToggle />
@@ -150,6 +175,7 @@ export const YearlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, d
         <SectionTitle>4. 사례관리 운영 현황</SectionTitle>
         <table style={{ borderCollapse:'collapse', width:'100%', tableLayout:'fixed' }}>
           <colgroup>
+            <col style={{ width: 50 }} />
             <col /><col /><col /><col />
             <col /><col /><col />
             <col />
@@ -157,6 +183,7 @@ export const YearlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, d
           </colgroup>
           <thead>
             <tr>
+              <th rowSpan={3} style={thS()}>구분</th>
               <th colSpan={4} style={thS()}>사례관리(명)</th>
               <th colSpan={3} style={thS()}>가정방문(횟수)</th>
               <th rowSpan={3} style={thS()}>{'상담(횟수)\n복지사'}</th>
@@ -180,9 +207,18 @@ export const YearlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, d
             </tr>
           </thead>
           <tbody>
-            {Array.from({length:3},(_,i)=>(
-              <tr key={i}>{Array.from({length:12},(__,c)=><EmptyTd key={c} h={38}/>)}</tr>
-            ))}
+            {SEMESTERS.map(([label, p]) => {
+              const conf = p.교내사례회의 + p.통합사례회의 + p.수퍼비전;
+              return (
+                <tr key={label}>
+                  {lbl(label)}
+                  {[yd.case.프로그램연계, yd.case.복지사, yd.case.기관연계, caseTotal, p.가정방문].map((n, j) => nTd(n, j))}
+                  <EmptyTd />
+                  {nTd(p.가정방문, 5)}{nTd(p.상담, 6)}
+                  {[p.교내사례회의, p.통합사례회의, p.수퍼비전, conf].map((n, j) => nTd(n, j + 7))}
+                </tr>
+              );
+            })}
           </tbody>
         </table>
         <MemoToggle />
@@ -232,14 +268,9 @@ export const YearlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, d
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td style={tdS({background:C_ALT, fontWeight:700})}>{monthLabel}</td>
-              {Array.from({length:8},(_,i)=><EmptyTd key={i}/>)}
-            </tr>
-            <tr>
-              <td style={tdS({background:C_ALT, fontWeight:700})}>누계</td>
-              {Array.from({length:8},(_,i)=><EmptyTd key={i}/>)}
-            </tr>
+            {SEMESTERS.map(([label, p]) => (
+              <tr key={label}>{lbl(label)}{councilCells(p)}</tr>
+            ))}
           </tbody>
         </table>
         <MemoToggle />

@@ -5,6 +5,8 @@ import type { ProgramRecord } from '../constants/program';
 import PageTitle from '../components/ui/PageTitle';
 import ActionButton from '../components/ui/ActionButton';
 import RangePicker from '../components/ui/RangePicker';
+import { CheckBtn } from '../components/search/SearchControls';
+import LabelBox from '../components/ui/LabelBox';
 
 interface Props {
   programs: ProgramRecord[];
@@ -103,7 +105,8 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram,
   const ovMonth = (new Date().getMonth() + 1).toString();
   const curYear = new Date().getFullYear();
   const filterCats: Record<string, boolean> = { '프로그램': true, '사례관리': true, '네트워크': true, '운영지원': true };
-  const filterStatus: Record<string, boolean> = { '진행중': true, '계획중': true, '종료': false };
+  // 종료된 프로그램도 언제든 볼 수 있어야 해서 기본은 모두 켜 두고, 참여율 아래에서 골라 본다
+  const [filterStatus, setFilterStatus] = useState<Record<string, boolean>>({ '진행중': true, '계획중': true, '종료': true });
   const [periodRange, setPeriodRange] = useState<DateRange | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
 
@@ -143,7 +146,7 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram,
         const parts = (p.operationPeriod || '').split('~').map(s => s.trim());
         const progStart = parseDate(parts[0] || '');
         const progEnd = parts[1] ? parseDate(parts[1]) : progStart;
-        if (!progStart) return false;
+        if (!progStart) return true; // 운영기간이 비어 있으면 날짜 범위와 상관없이 보여준다
         if (progEnd && progEnd < rangeFrom) return false;
         if (progStart > rangeTo) return false;
       }
@@ -181,6 +184,14 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram,
               ))}
             </tbody>
           </table>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 14 }}>
+            <LabelBox>상태</LabelBox>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              {([['진행중', '진행중'], ['계획중', '예정'], ['종료', '종료']] as const).map(([key, label]) => (
+                <CheckBtn key={key} active={filterStatus[key]} onClick={() => setFilterStatus(p => ({ ...p, [key]: !p[key] }))}>{label}</CheckBtn>
+              ))}
+            </div>
+          </div>
         </div>
 
         <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)', padding: '12px 14px' }}>

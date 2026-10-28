@@ -80,6 +80,29 @@ const RangePicker: React.FC<{
     }
   };
 
+  // 연도를 누르면 그 학년도(3월 1일 ~ 다음 해 2월 말일)를 바로 선택한다
+  const pickSchoolYear = (y: number) => {
+    onChange({ startYear: y, startMonth: 3, startDay: 1, endYear: y + 1, endMonth: 2, endDay: new Date(y + 1, 2, 0).getDate() });
+    onToggle();
+  };
+
+  // 월을 누르면 시작은 그 달 1일, 종료는 그 달 말일로 잡는다. (일 단위는 위쪽 화살표로 날짜 화면에서 고른다)
+  const handleMonthClick = (m: number) => {
+    if (step === 'start') {
+      setTempStart({ y: viewYear, m, d: 1 });
+      setStep('end');
+      return;
+    }
+    const s = tempStart!;
+    const endOf = (y: number, mo: number) => new Date(y, mo + 1, 0).getDate();
+    if (toTs(s.y, s.m, 1) <= toTs(viewYear, m, 1)) {
+      onChange({ startYear: s.y, startMonth: s.m + 1, startDay: s.d, endYear: viewYear, endMonth: m + 1, endDay: endOf(viewYear, m) });
+    } else {
+      onChange({ startYear: viewYear, startMonth: m + 1, startDay: 1, endYear: s.y, endMonth: s.m + 1, endDay: endOf(s.y, s.m) });
+    }
+    onToggle();
+  };
+
   // 버튼 라벨
   const lastDay = new Date(dateRange.endYear, dateRange.endMonth, 0).getDate();
   const isFullMonth =
@@ -137,10 +160,19 @@ const RangePicker: React.FC<{
           {/* 년/월 선택 패널 - 이미지처럼 년도 5열 그리드 */}
           {ymMode && (
             <div style={{ marginBottom: 'var(--sp-12)' }}>
+              <div style={{ textAlign: 'center', fontSize: 'var(--fs-9)', color: 'var(--text-muted)', marginBottom: 'var(--sp-8)' }}>
+                연도 = 학년도(3월~다음 해 2월) · 월 = 한 달({step === 'start' ? '시작' : '종료'})
+              </div>
+              {/* 월을 고를 연도 (연도 칸은 학년도 전체 선택이라 따로 옮긴다) */}
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--sp-10)', marginBottom: 'var(--sp-8)' }}>
+                <button onClick={() => setViewYear(y => y - 1)} style={{ ...navBtn, width: 24, height: 24 }}><ChevronLeft size={13} color="#6b7280" /></button>
+                <span style={{ fontSize: 'var(--fs-11)', fontWeight: 700 }}>{viewYear}년</span>
+                <button onClick={() => setViewYear(y => y + 1)} style={{ ...navBtn, width: 24, height: 24 }}><ChevronRight size={13} color="#6b7280" /></button>
+              </div>
               {/* 연도 그리드 */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 'var(--sp-4)', marginBottom: 'var(--sp-10)' }}>
                 {years.map(y => (
-                  <button key={y} onClick={() => setViewYear(y)}
+                  <button key={y} onClick={() => pickSchoolYear(y)}
                     style={{ padding: 'var(--sp-7) var(--sp-4)', borderRadius: 'var(--r-10)', border: 'none', cursor: 'pointer', fontSize: 'var(--fs-11)', fontWeight: y === viewYear ? 700 : 400, background: y === viewYear ? 'var(--primary)' : 'var(--gray-100)', color: y === viewYear ? 'var(--surface)' : 'var(--gray-700)' }}>
                     {y}
                   </button>
@@ -149,7 +181,7 @@ const RangePicker: React.FC<{
               {/* 월 그리드 */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 'var(--sp-4)' }}>
                 {months.map(m => (
-                  <button key={m} onClick={() => { setViewMonth(m); setYmMode(false); }}
+                  <button key={m} onClick={() => handleMonthClick(m)}
                     style={{ padding: 'var(--sp-8) 0', borderRadius: 'var(--r-10)', border: 'none', cursor: 'pointer', fontSize: 'var(--fs-11)', fontWeight: m === viewMonth ? 700 : 400, background: m === viewMonth ? 'var(--primary)' : 'var(--gray-100)', color: m === viewMonth ? 'var(--surface)' : 'var(--gray-700)' }}>
                     {m + 1}월
                   </button>
