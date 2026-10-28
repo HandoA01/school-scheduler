@@ -4,10 +4,12 @@ import { useScheduleStore } from '../../store/scheduleStore';
 import { auth } from '../../firebase';
 import { Category } from '../../types';
 import ConfirmDialog from '../ui/ConfirmDialog';
+import type { AutoEvent } from '../../lib/calendarAuto';
 
 interface SchedulePanelProps {
   date: string | null;
   onClose: () => void;
+  autoEvents?: AutoEvent[];
 }
 
 const formatDate = (date: string) => {
@@ -21,7 +23,7 @@ const categories: { key: Category; label: string }[] = [
   { key: 'donation',   label: '후원물품' },
 ];
 
-export const SchedulePanel: React.FC<SchedulePanelProps> = ({ date, onClose }) => {
+export const SchedulePanel: React.FC<SchedulePanelProps> = ({ date, onClose, autoEvents = [] }) => {
   const { schedules, addSchedule, removeSchedule } = useScheduleStore();
   const [inputs, setInputs] = useState<Record<Category, string>>({
     counseling: '',
@@ -33,6 +35,7 @@ export const SchedulePanel: React.FC<SchedulePanelProps> = ({ date, onClose }) =
   if (!date) return null;
 
   const daySchedules = schedules.filter((s) => s.date === date);
+  const dayAuto = autoEvents.filter((e) => e.date === date);
 
   const handleAdd = (category: Category) => {
     const title = inputs[category].trim();
@@ -51,21 +54,30 @@ export const SchedulePanel: React.FC<SchedulePanelProps> = ({ date, onClose }) =
 
       {categories.map(({ key, label }) => {
         const items = daySchedules.filter(s => s.category === key);
+        const autoItems = dayAuto.filter(e => e.category === key);
         return (
           <div key={key} className="panel-section">
             <label className="panel-label">{label}</label>
             <div className="schedule-list">
-              {items.length === 0 ? (
+              {items.length === 0 && autoItems.length === 0 ? (
                 <p className="no-schedule">등록된 항목이 없습니다</p>
               ) : (
-                items.map((s) => (
+                <>
+                {autoItems.map((e) => (
+                  <div key={e.id} className="schedule-item">
+                    <span className="schedule-title">{e.title}</span>
+                    <span style={{ fontSize: 8, color: 'var(--text-muted)', flexShrink: 0 }}>자동</span>
+                  </div>
+                ))}
+                {items.map((s) => (
                   <div key={s.id} className="schedule-item">
                     <span className="schedule-title">{s.title}</span>
                     <button className="delete-btn" onClick={() => setConfirmDeleteId(s.id)}>
                       <Trash2 size={13} />
                     </button>
                   </div>
-                ))
+                ))}
+                </>
               )}
             </div>
             <div className="panel-input-row">

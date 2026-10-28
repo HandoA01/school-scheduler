@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useScheduleStore } from '../store/scheduleStore';
+import type { AutoEvent } from '../lib/calendarAuto';
 
 interface CalendarProps {
   selectedDate: string | null;
   onSelectDate: (date: string) => void;
+  autoEvents?: AutoEvent[];   // 다른 화면에 입력한 기록에서 자동으로 센 항목 (직접 입력한 일정과 합쳐서 센다)
 }
 
 const categoryColors = {
@@ -13,7 +15,7 @@ const categoryColors = {
   donation:   'var(--cat-resource-fg, var(--accent-yellow))',
 };
 
-export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate }) => {
+export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate, autoEvents = [] }) => {
   // ✅ 오늘 날짜로 초기화
   const [viewDate, setViewDate] = useState(() => {
     const now = new Date();
@@ -36,7 +38,7 @@ export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate }
 
   const getCounts = (d: number) => {
     const ds = dateStr(d);
-    const daySchedules = schedules.filter(sc => sc.date === ds);
+    const daySchedules = [...schedules, ...autoEvents].filter(sc => sc.date === ds);
     const counseling = daySchedules.filter(sc => sc.category === 'counseling').length;
     const meeting    = daySchedules.filter(sc => sc.category === 'meeting').length;
     const donation   = daySchedules.filter(sc => sc.category === 'donation').length;
