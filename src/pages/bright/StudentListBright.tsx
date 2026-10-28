@@ -208,7 +208,7 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
 
   return (
     <div style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <PageTitle title="학생정보" breadcrumb={['학생관리', '학생정보']} actions={
+      <PageTitle title="학생현황 및 조회" breadcrumb={['학생관리', '학생현황 및 조회']} actions={
         <ActionButton variant="primary" onClick={() => setDetailId(null)}><UserPlus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />학생 추가</ActionButton>
       } />
       <ViewTabs view={view} setView={setView} inline />

@@ -81,7 +81,7 @@ const WelfareServiceStatusPage: React.FC = () => {
 
   return (
     <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
-      <PageTitle title="필요 서비스 현황" breadcrumb={['학생관리', '필요 서비스 현황']} />
+      <PageTitle title="서비스 필요학생 조회" breadcrumb={['자원관리', '서비스 필요학생 조회']} />
 
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,0.85fr) minmax(0,1.15fr)', gap: 16, marginTop: 16, alignItems: 'start' }}>
         {/* 왼쪽: 검색 결과 대상 학생 */}

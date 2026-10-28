@@ -194,7 +194,7 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
   if (!province || !region) {
     return (
       <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
-        <PageTitle title="지역 공유자원" breadcrumb={['네트워크', '지역 공유자원']} />
+        <PageTitle title="[공유] 지역자원 풀(Pool)" breadcrumb={['자원관리', '[공유] 지역자원 풀(Pool)']} />
         <div style={{ marginTop: 40, textAlign: 'center', color: 'var(--text-muted)', fontSize: 14 }}>
           내 프로필에 지역 정보(도/시)가 없어 지역 공유자원을 불러올 수 없습니다. 설정 화면에서 지역을 입력해주세요.
         </div>
@@ -204,7 +204,7 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
 
   return (
     <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
-      <PageTitle title="지역 공유자원" breadcrumb={['네트워크', '지역 공유자원']} actions={
+      <PageTitle title="[공유] 지역자원 풀(Pool)" breadcrumb={['자원관리', '[공유] 지역자원 풀(Pool)']} actions={
         <ActionButton variant="secondary" onClick={() => setTrashOpen(true)}>
           휴지통{trashed.length > 0 ? ` (${trashed.length})` : ''}
         </ActionButton>
