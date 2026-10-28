@@ -112,7 +112,9 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
       if (d < from || d > to) return false;
     }
     return true;
-  }), [active, majorCategoryFilter, excludedDistricts, orgQuery, authorQuery, dateRange]);
+  // Firestore는 무작위 문서 ID 순으로 돌려줘서 새 행이 중간에 끼었다. 등록일(ISO) 최신순으로 새 행을 맨 위에 둔다
+  }).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || '')),
+  [active, majorCategoryFilter, excludedDistricts, orgQuery, authorQuery, dateRange]);
 
   // 상단 통계 (연도 기준)
   const now = new Date();
