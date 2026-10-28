@@ -9,7 +9,8 @@ import {
 } from '../../constants/resource';
 import type { Student } from '../../types';
 import { computeHouseholdQualLabel } from '../../lib/householdQual';
-import { WelfareServicePicker, type WelfareServiceCategoryGroup } from '../../pages/studentDetail/common';
+import { ChevronDown } from 'lucide-react';
+import { WelfareServiceModal, type WelfareServiceCategoryGroup } from '../../pages/studentDetail/common';
 
 interface Props {
   record: ResourceRecord;
@@ -35,6 +36,8 @@ const ResourceModal: React.FC<Props> = ({ record, isNew, students, serviceGroups
 
   // 고른 항목이 속한 분류를 같이 저장해 둔다 (나중에 항목이 목록에서 지워져도 집계가 유지되도록).
   // serviceCategory에는 첫 분류를 남겨 예전 버전 앱에서도 한 개는 보이게 한다.
+  const [serviceOpen, setServiceOpen] = useState(false);
+  const serviceText = form.serviceItems?.length ? form.serviceItems.join(', ') : form.serviceCategory;
   const pickServices = (items: string[]) => {
     const cats = serviceGroups.filter(g => g.items.some(i => items.includes(i))).map(g => g.label);
     setForm(prev => ({ ...prev, serviceItems: items, serviceCategories: cats, serviceCategory: (cats[0] ?? '') as ServiceCategory }));
@@ -139,9 +142,17 @@ const ResourceModal: React.FC<Props> = ({ record, isNew, students, serviceGroups
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 24 }}>
             <div>
               <label style={lS}>서비스 구분</label>
-              <WelfareServicePicker categories={serviceGroups} tags={form.serviceItems ?? []} editable onChange={pickServices} />
-              {!form.serviceItems?.length && form.serviceCategory && (
-                <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>예전 선택: {form.serviceCategory}</span>
+              {/* 옆 드롭다운과 같은 칸 모양. 누르면 체크 창이 열린다 (예전 드롭다운 기록은 그 분류를 보여줌) */}
+              <button type="button" onClick={() => setServiceOpen(true)} title={serviceText}
+                style={{ ...iS, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, cursor: 'pointer', textAlign: 'left' }}>
+                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: serviceText ? 'var(--text)' : 'var(--text-faint)' }}>
+                  {serviceText || '선택'}
+                </span>
+                <ChevronDown size={14} color="var(--text-muted)" style={{ flexShrink: 0 }} />
+              </button>
+              {serviceOpen && (
+                <WelfareServiceModal categories={serviceGroups} tags={form.serviceItems ?? []}
+                  onSave={items => { pickServices(items); setServiceOpen(false); }} onClose={() => setServiceOpen(false)} />
               )}
             </div>
             <div>

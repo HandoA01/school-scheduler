@@ -195,7 +195,7 @@ export const TagList: React.FC<{ tags: string[]; editable: boolean; color?: stri
 
 export interface WelfareServiceCategoryGroup { label: string; items: string[] }
 
-const WelfareServiceModal: React.FC<{ categories: WelfareServiceCategoryGroup[]; tags: string[]; onSave: (tags: string[]) => void; onClose: () => void }> = ({ categories, tags, onSave, onClose }) => {
+export const WelfareServiceModal: React.FC<{ categories: WelfareServiceCategoryGroup[]; tags: string[]; onSave: (tags: string[]) => void; onClose: () => void }> = ({ categories, tags, onSave, onClose }) => {
   const [selected, setSelected] = useState<string[]>(tags);
   const toggle = (item: string) => setSelected(p => p.includes(item) ? p.filter(v => v !== item) : [...p, item]);
   const isDirty = JSON.stringify(selected) !== JSON.stringify(tags);
