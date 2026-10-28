@@ -166,6 +166,7 @@ const CouncilPage: React.FC = () => {
       <NetworkStatusCard
         records={records} subCategories={subCategories}
         onSubCategoryAdded={entry => setSubCategories(prev => [...prev, entry])}
+        onSubCategoryRemoved={id => setSubCategories(prev => prev.filter(s => s.id !== id))}
         periodRange={periodRange} setPeriodRange={setPeriodRange}
         typeFilter={typeFilter} setTypeFilter={setTypeFilter}
         onSearch={runSearch}

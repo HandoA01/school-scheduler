@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { Search, Plus } from 'lucide-react';
+import { Search, Plus, X } from 'lucide-react';
 import { readData, writeData } from '../../lib/storage';
 import { auth } from '../../firebase';
 import LabelBox from '../../components/ui/LabelBox';
 import CalendarPicker from '../../components/ui/CalendarPicker';
 import ActionButton from '../../components/ui/ActionButton';
+import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import { CheckBtn } from '../../components/search/SearchControls';
 import {
   COUNCIL_MAJOR_OPTIONS, COUNCIL_MAJOR_LABELS, COUNCIL_MIDDLE_OPTIONS,
@@ -17,6 +18,7 @@ interface NetworkStatusCardProps {
   records: CouncilRecord[];
   subCategories: CouncilSubCategory[];
   onSubCategoryAdded: (entry: CouncilSubCategory) => void;
+  onSubCategoryRemoved: (id: string) => void;
   periodRange: string;
   setPeriodRange: (v: string) => void;
   typeFilter: Record<string, boolean>;
@@ -24,11 +26,12 @@ interface NetworkStatusCardProps {
   onSearch: () => void;
 }
 
-const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCategories, onSubCategoryAdded, periodRange, setPeriodRange, typeFilter, setTypeFilter, onSearch }) => {
+const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCategories, onSubCategoryAdded, onSubCategoryRemoved, periodRange, setPeriodRange, typeFilter, setTypeFilter, onSearch }) => {
   const [showTaxonomy, setShowTaxonomy] = useState(false);
   const [addSubTarget, setAddSubTarget] = useState<{ major: string; mid: string } | null>(null);
   const [newSubLabel, setNewSubLabel] = useState('');
   const [newSubColor, setNewSubColor] = useState('');
+  const [removeTarget, setRemoveTarget] = useState<CouncilSubCategory | null>(null);
 
   const curYM = `${new Date().getFullYear()}.${String(new Date().getMonth() + 1).padStart(2, '0')}`;
   const curMonthLabel = `${new Date().getMonth() + 1}월`;
@@ -52,6 +55,14 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
     await writeData('councilSubCategories.json', [...all, entry]);
     onSubCategoryAdded(entry);
     setAddSubTarget(null);
+  };
+
+  const removeSub = async () => {
+    if (!removeTarget) return;
+    const all = await readData<CouncilSubCategory>('councilSubCategories.json');
+    await writeData('councilSubCategories.json', all.filter(s => s.id !== removeTarget.id));
+    onSubCategoryRemoved(removeTarget.id);
+    setRemoveTarget(null);
   };
 
   return (
@@ -96,8 +107,12 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
                         ) : (
                           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                             {tags.map(t => (
-                              <span key={t.id} style={{ padding: '3px 10px', borderRadius: 10, fontSize: 8, fontWeight: 600, background: t.color, color: 'var(--on-primary)' }}>
+                              <span key={t.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 8px 3px 10px', borderRadius: 'var(--r-10)', fontSize: 'var(--fs-8)', fontWeight: 600, background: t.color, color: 'var(--on-primary)' }}>
                                 {t.label}
+                                <button onClick={() => setRemoveTarget(t)} title="소분류 삭제"
+                                  style={{ display: 'flex', alignItems: 'center', padding: 0, border: 'none', background: 'none', color: 'inherit', cursor: 'pointer' }}>
+                                  <X size={10} />
+                                </button>
                               </span>
                             ))}
                           </div>
@@ -156,6 +171,12 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
           <ActionButton variant="primary" onClick={onSearch}><Search size={13} /> 조회</ActionButton>
         </div>
       </div>
+
+      <ConfirmDialog open={!!removeTarget} title="소분류 삭제"
+        message={`'${removeTarget?.label ?? ''}' 소분류를 삭제할까요?
+이미 등록된 협의회 기록에는 소분류 이름이 그대로 남습니다.`}
+        confirmLabel="삭제" confirmVariant="warning"
+        onConfirm={removeSub} onCancel={() => setRemoveTarget(null)} />
 
       {addSubTarget && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.35)', zIndex: 500, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
