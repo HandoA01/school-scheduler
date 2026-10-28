@@ -10,11 +10,10 @@ interface Props {
   programs: ProgramRecord[];
   students: Student[];
   onSelectProgram: (id: string) => void;
-  onOpenDetail: () => void;
   onCopyProgram: (sourceIds: string[], year: string) => void;
 }
 
-// 프로그램 상세정보 버튼 옆의 "복사" — 보고 있는 년도의 프로그램들을 골라(다중/전체 선택)
+// 사업 총괄표 상단의 "복사" — 보고 있는 년도의 프로그램들을 골라(다중/전체 선택)
 // 지정한 년도로 한꺼번에 복제한다.
 const CopyProgramButton: React.FC<{
   candidates: ProgramRecord[];
@@ -100,7 +99,7 @@ const parseDate = (s: string): Date | null => {
   return isNaN(d.getTime()) ? null : d;
 };
 
-const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram, onOpenDetail, onCopyProgram }) => {
+const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram, onCopyProgram }) => {
   const ovMonth = (new Date().getMonth() + 1).toString();
   const curYear = new Date().getFullYear();
   const filterCats: Record<string, boolean> = { '프로그램': true, '사례관리': true, '네트워크': true, '운영지원': true };
@@ -153,10 +152,9 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram,
 
   return (
     <div style={{ flex: 1, overflowY: 'auto', padding: '24px 28px' }}>
-      <PageTitle title="프로그램 관리" breadcrumb={['프로그램', '프로그램 관리']}
+      <PageTitle title="사업 총괄표" breadcrumb={['사업관리', '사업 총괄표']}
         actions={
           <>
-            <ActionButton variant="secondary" onClick={onOpenDetail}>프로그램 상세정보</ActionButton>
             <CopyProgramButton candidates={copyCandidates} viewYear={viewYear} defaultYear={viewYear + 1} onCopy={onCopyProgram} />
             <RangePicker dateRange={rangeForPicker} onChange={setPeriodRange} open={pickerOpen} onToggle={() => setPickerOpen(p => !p)} />
           </>
