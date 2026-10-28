@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { cardS, CardTitle, thL, tdL, grayBoxS, FileUploadField } from './common';
 import { saveAttachment, openAttachment } from '../../lib/storage';
-import { SERVICE_CATEGORY_OPTIONS } from '../../constants/resource';
+import { SERVICE_CATEGORY_OPTIONS, serviceCategoriesOf } from '../../constants/resource';
 import type { ResourceRecord } from '../../constants/resource';
 import type { StudentDetailExtra, CaseConferenceRecord, MonitoringRecord, ProcessLogRecord, PlanGoal } from '../../types';
 
@@ -129,7 +129,7 @@ export const ServiceCountCard: React.FC<{ resources: ResourceRecord[] }> = ({ re
     <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed' }}>
       <thead><tr>{SERVICE_COUNT_COLS.map(c => <th key={c} style={{ ...thL, whiteSpace: 'normal' }}>{c}</th>)}</tr></thead>
       <tbody><tr>{SERVICE_COUNT_COLS.map(c => (
-        <td key={c} style={{ ...tdL, height: 32, fontWeight: 700 }}>{resources.filter(r => r.serviceCategory === c).length}</td>
+        <td key={c} style={{ ...tdL, height: 32, fontWeight: 700 }}>{resources.filter(r => serviceCategoriesOf(r).includes(c)).length}</td>
       ))}</tr></tbody>
     </table>
   </div>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { RESOURCE_CATEGORIES, type ResourceRecord } from '../../constants/resource';
+import { RESOURCE_CATEGORIES, serviceCategoriesOf, type ResourceRecord } from '../../constants/resource';
 import { Tooltip } from '../../pages/studentDetail/common';
 import ToggleSwitch from '../ui/ToggleSwitch';
 import ActionButton from '../ui/ActionButton';
@@ -115,7 +115,7 @@ const ResourceTable: React.FC<Props> = ({
                   <td style={td}><div style={cellBox(ROW_H)}>{row.name}</div></td>
                   <td style={td}><div style={cellBox(ROW_H)}>{row.householdQual}</div></td>
                   <td style={td}><div style={cellBox(ROW_H)}>{catLabel(row.categoryId)}</div></td>
-                  <td style={td}><div style={cellBox(ROW_H)}>{row.serviceCategory}</div></td>
+                  <td style={td}><div style={cellBox(ROW_H)}>{serviceCategoriesOf(row).join(', ')}</div></td>
                   <td style={{ ...td, textAlign: 'left' }}>
                     <div style={{ height: ROW_H, display: 'flex', flexDirection: 'column', justifyContent: 'center', overflow: 'hidden', padding: '2px 4px 2px 10px' }}>
                       <span style={{ fontSize: 8, color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.orgName}</span>

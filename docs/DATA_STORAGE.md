@@ -35,7 +35,7 @@ const mine = all.filter(r => r.userId === uid || r.userId === '');
 | `processlog.json` | 과정 기록지 | `ProcessLogRecord` | `StudentDetail` (계획·과정기록 탭) |
 | `monitoring.json` | 중간점검(모니터링) | `MonitoringRecord` | `StudentDetail` (모니터링 탭) |
 | `teacherRoster.json` | **담임교사 명단** (연도·학년·반 → 담임) | `TeacherRosterEntry` | `src/lib/teacherRoster.ts` |
-| `welfareServiceItems.json` | 필요 복지서비스 항목 | `WelfareServiceItem` | `src/lib/welfareServiceItems.ts` |
+| `welfareServiceItems.json` | 필요 복지서비스 항목 (학생세부·자원연계 서비스 구분 체크 창 공용) | `WelfareServiceItem` | `src/lib/welfareServiceItems.ts` |
 | `schoolStats.json` | **연도별 학교 규모** (전교생/남/여) | `SchoolStats` | `src/lib/schoolStats.ts` |
 
 첨부파일 원본은 `문서/boksil-data/attachments/`에 복사되고, 레코드에는 상대 경로만 저장됩니다.

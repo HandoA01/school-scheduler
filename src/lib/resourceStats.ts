@@ -1,4 +1,4 @@
-import { SERVICE_CATEGORY_OPTIONS, type ResourceRecord } from '../constants/resource';
+import { SERVICE_CATEGORY_OPTIONS, serviceCategoriesOf, type ResourceRecord } from '../constants/resource';
 
 export interface ResourceStats {
   cash: number;
@@ -27,7 +27,7 @@ export function computeServiceCategoryCounts(records: ResourceRecord[]): Record<
   const counts: Record<string, number> = {};
   for (const cat of SERVICE_CATEGORY_OPTIONS) counts[cat] = 0;
   for (const r of records) {
-    if (r.serviceCategory) counts[r.serviceCategory] = (counts[r.serviceCategory] ?? 0) + 1;
+    for (const c of serviceCategoriesOf(r)) counts[c] = (counts[c] ?? 0) + 1;
   }
   return counts;
 }

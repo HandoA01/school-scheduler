@@ -5,6 +5,8 @@ import type { Student } from '../types';
 import { EMPTY_RESOURCE_FORM, RESOURCE_CATEGORIES, SERVICE_CATEGORY_OPTIONS, type ResourceRecord, type ResourceCategoryId } from '../constants/resource';
 import { computeResourceStats, computeServiceCategoryCounts } from '../lib/resourceStats';
 import { byGradeClsNumName } from '../lib/sortOrder';
+import { loadWelfareServiceItems, groupByCategory } from '../lib/welfareServiceItems';
+import type { WelfareServiceCategoryGroup } from './studentDetail/common';
 import PageTitle from '../components/ui/PageTitle';
 import ResourceFilters from '../components/resource/ResourceFilters';
 import ResourceTable from '../components/resource/ResourceTable';
@@ -24,6 +26,7 @@ const statTd: React.CSSProperties = {
 const ResourceLinkagePage: React.FC = () => {
   const [students, setStudents] = useState<Student[]>([]);
   const [records, setRecords] = useState<ResourceRecord[]>([]);
+  const [serviceGroups, setServiceGroups] = useState<WelfareServiceCategoryGroup[]>([]);
   const [modalState, setModalState] = useState<{ record: ResourceRecord; isNew: boolean } | null>(null);
 
   const [periodRange, setPeriodRange] = useState('');
@@ -40,10 +43,12 @@ const ResourceLinkagePage: React.FC = () => {
   const loadAll = async () => {
     const uid = auth.currentUser?.uid;
     if (!uid) return;
-    const [allRes, allStudents] = await Promise.all([
+    const [allRes, allStudents, serviceItems] = await Promise.all([
       readData<ResourceRecord & { userId: string }>('resources.json'),
       readData<Student & { userId: string }>('students.json'),
+      loadWelfareServiceItems(uid),
     ]);
+    setServiceGroups(groupByCategory(serviceItems));
     setRecords(allRes.filter(r => r.userId === uid || r.userId === ''));
     setStudents(allStudents.filter(s => s.userId === uid || s.userId === ''));
   };
@@ -190,6 +195,7 @@ const ResourceLinkagePage: React.FC = () => {
           record={modalState.record}
           isNew={modalState.isNew}
           students={students}
+          serviceGroups={serviceGroups}
           onSave={handleSaveModal}
           onDelete={handleDeleteModal}
           onClose={() => setModalState(null)}

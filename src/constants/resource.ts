@@ -32,6 +32,9 @@ export interface ResourceRecord {
   // 구분 + 서비스 구분 + 기관명/연계내용
   categoryId: ResourceCategoryId;
   serviceCategory: ServiceCategory;
+  // 체크 창에서 고른 세부 서비스와 그 항목들이 속한 분류 (예전 드롭다운 기록에는 없음)
+  serviceItems?: string[];
+  serviceCategories?: string[];
   orgName: string;
   content: string;
   // 지원내용
@@ -45,7 +48,11 @@ export interface ResourceRecord {
   countsForPerformance: boolean;
 }
 
-export const EMPTY_RESOURCE_FORM = (): Omit<ResourceRecord, 'id' | 'userId'> => ({
+// 서비스 지원 횟수 집계 기준 분류: 체크 창 기록은 고른 항목의 분류 전부, 예전 드롭다운 기록은 그 한 개
+export const serviceCategoriesOf = (r: ResourceRecord): string[] =>
+  r.serviceCategories?.length ? r.serviceCategories : r.serviceCategory ? [r.serviceCategory] : [];
+
+export const EMPTY_RESOURCE_FORM =(): Omit<ResourceRecord, 'id' | 'userId'> => ({
   studentId: '', grade: '', cls: '', name: '', householdQual: '',
   categoryId: 'cat-network', serviceCategory: '',
   orgName: '', content: '',
