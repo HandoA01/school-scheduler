@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { readData, writeData } from '../lib/storage';
 import { auth } from '../firebase';
 import type { Student } from '../types';
-import { EMPTY_RESOURCE_FORM, SERVICE_CATEGORY_OPTIONS, type ResourceRecord, type ResourceCategoryId } from '../constants/resource';
+import { EMPTY_RESOURCE_FORM, RESOURCE_CATEGORIES, SERVICE_CATEGORY_OPTIONS, type ResourceRecord, type ResourceCategoryId } from '../constants/resource';
 import { computeResourceStats, computeServiceCategoryCounts } from '../lib/resourceStats';
 import { byGradeClsNumName } from '../lib/sortOrder';
 import PageTitle from '../components/ui/PageTitle';
@@ -27,9 +27,9 @@ const ResourceLinkagePage: React.FC = () => {
   const [modalState, setModalState] = useState<{ record: ResourceRecord; isNew: boolean } | null>(null);
 
   const [periodRange, setPeriodRange] = useState('');
-  const [catFilter, setCatFilter] = useState<Record<ResourceCategoryId, boolean>>({
-    'cat-cash': true, 'cat-goods': true, 'cat-invest': true, 'cat-network': true,
-  });
+  const [catFilter, setCatFilter] = useState<Record<ResourceCategoryId, boolean>>(
+    () => Object.fromEntries(RESOURCE_CATEGORIES.map(c => [c.id, true])) as Record<ResourceCategoryId, boolean>,
+  );
   const [orgSearch, setOrgSearch] = useState('');
   const [nameSearch, setNameSearch] = useState('');
 
