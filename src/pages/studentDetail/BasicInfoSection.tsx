@@ -6,7 +6,7 @@ import { EMPTY_DETAIL, EMPTY_GRADE_INFO } from '../../constants/student';
 import type { Student, GradeInfo, FamilyMember, StudentDetailExtra, TeacherRosterEntry, HomeVisitRecord } from '../../types';
 import {
   cardS, inputS, labelS, thL, tdL, grayBoxS, formatPhone,
-  CardTitle, UpdatedBadge, Tooltip, HoverTip, SiblingPicker, CheckCell, WelfareServicePicker, SubTabBar, ProfilePhoto, MealResolutionFields,
+  CardTitle, UpdatedBadge, Tooltip, HoverTip, SiblingPicker, CheckCell, WelfareServicePicker, SubTabBar, MealResolutionFields,
   type FullStudent, type WelfareServiceCategoryGroup,
 } from './common';
 
@@ -32,7 +32,7 @@ const thV2Full: React.CSSProperties = { ...thV2, height: 'auto', minHeight: TITL
 // 학년도/학년·반·번호/담임교사/가구자격 표 - 내용 크기 표라 가로 패딩을 넉넉히
 const thGrade: React.CSSProperties = { ...thL, padding: '5px 12px' };
 const tdGrade: React.CSSProperties = { ...tdL, padding: '5px 12px' };
-// 학교장(담임) 추천으로 올릴 때 필요한 증빙자료 - 학교장 칸에 마우스를 올리면 보인다
+// 학교장(담임) 추천으로 올릴 때 필요한 증빙자료 - 학교장(담임) 칸에 마우스를 가까이 가져가면 보인다
 const SCHOOL_HEAD_PROOF = '[증빙자료]\n- 학교장(담임) 추천서\n- 객관적 증빙 자료\n- 보호자 신청서 및 동의서';
 
 const COL_W = 38;
@@ -137,6 +137,9 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
   familyTypeGroups, boolField, qualified60, isPotential, isGeneralQual,
   teacherRoster, patchNow,
 }) => {
+  // 묶음 구분 없이 한 표로 보여주므로 열만 이어 붙이고, 설명(?)은 묶음에 달려 있던 것을 쓴다
+  const familyTypeCols = familyTypeGroups.flatMap(g => g.cols);
+  const familyTypeTooltip = familyTypeGroups.find(g => g.tooltip);
   const age = cur.birthDate ? (new Date().getFullYear() - Number(cur.birthDate.slice(0, 4)) + 1) : null;
 
   // 항상 편집 가능한 항목용 헬퍼
@@ -353,8 +356,6 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
       </div>
 
       <div style={{ display: 'flex', gap: 14, alignItems: 'stretch', marginTop: 10 }}>
-        <ProfilePhoto path={detail.photoPath} editable={editMode} onPick={p => setDetail('photoPath', p)} />
-
         {/* 윗줄: 학생자격 + 위기군 / 아랫줄: 유형별 현황 */}
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div style={{ display: 'flex', gap: 10, alignItems: 'stretch' }}>
@@ -378,7 +379,7 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
                   <HoverTip text={SCHOOL_HEAD_PROOF}>
                     <span style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', lineHeight: 1.15 }}>
                       학교장
-                      <span style={{ fontSize: 8, color: 'var(--text-muted)' }}>(?)</span>
+                      <span style={{ fontSize: 8, color: 'var(--text-muted)' }}>(담임)</span>
                     </span>
                   </HoverTip>
                 </th>
@@ -429,48 +430,33 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
         </div>
         </div>
 
-        {/* 유형별 현황 - 학생자격 아래에 붙는다 */}
+        {/* 가정유형 - 묶음 없이 한 표로, 국가명 입력은 제목 줄에 둔다 */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <div style={{ fontSize: 10, fontWeight: 700, marginBottom: 4 }}>
-            가정유형 <span style={{ fontWeight: 400, fontSize: 8, color: 'var(--text-muted)' }}>(일반가정 포함)중복체크 가능</span>
+          <div style={{ fontSize: 'var(--fs-10)', fontWeight: 700, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
+            <span>가정유형 <span style={{ fontWeight: 400, fontSize: 'var(--fs-8)', color: 'var(--text-muted)' }}>(일반가정 포함)중복체크 가능</span></span>
+            <span style={{ fontWeight: 400, fontSize: 'var(--fs-8)', color: 'var(--text-muted)', marginLeft: 6 }}>국가명</span>
+            <input value={detail.migrationCountry} onChange={e => detailPatch({ migrationCountry: e.target.value }, false)} onBlur={commit} placeholder="국가명"
+              style={{ ...inputS, fontSize: 'var(--fs-8)', padding: '2px 8px', width: 90, borderRadius: 'var(--r-10)' }} />
           </div>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'nowrap', width: '100%', alignItems: 'flex-start' }}>
-            {familyTypeGroups.map(group => (
-              <table key={group.title} style={{ borderCollapse: 'collapse', border: '1px solid var(--border)', tableLayout: 'fixed', width: '100%', flex: group.cols.length }}>
-                <colgroup>{group.cols.map((c, i) => <col key={i} style={{ minWidth: COL_W }} />)}</colgroup>
-                <thead>
-                  <tr>
-                    <th style={{ ...thL, whiteSpace: 'nowrap', height: TITLE_H }} colSpan={group.cols.length}>
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>{group.title}{group.tooltip && <Tooltip text={group.tooltip} />}</span>
-                    </th>
-                  </tr>
-                  {/* 이주배경에만 어느 나라인지 적는 줄이 붙는다 */}
-                  {group.title === '이주배경' && (
-                    <tr>
-                      <th style={{ ...thL, fontWeight: 400, padding: '0 4px', fontSize: 8, height: SUB_H }} colSpan={group.cols.length}>
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                          국가
-                          <input value={detail.migrationCountry} onChange={e => detailPatch({ migrationCountry: e.target.value }, false)} onBlur={commit} placeholder="국가명"
-                            style={{ ...inputS, fontSize: 8, padding: '0px 4px', width: 64, height: 15, textAlign: 'center' }} />
-                        </span>
-                      </th>
-                    </tr>
-                  )}
-                  {/* 국가 줄이 없는 묶음은 항목명 칸이 그 높이를 대신 먹어, 표들의 체크 줄이 나란히 온다 */}
-                  <tr>{group.cols.map(c => (
-                    <th key={c.label} style={{ ...(c.wrap ? thV2Tall : thVTall), ...(group.title === '이주배경' ? null : { height: HEADER_H_TALL + SUB_H }) }}>{c.label}</th>
-                  ))}</tr>
-                </thead>
-                <tbody>
-                  <tr>{group.cols.map(c => (
-                    <td key={c.label} style={tdCompact}>
-                      <CheckCell checked={boolField(c.key)} editable onToggle={() => boolNow(c.key)} />
-                    </td>
-                  ))}</tr>
-                </tbody>
-              </table>
-            ))}
-          </div>
+          <table style={{ borderCollapse: 'collapse', border: '1px solid var(--border)', tableLayout: 'fixed', width: '100%' }}>
+            <colgroup>{familyTypeCols.map((c, i) => <col key={i} style={{ minWidth: COL_W }} />)}</colgroup>
+            <thead>
+              <tr>
+                <th style={{ ...thL, whiteSpace: 'nowrap', height: TITLE_H }} colSpan={familyTypeCols.length}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>유형별 현황{familyTypeTooltip && <Tooltip text={`[${familyTypeTooltip.title}]
+${familyTypeTooltip.tooltip}`} />}</span>
+                </th>
+              </tr>
+              <tr>{familyTypeCols.map(c => <th key={c.label} style={c.wrap ? thV2Tall : thVTall}>{c.label}</th>)}</tr>
+            </thead>
+            <tbody>
+              <tr>{familyTypeCols.map(c => (
+                <td key={c.label} style={tdCompact}>
+                  <CheckCell checked={boolField(c.key)} editable onToggle={() => boolNow(c.key)} />
+                </td>
+              ))}</tr>
+            </tbody>
+          </table>
         </div>
 
         </div>
