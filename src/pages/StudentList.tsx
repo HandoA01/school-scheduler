@@ -158,20 +158,6 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit, school = '' }) =>
     enrollStatus: 'enrolled',
   });
 
-  const stat = useMemo(() => {
-    const en = students.filter(s => s.enrolled !== false);
-    // hh한부모: 법정 한부모급여(welfare_한부모) 전체 수 — 법정 한부모 카드에 "일반 포함" 수로 병기
-    const hh한부모 = en.filter(s => s.welfare_한부모).length;
-    // 가정유형 묶음 6종 (교육복지 우선지원사업 "유형별 구분" 기준, 각 필드 체크 학생 수 단순 집계)
-    const hh탈북 = en.filter(s => s.welfare_탈북).length;
-    const hh다문화 = en.filter(s => s.welfare_다문화).length;
-    const hh기초학력미달 = en.filter(s => s.risk_미달).length;  // 기초학력미달 = 3RS 필드에 연동
-    const hh특수 = en.filter(s => s.welfare_특수).length;
-    const hh위탁 = en.filter(s => s.welfare_위탁).length;
-    const hh기타 = en.filter(s => s.welfare_기타).length;
-    return { ...computeStudentStats(students), hh한부모, hh탈북, hh다문화, hh기초학력미달, hh특수, hh위탁, hh기타 };
-  }, [students]);
-
   const filtered = useMemo(() => students.filter(s => {
     if (filters.enrollStatus === 'enrolled' && !s.enrolled) return false;
     if (filters.enrollStatus === 'transfer' && (s.enrolled || s.enrollStatus === '졸업')) return false;
@@ -220,6 +206,21 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit, school = '' }) =>
 
     return true;
   }), [students, filters]);
+
+  const stat = useMemo(() => {
+    // 조건검색(학년/재학상태 등)에 맞춰 상단 학생현황도 같이 계산한다
+    const en = filtered;
+    // hh한부모: 법정 한부모급여(welfare_한부모) 전체 수 — 법정 한부모 카드에 "일반 포함" 수로 병기
+    const hh한부모 = en.filter(s => s.welfare_한부모).length;
+    // 가정유형 묶음 6종 (교육복지 우선지원사업 "유형별 구분" 기준, 각 필드 체크 학생 수 단순 집계)
+    const hh탈북 = en.filter(s => s.welfare_탈북).length;
+    const hh다문화 = en.filter(s => s.welfare_다문화).length;
+    const hh기초학력미달 = en.filter(s => s.risk_미달).length;  // 기초학력미달 = 3RS 필드에 연동
+    const hh특수 = en.filter(s => s.welfare_특수).length;
+    const hh위탁 = en.filter(s => s.welfare_위탁).length;
+    const hh기타 = en.filter(s => s.welfare_기타).length;
+    return { ...computeStudentStats(filtered, false), hh한부모, hh탈북, hh다문화, hh기초학력미달, hh특수, hh위탁, hh기타 };
+  }, [filtered]);
 
   type SortableKey = 'grade' | 'cls' | 'num' | 'name';
   const DEFAULT_SORT_ORDER: SortableKey[] = ['grade', 'cls', 'num', 'name'];
