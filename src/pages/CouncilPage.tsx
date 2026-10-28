@@ -161,11 +161,12 @@ const CouncilPage: React.FC = () => {
 
   return (
     <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
-      <PageTitle title="협의회" breadcrumb={['네트워크', '협의회']} />
+      <PageTitle title="교내·외 협의회 등" breadcrumb={['통계·조회', '교내·외 협의회 등']} />
 
       <NetworkStatusCard
         records={records} subCategories={subCategories}
         onSubCategoryAdded={entry => setSubCategories(prev => [...prev, entry])}
+        onSubCategoryRemoved={id => setSubCategories(prev => prev.filter(s => s.id !== id))}
         periodRange={periodRange} setPeriodRange={setPeriodRange}
         typeFilter={typeFilter} setTypeFilter={setTypeFilter}
         onSearch={runSearch}

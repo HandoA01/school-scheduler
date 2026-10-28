@@ -159,6 +159,16 @@ const HomeVisitPage: React.FC<Props> = ({ openRecordId, onOpened }) => {
                 </div>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <LabelBox>재학상태</LabelBox>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  {([['enrolled', '재학중'], ['transfer', '전학, 유예'], ['all', '전체']] as const).map(([key, label]) => (
+                    <CheckBtn key={key} active={statusTab === key} onClick={() => setStatusTab(key)}>
+                      {label}({counts[key]})
+                    </CheckBtn>
+                  ))}
+                </div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <LabelBox>이름</LabelBox>
                 <div style={{ maxWidth: 160 }}>
                   <SearchInput value={filterName} onChange={setFilterName} placeholder="이름" />
@@ -212,19 +222,6 @@ const HomeVisitPage: React.FC<Props> = ({ openRecordId, onOpened }) => {
             </tbody>
           </table>
         </div>
-      </div>
-
-      {/* 재학중 탭 */}
-      <div style={{ display: 'flex', marginBottom: 12 }}>
-        {([['enrolled', '재학중'], ['transfer', '전학, 유예'], ['all', '전체']] as const).map(([key, label]) => {
-          const active = statusTab === key;
-          return (
-            <button key={key} onClick={() => setStatusTab(key)}
-              style={{ padding: '9px 22px', fontSize: 11, cursor: 'pointer', fontFamily: 'inherit', border: 'none', borderRadius: 8, background: active ? 'var(--primary)' : 'transparent', color: active ? 'var(--surface)' : 'var(--text-muted)', fontWeight: active ? 600 : 400, transition: 'all 0.15s' }}>
-              {label}({counts[key]})
-            </button>
-          );
-        })}
       </div>
 
       {/* 3. 가정방문 내역 */}

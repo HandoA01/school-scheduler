@@ -73,7 +73,7 @@
 ### 4. 지역자원 풀 (RegionResourcePage)
 - 같은 지역(시도+시군구) 교사들이 함께 보는 공유 자원 목록 (Firestore, `src/lib/regionResource.ts`)
 
-### 5. 프로그램 관리 (ProgramManagePage)
+### 5. 사업관리 (ProgramManagePage)
 - `ProgramOverview`(목록/필터/통계) + `ProgramDetail`(사이드바+상세폼)로 구성된 얇은 오케스트레이터 구조. 사이드바의 "사업 총괄표"는 목록, "프로그램 상세"는 상세 화면으로 바로 진입
 - 프로그램별 카테고리, 참여자, 시기(학기1/학기2 등) 관리, 출석부(`AttendanceModal`)
 

@@ -21,8 +21,9 @@ const hasWelfare = (s: Student) =>
   s.welfare_주거 || s.welfare_교육 || s.welfare_학교장 || s.welfare_국가유형 ||
   s.welfare_다문화 || s.welfare_조손 || s.welfare_특수 || s.welfare_기타;
 
-export function computeStudentStats(students: Student[]): StudentStats {
-  const en = students.filter(s => s.enrolled !== false);
+// onlyEnrolled=false면 넘겨받은 목록 전체를 센다 (학생현황 화면이 조건검색 결과로 직접 계산할 때)
+export function computeStudentStats(students: Student[], onlyEnrolled = true): StudentStats {
+  const en = onlyEnrolled ? students.filter(s => s.enrolled !== false) : students;
   const hq = (s: Student) => computeHouseholdQualLabel(s);
   // 기초생활수급 = 생계/의료/주거/교육 급여(국민기초생활보장 4대 급여) 합산
   const 기초 = en.filter(s => ['생계', '의료', '주거', '교육'].includes(hq(s))).length;

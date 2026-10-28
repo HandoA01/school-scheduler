@@ -29,10 +29,10 @@ const menuItems: MenuItem[] = [
     label: '학생관리',
     icon: Calendar,
     children: [
-      { id: 'students-info',    label: '학생현황 및 조회' },
-      { id: 'students-counsel', label: '상담일지' },
-      { id: 'students-visit',   label: '가정방문' },
-      { id: 'students-focus',   label: '집중지원 학생' },
+      { id: 'students-info',   label: '학생현황 및 조회' },
+      { id: 'students-counsel',label: '상담일지' },
+      { id: 'students-visit',  label: '가정방문' },
+      { id: 'students-focus',  label: '집중지원 학생' },
     ],
   },
   {
@@ -40,10 +40,10 @@ const menuItems: MenuItem[] = [
     label: '사업관리',
     icon: Newspaper,
     children: [
-      { id: 'program-manage',        label: '사업 총괄표' },
-      { id: 'program-detail',        label: '프로그램 상세' },
-      { id: 'program-participation', label: '학생별 참여현황' },
-      { id: 'program-budget',        label: '예산관리' },
+      { id: 'program-manage',       label: '사업 총괄표' },
+      { id: 'program-detail',       label: '프로그램 상세' },
+      { id: 'program-participation',label: '학생별 참여현황' },
+      { id: 'program-budget',       label: '예산관리' },
     ],
   },
   {
@@ -51,9 +51,9 @@ const menuItems: MenuItem[] = [
     label: '자원관리',
     icon: Radio,
     children: [
-      { id: 'students-resource',       label: '자원 연계' },
-      { id: 'students-service-status', label: '서비스 필요학생 조회' },
-      { id: 'network-local',           label: "[공유] 지역자원 풀(Pool)" },
+      { id: 'resources-link',          label: '자원 연계' },
+      { id: 'resources-service-status',label: '서비스 필요학생 조회' },
+      { id: 'resources-region-pool',   label: "[공유] 지역자원 풀(Pool)" },
       { id: 'resources-contacts',      label: '기관·담당자 연락처' },
     ],
   },
@@ -62,25 +62,25 @@ const menuItems: MenuItem[] = [
     label: '전문성 향상',
     icon: Radio,
     children: [
-      { id: 'council-training', label: '연수·워크샵' },
+      { id: 'professional-training',label: '연수·워크샵' },
     ],
   },
   {
-    id: 'council',
+    id: 'stats',
     label: '통계·조회',
     icon: Radio,
     children: [
-      { id: 'network-meeting', label: '교내·외 협의회 등' },
-      { id: 'students-case',   label: '사례 협의회' },
+      { id: 'stats-council',label: '교내·외 협의회 등' },
+      { id: 'stats-case',   label: '사례 협의회' },
     ],
   },
   {
-    id: 'duty-group',
+    id: 'duty',
     label: '복무·개인연수',
     icon: UserCircle,
     children: [
-      { id: 'duty',          label: '개별 복무' },
-      { id: 'duty-training', label: '개인참여 교육' },
+      { id: 'duty-personal',label: '개별 복무' },
+      { id: 'duty-training',label: '개인참여 교육' },
     ],
   },
   { id: 'settings',label: '설정',   icon: Settings },
@@ -97,10 +97,18 @@ menuItems.forEach(item => {
 const RECENT_VISITS_MAX = 5;
 const recentVisitsKey = (uid: string | undefined) => `recent-visits-${uid ?? 'anon'}`;
 
+// 페이지 id를 사이드바 구조에 맞게 바꾸기 전에 저장된 최근 방문 id를 새 id로 옮긴다
+const LEGACY_PAGE_IDS: Record<string, string> = {
+  duty: 'duty-personal', 'students-resource': 'resources-link', 'students-service-status': 'resources-service-status',
+  'network-local': 'resources-region-pool', 'council-training': 'professional-training',
+  'network-meeting': 'stats-council', 'students-case': 'stats-case',
+};
+
 function loadRecentVisits(): string[] {
   try {
     const raw = localStorage.getItem(recentVisitsKey(auth.currentUser?.uid));
-    return raw ? JSON.parse(raw) : [];
+    const ids: string[] = raw ? JSON.parse(raw) : [];
+    return [...new Set(ids.map(id => LEGACY_PAGE_IDS[id] ?? id))];
   } catch {
     return [];
   }

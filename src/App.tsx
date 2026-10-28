@@ -29,14 +29,14 @@ import { migrateWelfareServiceData } from "./lib/welfareServiceItems";
 import type { UserProfile } from "./types";
 
 const placeholderPages: Record<string, string> = {
-  'students-focus':        '집중지원 학생',
-  'students-case':         '사례 협의회',
-  'program-participation': '학생별 참여현황',
-  'program-budget':        '예산관리',
-  'council-training':      '연수·워크샵',
-  'resources-contacts':    '기관·담당자 연락처',
-  'duty':                  '개별 복무',
-  'duty-training':         '개인참여 교육',
+  'students-focus':       '집중지원 학생',
+  'stats-case':           '사례 협의회',
+  'program-participation':'학생별 참여현황',
+  'program-budget':       '예산관리',
+  'professional-training':'연수·워크샵',
+  'resources-contacts':   '기관·담당자 연락처',
+  'duty-personal':        '개별 복무',
+  'duty-training':        '개인참여 교육',
 };
 
 function App() {
@@ -131,17 +131,17 @@ function App() {
         return <StudentList onNavigateToHomeVisit={goToHomeVisit} school={profile.school} />;
       case 'students-counsel':
         return <CounselingPage />;
-      case 'students-resource':
+      case 'resources-link':
         return <ResourceLinkagePage />;
       case 'students-visit':
         return <HomeVisitPage openRecordId={homeVisitOpenId} onOpened={() => setHomeVisitOpenId(null)} />;
-      case 'students-service-status':
+      case 'resources-service-status':
         return <WelfareServiceStatusPage />;
 
       // 협의회
-      case 'network-meeting':
+      case 'stats-council':
         return <CouncilPage />;
-      case 'network-local':
+      case 'resources-region-pool':
         return <RegionResourcePage profile={profile} />;
 
       // 프로그램
