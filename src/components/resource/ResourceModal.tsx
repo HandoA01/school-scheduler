@@ -4,16 +4,19 @@ import Modal from '../ui/Modal';
 import ConfirmDialog from '../ui/ConfirmDialog';
 import CalendarPicker from '../ui/CalendarPicker';
 import {
-  RESOURCE_CATEGORIES, LINK_STATUS_OPTIONS, SERVICE_CATEGORY_OPTIONS,
+  RESOURCE_CATEGORIES, LINK_STATUS_OPTIONS,
   type ResourceRecord, type ResourceCategoryId, type LinkStatus, type ServiceCategory,
 } from '../../constants/resource';
 import type { Student } from '../../types';
 import { computeHouseholdQualLabel } from '../../lib/householdQual';
+import { WelfareServicePicker, type WelfareServiceCategoryGroup } from '../../pages/studentDetail/common';
 
 interface Props {
   record: ResourceRecord;
   isNew: boolean;
   students: Student[];
+  /** 학생세부 "필요 복지서비스 선택"과 같은 항목 목록 (welfareServiceItems.json) */
+  serviceGroups: WelfareServiceCategoryGroup[];
   onSave: (record: ResourceRecord) => void;
   onDelete: () => void;
   onClose: () => void;
@@ -26,9 +29,16 @@ const iS: React.CSSProperties = {
 };
 const lS: React.CSSProperties = { fontSize: 11, fontWeight: 600, color: 'var(--gray-700)', marginBottom: 6, display: 'block' };
 
-const ResourceModal: React.FC<Props> = ({ record, isNew, students, onSave, onDelete, onClose }) => {
+const ResourceModal: React.FC<Props> = ({ record, isNew, students, serviceGroups, onSave, onDelete, onClose }) => {
   const [form, setForm] = useState<ResourceRecord>(record);
   const set = <K extends keyof ResourceRecord>(key: K, value: ResourceRecord[K]) => setForm(prev => ({ ...prev, [key]: value }));
+
+  // 고른 항목이 속한 분류를 같이 저장해 둔다 (나중에 항목이 목록에서 지워져도 집계가 유지되도록).
+  // serviceCategory에는 첫 분류를 남겨 예전 버전 앱에서도 한 개는 보이게 한다.
+  const pickServices = (items: string[]) => {
+    const cats = serviceGroups.filter(g => g.items.some(i => items.includes(i))).map(g => g.label);
+    setForm(prev => ({ ...prev, serviceItems: items, serviceCategories: cats, serviceCategory: (cats[0] ?? '') as ServiceCategory }));
+  };
 
   const [searchQuery, setSearchQuery] = useState(record.name);
   const [showDropdown, setShowDropdown] = useState(false);
@@ -129,10 +139,10 @@ const ResourceModal: React.FC<Props> = ({ record, isNew, students, onSave, onDel
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 24 }}>
             <div>
               <label style={lS}>서비스 구분</label>
-              <select value={form.serviceCategory} onChange={e => set('serviceCategory', e.target.value as ServiceCategory)} style={{ ...iS, cursor: 'pointer' }}>
-                <option value=""></option>
-                {SERVICE_CATEGORY_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
-              </select>
+              <WelfareServicePicker categories={serviceGroups} tags={form.serviceItems ?? []} editable onChange={pickServices} />
+              {!form.serviceItems?.length && form.serviceCategory && (
+                <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>예전 선택: {form.serviceCategory}</span>
+              )}
             </div>
             <div>
               <label style={lS}>구분</label>

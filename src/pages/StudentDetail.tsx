@@ -779,6 +779,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
           record={addResource}
           isNew
           students={studentDirectory}
+          serviceGroups={welfareCategories}
           onSave={saveResource}
           onDelete={() => setAddResource(null)}
           onClose={() => setAddResource(null)}
