@@ -9,7 +9,8 @@ import {
 } from '../../constants/resource';
 import type { Student } from '../../types';
 import { computeHouseholdQualLabel } from '../../lib/householdQual';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, X } from 'lucide-react';
+import StudentSearchAdd, { type StudentLike } from '../student/StudentSearchAdd';
 import { WelfareServiceModal, type WelfareServiceCategoryGroup } from '../../pages/studentDetail/common';
 
 interface Props {
@@ -18,7 +19,8 @@ interface Props {
   students: Student[];
   /** 학생세부 "필요 복지서비스 선택"과 같은 항목 목록 (welfareServiceItems.json) */
   serviceGroups: WelfareServiceCategoryGroup[];
-  onSave: (record: ResourceRecord) => void;
+  /** 새로 추가할 때 함께 추가한 학생이 있으면 학생마다 1건씩 넘어온다 */
+  onSave: (records: ResourceRecord[]) => void;
   onDelete: () => void;
   onClose: () => void;
 }
@@ -69,7 +71,18 @@ const ResourceModal: React.FC<Props> = ({ record, isNew, students, serviceGroups
     setShowDropdown(false);
   };
 
-  const isDirty = JSON.stringify(form) !== JSON.stringify(record);
+  // 같은 장학금·사업을 여러 학생이 받는 경우: 내용은 한 번만 쓰고 학생마다 기록 1건씩 저장한다.
+  // 연계 여부·실적적용·학생세부 내역·인원 집계가 모두 학생 단위라 한 기록에 여러 명을 넣지 않는다.
+  const [extraStudents, setExtraStudents] = useState<StudentLike[]>([]);
+  const toRecordFor = (s: StudentLike, i: number): ResourceRecord => {
+    const full = (students.find(st => st.id === s.id) ?? s) as Student;
+    return {
+      ...form, id: `${form.id}-${i + 1}`, studentId: s.id, name: s.name,
+      grade: String(s.grade ?? ''), cls: String(s.cls ?? ''), householdQual: computeHouseholdQualLabel(full) || '',
+    };
+  };
+
+  const isDirty = JSON.stringify(form) !== JSON.stringify(record) || extraStudents.length > 0;
   const [showCloseWarn, setShowCloseWarn] = useState(false);
   const [validationAlert, setValidationAlert] = useState<string | null>(null);
   const handleSave = () => {
@@ -78,7 +91,7 @@ const ResourceModal: React.FC<Props> = ({ record, isNew, students, serviceGroups
       !form.categoryId && '구분', !form.content?.trim() && '연계 내용(사업명)',
     ].filter(Boolean);
     if (missing.length) { setValidationAlert(`${missing.join(', ')}은(는) 필수 입력입니다.`); return; }
-    onSave(form);
+    onSave([form, ...extraStudents.filter(s => s.id !== form.studentId).map(toRecordFor)]);
   };
   const handleClose = () => {
     if (isDirty) { setShowCloseWarn(true); return; }
@@ -134,6 +147,30 @@ const ResourceModal: React.FC<Props> = ({ record, isNew, students, serviceGroups
               </div>
             </div>
           </div>
+
+          {isNew && (
+            <div>
+              <label style={lS}>
+                같은 내용으로 함께 추가할 학생
+                <span style={{ fontWeight: 400, color: 'var(--text-muted)', marginLeft: 6 }}>저장하면 학생마다 1건씩 기록됩니다</span>
+              </label>
+              <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+                <div style={{ width: 260, flexShrink: 0 }}>
+                  <StudentSearchAdd students={students} placeholder="이름으로 검색"
+                    excludeIds={[form.studentId, ...extraStudents.map(s => s.id)]}
+                    onPick={s => setExtraStudents(prev => [...prev, s])} />
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, paddingTop: 4 }}>
+                  {extraStudents.map(s => (
+                    <span key={s.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '4px 10px', borderRadius: 14, background: '#e7edff', color: 'var(--program)', fontSize: 10, fontWeight: 600, whiteSpace: 'nowrap' }}>
+                      {s.name} <span style={{ fontWeight: 400, color: 'var(--text-muted)' }}>{s.grade}-{s.cls}</span>
+                      <X size={11} style={{ cursor: 'pointer' }} onClick={() => setExtraStudents(prev => prev.filter(v => v.id !== s.id))} />
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 24 }}>
             <div>

@@ -227,11 +227,12 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
     } as ResourceRecord);
   };
 
-  const saveResource = async (record: ResourceRecord) => {
+  const saveResource = async (saved: ResourceRecord[]) => {
     const uid = auth.currentUser?.uid;
     if (!uid) return;
     const all = await readData<ResourceRecord & { userId: string }>('resources.json');
-    await writeData('resources.json', [...all.filter(r => r.id !== record.id), { ...record, userId: uid }]);
+    const ids = new Set(saved.map(r => r.id));
+    await writeData('resources.json', [...all.filter(r => !ids.has(r.id)), ...saved.map(r => ({ ...r, userId: uid }))]);
     setAddResource(null);
     await load();
   };
