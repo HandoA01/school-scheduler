@@ -39,6 +39,7 @@ export interface ResourceRecord {
   content: string;
   // 지원내용
   appliedDate: string;
+  announceDate?: string;  // 발표일 (선정 결과 발표, 예전 기록에는 없음)
   linked: LinkStatus;
   linkStart: string;
   linkEnd: string;
@@ -56,6 +57,6 @@ export const EMPTY_RESOURCE_FORM =(): Omit<ResourceRecord, 'id' | 'userId'> => (
   studentId: '', grade: '', cls: '', name: '', householdQual: '',
   categoryId: 'cat-network', serviceCategory: '',
   orgName: '', content: '',
-  appliedDate: '', linked: '', linkStart: '', linkEnd: '', amount: '', note: '',
+  appliedDate: '', announceDate: '', linked: '', linkStart: '', linkEnd: '', amount: '', note: '',
   countsForPerformance: false,
 });

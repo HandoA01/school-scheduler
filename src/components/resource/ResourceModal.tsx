@@ -172,10 +172,14 @@ const ResourceModal: React.FC<Props> = ({ record, isNew, students, serviceGroups
             </div>
           )}
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 24 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: 24 }}>
             <div>
               <label style={reqS}>* 신청일</label>
               <CalendarPicker singleDate value={form.appliedDate} onChange={v => set('appliedDate', v)} style={iS} />
+            </div>
+            <div>
+              <label style={lS}>발표일</label>
+              <CalendarPicker singleDate value={form.announceDate ?? ''} onChange={v => set('announceDate', v)} style={iS} />
             </div>
             <div>
               <label style={lS}>연계 시작</label>
