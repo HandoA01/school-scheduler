@@ -76,12 +76,12 @@ const ResourceLinkagePage: React.FC = () => {
 
   const handleRowClick = (row: ResourceRecord) => setModalState({ record: row, isNew: false });
 
-  const handleSaveModal = async (record: ResourceRecord) => {
+  const handleSaveModal = async (saved: ResourceRecord[]) => {
     const uid = auth.currentUser?.uid;
     if (!uid) return;
     const all = await readData<ResourceRecord & { userId: string }>('resources.json');
-    const rest = all.filter(r => r.id !== record.id);
-    await writeData('resources.json', [...rest, { ...record, userId: uid }]);
+    const ids = new Set(saved.map(r => r.id));
+    await writeData('resources.json', [...all.filter(r => !ids.has(r.id)), ...saved.map(r => ({ ...r, userId: uid }))]);
     setModalState(null);
     await loadAll();
   };
