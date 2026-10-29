@@ -29,6 +29,8 @@ const iS: React.CSSProperties = {
   background: 'var(--surface)', boxSizing: 'border-box' as const,
 };
 const lS: React.CSSProperties = { fontSize: 11, fontWeight: 600, color: 'var(--gray-700)', marginBottom: 6, display: 'block' };
+// 필수 입력 항목 라벨 (학생명·신청일·구분·연계 내용)
+const reqS: React.CSSProperties = { ...lS, color: 'var(--danger)' };
 
 const ResourceModal: React.FC<Props> = ({ record, isNew, students, serviceGroups, onSave, onDelete, onClose }) => {
   const [form, setForm] = useState<ResourceRecord>(record);
@@ -69,6 +71,15 @@ const ResourceModal: React.FC<Props> = ({ record, isNew, students, serviceGroups
 
   const isDirty = JSON.stringify(form) !== JSON.stringify(record);
   const [showCloseWarn, setShowCloseWarn] = useState(false);
+  const [validationAlert, setValidationAlert] = useState<string | null>(null);
+  const handleSave = () => {
+    const missing = [
+      !form.name?.trim() && '학생명', !form.appliedDate && '신청일',
+      !form.categoryId && '구분', !form.content?.trim() && '연계 내용(사업명)',
+    ].filter(Boolean);
+    if (missing.length) { setValidationAlert(`${missing.join(', ')}은(는) 필수 입력입니다.`); return; }
+    onSave(form);
+  };
   const handleClose = () => {
     if (isDirty) { setShowCloseWarn(true); return; }
     onClose();
@@ -80,14 +91,14 @@ const ResourceModal: React.FC<Props> = ({ record, isNew, students, serviceGroups
       {!isNew && (
         <ActionButton variant="danger" onClick={() => setShowDeleteConfirm(true)}>삭제</ActionButton>
       )}
-      <ActionButton variant="primary" onClick={() => onSave(form)}>저장</ActionButton>
+      <ActionButton variant="primary" onClick={handleSave}>저장</ActionButton>
       <ActionButton variant="secondary" onClick={handleClose}>닫기</ActionButton>
     </>}>
         {/* 바디 */}
         <div style={{ padding: '0 28px 28px', display: 'flex', flexDirection: 'column', gap: 22 }}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 260px', gap: 24 }}>
             <div ref={searchRef} style={{ position: 'relative' }}>
-              <label style={lS}>학생명</label>
+              <label style={reqS}>* 학생명</label>
               <input value={searchQuery} onChange={e => { setSearchQuery(e.target.value); setShowDropdown(true); set('name', e.target.value); }}
                 onFocus={() => setShowDropdown(true)} placeholder="이름으로 검색" style={iS} />
               {showDropdown && results.length > 0 && (
@@ -126,7 +137,7 @@ const ResourceModal: React.FC<Props> = ({ record, isNew, students, serviceGroups
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 24 }}>
             <div>
-              <label style={lS}>신청일</label>
+              <label style={reqS}>* 신청일</label>
               <CalendarPicker singleDate value={form.appliedDate} onChange={v => set('appliedDate', v)} style={iS} />
             </div>
             <div>
@@ -156,7 +167,7 @@ const ResourceModal: React.FC<Props> = ({ record, isNew, students, serviceGroups
               )}
             </div>
             <div>
-              <label style={lS}>구분</label>
+              <label style={reqS}>* 구분</label>
               <select value={form.categoryId} onChange={e => set('categoryId', e.target.value as ResourceCategoryId)} style={{ ...iS, cursor: 'pointer' }}>
                 {RESOURCE_CATEGORIES.map(c => <option key={c.id} value={c.id}>{c.label}</option>)}
               </select>
@@ -173,7 +184,7 @@ const ResourceModal: React.FC<Props> = ({ record, isNew, students, serviceGroups
               <input value={form.orgName} onChange={e => set('orgName', e.target.value)} placeholder="입력" style={iS} />
             </div>
             <div>
-              <label style={lS}>연계 내용(사업명)</label>
+              <label style={reqS}>* 연계 내용(사업명)</label>
               <input value={form.content} onChange={e => set('content', e.target.value)} placeholder="입력" style={iS} />
             </div>
           </div>
@@ -186,6 +197,8 @@ const ResourceModal: React.FC<Props> = ({ record, isNew, students, serviceGroups
               style={{ ...iS, minHeight: 88, resize: 'none' as const, overflow: 'hidden', lineHeight: 1.5, fontFamily: 'inherit' }} />
           </div>
         </div>
+      <ConfirmDialog open={validationAlert !== null} title={isNew ? '자원연계 추가' : '자원연계 정보'} barColor="var(--program)" hideCancel confirmVariant="primary"
+        message={validationAlert ?? ''} onConfirm={() => setValidationAlert(null)} />
       <ConfirmDialog open={showCloseWarn} title={isNew ? '자원연계 추가' : '자원연계 정보'} barColor="var(--program)" confirmVariant="primary"
         message={'저장하지 않은 변경사항이 있습니다.\n닫으시겠습니까?'}
         onConfirm={() => { setShowCloseWarn(false); onClose(); }}
