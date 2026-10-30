@@ -13,12 +13,12 @@ export const C_ALT    = '#f0f4ff';
 
 export const thS = (extra?: React.CSSProperties): React.CSSProperties => ({
   border: `1px solid ${C_BORDER}`, padding: '5px 7px', background: C_HEADER,
-  fontSize: 9, fontWeight: 600, textAlign: 'center', whiteSpace: 'pre-line',
+  fontSize: 10, fontWeight: 600, textAlign: 'center', whiteSpace: 'pre-line',
   verticalAlign: 'middle', lineHeight: 1.4, ...extra,
 });
 
 export const tdS = (extra?: React.CSSProperties): React.CSSProperties => ({
-  border: `1px solid ${C_BORDER}`, padding: '4px 6px', fontSize: 9,
+  border: `1px solid ${C_BORDER}`, padding: '4px 6px', fontSize: 10,
   textAlign: 'center', verticalAlign: 'middle', height: 38, ...extra,
 });
 
@@ -31,7 +31,7 @@ export const EmptyTd: React.FC<{ h?: number }> = ({ h = 38 }) => (
 export const SectionTitle: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <div style={{ display: 'flex', alignItems: 'center', gap: 7, margin: '22px 0 8px' }}>
     <span style={{ width: 4, height: 18, background: 'var(--primary)', display: 'inline-block', borderRadius: 2 }} />
-    <span style={{ fontSize: 12, fontWeight: 700 }}>{children}</span>
+    <span style={{ fontSize: 13, fontWeight: 700 }}>{children}</span>
   </div>
 );
 

@@ -40,17 +40,17 @@ const GRID_COLS = `${LABEL_W}px minmax(0,1fr) ${LABEL_W}px minmax(0,1fr)`;
 const labelBox: React.CSSProperties = {
   background: 'var(--surface-th)', border: '1px solid var(--border)', borderRadius: 8,
   display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-  fontSize: 9, fontWeight: 600, color: 'var(--text)', padding: '9px 6px', textAlign: 'center', lineHeight: 1.3,
+  fontSize: 10, fontWeight: 600, color: 'var(--text)', padding: '9px 6px', textAlign: 'center', lineHeight: 1.3,
 };
 const boxS: React.CSSProperties = {
   ...inputS, borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface)',
-  fontSize: 9, padding: '9px 12px', width: '100%', outline: 'none', fontFamily: 'inherit',
+  fontSize: 10, padding: '9px 12px', width: '100%', outline: 'none', fontFamily: 'inherit',
 };
 
 const Label: React.FC<{ children: React.ReactNode; sub?: string }> = ({ children, sub }) => (
   <div style={labelBox}>
     <span>{children}</span>
-    {sub && <span style={{ fontSize: 8, fontWeight: 400, color: 'var(--text-muted)' }}>{sub}</span>}
+    {sub && <span style={{ fontSize: 9, fontWeight: 400, color: 'var(--text-muted)' }}>{sub}</span>}
   </div>
 );
 
@@ -67,7 +67,7 @@ const StudentBox: React.FC<{ text: string }> = ({ text }) => (
   <div title={text} style={{ ...boxS, textAlign: 'right', fontWeight: 600, background: 'var(--surface-2)',
     color: text ? 'var(--text)' : 'var(--text-muted)', display: 'flex', alignItems: 'center', justifyContent: 'flex-end',
     // 한 줄에 구분·관련학생이 같이 들어가는 자리도 있어 줄바꿈 대신 말줄임으로 처리한다
-    whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', padding: '9px 8px', fontSize: 8.5 }}>
+    whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', padding: '9px 8px', fontSize: 9.5 }}>
     {text || '학생 정보 없음'}
   </div>
 );
@@ -138,15 +138,15 @@ export const ParticipantPanel: React.FC<{
   return (
     <div style={{ ...cardS, gap: 12 }}>
       <div>
-        <div style={{ fontSize: 10, fontWeight: 700 }}>참여자 목록</div>
-        <div style={{ fontSize: 8, color: 'var(--text-muted)', marginTop: 2 }}>대상 {studentIds.length}명 · 일반 {adults.length}명</div>
+        <div style={{ fontSize: 11, fontWeight: 700 }}>참여자 목록</div>
+        <div style={{ fontSize: 9, color: 'var(--text-muted)', marginTop: 2 }}>대상 {studentIds.length}명 · 일반 {adults.length}명</div>
       </div>
 
       <div style={{ display: 'flex', background: 'var(--surface-th)', borderRadius: 8, padding: 3 }}>
         {(['학생', '성인'] as const).map(t => (
           <button key={t} onClick={() => setTab(t)}
             style={{ flex: 1, padding: '7px 0', borderRadius: 6, border: 'none', cursor: 'pointer', fontFamily: 'inherit',
-              fontSize: 9, fontWeight: 700, background: tab === t ? 'var(--surface)' : 'transparent', color: tab === t ? 'var(--text)' : 'var(--text-muted)' }}>
+              fontSize: 10, fontWeight: 700, background: tab === t ? 'var(--surface)' : 'transparent', color: tab === t ? 'var(--text)' : 'var(--text-muted)' }}>
             {t}
           </button>
         ))}
@@ -158,9 +158,9 @@ export const ParticipantPanel: React.FC<{
             onPick={s => addStudent(s.id)} onCreated={onStudentCreated} disabled={!editMode} placeholder="이름 검색..." />
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             {selected.length === 0 ? (
-              <div style={{ fontSize: 9, color: 'var(--text-muted)', textAlign: 'center', padding: '20px 0' }}>참여 학생을 검색해서 추가하세요.</div>
+              <div style={{ fontSize: 10, color: 'var(--text-muted)', textAlign: 'center', padding: '20px 0' }}>참여 학생을 검색해서 추가하세요.</div>
             ) : selected.map(s => (
-              <div key={s.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '6px 10px', background: 'var(--surface-2)', borderRadius: 8, fontSize: 9 }}>
+              <div key={s.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '6px 10px', background: 'var(--surface-2)', borderRadius: 8, fontSize: 10 }}>
                 <span>{s.name} ({s.grade}학년 {s.cls}반)</span>
                 {editMode && <RemoveButton onClick={() => removeStudent(s.id)} />}
               </div>
@@ -173,14 +173,14 @@ export const ParticipantPanel: React.FC<{
             <input value={adultInput} onChange={e => setAdultInput(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter') addAdult(); }}
               disabled={!editMode} placeholder="이름 입력 후 추가"
-              style={{ ...inputS, background: 'var(--surface-th)', border: '1px solid var(--surface-th)', fontSize: 10, flex: 1 }} />
+              style={{ ...inputS, background: 'var(--surface-th)', border: '1px solid var(--surface-th)', fontSize: 11, flex: 1 }} />
             <ActionButton variant="primary" onClick={addAdult}>추가</ActionButton>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             {adults.length === 0 ? (
-              <div style={{ fontSize: 9, color: 'var(--text-muted)', textAlign: 'center', padding: '20px 0' }}>참여 성인을 입력해서 추가하세요.</div>
+              <div style={{ fontSize: 10, color: 'var(--text-muted)', textAlign: 'center', padding: '20px 0' }}>참여 성인을 입력해서 추가하세요.</div>
             ) : adults.map((name, i) => (
-              <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '6px 10px', background: 'var(--surface-2)', borderRadius: 8, fontSize: 9 }}>
+              <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '6px 10px', background: 'var(--surface-2)', borderRadius: 8, fontSize: 10 }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
                   <span style={{ width: 24, height: 24, borderRadius: '50%', background: '#9EB3C8', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                     <User size={13} color="#fff" />
@@ -268,7 +268,7 @@ export const CaseConfFormCard: React.FC<{
           <div style={{ display: 'flex', gap: GAP, minWidth: 0 }}>
             {/* 구분 값("교내 사례회의")이 잘리지 않을 만큼은 고정폭을 주고, 남는 자리를 학생칸이 쓴다 */}
             <div style={{ width: 96, flexShrink: 0 }}><Select value={kind} onChange={changeKind} options={CONF_KINDS} disabled={!editMode} /></div>
-            <div style={{ ...labelBox, width: 62, flexShrink: 0, padding: '9px 2px', fontSize: 8 }}>관련 학생</div>
+            <div style={{ ...labelBox, width: 62, flexShrink: 0, padding: '9px 2px', fontSize: 9 }}>관련 학생</div>
             <div style={{ flex: 1, minWidth: 0 }}><StudentBox text={studentLabelShort} /></div>
           </div>
         ) : (
@@ -309,7 +309,7 @@ export const CaseConfFormCard: React.FC<{
         {/* 추가 입력 - 라벨은 두 줄에 걸치고, 오른쪽 라벨은 위 줄들과 같은 세로선을 쓴다 */}
         <div style={{ ...labelBox, gridRow: 'span 2' }}>
           <span>추가 입력</span>
-          <span style={{ fontSize: 8, fontWeight: 400, color: 'var(--text-muted)' }}>(선택입력사항)</span>
+          <span style={{ fontSize: 9, fontWeight: 400, color: 'var(--text-muted)' }}>(선택입력사항)</span>
         </div>
         <div style={{ display: 'flex', gap: GAP, minWidth: 0 }}>
           <div style={{ ...labelBox, width: 96, flexShrink: 0 }}>{meeting ? '관련 공문' : hostLabel}</div>
@@ -326,12 +326,12 @@ export const CaseConfFormCard: React.FC<{
 
       {/* 첨부 - 아직 미연결 */}
       <div style={{ border: '1.5px dashed var(--border-strong)', borderRadius: 10, padding: '16px 0', textAlign: 'center', background: '#FBFCFE', cursor: 'not-allowed', marginTop: 4, opacity: 0.6 }}>
-        <div style={{ fontSize: 12, color: '#9aa3b2', lineHeight: 1 }}>⬆</div>
-        <div style={{ fontSize: 9, color: 'var(--text)', marginTop: 5 }}>첨부는 추후 지원 예정입니다</div>
+        <div style={{ fontSize: 13, color: '#9aa3b2', lineHeight: 1 }}>⬆</div>
+        <div style={{ fontSize: 10, color: 'var(--text)', marginTop: 5 }}>첨부는 추후 지원 예정입니다</div>
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 10, marginTop: 4 }}>
-        {error && <span style={{ fontSize: 8.5, color: 'var(--danger)' }}>{error}</span>}
+        {error && <span style={{ fontSize: 9.5, color: 'var(--danger)' }}>{error}</span>}
         <ActionButton variant="primary" onClick={handleSave} disabled={saving || !editMode}>{saving ? '저장 중...' : '저장'}</ActionButton>
       </div>
     </div>

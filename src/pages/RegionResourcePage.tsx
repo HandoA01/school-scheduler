@@ -26,15 +26,15 @@ interface Props {
 
 const statTh: React.CSSProperties = {
   padding: '8px 12px', background: 'var(--surface-th)', border: '1px solid var(--border)',
-  fontSize: 10, color: 'var(--text-muted)', fontWeight: 500, textAlign: 'center',
+  fontSize: 11, color: 'var(--text-muted)', fontWeight: 500, textAlign: 'center',
 };
 const statTd: React.CSSProperties = {
   padding: '8px 12px', border: '1px solid var(--border)',
-  fontSize: 10, textAlign: 'center', color: 'var(--text)', fontWeight: 700, background: 'var(--surface)',
+  fontSize: 11, textAlign: 'center', color: 'var(--text)', fontWeight: 700, background: 'var(--surface)',
 };
 const inputS: React.CSSProperties = {
   padding: '6px 10px', border: '1px solid var(--border)', borderRadius: 7,
-  fontSize: 13, fontFamily: 'inherit', outline: 'none', color: 'var(--text)',
+  fontSize: 14, fontFamily: 'inherit', outline: 'none', color: 'var(--text)',
 };
 
 const RegionResourcePage: React.FC<Props> = ({ profile }) => {
@@ -197,7 +197,7 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
     return (
       <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
         <PageTitle title="[공유] 지역자원 풀(Pool)" breadcrumb={['자원관리', '[공유] 지역자원 풀(Pool)']} />
-        <div style={{ marginTop: 40, textAlign: 'center', color: 'var(--text-muted)', fontSize: 14 }}>
+        <div style={{ marginTop: 40, textAlign: 'center', color: 'var(--text-muted)', fontSize: 15 }}>
           내 프로필에 지역 정보(도/시)가 없어 지역 공유자원을 불러올 수 없습니다. 설정 화면에서 지역을 입력해주세요.
         </div>
       </div>
@@ -217,7 +217,7 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
         <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)', padding: '12px 14px 16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
             <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
-            <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>{year}년도 지역 자원</span>
+            <span style={{ fontSize: 17, fontWeight: 700, color: 'var(--text)' }}>{year}년도 지역 자원</span>
           </div>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
@@ -252,7 +252,7 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
               <LabelBox>소재지</LabelBox>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                 {districts.length === 0 ? (
-                  <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>등록된 소재지가 없습니다</span>
+                  <span style={{ fontSize: 14, color: 'var(--text-muted)' }}>등록된 소재지가 없습니다</span>
                 ) : districts.map(gu => (
                   <CheckBtn key={gu} active={!excludedDistricts.has(gu)} onClick={() => toggleDistrict(gu)}>{gu}</CheckBtn>
                 ))}
@@ -261,16 +261,16 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <LabelBox>세부검색</LabelBox>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1, flexWrap: 'wrap' }}>
-                <span style={{ fontSize: 10, color: 'var(--text-muted)', flexShrink: 0 }}>기관명</span>
+                <span style={{ fontSize: 11, color: 'var(--text-muted)', flexShrink: 0 }}>기관명</span>
                 <div style={{ width: 150, flexShrink: 0 }}><SearchInput value={orgQuery} onChange={setOrgQuery} /></div>
-                <span style={{ fontSize: 10, color: 'var(--text-muted)', flexShrink: 0 }}>입력자</span>
+                <span style={{ fontSize: 11, color: 'var(--text-muted)', flexShrink: 0 }}>입력자</span>
                 <div style={{ width: 120, flexShrink: 0 }}><SearchInput value={authorQuery} onChange={setAuthorQuery} /></div>
-                <span style={{ fontSize: 10, color: 'var(--text-muted)', flexShrink: 0 }}>기록일</span>
+                <span style={{ fontSize: 11, color: 'var(--text-muted)', flexShrink: 0 }}>기록일</span>
                 <RangePicker light align="left" dateRange={rangeForPicker}
                   onChange={setDateRange} open={datePickerOpen} onToggle={() => setDatePickerOpen(o => !o)} />
                 {dateRange && (
                   <button onClick={() => setDateRange(null)}
-                    style={{ ...inputS, cursor: 'pointer', flexShrink: 0, fontSize: 13 }}>전체</button>
+                    style={{ ...inputS, cursor: 'pointer', flexShrink: 0, fontSize: 14 }}>전체</button>
                 )}
               </div>
             </div>
@@ -279,7 +279,7 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
       </div>
 
       {loading ? (
-        <div style={{ textAlign: 'center', color: 'var(--text-muted)', fontSize: 14, padding: '40px 0' }}>불러오는 중...</div>
+        <div style={{ textAlign: 'center', color: 'var(--text-muted)', fontSize: 15, padding: '40px 0' }}>불러오는 중...</div>
       ) : (
         <RegionResourceTable
           rows={filtered}

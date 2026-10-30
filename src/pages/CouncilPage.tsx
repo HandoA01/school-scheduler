@@ -196,11 +196,11 @@ const CouncilPage: React.FC = () => {
                       <tr key={r.id} onClick={() => openEdit(r)} style={{ cursor: 'pointer', background: selected.id === r.id ? '#F5F8FF' : undefined }}>
                         <td style={listTd}>{shortDate(r.date)}</td>
                         <td style={listTd}>
-                          <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 10, fontSize: 8, fontWeight: 600, background: majorColor.color, color: 'var(--on-primary)' }}>{r.majorCategory}</span>
+                          <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 10, fontSize: 9, fontWeight: 600, background: majorColor.color, color: 'var(--on-primary)' }}>{r.majorCategory}</span>
                         </td>
                         <td style={listTd}>
                           {r.minorCategory && (
-                            <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 10, fontSize: 8, fontWeight: 600, background: 'var(--surface)', border: `1px solid ${majorColor.color}`, color: majorColor.color }}>
+                            <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 10, fontSize: 9, fontWeight: 600, background: 'var(--surface)', border: `1px solid ${majorColor.color}`, color: majorColor.color }}>
                               {COUNCIL_MIDDLE_SHORT[r.minorCategory] ?? r.minorCategory}
                             </span>
                           )}

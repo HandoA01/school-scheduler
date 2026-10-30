@@ -31,7 +31,7 @@ interface Props {
 const thBase: React.CSSProperties = {
   padding: '5px 4px', background: 'var(--surface-th)', color: 'var(--text-muted)',
   border: '1px solid var(--border)', textAlign: 'center', fontWeight: 500,
-  fontSize: 9, whiteSpace: 'pre-line', verticalAlign: 'middle',
+  fontSize: 10, whiteSpace: 'pre-line', verticalAlign: 'middle',
 };
 const COL_WIDTHS: Record<string, number> = {
   seq: 46, grade: 52, cls: 48, num: 56, name: 76, gender: 52,
@@ -44,7 +44,7 @@ const GROUP_COL_WIDTH = 34;
 
 const tdBase: React.CSSProperties = {
   padding: '4px 3px', border: '1px solid var(--border)',
-  textAlign: 'center', fontSize: 9, color: 'var(--text)',
+  textAlign: 'center', fontSize: 10, color: 'var(--text)',
   verticalAlign: 'middle',
 };
 
@@ -85,7 +85,7 @@ function renderCell(
 
   if (typeof val === 'boolean') {
     return (
-      <span style={{ color: 'var(--text)', fontSize: 12, userSelect: 'none' }}>
+      <span style={{ color: 'var(--text)', fontSize: 13, userSelect: 'none' }}>
         {val ? 'O' : ''}
       </span>
     );
@@ -98,7 +98,7 @@ function renderCell(
         onChange={e => onChange(key, e.target.value)}
         onClick={e => e.stopPropagation()}
         style={{ width: '100%', border: 'none', background: 'var(--primary-tint)',
-          textAlign: 'center', fontSize: 9, color: 'var(--text)', padding: '1px 2px', cursor: 'pointer' }}
+          textAlign: 'center', fontSize: 10, color: 'var(--text)', padding: '1px 2px', cursor: 'pointer' }}
       >
         <option value="">선택</option>
         {HOUSEHOLD_QUAL_EDIT_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
@@ -113,7 +113,7 @@ function renderCell(
         onChange={e => onChange(key, e.target.value)}
         onClick={e => e.stopPropagation()}
         style={{ width: '100%', border: 'none', background: 'var(--primary-tint)',
-          textAlign: 'center', fontSize: 9, color: 'var(--text)', padding: '1px 2px',
+          textAlign: 'center', fontSize: 10, color: 'var(--text)', padding: '1px 2px',
           minWidth: 30 }}
       />
     );
@@ -143,7 +143,7 @@ function renderCell(
     return (
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 3, justifyContent: 'center' }}>
         {matched.map(opt => (
-          <span key={opt.key} title={opt.label} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: '1px 6px', borderRadius: 4, fontSize: 8, fontWeight: 800, color: opt.filterColor, background: opt.filterBg, whiteSpace: 'nowrap' }}>
+          <span key={opt.key} title={opt.label} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: '1px 6px', borderRadius: 4, fontSize: 9, fontWeight: 800, color: opt.filterColor, background: opt.filterBg, whiteSpace: 'nowrap' }}>
             {opt.badge}
           </span>
         ))}
@@ -216,7 +216,7 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
   return (
     <div id="student-print-area">
       <div style={{ overflow: 'hidden', paddingRight: scrollbarW }}>
-        <table style={{ borderCollapse: 'separate', borderSpacing: 0, fontSize: 9, tableLayout: 'fixed', width: '100%' }}>
+        <table style={{ borderCollapse: 'separate', borderSpacing: 0, fontSize: 10, tableLayout: 'fixed', width: '100%' }}>
           {colgroupEl}
           <thead>
             <tr>
@@ -251,7 +251,7 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
         </table>
       </div>
       <div id="student-table-body-scroll" ref={bodyScrollRef} style={{ overflow: 'auto', maxHeight: '81vh' }}>
-      <table key={tableKey} style={{ borderCollapse: 'separate', borderSpacing: 0, fontSize: 9, tableLayout: 'fixed', width: '100%' }}>
+      <table key={tableKey} style={{ borderCollapse: 'separate', borderSpacing: 0, fontSize: 10, tableLayout: 'fixed', width: '100%' }}>
         {colgroupEl}
         <tbody>
           {displayData.length === 0 ? (
@@ -301,7 +301,7 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
                               top: '110%', zIndex: 200, background: 'var(--surface)',
                               border: '1px solid #ccc', borderRadius: 6,
                               padding: '8px 14px', whiteSpace: 'nowrap',
-                              fontSize: 10, lineHeight: 1.7,
+                              fontSize: 11, lineHeight: 1.7,
                               boxShadow: '0 2px 10px rgba(0,0,0,0.15)',
                             }}>
                               동명이인이 존재합니다.<br />

@@ -20,6 +20,7 @@ import { useScheduleStore } from "./store/scheduleStore";
 import { useNavGuard, isNavBlocked } from "./store/navGuardStore";
 import ConfirmDialog from "./components/ui/ConfirmDialog";
 import { useZoomControl } from "./hooks/useZoomControl";
+import { useSchoolStore } from "./store/schoolStore";
 import "./store/uiModeStore";
 import { useTheme } from "./store/themeStore";
 import TopHeader from "./components/bright/TopHeader";
@@ -44,6 +45,8 @@ function App() {
   const [loading, setLoading]       = useState(true);
   const [activePage, setActivePage] = useState('home');
   const [profile, setProfile]       = useState<UserProfile | null>(null);
+  // 학년 선택지(초등 6 / 중·고 3)를 쓰는 모든 화면이 같은 학교 정보를 보도록 저장소에 반영
+  useEffect(() => { useSchoolStore.getState().setSchool(profile?.school ?? ''); }, [profile?.school]);
   const [homeVisitOpenId, setHomeVisitOpenId] = useState<string | null>(null);
   const goToHomeVisit = (recordId: string) => { setHomeVisitOpenId(recordId); setActivePage('students-visit'); };
 
@@ -103,9 +106,9 @@ function App() {
   if (!profile || !profile.approved) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100vh', gap: 16, fontFamily: 'Noto Sans KR, sans-serif' }}>
-        <h2 style={{ fontSize: 20, fontWeight: 700 }}>승인 대기 중</h2>
+        <h2 style={{ fontSize: 21, fontWeight: 700 }}>승인 대기 중</h2>
         <p style={{ color: '#868e96' }}>관리자의 승인을 기다리고 있습니다.</p>
-        <button onClick={handleLogout} style={{ marginTop: 8, padding: '10px 24px', background: 'var(--primary)', color: 'var(--on-primary)', border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
+        <button onClick={handleLogout} style={{ marginTop: 8, padding: '10px 24px', background: 'var(--primary)', color: 'var(--on-primary)', border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>
           로그아웃
         </button>
       </div>

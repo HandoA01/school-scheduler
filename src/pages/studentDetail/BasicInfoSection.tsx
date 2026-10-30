@@ -1,3 +1,4 @@
+import { useGradeCount } from '../../store/schoolStore';
 import React from 'react';
 import { ChevronDown } from 'lucide-react';
 import RemoveButton from '../../components/ui/RemoveButton';
@@ -12,7 +13,7 @@ import {
 
 // ─── 기본정보 탭 전용 스타일 ───────────────────────────────────────────────────
 
-const textareaS: React.CSSProperties = { ...inputS, width: '100%', minHeight: 40, resize: 'vertical', lineHeight: 1.4, fontSize: 9.5 };
+const textareaS: React.CSSProperties = { ...inputS, width: '100%', minHeight: 40, resize: 'vertical', lineHeight: 1.4, fontSize: 10.5 };
 const TITLE_H = 20;
 const SUB_H = 15;
 // 머리글은 가로쓰기. 두 줄까지 들어가는 높이만 준다(예: 특수\n교육)
@@ -31,7 +32,7 @@ const thVFull: React.CSSProperties = { ...thV, height: 'auto', minHeight: TITLE_
 const thV2Full: React.CSSProperties = { ...thV2, height: 'auto', minHeight: TITLE_H + HEADER_H_TALL };
 // 학년도/학년·반·번호/담임교사/가구자격 표 - 내용 크기 표라 가로 패딩을 넉넉히
 const thGrade: React.CSSProperties = { ...thL, padding: '5px 12px' };
-const tdGrade: React.CSSProperties = { ...tdL, padding: '5px 12px' };
+const tdGrade: React.CSSProperties = { ...tdL, padding: '5px 12px', whiteSpace: 'nowrap' };
 // 학교장(담임) 추천으로 올릴 때 필요한 증빙자료 - 학교장(담임) 칸에 마우스를 가까이 가져가면 보인다
 const SCHOOL_HEAD_PROOF = '[증빙자료]\n- 학교장(담임) 추천서\n- 객관적 증빙 자료\n- 보호자 신청서 및 동의서';
 
@@ -65,7 +66,7 @@ const ROLE_META: Record<string, { label: string; bg: string; color: string }> = 
   '':     { label: '해당없음',   bg: 'var(--surface)',    color: 'var(--text-muted)' },
 };
 
-const Req: React.FC = () => <span style={{ color: '#e11d48', fontSize: 10, fontWeight: 700, marginRight: 3 }}>*</span>;
+const Req: React.FC = () => <span style={{ color: '#e11d48', fontSize: 11, fontWeight: 700, marginRight: 3 }}>*</span>;
 
 const formatBirthDate = (v: string) => {
   const d = v.replace(/\D/g, '').slice(0, 8);
@@ -140,6 +141,7 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
   // 묶음 구분 없이 한 표로 보여주므로 열만 이어 붙이고, 설명(?)은 묶음에 달려 있던 것을 쓴다
   const familyTypeCols = familyTypeGroups.flatMap(g => g.cols);
   const familyTypeTooltip = familyTypeGroups.find(g => g.tooltip);
+  const gradeCount = useGradeCount();
   const age = cur.birthDate ? (new Date().getFullYear() - Number(cur.birthDate.slice(0, 4)) + 1) : null;
 
   // 항상 편집 가능한 항목용 헬퍼
@@ -172,7 +174,7 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
               style={{
                 WebkitAppearance: 'none', MozAppearance: 'none', appearance: 'none',
                 border: 'none', outline: 'none', padding: '3px 20px 3px 26px', minWidth: 130,
-                fontSize: 8, fontWeight: 700, textAlign: 'center', fontFamily: 'inherit', cursor: 'pointer',
+                fontSize: 9, fontWeight: 700, textAlign: 'center', fontFamily: 'inherit', cursor: 'pointer',
                 background: roleMeta.bg, color: roleMeta.color,
               }}>
               {ROLE_DROPDOWN_OPTIONS.map(v => <option key={v} value={v} style={{ background: 'var(--surface)', color: 'var(--text)' }}>{ROLE_META[v].label}</option>)}
@@ -183,78 +185,76 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
       }>기본정보 영역</CardTitle>
 
       <div style={{ border: '1px solid var(--border)', borderRadius: 10, padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <div style={{ display: 'flex', gap: 14 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px 14px' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4, justifyContent: 'center', minWidth: 100, flexShrink: 0 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 {editMode ? (
                   <>
                     <Req />
                     <input value={cur.name} onChange={e => setField('name', e.target.value)} placeholder="이름"
-                      style={{ ...inputS, fontSize: 14, fontWeight: 800, width: 90, padding: '3px 6px' }} />
+                      style={{ ...inputS, fontSize: 15, fontWeight: 800, width: 90, padding: '3px 6px' }} />
                     {isNew && (
                       <>
                         <Req />
                         <select value={cur.currentGrade ?? 1} onChange={e => handleGradeChange(Number(e.target.value))}
-                          style={{ ...inputS, fontSize: 9, width: 62, padding: '3px 4px' }}>
-                          {[1, 2, 3].map(n => <option key={n} value={n}>{n}학년</option>)}
+                          style={{ ...inputS, fontSize: 10, width: 62, padding: '3px 4px' }}>
+                          {Array.from({ length: gradeCount }, (_, i) => i + 1).map(n => <option key={n} value={n}>{n}학년</option>)}
                         </select>
                       </>
                     )}
                   </>
                 ) : (
-                  <span style={{ fontSize: 16, fontWeight: 800 }}>{cur.name}</span>
+                  <span style={{ fontSize: 17, fontWeight: 800 }}>{cur.name}</span>
                 )}
                 {editMode ? (
                   <select value={ENROLL_STATUS_META[curEnrollStatus] ? curEnrollStatus : '재학'}
                     onChange={e => { const v = e.target.value as typeof curEnrollStatus; setField('enrollStatus', v); setField('enrolled', v === '재학'); }}
-                    style={{ padding: '2px 6px', borderRadius: 6, fontSize: 8, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', border: `1px solid ${enrollMeta.color}`, background: enrollMeta.bg, color: enrollMeta.color }}>
+                    style={{ padding: '2px 6px', borderRadius: 6, fontSize: 9, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', border: `1px solid ${enrollMeta.color}`, background: enrollMeta.bg, color: enrollMeta.color }}>
                     {(['재학', '전학', '유예', '졸업'] as const).map(s => <option key={s} value={s}>{s}</option>)}
                   </select>
                 ) : (
-                  <span style={{ padding: '2px 9px', borderRadius: 6, fontSize: 8, fontWeight: 700, background: enrollMeta.bg, color: enrollMeta.color }}>{curEnrollStatus}</span>
+                  <span style={{ padding: '2px 9px', borderRadius: 6, fontSize: 9, fontWeight: 700, background: enrollMeta.bg, color: enrollMeta.color }}>{curEnrollStatus}</span>
                 )}
               </div>
               {editMode ? (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
                   <Req />
                   <select value={cur.gender ?? '남'} onChange={e => setField('gender', e.target.value as FullStudent['gender'])}
-                    style={{ ...inputS, padding: '2px 4px', fontSize: 8, width: 48 }}>
+                    style={{ ...inputS, padding: '2px 4px', fontSize: 9, width: 48 }}>
                     <option value="남">남</option>
                     <option value="여">여</option>
                   </select>
                   <input value={cur.birthDate ?? ''} onChange={e => setField('birthDate', formatBirthDate(e.target.value))} placeholder="생년월일(0000-00-00)"
-                    style={{ ...inputS, padding: '2px 6px', fontSize: 8, width: 108 }} maxLength={10} />
+                    style={{ ...inputS, padding: '2px 6px', fontSize: 9, width: 108 }} maxLength={10} />
                 </div>
               ) : (
-                <span style={{ fontSize: 8, color: 'var(--text-muted)' }}>{cur.gender} · {age !== null ? `${age}세` : '나이 미상'}{cur.birthDate ? `(${cur.birthDate})` : ''}</span>
+                <span style={{ fontSize: 9, color: 'var(--text-muted)' }}>{cur.gender} · {age !== null ? `${age}세` : '나이 미상'}{cur.birthDate ? `(${cur.birthDate})` : ''}</span>
               )}
               <div style={{ height: 8 }} />
               <SiblingPicker refs={detail.siblingRefs} editable={editMode} students={studentDirectory} selfId={studentId ?? ''} onChange={t => setDetail('siblingRefs', t)} />
             </div>
 
-            <div style={{ width: 1, background: 'var(--border)', flexShrink: 0 }} />
-
-            <div style={{ display: 'flex', flexWrap: 'nowrap', alignItems: 'flex-start', gap: 14, flexShrink: 0, whiteSpace: 'nowrap' }}>
+            <div style={{ display: 'flex', flexWrap: 'nowrap', alignItems: 'flex-start', gap: 14, flexShrink: 0, whiteSpace: 'nowrap', borderLeft: '1px solid var(--border)', paddingLeft: 14 }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <div style={{ fontSize: 8, color: 'var(--text-muted)' }}>가구자격</div>
-                <div style={{ fontSize: 11, fontWeight: 700 }}>{computedHouseholdQual}</div>
-                {cur.incomeRatio && <div style={{ fontSize: 8, fontWeight: 700, color: 'var(--text)' }}>({cur.incomeRatio}%)</div>}
+                <div style={{ fontSize: 9, color: 'var(--text-muted)' }}>가구자격</div>
+                <div style={{ fontSize: 12, fontWeight: 700 }}>{computedHouseholdQual}</div>
+                {cur.incomeRatio && <div style={{ fontSize: 9, fontWeight: 700, color: 'var(--text)' }}>({cur.incomeRatio}%)</div>}
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <div style={{ fontSize: 8, color: 'var(--text-muted)' }}>가정유형</div>
-                <div style={{ fontSize: 11, fontWeight: 700 }}>{computedFamilyType}</div>
+                <div style={{ fontSize: 9, color: 'var(--text-muted)' }}>가정유형</div>
+                <div style={{ fontSize: 12, fontWeight: 700 }}>{computedFamilyType}</div>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <div style={{ fontSize: 8, color: 'var(--text-muted)' }}>주양육자</div>
-                <div style={{ fontSize: 11, fontWeight: 700 }}>{computedGuardianRelation}</div>
+                <div style={{ fontSize: 9, color: 'var(--text-muted)' }}>주양육자</div>
+                <div style={{ fontSize: 12, fontWeight: 700 }}>{computedGuardianRelation}</div>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <div style={{ fontSize: 8, color: 'var(--text-muted)' }}>참여P/G</div>
-                <div style={{ fontSize: 11, fontWeight: 700 }}>{autoProgramCount}개</div>
+                <div style={{ fontSize: 9, color: 'var(--text-muted)' }}>참여P/G</div>
+                <div style={{ fontSize: 12, fontWeight: 700 }}>{autoProgramCount}개</div>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <div style={{ fontSize: 8, color: 'var(--text-muted)' }}>장학금</div>
-                <div style={{ fontSize: 11, fontWeight: 700 }}>{autoScholarshipCount}회</div>
+                <div style={{ fontSize: 9, color: 'var(--text-muted)' }}>장학금</div>
+                <div style={{ fontSize: 12, fontWeight: 700 }}>{autoScholarshipCount}회</div>
               </div>
             </div>
 
@@ -292,10 +292,10 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
                                 }
                               }
                             }}
-                              placeholder="반" style={{ ...inputS, width: 26, textAlign: 'center', padding: '4px 2px', fontSize: 8.5, borderRadius: 0 }} />
+                              placeholder="반" style={{ ...inputS, width: 26, textAlign: 'center', padding: '4px 2px', fontSize: 9.5, borderRadius: 0 }} />
                             -
                             <input value={row.number ?? ''} onChange={e => setGradeField(g, 'number', e.target.value === '' ? null : Number(e.target.value))}
-                              placeholder="번호" style={{ ...inputS, width: 30, textAlign: 'center', padding: '4px 2px', fontSize: 8.5, borderRadius: 0 }} />
+                              placeholder="번호" style={{ ...inputS, width: 30, textAlign: 'center', padding: '4px 2px', fontSize: 9.5, borderRadius: 0 }} />
                           </div>
                         ) : `${g}-${row.class ?? '—'}-${row.number ?? '—'}`}
                       </td>
@@ -309,13 +309,13 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
               </tbody>
             </table>
             {editMode && (() => {
-              const missing = [1, 2, 3].filter(n => !gradeNums.includes(n));
+              const missing = Array.from({ length: gradeCount }, (_, i) => i + 1).filter(n => !gradeNums.includes(n));
               if (missing.length === 0) return null;
               return (
                 <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
                   {missing.map(n => (
                     <button key={n} type="button" onClick={() => setGradeField(n, 'teacher', gradeData[n]?.teacher ?? '')}
-                      style={{ padding: '3px 8px', border: '1px dashed var(--border)', borderRadius: 6, background: 'var(--surface)', color: 'var(--text-muted)', fontSize: 8, cursor: 'pointer', fontFamily: 'inherit' }}>
+                      style={{ padding: '3px 8px', border: '1px dashed var(--border)', borderRadius: 6, background: 'var(--surface)', color: 'var(--text-muted)', fontSize: 9, cursor: 'pointer', fontFamily: 'inherit' }}>
                       + {n}학년 추가
                     </button>
                   ))}
@@ -326,13 +326,13 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
           </div>
 
           {editMode && (
-            <div style={{ fontSize: 8, color: 'var(--text-muted)' }}>가구자격/가정유형은 아래 표 체크값, 주양육자는 가족 영역 가족관계 표 체크값, 참여P/G·장학금은 자동 집계됩니다</div>
+            <div style={{ fontSize: 9, color: 'var(--text-muted)' }}>가구자격/가정유형은 아래 표 체크값, 주양육자는 가족 영역 가족관계 표 체크값, 참여P/G·장학금은 자동 집계됩니다</div>
           )}
 
           <div style={{ height: 1, background: 'var(--border)' }} />
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span style={{ fontSize: 8, fontWeight: 700, flexShrink: 0 }}>필요 복지서비스</span>
+            <span style={{ fontSize: 9, fontWeight: 700, flexShrink: 0 }}>필요 복지서비스</span>
             <WelfareServicePicker categories={welfareCategories} tags={detail.welfareServices} editable onChange={t => detailPatch({ welfareServices: t, assessNeededSupport: t })} />
           </div>
       </div>
@@ -360,12 +360,12 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div style={{ display: 'flex', gap: 10, alignItems: 'stretch' }}>
         <div style={{ flex: 10, minWidth: 0 }}>
-          <div style={{ fontSize: 10, fontWeight: 700, marginBottom: 0, display: 'flex', alignItems: 'center', gap: 4 }}>
+          <div style={{ fontSize: 11, fontWeight: 700, marginBottom: 0, display: 'flex', alignItems: 'center', gap: 4 }}>
             학생자격
-            <span style={{ fontWeight: 700, fontSize: 8, color: 'var(--text-muted)' }}>(중위소득:</span>
+            <span style={{ fontWeight: 700, fontSize: 9, color: 'var(--text-muted)' }}>(중위소득:</span>
             <input value={cur.incomeRatio ?? ''} onChange={e => fieldPatch({ incomeRatio: e.target.value.replace(/[^\d.]/g, '') }, false)} onBlur={commit}
-              placeholder="00" style={{ border: 'none', outline: 'none', background: 'transparent', width: 22, padding: 0, fontSize: 8, fontWeight: 700, color: 'var(--text)', fontFamily: 'inherit', textAlign: 'center' }} />
-            <span style={{ fontWeight: 700, fontSize: 8, color: 'var(--text-muted)' }}>%)</span>
+              placeholder="00" style={{ border: 'none', outline: 'none', background: 'transparent', width: 22, padding: 0, fontSize: 9, fontWeight: 700, color: 'var(--text)', fontFamily: 'inherit', textAlign: 'center' }} />
+            <span style={{ fontWeight: 700, fontSize: 9, color: 'var(--text-muted)' }}>%)</span>
           </div>
           <table style={{ borderCollapse: 'collapse', tableLayout: 'fixed', marginTop: 3, width: '100%' }}>
             <colgroup>{Array.from({ length: 10 }, (_, i) => <col key={i} style={{ minWidth: COL_W_QUAL }} />)}</colgroup>
@@ -379,7 +379,7 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
                   <HoverTip text={SCHOOL_HEAD_PROOF}>
                     <span style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', lineHeight: 1.15 }}>
                       학교장
-                      <span style={{ fontSize: 8, color: 'var(--text-muted)' }}>(담임)</span>
+                      <span style={{ fontSize: 9, color: 'var(--text-muted)' }}>(담임)</span>
                     </span>
                   </HoverTip>
                 </th>
@@ -411,7 +411,7 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
         <div style={{ flex: 5, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
           {/* 이 묶음은 flex 열이라 제목 아래 여백과 표 위 여백이 합쳐지지 않는다.
               옆 학생자격(일반 블록)은 합쳐져 10px이 되므로 여기서는 제목 여백을 0으로 둔다 */}
-          <div style={{ fontSize: 10, fontWeight: 700, marginBottom: 0, whiteSpace: 'nowrap' }}>
+          <div style={{ fontSize: 11, fontWeight: 700, marginBottom: 0, whiteSpace: 'nowrap' }}>
             학습 정서 행동 위기군
           </div>
           <table style={{ borderCollapse: 'collapse', border: '1px solid var(--border)', tableLayout: 'fixed', width: '100%', marginTop: 3, flex: 1 }}>
@@ -478,7 +478,7 @@ export const OpinionNoteCard: React.FC<{
   // 카드가 남는 높이를 받으면 입력칸이 나눠 가져 카드 안에 빈 자리가 남지 않는다.
   const col: React.CSSProperties = { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' };
   const head: React.CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, marginBottom: 4 };
-  const headLabel: React.CSSProperties = { fontSize: 10, fontWeight: 700, whiteSpace: 'nowrap' };
+  const headLabel: React.CSSProperties = { fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap' };
   const area: React.CSSProperties = { ...textareaS, ...grayBoxS, flex: 1, minHeight: 72, resize: 'vertical' };
   return (
     <div style={{ ...cardS, flex: 1, minHeight: 0, gap: 6 }}>
@@ -539,8 +539,8 @@ export const FamilyAreaCard: React.FC<FamilyAreaCardProps> = ({ detail, editMode
     <CardTitle>가족 영역</CardTitle>
 
     <div>
-      <div style={{ fontSize: 10, fontWeight: 700, marginTop: 10, marginBottom: 4 }}>가정형태</div>
-      <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', fontSize: 9.5, alignItems: 'center' }}>
+      <div style={{ fontSize: 11, fontWeight: 700, marginTop: 10, marginBottom: 4 }}>가정형태</div>
+      <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', fontSize: 10.5, alignItems: 'center' }}>
         {([
           { key: '한부모' as const, subs: ['부', '모'] },
           { key: '조손' as const, subs: ['조부', '조모'] },
@@ -636,18 +636,18 @@ export const FamilyAreaCard: React.FC<FamilyAreaCardProps> = ({ detail, editMode
             </table>
             {editMode && (
               <button onClick={() => setDetail('familyMembers', [...detail.familyMembers, { id: `fm-${Date.now()}`, name: '', relation: '', age: '', job: '', cohabiting: false, contact: '', note: '', isPrimary: detail.familyMembers.length === 0 } as FamilyMember])}
-                style={{ marginTop: 6, padding: '5px 12px', border: '1px dashed var(--border-strong)', borderRadius: 6, background: 'none', cursor: 'pointer', fontSize: 8.5, color: 'var(--text-muted)' }}>+ 가족 추가</button>
+                style={{ marginTop: 6, padding: '5px 12px', border: '1px dashed var(--border-strong)', borderRadius: 6, background: 'none', cursor: 'pointer', fontSize: 9.5, color: 'var(--text-muted)' }}>+ 가족 추가</button>
             )}
           </div>
         ) : familyTab === '주거환경' ? (
           <textarea value={detail.housingEnv} onChange={e => setDetail('housingEnv', e.target.value)} placeholder="—" style={textareaS} />
         ) : familyTab === '취침시간' ? (
-          <div style={{ ...grayBoxS, display: 'flex', alignItems: 'center', gap: 5, fontSize: 9.5 }}>
+          <div style={{ ...grayBoxS, display: 'flex', alignItems: 'center', gap: 5, fontSize: 10.5 }}>
             <span>취침</span>
-            <input value={detail.bedTime} onChange={e => setDetail('bedTime', formatTime(e.target.value))} placeholder="00:00" style={{ ...inputS, background: 'transparent', border: 'none', padding: 0, fontSize: 9.5, width: 42, textAlign: 'center' }} maxLength={5} />
+            <input value={detail.bedTime} onChange={e => setDetail('bedTime', formatTime(e.target.value))} placeholder="00:00" style={{ ...inputS, background: 'transparent', border: 'none', padding: 0, fontSize: 10.5, width: 42, textAlign: 'center' }} maxLength={5} />
             <span>~ 기상</span>
-            <input value={detail.wakeTime} onChange={e => setDetail('wakeTime', formatTime(e.target.value))} placeholder="00:00" style={{ ...inputS, background: 'transparent', border: 'none', padding: 0, fontSize: 9.5, width: 42, textAlign: 'center' }} maxLength={5} />
-            {sleepDuration(detail.bedTime, detail.wakeTime) && <span style={{ color: 'var(--text-muted)', fontSize: 8.5 }}>({sleepDuration(detail.bedTime, detail.wakeTime)})</span>}
+            <input value={detail.wakeTime} onChange={e => setDetail('wakeTime', formatTime(e.target.value))} placeholder="00:00" style={{ ...inputS, background: 'transparent', border: 'none', padding: 0, fontSize: 10.5, width: 42, textAlign: 'center' }} maxLength={5} />
+            {sleepDuration(detail.bedTime, detail.wakeTime) && <span style={{ color: 'var(--text-muted)', fontSize: 9.5 }}>({sleepDuration(detail.bedTime, detail.wakeTime)})</span>}
           </div>
         ) : (
           <MealResolutionFields detail={detail} editMode={alwaysEdit} setDetail={setDetail} />
@@ -658,7 +658,7 @@ export const FamilyAreaCard: React.FC<FamilyAreaCardProps> = ({ detail, editMode
     <div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, marginBottom: 4 }}>
         <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
-        <span style={{ fontSize: 10, fontWeight: 700 }}>가정방문 기록지</span>
+        <span style={{ fontSize: 11, fontWeight: 700 }}>가정방문 기록지</span>
       </div>
       <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed' }}>
         <colgroup><col style={{ width: 60 }} /><col /><col style={{ width: 64 }} /></colgroup>

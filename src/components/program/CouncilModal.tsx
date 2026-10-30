@@ -25,13 +25,13 @@ interface Props {
 
 const gridRowS: React.CSSProperties = { display: 'flex', borderBottom: '1px solid var(--border)' };
 const gridLabelS: React.CSSProperties = {
-  width: 130, flexShrink: 0, padding: '14px 16px', fontSize: 9, fontWeight: 600, color: 'var(--gray-700)',
+  width: 130, flexShrink: 0, padding: '14px 16px', fontSize: 10, fontWeight: 600, color: 'var(--gray-700)',
   background: 'var(--surface-2)', borderRight: '1px solid var(--border)', display: 'flex', alignItems: 'center',
   justifyContent: 'center', textAlign: 'center',
 };
 const gridCellS: React.CSSProperties = { flex: 1, padding: '10px 16px', display: 'flex', alignItems: 'center', minWidth: 0 };
 const bareInputS: React.CSSProperties = {
-  width: '100%', border: 'none', outline: 'none', fontSize: 9, color: 'var(--gray-700)',
+  width: '100%', border: 'none', outline: 'none', fontSize: 10, color: 'var(--gray-700)',
   background: 'transparent', fontFamily: 'inherit', padding: '4px 0',
 };
 
@@ -123,7 +123,7 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
 
         {/* 대분류 → 중분류 → 소분류 관리/선택 (새로 추가할 때만 표시 — 이미 있는 항목은 아래 그리드에 값이 그대로 보임) */}
         {isNew && (
-        <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 16, fontSize: 9, tableLayout: 'fixed' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 16, fontSize: 10, tableLayout: 'fixed' }}>
           <colgroup>
             <col style={{ width: 90 }} /><col style={{ width: 160 }} /><col />
           </colgroup>
@@ -135,7 +135,7 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
                 return (
                   <tr key={`${major}-${mid}`}>
                     {mi === 0 && (
-                      <td rowSpan={mids.length} style={{ width: 90, padding: '10px 8px', border: '1px solid var(--border)', background: 'var(--surface-2)', fontSize: 9, fontWeight: 600, color: 'var(--gray-700)', textAlign: 'center', verticalAlign: 'middle' }}>
+                      <td rowSpan={mids.length} style={{ width: 90, padding: '10px 8px', border: '1px solid var(--border)', background: 'var(--surface-2)', fontSize: 10, fontWeight: 600, color: 'var(--gray-700)', textAlign: 'center', verticalAlign: 'middle' }}>
                         {COUNCIL_MAJOR_LABELS[major]}
                       </td>
                     )}
@@ -148,14 +148,14 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
                     </td>
                     <td style={{ padding: '8px 10px', border: '1px solid var(--border)' }}>
                       {tags.length === 0 ? (
-                        <span style={{ color: 'var(--text-muted)', fontSize: 8.5 }}>—</span>
+                        <span style={{ color: 'var(--text-muted)', fontSize: 9.5 }}>—</span>
                       ) : (
                         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                           {tags.map(t => {
                             const selected = form.majorCategory === major && form.minorCategory === mid && form.subCategory === t.label;
                             return (
                               <button key={t.id} onClick={() => selectSub(t)}
-                                style={{ padding: '3px 10px', borderRadius: 10, fontSize: 8, fontWeight: selected ? 700 : 500, cursor: 'pointer', fontFamily: 'inherit', border: 'none', background: t.color, color: 'var(--on-primary)', opacity: selected ? 1 : 0.85 }}>
+                                style={{ padding: '3px 10px', borderRadius: 10, fontSize: 9, fontWeight: selected ? 700 : 500, cursor: 'pointer', fontFamily: 'inherit', border: 'none', background: t.color, color: 'var(--on-primary)', opacity: selected ? 1 : 0.85 }}>
                                 {t.label}
                               </button>
                             );
@@ -176,10 +176,10 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10, flexWrap: 'wrap', gap: 8 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <div style={{ width: 4, height: 16, background: 'var(--primary)', borderRadius: 2 }} />
-                <span style={{ fontWeight: 700, fontSize: 10 }}>소분류 추가</span>
+                <span style={{ fontWeight: 700, fontSize: 11 }}>소분류 추가</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontSize: 9, color: 'var(--text-muted)' }}>색상선택</span>
+                <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>색상선택</span>
                 {SUBCATEGORY_COLORS.map(c => (
                   <button key={c} onClick={() => setNewSubColor(c)}
                     style={{ width: 20, height: 20, borderRadius: '50%', background: c, border: newSubColor === c ? '2px solid var(--dark)' : '2px solid transparent', cursor: 'pointer', padding: 0 }} />
@@ -190,7 +190,7 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
                 <ActionButton variant="secondary" onClick={() => setAddSubTarget(null)}>취소</ActionButton>
               </div>
             </div>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 9 }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 10 }}>
               <tbody>
                 <tr>
                   <td style={{ padding: '10px 12px', border: '1px solid var(--border)', background: 'var(--surface-th)', fontWeight: 600, color: 'var(--gray-700)', textAlign: 'center', width: 70 }}>대분류</td>
@@ -200,7 +200,7 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
                   <td style={{ padding: '10px 12px', border: '1px solid var(--border)', background: 'var(--surface-th)', fontWeight: 600, color: 'var(--gray-700)', textAlign: 'center', width: 150, whiteSpace: 'nowrap' }}>소분류 (협의회명)</td>
                   <td style={{ padding: '4px 12px', border: '1px solid var(--border)', background: 'var(--surface)', width: 220 }}>
                     <input value={newSubLabel} onChange={e => setNewSubLabel(e.target.value)} placeholder="입력"
-                      style={{ width: '100%', padding: '6px 0', border: 'none', outline: 'none', fontSize: 9, fontFamily: 'inherit', background: 'transparent', textAlign: 'center' }} />
+                      style={{ width: '100%', padding: '6px 0', border: 'none', outline: 'none', fontSize: 10, fontFamily: 'inherit', background: 'transparent', textAlign: 'center' }} />
                   </td>
                 </tr>
               </tbody>
@@ -213,7 +213,7 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
           <div style={gridRowS}>
             <div style={{ ...gridLabelS, width: 90 }}>일자</div>
             <div style={{ ...gridCellS, flex: 1, borderRight: '1px solid var(--border)' }}>
-              <CalendarPicker singleDate value={form.date} onChange={v => set('date', v)} style={{ ...bareInputS, fontSize: 12 }} />
+              <CalendarPicker singleDate value={form.date} onChange={v => set('date', v)} style={{ ...bareInputS, fontSize: 13 }} />
             </div>
             <div style={gridLabelS}>대분류</div>
             <div style={{ ...gridCellS, flex: 1, borderRight: '1px solid var(--border)' }}>
@@ -283,14 +283,14 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
             <div style={{ ...gridCellS, flexDirection: 'column', alignItems: 'flex-start', gap: 10, padding: '12px 16px' }}>
               <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap' }}>
                 {COUNCIL_RESULT_OPTIONS.map(opt => (
-                  <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 9, color: 'var(--gray-700)', cursor: 'pointer' }}>
+                  <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 10, color: 'var(--gray-700)', cursor: 'pointer' }}>
                     <input type="checkbox" checked={form.results.includes(opt)} onChange={() => toggleResult(opt)} />
                     {opt}
                   </label>
                 ))}
               </div>
               <input value={form.followUp} onChange={e => set('followUp', e.target.value)} placeholder="입력"
-                style={{ width: '100%', padding: '6px 10px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 9, fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box' }} />
+                style={{ width: '100%', padding: '6px 10px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 10, fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box' }} />
             </div>
           </div>
 
@@ -330,12 +330,12 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
           <div style={{ width: 40, height: 40, borderRadius: '50%', background: '#E3E9FD', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 10px' }}>
             <Upload size={18} color="#2A6EF0" />
           </div>
-          <span style={{ color: 'var(--text-muted)', fontSize: 9 }}>클릭하여 파일을 업로드하거나 드래그 앤 드롭하세요</span>
+          <span style={{ color: 'var(--text-muted)', fontSize: 10 }}>클릭하여 파일을 업로드하거나 드래그 앤 드롭하세요</span>
         </div>
         {form.files.length > 0 && (
           <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 6 }}>
             {form.files.map(f => (
-              <div key={f.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '7px 10px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 8 }}>
+              <div key={f.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '7px 10px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 9 }}>
                 <span onClick={() => openAttachment(f.storedPath)} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, color: 'var(--gray-700)' }}>
                   <FileText size={13} />{f.name}
                 </span>

@@ -474,11 +474,11 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
       <div style={{ position: 'fixed', top: 0, left: 'var(--sidebar-width)', right: 0, bottom: 0, background: 'var(--bg)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         {loading ? '불러오는 중...' : (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, maxWidth: 460, textAlign: 'center' }}>
-            <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>
+            <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>
               {loadError ? '데이터를 불러오지 못했습니다' : '학생 정보를 찾을 수 없습니다.'}
             </div>
             {loadError && (
-              <div style={{ fontSize: 9.5, color: 'var(--text-muted)', whiteSpace: 'pre-line', lineHeight: 1.6 }}>{loadError}</div>
+              <div style={{ fontSize: 10.5, color: 'var(--text-muted)', whiteSpace: 'pre-line', lineHeight: 1.6 }}>{loadError}</div>
             )}
             <div style={{ display: 'flex', gap: 8 }}>
               {loadError && <ActionButton variant="primary" onClick={load}>다시 시도</ActionButton>}
@@ -556,8 +556,8 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
       <div id="student-detail-print-area" style={{ padding: '24px 28px 20px 28px' }}>
         <div style={{ display: 'flex', flexDirection: 'column', flexShrink: 0, height: 60, boxSizing: 'border-box' }}>
           <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
-            <span onClick={handleClose} style={{ fontSize: 18, fontWeight: 700, color: 'var(--text)', cursor: 'pointer', lineHeight: 1 }}>{isNew ? '학생 신규입력' : '학생세부정보'}</span>
-            <span style={{ fontSize: 10, color: 'var(--text-muted)', marginLeft: 12, lineHeight: 1 }}>
+            <span onClick={handleClose} style={{ fontSize: 19, fontWeight: 700, color: 'var(--text)', cursor: 'pointer', lineHeight: 1 }}>{isNew ? '학생 신규입력' : '학생세부정보'}</span>
+            <span style={{ fontSize: 11, color: 'var(--text-muted)', marginLeft: 12, lineHeight: 1 }}>
               <span onClick={handleClose} style={{ cursor: 'pointer' }}>학생관리</span> {'>'} <span onClick={handleClose} style={{ cursor: 'pointer' }}>학생정보</span> {'>'} {isNew ? '신규입력' : cur.name}
             </span>
             <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -586,7 +586,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
             return (
               <button key={t.key} onClick={() => setPageTab(t.key)} style={{
                 padding: '10px 22px', marginBottom: -1, cursor: 'pointer', fontFamily: 'inherit',
-                fontSize: 10, fontWeight: 700, whiteSpace: 'nowrap',
+                fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap',
                 border: '1px solid var(--border-strong)', borderBottomColor: on ? 'var(--card-bg, var(--surface))' : 'var(--border-strong)',
                 borderRadius: '10px 10px 0 0',
                 background: on ? 'var(--card-bg, var(--surface))' : '#D9DEE7',
@@ -599,7 +599,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
         </div>
 
         {pageTab === 'basic' && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gridAutoRows: 'auto', gap: 14, marginTop: -3 }}>
+        <div className="detail-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gridAutoRows: 'auto', gap: 14, marginTop: -3 }}>
 
           <BasicInfoCard
             cur={cur} detail={detail} editMode={editMode} isNew={isNew} studentId={studentId} studentDirectory={studentDirectory} welfareCategories={welfareCategories}
@@ -629,7 +629,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
         )}
 
         {pageTab === 'assessment' && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gridAutoRows: 'auto', gap: 14, marginTop: -3 }}>
+          <div className="detail-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gridAutoRows: 'auto', gap: 14, marginTop: -3 }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <StudentSummaryCard
                 detail={detail} editMode setDetail={autoDetail} cur={cur} gd={gd} age={age}
@@ -649,7 +649,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
 
         {pageTab === 'plan' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: -3 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gap: 14 }}>
+            <div className="detail-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gap: 14 }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                 <StudentSummaryCard
                   detail={detail} editMode setDetail={autoDetail} cur={cur} gd={gd} age={age}
@@ -680,7 +680,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
         )}
 
         {pageTab === 'midcheck' && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gap: 14, marginTop: -3 }}>
+          <div className="detail-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gap: 14, marginTop: -3 }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <StudentSummaryCard
                 detail={detail} editMode setDetail={autoDetail} cur={cur} gd={gd} age={age}
@@ -702,7 +702,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
         )}
 
         {pageTab === 'eval' && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gap: 14, marginTop: -3 }}>
+          <div className="detail-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gap: 14, marginTop: -3 }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <StudentSummaryCard
                 detail={detail} editMode setDetail={autoDetail} cur={cur} gd={gd} age={age}
@@ -721,7 +721,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
 
         {pageTab === 'caseconf' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: -3 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gap: 14 }}>
+            <div className="detail-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,0.95fr)', gap: 14 }}>
               <StudentSummaryCard
                 detail={detail} editMode setDetail={autoDetail} cur={cur} gd={gd} age={age}
                 studentDirectory={studentDirectory} studentId={studentId}

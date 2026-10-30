@@ -1,3 +1,4 @@
+import { useGradeCount } from '../store/schoolStore';
 import React, { useState, useEffect, useMemo } from 'react';
 import { BarChart3, Users } from 'lucide-react';
 import PageTitle from '../components/ui/PageTitle';
@@ -15,10 +16,10 @@ import ConfirmDialog from '../components/ui/ConfirmDialog';
 
 const StatCard: React.FC<{ label: string; value: number; unit: string; icon: React.ReactNode }> = ({ label, value, unit, icon }) => (
   <div style={{ background: 'var(--primary)', borderRadius: 16, padding: '20px 24px', color: 'var(--on-primary)', flex: 1, display: 'flex', flexDirection: 'column', gap: 8, minWidth: 160 }}>
-    <span style={{ fontSize: 11, opacity: 0.85 }}>{label}</span>
+    <span style={{ fontSize: 12, opacity: 0.85 }}>{label}</span>
     <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
-      <span style={{ fontSize: 34, fontWeight: 800, letterSpacing: -1 }}>
-        {value}<span style={{ fontSize: 14, fontWeight: 600, marginLeft: 2 }}>{unit}</span>
+      <span style={{ fontSize: 35, fontWeight: 800, letterSpacing: -1 }}>
+        {value}<span style={{ fontSize: 15, fontWeight: 600, marginLeft: 2 }}>{unit}</span>
       </span>
       <span style={{ display: 'flex', alignItems: 'center', color: 'var(--on-primary)' }}>{icon}</span>
     </div>
@@ -26,7 +27,7 @@ const StatCard: React.FC<{ label: string; value: number; unit: string; icon: Rea
 );
 
 const TargetBadge: React.FC<{ target: string }> = ({ target }) => (
-  <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: '2px 8px', borderRadius: 6, fontSize: 8, fontWeight: 700, background: '#e7edff', color: 'var(--program)' }}>
+  <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: '2px 8px', borderRadius: 6, fontSize: 9, fontWeight: 700, background: '#e7edff', color: 'var(--program)' }}>
     {target}
   </span>
 );
@@ -53,7 +54,9 @@ const HomeVisitPage: React.FC<Props> = ({ openRecordId, onOpened }) => {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  const [filterGrade, setFilterGrade] = useState<Record<string, boolean>>({ '1': true, '2': true, '3': true });
+  const gradeCount = useGradeCount();
+  const gradeList = Array.from({ length: gradeCount }, (_, i) => String(i + 1));
+  const [offGrades, setOffGrades] = useState<Record<string, boolean>>({});   // 꺼 둔 학년만 true
   const [filterName, setFilterName]   = useState('');
   const [filterMonth, setFilterMonth] = useState<number | null>(null);
 
@@ -86,12 +89,12 @@ const HomeVisitPage: React.FC<Props> = ({ openRecordId, onOpened }) => {
     const isEnrolled = r.enrolled !== false;
     if (statusTab === 'enrolled' && !isEnrolled) return false;
     if (statusTab === 'transfer' && isEnrolled)  return false;
-    const activeGrades = Object.entries(filterGrade).filter(([, v]) => v).map(([k]) => k);
+    const activeGrades = gradeList.filter(g => !offGrades[g]);
     if (activeGrades.length && !activeGrades.includes(r.grade)) return false;
     if (filterName && !r.studentName.includes(filterName)) return false;
     if (filterMonth !== null && new Date(r.date).getMonth() + 1 !== filterMonth) return false;
     return true;
-  }), [records, statusTab, filterGrade, filterName, filterMonth]);
+  }), [records, statusTab, offGrades, gradeCount, filterName, filterMonth]);
 
   const totalCount = filtered.length;
   const now = new Date();
@@ -113,8 +116,8 @@ const HomeVisitPage: React.FC<Props> = ({ openRecordId, onOpened }) => {
   const curMon = new Date().getMonth() + 1;
   const counts = { enrolled: records.filter(r => r.enrolled !== false).length, transfer: records.filter(r => r.enrolled === false).length, all: records.length };
 
-  const thS: React.CSSProperties = { padding: '5px 4px', background: 'var(--surface-th)', border: '1px solid var(--border)', fontSize: 9, fontWeight: 500, color: 'var(--text-muted)', textAlign: 'center', whiteSpace: 'nowrap' };
-  const tdS: React.CSSProperties = { padding: '6px 8px', border: '1px solid var(--border)', fontSize: 9, textAlign: 'center', verticalAlign: 'middle' };
+  const thS: React.CSSProperties = { padding: '5px 4px', background: 'var(--surface-th)', border: '1px solid var(--border)', fontSize: 10, fontWeight: 500, color: 'var(--text-muted)', textAlign: 'center', whiteSpace: 'nowrap' };
+  const tdS: React.CSSProperties = { padding: '6px 8px', border: '1px solid var(--border)', fontSize: 10, textAlign: 'center', verticalAlign: 'middle' };
 
   const closeModal = () => { setShowModal(false); setEditingRecord(null); };
 
@@ -151,8 +154,8 @@ const HomeVisitPage: React.FC<Props> = ({ openRecordId, onOpened }) => {
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <LabelBox>학년</LabelBox>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  {['1', '2', '3'].map(g => (
-                    <CheckBtn key={g} active={filterGrade[g]} onClick={() => setFilterGrade(p => ({ ...p, [g]: !p[g] }))}>
+                  {gradeList.map(g => (
+                    <CheckBtn key={g} active={!offGrades[g]} onClick={() => setOffGrades(p => ({ ...p, [g]: !p[g] }))}>
                       {g}학년
                     </CheckBtn>
                   ))}
@@ -201,7 +204,7 @@ const HomeVisitPage: React.FC<Props> = ({ openRecordId, onOpened }) => {
                   const isSelected = filterMonth === mon;
                   return (
                     <th key={m} onClick={() => setFilterMonth(isSelected ? null : mon)}
-                      style={{ border: '1px solid var(--border)', padding: '5px 2px', fontSize: 9, textAlign: 'center', fontWeight: isSelected ? 700 : 500, color: isSelected ? 'var(--primary)' : 'var(--text-muted)', background: isSelected ? 'var(--accent-light)' : 'var(--surface-2)', cursor: 'pointer', userSelect: 'none' as const }}>
+                      style={{ border: '1px solid var(--border)', padding: '5px 2px', fontSize: 10, textAlign: 'center', fontWeight: isSelected ? 700 : 500, color: isSelected ? 'var(--primary)' : 'var(--text-muted)', background: isSelected ? 'var(--accent-light)' : 'var(--surface-2)', cursor: 'pointer', userSelect: 'none' as const }}>
                       {m}
                     </th>
                   );
@@ -213,7 +216,7 @@ const HomeVisitPage: React.FC<Props> = ({ openRecordId, onOpened }) => {
                   const isSelected = filterMonth === mon;
                   return (
                     <td key={m} onClick={() => setFilterMonth(isSelected ? null : mon)}
-                      style={{ border: '1px solid var(--border)', padding: '6px 2px', fontSize: 9, textAlign: 'center', color: 'var(--text)', height: 32, cursor: 'pointer', background: isSelected ? 'var(--accent-light)' : '' }}>
+                      style={{ border: '1px solid var(--border)', padding: '6px 2px', fontSize: 10, textAlign: 'center', color: 'var(--text)', height: 32, cursor: 'pointer', background: isSelected ? 'var(--accent-light)' : '' }}>
                       {monthCounts[i] || ''}
                     </td>
                   );
@@ -282,11 +285,11 @@ const HomeVisitPage: React.FC<Props> = ({ openRecordId, onOpened }) => {
                           <input type="checkbox" checked={selectedIds.includes(r.id)} onChange={() => toggleSelect(r.id)} onClick={e => e.stopPropagation()} style={{ accentColor: 'var(--primary)' }} />
                         </td>
                       )}
-                      <td style={{ ...tdS, fontSize: 9 }}>{r.date.slice(2)}</td>
-                      <td style={{ ...tdS, fontSize: 9 }}>{r.timeFrom}{r.timeTo ? `~${r.timeTo}` : ''}</td>
+                      <td style={{ ...tdS, fontSize: 10 }}>{r.date.slice(2)}</td>
+                      <td style={{ ...tdS, fontSize: 10 }}>{r.timeFrom}{r.timeTo ? `~${r.timeTo}` : ''}</td>
                       <td style={tdS}>
                         {(r.grade || r.classNum) && (
-                          <div style={{ fontSize: 8, color: 'var(--text-muted)', lineHeight: 1.3, marginBottom: 2 }}>
+                          <div style={{ fontSize: 9, color: 'var(--text-muted)', lineHeight: 1.3, marginBottom: 2 }}>
                             {r.grade}{r.classNum ? `-${r.classNum}` : ''}
                           </div>
                         )}

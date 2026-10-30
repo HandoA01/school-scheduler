@@ -16,8 +16,8 @@ const WELFARE_DISPLAY: { key: string; label: string }[] = [
   { key: 'welfare_기타', label: '기타' },
 ];
 
-const thS: React.CSSProperties = { padding: '6px 8px', background: 'var(--surface-th)', border: '1px solid var(--border)', fontSize: 8.5, fontWeight: 700, color: 'var(--text-muted)', textAlign: 'center', whiteSpace: 'nowrap' };
-const tdS: React.CSSProperties = { padding: '5px 8px', border: '1px solid var(--border)', fontSize: 8.5, textAlign: 'center', color: 'var(--text)' };
+const thS: React.CSSProperties = { padding: '6px 8px', background: 'var(--surface-th)', border: '1px solid var(--border)', fontSize: 9.5, fontWeight: 700, color: 'var(--text-muted)', textAlign: 'center', whiteSpace: 'nowrap' };
+const tdS: React.CSSProperties = { padding: '5px 8px', border: '1px solid var(--border)', fontSize: 9.5, textAlign: 'center', color: 'var(--text)' };
 
 export interface ImportChange { field: string; oldValue: string | boolean; newValue: string | boolean }
 export interface ImportAppRow { parsed: ParsedStudent; status: 'new' | 'updated' | 'unchanged'; changes: ImportChange[]; existingId?: string }
@@ -56,7 +56,7 @@ const ImportPreviewModal: React.FC<Props> = ({ data, onConfirm, onCancel, confir
       <ActionButton variant="primary" onClick={onConfirm} disabled={confirming}>{confirming ? '가져오는 중...' : '가져오기'}</ActionButton>
       <ActionButton variant="secondary" onClick={onCancel}>취소</ActionButton>
     </>}>
-        <div style={{ padding: '0 28px 12px', fontSize: 10, color: 'var(--text-muted)', flexShrink: 0 }}>
+        <div style={{ padding: '0 28px 12px', fontSize: 11, color: 'var(--text-muted)', flexShrink: 0 }}>
           총 {total}명 인식됨 · {isApp ? `신규 ${newCount}명 / 정보 갱신 ${updatedCount}명 / 변경없음 ${unchangedCount}명` : `진급 반영 ${willApply}명 / 학생목록에 없어 무시 ${skipCount}명`}
           {isApp && data.skipped > 0 && ` · 형식 오류로 건너뜀 ${data.skipped}건`}
           {data.warnings.length > 0 && (

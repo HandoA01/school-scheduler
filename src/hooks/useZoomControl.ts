@@ -4,7 +4,7 @@ import { zoomSet } from '../lib/storage';
 const STORAGE_KEY = 'app-zoom';
 
 export const ZOOM_OPTIONS = [0.8, 0.9, 1, 1.1, 1.25, 1.5];
-export const DEFAULT_ZOOM = 0.8;
+export const DEFAULT_ZOOM = 1.1;
 
 export function getSavedZoom(): number {
   const saved = parseFloat(localStorage.getItem(STORAGE_KEY) || '');

@@ -45,12 +45,12 @@ const CopyThisButton: React.FC<{ onCopy: (year: string) => void }> = ({ onCopy }
       <ActionButton variant="secondary" onClick={() => setOpen(o => !o)}>복사</ActionButton>
       {open && (
         <div style={{ position: 'absolute', top: '100%', left: 0, marginTop: 6, zIndex: 200, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 10px)', boxShadow: '0 6px 24px rgba(0,0,0,0.13)', padding: 14, width: 220 }}>
-          <div style={{ fontSize: 8.5, fontWeight: 700, marginBottom: 8, color: 'var(--text)' }}>이 프로그램 복사</div>
-          <label style={{ fontSize: 8, color: 'var(--text-muted)' }}>복사본 년도</label>
+          <div style={{ fontSize: 9.5, fontWeight: 700, marginBottom: 8, color: 'var(--text)' }}>이 프로그램 복사</div>
+          <label style={{ fontSize: 9, color: 'var(--text-muted)' }}>복사본 년도</label>
           <input value={year} inputMode="numeric" onChange={e => setYear(e.target.value.replace(/[^0-9]/g, ''))}
-            style={{ width: '100%', margin: '4px 0 10px', padding: '7px 8px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 9, fontFamily: 'inherit', outline: 'none' }} />
+            style={{ width: '100%', margin: '4px 0 10px', padding: '7px 8px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 10, fontFamily: 'inherit', outline: 'none' }} />
           <ActionButton variant="primary" onClick={() => { if (year.trim()) { onCopy(year.trim()); setOpen(false); } }} disabled={!year.trim()} style={{ width: '100%', justifyContent: 'center' }}>복사</ActionButton>
-          <div style={{ fontSize: 8, color: 'var(--text-muted)', marginTop: 7, lineHeight: 1.5 }}>
+          <div style={{ fontSize: 9, color: 'var(--text-muted)', marginTop: 7, lineHeight: 1.5 }}>
             프로그램명·구분·운영회기·메모·예산만 복사됩니다.
           </div>
         </div>
@@ -184,6 +184,23 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
     );
     setSavedMsg(true);
     setTimeout(() => setSavedMsg(false), 1600);
+  };
+
+  // 출석부 저장은 프로그램 페이지의 저장 버튼과 상관없이 바로 파일에 반영한다.
+  // 출석부가 다루는 항목만 저장된 프로그램에 덮어써서, 프로그램 폼에서 저장하지 않은 다른 편집은 건드리지 않는다.
+  const handleSaveAttendance = async (updated: ProgramRecord) => {
+    const uid = auth.currentUser?.uid;
+    if (!uid) return;
+    const { sessionDates, attendance, attendanceNotes, instructor, instructorContact, instructorFee, instructorLog } = updated;
+    const att = { sessionDates, attendance, attendanceNotes, instructor, instructorContact, instructorFee, instructorLog };
+    const all = await readData<ProgramRecord>('programs.json');
+    // 파일에 아직 없는 프로그램(새로 만든 직후)이면 지금 폼 전체를 저장한다
+    const nextAll = all.some(p => p.id === updated.id)
+      ? all.map(p => p.id === updated.id ? { ...p, ...att } : p)
+      : [...all, { ...updated, userId: uid }];
+    await writeData('programs.json', nextAll);
+    onProgramsChange(programs.map(p => p.id === updated.id ? { ...p, ...att } : p));
+    setDraft(prev => prev ? { ...prev, ...att } : prev);
   };
 
   const handleForceClose = () => {
@@ -357,8 +374,8 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
 
       {!draft ? (
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10, background: 'var(--surface-th)' }}>
-          <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)' }}>선택된 프로그램이 없습니다</span>
-          <span style={{ fontSize: 10, color: 'var(--text-light)' }}>왼쪽 목록에서 프로그램을 선택하거나 + 버튼으로 새 프로그램을 추가해주세요</span>
+          <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>선택된 프로그램이 없습니다</span>
+          <span style={{ fontSize: 11, color: 'var(--text-light)' }}>왼쪽 목록에서 프로그램을 선택하거나 + 버튼으로 새 프로그램을 추가해주세요</span>
         </div>
       ) : (
       <>
@@ -367,7 +384,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
         {/* 상단: 제목 + 탭 */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px', borderBottom: '1px solid var(--border)', flexShrink: 0, height: 48 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 0 }}>
-            <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)', paddingRight: 20 }}>{draft.name ? `${draft.name} 상세정보` : '프로그램 상세정보'}</span>
+            <span style={{ fontSize: 17, fontWeight: 700, color: 'var(--text)', paddingRight: 20 }}>{draft.name ? `${draft.name} 상세정보` : '프로그램 상세정보'}</span>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
             <CopyThisButton onCopy={year => onCopyProgram([draft.id], year)} />
@@ -427,10 +444,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
           draft={draft}
           participants={participants}
           onClose={() => setShowAttendance(false)}
-          onChange={updated => {
-            setDraft(updated);
-            onProgramsChange(programs.map(p => p.id === updated.id ? updated : p));
-          }}
+          onChange={handleSaveAttendance}
         />
       )}
       {councilModal && (

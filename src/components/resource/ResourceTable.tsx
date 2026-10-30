@@ -8,10 +8,10 @@ const ROW_H = 40;
 
 const th: React.CSSProperties = {
   padding: '5px 4px', background: 'var(--surface-th)', border: '1px solid var(--border)',
-  fontSize: 9, color: 'var(--text-muted)', fontWeight: 500, textAlign: 'center', whiteSpace: 'pre-line',
+  fontSize: 10, color: 'var(--text-muted)', fontWeight: 500, textAlign: 'center', whiteSpace: 'pre-line',
 };
 const td: React.CSSProperties = {
-  border: '1px solid var(--border)', fontSize: 9, textAlign: 'center', color: 'var(--text)', padding: '0 6px',
+  border: '1px solid var(--border)', fontSize: 10, textAlign: 'center', color: 'var(--text)', padding: '0 6px',
 };
 const cellBox = (h: number): React.CSSProperties => ({
   height: h, display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -48,7 +48,7 @@ const ResourceTable: React.FC<Props> = ({
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
-          <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>대상 학생 및 연계내용</span>
+          <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>대상 학생 및 연계내용</span>
         </div>
         {selectMode ? (
           <div style={{ display: 'flex', gap: 8 }}>
@@ -118,15 +118,15 @@ const ResourceTable: React.FC<Props> = ({
                   <td style={td}><div style={cellBox(ROW_H)}>{serviceCategoriesOf(row).join(', ')}</div></td>
                   <td style={{ ...td, textAlign: 'left' }}>
                     <div style={{ height: ROW_H, display: 'flex', flexDirection: 'column', justifyContent: 'center', overflow: 'hidden', padding: '2px 4px 2px 10px' }}>
-                      <span style={{ fontSize: 8, color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.orgName}</span>
-                      <span style={{ fontSize: 9, color: 'var(--text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={row.content}>{row.content}</span>
+                      <span style={{ fontSize: 9, color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.orgName}</span>
+                      <span style={{ fontSize: 10, color: 'var(--text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={row.content}>{row.content}</span>
                     </div>
                   </td>
                   <td style={td}><div style={cellBox(ROW_H)}>{row.appliedDate}</div></td>
                   <td style={td}>
                     <div style={cellBox(ROW_H)}>
                       {row.linked && statusStyle && (
-                        <span style={{ padding: '2px 8px', borderRadius: 10, fontSize: 8, fontWeight: 700, background: statusStyle.bg, color: statusStyle.color }}>
+                        <span style={{ padding: '2px 8px', borderRadius: 10, fontSize: 9, fontWeight: 700, background: statusStyle.bg, color: statusStyle.color }}>
                           {row.linked}
                         </span>
                       )}

@@ -48,16 +48,16 @@ const StudentSearchAdd: React.FC<Props> = ({ students, excludeIds = [], onPick, 
         <input value={query} disabled={disabled}
           onChange={e => { setQuery(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)}
           placeholder={placeholder}
-          style={{ width: '100%', background: 'var(--surface-th)', border: '1px solid var(--surface-th)', borderRadius: 6, padding: '8px 12px 8px 30px', fontSize: 10, color: 'var(--text)', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
+          style={{ width: '100%', background: 'var(--surface-th)', border: '1px solid var(--surface-th)', borderRadius: 6, padding: '8px 12px 8px 30px', fontSize: 11, color: 'var(--text)', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
         {open && results.length > 0 && (
           <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, marginTop: 2, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, zIndex: 30, boxShadow: '0 4px 12px rgba(0,0,0,.1)', overflow: 'hidden' }}>
             {results.map(s => (
               <div key={s.id} onClick={() => pick(s)}
-                style={{ padding: '7px 12px', fontSize: 10, cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: 'var(--text)' }}
+                style={{ padding: '7px 12px', fontSize: 11, cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: 'var(--text)' }}
                 onMouseEnter={e => (e.currentTarget as HTMLDivElement).style.background = '#EBF2FF'}
                 onMouseLeave={e => (e.currentTarget as HTMLDivElement).style.background = 'var(--surface)'}>
                 <span style={{ fontWeight: 500 }}>{s.name}</span>
-                <span style={{ color: 'var(--text-muted)', fontSize: 9 }}>{s.grade}-{s.cls}</span>
+                <span style={{ color: 'var(--text-muted)', fontSize: 10 }}>{s.grade}-{s.cls}</span>
               </div>
             ))}
           </div>

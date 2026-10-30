@@ -9,7 +9,7 @@ type SetDetail = <K extends keyof StudentDetailExtra>(key: K, value: StudentDeta
 const FieldLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 5 }}>
     <div style={{ width: 3, height: 13, background: 'var(--primary)', borderRadius: 2 }} />
-    <span style={{ fontSize: 9, fontWeight: 700, color: 'var(--text)' }}>{children}</span>
+    <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--text)' }}>{children}</span>
   </div>
 );
 
@@ -17,11 +17,11 @@ const ValueInput: React.FC<{ value: string; onChange?: (v: string) => void; disa
   <div style={{ ...grayBoxS, background: 'var(--surface)', minHeight: 34, display: 'flex', alignItems: 'center', gap: 6 }}>
     {onChange ? (
       <input type={type} value={value} disabled={disabled} onChange={e => onChange(e.target.value)}
-        style={{ border: 'none', outline: 'none', background: 'transparent', fontFamily: 'inherit', fontSize: 9, fontWeight: 600, width: '100%', textAlign: 'center' }} />
+        style={{ border: 'none', outline: 'none', background: 'transparent', fontFamily: 'inherit', fontSize: 10, fontWeight: 600, width: '100%', textAlign: 'center' }} />
     ) : (
-      <span style={{ fontSize: 9, fontWeight: 600, width: '100%', textAlign: 'center' }}>{value}</span>
+      <span style={{ fontSize: 10, fontWeight: 600, width: '100%', textAlign: 'center' }}>{value}</span>
     )}
-    {sub && <span style={{ fontSize: 8, fontWeight: 400, color: 'var(--text-muted)', flexShrink: 0 }}>{sub}</span>}
+    {sub && <span style={{ fontSize: 9, fontWeight: 400, color: 'var(--text-muted)', flexShrink: 0 }}>{sub}</span>}
   </div>
 );
 
@@ -35,7 +35,7 @@ export const CaseProgressCard: React.FC<{ detail: StudentDetailExtra; editMode: 
           return (
             <label key={v} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, cursor: editMode ? 'pointer' : 'default', userSelect: 'none' }}>
               <input type="checkbox" checked={on} disabled={!editMode} onChange={() => setDetail('caseStatus', v)} style={{ width: 15, height: 15, accentColor: 'var(--primary)', cursor: editMode ? 'pointer' : 'default', margin: 0 }} />
-              <span style={{ fontSize: 9, fontWeight: on ? 700 : 400, color: on ? 'var(--primary)' : 'var(--text)' }}>{v}</span>
+              <span style={{ fontSize: 10, fontWeight: on ? 700 : 400, color: on ? 'var(--primary)' : 'var(--text)' }}>{v}</span>
             </label>
           );
         })}
@@ -49,7 +49,7 @@ export const CaseProgressCard: React.FC<{ detail: StudentDetailExtra; editMode: 
 export const ProgressReferenceCard: React.FC<{ records: ProcessLogRecord[]; fill?: boolean }> = ({ records, fill = false }) => (
   <div style={{ ...cardS, ...(fill ? { flex: 1, minHeight: 0 } : null) }}>
     <CardTitle>종결 보고서 작성 참고 자료</CardTitle>
-    <div style={{ fontSize: 9, fontWeight: 700, color: 'var(--text)' }}>서비스 제공/연계 및 모니터링 (Progress &amp; Monitoring Case)</div>
+    <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--text)' }}>서비스 제공/연계 및 모니터링 (Progress &amp; Monitoring Case)</div>
     <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed', ...(fill ? { flex: 1, height: 1 } : null) }}>
       <colgroup><col style={{ width: 96 }} /><col style={{ width: 70 }} /><col /><col style={{ width: '18%' }} /></colgroup>
       <thead><tr>
@@ -87,7 +87,7 @@ export const CloseReportCard: React.FC<{ detail: StudentDetailExtra; editMode: b
       <CardTitle>3. 사례관리 종결 보고서</CardTitle>
 
       <div style={{ border: '1px solid var(--border)', borderRadius: 12, padding: 16, display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <div style={{ fontSize: 15, fontWeight: 800, textAlign: 'center', color: 'var(--text)' }}>사례관리 종결 보고서</div>
+        <div style={{ fontSize: 16, fontWeight: 800, textAlign: 'center', color: 'var(--text)' }}>사례관리 종결 보고서</div>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1.1fr 1fr 1.2fr', gap: 12 }}>
           <div><FieldLabel>학생명(학년/반)</FieldLabel><ValueInput value={studentLabel} /></div>
@@ -104,14 +104,14 @@ export const CloseReportCard: React.FC<{ detail: StudentDetailExtra; editMode: b
                 <div key={r.label} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <label style={{ display: 'inline-flex', alignItems: 'center', gap: 7, cursor: editMode ? 'pointer' : 'default', userSelect: 'none' }}>
                     <input type="checkbox" checked={on} disabled={!editMode} onChange={() => setDetail('closeReason', r.label)} style={{ width: 15, height: 15, accentColor: 'var(--primary)', cursor: editMode ? 'pointer' : 'default', margin: 0 }} />
-                    <span style={{ fontSize: 9, fontWeight: on ? 700 : 400, color: on ? 'var(--primary)' : 'var(--text)', whiteSpace: 'nowrap' }}>{r.label}</span>
+                    <span style={{ fontSize: 10, fontWeight: on ? 700 : 400, color: on ? 'var(--primary)' : 'var(--text)', whiteSpace: 'nowrap' }}>{r.label}</span>
                   </label>
                   {r.field && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1 }}>
-                      <span style={{ fontSize: 8.5, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>({r.field}</span>
+                      <span style={{ fontSize: 9.5, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>({r.field}</span>
                       <input disabled={!editMode} value={detail.closeReasonDetail} onChange={e => setDetail('closeReasonDetail', e.target.value)}
-                        style={{ flex: 1, border: 'none', borderBottom: '1px solid var(--border)', fontSize: 9, outline: 'none', fontFamily: 'inherit', padding: '2px 4px', background: 'transparent' }} />
-                      <span style={{ fontSize: 8.5, color: 'var(--text-muted)' }}>)</span>
+                        style={{ flex: 1, border: 'none', borderBottom: '1px solid var(--border)', fontSize: 10, outline: 'none', fontFamily: 'inherit', padding: '2px 4px', background: 'transparent' }} />
+                      <span style={{ fontSize: 9.5, color: 'var(--text-muted)' }}>)</span>
                     </div>
                   )}
                 </div>
@@ -126,7 +126,7 @@ export const CloseReportCard: React.FC<{ detail: StudentDetailExtra; editMode: b
             <colgroup><col style={{ width: 62 }} /><col /><col style={{ width: '30%' }} /><col style={{ width: '24%' }} /></colgroup>
             <thead><tr>
               <th style={thL}>No</th>
-              <th style={{ ...thL, whiteSpace: 'normal' }}>단기 목표<div style={{ fontSize: 8, fontWeight: 400 }}>(학생과 함께 측정 가능한 합의된 목표 설정)</div></th>
+              <th style={{ ...thL, whiteSpace: 'normal' }}>단기 목표<div style={{ fontSize: 9, fontWeight: 400 }}>(학생과 함께 측정 가능한 합의된 목표 설정)</div></th>
               <th style={thL}>달성도 % / 상 중 하</th>
               <th style={thL}>비고</th>
             </tr></thead>
@@ -136,11 +136,11 @@ export const CloseReportCard: React.FC<{ detail: StudentDetailExtra; editMode: b
                 <td style={{ ...tdL, height: 34, textAlign: 'left' }}>{g.shortGoal || '—'}</td>
                 <td style={{ ...tdL, padding: 2 }}>
                   <input disabled={!editMode} value={detail.closeGoalAchievements[i]?.achievement ?? ''} onChange={e => setAchievement(i, 'achievement', e.target.value)}
-                    style={{ ...grayBoxS, background: 'var(--surface)', border: 'none', width: '100%', fontSize: 8.5, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box', textAlign: 'center' }} />
+                    style={{ ...grayBoxS, background: 'var(--surface)', border: 'none', width: '100%', fontSize: 9.5, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box', textAlign: 'center' }} />
                 </td>
                 <td style={{ ...tdL, padding: 2 }}>
                   <input disabled={!editMode} value={detail.closeGoalAchievements[i]?.note ?? ''} onChange={e => setAchievement(i, 'note', e.target.value)}
-                    style={{ ...grayBoxS, background: 'var(--surface)', border: 'none', width: '100%', fontSize: 8.5, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
+                    style={{ ...grayBoxS, background: 'var(--surface)', border: 'none', width: '100%', fontSize: 9.5, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
                 </td>
               </tr>
             ))}</tbody>
@@ -153,7 +153,7 @@ export const CloseReportCard: React.FC<{ detail: StudentDetailExtra; editMode: b
             disabled={!editMode}
             value={detail.closeSummary} onChange={e => setDetail('closeSummary', e.target.value)}
             placeholder={'• (사례관리 개입 후 학생에게 나타난 주요변화와 긍정적 성과 작성 )\n• (종결 후 추후 점검 일정, 필요한 사후 지원 조치 또는 담임교사 전달사항 기재)'}
-            style={{ ...grayBoxS, width: '100%', minHeight: 130, background: 'var(--surface)', fontSize: 9, lineHeight: 1.7, resize: 'vertical', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }}
+            style={{ ...grayBoxS, width: '100%', minHeight: 130, background: 'var(--surface)', fontSize: 10, lineHeight: 1.7, resize: 'vertical', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }}
           />
         </div>
       </div>

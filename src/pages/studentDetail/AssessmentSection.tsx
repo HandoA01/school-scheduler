@@ -19,7 +19,7 @@ const thGradeS: React.CSSProperties = { ...thL, padding: '5px 12px' };
 const tdGradeS: React.CSSProperties = { ...tdL, padding: '5px 12px' };
 
 // 사정Assessment 드롭다운(가형/나형과 동일한 하늘색 알약 스타일)
-const pillSelectS: React.CSSProperties = { padding: '4px 10px', fontSize: 8.5, fontWeight: 600, border: 'none', borderRadius: 8, background: 'var(--primary-tint)', color: 'var(--primary)', cursor: 'pointer', fontFamily: 'inherit', outline: 'none' };
+const pillSelectS: React.CSSProperties = { padding: '4px 10px', fontSize: 9.5, fontWeight: 600, border: 'none', borderRadius: 8, background: 'var(--primary-tint)', color: 'var(--primary)', cursor: 'pointer', fontFamily: 'inherit', outline: 'none' };
 
 // 가형/나형 커스텀 드롭다운 - 옵션 첫 글자(가/나)만 볼드로 강조 (native select는 글자 단위 스타일 불가)
 const AssessTypeDropdown: React.FC<{ value: string; onChange: (v: '가형' | '나형') => void }> = ({ value, onChange }) => {
@@ -43,7 +43,7 @@ const AssessTypeDropdown: React.FC<{ value: string; onChange: (v: '가형' | '�
           <div style={{ position: 'absolute', top: '110%', right: 0, zIndex: 16, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, boxShadow: '0 4px 12px rgba(0,0,0,0.08)', padding: 4, display: 'flex', flexDirection: 'column', gap: 2, minWidth: 70 }}>
             {ASSESSMENT_TYPE_OPTIONS.map(o => (
               <button key={o} onClick={() => { onChange(o); setOpen(false); }}
-                style={{ padding: '6px 10px', border: 'none', borderRadius: 6, background: o === value ? 'var(--primary-tint)' : 'transparent', color: o === value ? 'var(--primary)' : 'var(--text)', fontSize: 8.5, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit' }}>
+                style={{ padding: '6px 10px', border: 'none', borderRadius: 6, background: o === value ? 'var(--primary-tint)' : 'transparent', color: o === value ? 'var(--primary)' : 'var(--text)', fontSize: 9.5, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit' }}>
                 {renderLabel(o)}
               </button>
             ))}
@@ -58,8 +58,8 @@ const AssessTypeDropdown: React.FC<{ value: string; onChange: (v: '가형' | '�
 const assessLabelCellS: React.CSSProperties = { ...tdL, background: 'var(--surface-2)', fontWeight: 700 };
 const assessContentTdS: React.CSSProperties = { ...tdL, textAlign: 'left', padding: '6px 10px', verticalAlign: 'top' };
 const ASSESS_ROW_MIN_H = 90;
-const assessRowTaS: React.CSSProperties = { ...inputS, width: '100%', minHeight: ASSESS_ROW_MIN_H, overflow: 'hidden', lineHeight: 1.5, fontSize: 9, border: '1px solid transparent', background: 'transparent', boxSizing: 'border-box' };
-const assessRowDisplayS: React.CSSProperties = { fontSize: 9, lineHeight: 1.5, whiteSpace: 'pre-wrap', color: 'var(--text)', minHeight: ASSESS_ROW_MIN_H, boxSizing: 'border-box' };
+const assessRowTaS: React.CSSProperties = { ...inputS, width: '100%', minHeight: ASSESS_ROW_MIN_H, overflow: 'hidden', lineHeight: 1.5, fontSize: 10, border: '1px solid transparent', background: 'transparent', boxSizing: 'border-box' };
+const assessRowDisplayS: React.CSSProperties = { fontSize: 10, lineHeight: 1.5, whiteSpace: 'pre-wrap', color: 'var(--text)', minHeight: ASSESS_ROW_MIN_H, boxSizing: 'border-box' };
 
 // 내용이 minHeight를 넘으면 스크롤 대신 textarea 자체 높이를 늘림
 const autoGrowTextarea = (el: HTMLTextAreaElement | null) => {
@@ -72,7 +72,7 @@ const AssessRow: React.FC<{ mainLabel: string; subLabel?: string; value: string;
   <tr>
     <td colSpan={2} style={{ ...assessLabelCellS, textAlign: 'center' }}>
       {mainLabel}
-      {subLabel && <div style={{ fontSize: 8, color: 'var(--text-muted)', fontWeight: 400 }}>({subLabel})</div>}
+      {subLabel && <div style={{ fontSize: 9, color: 'var(--text-muted)', fontWeight: 400 }}>({subLabel})</div>}
     </td>
     <td style={assessContentTdS}>
       {editMode ? (
@@ -94,7 +94,7 @@ const AssessCheckGroup: React.FC<{
     {options.map(opt => {
       const checked = selected.includes(opt);
       return (
-        <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 8, fontWeight: checked ? 700 : 400, cursor: editMode ? 'pointer' : 'default', whiteSpace: 'nowrap' }}>
+        <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 9, fontWeight: checked ? 700 : 400, cursor: editMode ? 'pointer' : 'default', whiteSpace: 'nowrap' }}>
           <input type="checkbox" readOnly={!editMode} tabIndex={editMode ? 0 : -1}
             checked={checked} onChange={() => editMode && onToggle(opt)}
             style={{ accentColor: 'var(--primary)', pointerEvents: editMode ? 'auto' : 'none' }} />
@@ -103,7 +103,7 @@ const AssessCheckGroup: React.FC<{
             <>
               <span>(</span>
               <input value={otherValue} onChange={e => onOtherChange(e.target.value)} disabled={!editMode}
-                style={{ ...inputS, width: 110, fontSize: 8, padding: '2px 6px' }} />
+                style={{ ...inputS, width: 110, fontSize: 9, padding: '2px 6px' }} />
               <span>)</span>
             </>
           )}
@@ -119,7 +119,7 @@ const AssessRadioGroup: React.FC<{ options: string[]; value: string; editMode: b
     {options.map(opt => {
       const checked = value === opt;
       return (
-        <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 8, fontWeight: checked ? 700 : 400, cursor: editMode ? 'pointer' : 'default', whiteSpace: 'nowrap' }}>
+        <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 9, fontWeight: checked ? 700 : 400, cursor: editMode ? 'pointer' : 'default', whiteSpace: 'nowrap' }}>
           <input type="checkbox" readOnly={!editMode} tabIndex={editMode ? 0 : -1}
             checked={checked} onChange={() => editMode && onChange(checked ? '' : opt)}
             style={{ accentColor: 'var(--primary)', pointerEvents: editMode ? 'auto' : 'none' }} />
@@ -135,9 +135,9 @@ const ASSESS_A_CONTENT_MIN_H = 50;
 const AssessTextBlock: React.FC<{ value: string; editMode: boolean; onChange: (v: string) => void; bold?: boolean; minHeight?: number }> = ({ value, editMode, onChange, bold, minHeight = ASSESS_ROW_MIN_H }) => (
   editMode ? (
     <textarea ref={autoGrowTextarea} value={value} onChange={e => { onChange(e.target.value); autoGrowTextarea(e.target); }}
-      style={{ ...assessRowTaS, minHeight, fontSize: 8, fontWeight: bold ? 700 : 400 }} placeholder="(예) 내용을 서술해주세요." />
+      style={{ ...assessRowTaS, minHeight, fontSize: 9, fontWeight: bold ? 700 : 400 }} placeholder="(예) 내용을 서술해주세요." />
   ) : (
-    <div style={{ ...assessRowDisplayS, minHeight, fontSize: 8, fontWeight: bold ? 700 : 400 }}>{value || <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>—</span>}</div>
+    <div style={{ ...assessRowDisplayS, minHeight, fontSize: 9, fontWeight: bold ? 700 : 400 }}>{value || <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>—</span>}</div>
   )
 );
 
@@ -168,13 +168,13 @@ export const ReferralSection: React.FC<AssessmentSectionProps> = ({ detail, edit
       <CardTitle>2. 의뢰 및 접수 경위</CardTitle>
 
       <div>
-        <div style={{ ...labelS, fontWeight: 700, fontSize: 9, color: 'var(--text)', marginBottom: 6 }}>의뢰 경위</div>
+        <div style={{ ...labelS, fontWeight: 700, fontSize: 10, color: 'var(--text)', marginBottom: 6 }}>의뢰 경위</div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
           {REFERRAL_PATH_OPTIONS.map(opt => {
             const active = detail.assessReferralPath.includes(opt);
             return (
               <button key={opt} disabled={!editMode} onClick={() => toggleReferralPath(opt)}
-                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 12px', borderRadius: 16, fontSize: 8.5, fontWeight: 700, cursor: editMode ? 'pointer' : 'default', fontFamily: 'inherit', border: `1.5px solid ${active ? 'var(--primary)' : 'var(--border)'}`, background: active ? 'var(--primary-tint)' : 'var(--surface)', color: active ? 'var(--primary)' : 'var(--text-muted)' }}>
+                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 12px', borderRadius: 16, fontSize: 9.5, fontWeight: 700, cursor: editMode ? 'pointer' : 'default', fontFamily: 'inherit', border: `1.5px solid ${active ? 'var(--primary)' : 'var(--border)'}`, background: active ? 'var(--primary-tint)' : 'var(--surface)', color: active ? 'var(--primary)' : 'var(--text-muted)' }}>
                 {active && <Check size={12} />}
                 {opt}
               </button>
@@ -188,17 +188,17 @@ export const ReferralSection: React.FC<AssessmentSectionProps> = ({ detail, edit
       </div>
 
       <div>
-        <div style={{ ...labelS, fontWeight: 700, fontSize: 9, color: 'var(--text)', marginBottom: 6 }}>주 호소 문제</div>
+        <div style={{ ...labelS, fontWeight: 700, fontSize: 10, color: 'var(--text)', marginBottom: 6 }}>주 호소 문제</div>
         <input value={detail.assessChiefComplaint} onChange={e => setDetail('assessChiefComplaint', e.target.value)} disabled={!editMode}
           style={{ ...inputS, width: '100%', background: 'var(--surface-2)' }} placeholder="ex) 학생/의뢰인이 진술한 가장 시급한 어려움을 그대로 기술" />
       </div>
 
       <div>
-        <div style={{ ...labelS, fontWeight: 700, fontSize: 9, color: 'var(--text)', marginBottom: 6 }}>의뢰 전 지원내용</div>
+        <div style={{ ...labelS, fontWeight: 700, fontSize: 10, color: 'var(--text)', marginBottom: 6 }}>의뢰 전 지원내용</div>
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14 }}>
           <div style={{ border: '1px solid var(--border)', borderRadius: 10, padding: '10px 14px', background: 'var(--surface-2)', display: 'flex', gap: 16, width: 'fit-content', flexShrink: 0 }}>
             {(['유', '무'] as const).map(opt => (
-              <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 9, cursor: editMode ? 'pointer' : 'default' }}>
+              <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 10, cursor: editMode ? 'pointer' : 'default' }}>
                 <input type="checkbox" readOnly={!editMode} tabIndex={editMode ? 0 : -1}
                   checked={detail.assessPriorSupportStatus === opt}
                   onChange={() => editMode && setDetail('assessPriorSupportStatus', detail.assessPriorSupportStatus === opt ? '' : opt)}
@@ -209,7 +209,7 @@ export const ReferralSection: React.FC<AssessmentSectionProps> = ({ detail, edit
           </div>
           <div style={{ flex: 1, minWidth: 0, border: '1px solid var(--border)', borderRadius: 10, padding: '10px 14px', background: 'var(--surface)', display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: '8px 16px', marginTop: -20 }}>
             {priorSupportItems.map(item => (
-              <label key={item.label} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 9, cursor: editMode ? 'pointer' : 'default', minWidth: 0 }}>
+              <label key={item.label} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 10, cursor: editMode ? 'pointer' : 'default', minWidth: 0 }}>
                 <input type="checkbox" readOnly={!editMode} tabIndex={editMode ? 0 : -1}
                   checked={item.checked} onChange={() => editMode && item.onToggle()}
                   style={{ accentColor: 'var(--primary)', pointerEvents: editMode ? 'auto' : 'none', flexShrink: 0 }} />
@@ -258,11 +258,11 @@ export const StudentSummaryCard: React.FC<StudentSummaryCardProps> = ({
       <div style={{ display: 'flex', gap: 14 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, justifyContent: 'center', minWidth: 100, flexShrink: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ fontSize: 16, fontWeight: 800 }}>{cur.name}</span>
-            {gd.role && <span style={{ padding: '2px 9px', borderRadius: 6, fontSize: 8, fontWeight: 700, background: 'var(--primary)', color: 'var(--on-primary)' }}>{gd.role}</span>}
+            <span style={{ fontSize: 17, fontWeight: 800 }}>{cur.name}</span>
+            {gd.role && <span style={{ padding: '2px 9px', borderRadius: 6, fontSize: 9, fontWeight: 700, background: 'var(--primary)', color: 'var(--on-primary)' }}>{gd.role}</span>}
           </div>
-          <span style={{ fontSize: 8, color: 'var(--text-muted)' }}>{cur.gender} · {age !== null ? `${age}세` : '나이 미상'}{cur.birthDate ? `(${cur.birthDate})` : ''}</span>
-          <span style={{ fontSize: 8, color: 'var(--text-muted)' }}>
+          <span style={{ fontSize: 9, color: 'var(--text-muted)' }}>{cur.gender} · {age !== null ? `${age}세` : '나이 미상'}{cur.birthDate ? `(${cur.birthDate})` : ''}</span>
+          <span style={{ fontSize: 9, color: 'var(--text-muted)' }}>
             {cur.currentGrade ?? cur.grade ?? '—'}-{gd.class ?? cur.cls ?? '—'} {(gd.number ?? cur.num) ? `${gd.number ?? cur.num}번` : ''}
           </span>
           <div style={{ height: 8 }} />
@@ -273,25 +273,25 @@ export const StudentSummaryCard: React.FC<StudentSummaryCardProps> = ({
 
         <div style={{ display: 'flex', flexWrap: 'nowrap', alignItems: 'flex-start', gap: 14, flexShrink: 0, whiteSpace: 'nowrap' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <div style={{ fontSize: 8, color: 'var(--text-muted)' }}>가구자격</div>
-            <div style={{ fontSize: 11, fontWeight: 700 }}>{computedHouseholdQual}</div>
-            {cur.incomeRatio && <div style={{ fontSize: 8, fontWeight: 700, color: 'var(--text)' }}>({cur.incomeRatio}%)</div>}
+            <div style={{ fontSize: 9, color: 'var(--text-muted)' }}>가구자격</div>
+            <div style={{ fontSize: 12, fontWeight: 700 }}>{computedHouseholdQual}</div>
+            {cur.incomeRatio && <div style={{ fontSize: 9, fontWeight: 700, color: 'var(--text)' }}>({cur.incomeRatio}%)</div>}
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <div style={{ fontSize: 8, color: 'var(--text-muted)' }}>가정유형</div>
-            <div style={{ fontSize: 11, fontWeight: 700 }}>{computedFamilyType}</div>
+            <div style={{ fontSize: 9, color: 'var(--text-muted)' }}>가정유형</div>
+            <div style={{ fontSize: 12, fontWeight: 700 }}>{computedFamilyType}</div>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <div style={{ fontSize: 8, color: 'var(--text-muted)' }}>주양육자</div>
-            <div style={{ fontSize: 11, fontWeight: 700 }}>{computedGuardianRelation}</div>
+            <div style={{ fontSize: 9, color: 'var(--text-muted)' }}>주양육자</div>
+            <div style={{ fontSize: 12, fontWeight: 700 }}>{computedGuardianRelation}</div>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <div style={{ fontSize: 8, color: 'var(--text-muted)' }}>참여P/G</div>
-            <div style={{ fontSize: 11, fontWeight: 700 }}>{autoProgramCount}개</div>
+            <div style={{ fontSize: 9, color: 'var(--text-muted)' }}>참여P/G</div>
+            <div style={{ fontSize: 12, fontWeight: 700 }}>{autoProgramCount}개</div>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <div style={{ fontSize: 8, color: 'var(--text-muted)' }}>장학금</div>
-            <div style={{ fontSize: 11, fontWeight: 700 }}>{autoScholarshipCount}회</div>
+            <div style={{ fontSize: 9, color: 'var(--text-muted)' }}>장학금</div>
+            <div style={{ fontSize: 12, fontWeight: 700 }}>{autoScholarshipCount}회</div>
           </div>
         </div>
 
@@ -323,7 +323,7 @@ export const StudentSummaryCard: React.FC<StudentSummaryCardProps> = ({
       {detail.statusTags.length > 0 && (
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           {detail.statusTags.map((t, i) => (
-            <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 8, color: 'var(--text-muted)' }}>
+            <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 9, color: 'var(--text-muted)' }}>
               <span style={{ width: 6, height: 6, borderRadius: '50%', background: ['var(--danger)', 'var(--text-light)', 'var(--accent-yellow)', '#3b82f6'][i % 4] }} />
               {t}
             </span>
@@ -343,8 +343,8 @@ export const FamilyAfterSchoolSection: React.FC<AssessmentSectionProps> = ({ det
     <CardTitle>3. 가족 및 방과후 생활</CardTitle>
 
     <div>
-      <div style={{ ...labelS, fontWeight: 700, fontSize: 9, color: 'var(--text)', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
-        가족관계 <span style={{ fontWeight: 400, fontSize: 8, color: 'var(--text-muted)' }}>기본정보 탭의 가족 영역에서 불러옵니다</span>
+      <div style={{ ...labelS, fontWeight: 700, fontSize: 10, color: 'var(--text)', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
+        가족관계 <span style={{ fontWeight: 400, fontSize: 9, color: 'var(--text-muted)' }}>기본정보 탭의 가족 영역에서 불러옵니다</span>
       </div>
       <div style={{ overflowX: 'auto' }}>
         <table style={{ borderCollapse: 'collapse', width: '100%' }}>
@@ -379,7 +379,7 @@ export const FamilyAfterSchoolSection: React.FC<AssessmentSectionProps> = ({ det
 
     <div style={{ border: '1px solid var(--border)', borderRadius: 10, padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
       <CardTitle>취침시간</CardTitle>
-      <div style={{ ...grayBoxS, fontSize: 9 }}>
+      <div style={{ ...grayBoxS, fontSize: 10 }}>
         {detail.bedTime || detail.wakeTime ? `취침 ${detail.bedTime || '—'} ~ 기상 ${detail.wakeTime || '—'}` : '—'}
       </div>
 
@@ -391,20 +391,20 @@ export const FamilyAfterSchoolSection: React.FC<AssessmentSectionProps> = ({ det
     <div style={{ border: '1px solid var(--border)', borderRadius: 10, padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
       <CardTitle>방과후 보호</CardTitle>
       <div style={{ display: 'flex', gap: 12 }}>
-        <span style={{ flex: 2, textAlign: 'center', padding: '4px 10px', borderRadius: 8, background: 'var(--primary-tint)', color: 'var(--primary)', fontSize: 8, fontWeight: 700 }}>외부 기관 보호</span>
-        <span style={{ flex: 1, textAlign: 'center', padding: '4px 10px', borderRadius: 8, background: 'var(--primary-tint)', color: 'var(--primary)', fontSize: 8, fontWeight: 700 }}>자택 체류</span>
+        <span style={{ flex: 2, textAlign: 'center', padding: '4px 10px', borderRadius: 8, background: 'var(--primary-tint)', color: 'var(--primary)', fontSize: 9, fontWeight: 700 }}>외부 기관 보호</span>
+        <span style={{ flex: 1, textAlign: 'center', padding: '4px 10px', borderRadius: 8, background: 'var(--primary-tint)', color: 'var(--primary)', fontSize: 9, fontWeight: 700 }}>자택 체류</span>
       </div>
       <div style={{ display: 'flex', gap: 12 }}>
         <div style={{ flex: 2, minWidth: 0, display: 'flex', gap: 16 }}>
           <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ fontSize: 8, color: 'var(--text-muted)', flexShrink: 0, whiteSpace: 'nowrap' }}>주 이용기관(1순위)</span>
+            <span style={{ fontSize: 9, color: 'var(--text-muted)', flexShrink: 0, whiteSpace: 'nowrap' }}>주 이용기관(1순위)</span>
             <select value={detail.assessAfterSchoolPrimary} onChange={e => setDetail('assessAfterSchoolPrimary', e.target.value)} style={{ ...pillSelectS, flex: 1, minWidth: 0 }}>
               <option value="">선택</option>
               {ASSESS_AFTER_SCHOOL_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
             </select>
           </div>
           <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ fontSize: 8, color: 'var(--text-muted)', flexShrink: 0, whiteSpace: 'nowrap' }}>주 이용기관(2순위)</span>
+            <span style={{ fontSize: 9, color: 'var(--text-muted)', flexShrink: 0, whiteSpace: 'nowrap' }}>주 이용기관(2순위)</span>
             <select value={detail.assessAfterSchoolSecondary} onChange={e => setDetail('assessAfterSchoolSecondary', e.target.value)} style={{ ...pillSelectS, flex: 1, minWidth: 0 }}>
               <option value="">선택</option>
               {ASSESS_AFTER_SCHOOL_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
@@ -412,7 +412,7 @@ export const FamilyAfterSchoolSection: React.FC<AssessmentSectionProps> = ({ det
           </div>
         </div>
         <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontSize: 8, color: 'var(--text-muted)', flexShrink: 0, whiteSpace: 'nowrap' }}>자택 체류시 동반자</span>
+          <span style={{ fontSize: 9, color: 'var(--text-muted)', flexShrink: 0, whiteSpace: 'nowrap' }}>자택 체류시 동반자</span>
           <select value={detail.assessHomeAloneCompanion} onChange={e => setDetail('assessHomeAloneCompanion', e.target.value)} style={{ ...pillSelectS, flex: 1, minWidth: 0 }}>
             <option value="">선택</option>
             {ASSESS_HOME_ALONE_COMPANION_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
@@ -436,23 +436,23 @@ const VerdictBlock: React.FC<AssessmentSectionProps & { welfareCategories: Welfa
     <div style={{ background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 10, marginTop: 4, padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
-        <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text)' }}>판정</span>
+        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>판정</span>
       </div>
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
-        <span style={{ fontSize: 9, fontWeight: 700, flexShrink: 0, whiteSpace: 'nowrap' }}>학생에게 필요한 지원</span>
+        <span style={{ fontSize: 10, fontWeight: 700, flexShrink: 0, whiteSpace: 'nowrap' }}>학생에게 필요한 지원</span>
         <div style={{ flex: 1, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 12px' }}>
           <WelfareServicePicker categories={welfareCategories} tags={detail.assessNeededSupport} editable={editMode} onChange={t => { setDetail('assessNeededSupport', t); setDetail('welfareServices', t); }} />
         </div>
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <span style={{ fontSize: 9, fontWeight: 700, flexShrink: 0, width: 110 }}>향후 조치사항</span>
+        <span style={{ fontSize: 10, fontWeight: 700, flexShrink: 0, width: 110 }}>향후 조치사항</span>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           {ASSESS_FUTURE_ACTION_OPTIONS.map(opt => {
             const active = detail.assessFutureAction === opt;
             return (
               <button key={opt} disabled={!editMode} onClick={() => setDetail('assessFutureAction', active ? '' : opt)}
-                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 12px', borderRadius: 16, fontSize: 8.5, fontWeight: 700, cursor: editMode ? 'pointer' : 'default', fontFamily: 'inherit', border: `1.5px solid ${active ? 'var(--primary)' : 'var(--border)'}`, background: active ? 'var(--primary-tint)' : 'var(--surface)', color: active ? 'var(--primary)' : 'var(--text-muted)' }}>
+                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 12px', borderRadius: 16, fontSize: 9.5, fontWeight: 700, cursor: editMode ? 'pointer' : 'default', fontFamily: 'inherit', border: `1.5px solid ${active ? 'var(--primary)' : 'var(--border)'}`, background: active ? 'var(--primary-tint)' : 'var(--surface)', color: active ? 'var(--primary)' : 'var(--text-muted)' }}>
                 {active && <Check size={12} />}
                 {opt}
               </button>
@@ -461,7 +461,7 @@ const VerdictBlock: React.FC<AssessmentSectionProps & { welfareCategories: Welfa
         </div>
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 24, fontSize: 9, borderTop: '1px solid var(--border)', paddingTop: 10 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 24, fontSize: 10, borderTop: '1px solid var(--border)', paddingTop: 10 }}>
         {editMode ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <span style={{ color: 'var(--text-muted)' }}>작성일</span>
@@ -504,11 +504,11 @@ const TypeATable: React.FC<AssessmentSectionProps> = ({ detail, editMode, setDet
         </thead>
         <tbody>
           <tr>
-            <td rowSpan={2} style={{ ...assessLabelCellS, textAlign: 'center', fontSize: 8 }}>
+            <td rowSpan={2} style={{ ...assessLabelCellS, textAlign: 'center', fontSize: 9 }}>
               학교생활<br />
-              <span style={{ fontSize: 8 }}>(교우/출석)</span><br />
+              <span style={{ fontSize: 9 }}>(교우/출석)</span><br />
               및<br />
-              <span style={{ fontSize: 8 }}>심리/정서적</span><br />
+              <span style={{ fontSize: 9 }}>심리/정서적</span><br />
               상황
             </td>
             <td colSpan={2} style={{ ...assessContentTdS, padding: 0, border: 'none' }}>
@@ -520,20 +520,20 @@ const TypeATable: React.FC<AssessmentSectionProps> = ({ detail, editMode, setDet
                 </colgroup>
                 <tbody>
                   <tr>
-                    <td style={{ ...assessLabelCellS, fontSize: 8, padding: '4px 4px' }}>출결상황</td>
+                    <td style={{ ...assessLabelCellS, fontSize: 9, padding: '4px 4px' }}>출결상황</td>
                     <td style={assessContentTdS}><AssessRadioGroup options={ASSESS_A_ATTENDANCE_OPTIONS} value={detail.assessAAttendance} editMode={editMode} onChange={v => setDetail('assessAAttendance', v)} /></td>
-                    <td style={{ ...assessLabelCellS, fontSize: 8, padding: '4px 4px' }}>교우관계</td>
+                    <td style={{ ...assessLabelCellS, fontSize: 9, padding: '4px 4px' }}>교우관계</td>
                     <td style={assessContentTdS}><AssessRadioGroup options={ASSESS_A_PEER_RELATION_OPTIONS} value={detail.assessAPeerRelation} editMode={editMode} onChange={v => setDetail('assessAPeerRelation', v)} /></td>
-                    <td style={{ ...assessLabelCellS, fontSize: 8, padding: '4px 4px' }}>징계여부</td>
+                    <td style={{ ...assessLabelCellS, fontSize: 9, padding: '4px 4px' }}>징계여부</td>
                     <td style={assessContentTdS}><AssessRadioGroup options={ASSESS_A_DISCIPLINARY_OPTIONS} value={detail.assessADisciplinary} editMode={editMode} onChange={v => setDetail('assessADisciplinary', v)} /></td>
                   </tr>
                   <tr>
-                    <td style={{ ...assessLabelCellS, fontSize: 8, padding: '4px 4px' }}>학업성취도</td>
+                    <td style={{ ...assessLabelCellS, fontSize: 9, padding: '4px 4px' }}>학업성취도</td>
                     <td colSpan={5} style={assessContentTdS}><AssessRadioGroup options={ASSESS_A_ACADEMIC_OPTIONS} value={detail.assessAAcademic} editMode={editMode} onChange={v => setDetail('assessAAcademic', v)} /></td>
                   </tr>
                   <tr>
-                    <td rowSpan={2} style={{ ...assessLabelCellS, fontSize: 8, padding: '4px 4px' }}>관찰된<br />어려움<br /><span style={{ fontSize: 8 }}>(중복체크)</span></td>
-                    <td style={{ ...assessLabelCellS, fontSize: 8, padding: '4px 4px' }}>학기초<br />심리검사 결과</td>
+                    <td rowSpan={2} style={{ ...assessLabelCellS, fontSize: 9, padding: '4px 4px' }}>관찰된<br />어려움<br /><span style={{ fontSize: 9 }}>(중복체크)</span></td>
+                    <td style={{ ...assessLabelCellS, fontSize: 9, padding: '4px 4px' }}>학기초<br />심리검사 결과</td>
                     <td colSpan={4} style={assessContentTdS}>
                       <AssessCheckGroup options={ASSESS_A_PSYCH_TEST_OPTIONS} selected={detail.assessAPsychTest} editMode={editMode}
                         onToggle={opt => toggle('assessAPsychTest', detail.assessAPsychTest, opt)}
@@ -558,9 +558,9 @@ const TypeATable: React.FC<AssessmentSectionProps> = ({ detail, editMode, setDet
           </tr>
 
           <tr>
-            <td rowSpan={3} style={{ ...assessLabelCellS, textAlign: 'center', fontSize: 8 }}>
+            <td rowSpan={3} style={{ ...assessLabelCellS, textAlign: 'center', fontSize: 9 }}>
               가족<br />
-              <span style={{ fontSize: 8 }}>(가족관계<br />/경제)</span><br />
+              <span style={{ fontSize: 9 }}>(가족관계<br />/경제)</span><br />
               및<br />
               복지적<br />
               어려움
@@ -585,8 +585,8 @@ const TypeATable: React.FC<AssessmentSectionProps> = ({ detail, editMode, setDet
           </tr>
 
           <tr>
-            <td rowSpan={2} style={{ ...assessLabelCellS, textAlign: 'center', fontSize: 8 }}>강점 및<br />자원 파악</td>
-            <td style={{ ...assessLabelCellS, textAlign: 'center', fontSize: 8 }}>학생<br />내적 강점</td>
+            <td rowSpan={2} style={{ ...assessLabelCellS, textAlign: 'center', fontSize: 9 }}>강점 및<br />자원 파악</td>
+            <td style={{ ...assessLabelCellS, textAlign: 'center', fontSize: 9 }}>학생<br />내적 강점</td>
             <td style={assessContentTdS}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <AssessCheckGroup options={ASSESS_A_STUDENT_STRENGTH_OPTIONS} selected={detail.assessAStudentStrength} editMode={editMode}
@@ -597,7 +597,7 @@ const TypeATable: React.FC<AssessmentSectionProps> = ({ detail, editMode, setDet
             </td>
           </tr>
           <tr>
-            <td style={{ ...assessLabelCellS, textAlign: 'center', fontSize: 8 }}>환경적<br />자원</td>
+            <td style={{ ...assessLabelCellS, textAlign: 'center', fontSize: 9 }}>환경적<br />자원</td>
             <td style={assessContentTdS}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <AssessCheckGroup options={ASSESS_A_ENV_RESOURCE_OPTIONS} selected={detail.assessAEnvResource} editMode={editMode}
@@ -609,7 +609,7 @@ const TypeATable: React.FC<AssessmentSectionProps> = ({ detail, editMode, setDet
           </tr>
 
           <tr>
-            <td colSpan={2} style={{ ...assessLabelCellS, textAlign: 'center', fontSize: 8 }}>사정<br />종합의견</td>
+            <td colSpan={2} style={{ ...assessLabelCellS, textAlign: 'center', fontSize: 9 }}>사정<br />종합의견</td>
             <td style={assessContentTdS}>
               <AssessTextBlock value={detail.assessASummary} editMode={editMode} onChange={v => setDetail('assessASummary', v)} bold />
             </td>

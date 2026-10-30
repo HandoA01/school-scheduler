@@ -91,8 +91,8 @@ const TimePicker: React.FC<TimePickerProps> = ({ value, onChange, open, onOpen, 
     <div ref={ref} style={{ position: 'relative', flex: 1 }}>
       <button onClick={() => { if (!open && !value) onChange(nowHHMM()); onOpen(); }}
         style={{ ...iS, cursor: 'pointer', textAlign: 'left', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: open ? 'var(--program-tint)' : 'var(--surface)', borderColor: open ? 'var(--program)' : 'var(--border)' }}>
-        <span style={{ fontSize: 11, color: value ? 'var(--dark)' : 'var(--text-light)' }}>{display}</span>
-        <span style={{ fontSize: 10, color: 'var(--text-light)' }}>🕐</span>
+        <span style={{ fontSize: 12, color: value ? 'var(--dark)' : 'var(--text-light)' }}>{display}</span>
+        <span style={{ fontSize: 11, color: 'var(--text-light)' }}>🕐</span>
       </button>
       {open && (
         <div style={{ position: 'absolute', top: 'calc(100% + 4px)', left: 0, background: 'var(--surface)', border: '1.5px solid var(--border)', borderRadius: 12, boxShadow: '0 8px 24px rgba(0,0,0,0.12)', zIndex: 200, padding: 14, width: 220 }}>
@@ -102,7 +102,7 @@ const TimePicker: React.FC<TimePickerProps> = ({ value, onChange, open, onOpen, 
               const active = label === '오후' ? isPM : !isPM;
               return (
                 <button key={label} onClick={() => apply(h12, mm, label === '오후')}
-                  style={{ flex: 1, padding: '7px', borderRadius: 8, border: `1.5px solid ${active ? 'var(--program)' : 'var(--border)'}`, background: active ? 'var(--program)' : 'var(--surface-2)', color: active ? 'var(--surface)' : 'var(--text-muted)', fontSize: 11, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
+                  style={{ flex: 1, padding: '7px', borderRadius: 8, border: `1.5px solid ${active ? 'var(--program)' : 'var(--border)'}`, background: active ? 'var(--program)' : 'var(--surface-2)', color: active ? 'var(--surface)' : 'var(--text-muted)', fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
                   {label}
                 </button>
               );
@@ -111,11 +111,11 @@ const TimePicker: React.FC<TimePickerProps> = ({ value, onChange, open, onOpen, 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
             {/* 시 */}
             <div>
-              <div style={{ fontSize: 9, color: 'var(--text-light)', marginBottom: 6, textAlign: 'center' }}>시</div>
+              <div style={{ fontSize: 10, color: 'var(--text-light)', marginBottom: 6, textAlign: 'center' }}>시</div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 4 }}>
                 {HOURS.map(h => (
                   <button key={h} onClick={() => apply(h, mm, isPM)}
-                    style={{ padding: '6px 0', borderRadius: 6, border: 'none', background: h12 === h ? 'var(--program)' : 'var(--gray-100)', color: h12 === h ? 'var(--surface)' : 'var(--gray-700)', fontSize: 10, fontWeight: h12 === h ? 700 : 400, cursor: 'pointer', fontFamily: 'inherit' }}>
+                    style={{ padding: '6px 0', borderRadius: 6, border: 'none', background: h12 === h ? 'var(--program)' : 'var(--gray-100)', color: h12 === h ? 'var(--surface)' : 'var(--gray-700)', fontSize: 11, fontWeight: h12 === h ? 700 : 400, cursor: 'pointer', fontFamily: 'inherit' }}>
                     {h}
                   </button>
                 ))}
@@ -123,11 +123,11 @@ const TimePicker: React.FC<TimePickerProps> = ({ value, onChange, open, onOpen, 
             </div>
             {/* 분 */}
             <div>
-              <div style={{ fontSize: 9, color: 'var(--text-light)', marginBottom: 6, textAlign: 'center' }}>분</div>
+              <div style={{ fontSize: 10, color: 'var(--text-light)', marginBottom: 6, textAlign: 'center' }}>분</div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 4 }}>
                 {MINUTES.map(m => (
                   <button key={m} onClick={() => { apply(h12, m, isPM); onClose(); }}
-                    style={{ padding: '6px 0', borderRadius: 6, border: 'none', background: mm === m ? 'var(--program)' : 'var(--gray-100)', color: mm === m ? 'var(--surface)' : 'var(--gray-700)', fontSize: 10, fontWeight: mm === m ? 700 : 400, cursor: 'pointer', fontFamily: 'inherit' }}>
+                    style={{ padding: '6px 0', borderRadius: 6, border: 'none', background: mm === m ? 'var(--program)' : 'var(--gray-100)', color: mm === m ? 'var(--surface)' : 'var(--gray-700)', fontSize: 11, fontWeight: mm === m ? 700 : 400, cursor: 'pointer', fontFamily: 'inherit' }}>
                     {String(m).padStart(2,'0')}
                   </button>
                 ))}
@@ -270,7 +270,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
 
   const iS: React.CSSProperties = {
     width: '100%', padding: '9px 12px', border: '1.5px solid var(--border)',
-    borderRadius: 8, fontSize: 11, fontFamily: 'inherit', outline: 'none',
+    borderRadius: 8, fontSize: 12, fontFamily: 'inherit', outline: 'none',
     background: 'var(--surface)', boxSizing: 'border-box' as const,
   };
   const selS: React.CSSProperties = {
@@ -278,7 +278,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
     backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")`,
     backgroundRepeat: 'no-repeat', backgroundPosition: 'right 10px center', paddingRight: 28,
   };
-  const lS: React.CSSProperties = { fontSize: 11, fontWeight: 600, color: 'var(--gray-700)', marginBottom: 6, display: 'block' };
+  const lS: React.CSSProperties = { fontSize: 12, fontWeight: 600, color: 'var(--gray-700)', marginBottom: 6, display: 'block' };
 
   // 다른 기록을 "보는 중"일 때는 화면에 보이는 게 내가 쓰던 초안이 아니라 savedForm에 따로 보관돼 있음
   const effectiveForm = viewingRecord ? (savedForm ?? initialForm) : form;
@@ -315,7 +315,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
                     placeholder="상담한 사람 이름" style={iS} />
                 )}
                 {form.studentName && (
-                  <div style={{ marginTop: 6, fontSize: 10, color: 'var(--program)', fontWeight: 600 }}>
+                  <div style={{ marginTop: 6, fontSize: 11, color: 'var(--program)', fontWeight: 600 }}>
                     {form.studentName}{form.grade ? ` · ${form.grade}학년 ${form.classNum}반 ${form.number}번` : ''}
                   </div>
                 )}
@@ -328,8 +328,8 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
                     const active = form.relations.includes(opt.key);
                     return (
                       <button key={opt.key} onClick={() => toggleRelation(opt.key)}
-                        style={{ display: 'flex', alignItems: 'center', gap: 3, padding: '4px 8px', borderRadius: 16, fontSize: 9, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', border: `1.5px solid ${active ? opt.color : 'var(--border)'}`, background: active ? opt.bg : 'var(--surface-2)', color: active ? opt.color : 'var(--text-light)', transition: 'all 0.15s', whiteSpace: 'nowrap' as const }}>
-                        <span style={{ width: 13, height: 13, borderRadius: 3, background: opt.bg, color: opt.color, fontSize: 8, fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                        style={{ display: 'flex', alignItems: 'center', gap: 3, padding: '4px 8px', borderRadius: 16, fontSize: 10, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', border: `1.5px solid ${active ? opt.color : 'var(--border)'}`, background: active ? opt.bg : 'var(--surface-2)', color: active ? opt.color : 'var(--text-light)', transition: 'all 0.15s', whiteSpace: 'nowrap' as const }}>
+                        <span style={{ width: 13, height: 13, borderRadius: 3, background: opt.bg, color: opt.color, fontSize: 9, fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                           {opt.short}
                         </span>
                         {opt.key}
@@ -374,7 +374,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
                         onClose={() => setOpenPicker(null)}
                         iS={iS}
                       />
-                      <span style={{ fontSize: 10, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>부터</span>
+                      <span style={{ fontSize: 11, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>부터</span>
                       <TimePicker
                         value={form.timeTo}
                         onChange={v => set('timeTo', v)}
@@ -383,12 +383,12 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
                         onClose={() => setOpenPicker(null)}
                         iS={iS}
                       />
-                      <span style={{ fontSize: 10, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>까지</span>
+                      <span style={{ fontSize: 11, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>까지</span>
                       {/* 상담 시간 계산 표시 */}
                       {(() => {
                         const dur = calcDuration(form.timeFrom, form.timeTo);
                         return (
-                          <div style={{ padding: '9px 12px', background: dur !== null ? 'var(--program)' : 'var(--border)', color: dur !== null ? 'var(--surface)' : 'var(--text-light)', borderRadius: 7, fontSize: 10, fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0, minWidth: 56, textAlign: 'center' }}>
+                          <div style={{ padding: '9px 12px', background: dur !== null ? 'var(--program)' : 'var(--border)', color: dur !== null ? 'var(--surface)' : 'var(--text-light)', borderRadius: 7, fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0, minWidth: 56, textAlign: 'center' }}>
                             {dur !== null ? `${dur}분` : '--분'}
                           </div>
                         );
@@ -470,9 +470,9 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
 
             return (
               <div style={{ background: 'var(--surface)', borderRadius: 14, padding: '20px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--gray-700)', marginBottom: 4 }}>최근 상담일지</span>
+                <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--gray-700)', marginBottom: 4 }}>최근 상담일지</span>
                 {viewingRecord && (
-                  <div style={{ fontSize: 9, color: 'var(--program)', background: 'var(--program-tint)', borderRadius: 6, padding: '5px 8px' }}>
+                  <div style={{ fontSize: 10, color: 'var(--program)', background: 'var(--program-tint)', borderRadius: 6, padding: '5px 8px' }}>
                     보는 중 · 다시 누르면 복귀
                   </div>
                 )}
@@ -484,7 +484,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
                       style={{ display: 'flex', alignItems: 'flex-start', gap: 8, cursor: rec ? 'pointer' : 'default' }}>
                       <input type="radio" name="recent" checked={isSelected} readOnly
                         style={{ marginTop: 6, accentColor: 'var(--program)', flexShrink: 0, cursor: 'inherit', pointerEvents: 'none' }} />
-                      <div style={{ flex: 1, border: `1.5px solid ${isSelected ? 'var(--program)' : 'var(--border)'}`, borderRadius: 8, padding: '8px 10px', minHeight: 50, fontSize: 9, lineHeight: 1.5, background: isSelected ? 'var(--program-tint)' : 'var(--surface)', transition: 'background 0.15s' }}>
+                      <div style={{ flex: 1, border: `1.5px solid ${isSelected ? 'var(--program)' : 'var(--border)'}`, borderRadius: 8, padding: '8px 10px', minHeight: 50, fontSize: 10, lineHeight: 1.5, background: isSelected ? 'var(--program-tint)' : 'var(--surface)', transition: 'background 0.15s' }}>
                         {rec && (
                           <>
                             <div style={{ fontWeight: 700, color: 'var(--dark)', marginBottom: 2 }}>{rec.date}</div>

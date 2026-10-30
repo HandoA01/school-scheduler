@@ -33,7 +33,7 @@ const delBtnS: React.CSSProperties = {
   border: 'none', background: 'transparent', cursor: 'pointer', color: '#9aa3b2', padding: '0 2px', fontFamily: 'inherit', lineHeight: 1,
 };
 
-const TeacherRosterEditor: React.FC<Props> = ({ roster, onUpsert, onDelete, defaultYear, gradeCount = 3, fontSize = 10, centered = false }) => {
+const TeacherRosterEditor: React.FC<Props> = ({ roster, onUpsert, onDelete, defaultYear, gradeCount = 3, fontSize = 11, centered = false }) => {
   const baseYear = defaultYear ?? new Date().getFullYear();
   const [year, setYear] = useState(baseYear);
 

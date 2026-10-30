@@ -31,7 +31,7 @@ export const MonthlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, 
 
   const noteStyle: React.CSSProperties = {
     width: '100%', height: '100%', border: 'none', resize: 'none',
-    fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif", fontSize: 9,
+    fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif", fontSize: 10,
     padding: 4, outline: 'none', background: 'transparent', boxSizing: 'border-box',
   };
 
@@ -40,7 +40,7 @@ export const MonthlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, 
       <PdfSaveButton />
 
       <div ref={printRef} style={{ background: 'var(--surface)', fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif" }}>
-        <h2 style={{ textAlign: 'center', fontSize: 15, fontWeight: 700, margin: '0 0 20px' }}>
+        <h2 style={{ textAlign: 'center', fontSize: 16, fontWeight: 700, margin: '0 0 20px' }}>
           {periodLabel} {schoolName} 실적보고서
         </h2>
 
@@ -81,7 +81,7 @@ export const MonthlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, 
               <td style={tdS({height:40})}>
                 {stat.계}
                 <br />
-                <span style={{ fontSize: 8, color: '#888' }}>
+                <span style={{ fontSize: 9, color: '#888' }}>
                   ({stat.total ? (stat.계 / stat.total * 100).toFixed(1) : '0.0'}%)
                 </span>
               </td>
@@ -217,7 +217,7 @@ export const MonthlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, 
                 return Array.from({length: count}, (_, i) => { const p = progs[i]; return (
                   <tr key={`${label}-${i}`}>
                     {i === 0 && (
-                      <td rowSpan={count} style={tdS({ background:'#f7f9ff', fontWeight:600, textAlign:'center', fontSize: 9 })}>
+                      <td rowSpan={count} style={tdS({ background:'#f7f9ff', fontWeight:600, textAlign:'center', fontSize: 10 })}>
                         {label}
                       </td>
                     )}
@@ -250,7 +250,7 @@ export const MonthlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, 
           </div>
         </div>
 
-        <div style={{ textAlign:'right', marginTop:20, fontSize: 10, color:'#555' }}>
+        <div style={{ textAlign:'right', marginTop:20, fontSize: 11, color:'#555' }}>
           작성자: {teacherName} 선생님
         </div>
       </div>

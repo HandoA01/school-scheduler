@@ -36,7 +36,7 @@ const BudgetCouncilCard: React.FC<BudgetCouncilCardProps> = ({
           const active = activeSubTab === tab;
           return (
             <button key={tab} onClick={() => setActiveSubTab(tab)}
-              style={{ padding: '8px 14px', fontSize: 12, fontWeight: active ? 700 : 400, cursor: 'pointer', background: 'none', border: 'none', color: active ? 'var(--primary)' : 'var(--text-muted)', borderBottom: active ? '2px solid var(--primary)' : '2px solid transparent', marginBottom: -1, fontFamily: 'inherit' }}>
+              style={{ padding: '8px 14px', fontSize: 13, fontWeight: active ? 700 : 400, cursor: 'pointer', background: 'none', border: 'none', color: active ? 'var(--primary)' : 'var(--text-muted)', borderBottom: active ? '2px solid var(--primary)' : '2px solid transparent', marginBottom: -1, fontFamily: 'inherit' }}>
               {label}
             </button>
           );
@@ -46,11 +46,11 @@ const BudgetCouncilCard: React.FC<BudgetCouncilCardProps> = ({
       {activeSubTab === 'budget' && (
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 14px', border: '1px solid var(--border)', background: 'var(--surface)', borderRadius: 8, fontSize: 9.5, color: 'var(--text)' }}>
-              집행률&nbsp;<strong style={{ fontSize: 11, color: '#16a34a' }}>{budgetNum > 0 ? `${execRate}%` : '-'}</strong>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 14px', border: '1px solid var(--border)', background: 'var(--surface)', borderRadius: 8, fontSize: 10.5, color: 'var(--text)' }}>
+              집행률&nbsp;<strong style={{ fontSize: 12, color: '#16a34a' }}>{budgetNum > 0 ? `${execRate}%` : '-'}</strong>
             </span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 14px', border: '1px solid var(--border)', background: 'var(--surface)', borderRadius: 8, fontSize: 9.5, color: 'var(--text)' }}>
-              잔액&nbsp;<strong style={{ fontSize: 11, color: 'var(--primary)' }}>{budgetNum > 0 ? balance.toLocaleString() : '-'}</strong>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 14px', border: '1px solid var(--border)', background: 'var(--surface)', borderRadius: 8, fontSize: 10.5, color: 'var(--text)' }}>
+              잔액&nbsp;<strong style={{ fontSize: 12, color: 'var(--primary)' }}>{budgetNum > 0 ? balance.toLocaleString() : '-'}</strong>
             </span>
           </div>
           {[{ label: '1학기', months: S1 }, { label: '2학기', months: S2 }].map(({ label, months }) => (
@@ -65,7 +65,7 @@ const BudgetCouncilCard: React.FC<BudgetCouncilCardProps> = ({
                   {months.map(m => (
                     <td key={m} style={{ ...tdLight, background: m === curMonth ? 'var(--primary-tint)' : 'var(--surface)' }}>
                       <input value={draft.monthlyExpenses[m] ? Number(draft.monthlyExpenses[m]).toLocaleString() : ''} onChange={e => setExp(m, e.target.value.replace(/[^0-9]/g, ''))}
-                        style={{ width: '100%', border: 'none', background: 'transparent', fontSize: 11, fontWeight: 700, textAlign: 'center', outline: 'none', fontFamily: 'inherit', color: 'var(--text)', padding: '20px 4px', boxSizing: 'border-box' }} placeholder="0" />
+                        style={{ width: '100%', border: 'none', background: 'transparent', fontSize: 12, fontWeight: 700, textAlign: 'center', outline: 'none', fontFamily: 'inherit', color: 'var(--text)', padding: '20px 4px', boxSizing: 'border-box' }} placeholder="0" />
                     </td>
                   ))}
                 </tr>
@@ -76,7 +76,7 @@ const BudgetCouncilCard: React.FC<BudgetCouncilCardProps> = ({
       )}
 
       {activeSubTab === 'coop' && (
-        <div style={{ padding: '48px 0', textAlign: 'center', color: 'var(--text-muted)', fontSize: 10 }}>
+        <div style={{ padding: '48px 0', textAlign: 'center', color: 'var(--text-muted)', fontSize: 11 }}>
           공동추진 기능은 준비 중입니다.
         </div>
       )}
@@ -128,11 +128,11 @@ const BudgetCouncilCard: React.FC<BudgetCouncilCardProps> = ({
                       )}
                       <td style={{ ...tdLight, padding: '10px 8px' }}>{c.date}</td>
                       <td style={{ ...tdLight, padding: '10px 8px' }}>
-                        <span style={{ display: 'inline-block', padding: '2px 10px', borderRadius: 10, fontSize: 8, fontWeight: 600, background: majorColor.color, color: 'var(--on-primary)' }}>{c.majorCategory}</span>
+                        <span style={{ display: 'inline-block', padding: '2px 10px', borderRadius: 10, fontSize: 9, fontWeight: 600, background: majorColor.color, color: 'var(--on-primary)' }}>{c.majorCategory}</span>
                       </td>
                       <td style={{ ...tdLight, padding: '10px 8px' }}>
                         {c.minorCategory && (
-                          <span style={{ display: 'inline-block', padding: '2px 10px', borderRadius: 10, fontSize: 8, fontWeight: 600, background: 'var(--surface)', border: `1px solid ${majorColor.color}`, color: majorColor.color }}>
+                          <span style={{ display: 'inline-block', padding: '2px 10px', borderRadius: 10, fontSize: 9, fontWeight: 600, background: 'var(--surface)', border: `1px solid ${majorColor.color}`, color: majorColor.color }}>
                             {COUNCIL_MIDDLE_SHORT[c.minorCategory] ?? c.minorCategory}
                           </span>
                         )}
