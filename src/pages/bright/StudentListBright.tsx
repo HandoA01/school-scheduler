@@ -207,11 +207,13 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
   }
 
   return (
-    <div style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <div>
+      {/* 전체 표 화면과 같은 구조(버튼 → 제목 영역)로 맞춰, 두 화면을 오가도 버튼·제목 위치가 움직이지 않게 한다 */}
+      <ViewTabs view={view} setView={setView} />
+      <div style={{ padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: 12 }}>
       <PageTitle title="학생현황 및 조회" breadcrumb={['학생관리', '학생현황 및 조회']} actions={
         <ActionButton variant="primary" onClick={() => setDetailId(null)}><UserPlus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />학생 추가</ActionButton>
       } />
-      <ViewTabs view={view} setView={setView} inline />
 
       {/* 검색·필터 줄 */}
       <div style={{ ...card, padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
@@ -274,6 +276,7 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
       {detailId !== undefined && (
         <StudentDetail studentId={detailId} initialName="" onBack={() => setDetailId(undefined)} onUpdated={load} onNavigateToHomeVisit={onNavigateToHomeVisit} />
       )}
+      </div>
     </div>
   );
 }
@@ -283,7 +286,7 @@ const Labeled: React.FC<{ label: string; children: React.ReactNode }> = ({ label
 );
 
 const ViewTabs: React.FC<{ view: 'card' | 'table'; setView: (v: 'card' | 'table') => void; inline?: boolean }> = ({ view, setView, inline }) => (
-  <div style={{ display: 'flex', gap: 4, padding: inline ? 0 : '12px 24px 0' }}>
+  <div style={{ display: 'flex', gap: 4, padding: inline ? 0 : '20px 24px 0' }}>
     {([['card', '학생 카드'], ['table', '전체 표 (엑셀·열 설정)']] as const).map(([v, label]) => (
       <button key={v} onClick={() => setView(v)} style={{
         padding: '6px 14px', borderRadius: 6, fontSize: 12, fontWeight: 600,
