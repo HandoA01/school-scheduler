@@ -18,7 +18,7 @@
 
 ### 사이드바
 `--sidebar-bg` `--sidebar-border` `--sidebar-brand`(학교명) `--sidebar-fg` `--sidebar-fg-faint` `--sidebar-fg-hover` `--sidebar-hover` `--sidebar-active-bg/fg`(1단 메뉴) `--sidebar-sub-active-bg/fg`(2단 메뉴) `--sidebar-link`(최근 방문) `--sidebar-danger-hover`(로그아웃).
-기본은 흰 사이드바, bright는 네이비(`#1c3050`)다. `sidebar.css`가 이 토큰만 쓴다.
+기본은 흰 사이드바, bright는 네이비(`#2f4a70`)다. 레퍼런스 값 `#1c3050`이 너무 진하다는 피드백으로 밝혔다(#366). `sidebar.css`가 이 토큰만 쓴다.
 
 ### 카드와 표
 | 토큰 | 기본 | bright |

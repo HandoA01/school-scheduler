@@ -159,18 +159,18 @@
   --text-light:  #9aa5b8;
   --gray-700:    #0f1b3d;
 
-  --sidebar-bg:            #1c3050;
-  --sidebar-border:        rgba(255, 255, 255, 0.08);
+  --sidebar-bg:            #2f4a70;
+  --sidebar-border:        rgba(255, 255, 255, 0.1);
   --sidebar-brand:         #ffffff;
-  --sidebar-fg:            #c9d4e6;
-  --sidebar-fg-faint:      #8a9bb8;
-  --sidebar-hover:         rgba(255, 255, 255, 0.06);
+  --sidebar-fg:            #dbe3f0;
+  --sidebar-fg-faint:      #a5b4cc;
+  --sidebar-hover:         rgba(255, 255, 255, 0.08);
   --sidebar-fg-hover:      #ffffff;
   --sidebar-link:          #9cc2f5;
   --sidebar-danger-hover:  rgba(239, 68, 68, 0.12);
   --sidebar-active-bg:     #1c68d4;
   --sidebar-active-fg:     #ffffff;
-  --sidebar-sub-active-bg: #204c90;
+  --sidebar-sub-active-bg: #436494;
   --sidebar-sub-active-fg: #ffffff;
 
   --radius-card:  var(--r-8);
