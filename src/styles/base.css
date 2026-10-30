@@ -46,16 +46,16 @@
   --font:       'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
 
   /* ── 공용 부품 크기/색상 토큰 (간결 모드는 [data-ui-mode="simple"] 에서 덮어쓴다) ── */
-  --fs-8: 8px;
-  --fs-8-5: 8.5px;
-  --fs-9: 9px;
-  --fs-9-5: 9.5px;
-  --fs-10: 10px;
-  --fs-11: 11px;
-  --fs-12: 12px;
-  --fs-13: 13px;
-  --fs-16: 16px;
-  --fs-18: 18px;
+  --fs-8: 9px;
+  --fs-8-5: 9.5px;
+  --fs-9: 10px;
+  --fs-9-5: 10.5px;
+  --fs-10: 11px;
+  --fs-11: 12px;
+  --fs-12: 13px;
+  --fs-13: 14px;
+  --fs-16: 17px;
+  --fs-18: 19px;
 
   --sp-2: 2px;
   --sp-3: 3px;
@@ -132,7 +132,7 @@
      자리마다 색이 조금씩 달라, var(--tone-success-bg, 원래색)의 대체값으로 기본 모양을 유지한다 */
 }
 
-/* 간결 모드: 위 토큰만 덮어쓴다. 값은 아직 없음 (예: --fs-9: 11px;) */
+/* 간결 모드: 위 토큰만 덮어쓴다. 값은 아직 없음 (예: --fs-9: 12px;) */
 :root[data-ui-mode="simple"] {
 }
 
@@ -194,7 +194,7 @@
 html, body, #root {
   height: 100%;
   font-family: var(--font);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;

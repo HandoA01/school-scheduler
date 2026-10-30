@@ -21,7 +21,7 @@
 - 쓰기는 `main.js`에서 임시 파일에 쓴 뒤 rename으로 교체하고(원자적), 잠김 시 재시도하며, 같은 파일의 쓰기는 직렬화한다. 이 경로를 우회하지 않는다.
 - 새 데이터 타입은 `src/types/index.ts` 또는 `src/constants/`에 추가한다.
 - 버튼은 `components/ui/ActionButton`을 쓴다.
-- 공용 부품의 글자 크기, 여백, 모서리, 색상은 `base.css`의 CSS 변수로 쓴다(`--fs-N`, `--sp-N`, `--r-N`). 변수 이름의 N은 px 값이다.
+- 공용 부품의 글자 크기, 여백, 모서리, 색상은 `base.css`의 CSS 변수로 쓴다(`--fs-N`, `--sp-N`, `--r-N`). 변수 이름의 N은 크기 단계 이름일 뿐 px 값과 같지 않다(글자 크기를 +1px 키우면서 `--fs-9`는 10px이 되었다). 실제 값은 `base.css`에서 확인한다.
 - 색은 hex 대신 CSS 변수로 쓴다. 상태 배지, 영역 칩, 사이드바, 카드처럼 역할 토큰이 있으면 그것을 쓴다([05-design-system.md](05-design-system.md)).
-- 화면 배율은 Electron 네이티브 줌이다(`hooks/useZoomControl.ts`). 선택지는 80~150%이고 기본값은 80%(`DEFAULT_ZOOM`)다. 설정에서 고른 값은 localStorage에 저장하며, 이미 저장값이 있는 PC는 그 값을 유지한다.
+- 화면 배율은 Electron 네이티브 줌이다(`hooks/useZoomControl.ts`). 선택지는 80~150%이고 기본값은 110%(`DEFAULT_ZOOM`)다. 설정에서 고른 값은 localStorage에 저장하며, 이미 저장값이 있는 PC는 그 값을 유지한다.
 - 창 기본 크기 1920x1080, 최소 900x600.

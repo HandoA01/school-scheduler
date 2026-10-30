@@ -8,7 +8,7 @@
 ## 지금까지 된 것
 - `components/ui/`: 공용 부품 11개를 모았다. (#310)
 - `styles/base.css`: 공용 부품과 `pages/studentDetail/common.tsx`의 글자 크기, 여백, 모서리, 색상을 CSS 변수(`--fs-N`, `--sp-N`, `--r-N`, 색상 변수)로 옮겼다. (#312)
-  - 변수 이름의 N은 px 값이다(`--fs-8-5`는 8.5px). 이름이 값이라, `--fs-9`를 바꾸면 9단계를 쓰는 모든 곳이 같이 바뀐다.
+  - 변수 이름의 N은 크기 단계 이름이다(처음에는 px 값과 같았으나 글자 크기 +1px 조정 후 `--fs-9`는 10px이다). `--fs-9`를 바꾸면 그 단계를 쓰는 모든 곳이 같이 바뀐다.
   - 아직 옮기지 않은 하드코딩이 남아 있다: `boxShadow`와 `rgba` 색, lucide 아이콘의 `color="#…"` 속성, `width`, `height`, `lineHeight`.
 - `store/uiModeStore.ts`: `'detail' | 'simple'` 값을 보관한다. 기본값은 `'detail'`이고 localStorage의 `app-ui-mode`에 저장한다. 값은 `<html data-ui-mode="…">`에 반영된다. (#315, PR #316)
 - `base.css`의 `:root[data-ui-mode="simple"] { }` 블록은 비어 있다.

@@ -14,7 +14,7 @@ const StatusPills: React.FC<{ value: string; onChange: (v: string) => void; edit
   <div style={{ display: 'flex', gap: 6 }}>
     {['진행중', '종료'].map(v => (
       <button key={v} disabled={!editMode} onClick={() => onChange(v)} style={{
-        padding: '3px 12px', borderRadius: 14, fontSize: 8, fontWeight: 700, cursor: editMode ? 'pointer' : 'default',
+        padding: '3px 12px', borderRadius: 14, fontSize: 9, fontWeight: 700, cursor: editMode ? 'pointer' : 'default',
         fontFamily: 'inherit', border: `1px solid ${value === v ? 'var(--primary)' : 'var(--border)'}`,
         background: value === v ? '#EAF1FE' : 'var(--surface-2)', color: value === v ? 'var(--primary)' : 'var(--text-muted)',
       }}>{v}</button>
@@ -26,7 +26,7 @@ const StatusPills: React.FC<{ value: string; onChange: (v: string) => void; edit
 const CheckOption: React.FC<{ label: string; checked: boolean; onToggle: () => void; editMode: boolean }> = ({ label, checked, onToggle, editMode }) => (
   <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, cursor: editMode ? 'pointer' : 'default', userSelect: 'none' }}>
     <input type="checkbox" checked={checked} disabled={!editMode} onChange={onToggle} style={{ width: 15, height: 15, accentColor: 'var(--primary)', cursor: editMode ? 'pointer' : 'default', margin: 0 }} />
-    <span style={{ fontSize: 9, fontWeight: checked ? 700 : 400, color: checked ? 'var(--primary)' : 'var(--text)' }}>{label}</span>
+    <span style={{ fontSize: 10, fontWeight: checked ? 700 : 400, color: checked ? 'var(--primary)' : 'var(--text)' }}>{label}</span>
   </label>
 );
 
@@ -36,7 +36,7 @@ export const ConsentCard: React.FC<{ detail: StudentDetailExtra; editMode: boole
   // 폭이 모자라면 덩어리 단위로 줄바꿈되므로 질문이 두 줄로 쪼개지지 않는다.
   const item = (q: string, v: string, key: 'planConsentGuardian' | 'planConsentStudent') => (
     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-      <span style={{ fontSize: 9, color: 'var(--text)', whiteSpace: 'nowrap' }}>{q}</span>
+      <span style={{ fontSize: 10, color: 'var(--text)', whiteSpace: 'nowrap' }}>{q}</span>
       <div style={{ display: 'flex', gap: 10, flexShrink: 0 }}>
         <CheckOption label="동의"   checked={v === '동의'}   onToggle={() => setDetail(key, v === '동의' ? '' : '동의')} editMode={editMode} />
         <CheckOption label="미동의" checked={v === '미동의'} onToggle={() => setDetail(key, v === '미동의' ? '' : '미동의')} editMode={editMode} />
@@ -64,7 +64,7 @@ export const PlanAttachmentCard: React.FC<{ detail: StudentDetailExtra; editMode
   const handleRemove = (id: string) => setDetail('planAttachments', detail.planAttachments.filter(f => f.id !== id));
   return (
     <div style={cardS}>
-      <CardTitle>첨부파일 <span style={{ fontWeight: 400, fontSize: 8, color: 'var(--text-muted)' }}>(사례관리 개별양식 사용시 파일로 첨부)</span></CardTitle>
+      <CardTitle>첨부파일 <span style={{ fontWeight: 400, fontSize: 9, color: 'var(--text-muted)' }}>(사례관리 개별양식 사용시 파일로 첨부)</span></CardTitle>
       <FileUploadField files={detail.planAttachments} editable={editMode} onAdd={handleAdd} onRemove={handleRemove} onOpen={f => openAttachment(f.storedPath)} />
     </div>
   );
@@ -82,14 +82,14 @@ export const InterventionPlanCard: React.FC<{ detail: StudentDetailExtra; editMo
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         <div style={{ display: 'flex', alignItems: 'stretch', gap: 8 }}>
-          <div style={{ ...grayBoxS, width: 110, flexShrink: 0, fontSize: 9, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>장기 목표</div>
+          <div style={{ ...grayBoxS, width: 110, flexShrink: 0, fontSize: 10, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>장기 목표</div>
           <input disabled={!editMode} value={detail.planLongTermGoal} onChange={e => setDetail('planLongTermGoal', e.target.value)}
-            placeholder="안정적인 식생활 확보 및 등교율 향상을 통한 학교 적응력 증대" style={{ ...grayBoxS, flex: 1, background: 'var(--surface)', fontSize: 9, outline: 'none', fontFamily: 'inherit' }} />
+            placeholder="안정적인 식생활 확보 및 등교율 향상을 통한 학교 적응력 증대" style={{ ...grayBoxS, flex: 1, background: 'var(--surface)', fontSize: 10, outline: 'none', fontFamily: 'inherit' }} />
         </div>
         <div style={{ display: 'flex', alignItems: 'stretch', gap: 8 }}>
-          <div style={{ ...grayBoxS, width: 110, flexShrink: 0, fontSize: 9, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>개입 기간</div>
+          <div style={{ ...grayBoxS, width: 110, flexShrink: 0, fontSize: 10, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>개입 기간</div>
           <input disabled={!editMode} value={detail.planPeriod} onChange={e => setDetail('planPeriod', e.target.value)}
-            style={{ ...grayBoxS, flex: 1, background: 'var(--surface)', fontSize: 9, outline: 'none', fontFamily: 'inherit' }} />
+            style={{ ...grayBoxS, flex: 1, background: 'var(--surface)', fontSize: 10, outline: 'none', fontFamily: 'inherit' }} />
         </div>
       </div>
 
@@ -98,7 +98,7 @@ export const InterventionPlanCard: React.FC<{ detail: StudentDetailExtra; editMo
         <thead>
           <tr>
             <th style={thL}>No</th>
-            <th style={{ ...thL, whiteSpace: 'normal' }}>단기 목표<div style={{ fontSize: 8, fontWeight: 400 }}>(학생과 함께 측정 가능한 합의된 목표 설정)</div></th>
+            <th style={{ ...thL, whiteSpace: 'normal' }}>단기 목표<div style={{ fontSize: 9, fontWeight: 400 }}>(학생과 함께 측정 가능한 합의된 목표 설정)</div></th>
             <th style={thL}>실천계획 / 세부 개입 내용 / 서비스</th>
             <th style={thL}>연계기관/담당자</th>
             <th style={thL}>주기</th>
@@ -108,10 +108,10 @@ export const InterventionPlanCard: React.FC<{ detail: StudentDetailExtra; editMo
           {detail.planGoals.map((g, i) => (
             <tr key={i}>
               <td style={{ ...tdL, fontWeight: 700, background: '#F9FAFC' }}>목표 {i + 1}</td>
-              <td style={{ ...tdL, height: 34, padding: 2 }}><input disabled={!editMode} value={g.shortGoal} onChange={e => setGoal(i, 'shortGoal', e.target.value)} style={{ ...grayBoxS, background: 'var(--surface)', border: 'none', width: '100%', fontSize: 8.5, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} /></td>
-              <td style={{ ...tdL, padding: 2 }}><input disabled={!editMode} value={g.actionPlan} onChange={e => setGoal(i, 'actionPlan', e.target.value)} style={{ ...grayBoxS, background: 'var(--surface)', border: 'none', width: '100%', fontSize: 8.5, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} /></td>
-              <td style={{ ...tdL, padding: 2 }}><input disabled={!editMode} value={g.agency} onChange={e => setGoal(i, 'agency', e.target.value)} style={{ ...grayBoxS, background: 'var(--surface)', border: 'none', width: '100%', fontSize: 8.5, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} /></td>
-              <td style={{ ...tdL, padding: 2 }}><input disabled={!editMode} value={g.cycle} onChange={e => setGoal(i, 'cycle', e.target.value)} style={{ ...grayBoxS, background: 'var(--surface)', border: 'none', width: '100%', fontSize: 8.5, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} /></td>
+              <td style={{ ...tdL, height: 34, padding: 2 }}><input disabled={!editMode} value={g.shortGoal} onChange={e => setGoal(i, 'shortGoal', e.target.value)} style={{ ...grayBoxS, background: 'var(--surface)', border: 'none', width: '100%', fontSize: 9.5, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} /></td>
+              <td style={{ ...tdL, padding: 2 }}><input disabled={!editMode} value={g.actionPlan} onChange={e => setGoal(i, 'actionPlan', e.target.value)} style={{ ...grayBoxS, background: 'var(--surface)', border: 'none', width: '100%', fontSize: 9.5, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} /></td>
+              <td style={{ ...tdL, padding: 2 }}><input disabled={!editMode} value={g.agency} onChange={e => setGoal(i, 'agency', e.target.value)} style={{ ...grayBoxS, background: 'var(--surface)', border: 'none', width: '100%', fontSize: 9.5, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} /></td>
+              <td style={{ ...tdL, padding: 2 }}><input disabled={!editMode} value={g.cycle} onChange={e => setGoal(i, 'cycle', e.target.value)} style={{ ...grayBoxS, background: 'var(--surface)', border: 'none', width: '100%', fontSize: 9.5, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} /></td>
             </tr>
           ))}
         </tbody>
@@ -166,17 +166,17 @@ export const ProcessLogCard: React.FC<{
         <tbody>
           {editMode && (
             <tr>
-              <td style={{ ...tdL, padding: 2 }}><input type="date" value={draft.date} onChange={e => setDraft(d => ({ ...d, date: e.target.value }))} style={{ ...grayBoxS, background: 'var(--surface)', border: 'none', width: '100%', fontSize: 8, padding: '4px 2px', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} /></td>
+              <td style={{ ...tdL, padding: 2 }}><input type="date" value={draft.date} onChange={e => setDraft(d => ({ ...d, date: e.target.value }))} style={{ ...grayBoxS, background: 'var(--surface)', border: 'none', width: '100%', fontSize: 9, padding: '4px 2px', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} /></td>
               <td style={{ ...tdL, padding: 2 }}>
-                <select value={draft.category} onChange={e => setDraft(d => ({ ...d, category: e.target.value }))} style={{ ...grayBoxS, background: 'var(--surface)', border: 'none', width: '100%', fontSize: 8, padding: '4px 2px', outline: 'none', fontFamily: 'inherit', cursor: 'pointer' }}>
+                <select value={draft.category} onChange={e => setDraft(d => ({ ...d, category: e.target.value }))} style={{ ...grayBoxS, background: 'var(--surface)', border: 'none', width: '100%', fontSize: 9, padding: '4px 2px', outline: 'none', fontFamily: 'inherit', cursor: 'pointer' }}>
                   {PROCESS_SUMMARY_COLS.map(c => <option key={c} value={c}>{c}</option>)}
                 </select>
               </td>
-              <td style={{ ...tdL, padding: 2 }}><input placeholder="입력" value={draft.content} onChange={e => setDraft(d => ({ ...d, content: e.target.value }))} style={{ ...grayBoxS, background: 'var(--surface)', border: 'none', width: '100%', fontSize: 8.5, padding: '4px 6px', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} /></td>
-              <td style={{ ...tdL, padding: 2 }}><input value={draft.note} onChange={e => setDraft(d => ({ ...d, note: e.target.value }))} style={{ ...grayBoxS, background: 'var(--surface)', border: 'none', width: '100%', fontSize: 8.5, padding: '4px 6px', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} /></td>
+              <td style={{ ...tdL, padding: 2 }}><input placeholder="입력" value={draft.content} onChange={e => setDraft(d => ({ ...d, content: e.target.value }))} style={{ ...grayBoxS, background: 'var(--surface)', border: 'none', width: '100%', fontSize: 9.5, padding: '4px 6px', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} /></td>
+              <td style={{ ...tdL, padding: 2 }}><input value={draft.note} onChange={e => setDraft(d => ({ ...d, note: e.target.value }))} style={{ ...grayBoxS, background: 'var(--surface)', border: 'none', width: '100%', fontSize: 9.5, padding: '4px 6px', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} /></td>
               <td style={tdL}>
                 <button disabled={!canAdd} onClick={handleAdd} title="추가"
-                  style={{ border: 'none', background: 'none', color: canAdd ? 'var(--primary)' : 'var(--border-strong)', fontSize: 14, fontWeight: 700, cursor: canAdd ? 'pointer' : 'default', lineHeight: 1, padding: 0 }}>＋</button>
+                  style={{ border: 'none', background: 'none', color: canAdd ? 'var(--primary)' : 'var(--border-strong)', fontSize: 15, fontWeight: 700, cursor: canAdd ? 'pointer' : 'default', lineHeight: 1, padding: 0 }}>＋</button>
               </td>
             </tr>
           )}
@@ -193,7 +193,7 @@ export const ProcessLogCard: React.FC<{
       </table>
 
       <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed', marginTop: 10 }}>
-        <thead><tr>{PROCESS_SUMMARY_COLS.map(c => <th key={c} style={{ ...thL, whiteSpace: 'normal', fontSize: 8 }}>{c}</th>)}</tr></thead>
+        <thead><tr>{PROCESS_SUMMARY_COLS.map(c => <th key={c} style={{ ...thL, whiteSpace: 'normal', fontSize: 9 }}>{c}</th>)}</tr></thead>
         <tbody><tr>{counts.map((n, i) => <td key={PROCESS_SUMMARY_COLS[i]} style={{ ...tdL, height: 30, fontWeight: 700 }}>{n}</td>)}</tr></tbody>
       </table>
     </div>
@@ -258,9 +258,9 @@ export const CaseConferenceCard: React.FC<{
     </table>
     <div style={{ display: 'flex', gap: 6, marginTop: 2 }}>
       {Object.entries(CONF_KIND_COLORS).map(([label, c]) => (
-        <span key={label} style={{ padding: '2px 10px', borderRadius: 6, fontSize: 8, fontWeight: 700, background: c.bg, color: c.color }}>{label}</span>
+        <span key={label} style={{ padding: '2px 10px', borderRadius: 6, fontSize: 9, fontWeight: 700, background: c.bg, color: c.color }}>{label}</span>
       ))}
-      <span style={{ fontSize: 8, color: 'var(--text-muted)', alignSelf: 'center' }}>구분 표기</span>
+      <span style={{ fontSize: 9, color: 'var(--text-muted)', alignSelf: 'center' }}>구분 표기</span>
     </div>
   </div>
 );

@@ -66,7 +66,7 @@ export const SchedulePanel: React.FC<SchedulePanelProps> = ({ date, onClose, aut
                 {autoItems.map((e) => (
                   <div key={e.id} className="schedule-item">
                     <span className="schedule-title">{e.title}</span>
-                    <span style={{ fontSize: 8, color: 'var(--text-muted)', flexShrink: 0 }}>자동</span>
+                    <span style={{ fontSize: 9, color: 'var(--text-muted)', flexShrink: 0 }}>자동</span>
                   </div>
                 ))}
                 {items.map((s) => (

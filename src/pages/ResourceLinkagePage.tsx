@@ -15,11 +15,11 @@ import ConfirmDialog from '../components/ui/ConfirmDialog';
 
 const statTh: React.CSSProperties = {
   padding: '8px 12px', background: 'var(--surface-th)', border: '1px solid var(--border)',
-  fontSize: 10, color: 'var(--text-muted)', fontWeight: 500, textAlign: 'center',
+  fontSize: 11, color: 'var(--text-muted)', fontWeight: 500, textAlign: 'center',
 };
 const statTd: React.CSSProperties = {
   padding: '8px 12px', border: '1px solid var(--border)',
-  fontSize: 10, textAlign: 'center', color: 'var(--text)', fontWeight: 400, background: 'var(--surface)',
+  fontSize: 11, textAlign: 'center', color: 'var(--text)', fontWeight: 400, background: 'var(--surface)',
 };
 
 
@@ -125,7 +125,7 @@ const ResourceLinkagePage: React.FC = () => {
         <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)', padding: '12px 14px 16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
             <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
-            <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>{new Date().getFullYear()}년도 자원연계 지원금</span>
+            <span style={{ fontSize: 17, fontWeight: 700, color: 'var(--text)' }}>{new Date().getFullYear()}년도 자원연계 지원금</span>
           </div>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
@@ -161,7 +161,7 @@ const ResourceLinkagePage: React.FC = () => {
       <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)', padding: '12px 14px 16px', marginBottom: 16 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
           <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
-          <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>3. 교내, 교외 서비스 지원 횟수</span>
+          <span style={{ fontSize: 17, fontWeight: 700, color: 'var(--text)' }}>3. 교내, 교외 서비스 지원 횟수</span>
         </div>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>

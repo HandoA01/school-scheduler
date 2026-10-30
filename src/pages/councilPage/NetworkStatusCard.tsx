@@ -71,14 +71,14 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
         <div onClick={() => setShowTaxonomy(v => !v)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', marginBottom: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
-            <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>{showTaxonomy ? '소분류 관리' : '이번 달 네트워크 실적 (자동 집계)'}</span>
-            {!showTaxonomy && <span style={{ fontSize: 8.5, color: 'var(--text-muted)' }}>협의회를 등록하면 자동으로 세어집니다</span>}
+            <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>{showTaxonomy ? '소분류 관리' : '이번 달 네트워크 실적 (자동 집계)'}</span>
+            {!showTaxonomy && <span style={{ fontSize: 9.5, color: 'var(--text-muted)' }}>협의회를 등록하면 자동으로 세어집니다</span>}
           </div>
-          <span style={{ fontSize: 8.5, color: 'var(--text-muted)' }}>{showTaxonomy ? '◂ 실적 현황 보기' : '소분류 관리 ▸'}</span>
+          <span style={{ fontSize: 9.5, color: 'var(--text-muted)' }}>{showTaxonomy ? '◂ 실적 현황 보기' : '소분류 관리 ▸'}</span>
         </div>
 
         {showTaxonomy ? (
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 9, tableLayout: 'fixed' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 10, tableLayout: 'fixed' }}>
             <colgroup>
               <col style={{ width: 90 }} /><col style={{ width: 160 }} /><col />
             </colgroup>
@@ -90,7 +90,7 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
                   return (
                     <tr key={`${major}-${mid}`}>
                       {mi === 0 && (
-                        <td rowSpan={mids.length} style={{ width: 90, padding: '10px 8px', border: '1px solid var(--border)', background: 'var(--surface-2)', fontSize: 9, fontWeight: 600, color: 'var(--gray-700)', textAlign: 'center', verticalAlign: 'middle' }}>
+                        <td rowSpan={mids.length} style={{ width: 90, padding: '10px 8px', border: '1px solid var(--border)', background: 'var(--surface-2)', fontSize: 10, fontWeight: 600, color: 'var(--gray-700)', textAlign: 'center', verticalAlign: 'middle' }}>
                           {COUNCIL_MAJOR_LABELS[major]}
                         </td>
                       )}
@@ -103,7 +103,7 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
                       </td>
                       <td style={{ padding: '8px 10px', border: '1px solid var(--border)' }}>
                         {tags.length === 0 ? (
-                          <span style={{ color: 'var(--text-muted)', fontSize: 8.5 }}>—</span>
+                          <span style={{ color: 'var(--text-muted)', fontSize: 9.5 }}>—</span>
                         ) : (
                           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                             {tags.map(t => (
@@ -156,7 +156,7 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
           <LabelBox>기간</LabelBox>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: '0 1 320px' }}>
-            <CalendarPicker split value={periodRange} onChange={setPeriodRange} style={{ ...inputS, fontSize: 9 }} />
+            <CalendarPicker split value={periodRange} onChange={setPeriodRange} style={{ ...inputS, fontSize: 10 }} />
           </div>
           <div style={{ width: 284, flexShrink: 0 }} />
           <LabelBox width={90}>네트워크 유형</LabelBox>
@@ -185,10 +185,10 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 22, flexWrap: 'wrap', gap: 12 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <div style={{ width: 5, height: 22, background: 'var(--primary)', borderRadius: 2 }} />
-                <span style={{ fontWeight: 700, fontSize: 16 }}>소분류 추가</span>
+                <span style={{ fontWeight: 700, fontSize: 17 }}>소분류 추가</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>색상선택</span>
+                <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>색상선택</span>
                 {SUBCATEGORY_COLORS.map(c => (
                   <button key={c} onClick={() => setNewSubColor(c)}
                     style={{ width: 28, height: 28, borderRadius: '50%', background: c, border: newSubColor === c ? '2.5px solid var(--dark)' : '2.5px solid transparent', cursor: 'pointer', padding: 0 }} />
@@ -199,7 +199,7 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
                 <ActionButton variant="secondary" onClick={() => setAddSubTarget(null)}>취소</ActionButton>
               </div>
             </div>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
               <tbody>
                 <tr>
                   <td style={{ padding: '16px 14px', border: '1px solid var(--border)', background: 'var(--surface-th)', fontWeight: 600, color: 'var(--gray-700)', textAlign: 'center', width: 90 }}>대분류</td>
@@ -209,7 +209,7 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
                   <td style={{ padding: '16px 14px', border: '1px solid var(--border)', background: 'var(--surface-th)', fontWeight: 600, color: 'var(--gray-700)', textAlign: 'center', width: 180, whiteSpace: 'nowrap' }}>소분류 (협의회명)</td>
                   <td style={{ padding: '6px 14px', border: '1px solid var(--border)', background: 'var(--surface)' }}>
                     <input value={newSubLabel} onChange={e => setNewSubLabel(e.target.value)} placeholder="입력"
-                      style={{ width: '100%', padding: '8px 0', border: 'none', outline: 'none', fontSize: 12, fontFamily: 'inherit', background: 'transparent', textAlign: 'center' }} />
+                      style={{ width: '100%', padding: '8px 0', border: 'none', outline: 'none', fontSize: 13, fontFamily: 'inherit', background: 'transparent', textAlign: 'center' }} />
                   </td>
                 </tr>
               </tbody>

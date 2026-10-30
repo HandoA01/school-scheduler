@@ -53,31 +53,31 @@ const CopyProgramButton: React.FC<{
       <ActionButton variant="secondary" onClick={() => setOpen(o => !o)}>복사</ActionButton>
       {open && (
         <div style={{ position: 'absolute', top: '100%', right: 0, marginTop: 6, zIndex: 200, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 10px)', boxShadow: '0 6px 24px rgba(0,0,0,0.13)', padding: 14, width: 300 }}>
-          <div style={{ fontSize: 9, fontWeight: 700, color: 'var(--text)', marginBottom: 8 }}>프로그램 복사 · {viewYear}년</div>
+          <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--text)', marginBottom: 8 }}>프로그램 복사 · {viewYear}년</div>
 
-          <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 8.5, fontWeight: 700, color: 'var(--text)', padding: '4px 0', borderBottom: '1px solid #EEE', marginBottom: 4, cursor: candidates.length ? 'pointer' : 'default' }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 9.5, fontWeight: 700, color: 'var(--text)', padding: '4px 0', borderBottom: '1px solid #EEE', marginBottom: 4, cursor: candidates.length ? 'pointer' : 'default' }}>
             <input type="checkbox" checked={allChecked} onChange={toggleAll} disabled={candidates.length === 0} style={{ accentColor: 'var(--primary)' }} />
             전체 선택
           </label>
 
           <div style={{ maxHeight: 200, overflowY: 'auto', margin: '4px 0 10px' }}>
             {candidates.length === 0 ? (
-              <div style={{ fontSize: 8.5, color: 'var(--text-muted)', padding: '10px 2px' }}>{viewYear}년 프로그램이 없습니다.</div>
+              <div style={{ fontSize: 9.5, color: 'var(--text-muted)', padding: '10px 2px' }}>{viewYear}년 프로그램이 없습니다.</div>
             ) : candidates.map(p => (
-              <label key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 8.5, padding: '4px 0', cursor: 'pointer' }}>
+              <label key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 9.5, padding: '4px 0', cursor: 'pointer' }}>
                 <input type="checkbox" checked={checked.has(p.id)} onChange={() => toggle(p.id)} style={{ accentColor: 'var(--primary)' }} />
                 <span style={{ color: 'var(--text-muted)' }}>[{catLabel(p.categoryId)}]</span> {p.name}
               </label>
             ))}
           </div>
 
-          <label style={{ fontSize: 8, color: 'var(--text-muted)' }}>복사본 년도</label>
+          <label style={{ fontSize: 9, color: 'var(--text-muted)' }}>복사본 년도</label>
           <input value={year} inputMode="numeric" onChange={e => setYear(e.target.value.replace(/[^0-9]/g, ''))}
-            style={{ width: '100%', margin: '4px 0 12px', padding: '7px 8px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 9, fontFamily: 'inherit', outline: 'none' }} />
+            style={{ width: '100%', margin: '4px 0 12px', padding: '7px 8px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 10, fontFamily: 'inherit', outline: 'none' }} />
           <ActionButton variant="primary" onClick={submit} disabled={checked.size === 0 || !year.trim()} style={{ width: '100%', justifyContent: 'center' }}>
             복사{checked.size > 0 ? ` (${checked.size})` : ''}
           </ActionButton>
-          <div style={{ fontSize: 8, color: 'var(--text-muted)', marginTop: 8, lineHeight: 1.5 }}>
+          <div style={{ fontSize: 9, color: 'var(--text-muted)', marginTop: 8, lineHeight: 1.5 }}>
             프로그램명·구분·운영회기·메모·예산만 복사됩니다.
           </div>
         </div>
@@ -88,11 +88,11 @@ const CopyProgramButton: React.FC<{
 
 const ovTh: React.CSSProperties = {
   padding: '8px 12px', background: 'var(--surface-th)', border: '1px solid var(--border)',
-  fontSize: 10, color: 'var(--text-muted)', fontWeight: 500, textAlign: 'center',
+  fontSize: 11, color: 'var(--text-muted)', fontWeight: 500, textAlign: 'center',
 };
 const ovTd: React.CSSProperties = {
   padding: '8px 12px', border: '1px solid var(--border)',
-  fontSize: 10, textAlign: 'center', color: 'var(--text)', background: 'var(--surface)',
+  fontSize: 11, textAlign: 'center', color: 'var(--text)', background: 'var(--surface)',
 };
 
 const parseDate = (s: string): Date | null => {
@@ -168,7 +168,7 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram,
         <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)', padding: '12px 14px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
             <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
-            <span style={{ fontSize: 12, fontWeight: 700 }}>참여율</span>
+            <span style={{ fontSize: 13, fontWeight: 700 }}>참여율</span>
           </div>
           <table style={{ width: '100%', borderCollapse: 'collapse', background: 'var(--surface)' }}>
             <tbody>
@@ -197,7 +197,7 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram,
         <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)', padding: '12px 14px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
             <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
-            <span style={{ fontSize: 12, fontWeight: 700 }}>구분별 현황</span>
+            <span style={{ fontSize: 13, fontWeight: 700 }}>구분별 현황</span>
           </div>
           <table style={{ width: '100%', borderCollapse: 'collapse', background: 'var(--surface)' }}>
             <thead>
@@ -234,7 +234,7 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram,
       <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 12px)', boxShadow: 'var(--shadow-card, none)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '12px 14px' }}>
           <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
-          <span style={{ fontSize: 12, fontWeight: 700 }}>프로그램 목록</span>
+          <span style={{ fontSize: 13, fontWeight: 700 }}>프로그램 목록</span>
         </div>
         <div style={{ padding: '0 14px 14px' }}>
       <table style={{ width: '100%', borderCollapse: 'collapse', background: 'var(--surface)' }}>
@@ -264,7 +264,7 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram,
                 return (
                   <tr key={`${cat.id}-empty`}>
                     <td style={{ ...ovTd, textAlign: 'center' }}>
-                      <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 10, fontSize: 9, fontWeight: 600, background: cat.bg, color: cat.color }}>{cat.label}</span>
+                      <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 10, fontSize: 10, fontWeight: 600, background: cat.bg, color: cat.color }}>{cat.label}</span>
                     </td>
                     {Array.from({ length: 9 }, (_, i) => <td key={i} style={{ ...ovTd, height: 38 }} />)}
                   </tr>
@@ -281,7 +281,7 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram,
                   <tr key={prog.id} onClick={() => onSelectProgram(prog.id)} style={{ cursor: 'pointer' }}>
                     {pi === 0 && (
                       <td rowSpan={progs.length} style={{ ...ovTd, textAlign: 'center', verticalAlign: 'middle' }}>
-                        <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 10, fontSize: 9, fontWeight: 600, background: cat.bg, color: cat.color }}>{cat.label}</span>
+                        <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 10, fontSize: 10, fontWeight: 600, background: cat.bg, color: cat.color }}>{cat.label}</span>
                       </td>
                     )}
                     <td style={{ ...ovTd, textAlign: 'left' }}>{prog.name}</td>

@@ -45,28 +45,28 @@ const ParticipantsPanel: React.FC<ParticipantsPanelProps> = ({
 }) => (
   <div style={{ width: 340, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
     <div style={{ display: 'flex', gap: 8 }}>
-      <ActionButton variant="primary" onClick={onSave} style={{ flex: 1, fontSize: 11 }}>{savedMsg ? '저장됨 ✓' : '저장'}</ActionButton>
-      <ActionButton variant="secondary" onClick={onClose} style={{ flex: 1, fontSize: 11 }}>닫기</ActionButton>
+      <ActionButton variant="primary" onClick={onSave} style={{ flex: 1, fontSize: 12 }}>{savedMsg ? '저장됨 ✓' : '저장'}</ActionButton>
+      <ActionButton variant="secondary" onClick={onClose} style={{ flex: 1, fontSize: 12 }}>닫기</ActionButton>
     </div>
-    <div style={{ fontSize: 10, color: 'var(--text-muted)', textAlign: 'right' }}>
+    <div style={{ fontSize: 11, color: 'var(--text-muted)', textAlign: 'right' }}>
       대상 : <strong style={{ color: 'var(--primary)' }}>{welfareCnt}</strong>&nbsp;&nbsp;일반 : <strong>{regularCnt}</strong>&nbsp;&nbsp;성인 : <strong>{draft.adultParticipants.length}</strong>
     </div>
 
     <div id="program-participants-print" style={{ border: '1px solid var(--border)', borderRadius: 12, background: 'var(--surface)', padding: '14px 14px 8px', display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>참여자 목록</span>
+        <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>참여자 목록</span>
         <ActionButton variant="secondary" onClick={onToggleEditParticipants}
           style={editParticipants ? { background: 'var(--accent-light)', color: 'var(--primary)', border: '1px solid var(--primary)' } : undefined}>
           <User size={12} />수정
         </ActionButton>
       </div>
-      <div style={{ fontSize: 8.5, color: 'var(--text-muted)', marginBottom: 10 }}>대상 {welfareCnt}명 · 일반 {regularCnt}명</div>
+      <div style={{ fontSize: 9.5, color: 'var(--text-muted)', marginBottom: 10 }}>대상 {welfareCnt}명 · 일반 {regularCnt}명</div>
 
       <div onClick={onToggleParticipantView}
         style={{ display: 'flex', background: 'var(--surface-th)', borderRadius: 8, padding: 2, marginBottom: 10, cursor: 'pointer' }}>
         {([['student', '학생'], ['adult', '성인']] as const).map(([v, lbl]) => (
           <div key={v}
-            style={{ flex: 1, padding: '5px 0', fontSize: 10, fontWeight: participantView === v ? 700 : 400, borderRadius: 6, textAlign: 'center', fontFamily: 'inherit', background: participantView === v ? 'var(--surface)' : 'transparent', color: participantView === v ? 'var(--primary)' : 'var(--text)' }}>
+            style={{ flex: 1, padding: '5px 0', fontSize: 11, fontWeight: participantView === v ? 700 : 400, borderRadius: 6, textAlign: 'center', fontFamily: 'inherit', background: participantView === v ? 'var(--surface)' : 'transparent', color: participantView === v ? 'var(--primary)' : 'var(--text)' }}>
             {lbl}
           </div>
         ))}
@@ -80,7 +80,7 @@ const ParticipantsPanel: React.FC<ParticipantsPanelProps> = ({
           </div>
           <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
             {participants.length === 0 ? (
-              <div style={{ fontSize: 10, color: 'var(--text-muted)', textAlign: 'center', padding: '16px 0' }}>참여 학생 없음</div>
+              <div style={{ fontSize: 11, color: 'var(--text-muted)', textAlign: 'center', padding: '16px 0' }}>참여 학생 없음</div>
             ) : (
               participants.map(s => (
                 <div key={s.id} onDoubleClick={() => onOpenStudent(s.id)} title="더블클릭하면 학생세부정보로 이동합니다"
@@ -89,11 +89,11 @@ const ParticipantsPanel: React.FC<ParticipantsPanelProps> = ({
                     <User size={18} color="#fff" />
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text)' }}>{s.name}</div>
-                    <div style={{ fontSize: 9, color: 'var(--text-muted)' }}>{s.grade}-{s.cls}</div>
+                    <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text)' }}>{s.name}</div>
+                    <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>{s.grade}-{s.cls}</div>
                   </div>
                   {(studentTel(s) || guardianTel(s)) && (
-                    <div style={{ flexShrink: 0, textAlign: 'right', fontSize: 8 }}>
+                    <div style={{ flexShrink: 0, textAlign: 'right', fontSize: 9 }}>
                       {studentTel(s) && (
                         <div style={{ color: 'var(--text-muted)' }}>
                           <span style={{ display: 'inline-block', width: 36, textAlign: 'right' }}>학생</span> : <span style={{ color: 'var(--text)' }}>{studentTel(s)}</span>
@@ -106,7 +106,7 @@ const ParticipantsPanel: React.FC<ParticipantsPanelProps> = ({
                       )}
                     </div>
                   )}
-                  <span style={{ flexShrink: 0, padding: '2px 10px', borderRadius: 10, fontSize: 8, fontWeight: 600, background: isWelfare(s) ? 'var(--accent-light)' : 'var(--gray-100)', color: isWelfare(s) ? 'var(--primary)' : 'var(--text-muted)' }}>
+                  <span style={{ flexShrink: 0, padding: '2px 10px', borderRadius: 10, fontSize: 9, fontWeight: 600, background: isWelfare(s) ? 'var(--accent-light)' : 'var(--gray-100)', color: isWelfare(s) ? 'var(--primary)' : 'var(--text-muted)' }}>
                     {isWelfare(s) ? '대상' : '일반'}
                   </span>
                   {editParticipants && (
@@ -122,19 +122,19 @@ const ParticipantsPanel: React.FC<ParticipantsPanelProps> = ({
           <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
             <input value={adultNameInput} onChange={e => onAdultNameInputChange(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter') handleAddAdult(); }}
-              placeholder="이름 입력 후 추가" style={{ ...inputS, background: 'var(--surface-th)', border: '1px solid var(--surface-th)', fontSize: 10, flex: 1 }} />
+              placeholder="이름 입력 후 추가" style={{ ...inputS, background: 'var(--surface-th)', border: '1px solid var(--surface-th)', fontSize: 11, flex: 1 }} />
             <ActionButton variant="primary" onClick={handleAddAdult}>추가</ActionButton>
           </div>
           <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
             {draft.adultParticipants.length === 0 ? (
-              <div style={{ fontSize: 10, color: 'var(--text-muted)', textAlign: 'center', padding: '16px 0' }}>참여 성인 없음</div>
+              <div style={{ fontSize: 11, color: 'var(--text-muted)', textAlign: 'center', padding: '16px 0' }}>참여 성인 없음</div>
             ) : (
               draft.adultParticipants.map(a => (
                 <div key={a.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 2px', borderBottom: '1px solid var(--gray-100)' }}>
                   <div style={{ width: 36, height: 36, borderRadius: '50%', background: '#9EB3C8', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                     <User size={18} color="#fff" />
                   </div>
-                  <div style={{ flex: 1, minWidth: 0, fontSize: 11, fontWeight: 600, color: 'var(--text)' }}>{a.name}</div>
+                  <div style={{ flex: 1, minWidth: 0, fontSize: 12, fontWeight: 600, color: 'var(--text)' }}>{a.name}</div>
                   {editParticipants && (
                     <RemoveButton onClick={() => handleRemoveAdult(a.id)} />
                   )}

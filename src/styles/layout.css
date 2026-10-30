@@ -26,7 +26,7 @@
   display: flex; flex-direction: column; align-items: center;
   justify-content: center; height: 100%; gap: 12px; color: var(--text-muted); padding: 60px;
 }
-.placeholder-page h2 { font-size: 22px; font-weight: 700; color: var(--text-muted); }
+.placeholder-page h2 { font-size: 23px; font-weight: 700; color: var(--text-muted); }
 
 
 /* ═══════════════════════════════════════════════════════
@@ -44,3 +44,12 @@
 
 /* 학교명/선생님 이름은 상단 헤더로 옮겨 사이드바에서는 숨긴다 */
 :root[data-theme="bright"] .sidebar-header { display: none; }
+
+
+/* ═══════════════════════════════════════════════════════
+   학생세부정보 2단 배치 — 화면(배율 적용 후 가로 폭)이 좁으면 한 단으로 쌓아 표가 잘리지 않게 한다
+═══════════════════════════════════════════════════════ */
+
+@media (max-width: 1500px) {
+  .detail-grid { grid-template-columns: minmax(0, 1fr) !important; }
+}

@@ -35,7 +35,7 @@ interface Props {
 
 const inputS: React.CSSProperties = {
   padding: '7px 10px', border: '1px solid var(--border)', borderRadius: 7,
-  fontSize: 10, color: 'var(--text)', background: 'var(--surface)', outline: 'none', fontFamily: 'inherit',
+  fontSize: 11, color: 'var(--text)', background: 'var(--surface)', outline: 'none', fontFamily: 'inherit',
 };
 
 const ResourceFilters: React.FC<Props> = ({
@@ -60,7 +60,7 @@ const ResourceFilters: React.FC<Props> = ({
     <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)', padding: '12px 14px 16px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
         <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
-        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>네트워크 검색창</span>
+        <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>네트워크 검색창</span>
       </div>
 
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 10, flexWrap: 'wrap' }}>
@@ -70,7 +70,7 @@ const ResourceFilters: React.FC<Props> = ({
             onChange={r => onPeriodRangeChange(fmtRange(r))}
             open={pickerOpen} onToggle={() => setPickerOpen(o => !o)} />
           {periodRange && (
-            <button onClick={() => onPeriodRangeChange('')} style={{ ...inputS, cursor: 'pointer', fontSize: 9 }}>전체</button>
+            <button onClick={() => onPeriodRangeChange('')} style={{ ...inputS, cursor: 'pointer', fontSize: 10 }}>전체</button>
           )}
           <select value="" onChange={e => { const n = Number(e.target.value); if (n) applyMonths(n); }}
             style={{ ...inputS, cursor: 'pointer' }}>
@@ -98,9 +98,9 @@ const ResourceFilters: React.FC<Props> = ({
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <LabelBox>세부검색</LabelBox>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1 }}>
-          <span style={{ fontSize: 10, color: 'var(--text-muted)', flexShrink: 0 }}>기관명</span>
+          <span style={{ fontSize: 11, color: 'var(--text-muted)', flexShrink: 0 }}>기관명</span>
           <SearchInput value={orgSearch} onChange={onOrgSearchChange} />
-          <span style={{ fontSize: 10, color: 'var(--text-muted)', flexShrink: 0 }}>학생명</span>
+          <span style={{ fontSize: 11, color: 'var(--text-muted)', flexShrink: 0 }}>학생명</span>
           <SearchInput value={nameSearch} onChange={onNameSearchChange} />
         </div>
       </div>

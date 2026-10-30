@@ -28,12 +28,12 @@ const RegionResourceCategoryModal: React.FC<Props> = ({ categories, value, onSav
           <tbody>
             {categories.map((cat, i) => (
               <tr key={cat.label}>
-                <td style={{ border: '1px solid var(--dark)', padding: '10px 12px', fontWeight: 700, fontSize: 9.5, width: 150, verticalAlign: 'middle' }}>{i + 1}. {cat.label}</td>
+                <td style={{ border: '1px solid var(--dark)', padding: '10px 12px', fontWeight: 700, fontSize: 10.5, width: 150, verticalAlign: 'middle' }}>{i + 1}. {cat.label}</td>
                 <td style={{ border: '1px solid var(--dark)', padding: '10px 12px' }}>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 18px' }}>
-                    {cat.items.length === 0 && <span style={{ fontSize: 8.5, color: 'var(--text-muted)' }}>항목 없음</span>}
+                    {cat.items.length === 0 && <span style={{ fontSize: 9.5, color: 'var(--text-muted)' }}>항목 없음</span>}
                     {cat.items.map(item => (
-                      <label key={item} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 9, cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                      <label key={item} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 10, cursor: 'pointer', whiteSpace: 'nowrap' }}>
                         <input type="checkbox" checked={sel.major === cat.label && sel.sub === item}
                           onChange={() => pick(cat.label, item)} style={{ accentColor: 'var(--primary)' }} />
                         {item}

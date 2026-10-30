@@ -40,14 +40,14 @@ const card: React.CSSProperties = {
   borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)',
 };
 const pill = (cat: string, text: string, key?: React.Key) => (
-  <span key={key} style={{ padding: '2px 9px', borderRadius: 999, fontSize: 9, fontWeight: 600, whiteSpace: 'nowrap', background: `var(--${cat}-bg)`, color: `var(--${cat}-fg)` }}>{text}</span>
+  <span key={key} style={{ padding: '2px 9px', borderRadius: 999, fontSize: 10, fontWeight: 600, whiteSpace: 'nowrap', background: `var(--${cat}-bg)`, color: `var(--${cat}-fg)` }}>{text}</span>
 );
 const selectS: React.CSSProperties = {
   height: 30, padding: '0 8px', border: '1px solid var(--border)', borderRadius: 6,
-  background: 'var(--surface)', color: 'var(--text)', fontSize: 11, fontFamily: 'inherit',
+  background: 'var(--surface)', color: 'var(--text)', fontSize: 12, fontFamily: 'inherit',
 };
-const th: React.CSSProperties = { padding: '8px 6px', fontSize: 10, fontWeight: 600, color: 'var(--text)', background: 'var(--surface-th)', borderBottom: '1px solid var(--border)', textAlign: 'center', whiteSpace: 'nowrap' };
-const td: React.CSSProperties = { padding: '8px 6px', fontSize: 11, color: 'var(--text)', borderBottom: '1px solid var(--border)', textAlign: 'center', whiteSpace: 'nowrap' };
+const th: React.CSSProperties = { padding: '8px 6px', fontSize: 11, fontWeight: 600, color: 'var(--text)', background: 'var(--surface-th)', borderBottom: '1px solid var(--border)', textAlign: 'center', whiteSpace: 'nowrap' };
+const td: React.CSSProperties = { padding: '8px 6px', fontSize: 12, color: 'var(--text)', borderBottom: '1px solid var(--border)', textAlign: 'center', whiteSpace: 'nowrap' };
 
 const fmtDate = (d: string) => (d || '').slice(0, 10).replace(/-/g, '.');
 const curGradeOf = (s: FullStudent) => s.currentGrade ?? (Number(s.grade) || 1);
@@ -87,7 +87,7 @@ const Avatar: React.FC<{ path?: string; size: number }> = ({ path, size }) => {
 const CardTitle: React.FC<{ icon: React.ReactNode; title: string; extra?: React.ReactNode }> = ({ icon, title, extra }) => (
   <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10 }}>
     <span style={{ color: 'var(--text-muted)', display: 'flex' }}>{icon}</span>
-    <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--gray-700)' }}>{title}</span>
+    <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--gray-700)' }}>{title}</span>
     {extra && <span style={{ marginLeft: 'auto' }}>{extra}</span>}
   </div>
 );
@@ -218,7 +218,7 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: '1 1 260px', minWidth: 0, height: 30, padding: '0 10px', border: '1px solid var(--border)', borderRadius: 6 }}>
           <Search size={13} color="var(--text-muted)" />
           <input value={query} onChange={e => setQuery(e.target.value)} placeholder="학생 이름 또는 연락처를 입력하세요."
-            style={{ flex: 1, minWidth: 0, border: 'none', background: 'transparent', fontSize: 11, color: 'var(--text)' }} />
+            style={{ flex: 1, minWidth: 0, border: 'none', background: 'transparent', fontSize: 12, color: 'var(--text)' }} />
         </div>
         <Labeled label="학년"><select value={grade} onChange={e => { setGrade(e.target.value); setCls(''); }} style={selectS}><option value="">전체</option>{grades.map(g => <option key={g} value={g}>{g}학년</option>)}</select></Labeled>
         <Labeled label="반"><select value={cls} onChange={e => setCls(e.target.value)} style={selectS}><option value="">전체</option>{classes.map(c => <option key={c} value={c}>{c}반</option>)}</select></Labeled>
@@ -230,7 +230,7 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
         {/* 학생 목록 */}
         <div style={{ ...card, padding: 12, minWidth: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-            <span style={{ fontSize: 11, color: 'var(--text)' }}>총 <b style={{ color: 'var(--primary)' }}>{filtered.length}</b>명</span>
+            <span style={{ fontSize: 12, color: 'var(--text)' }}>총 <b style={{ color: 'var(--primary)' }}>{filtered.length}</b>명</span>
             <select value={enroll} onChange={e => setEnroll(e.target.value as EnrollFilter)} style={{ ...selectS, marginLeft: 'auto' }}>
               <option value="enrolled">재학중</option><option value="transfer">전학·유예</option><option value="graduated">졸업</option><option value="all">전체</option>
             </select>
@@ -260,7 +260,7 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
           {pageCount > 1 && (
             <div style={{ display: 'flex', justifyContent: 'center', gap: 4, marginTop: 10 }}>
               {Array.from({ length: pageCount }, (_, i) => i + 1).map(n => (
-                <button key={n} onClick={() => setPage(n)} style={{ minWidth: 24, height: 24, borderRadius: 4, fontSize: 10, background: n === page ? 'var(--primary)' : 'transparent', color: n === page ? 'var(--on-primary)' : 'var(--text)', border: n === page ? 'none' : '1px solid var(--border)' }}>{n}</button>
+                <button key={n} onClick={() => setPage(n)} style={{ minWidth: 24, height: 24, borderRadius: 4, fontSize: 11, background: n === page ? 'var(--primary)' : 'transparent', color: n === page ? 'var(--on-primary)' : 'var(--text)', border: n === page ? 'none' : '1px solid var(--border)' }}>{n}</button>
               ))}
             </div>
           )}
@@ -268,7 +268,7 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
 
         {/* 프로필 패널 */}
         {selected ? <ProfilePanel s={selected} activities={activities} counts={counts} tab={tab} setTab={setTab} onEdit={() => setDetailId(selected.id)} />
-          : <div style={{ ...card, padding: 40, textAlign: 'center', color: 'var(--text-muted)', fontSize: 11 }}>학생을 선택하세요.</div>}
+          : <div style={{ ...card, padding: 40, textAlign: 'center', color: 'var(--text-muted)', fontSize: 12 }}>학생을 선택하세요.</div>}
       </div>
 
       {detailId !== undefined && (
@@ -279,14 +279,14 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
 }
 
 const Labeled: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
-  <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 600, color: 'var(--text)' }}>{label}{children}</label>
+  <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, color: 'var(--text)' }}>{label}{children}</label>
 );
 
 const ViewTabs: React.FC<{ view: 'card' | 'table'; setView: (v: 'card' | 'table') => void; inline?: boolean }> = ({ view, setView, inline }) => (
   <div style={{ display: 'flex', gap: 4, padding: inline ? 0 : '12px 24px 0' }}>
     {([['card', '학생 카드'], ['table', '전체 표 (엑셀·열 설정)']] as const).map(([v, label]) => (
       <button key={v} onClick={() => setView(v)} style={{
-        padding: '6px 14px', borderRadius: 6, fontSize: 11, fontWeight: 600,
+        padding: '6px 14px', borderRadius: 6, fontSize: 12, fontWeight: 600,
         background: view === v ? 'var(--primary)' : 'var(--surface)', color: view === v ? 'var(--on-primary)' : 'var(--text)',
         border: view === v ? 'none' : '1px solid var(--border)',
       }}>{label}</button>
@@ -341,8 +341,8 @@ const ProfilePanel: React.FC<{
         <Avatar path={s.detail?.photoPath} size={56} />
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-            <span style={{ fontSize: 18, fontWeight: 800, color: 'var(--gray-700)' }}>{s.name}</span>
-            <span style={{ fontSize: 10, color: 'var(--text-muted)', padding: '1px 8px', border: '1px solid var(--border)', borderRadius: 999 }}>{s.grade}학년 {s.cls}반 {s.num}번</span>
+            <span style={{ fontSize: 19, fontWeight: 800, color: 'var(--gray-700)' }}>{s.name}</span>
+            <span style={{ fontSize: 11, color: 'var(--text-muted)', padding: '1px 8px', border: '1px solid var(--border)', borderRadius: 999 }}>{s.grade}학년 {s.cls}반 {s.num}번</span>
           </div>
           <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
             {pill(status === '재학' ? 'tone-success' : status === '유예' ? 'tone-warning' : 'tone-neutral', status)}
@@ -361,7 +361,7 @@ const ProfilePanel: React.FC<{
           <CardTitle icon={<User size={14} />} title="기본정보" />
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', columnGap: 16, rowGap: 8 }}>
             {info.map(([k, v]) => (
-              <div key={k} style={{ display: 'flex', gap: 8, fontSize: 11, minWidth: 0 }}>
+              <div key={k} style={{ display: 'flex', gap: 8, fontSize: 12, minWidth: 0 }}>
                 <span style={{ width: 64, flexShrink: 0, color: 'var(--text-muted)' }}>{k}</span>
                 <span style={{ color: 'var(--text)', minWidth: 0, wordBreak: 'keep-all' }}>{v}</span>
               </div>
@@ -376,8 +376,8 @@ const ProfilePanel: React.FC<{
               <div key={t.label} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', borderRadius: 8, background: `var(--cat-${t.cat}-bg, var(--surface-2))` }}>
                 <span style={{ color: `var(--cat-${t.cat}-fg, var(--text-muted))`, display: 'flex' }}>{t.icon}</span>
                 <div>
-                  <div style={{ fontSize: 9, color: `var(--cat-${t.cat}-fg, var(--text-muted))`, fontWeight: 600 }}>{t.label}</div>
-                  <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--gray-700)' }}>{t.value}</div>
+                  <div style={{ fontSize: 10, color: `var(--cat-${t.cat}-fg, var(--text-muted))`, fontWeight: 600 }}>{t.label}</div>
+                  <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--gray-700)' }}>{t.value}</div>
                 </div>
               </div>
             ))}
@@ -389,7 +389,7 @@ const ProfilePanel: React.FC<{
       <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
         {(['전체', ...KINDS] as const).map(k => (
           <button key={k} onClick={() => setTab(k)} style={{
-            padding: '6px 12px', borderRadius: 6, fontSize: 11, fontWeight: 600,
+            padding: '6px 12px', borderRadius: 6, fontSize: 12, fontWeight: 600,
             background: tab === k ? 'var(--primary)' : 'var(--surface-2)', color: tab === k ? 'var(--on-primary)' : 'var(--text)',
           }}>{k === '전체' ? '전체이력' : k}</button>
         ))}
@@ -418,11 +418,11 @@ const ProfilePanel: React.FC<{
             <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
               <div style={{ width: 84, height: 84, borderRadius: '50%', flexShrink: 0, background: total ? `conic-gradient(${stops.join(', ')})` : 'var(--surface-2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <div style={{ width: 56, height: 56, borderRadius: '50%', background: 'var(--surface)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-                  <span style={{ fontSize: 8, color: 'var(--text-muted)' }}>총 지원</span>
-                  <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--gray-700)' }}>{total}건</span>
+                  <span style={{ fontSize: 9, color: 'var(--text-muted)' }}>총 지원</span>
+                  <span style={{ fontSize: 14, fontWeight: 800, color: 'var(--gray-700)' }}>{total}건</span>
                 </div>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 10, flex: 1 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 11, flex: 1 }}>
                 {KINDS.map(k => (
                   <div key={k} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                     <span style={{ width: 8, height: 8, borderRadius: 2, background: `var(--cat-${KIND_CAT[k]}-fg, var(--primary))` }} />
@@ -434,8 +434,8 @@ const ProfilePanel: React.FC<{
             </div>
           </div>
           <div style={{ border: '1px solid var(--border)', borderRadius: 8, padding: 12 }}>
-            <CardTitle icon={<StickyNote size={14} />} title="메모" extra={<span style={{ fontSize: 9, color: 'var(--text-muted)' }}>수정은 상세·수정에서</span>} />
-            <div style={{ fontSize: 11, color: gi?.memo ? 'var(--text)' : 'var(--text-muted)', whiteSpace: 'pre-wrap', minHeight: 36 }}>{gi?.memo || '메모가 없습니다.'}</div>
+            <CardTitle icon={<StickyNote size={14} />} title="메모" extra={<span style={{ fontSize: 10, color: 'var(--text-muted)' }}>수정은 상세·수정에서</span>} />
+            <div style={{ fontSize: 12, color: gi?.memo ? 'var(--text)' : 'var(--text-muted)', whiteSpace: 'pre-wrap', minHeight: 36 }}>{gi?.memo || '메모가 없습니다.'}</div>
           </div>
         </div>
       </div>

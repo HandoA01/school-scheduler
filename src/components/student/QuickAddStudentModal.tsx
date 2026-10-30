@@ -1,3 +1,4 @@
+import { useGradeCount } from '../../store/schoolStore';
 import React, { useState } from 'react';
 import { auth } from '../../firebase';
 import { readData, writeData } from '../../lib/storage';
@@ -22,11 +23,12 @@ type WelfareKey = typeof WELFARE_COLS[number];
 
 const iS: React.CSSProperties = {
   width: '100%', padding: '8px 10px', border: '1px solid var(--border)', borderRadius: 8,
-  fontSize: 10, fontFamily: 'inherit', outline: 'none', background: 'var(--surface)', boxSizing: 'border-box',
+  fontSize: 11, fontFamily: 'inherit', outline: 'none', background: 'var(--surface)', boxSizing: 'border-box',
 };
-const lS: React.CSSProperties = { fontSize: 9, fontWeight: 600, color: 'var(--text)', marginBottom: 6, display: 'block' };
+const lS: React.CSSProperties = { fontSize: 10, fontWeight: 600, color: 'var(--text)', marginBottom: 6, display: 'block' };
 
 const QuickAddStudentModal: React.FC<Props> = ({ initialName, onClose, onCreated }) => {
+  const gradeCount = useGradeCount();
   const [name, setName] = useState(initialName?.trim() ?? '');
   const [grade, setGrade] = useState('1');
   const [cls, setCls] = useState('');
@@ -86,7 +88,7 @@ const QuickAddStudentModal: React.FC<Props> = ({ initialName, onClose, onCreated
       <ActionButton variant="secondary" onClick={handleClose}>닫기</ActionButton>
     </>}>
       <div style={{ padding: '0 24px 24px', display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <div style={{ fontSize: 8.5, color: 'var(--text-muted)' }}>
+        <div style={{ fontSize: 9.5, color: 'var(--text-muted)' }}>
           필수 정보만 입력합니다. 세부정보는 나중에 학생명단에서 이어서 입력하세요.
         </div>
 
@@ -99,7 +101,7 @@ const QuickAddStudentModal: React.FC<Props> = ({ initialName, onClose, onCreated
           <div style={{ width: 92 }}>
             <label style={lS}>학년</label>
             <select value={grade} onChange={e => setGrade(e.target.value)} style={iS}>
-              {['1', '2', '3'].map(n => <option key={n} value={n}>{n}학년</option>)}
+              {Array.from({ length: gradeCount }, (_, i) => String(i + 1)).map(n => <option key={n} value={n}>{n}학년</option>)}
             </select>
           </div>
           <div style={{ flex: 1 }}>
@@ -117,7 +119,7 @@ const QuickAddStudentModal: React.FC<Props> = ({ initialName, onClose, onCreated
           <div style={{ display: 'flex', border: '1px solid var(--border)', borderRadius: 8, overflow: 'hidden', width: 140 }}>
             {(['남', '여'] as const).map(gd => (
               <button key={gd} type="button" onClick={() => setGender(gd)}
-                style={{ flex: 1, padding: '8px 0', border: 'none', cursor: 'pointer', fontSize: 10, fontFamily: 'inherit',
+                style={{ flex: 1, padding: '8px 0', border: 'none', cursor: 'pointer', fontSize: 11, fontFamily: 'inherit',
                   background: gender === gd ? 'var(--primary)' : 'var(--surface)', color: gender === gd ? 'var(--surface)' : 'var(--text)' }}>
                 {gd}
               </button>
@@ -141,7 +143,7 @@ const QuickAddStudentModal: React.FC<Props> = ({ initialName, onClose, onCreated
           </table>
         </div>
 
-        {err && <div style={{ fontSize: 9, color: 'var(--danger)', whiteSpace: 'pre-line' }}>{err}</div>}
+        {err && <div style={{ fontSize: 10, color: 'var(--danger)', whiteSpace: 'pre-line' }}>{err}</div>}
       </div>
     </Modal>
     <ConfirmDialog open={showCloseWarn} title="학생 추가" barColor="var(--program)" confirmVariant="primary"
