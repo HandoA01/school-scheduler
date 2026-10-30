@@ -186,6 +186,23 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
     setTimeout(() => setSavedMsg(false), 1600);
   };
 
+  // 출석부 저장은 프로그램 페이지의 저장 버튼과 상관없이 바로 파일에 반영한다.
+  // 출석부가 다루는 항목만 저장된 프로그램에 덮어써서, 프로그램 폼에서 저장하지 않은 다른 편집은 건드리지 않는다.
+  const handleSaveAttendance = async (updated: ProgramRecord) => {
+    const uid = auth.currentUser?.uid;
+    if (!uid) return;
+    const { sessionDates, attendance, attendanceNotes, instructor, instructorContact, instructorFee, instructorLog } = updated;
+    const att = { sessionDates, attendance, attendanceNotes, instructor, instructorContact, instructorFee, instructorLog };
+    const all = await readData<ProgramRecord>('programs.json');
+    // 파일에 아직 없는 프로그램(새로 만든 직후)이면 지금 폼 전체를 저장한다
+    const nextAll = all.some(p => p.id === updated.id)
+      ? all.map(p => p.id === updated.id ? { ...p, ...att } : p)
+      : [...all, { ...updated, userId: uid }];
+    await writeData('programs.json', nextAll);
+    onProgramsChange(programs.map(p => p.id === updated.id ? { ...p, ...att } : p));
+    setDraft(prev => prev ? { ...prev, ...att } : prev);
+  };
+
   const handleForceClose = () => {
     setDraft(null);
     onClose();
@@ -427,10 +444,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
           draft={draft}
           participants={participants}
           onClose={() => setShowAttendance(false)}
-          onChange={updated => {
-            setDraft(updated);
-            onProgramsChange(programs.map(p => p.id === updated.id ? updated : p));
-          }}
+          onChange={handleSaveAttendance}
         />
       )}
       {councilModal && (
