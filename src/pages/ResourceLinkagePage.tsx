@@ -130,7 +130,7 @@ const ResourceLinkagePage: React.FC = () => {
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
               <tr>
-                <th style={statTh}>현금</th><th style={statTh}>현물</th><th style={statTh}>대응투자</th>
+                <th style={statTh}>금전지원</th><th style={statTh}>물품지원</th><th style={statTh}>대응투자</th>
                 <th style={statTh}>기관연계</th>
               </tr>
             </thead>
@@ -161,7 +161,7 @@ const ResourceLinkagePage: React.FC = () => {
       <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)', padding: '12px 14px 16px', marginBottom: 16 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
           <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
-          <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>3. 교내, 교외 서비스 지원 횟수</span>
+          <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>교내, 교외 서비스 지원 횟수</span>
         </div>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>

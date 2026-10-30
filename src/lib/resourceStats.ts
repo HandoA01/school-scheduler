@@ -16,13 +16,14 @@ export function computeResourceStats(records: ResourceRecord[]): ResourceStats {
   const cash = sumOf('cat-cash');
   const goods = sumOf('cat-goods');
   const invest = sumOf('cat-invest');
-  const networkCount = records.filter(r => r.categoryId === 'cat-network').length;
+  // 인적지원·프로그램 지원은 기관연계 건수로 센다 (현장 확인)
+  const networkCount = records.filter(r => ['cat-network', 'cat-human', 'cat-program'].includes(r.categoryId)).length;
   const totalHeadcount = new Set(records.map(r => r.studentId).filter(Boolean)).size;
 
   return { cash, goods, invest, networkCount, grandTotal: cash + goods + invest, totalHeadcount };
 }
 
-// "3. 교내, 교외 서비스 지원 횟수" 표 - 서비스 구분별 건수
+// "교내, 교외 서비스 지원 횟수" 표 - 서비스 구분별 건수
 export function computeServiceCategoryCounts(records: ResourceRecord[]): Record<string, number> {
   const counts: Record<string, number> = {};
   for (const cat of SERVICE_CATEGORY_OPTIONS) counts[cat] = 0;
