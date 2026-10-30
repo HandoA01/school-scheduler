@@ -2,10 +2,10 @@
 export const RESOURCE_CATEGORIES = [
   { id: 'cat-cash',    label: '금전지원',     color: '#1d6f42', bg: '#e6f4ea' },
   { id: 'cat-goods',   label: '물품지원',     color: '#b45309', bg: '#fef3c7' },
+  { id: 'cat-invest',  label: '대응투자',     color: '#7b1fa2', bg: '#f3e5f5' },
   { id: 'cat-network', label: '기관연계',     color: 'var(--gray-700)', bg: 'var(--border)' },
   { id: 'cat-human',   label: '인적지원',     color: '#1565c0', bg: '#e3f2fd' },
   { id: 'cat-program', label: '프로그램 지원', color: '#00838f', bg: '#e0f7fa' },
-  { id: 'cat-invest',  label: '대응투자',     color: '#7b1fa2', bg: '#f3e5f5' },
   { id: 'cat-etc',     label: '기타',         color: 'var(--gray-700)', bg: 'var(--border)' },
 ] as const;
 
