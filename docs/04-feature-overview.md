@@ -107,7 +107,7 @@
 ## Electron 메인 프로세스 (electron/main.js)
 
 - 로컬 데이터 디렉터리 자동 생성 및 IPC 핸들러 등록: `read-data`/`write-data`, `save-attachment`/`open-attachment`/`read-attachment-bytes`, `zoom-set`/`zoom-get`, `get-auto-launch`/`set-auto-launch`, `select-folder`, `backup-data`/`restore-data`, `open-folder`, `save-pdf`
-- 개발 모드는 Vite 개발서버(`localhost:5173`)를 로드, 배포 빌드는 `dist/index.html`을 로드
+- 개발 모드는 Vite 개발서버(`localhost:5174`, `vite.config.ts`에서 고정)를 로드, 배포 빌드는 `dist/index.html`을 로드
 - Windows NSIS 인스톨러로 패키징 (`electron-builder`)
 
 ## 알려진 이슈 / 예정 작업
