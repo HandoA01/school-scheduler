@@ -48,7 +48,7 @@ export interface ReportData {
 export const COUNCIL_MAJORS = ['교내', '교외', '공동'] as const;
 export interface CouncilCard { count: number; middles: [string, number][]; subs: string[]; topics: string[] }
 export interface ProgramRun {
-  name: string; activity: string; sessions: number;  // 출석이 하나라도 체크된 회기 수
+  name: string; activity: string; sessions: number;  // 기간 안에 날짜가 입력된 회기 수
   students: number; welfare: number;                  // 기간 안에 한 번이라도 출석한 학생 / 그중 우선지원
   monthSpent: number; rate: number | null;            // 기간 지출 / 누적 사용률(%)
 }
@@ -222,7 +222,7 @@ function monthlyDetail(from: number, to: number, monthKeys: Set<string>, r: Date
   });
   out.resource.items = [...items].map(([k, s]) => `${k} ${s.size}명`);
 
-  // 프로그램: 출석부에 출석이 체크된 회기가 기간 안에 있어야 "진행한 프로그램"으로 본다
+  // 프로그램: 출석부에 기간 안의 회기 날짜가 입력돼 있으면 "진행한 프로그램"으로 본다
   const schoolYear = r.startMonth >= 3 ? r.startYear : r.startYear - 1;
   // ponytail: year 필드가 학년도인지 생성 연도인지 섞여 있어 둘 다 받는다. 학년도 필드가 생기면 그걸로 바꾼다.
   const progs = d.programs.filter(p => p.year === String(schoolYear) || p.year === String(r.startYear));
@@ -231,7 +231,7 @@ function monthlyDetail(from: number, to: number, monthKeys: Set<string>, r: Date
     const att = p.attendance ?? {};
     const ran = (p.sessionDates ?? []).flatMap((date, i) => {
       const v = sessionYmd(date, schoolYear);
-      return v !== null && v >= from && v <= to && Object.values(att).some(a => a?.[i]) ? [i] : [];
+      return v !== null && v >= from && v <= to ? [i] : [];
     });
     if (!ran.length) return;
     const attended = (p.participantStudentIds ?? []).filter(id => ran.some(i => att[id]?.[i])).map(id => studentById.get(id)).filter((s): s is Student => !!s);

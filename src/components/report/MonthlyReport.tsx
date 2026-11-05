@@ -219,7 +219,7 @@ export const MonthlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, 
           </div>
         </Section>
 
-        {/* 4. 프로그램 진행 — 출석부에 출석이 체크된 회기만 진행으로 본다 */}
+        {/* 4. 프로그램 진행 — 출석부에 해당 기간 날짜가 입력된 회기를 진행으로 본다 */}
         <Section no={4} title="프로그램 진행" slogan="함께하는 프로그램, 더 큰 변화로! ♡" t={orange}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 250px', gap: 12 }}>
             <Card style={{ padding: 0, overflow: 'hidden' }}>
