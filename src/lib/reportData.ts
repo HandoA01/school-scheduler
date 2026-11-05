@@ -3,9 +3,9 @@ import { readData } from './storage';
 import { auth } from '../firebase';
 import { MANAGE_TYPE_OPTIONS } from '../constants/student';
 import type { CounselingRecord, HomeVisitRecord, CaseConferenceRecord, DateRange, Student } from '../types';
-import { isWelfare } from '../constants/program';
+import { isWelfare, getComputedStatus } from '../constants/program';
 import type { CouncilRecord, ProgramRecord } from '../constants/program';
-import type { ResourceRecord } from '../constants/resource';
+import { RESOURCE_CATEGORIES, type ResourceRecord } from '../constants/resource';
 
 // 월/연말 실적표의 칸을 상담일지·가정방문·사례회의·협의회·자원연계·프로그램 기록에서 자동으로 채운다.
 // 기록의 날짜는 "YYYY.MM.DD"(날짜 선택기) 또는 "YYYY-MM-DD"라서 yyyymmdd 숫자로 바꿔 비교한다.
@@ -41,7 +41,47 @@ export interface ReportData {
   total: PeriodCounts;   // 학년도 시작부터 누계
   case: { 프로그램연계: number; 복지사: number; 기관연계: number };
   programs: Record<'cat-program' | 'cat-case' | 'cat-network', ProgramRow[]>;
+  detail: MonthlyDetail;
 }
+
+// ─── 월 실적표(새 디자인) 상세 — 모두 선택한 기간 기준 ─────────────────────────
+export const COUNCIL_MAJORS = ['교내', '교외', '공동'] as const;
+export interface CouncilCard { count: number; middles: [string, number][]; subs: string[]; topics: string[] }
+export interface ProgramRun {
+  name: string; activity: string; sessions: number;  // 출석이 하나라도 체크된 회기 수
+  students: number; welfare: number;                  // 기간 안에 한 번이라도 출석한 학생 / 그중 우선지원
+  monthSpent: number; rate: number | null;            // 기간 지출 / 누적 사용률(%)
+}
+export interface MonthlyDetail {
+  councils: Record<(typeof COUNCIL_MAJORS)[number], CouncilCard>;
+  trainings: { count: number; topics: string[]; contents: string[] };
+  conferences: string[];   // "통합 사례회의 (1학년 김**)"
+  resource: { byCat: [string, number][]; won: number; items: string[] };
+  programs: ProgramRun[];
+  budget: { total: number; spent: number };
+  programCount: { all: number; running: number; done: number };
+  welfareRate: number | null;  // 기간 안에 출석한 우선지원 학생 / 재학 우선지원 학생 (%)
+}
+
+const EMPTY_CARD = (): CouncilCard => ({ count: 0, middles: [], subs: [], topics: [] });
+const EMPTY_DETAIL = (): MonthlyDetail => ({
+  councils: { 교내: EMPTY_CARD(), 교외: EMPTY_CARD(), 공동: EMPTY_CARD() },
+  trainings: { count: 0, topics: [], contents: [] }, conferences: [],
+  resource: { byCat: [], won: 0, items: [] }, programs: [], budget: { total: 0, spent: 0 },
+  programCount: { all: 0, running: 0, done: 0 }, welfareRate: null,
+});
+
+// 출석부 회기 날짜는 "MM/DD"(연도 없음)라 학년도(3월~다음 해 2월)로 연도를 붙인다. 연도까지 있으면 그대로.
+export const sessionYmd = (raw: string | undefined, schoolYear: number): number | null => {
+  const full = ymd(raw);
+  if (full) return full;
+  const m = (raw ?? '').trim().match(/^(\d{1,2})[./-](\d{1,2})$/);
+  if (!m) return null;
+  const mo = Number(m[1]);
+  return (mo >= 3 ? schoolYear : schoolYear + 1) * 10000 + mo * 100 + Number(m[2]);
+};
+const uniq = (xs: (string | undefined)[]) => [...new Set(xs.map(x => (x ?? '').trim()).filter(Boolean))];
+const maskName = (n: string) => n ? n[0] + '*'.repeat(Math.max(1, n.length - 1)) : '';
 
 const EMPTY_PERIOD = (): PeriodCounts => ({
   상담: 0, 가정방문: 0, 교내사례회의: 0, 통합사례회의: 0, 수퍼비전: 0, 연수: 0,
@@ -52,6 +92,7 @@ const EMPTY_PERIOD = (): PeriodCounts => ({
 export const EMPTY_REPORT = (): ReportData => ({
   month: EMPTY_PERIOD(), total: EMPTY_PERIOD(), case: { 프로그램연계: 0, 복지사: 0, 기관연계: 0 },
   programs: { 'cat-program': [], 'cat-case': [], 'cat-network': [] },
+  detail: EMPTY_DETAIL(),
 });
 
 const mine = <T extends { userId?: string }>(all: T[], uid: string) => all.filter(r => r.userId === uid || r.userId === '');
@@ -141,7 +182,83 @@ export async function loadReportData(dateRange: DateRange, totalRange?: DateRang
     month, total,
     case: { 프로그램연계: countType('pm'), 복지사: countType('wer'), 기관연계: countType('agt') },
     programs: { 'cat-program': byCat('cat-program'), 'cat-case': byCat('cat-case'), 'cat-network': byCat('cat-network') },
+    detail: monthlyDetail(from, to, monthKeys, dateRange, { ...src, programs: mine(programs, uid), students: mine(students, uid), enrolled: en }),
   };
+}
+
+function monthlyDetail(from: number, to: number, monthKeys: Set<string>, r: DateRange, d: {
+  confs: CaseConferenceRecord[]; councils: CouncilRecord[]; resources: ResourceRecord[];
+  programs: ProgramRecord[]; students: Student[]; enrolled: Student[];
+}): MonthlyDetail {
+  const inP = (raw: string | undefined) => { const v = ymd(raw); return v !== null && v >= from && v <= to; };
+  const out = EMPTY_DETAIL();
+  const studentById = new Map(d.students.map(s => [s.id, s]));
+
+  // 네트워크: 협의회 대분류별 카드 — 회의명은 중분류, 관련기관은 소분류
+  const councils = d.councils.filter(c => inP(c.date));
+  COUNCIL_MAJORS.forEach(major => {
+    const cs = councils.filter(c => c.majorCategory === major);
+    const mids = new Map<string, number>();
+    cs.forEach(c => c.minorCategory && mids.set(c.minorCategory, (mids.get(c.minorCategory) ?? 0) + 1));
+    out.councils[major] = { count: cs.length, middles: [...mids], subs: uniq(cs.map(c => c.subCategory)), topics: uniq(cs.map(c => c.topic)) };
+  });
+
+  const confs = d.confs.filter(c => inP(c.date));
+  const trainings = confs.filter(c => c.kind === '연수');
+  out.trainings = { count: trainings.length, topics: uniq(trainings.map(c => c.topic)), contents: uniq(trainings.map(c => c.content)) };
+  out.conferences = confs.filter(c => c.kind === '교내 사례회의' || c.kind === '통합 사례회의').map(c => {
+    const s = studentById.get(c.subjectStudentId);
+    return s ? `${c.kind} (${s.grade}학년 ${maskName(s.name)})` : [c.kind, c.topic].filter(Boolean).join(' - ');
+  });
+
+  // 자원연계: "실적적용"을 체크한 기록만, 같은 기관·내용은 한 줄로 묶어 학생 수를 센다
+  const res = d.resources.filter(x => x.countsForPerformance && inP(x.appliedDate));
+  out.resource.byCat = RESOURCE_CATEGORIES.map(c => [c.label, res.filter(x => x.categoryId === c.id).length] as [string, number]).filter(([, n]) => n > 0);
+  out.resource.won = Math.round(res.reduce((s, x) => s + moneyMan(x.amount), 0) * 10000);
+  const items = new Map<string, Set<string>>();
+  res.forEach(x => {
+    const key = [x.orgName, x.content].map(t => t.trim()).filter(Boolean).join(' ');
+    if (key) items.set(key, (items.get(key) ?? new Set()).add(x.studentId || x.name));
+  });
+  out.resource.items = [...items].map(([k, s]) => `${k} ${s.size}명`);
+
+  // 프로그램: 출석부에 출석이 체크된 회기가 기간 안에 있어야 "진행한 프로그램"으로 본다
+  const schoolYear = r.startMonth >= 3 ? r.startYear : r.startYear - 1;
+  // ponytail: year 필드가 학년도인지 생성 연도인지 섞여 있어 둘 다 받는다. 학년도 필드가 생기면 그걸로 바꾼다.
+  const progs = d.programs.filter(p => p.year === String(schoolYear) || p.year === String(r.startYear));
+  const welfareAttended = new Set<string>();
+  progs.forEach(p => {
+    const att = p.attendance ?? {};
+    const ran = (p.sessionDates ?? []).flatMap((date, i) => {
+      const v = sessionYmd(date, schoolYear);
+      return v !== null && v >= from && v <= to && Object.values(att).some(a => a?.[i]) ? [i] : [];
+    });
+    if (!ran.length) return;
+    const attended = (p.participantStudentIds ?? []).filter(id => ran.some(i => att[id]?.[i])).map(id => studentById.get(id)).filter((s): s is Student => !!s);
+    const welfare = attended.filter(isWelfare);
+    welfare.forEach(s => welfareAttended.add(s.id));
+    const budget = parseFloat(p.budget || '') || 0;
+    const spent = Object.values(p.monthlyExpenses ?? {}).reduce((s, v) => s + (parseFloat(v) || 0), 0);
+    out.programs.push({
+      name: p.name,
+      activity: uniq((p.instructorLog ?? []).filter(l => { const v = sessionYmd(l.date, schoolYear); return v !== null && v >= from && v <= to; }).map(l => l.content)).join(', '),
+      sessions: ran.length, students: attended.length, welfare: welfare.length,
+      monthSpent: [...monthKeys].reduce((s, k) => s + (parseFloat(p.monthlyExpenses?.[k] || '') || 0), 0),
+      rate: budget ? Math.round(spent / budget * 1000) / 10 : null,
+    });
+  });
+  out.budget = progs.reduce((b, p) => ({
+    total: b.total + (parseFloat(p.budget || '') || 0),
+    spent: b.spent + Object.values(p.monthlyExpenses ?? {}).reduce((s, v) => s + (parseFloat(v) || 0), 0),
+  }), { total: 0, spent: 0 });
+  out.programCount = {
+    all: progs.length,
+    running: progs.filter(p => getComputedStatus(p.operationPeriod) === '진행중').length,
+    done: progs.filter(p => getComputedStatus(p.operationPeriod) === '종료').length,
+  };
+  const welfareTotal = d.enrolled.filter(isWelfare).length;
+  out.welfareRate = welfareTotal ? Math.round(welfareAttended.size / welfareTotal * 1000) / 10 : null;
+  return out;
 }
 
 // 실적표 화면에서 쓰는 훅 — 기간이 바뀌면 다시 계산한다
