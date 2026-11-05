@@ -108,13 +108,13 @@ export const MonthlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, 
 
   const male = stat.남일반 + stat.남우선, female = stat.여일반 + stat.여우선;
   const caseTotal = rd.case.프로그램연계 + rd.case.복지사 + rd.case.기관연계;
-  const programRows = [...d.programs, ...Array(Math.max(0, 4 - d.programs.length)).fill(null)] as (typeof d.programs[number] | null)[];
+  const programRows = [...d.programs, ...Array(Math.max(0, 3 - d.programs.length)).fill(null)] as (typeof d.programs[number] | null)[];
 
   return (
-    <div style={{ padding: '44px 0 40px', position: 'relative' }}>
+    <div style={{ padding: '0 0 40px', position: 'relative' }}>
       <PdfSaveButton />
 
-      <div style={{ background: '#fff', color: INK, fontFamily: FONT, maxWidth: 1000, margin: '0 auto' }}>
+      <div style={{ background: '#fff', color: INK, fontFamily: FONT }}>
         {/* 머리글 */}
         <header style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
           <span style={{ fontSize: 64 }}>🏫</span>
