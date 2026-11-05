@@ -55,7 +55,7 @@ export const FileUploadField: React.FC<{
   };
   const rowS: React.CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '9px 12px', fontSize: 11 };
   return (
-    <div style={{ flex: 1, minWidth: 0 }}>
+    <div style={{ flex: '1 1 280px', minWidth: 0 }}>
       <label style={{ ...labelS, fontSize: 11 }}><span style={{ color: 'var(--danger)' }}>*</span>{label}</label>
       <div style={{ border: '1px solid var(--border)', borderRadius: 8, overflow: 'hidden', background: '#F7F9FC' }}>
         {files.length === 0 ? (
