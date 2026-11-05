@@ -4,7 +4,10 @@ import { zoomSet } from '../lib/storage';
 const STORAGE_KEY = 'app-zoom';
 
 export const ZOOM_OPTIONS = [0.8, 0.9, 1, 1.1, 1.25, 1.5];
-export const DEFAULT_ZOOM = 1.1;
+// 기본 배율은 저장된 배율이 없는 처음 사용자에게만 쓰인다 (기존 사용자는 저장값 유지).
+// 노트북은 화면이 작고 윈도우 배율(125~150%)까지 걸려 screen.width가 1280~1536 정도라 80%, 큰 모니터는 110%.
+// ponytail: 너비 1600 기준 하나로 나눔. 애매한 기기가 많으면 기준을 조정한다.
+export const DEFAULT_ZOOM = window.screen.width < 1600 ? 0.8 : 1.1;
 
 export function getSavedZoom(): number {
   const saved = parseFloat(localStorage.getItem(STORAGE_KEY) || '');
