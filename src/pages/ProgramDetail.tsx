@@ -398,14 +398,15 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
           <div style={{ display: 'flex', gap: 20, alignItems: 'stretch', flex: 1 }}>
 
             {/* 왼쪽 */}
-            <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 20 }}>
+            {/* 이보다 좁아지면 글자가 찌그러지는 대신 가로 스크롤이 생긴다 */}
+            <div style={{ flex: 1, minWidth: 460, display: 'flex', flexDirection: 'column', gap: 20 }}>
               <BasicInfoBudgetCard
                 draft={draft} set={set} handleDivisionChange={handleDivisionChange}
                 welfareCnt={welfareCnt} regularCnt={regularCnt} budgetNum={budgetNum} execRate={execRate} totalExp={totalExp} balance={balance}
               />
 
               {/* 계획서 / 결과보고서 (흰 배경 없이) */}
-              <div style={{ display: 'flex', gap: 16 }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
                 <FileUploadField label="계획서" files={draft.planFiles} onAdd={f => handleAddFile('plan', f)} onRemove={id => handleRemoveFile('plan', id)} />
                 <FileUploadField label="결과보고서" files={draft.resultFiles} onAdd={f => handleAddFile('result', f)} onRemove={id => handleRemoveFile('result', id)} />
               </div>

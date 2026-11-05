@@ -98,11 +98,13 @@ const BudgetCouncilCard: React.FC<BudgetCouncilCardProps> = ({
               </>
             )}
           </div>
-          <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
+          {/* 좁은 화면(배율 110~125%)에서는 표가 찌그러지지 않고 카드 안에서 가로 스크롤 */}
+          <div style={{ overflowX: 'auto' }}>
+          <table style={{ width: '100%', minWidth: 640, borderCollapse: 'collapse', tableLayout: 'fixed' }}>
             <colgroup>
               {councilSelectMode && <col style={{ width: 36 }} />}
-              <col style={{ width: 128 }} /><col style={{ width: 105 }} /><col style={{ width: 140 }} /><col style={{ width: 135 }} />
-              <col /><col style={{ width: 140 }} /><col style={{ width: 135 }} />
+              <col style={{ width: '13%' }} /><col style={{ width: '10%' }} /><col style={{ width: '14%' }} /><col style={{ width: '13%' }} />
+              <col /><col style={{ width: '14%' }} /><col style={{ width: '13%' }} />
             </colgroup>
             <thead>
               <tr>
@@ -147,6 +149,7 @@ const BudgetCouncilCard: React.FC<BudgetCouncilCardProps> = ({
               )}
             </tbody>
           </table>
+          </div>
         </div>
       )}
     </div>
