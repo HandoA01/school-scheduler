@@ -1,0 +1,185 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "복실이 — 앱 아키텍처",
+    "output": "07-architecture.html",
+    "quality_profile": "showcase",
+    "animation": "trace"
+  },
+  "components": [
+    {
+      "id": "user",
+      "type": "external",
+      "label": "교육복지사",
+      "sublabel": "Windows PC",
+      "pos": [20, 215],
+      "size": [110, 54]
+    },
+    {
+      "id": "react_app",
+      "type": "frontend",
+      "label": "React 화면",
+      "sublabel": "학생·상담·방문·프로그램·협의회·자원·실적",
+      "pos": [160, 100],
+      "size": [175, 54],
+      "tag": "렌더러 프로세스"
+    },
+    {
+      "id": "settings_admin",
+      "type": "frontend",
+      "label": "설정 / 어드민",
+      "sublabel": "계정·인수인계·백업·승인 관리",
+      "pos": [160, 295],
+      "size": [175, 54]
+    },
+    {
+      "id": "ipc_bridge",
+      "type": "messagebus",
+      "label": "IPC 브릿지",
+      "sublabel": "storage.ts → Electron IPC",
+      "pos": [390, 195],
+      "size": [130, 54],
+      "tag": "원자적 쓰기"
+    },
+    {
+      "id": "electron_main",
+      "type": "backend",
+      "label": "main.js",
+      "sublabel": "Electron 메인 프로세스",
+      "pos": [575, 95],
+      "size": [135, 54]
+    },
+    {
+      "id": "local_data",
+      "type": "database",
+      "label": "boksil-data/",
+      "sublabel": "로컬 JSON 파일 (문서 폴더)",
+      "pos": [575, 210],
+      "size": [135, 54],
+      "tag": "개인정보 로컬"
+    },
+    {
+      "id": "firebase_auth",
+      "type": "security",
+      "label": "Firebase Auth",
+      "sublabel": "로그인·가입·승인·만료",
+      "pos": [768, 115],
+      "size": [135, 54]
+    },
+    {
+      "id": "firestore",
+      "type": "database",
+      "label": "Firestore",
+      "sublabel": "계정·인수인계·지역자원 풀",
+      "pos": [768, 245],
+      "size": [135, 54]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Electron 데스크탑 앱",
+      "wraps": ["react_app", "settings_admin", "ipc_bridge", "electron_main", "local_data"]
+    },
+    {
+      "kind": "security-group",
+      "label": "Firebase (클라우드)",
+      "wraps": ["firebase_auth", "firestore"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "user-to-app",
+      "from": "user",
+      "to": "react_app",
+      "label": "사용",
+      "variant": "emphasis"
+    },
+    {
+      "id": "react-to-ipc",
+      "from": "react_app",
+      "to": "ipc_bridge",
+      "label": "readData / writeData",
+      "fromSide": "right",
+      "toSide": "top",
+      "labelAt": [390, 155]
+    },
+    {
+      "id": "settings-to-ipc",
+      "from": "settings_admin",
+      "to": "ipc_bridge",
+      "label": "백업·복원·설정",
+      "fromSide": "right",
+      "toSide": "bottom",
+      "labelAt": [390, 272]
+    },
+    {
+      "id": "ipc-to-main",
+      "from": "ipc_bridge",
+      "to": "electron_main",
+      "label": "IPC 호출",
+      "variant": "emphasis",
+      "labelDy": -18
+    },
+    {
+      "id": "main-to-data",
+      "from": "electron_main",
+      "to": "local_data",
+      "label": "원자적 파일 I/O",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [642, 173]
+    },
+    {
+      "id": "settings-to-auth",
+      "from": "settings_admin",
+      "to": "firebase_auth",
+      "label": "로그인·인증·승인",
+      "variant": "security",
+      "fromSide": "right",
+      "toSide": "left",
+      "via": [[730, 322], [730, 142]]
+    },
+    {
+      "id": "settings-to-firestore",
+      "from": "settings_admin",
+      "to": "firestore",
+      "label": "인수인계·지역자원",
+      "variant": "dashed",
+      "fromSide": "right",
+      "toSide": "left",
+      "via": [[745, 322], [745, 272]]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "로컬 우선 아키텍처",
+      "items": [
+        "업무 데이터·개인정보는 PC에만 저장",
+        "임시 파일 → rename으로 원자적 쓰기",
+        "백업·복원을 사용자가 직접 제어"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Firebase 최소 의존",
+      "items": [
+        "계정 인증·승인·만료만 클라우드",
+        "지역자원 풀: 같은 시군구 교사 공유",
+        "인수인계 흐름(전임→후임) 조율"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "무서버 단일 배포",
+      "items": [
+        "Windows NSIS 인스톨러 파일 하나로 설치",
+        "별도 서버·유료 플랜 없음 (무료 운영)",
+        "화면 배율·자동실행 Electron 네이티브 제어"
+      ]
+    }
+  ]
+}
