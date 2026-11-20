@@ -211,7 +211,7 @@ export const MonthlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, 
             <NetworkCard icon="🏫" title="교내협의회" t={purple} rows={councilRows(d.councils.교내)} />
             <NetworkCard icon="🏢" title="교외협의회" t={purple} rows={councilRows(d.councils.교외)} />
             <NetworkCard icon="👥" title="공동사업 협의회" t={purple} rows={councilRows(d.councils.공동)} />
-            <NetworkCard icon="🔗" title="연수 및 기관방문" t={purple} rows={[
+            <NetworkCard icon="🔗" title="자문·연수 및 기관방문" t={purple} rows={[
               ['횟수', `${d.trainings.count}회`],
               ['연수명', <Bullets items={d.trainings.topics} max={3} />],
               ['주요내용', dash(d.trainings.contents.slice(0, 2).join(', '))],
