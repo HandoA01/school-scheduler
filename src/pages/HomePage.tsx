@@ -2,12 +2,17 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Calendar } from '../components/Calendar';
 import { loadAutoEvents, type AutoEvent } from '../lib/calendarAuto';
 import { SchedulePanel } from '../components/home/SchedulePanel';
+import { TodoPanel } from '../components/home/TodoPanel';
+import { TodoModal } from '../components/home/TodoModal';
+import { SchoolBoardPanel } from '../components/home/SchoolBoardPanel';
+import { useTodoStore } from '../store/todoStore';
+import { useSchoolLink } from '../hooks/useSchoolLink';
 import { MonthlyReport } from '../components/report/MonthlyReport';
 import { YearlyReport } from '../components/report/YearlyReport';
 import { useScheduleStore } from '../store/scheduleStore';
 import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Check } from 'lucide-react';
 import RangePicker from '../components/ui/RangePicker';
-import type { DateRange } from '../types';
+import type { DateRange, Todo } from '../types';
 
 type TabType = 'calendar' | 'report-monthly' | 'report-yearly';
 
@@ -80,7 +85,7 @@ const YearPicker: React.FC<{
 export const HomePage: React.FC<{ userId: string; schoolName: string; teacherName: string }> = ({
   userId, schoolName, teacherName
 }) => {
-  const [selectedDate, setSelectedDate] = useState<string | null>(getTodayString());
+  const [selectedDate, setSelectedDate] = useState<string>(getTodayString());
   const [activeTab, setActiveTab]       = useState<TabType>('calendar');
   const [pickerOpen, setPickerOpen]     = useState(false);
   const [dateRange, setDateRange]       = useState<DateRange>({
@@ -92,6 +97,11 @@ export const HomePage: React.FC<{ userId: string; schoolName: string; teacherNam
   const { loadSchedules } = useScheduleStore();
 
   useEffect(() => { loadSchedules(userId); }, [userId]);
+  const { loadTodos } = useTodoStore();
+  useEffect(() => { loadTodos(userId); }, [userId]);
+  const [editingTodo, setEditingTodo] = useState<Todo | null>(null);
+  const newTodo = (date: string): Todo => ({ id: Date.now().toString(), userId, date, title: '', memo: '', color: 'none', done: false });
+  const school = useSchoolLink(userId, schoolName);
   // 상담일지/협의회/자원연계에 입력한 기록을 달력에 자동으로 세어 보여준다 (홈으로 올 때마다 다시 읽음)
   const [autoEvents, setAutoEvents] = useState<AutoEvent[]>([]);
   useEffect(() => { loadAutoEvents(userId).then(setAutoEvents).catch(() => setAutoEvents([])); }, [userId]);
@@ -118,10 +128,18 @@ export const HomePage: React.FC<{ userId: string; schoolName: string; teacherNam
 
       {activeTab === 'calendar' && (
         <div className="calendar-section">
-          <div className="calendar-card">
-            <Calendar selectedDate={selectedDate} onSelectDate={setSelectedDate} autoEvents={autoEvents} />
+          <div className="calendar-main">
+            <div className="calendar-card">
+              <Calendar selectedDate={selectedDate} onSelectDate={setSelectedDate} autoEvents={autoEvents}
+                schoolLink={school.link} onOpenTodo={setEditingTodo} />
+            </div>
+            <SchedulePanel date={selectedDate} autoEvents={autoEvents} />
           </div>
-          <SchedulePanel date={selectedDate} onClose={() => setSelectedDate(null)} autoEvents={autoEvents} />
+          <div className="home-side">
+            <TodoPanel date={selectedDate} onOpen={setEditingTodo} newTodo={newTodo} />
+            <SchoolBoardPanel {...school} />
+          </div>
+          {editingTodo && <TodoModal key={editingTodo.id} todo={editingTodo} onClose={() => setEditingTodo(null)} />}
         </div>
       )}
 

@@ -29,6 +29,32 @@ export interface Schedule {
   category: Category;
 }
 
+// 달력 할 일 (todos.json). 완료 안 한 지난 할 일은 불러올 때 오늘 날짜로 옮긴다
+export type TodoColor = 'none' | 'yellow' | 'green' | 'pink' | 'blue' | 'purple';
+export interface Todo {
+  id: string;
+  userId: string;
+  date: string;      // YYYY-MM-DD
+  title: string;
+  memo: string;
+  color: TodoColor;  // 형광펜 배경색
+  done: boolean;
+}
+
+// 나이스 학교 연결 (schoolLink.json, 사용자별 1개)
+export interface SchoolLink {
+  userId: string;
+  atptCode: string;     // 시도교육청 코드
+  schoolCode: string;   // 학교 코드
+  schoolName: string;
+  region: string;       // 시도교육청 이름
+  address: string;
+  homepage: string;
+  boardUrl?: string;    // 가정통신문 게시판 목록 주소 (찾았으면)
+  feedUrl?: string;     // 가정통신문 RSS 주소
+  lastSeenAt?: number;  // 마지막으로 본 가정통신문 글 시각 (새 글 표시용)
+}
+
 export interface User {
   schoolName: string;
   teacherName: string;

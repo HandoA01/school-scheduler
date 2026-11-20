@@ -15,6 +15,8 @@ declare global {
       backupData:     (destDir: string) => Promise<{ success: boolean; path?: string; error?: string }>;
       restoreData:    (sourceDir: string) => Promise<{ success: boolean; error?: string }>;
       openFolder:     (folderPath: string) => Promise<void>;
+      fetchText:      (url: string) => Promise<{ url: string; text: string }>;
+      openExternal:   (url: string) => Promise<void>;
     };
   }
 }
@@ -97,4 +99,13 @@ export async function restoreData(sourceDir: string): Promise<{ success: boolean
 export async function openFolder(folderPath: string): Promise<void> {
   if (!window.electron) return;
   await window.electron.openFolder(folderPath);
+}
+export async function fetchText(url: string): Promise<{ url: string; text: string }> {
+  if (!window.electron) throw new Error('electron 환경이 아닙니다.');
+  return window.electron.fetchText(url);
+}
+
+export async function openExternal(url: string): Promise<void> {
+  if (!window.electron) { window.open(url, '_blank'); return; }
+  await window.electron.openExternal(url);
 }

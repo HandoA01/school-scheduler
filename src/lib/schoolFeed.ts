@@ -1,0 +1,85 @@
+import { fetchText, readData, writeData } from './storage';
+import type { SchoolLink } from '../types';
+
+// 나이스 교육정보 개방 포털(open.neis.go.kr). CORS가 열려 있어 렌더러에서 바로 부른다.
+// 인증키가 없어도 동작하지만 결과 수가 제한될 수 있어 .env의 VITE_NEIS_API_KEY를 쓴다.
+const NEIS = 'https://open.neis.go.kr/hub';
+const KEY = import.meta.env.VITE_NEIS_API_KEY as string | undefined;
+
+async function neis(service: string, params: Record<string, string>): Promise<any[]> {
+  const q = new URLSearchParams({ Type: 'json', pSize: '100', ...(KEY ? { KEY } : {}), ...params });
+  const res = await fetch(`${NEIS}/${service}?${q}`);
+  const json = await res.json();
+  return json[service]?.[1]?.row ?? []; // 결과가 없으면 { RESULT: INFO-200 }만 온다
+}
+
+export type SchoolCandidate = Omit<SchoolLink, 'userId'>;
+
+export const searchSchools = async (name: string): Promise<SchoolCandidate[]> =>
+  (await neis('schoolInfo', { SCHUL_NM: name })).map(r => ({
+    atptCode: r.ATPT_OFCDC_SC_CODE, schoolCode: r.SD_SCHUL_CODE, schoolName: r.SCHUL_NM,
+    region: r.ATPT_OFCDC_SC_NM, address: r.ORG_RDNMA ?? '', homepage: r.HMPG_ADRES ?? '',
+  }));
+
+export interface SchoolEvent { date: string; title: string; holiday: boolean }
+
+// 매주 들어가는 토요휴업일은 달력만 어지럽혀서 뺀다
+export async function loadSchoolEvents(link: SchoolLink, year: number, month: number): Promise<SchoolEvent[]> {
+  const ym = `${year}${String(month).padStart(2, '0')}`;
+  const rows = await neis('SchoolSchedule', {
+    ATPT_OFCDC_SC_CODE: link.atptCode, SD_SCHUL_CODE: link.schoolCode,
+    AA_FROM_YMD: `${ym}01`, AA_TO_YMD: `${ym}${new Date(year, month, 0).getDate()}`,
+  });
+  return rows
+    .filter(r => r.EVENT_NM && r.EVENT_NM !== '토요휴업일')
+    .map(r => ({
+      date: `${r.AA_YMD.slice(0, 4)}-${r.AA_YMD.slice(4, 6)}-${r.AA_YMD.slice(6, 8)}`,
+      title: r.EVENT_NM,
+      holiday: r.SBTR_DD_SC_NM === '휴업일',
+    }));
+}
+
+// ─── 학교 연결 저장 (schoolLink.json) ─────────────────────
+export async function getSchoolLink(uid: string): Promise<SchoolLink | null> {
+  return (await readData<SchoolLink>('schoolLink.json')).find(l => l.userId === uid) ?? null;
+}
+
+export async function saveSchoolLink(link: SchoolLink | null, uid: string): Promise<void> {
+  const others = (await readData<SchoolLink>('schoolLink.json')).filter(l => l.userId !== uid);
+  await writeData('schoolLink.json', link ? [...others, link] : others);
+}
+
+// ─── 가정통신문 ───────────────────────────────────────────
+// 학교 홈페이지 메뉴에서 "가정통신문" 게시판 링크를 찾는다.
+// ponytail: 교육청 공용 홈페이지(/na/ntt/selectNttList.do, 경기 등)만 인식. 다른 형식은 패턴을 추가할 것
+export function findBoardInHtml(html: string, pageUrl: string): { boardUrl: string; feedUrl: string } | null {
+  const m = html.match(/href="([^"]*selectNttList\.do\?[^"]*)"[^>]*>\s*(?:<[^>]+>\s*)*가정통신문/);
+  if (!m) return null;
+  const boardUrl = new URL(m[1].replace(/&amp;/g, '&'), pageUrl).href;
+  return { boardUrl, feedUrl: boardUrl.replace('selectNttList.do', 'selectRssFeed.do') };
+}
+
+// 첫 화면이 location.href로 학교 메인(/학교/main.do)으로 넘기는 경우가 있어 한 번 따라간다
+export async function findBoard(homepage: string) {
+  const first = await fetchText(homepage);
+  const found = findBoardInHtml(first.text, first.url);
+  const next = first.text.match(/location\.href\s*=\s*["']([^"']+)["']/)?.[1];
+  if (found || !next) return found;
+  const second = await fetchText(new URL(next, first.url).href);
+  return findBoardInHtml(second.text, second.url);
+}
+
+export interface FeedItem { title: string; link: string; author: string; time: number }
+
+export function parseRss(xml: string): FeedItem[] {
+  const doc = new DOMParser().parseFromString(xml, 'text/xml');
+  const get = (el: Element, tag: string) => el.getElementsByTagName(tag)[0]?.textContent?.trim() ?? '';
+  return Array.from(doc.getElementsByTagName('item')).map(el => ({
+    title: get(el, 'title'), link: get(el, 'link'), author: get(el, 'author'),
+    time: Date.parse(get(el, 'pubDate')) || 0,
+  }));
+}
+
+export async function loadFeed(feedUrl: string): Promise<FeedItem[]> {
+  return parseRss((await fetchText(feedUrl)).text);
+}

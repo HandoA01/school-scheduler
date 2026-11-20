@@ -31,8 +31,10 @@
 .priority-card-label { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
 .priority-card-count { font-size: 23px; font-weight: 700; color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif; }
 
-/* Calendar Section */
-.calendar-section { display: flex; gap: 20px; align-items: stretch; }
+/* Calendar Section: 왼쪽 달력+날짜 기록, 오른쪽 할 일+가정통신문 */
+.calendar-section { display: flex; gap: 20px; align-items: flex-start; }
+.calendar-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.home-side { width: 300px; flex-shrink: 0; display: flex; flex-direction: column; gap: 16px; }
 
 /* 달력 카드 래퍼 */
 .calendar-card {
@@ -89,24 +91,66 @@
   border-radius: 2px;
 }
 
-/* Schedule Panel */
-.schedule-panel {
-  width: 260px; background: var(--surface); border-radius: var(--radius-card, var(--radius));
-  padding: 22px; box-shadow: var(--shadow-card, var(--shadow-sm)); flex-shrink: 0;
-  display: flex; flex-direction: column; gap: 18px;
+/* 날짜 기록 (상담·협의회·후원물품 가로 묶음) */
+.day-summary-card, .side-card {
+  background: var(--surface); border-radius: var(--radius-card, var(--radius));
+  box-shadow: var(--shadow-card, var(--shadow-sm)); padding: 18px 20px;
+  display: flex; flex-direction: column; gap: 12px;
 }
-.panel-header { display: flex; align-items: center; justify-content: space-between; }
-.panel-header h3 { font-size: 17px; font-weight: 700; font-family: 'Plus Jakarta Sans', sans-serif; }
-.panel-header button { color: var(--text-muted); padding: 4px; border-radius: 6px; transition: background 0.15s; }
-.panel-header button:hover { background: var(--bg); color: var(--text); }
+.day-summary-title, .side-card-header h3 { font-size: 15px; font-weight: 700; }
+.day-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 
-.panel-section { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.panel-section { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .panel-label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
 
 .schedule-list {
-  background: var(--surface-2); border-radius: var(--radius-sm); padding: 12px;
-  min-height: 60px; flex: 1; display: flex; flex-direction: column; gap: 6px; overflow-y: auto;
+  background: var(--surface-2); border-radius: var(--radius-sm); padding: 10px 12px;
+  min-height: 44px; max-height: 120px; display: flex; flex-direction: column; gap: 6px; overflow-y: auto;
 }
+
+/* 오른쪽 카드 (할 일, 가정통신문) */
+.side-card-header { display: flex; align-items: center; justify-content: space-between; }
+.side-card-foot { font-size: 11px; color: var(--text-light); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.icon-btn { color: var(--text-muted); padding: 4px; border-radius: 6px; display: flex; transition: background 0.15s; }
+.icon-btn:hover { background: var(--bg); color: var(--text); }
+.link-btn { color: var(--primary); font-size: 11px; text-decoration: underline; }
+
+.todo-list, .board-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 280px; overflow-y: auto; }
+.todo-item { display: flex; align-items: center; gap: 8px; }
+.todo-item input { flex-shrink: 0; width: 15px; height: 15px; cursor: pointer; accent-color: var(--primary); }
+.todo-title { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; text-align: left; font-size: 13px; color: var(--text); padding: 3px 0; }
+.todo-title > span { padding: 1px 3px; border-radius: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.todo-item.done .todo-title { color: var(--text-light); text-decoration: line-through; }
+.todo-memo-icon { color: var(--text-light); flex-shrink: 0; }
+
+.color-swatch { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--border); cursor: pointer; }
+.color-swatch.none { background: repeating-linear-gradient(45deg, var(--surface), var(--surface) 4px, var(--gray-100) 4px, var(--gray-100) 8px) !important; }
+.color-swatch.active { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-tint, transparent); }
+
+.board-item { width: 100%; display: flex; align-items: center; gap: 6px; text-align: left; padding: 6px 4px; border-radius: 6px; font-size: 12.5px; color: var(--text); }
+.board-item:hover { background: var(--gray-100); }
+.board-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board-date { font-size: 11px; color: var(--text-light); flex-shrink: 0; }
+.board-new { font-size: 9px; font-weight: 700; color: white; background: var(--danger); border-radius: 50%; width: 15px; height: 15px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+.school-choices { display: flex; flex-direction: column; gap: 6px; }
+.school-choice { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 12.5px; color: var(--text); }
+.school-choice span { font-size: 11px; color: var(--text-muted); }
+.school-choice:hover { border-color: var(--primary); }
+
+/* 달력 칸: 학사일정, 할 일 */
+.day-school-event, .day-todo {
+  font-size: 11px; line-height: 1.4; width: 100%; padding: 0 3px; border-radius: 3px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.day-school-event { color: var(--text-muted); font-weight: 600; }
+.day-school-event.holiday { color: var(--danger); }
+.day-todo { color: var(--text); cursor: pointer; }
+.day-todo.done { text-decoration: line-through; color: var(--text-light); }
+.day-todo-more { font-size: 10px; color: var(--text-light); padding: 0 3px; }
+.calendar-day.selected .day-school-event { color: white; }
+.calendar-day.selected .day-todo-more { color: white; }
+.calendar-day.selected .day-todo.done { color: var(--text-muted); background: rgba(255,255,255,0.75) !important; }
 .no-schedule { font-size: 11px; color: var(--text-light); text-align: center; padding: 8px 0; }
 .schedule-item { display: flex; align-items: center; gap: 8px; }
 .schedule-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
@@ -150,6 +194,8 @@
 .calendar-day {
   aspect-ratio: unset;
   min-height: 108px;
+  overflow: hidden;
+  gap: 2px;
   justify-content: flex-start;
   align-items: flex-start;
   padding: 6px 4px;
@@ -279,27 +325,4 @@
   font-size: 12px;
   font-weight: 600;
   line-height: 1.4;
-}
-
-/* 패널 입력 행 */
-.panel-input-row {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-}
-
-.panel-input-row .panel-input {
-  flex: 1;
-}
-
-.panel-add-btn {
-  padding: 8px 12px;
-  background: var(--primary);
-  color: white;
-  border-radius: var(--radius-sm);
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-  transition: background 0.15s;
-  flex-shrink: 0;
 }
