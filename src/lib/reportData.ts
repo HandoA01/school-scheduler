@@ -204,8 +204,8 @@ function monthlyDetail(from: number, to: number, monthKeys: Set<string>, r: Date
   });
 
   const confs = d.confs.filter(c => inP(c.date));
-  const trainings = confs.filter(c => c.kind === '연수');
-  out.trainings = { count: trainings.length, topics: uniq(trainings.map(c => c.topic)), contents: uniq(trainings.map(c => c.content)), places: uniq(trainings.map(c => c.location)) }; // 연수 기록엔 기관 칸이 없어 장소를 관련기관으로 보여준다
+  const trainings = confs.filter(c => c.kind === '연수' || c.kind === '슈퍼비전'); // "자문·연수 및 기관방문" 카드: 자문(슈퍼비전)+연수
+  out.trainings = { count: trainings.length, topics: uniq(trainings.map(c => c.topic)), contents: uniq(trainings.map(c => c.content)), places: uniq(trainings.map(c => c.location)) }; // 자문·연수 기록엔 기관 칸이 없어 장소를 관련기관으로 보여준다
   out.conferences = confs.filter(c => c.kind === '교내 사례회의' || c.kind === '통합 사례회의').map(c => {
     const s = studentById.get(c.subjectStudentId);
     return s ? `${c.kind} (${s.grade}학년 ${maskName(s.name)})` : [c.kind, c.topic].filter(Boolean).join(' - ');

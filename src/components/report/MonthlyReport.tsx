@@ -252,7 +252,7 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
             <NetworkCard icon="👥" title="공동사업 협의회" t={purple} rows={councilRows(d.councils.공동)} />
             <NetworkCard icon="🔗" title="자문·연수 및 기관방문" t={purple} rows={[
               ['횟수', `${d.trainings.count}회`],
-              ['연수명', <Bullets items={d.trainings.topics} max={3} />],
+              ['주제', <Bullets items={d.trainings.topics} max={3} />],
               ['주요내용\n/관련기관', <ContentCell items={d.trainings.contents} agencies={d.trainings.places} />],
             ]} />
           </div>
