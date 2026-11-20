@@ -17,9 +17,11 @@
 - [x] `constants/resource.ts` — SERVICE_CATEGORY_OPTIONS 교체 + 카테고리 설명 상수 추가
 - [x] `lib/welfareServiceItems.ts` — DEFAULT_ITEMS 교체, 구→신 카테고리 마이그레이션
 - [x] `pages/studentDetail/common.tsx` — WelfareServiceCategoryGroup에 description 추가, 모달 설명 행 렌더링, title prop 추가, '기타 지원' 자유입력
-- [x] `pages/RegionResourcePage.tsx` — 카테고리 필터 새 체계 반영
-- [x] `pages/WelfareServiceStatusPage.tsx` — 카테고리 목록 새 체계 반영
-- [x] `pages/ResourceLinkagePage.tsx` — 교내·교외 서비스 지원 횟수 집계 새 카테고리 반영
+- [x] `pages/RegionResourcePage.tsx` — 카테고리 필터 새 체계 반영, 구 카테고리명 Firestore 레코드는 필터 무관하게 항상 표시
+- [x] `pages/WelfareServiceStatusPage.tsx` — 카테고리 목록 새 체계 반영 (SERVICE_CATEGORY_OPTIONS 동적 사용)
+- [x] `pages/ResourceLinkagePage.tsx` — 교내·교외 서비스 지원 횟수 집계 새 카테고리 반영 (SERVICE_CATEGORY_OPTIONS 동적 사용)
+- [x] `components/regionResource/RegionResourceCategoryModal.tsx` — description 행 렌더링, '기타 지원' 텍스트 입력, 카테고리 번호 제거
+- [x] `components/regionResource/RegionResourceTable.tsx` — subCategoryOptions 타입에 description? 추가
 
 ## 미결 (추후 논의)
 - 금전지원 열에 기존 `금액(환산금액)` 필드를 합칠지 여부 — 일단 보류
