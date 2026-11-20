@@ -9,7 +9,7 @@ type Props = ReturnType<typeof useSchoolLink>;
 const REFRESH_MS = 30 * 60 * 1000; // 학교 서버에 부담 주지 않게 30분마다만 확인
 const fmt = (t: number) => { const d = new Date(t); return `${d.getMonth() + 1}.${d.getDate()}`; };
 
-export const SchoolBoardPanel: React.FC<Props> = ({ link, candidates, status, save, choose, reset, retry }) => {
+export const SchoolBoardPanel: React.FC<Props> = ({ link, candidates, status, save, choose, retry }) => {
   const [items, setItems] = useState<FeedItem[] | null>(null);
   const [seenBefore, setSeenBefore] = useState(0);
   const [error, setError] = useState(false);
@@ -54,10 +54,10 @@ export const SchoolBoardPanel: React.FC<Props> = ({ link, candidates, status, sa
   const body = () => {
     if (status === 'loading') return <p className="no-schedule">학교 정보를 불러오는 중…</p>;
     if (status === 'error') return <p className="no-schedule">학교 정보를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요. <button className="link-btn" onClick={retry}>다시 시도</button></p>;
-    if (status === 'notfound') return <p className="no-schedule">가입할 때 입력한 학교 이름으로 학교를 찾지 못했습니다.</p>;
+    if (status === 'notfound') return <p className="no-schedule">설정의 학교명으로 학교를 찾지 못했습니다. 설정에서 학교명을 확인해 주세요.</p>;
     if (status === 'choose') return (
       <div className="school-choices">
-        <p className="panel-label">같은 이름의 학교가 여러 곳이에요. 우리 학교를 골라 주세요.</p>
+        <p className="panel-label">설정의 지역에 같은 이름의 학교가 여러 곳이에요. 우리 학교를 골라 주세요.</p>
         {candidates.map(c => (
           <button key={c.atptCode + c.schoolCode} className="school-choice" onClick={() => choose(c)}>
             <strong>{c.schoolName}</strong>
@@ -106,7 +106,6 @@ export const SchoolBoardPanel: React.FC<Props> = ({ link, candidates, status, sa
       {link && (
         <div className="side-card-foot">
           {link.schoolName} ({link.region})
-          <button className="link-btn" onClick={reset}>학교 다시 찾기</button>
         </div>
       )}
     </section>

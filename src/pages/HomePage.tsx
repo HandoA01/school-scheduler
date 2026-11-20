@@ -84,8 +84,8 @@ const YearPicker: React.FC<{
 };
 
 // ─── 메인 ────────────────────────────────────────────────
-export const HomePage: React.FC<{ userId: string; schoolName: string; teacherName: string }> = ({
-  userId, schoolName, teacherName
+export const HomePage: React.FC<{ userId: string; schoolName: string; teacherName: string; province?: string; city?: string }> = ({
+  userId, schoolName, teacherName, province, city
 }) => {
   const [selectedDate, setSelectedDate] = useState<string>(getTodayString());
   const [activeTab, setActiveTab]       = useState<TabType>('calendar');
@@ -103,7 +103,7 @@ export const HomePage: React.FC<{ userId: string; schoolName: string; teacherNam
   useEffect(() => { loadTodos(userId); }, [userId]);
   const [editingTodo, setEditingTodo] = useState<Todo | null>(null);
   const newTodo = (date: string): Todo => ({ id: Date.now().toString(), userId, date, title: '', memo: '', color: 'none', done: false });
-  const school = useSchoolLink(userId, schoolName);
+  const school = useSchoolLink(userId, schoolName, province, city);
   // 상담일지/협의회/자원연계에 입력한 기록을 달력에 자동으로 세어 보여준다 (홈으로 올 때마다 다시 읽음)
   const [autoEvents, setAutoEvents] = useState<AutoEvent[]>([]);
   useEffect(() => { loadAutoEvents(userId).then(setAutoEvents).catch(() => setAutoEvents([])); }, [userId]);

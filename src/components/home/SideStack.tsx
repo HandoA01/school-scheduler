@@ -34,7 +34,6 @@ export const SideStack: React.FC<{ panels: { id: string; node: React.ReactNode }
   const [layout, setLayout] = useState(() => loadLayout(ids));
   const [dragging, setDragging] = useState<string | null>(null);
   const slots = useRef<Record<string, HTMLDivElement | null>>({});
-  const suppressClick = useRef(false);
 
   useEffect(() => { localStorage.setItem(KEY, JSON.stringify(layout)); }, [layout]);
 
@@ -71,8 +70,11 @@ export const SideStack: React.FC<{ panels: { id: string; node: React.ReactNode }
       clearTimeout(timer);
       if (!active) return;
       setDragging(null);
-      suppressClick.current = true; // 손 뗄 때 창 안의 버튼이 눌리지 않게
-      setTimeout(() => { suppressClick.current = false; }, 0);
+      // 손 뗄 때 따라오는 클릭이 창 안의 버튼(가정통신문 글 등)을 누르지 않게 한 번 막는다.
+      // 클릭이 언제 오는지 보장되지 않아 문서 전체에서 첫 클릭을 잡고, 안 오면 잠시 뒤 해제
+      const stop = (ev: MouseEvent) => { ev.stopPropagation(); ev.preventDefault(); };
+      window.addEventListener('click', stop, { capture: true, once: true });
+      setTimeout(() => window.removeEventListener('click', stop, { capture: true }), 300);
     });
   };
 
@@ -112,8 +114,7 @@ export const SideStack: React.FC<{ panels: { id: string; node: React.ReactNode }
             <div ref={el => { slots.current[id] = el; }}
               className={`side-slot ${h ? 'fixed' : ''} ${dragging === id ? 'dragging' : ''}`}
               style={h ? { height: h } : undefined}
-              onPointerDown={e => onPanelDown(e, id)}
-              onClickCapture={e => { if (suppressClick.current) { e.stopPropagation(); e.preventDefault(); } }}>
+              onPointerDown={e => onPanelDown(e, id)}>
               {byId[id]}
             </div>
             {next && (

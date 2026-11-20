@@ -13,13 +13,26 @@ async function neis(service: string, params: Record<string, string>): Promise<an
   return json[service]?.[1]?.row ?? []; // 결과가 없으면 { RESULT: INFO-200 }만 온다
 }
 
-export type SchoolCandidate = Omit<SchoolLink, 'userId'>;
+export type SchoolCandidate = Omit<SchoolLink, 'userId' | 'query'>;
 
 export const searchSchools = async (name: string): Promise<SchoolCandidate[]> =>
   (await neis('schoolInfo', { SCHUL_NM: name })).map(r => ({
     atptCode: r.ATPT_OFCDC_SC_CODE, schoolCode: r.SD_SCHUL_CODE, schoolName: r.SCHUL_NM,
-    region: r.ATPT_OFCDC_SC_NM, address: r.ORG_RDNMA ?? '', homepage: r.HMPG_ADRES ?? '',
+    region: r.ATPT_OFCDC_SC_NM, province: r.LCTN_SC_NM ?? '', address: r.ORG_RDNMA ?? '', homepage: r.HMPG_ADRES ?? '',
   }));
+
+// 설정의 학교명·시도·시군구로 후보를 좁힌다. 조건마다 남는 게 없으면 그 조건은 건너뛴다
+// (예: '태평중학교' 검색 → 대전태평중학교도 나오지만 이름이 정확히 같고 경기도 성남시인 학교만 남김)
+export function narrowSchools(list: SchoolCandidate[], name: string, province: string, city: string) {
+  const narrow = (l: SchoolCandidate[], ok: (c: SchoolCandidate) => boolean) => {
+    const f = l.filter(ok);
+    return f.length ? f : l;
+  };
+  let out = narrow(list, c => c.schoolName === name);
+  if (province) out = narrow(out, c => c.province === province || c.address.startsWith(province));
+  if (city) out = narrow(out, c => c.address.includes(` ${city}`));
+  return out;
+}
 
 export interface SchoolEvent { date: string; title: string; holiday: boolean }
 

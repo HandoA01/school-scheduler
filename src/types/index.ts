@@ -48,7 +48,9 @@ export interface SchoolLink {
   schoolCode: string;   // 학교 코드
   schoolName: string;
   region: string;       // 시도교육청 이름
+  province: string;     // 소재지 시/도 (나이스 LCTN_SC_NM)
   address: string;
+  query?: string;       // 연결할 때 쓴 '학교명|시도|시군구'. 설정이 바뀌면 다시 찾는다
   homepage: string;
   boards?: SchoolBoard[]; // 홈페이지에서 찾은 게시판. 없으면 아직 안 찾음, []면 못 찾음
 }

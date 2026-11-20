@@ -125,6 +125,8 @@ function App() {
             userId={user.uid}
             schoolName={profile.school}
             teacherName={profile.name}
+            province={profile.province}
+            city={profile.region}
           />
         );
 
