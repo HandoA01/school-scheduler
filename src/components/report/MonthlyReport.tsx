@@ -76,11 +76,12 @@ const NetworkCard: React.FC<{ icon: string; title: string; t: Theme; rows: [stri
   const v = useV();
   const { cell, head } = useCell();
   return (
-  <Card style={{ padding: 0, overflow: 'hidden' }}>
+  // 카드 높이는 한 줄에서 가장 긴 카드에 맞춰지므로, 표가 남는 높이를 채워 아래 빈 공간이 생기지 않게 한다
+  <Card style={{ padding: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: v(8, 6), padding: v('10px 12px', '6px 8px'), borderBottom: `1px solid ${LINE}`, fontWeight: 800, fontSize: v(14, 12) }}>
       <span style={{ fontSize: v(20, 16) }}>{icon}</span>{title}
     </div>
-    <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
+    <table style={{ width: '100%', flex: 1, borderCollapse: 'collapse', tableLayout: 'fixed' }}>
       <colgroup><col style={{ width: v(70, 58) }} /><col /></colgroup>
       <tbody>
         {rows.map(([k, val]) => (
@@ -95,12 +96,17 @@ const NetworkCard: React.FC<{ icon: string; title: string; t: Theme; rows: [stri
 const councilRows = (c: CouncilCard): [string, React.ReactNode][] => [
   ['횟수', `${c.count}회`],
   ['회의명', <Bullets items={c.middles.map(([m, n]) => n > 1 ? `${m} ${n}회` : m)} />],
-  ['주요내용\n/관련기관', <>
-    {c.topics.length > 0 && <div>{c.topics.slice(0, 2).join(', ')}{c.topics.length > 2 ? ` 외 ${c.topics.length - 2}건` : ''}</div>}
-    {c.subs.length > 0 && <div style={{ color: MUTED, fontSize: 10 }}>({c.subs.join(', ')})</div>}
-    {!c.topics.length && !c.subs.length && '—'}
-  </>],
+  ['주요내용\n/관련기관', <ContentCell items={c.topics} agencies={c.subs} />],
 ];
+
+// 주요내용(앞 2건) 아래에 관련기관을 회색 괄호로
+const ContentCell: React.FC<{ items: string[]; agencies: string[] }> = ({ items, agencies }) => (
+  <>
+    {items.length > 0 && <div>{items.slice(0, 2).join(', ')}{items.length > 2 ? ` 외 ${items.length - 2}건` : ''}</div>}
+    {agencies.length > 0 && <div style={{ color: MUTED, fontSize: 10 }}>({agencies.join(', ')})</div>}
+    {!items.length && !agencies.length && '—'}
+  </>
+);
 
 const Stat: React.FC<{ icon: string; label: string; value: React.ReactNode; bg: string }> = ({ icon, label, value, bg }) => {
   const v = useV();
@@ -247,7 +253,7 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
             <NetworkCard icon="🔗" title="자문·연수 및 기관방문" t={purple} rows={[
               ['횟수', `${d.trainings.count}회`],
               ['연수명', <Bullets items={d.trainings.topics} max={3} />],
-              ['주요내용', dash(d.trainings.contents.slice(0, 2).join(', '))],
+              ['주요내용\n/관련기관', <ContentCell items={d.trainings.contents} agencies={d.trainings.places} />],
             ]} />
           </div>
         </Section>
