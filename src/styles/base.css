@@ -43,7 +43,7 @@
   --radius:     16px;
   --radius-sm:  10px;
   --radius-xs:  7px;
-  --font:       'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
+  --font:       'Malgun Gothic', '맑은 고딕', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
 
   /* ── 공용 부품 크기/색상 토큰 (간결 모드는 [data-ui-mode="simple"] 에서 덮어쓴다) ── */
   --fs-8: 9px;
