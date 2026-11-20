@@ -23,5 +23,5 @@
 - [x] `components/regionResource/RegionResourceCategoryModal.tsx` — description 행 렌더링, '기타 지원' 텍스트 입력, 카테고리 번호 제거
 - [x] `components/regionResource/RegionResourceTable.tsx` — subCategoryOptions 타입에 description? 추가
 
-## 미결 (추후 논의)
-- 금전지원 열에 기존 `금액(환산금액)` 필드를 합칠지 여부 — 일단 보류
+## 미결
+- 지원금(금액) 관련 필드 개편 — 변경사항이 더 생길 예정이라 별도 이슈로 작업
