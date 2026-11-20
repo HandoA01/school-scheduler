@@ -1,5 +1,5 @@
 import { fetchText, readData, writeData } from './storage';
-import type { SchoolLink } from '../types';
+import type { SchoolBoard, SchoolLink } from '../types';
 
 // 나이스 교육정보 개방 포털(open.neis.go.kr). CORS가 열려 있어 렌더러에서 바로 부른다.
 // 인증키가 없어도 동작하지만 결과 수가 제한될 수 있어 .env의 VITE_NEIS_API_KEY를 쓴다.
@@ -49,24 +49,28 @@ export async function saveSchoolLink(link: SchoolLink | null, uid: string): Prom
   await writeData('schoolLink.json', link ? [...others, link] : others);
 }
 
-// ─── 가정통신문 ───────────────────────────────────────────
-// 학교 홈페이지 메뉴에서 "가정통신문" 게시판 링크를 찾는다.
+// ─── 가정통신문, 공지사항 ─────────────────────────────────
+const BOARD_NAMES = ['가정통신문', '공지사항']; // 오른쪽 카드에서 < > 로 넘기는 순서
+
+// 학교 홈페이지 메뉴에서 게시판 링크를 이름으로 찾는다 (메뉴의 첫 번째 링크).
 // ponytail: 교육청 공용 홈페이지(/na/ntt/selectNttList.do, 경기 등)만 인식. 다른 형식은 패턴을 추가할 것
-export function findBoardInHtml(html: string, pageUrl: string): { boardUrl: string; feedUrl: string } | null {
-  const m = html.match(/href="([^"]*selectNttList\.do\?[^"]*)"[^>]*>\s*(?:<[^>]+>\s*)*가정통신문/);
-  if (!m) return null;
-  const boardUrl = new URL(m[1].replace(/&amp;/g, '&'), pageUrl).href;
-  return { boardUrl, feedUrl: boardUrl.replace('selectNttList.do', 'selectRssFeed.do') };
+export function findBoardsInHtml(html: string, pageUrl: string): SchoolBoard[] {
+  return BOARD_NAMES.flatMap(name => {
+    const m = html.match(new RegExp(String.raw`href="([^"]*selectNttList\.do\?[^"]*)"[^>]*>\s*(?:<[^>]+>\s*)*${name}`));
+    if (!m) return [];
+    const boardUrl = new URL(m[1].replace(/&amp;/g, '&'), pageUrl).href;
+    return [{ name, boardUrl, feedUrl: boardUrl.replace('selectNttList.do', 'selectRssFeed.do') }];
+  });
 }
 
 // 첫 화면이 location.href로 학교 메인(/학교/main.do)으로 넘기는 경우가 있어 한 번 따라간다
-export async function findBoard(homepage: string) {
+export async function findBoards(homepage: string): Promise<SchoolBoard[]> {
   const first = await fetchText(homepage);
-  const found = findBoardInHtml(first.text, first.url);
+  const found = findBoardsInHtml(first.text, first.url);
   const next = first.text.match(/location\.href\s*=\s*["']([^"']+)["']/)?.[1];
-  if (found || !next) return found;
+  if (found.length || !next) return found;
   const second = await fetchText(new URL(next, first.url).href);
-  return findBoardInHtml(second.text, second.url);
+  return findBoardsInHtml(second.text, second.url);
 }
 
 export interface FeedItem { title: string; link: string; author: string; time: number }

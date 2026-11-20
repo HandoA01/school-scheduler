@@ -50,9 +50,14 @@ export interface SchoolLink {
   region: string;       // 시도교육청 이름
   address: string;
   homepage: string;
-  boardUrl?: string;    // 가정통신문 게시판 목록 주소 (찾았으면)
-  feedUrl?: string;     // 가정통신문 RSS 주소
-  lastSeenAt?: number;  // 마지막으로 본 가정통신문 글 시각 (새 글 표시용)
+  boards?: SchoolBoard[]; // 홈페이지에서 찾은 게시판. 없으면 아직 안 찾음, []면 못 찾음
+}
+
+export interface SchoolBoard {
+  name: string;         // 가정통신문, 공지사항
+  boardUrl: string;     // 게시판 목록 주소
+  feedUrl: string;      // RSS 주소
+  lastSeenAt?: number;  // 마지막으로 본 글 시각 (새 글 표시용)
 }
 
 export interface User {

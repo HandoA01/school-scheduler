@@ -37,7 +37,7 @@ const mine = all.filter(r => r.userId === uid || r.userId === '');
 | `teacherRoster.json` | **담임교사 명단** (연도·학년·반 → 담임) | `TeacherRosterEntry` | `src/lib/teacherRoster.ts` |
 | `welfareServiceItems.json` | 필요 복지서비스 항목 (학생세부·자원연계 서비스 구분 체크 창 공용) | `WelfareServiceItem` | `src/lib/welfareServiceItems.ts` |
 | `todos.json` | 달력 할 일 (메모, 형광펜 색, 완료) | `Todo` | `todoStore`, `HomePage` |
-| `schoolLink.json` | 사용자별 나이스 학교 연결 + 가정통신문 RSS 주소, 마지막으로 본 글 시각 | `SchoolLink` | `lib/schoolFeed.ts`, `hooks/useSchoolLink.ts` |
+| `schoolLink.json` | 사용자별 나이스 학교 연결 + 찾은 게시판(가정통신문, 공지사항)의 RSS 주소와 마지막으로 본 글 시각 | `SchoolLink` | `lib/schoolFeed.ts`, `hooks/useSchoolLink.ts` |
 | `schoolStats.json` | **연도별 학교 규모** (전교생/남/여) | `SchoolStats` | `src/lib/schoolStats.ts` |
 
 첨부파일 원본은 `문서/boksil-data/attachments/`에 복사되고, 레코드에는 상대 경로만 저장됩니다.
