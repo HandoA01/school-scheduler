@@ -193,20 +193,35 @@ export const TagList: React.FC<{ tags: string[]; editable: boolean; color?: stri
   );
 };
 
-export interface WelfareServiceCategoryGroup { label: string; items: string[] }
+export interface WelfareServiceCategoryGroup { label: string; items: string[]; description?: string }
 
-export const WelfareServiceModal: React.FC<{ categories: WelfareServiceCategoryGroup[]; tags: string[]; onSave: (tags: string[]) => void; onClose: () => void }> = ({ categories, tags, onSave, onClose }) => {
+const ETC_LABEL = '기타 지원';
+
+export const WelfareServiceModal: React.FC<{ categories: WelfareServiceCategoryGroup[]; tags: string[]; title?: string; onSave: (tags: string[]) => void; onClose: () => void }> = ({ categories, tags, title = '필요 복지서비스 선택', onSave, onClose }) => {
   const [selected, setSelected] = useState<string[]>(tags);
+  // '기타 지원' 카테고리의 자유입력 텍스트 (기존 태그에서 복원)
+  const etcCat = categories.find(c => c.label === ETC_LABEL);
+  const knownItems = new Set(categories.flatMap(c => c.items));
+  const initEtcText = tags.filter(t => !knownItems.has(t) || (etcCat && etcCat.items.includes(t))).join(', ');
+  const [etcText, setEtcText] = useState(initEtcText);
+
   const toggle = (item: string) => setSelected(p => p.includes(item) ? p.filter(v => v !== item) : [...p, item]);
-  const isDirty = JSON.stringify(selected) !== JSON.stringify(tags);
+
+  const handleSave = () => {
+    const etcItems = etcText.trim() ? etcText.split(',').map(s => s.trim()).filter(Boolean) : [];
+    const withoutEtc = selected.filter(t => knownItems.has(t) && !(etcCat?.items.includes(t)));
+    onSave([...withoutEtc, ...etcItems]);
+  };
+
+  const isDirty = JSON.stringify(selected) !== JSON.stringify(tags) || etcText !== initEtcText;
   const [showCloseWarn, setShowCloseWarn] = useState(false);
   const handleClose = () => {
     if (isDirty) { setShowCloseWarn(true); return; }
     onClose();
   };
   return (
-    <Modal onClose={handleClose} title="필요 복지서비스 선택" maxWidth={680} sizing="max" headerActions={<>
-      <ActionButton variant="primary" onClick={() => onSave(selected)}>저장</ActionButton>
+    <Modal onClose={handleClose} title={title} maxWidth={700} sizing="max" headerActions={<>
+      <ActionButton variant="primary" onClick={handleSave}>저장</ActionButton>
       <ActionButton variant="secondary" onClick={handleClose}>닫기</ActionButton>
     </>}>
         <div style={{ padding: '0 var(--sp-28) var(--sp-28)' }}>
@@ -214,23 +229,35 @@ export const WelfareServiceModal: React.FC<{ categories: WelfareServiceCategoryG
             <tbody>
               {categories.map((cat, i) => (
                 <tr key={cat.label}>
-                  <td style={{ border: '1px solid var(--dark)', padding: 'var(--sp-10) var(--sp-12)', fontWeight: 700, fontSize: 'var(--fs-9-5)', width: 150, verticalAlign: 'middle' }}>{i + 1}. {cat.label}</td>
+                  <td style={{ border: '1px solid var(--dark)', padding: 'var(--sp-10) var(--sp-12)', fontWeight: 700, fontSize: 'var(--fs-9-5)', width: 120, verticalAlign: 'top', paddingTop: 14 }}>{cat.label}</td>
                   <td style={{ border: '1px solid var(--dark)', padding: 'var(--sp-10) var(--sp-12)' }}>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8) var(--sp-18)' }}>
-                      {cat.items.map(item => (
-                        <label key={item} style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-5)', fontSize: 'var(--fs-9)', cursor: 'pointer', whiteSpace: 'nowrap' }}>
-                          <input type="checkbox" checked={selected.includes(item)} onChange={() => toggle(item)} style={{ accentColor: 'var(--primary)' }} />
-                          {item}
-                        </label>
-                      ))}
-                    </div>
+                    {cat.label === ETC_LABEL ? (
+                      <input
+                        value={etcText}
+                        onChange={e => setEtcText(e.target.value)}
+                        placeholder="직접 입력 (쉼표로 구분)"
+                        style={{ width: '100%', padding: '6px 10px', border: '1.5px solid var(--border)', borderRadius: 6, fontSize: 'var(--fs-9)', fontFamily: 'inherit', outline: 'none', background: 'var(--surface)', boxSizing: 'border-box' }}
+                      />
+                    ) : (
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-8) var(--sp-18)' }}>
+                        {cat.items.map(item => (
+                          <label key={item} style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-5)', fontSize: 'var(--fs-9)', cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                            <input type="checkbox" checked={selected.includes(item)} onChange={() => toggle(item)} style={{ accentColor: 'var(--primary)' }} />
+                            {item}
+                          </label>
+                        ))}
+                      </div>
+                    )}
+                    {cat.description && (
+                      <div style={{ marginTop: 'var(--sp-6)', fontSize: 'var(--fs-8-5)', color: 'var(--text-muted)' }}>※{cat.description}</div>
+                    )}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-      <ConfirmDialog open={showCloseWarn} title="필요 복지서비스 선택" confirmVariant="primary"
+      <ConfirmDialog open={showCloseWarn} title={title} confirmVariant="primary"
         message={'저장하지 않은 변경사항이 있습니다.\n닫으시겠습니까?'}
         onConfirm={() => { setShowCloseWarn(false); onClose(); }}
         onCancel={() => setShowCloseWarn(false)} />

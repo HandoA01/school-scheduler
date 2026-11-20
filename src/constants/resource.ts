@@ -15,10 +15,16 @@ export type ResourceCategoryId = (typeof RESOURCE_CATEGORIES)[number]['id'];
 export const LINK_STATUS_OPTIONS = ['심사중', '선정', '탈락'] as const;
 export type LinkStatus = (typeof LINK_STATUS_OPTIONS)[number] | '';
 
-// 서비스 구분 - "교내, 교외 서비스 지원 횟수" 집계 기준. 각 구분 안에 세부 서비스 목록(체크박스)을
-// 협의회 소분류처럼 직접 추가/관리하는 화면은 아직 디자인 전이라 나중에 붙인다. 지금은 구분만 고정 5종.
-export const SERVICE_CATEGORY_OPTIONS = ['경제,생활지원', '교육,학습지원', '문화,체험지원', '의료,건강지원', '심리정서,가족지원'] as const;
+export const SERVICE_CATEGORY_OPTIONS = ['금전지원', '물품지원', '인적지원', '프로그램 지원', '기타 지원'] as const;
 export type ServiceCategory = (typeof SERVICE_CATEGORY_OPTIONS)[number] | '';
+
+export const SERVICE_CATEGORY_DESCRIPTIONS: Record<string, string> = {
+  '금전지원': '생활비·교육비·의료비 등 비용을 지원하거나 대신 납부하는 경우',
+  '물품지원': '생활용품·학습용품·안경·도시락지원 등 실물 물품을 제공하는 경우',
+  '인적지원': '교사·멘토·상담사·의료인 등 인력이 직접 서비스를 제공하는 경우',
+  '프로그램 지원': '돌봄·교육·문화·체험 등 일정한 운영계획에 따라 서비스를 제공하는 경우',
+  '기타 지원': '금전, 물품, 인적, 프로그램 외 경우 입력',
+};
 
 export interface ResourceRecord {
   id: string;

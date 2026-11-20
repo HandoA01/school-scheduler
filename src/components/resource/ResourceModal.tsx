@@ -203,7 +203,7 @@ const ResourceModal: React.FC<Props> = ({ record, isNew, students, serviceGroups
                 <ChevronDown size={14} color="var(--text-muted)" style={{ flexShrink: 0 }} />
               </button>
               {serviceOpen && (
-                <WelfareServiceModal categories={serviceGroups} tags={form.serviceItems ?? []}
+                <WelfareServiceModal title="서비스 구분 선택" categories={serviceGroups} tags={form.serviceItems ?? []}
                   onSave={items => { pickServices(items); setServiceOpen(false); }} onClose={() => setServiceOpen(false)} />
               )}
             </div>
