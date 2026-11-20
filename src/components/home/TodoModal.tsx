@@ -29,7 +29,7 @@ export const TodoModal: React.FC<Props> = ({ todo, onClose }) => {
   const label: React.CSSProperties = { fontSize: 'var(--fs-11)', fontWeight: 600, color: 'var(--text-muted)' };
 
   return (
-    <Modal title={isNew ? '할 일 추가' : '할 일 수정'} onClose={onClose} maxWidth={460} sizing="max">
+    <Modal title={isNew ? '할 일 추가' : '할 일 수정'} onClose={onClose} maxWidth={460} sizing="max" withinContent>
       <div style={{ padding: '0 var(--sp-28) var(--sp-24)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-14)' }}>
         <label style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>
           <span style={label}>할 일</span>

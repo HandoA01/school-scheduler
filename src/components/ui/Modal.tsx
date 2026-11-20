@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 
 // 프로젝트 전체 "표준 모달"(AttendanceModal/CouncilModal/ResourceModal/AddCounselingModal/
 // ImportPreviewModal/WelfareServiceModal 등)의 오버레이·카드·헤더 뼈대를 한 곳에 모은 공용 컴포넌트.
@@ -12,13 +12,18 @@ interface Props {
   maxWidth?: number;
   sizing?: 'fixed' | 'max'; // 'fixed'면 height:82.8vh 고정, 'max'면 maxHeight:82.8vh(내용에 따라 작아짐)
   closeOnOverlayClick?: boolean;
+  withinContent?: boolean; // true면 사이드바(와 상단 헤더)를 뺀 페이지 영역 가운데에 띄운다
   children: React.ReactNode;
 }
 
 const Modal: React.FC<Props> = ({
   onClose, title, barColor = 'var(--primary)', headerActions, maxWidth = 1200,
-  sizing = 'fixed', closeOnOverlayClick = true, children,
+  sizing = 'fixed', closeOnOverlayClick = true, withinContent = false, children,
 }) => {
+  const [offset] = useState(() => {
+    const r = withinContent ? document.querySelector('.app-content')?.getBoundingClientRect() : undefined;
+    return r ? { left: r.left, top: r.top } : {};
+  });
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', onKeyDown);
@@ -28,7 +33,7 @@ const Modal: React.FC<Props> = ({
   return (
     <div
       onClick={closeOnOverlayClick ? e => { if (e.target === e.currentTarget) onClose(); } : undefined}
-      style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.55)', zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 'var(--sp-20)' }}>
+      style={{ position: 'fixed', inset: 0, ...offset, background: 'rgba(0,0,0,0.55)', zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 'var(--sp-20)' }}>
       <div style={{
         background: 'var(--surface)', borderRadius: 'var(--r-20)', width: '100%', maxWidth,
         ...(sizing === 'fixed' ? { height: '82.8vh' } : { maxHeight: '82.8vh' }),
