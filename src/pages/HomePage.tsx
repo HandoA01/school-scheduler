@@ -5,6 +5,8 @@ import { SchedulePanel } from '../components/home/SchedulePanel';
 import { TodoPanel } from '../components/home/TodoPanel';
 import { TodoModal } from '../components/home/TodoModal';
 import { SchoolBoardPanel } from '../components/home/SchoolBoardPanel';
+import { MealPanel } from '../components/home/MealPanel';
+import { SideStack } from '../components/home/SideStack';
 import { useTodoStore } from '../store/todoStore';
 import { useSchoolLink } from '../hooks/useSchoolLink';
 import { MonthlyReport } from '../components/report/MonthlyReport';
@@ -128,17 +130,16 @@ export const HomePage: React.FC<{ userId: string; schoolName: string; teacherNam
 
       {activeTab === 'calendar' && (
         <div className="calendar-section">
-          <div className="calendar-main">
-            <div className="calendar-card">
-              <Calendar selectedDate={selectedDate} onSelectDate={setSelectedDate} autoEvents={autoEvents}
-                schoolLink={school.link} onOpenTodo={setEditingTodo} />
-            </div>
-            <SchedulePanel date={selectedDate} autoEvents={autoEvents} />
+          <div className="calendar-card">
+            <Calendar selectedDate={selectedDate} onSelectDate={setSelectedDate} autoEvents={autoEvents}
+              schoolLink={school.link} onOpenTodo={setEditingTodo} />
           </div>
-          <div className="home-side">
-            <TodoPanel date={selectedDate} onOpen={setEditingTodo} newTodo={newTodo} />
-            <SchoolBoardPanel {...school} />
-          </div>
+          <SideStack panels={[
+            { id: 'todo',   node: <TodoPanel date={selectedDate} onOpen={setEditingTodo} newTodo={newTodo} /> },
+            { id: 'board',  node: <SchoolBoardPanel {...school} /> },
+            { id: 'record', node: <SchedulePanel date={selectedDate} autoEvents={autoEvents} /> },
+            { id: 'meal',   node: <MealPanel link={school.link} date={selectedDate} /> },
+          ]} />
           {editingTodo && <TodoModal key={editingTodo.id} todo={editingTodo} onClose={() => setEditingTodo(null)} />}
         </div>
       )}

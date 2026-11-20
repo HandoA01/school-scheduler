@@ -31,8 +31,8 @@ export const SchedulePanel: React.FC<SchedulePanelProps> = ({ date, autoEvents =
   const dayAuto = autoEvents.filter((e) => e.date === date);
 
   return (
-    <section className="day-summary-card">
-      <h3 className="day-summary-title">{formatDate(date)} 기록</h3>
+    <section className="side-card">
+      <div className="side-card-header"><h3>{formatDate(date)} 기록</h3></div>
       <div className="day-summary">
         {categories.map(({ key, label }) => {
           const items = daySchedules.filter(s => s.category === key);

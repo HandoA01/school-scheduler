@@ -87,3 +87,18 @@ export function parseRss(xml: string): FeedItem[] {
 export async function loadFeed(feedUrl: string): Promise<FeedItem[]> {
   return parseRss((await fetchText(feedUrl)).text);
 }
+
+// ─── 급식 (mealServiceDietInfo) ───────────────────────────
+export interface Meal { name: string; dishes: string[]; kcal: string }
+
+// 메뉴는 "참치비빔밥 (1.5.6)<br/>나박김치 (9)" 형식. 괄호 속 알레르기 번호는 뺀다
+export async function loadMeals(link: SchoolLink, date: string): Promise<Meal[]> {
+  const rows = await neis('mealServiceDietInfo', {
+    ATPT_OFCDC_SC_CODE: link.atptCode, SD_SCHUL_CODE: link.schoolCode, MLSV_YMD: date.replace(/-/g, ''),
+  });
+  return rows.map(r => ({
+    name: r.MMEAL_SC_NM,
+    dishes: String(r.DDISH_NM ?? '').split(/<br\s*\/?>/i).map(d => d.replace(/\s*\([\d.\s]*\)\s*$/, '').trim()).filter(Boolean),
+    kcal: r.CAL_INFO ?? '',
+  }));
+}
