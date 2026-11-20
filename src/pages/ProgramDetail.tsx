@@ -216,12 +216,26 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
     handleForceClose();
   };
 
-  const handleAddProgram = async (catId: string) => {
-    if (!newName.trim()) return;
+  // 같은 연도에 이름이 같은(띄어쓰기 무시) 프로그램이 있으면 분류가 달라도 확인창을 먼저 띄운다
+  const handleAddProgram = (catId: string) => {
+    const name = newName.trim();
+    if (!name) return;
+    const key = (s: string) => s.replace(/\s+/g, '');
+    const year = EMPTY_FORM().year;
+    const dup = programs.find(p => p.year === year && key(p.name || '') === key(name));
+    if (dup) {
+      const cat = CATEGORIES.find(c => c.id === dup.categoryId)?.label ?? '다른 분류';
+      setConfirmAction({ message: `'${dup.name}' 프로그램이 이미 있습니다 (${cat}).\n그래도 추가할까요?`, run: () => addProgram(catId, name) });
+      return;
+    }
+    addProgram(catId, name);
+  };
+
+  const addProgram = async (catId: string, name: string) => {
     const uid = auth.currentUser?.uid;
     if (!uid) return;
     const newId = `prog-${Date.now()}`;
-    const np: ProgramRecord = { id: newId, categoryId: catId, userId: uid, ...EMPTY_FORM(), name: newName.trim() };
+    const np: ProgramRecord = { id: newId, categoryId: catId, userId: uid, ...EMPTY_FORM(), name };
     const all = await readData<ProgramRecord>('programs.json');
     await writeData('programs.json', [...all, np]);
     onProgramsChange([...programs, np]);
@@ -464,11 +478,12 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
           onUpdated={handleStudentOverlaySaved}
         />
       )}
+      </>
+      )}
+      {/* 프로그램을 선택하지 않은 상태에서도 (중복 이름 경고 등) 뜰 수 있게 바깥에 둔다 */}
       <ConfirmDialog open={!!confirmAction} title="프로그램" message={confirmAction?.message ?? ''}
         onConfirm={() => { confirmAction?.run(); setConfirmAction(null); }}
         onCancel={() => setConfirmAction(null)} />
-      </>
-      )}
     </>
   );
 };
