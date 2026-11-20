@@ -3,7 +3,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('electron', {
   readData:       (filename)       => ipcRenderer.invoke('read-data', filename),
   writeData:      (filename, data) => ipcRenderer.invoke('write-data', filename, data),
-  savePDF:        (opts)           => ipcRenderer.invoke('save-pdf', opts),
+  savePDF:        ()               => ipcRenderer.invoke('save-pdf'),
   saveAttachment: (sourcePath)     => ipcRenderer.invoke('save-attachment', sourcePath),
   openAttachment: (storedPath)     => ipcRenderer.invoke('open-attachment', storedPath),
   readAttachmentBytes: (storedPath) => ipcRenderer.invoke('read-attachment-bytes', storedPath),

@@ -49,7 +49,7 @@
   .sidebar, .app-shell > header, .no-print { display: none !important; }
   .home-page { padding: 0 !important; min-height: 0 !important; } /* home.css가 뒤에 불러와져서 !important 필요 */
   .calendar-card { padding: 0 !important; box-shadow: none !important; background: none !important; }
-  .print-fit { width: var(--print-w, auto); }
+  .a4-sheet { margin: 0 !important; box-shadow: none !important; }
 }
 
 /* 학교명/선생님 이름은 상단 헤더로 옮겨 사이드바에서는 숨긴다 */

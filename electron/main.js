@@ -171,7 +171,7 @@ function registerIPC() {
   ipcMain.handle('open-folder', (_, folderPath) => shell.openPath(folderPath));
 
   // PDF 저장
-  ipcMain.handle('save-pdf', async (event, opts = {}) => {
+  ipcMain.handle('save-pdf', async (event) => {
     const win = BrowserWindow.fromWebContents(event.sender);
     if (!win) return { success: false, error: 'window not found' };
 
@@ -185,8 +185,8 @@ function registerIPC() {
 
     try {
       const pdfData = await win.webContents.printToPDF({
-        landscape: opts.landscape ?? true,
-        scale: opts.scale ?? 1,
+        landscape: true,
+        preferCSSPageSize: true, // 월 실적표처럼 @page로 용지(A4 세로)를 정한 화면은 그 크기를 따른다
         printBackground: true,
         pageSize: 'A4',
         margins: { marginType: 'custom', top: 0.5, bottom: 0.5, left: 0.5, right: 0.5 },

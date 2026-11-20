@@ -3,7 +3,7 @@ declare global {
     electron: {
       readData:       (filename: string) => Promise<any[]>;
       writeData:      (filename: string, data: any[]) => Promise<boolean>;
-      savePDF:        (opts?: { landscape?: boolean; scale?: number }) => Promise<{ success: boolean; filePath?: string; canceled?: boolean; error?: string }>;
+      savePDF:        () => Promise<{ success: boolean; filePath?: string; canceled?: boolean; error?: string }>;
       saveAttachment: (sourcePath: string) => Promise<{ name: string; storedPath: string } | null>;
       openAttachment: (storedPath: string) => Promise<void>;
       readAttachmentBytes: (storedPath: string) => Promise<Uint8Array | null>;
