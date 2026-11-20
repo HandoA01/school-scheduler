@@ -171,7 +171,7 @@ function registerIPC() {
   ipcMain.handle('open-folder', (_, folderPath) => shell.openPath(folderPath));
 
   // PDF 저장
-  ipcMain.handle('save-pdf', async (event) => {
+  ipcMain.handle('save-pdf', async (event, opts = {}) => {
     const win = BrowserWindow.fromWebContents(event.sender);
     if (!win) return { success: false, error: 'window not found' };
 
@@ -185,7 +185,8 @@ function registerIPC() {
 
     try {
       const pdfData = await win.webContents.printToPDF({
-        landscape: true,
+        landscape: opts.landscape ?? true,
+        scale: opts.scale ?? 1,
         printBackground: true,
         pageSize: 'A4',
         margins: { marginType: 'custom', top: 0.5, bottom: 0.5, left: 0.5, right: 0.5 },

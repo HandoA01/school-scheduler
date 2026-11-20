@@ -111,8 +111,8 @@ export const MonthlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, 
   const programRows = [...d.programs, ...Array(Math.max(0, 3 - d.programs.length)).fill(null)] as (typeof d.programs[number] | null)[];
 
   return (
-    <div style={{ padding: '0 0 40px', position: 'relative' }}>
-      <PdfSaveButton />
+    <div className="print-fit" style={{ padding: '0 0 40px', position: 'relative' }}>
+      <PdfSaveButton fitOnePage />
 
       <div style={{ background: '#fff', color: INK, fontFamily: FONT }}>
         {/* 머리글 */}
