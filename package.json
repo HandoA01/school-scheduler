@@ -5,7 +5,7 @@
   "author": "gaeun1961",
   "main": "electron/main.js",
   "scripts": {
-    "dev": "concurrently \"vite\" \"timeout 3 > nul & electron .\"",
+    "dev": "concurrently \"vite\" \"node -e \\\"setTimeout(()=>{},3000)\\\" && electron .\"",
     "build": "tsc && vite build && electron-builder",
     "preview": "vite preview"
   },
