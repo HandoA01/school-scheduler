@@ -4,6 +4,7 @@ declare global {
       readData:       (filename: string) => Promise<any[]>;
       writeData:      (filename: string, data: any[]) => Promise<boolean>;
       savePDF:        () => Promise<{ success: boolean; filePath?: string; canceled?: boolean; error?: string }>;
+      previewPDF:     () => Promise<{ success: boolean; error?: string }>;
       saveAttachment: (sourcePath: string) => Promise<{ name: string; storedPath: string } | null>;
       openAttachment: (storedPath: string) => Promise<void>;
       readAttachmentBytes: (storedPath: string) => Promise<Uint8Array | null>;
