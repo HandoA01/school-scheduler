@@ -86,7 +86,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
   const [processLogs, setProcessLogs] = useState<ProcessLogRecord[]>([]);
   const [monitoringRecords, setMonitoringRecords] = useState<MonitoringRecord[]>([]);
   const [studentDirectory, setStudentDirectory] = useState<FullStudent[]>([]);
-  const [welfareCategories, setWelfareCategories] = useState<{ label: string; items: string[] }[]>([]);
+  const [welfareCategories, setWelfareCategories] = useState<{ label: string; items: string[]; description?: string }[]>([]);
   const [teacherRoster, setTeacherRoster] = useState<TeacherRosterEntry[]>([]);
 
   // 항상 편집 가능 항목의 debounce 저장용

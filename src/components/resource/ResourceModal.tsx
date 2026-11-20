@@ -43,7 +43,9 @@ const ResourceModal: React.FC<Props> = ({ record, isNew, students, serviceGroups
   const [serviceOpen, setServiceOpen] = useState(false);
   const serviceText = form.serviceItems?.length ? form.serviceItems.join(', ') : form.serviceCategory;
   const pickServices = (items: string[]) => {
+    const knownItems = new Set(serviceGroups.flatMap(g => g.items));
     const cats = serviceGroups.filter(g => g.items.some(i => items.includes(i))).map(g => g.label);
+    if (items.some(i => !knownItems.has(i)) && !cats.includes('기타 지원')) cats.push('기타 지원');
     setForm(prev => ({ ...prev, serviceItems: items, serviceCategories: cats, serviceCategory: (cats[0] ?? '') as ServiceCategory }));
   };
 
