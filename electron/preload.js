@@ -4,6 +4,7 @@ contextBridge.exposeInMainWorld('electron', {
   readData:       (filename)       => ipcRenderer.invoke('read-data', filename),
   writeData:      (filename, data) => ipcRenderer.invoke('write-data', filename, data),
   savePDF:        ()               => ipcRenderer.invoke('save-pdf'),
+  previewPDF:     ()               => ipcRenderer.invoke('preview-pdf'),
   saveAttachment: (sourcePath)     => ipcRenderer.invoke('save-attachment', sourcePath),
   openAttachment: (storedPath)     => ipcRenderer.invoke('open-attachment', storedPath),
   readAttachmentBytes: (storedPath) => ipcRenderer.invoke('read-attachment-bytes', storedPath),

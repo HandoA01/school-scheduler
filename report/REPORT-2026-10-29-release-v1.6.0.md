@@ -21,3 +21,15 @@
 ## 검토
 - `tsc`, `vite build`, `electron-builder` 모두 오류 없음
 - 설치파일을 Windows에서 실행해 보지는 않음 (이 PC는 Mac)
+
+## 게시 (PR #364 머지 후)
+- 저장소가 비공개(PRIVATE)임을 확인, 사용자 승인 후 게시
+- 머지 커밋 `ff280ea`가 빌드한 브랜치(`6fd161f`)와 코드가 같음을 확인 → 미리 빌드한 설치파일 그대로 첨부
+- 태그 `v1.6.0` → `ff280ea`, 릴리즈 "복실이 v1.6.0" (Latest)
+- 첨부: `v1.6.0.exe` (90,694,841 bytes, 빌드 파일과 크기 일치), `v1.6.0.exe.blockmap`
+- https://github.com/HandoA01/school-scheduler/releases/tag/v1.6.0
+
+## 마무리 점검
+- 릴리즈 `v1.6.0`이 Latest로 게시된 것과 열린 PR이 없는 것을 확인했고, 이미 끝난 작업이라 다시 실행하지 않음
+- 루트에 생긴 빈 파일 `nul`(0 bytes, Windows식 `> nul` 리다이렉트가 Mac에서 파일로 만들어진 것으로 추정)을 삭제함
+- TODO·보고서 수정분은 커밋하지 않음 → 예전처럼 다음 기능 브랜치 커밋에 함께 넣음

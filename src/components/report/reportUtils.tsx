@@ -48,8 +48,18 @@ export const PdfSaveButton: React.FC = () => {
     else if (!result?.canceled) setAlertMsg('PDF 저장 실패: ' + result?.error);
   };
 
+  const handlePreview = async () => {
+    if (!(window as any).electron?.previewPDF) {
+      setAlertMsg('PDF 미리보기는 앱에서만 지원됩니다.');
+      return;
+    }
+    const result = await (window as any).electron.previewPDF();
+    if (!result?.success) setAlertMsg('PDF 미리보기 실패: ' + result?.error);
+  };
+
   return (
-    <div style={{ position: 'absolute', top: 0, right: 0 }}>
+    <div className="no-print" style={{ position: 'absolute', top: 0, right: 0, display: 'flex', gap: 6 }}>
+      <ActionButton onClick={handlePreview}>🔍 PDF 미리보기</ActionButton>
       <ActionButton variant="primary" onClick={handleSavePDF}>📄 PDF로 저장</ActionButton>
       <ConfirmDialog open={alertMsg !== null} title="PDF 저장" hideCancel confirmVariant="primary"
         message={alertMsg ?? ''} onConfirm={() => setAlertMsg(null)} />
