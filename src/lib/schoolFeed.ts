@@ -35,7 +35,7 @@ export async function loadSchoolEvents(link: SchoolLink, year: number, month: nu
     .map(r => ({
       date: `${r.AA_YMD.slice(0, 4)}-${r.AA_YMD.slice(4, 6)}-${r.AA_YMD.slice(6, 8)}`,
       title: r.EVENT_NM,
-      holiday: r.SBTR_DD_SC_NM === '휴업일',
+      holiday: r.SBTR_DD_SC_NM === '휴업일' || r.SBTR_DD_SC_NM === '공휴일', // 학교 쉬는 날 (재량휴업, 방학, 공휴일)
     }));
 }
 

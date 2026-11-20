@@ -75,6 +75,7 @@
 .day-number { font-size: 13px; font-weight: 500; color: var(--text); line-height: 1; }
 .day-sun .day-number { color: var(--danger); }
 .day-sat .day-number { color: var(--primary); }
+.day-holiday .day-number { color: var(--danger); } /* 공휴일, 학교 쉬는 날 */
 .calendar-day.selected { background: var(--primary) !important; }
 .calendar-day.selected .day-number { color: white; }
 .day-bars {

@@ -102,11 +102,12 @@ export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate, 
             const hasAny   = counts.counseling > 0 || counts.meeting > 0 || counts.donation > 0;
             const dayEvents = current ? schoolEvents.filter(e => e.date === ds) : [];
             const dayTodos  = current ? todos.filter(t => t.date === ds) : [];
+            const holiday   = dayEvents.some(e => e.holiday);
 
             return (
               <div
                 key={`${wi}-${di}`}
-                className={`calendar-day ${!current ? 'other-month' : ''} ${selected ? 'selected' : ''} ${tod ? 'today' : ''} ${col}`}
+                className={`calendar-day ${!current ? 'other-month' : ''} ${selected ? 'selected' : ''} ${tod ? 'today' : ''} ${col} ${holiday ? 'day-holiday' : ''}`}
                 onClick={() => current && onSelectDate(ds)}
               >
                 <span className="day-number">{day}</span>
