@@ -4,6 +4,7 @@ import {
   Calendar, MapPin, Users, RotateCcw, Save, Trash2,
 } from 'lucide-react';
 import CalendarPicker from '../../components/ui/CalendarPicker';
+import RichTextEditor from '../../components/ui/RichTextEditor';
 import RemoveButton from '../../components/ui/RemoveButton';
 import {
   COUNCIL_MAJOR_OPTIONS, COUNCIL_MAJOR_LABELS, COUNCIL_MIDDLE_OPTIONS,
@@ -186,13 +187,12 @@ const CouncilFormCard: React.FC<CouncilFormCardProps> = ({
         <MessageSquare size={13} color="var(--primary)" />
         <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--primary)' }}>회의내용</span>
       </div>
-      <textarea value={selected.content} onChange={e => set('content', e.target.value)}
+      <RichTextEditor
+        value={selected.content}
+        onChange={v => set('content', v)}
         placeholder="회의 내용을 입력해주세요."
-        rows={5}
-        style={{ ...fieldInputS, resize: 'vertical', lineHeight: 1.6, padding: '10px 12px' }} />
-      <div style={{ textAlign: 'right', fontSize: 9.5, color: 'var(--text-muted)', marginTop: 3 }}>
-        {selected.content.length}자
-      </div>
+        minHeight={150}
+      />
     </div>
 
     {/* 회의결과 */}

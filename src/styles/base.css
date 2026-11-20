@@ -204,6 +204,18 @@ html, body, #root {
 button { border: none; background: none; cursor: pointer; font-family: inherit; }
 input, select, textarea { font-family: inherit; outline: none; }
 
+/* 리치 텍스트 에디터 플레이스홀더 */
+[contenteditable][data-placeholder]:empty::before {
+  content: attr(data-placeholder);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+/* 에디터 내 표 기본 스타일 */
+.rich-editor table { border-collapse: collapse; width: 100%; margin: 6px 0; }
+.rich-editor td, .rich-editor th { border: 1px solid #d1d5db; padding: 5px 9px; min-width: 50px; }
+.rich-editor th { background: var(--surface-th); font-weight: 600; }
+.rich-editor img { max-width: 100%; height: auto; border-radius: 4px; }
+
 
 /* ═══════════════════════════════════════════════════════
    SCROLLBAR
