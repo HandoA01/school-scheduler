@@ -9,6 +9,8 @@ import { MealPanel } from '../components/home/MealPanel';
 import { SideStack } from '../components/home/SideStack';
 import { SchoolCalendarModal } from '../components/home/SchoolCalendarModal';
 import { readData } from '../lib/storage';
+import { loadSchoolEvents, type SchoolEvent } from '../lib/schoolFeed';
+import { mergeDayEvents } from '../components/Calendar';
 import { useTodoStore } from '../store/todoStore';
 import { useSchoolLink } from '../hooks/useSchoolLink';
 import { MonthlyReport } from '../components/report/MonthlyReport';
@@ -108,6 +110,16 @@ export const HomePage: React.FC<{ userId: string; schoolName: string; teacherNam
   const school = useSchoolLink(userId, schoolName, province, city);
   const [uploaded, setUploaded] = useState<SchoolCalendarEvent[]>([]);
   const [calendarUploadOpen, setCalendarUploadOpen] = useState(false);
+  // 고른 날의 학사일정 (나이스는 달마다 한 번만 부르고 달력과 같이 씀)
+  const [neisMonth, setNeisMonth] = useState<SchoolEvent[]>([]);
+  const selYear = +selectedDate.slice(0, 4), selMonth = +selectedDate.slice(5, 7);
+  useEffect(() => {
+    if (!school.link) { setNeisMonth([]); return; }
+    let alive = true;
+    loadSchoolEvents(school.link, selYear, selMonth).then(ev => alive && setNeisMonth(ev)).catch(() => alive && setNeisMonth([]));
+    return () => { alive = false; };
+  }, [school.link?.atptCode, school.link?.schoolCode, selYear, selMonth]);
+  const selectedSchoolEvents = mergeDayEvents(neisMonth.filter(e => e.date === selectedDate), uploaded.filter(e => e.date === selectedDate));
   useEffect(() => {
     readData<SchoolCalendarEvent>('schoolCalendar.json').then(all => setUploaded(all.filter(e => e.userId === userId))).catch(() => {});
   }, [userId]);
@@ -143,7 +155,7 @@ export const HomePage: React.FC<{ userId: string; schoolName: string; teacherNam
               uploadedEvents={uploaded} onOpenSchoolCalendar={() => setCalendarUploadOpen(true)} />
           </div>
           <SideStack panels={[
-            { id: 'todo',   node: <TodoPanel date={selectedDate} onOpen={setEditingTodo} newTodo={newTodo} /> },
+            { id: 'todo',   node: <TodoPanel date={selectedDate} onOpen={setEditingTodo} newTodo={newTodo} schoolEvents={selectedSchoolEvents} /> },
             { id: 'board',  node: <SchoolBoardPanel {...school} /> },
             { id: 'record', node: <SchedulePanel date={selectedDate} autoEvents={autoEvents} /> },
             { id: 'meal',   node: <MealPanel link={school.link} date={selectedDate} /> },

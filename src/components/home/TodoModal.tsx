@@ -12,6 +12,17 @@ const COLOR_LABEL: Record<TodoColor, string> = {
   none: '없음', yellow: '노랑', green: '초록', pink: '분홍', blue: '파랑', purple: '보라',
 };
 
+// 펜(글자) 색: 형광펜 위에서도 잘 읽히게 진한 색으로
+export const PEN: Record<string, { label: string; color: string }> = {
+  red:    { label: '빨강', color: '#b42318' },
+  orange: { label: '주황', color: '#b54708' },
+  green:  { label: '초록', color: '#1e6b34' },
+  blue:   { label: '파랑', color: '#1849a9' },
+  navy:   { label: '남색', color: '#1e2a5a' },
+  purple: { label: '보라', color: '#5b2c9e' },
+  brown:  { label: '갈색', color: '#6b3e1e' },
+};
+
 interface Props { todo: Todo; onClose: () => void }
 
 export const TodoModal: React.FC<Props> = ({ todo, onClose }) => {
@@ -34,6 +45,7 @@ export const TodoModal: React.FC<Props> = ({ todo, onClose }) => {
         <label style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>
           <span style={label}>할 일</span>
           <input className="panel-input" autoFocus value={form.title} placeholder="예: 3학년 상담 일지 정리"
+            style={{ color: PEN[form.penColor ?? '']?.color }}
             onChange={e => set('title', e.target.value)} onKeyDown={e => e.key === 'Enter' && submit()} />
         </label>
 
@@ -55,6 +67,18 @@ export const TodoModal: React.FC<Props> = ({ todo, onClose }) => {
               <button key={c} type="button" title={COLOR_LABEL[c]} aria-label={COLOR_LABEL[c]} onClick={() => set('color', c)}
                 className={`color-swatch ${form.color === c ? 'active' : ''} ${c === 'none' ? 'none' : ''}`}
                 style={{ background: HIGHLIGHT[c] }} />
+            ))}
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>
+          <span style={label}>펜 색</span>
+          <div style={{ display: 'flex', gap: 'var(--sp-8)' }}>
+            {[['', { label: '기본', color: 'var(--text)' }] as const, ...Object.entries(PEN)].map(([key, c]) => (
+              <button key={key || 'none'} type="button" title={c.label} aria-label={`펜 ${c.label}`}
+                onClick={() => set('penColor', key || undefined)}
+                className={`color-swatch pen ${(form.penColor ?? '') === key ? 'active' : ''}`}
+                style={{ color: c.color, background: HIGHLIGHT[form.color] }}>가</button>
             ))}
           </div>
         </div>

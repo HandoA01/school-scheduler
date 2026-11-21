@@ -36,8 +36,18 @@ export function narrowSchools(list: SchoolCandidate[], name: string, province: s
 
 export interface SchoolEvent { date: string; title: string; holiday: boolean }
 
+// 같은 학교·같은 달은 앱을 켜 둔 동안 한 번만 부른다 (달력과 할 일 창이 같이 씀). 실패하면 다음에 다시 부름
+const eventCache = new Map<string, Promise<SchoolEvent[]>>();
+export function loadSchoolEvents(link: SchoolLink, year: number, month: number): Promise<SchoolEvent[]> {
+  const key = `${link.atptCode}-${link.schoolCode}-${year}-${month}`;
+  if (!eventCache.has(key)) {
+    eventCache.set(key, fetchSchoolEvents(link, year, month).catch(e => { eventCache.delete(key); throw e; }));
+  }
+  return eventCache.get(key)!;
+}
+
 // 매주 들어가는 토요휴업일은 달력만 어지럽혀서 뺀다
-export async function loadSchoolEvents(link: SchoolLink, year: number, month: number): Promise<SchoolEvent[]> {
+async function fetchSchoolEvents(link: SchoolLink, year: number, month: number): Promise<SchoolEvent[]> {
   const ym = `${year}${String(month).padStart(2, '0')}`;
   const rows = await neis('SchoolSchedule', {
     ATPT_OFCDC_SC_CODE: link.atptCode, SD_SCHUL_CODE: link.schoolCode,

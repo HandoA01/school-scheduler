@@ -134,6 +134,10 @@
 .board-switch h3 { min-width: 72px; text-align: center; }
 .link-btn { color: var(--primary); font-size: 11px; text-decoration: underline; }
 
+.todo-school-events { list-style: none; margin: 0; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; background: var(--surface-2); border-radius: var(--radius-sm); }
+.todo-school-events li { font-size: 12.5px; font-weight: 600; color: var(--text-muted); line-height: 1.45; }
+.todo-school-events li.holiday { color: var(--danger); }
+.color-swatch.pen { font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
 .todo-list, .board-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 280px; overflow-y: auto; }
 .todo-item { display: flex; align-items: center; gap: 8px; }
 .todo-item input { flex-shrink: 0; width: 15px; height: 15px; cursor: pointer; accent-color: var(--primary); }
@@ -397,3 +401,5 @@
 .text-color-swatch.on { border-color: var(--primary); background: var(--primary-tint, var(--gray-100)); }
 .schoolcal-row label { font-size: 11.5px; color: var(--text-muted); display: flex; align-items: center; gap: 3px; white-space: nowrap; }
 .schoolcal-foot { display: flex; justify-content: flex-end; gap: 8px; }
+.todo-item.done .todo-title > span, .day-todo.done { opacity: 0.55; }
+.calendar-day.selected .day-todo { background: rgba(255, 255, 255, 0.85); } /* 파란 칸에서도 읽히게 (형광펜 없는 할 일) */

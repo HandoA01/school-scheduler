@@ -38,6 +38,7 @@ export interface Todo {
   title: string;
   memo: string;
   color: TodoColor;  // 형광펜 배경색
+  penColor?: string; // 펜(글자) 색 키 (TodoModal의 PEN). 없으면 기본 검정
   done: boolean;
 }
 

@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, Upload } from 'lucide-react';
 import { useScheduleStore } from '../store/scheduleStore';
 import { useTodoStore } from '../store/todoStore';
 import { loadSchoolEvents, type SchoolEvent } from '../lib/schoolFeed';
-import { HIGHLIGHT } from './home/TodoModal';
+import { HIGHLIGHT, PEN } from './home/TodoModal';
 import { gradeLabel } from './home/GradePicker';
 import { textColorOf } from './home/TextColorPicker';
 import type { AutoEvent } from '../lib/calendarAuto';
@@ -22,6 +22,14 @@ interface CalendarProps {
 // 괄호, 띄어쓰기, 점 모양, "연휴"를 빼고 비교한다
 const eventKey = (t: string) => t.replace(/\(.*?\)|\s|[·‧・.]|연휴/g, '');
 const sameEvent = (a: string, b: string) => eventKey(a) === eventKey(b);
+
+export interface DayEvent { title: string; holiday: boolean; color?: string }
+// 하루치 나이스 일정 + 올린 학사일정. 올린 것 중 나이스에 이미 있는 행사("설날(연휴)" ↔ "설날")는 뺀다
+export function mergeDayEvents(neisDay: SchoolEvent[], uploadedDay: SchoolCalendarEvent[]): DayEvent[] {
+  return [...neisDay, ...uploadedDay
+    .filter(e => !neisDay.some(n => sameEvent(n.title, e.title)))
+    .map(e => ({ title: e.grades?.length ? `${gradeLabel(e.grades, 0)} ${e.title}` : e.title, holiday: e.holiday, color: e.color }))];
+}
 
 const MAX_TODOS = 3; // 칸에 보여줄 할 일 수 (넘치면 +N)
 
@@ -120,12 +128,8 @@ export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate, 
             const tod      = current && isToday(day);
             const col      = di === 0 ? 'day-sun' : di === 6 ? 'day-sat' : '';
             const hasAny   = counts.counseling > 0 || counts.meeting > 0 || counts.donation > 0;
-            // 나이스 일정 + 올린 학사일정. 올린 것 중 나이스에 이미 있는 행사("설날(연휴)" ↔ "설날")는 뺀다
-            const neisDay = current ? schoolEvents.filter(e => e.date === ds) : [];
             const dayEvents = current
-              ? [...neisDay, ...uploadedEvents
-                  .filter(e => e.date === ds && !neisDay.some(n => sameEvent(n.title, e.title)))
-                  .map(e => ({ ...e, title: e.grades?.length ? `${gradeLabel(e.grades, 0)} ${e.title}` : e.title }))]
+              ? mergeDayEvents(schoolEvents.filter(e => e.date === ds), uploadedEvents.filter(e => e.date === ds))
               : [];
             const dayTodos  = current ? todos.filter(t => t.date === ds) : [];
             const holiday   = dayEvents.some(e => e.holiday);
@@ -139,11 +143,11 @@ export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate, 
                 <span className="day-number">{day}</span>
                 {dayEvents.map((e, ei) => (
                   <span key={ei} className={`day-school-event ${e.holiday ? 'holiday' : ''}`} title={e.title}
-                    style={{ color: textColorOf((e as { color?: string }).color) }}>{e.title}</span>
+                    style={{ color: textColorOf(e.color) }}>{e.title}</span>
                 ))}
                 {dayTodos.slice(0, MAX_TODOS).map(t => (
                   <span key={t.id} className={`day-todo ${t.done ? 'done' : ''}`} title={t.memo || t.title}
-                    style={{ background: HIGHLIGHT[t.color] }}
+                    style={{ background: t.color === 'none' ? undefined : HIGHLIGHT[t.color], color: PEN[t.penColor ?? '']?.color }}
                     onClick={e => { e.stopPropagation(); onSelectDate(ds); onOpenTodo?.(t); }}>
                     {t.title}
                   </span>
