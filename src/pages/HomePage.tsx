@@ -129,7 +129,7 @@ export const HomePage: React.FC<{ userId: string; schoolName: string; teacherNam
 
   return (
     <main className="home-page">
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid var(--border)', paddingBottom: 4 }}>
+      <div className="no-print" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid var(--border)', paddingBottom: 4 }}>
         <div className="home-tabs">
           {tabs.map(({ key, label }) => (
             <button key={key} className={`home-tab-btn ${activeTab === key ? 'active' : ''}`}

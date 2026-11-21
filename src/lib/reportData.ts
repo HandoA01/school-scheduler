@@ -54,7 +54,7 @@ export interface ProgramRun {
 }
 export interface MonthlyDetail {
   councils: Record<(typeof COUNCIL_MAJORS)[number], CouncilCard>;
-  trainings: { count: number; topics: string[]; contents: string[] };
+  trainings: { count: number; topics: string[]; contents: string[]; places: string[] };
   conferences: string[];   // "통합 사례회의 (1학년 김**)"
   resource: { byCat: [string, number][]; won: number; items: string[] };
   programs: ProgramRun[];
@@ -66,7 +66,7 @@ export interface MonthlyDetail {
 const EMPTY_CARD = (): CouncilCard => ({ count: 0, middles: [], subs: [], topics: [] });
 const EMPTY_DETAIL = (): MonthlyDetail => ({
   councils: { 교내: EMPTY_CARD(), 교외: EMPTY_CARD(), 공동: EMPTY_CARD() },
-  trainings: { count: 0, topics: [], contents: [] }, conferences: [],
+  trainings: { count: 0, topics: [], contents: [], places: [] }, conferences: [],
   resource: { byCat: [], won: 0, items: [] }, programs: [], budget: { total: 0, spent: 0 },
   programCount: { all: 0, running: 0, done: 0 }, welfareRate: null,
 });
@@ -204,8 +204,8 @@ function monthlyDetail(from: number, to: number, monthKeys: Set<string>, r: Date
   });
 
   const confs = d.confs.filter(c => inP(c.date));
-  const trainings = confs.filter(c => c.kind === '연수');
-  out.trainings = { count: trainings.length, topics: uniq(trainings.map(c => c.topic)), contents: uniq(trainings.map(c => c.content)) };
+  const trainings = confs.filter(c => c.kind === '연수' || c.kind === '슈퍼비전'); // "자문·연수 및 기관방문" 카드: 자문(슈퍼비전)+연수
+  out.trainings = { count: trainings.length, topics: uniq(trainings.map(c => c.topic)), contents: uniq(trainings.map(c => c.content)), places: uniq(trainings.map(c => c.location)) }; // 자문·연수 기록엔 기관 칸이 없어 장소를 관련기관으로 보여준다
   out.conferences = confs.filter(c => c.kind === '교내 사례회의' || c.kind === '통합 사례회의').map(c => {
     const s = studentById.get(c.subjectStudentId);
     return s ? `${c.kind} (${s.grade}학년 ${maskName(s.name)})` : [c.kind, c.topic].filter(Boolean).join(' - ');

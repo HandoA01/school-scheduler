@@ -183,6 +183,32 @@ function registerIPC() {
   // 탐색기에서 폴더 열기
   ipcMain.handle('open-folder', (_, folderPath) => shell.openPath(folderPath));
 
+  // 보고서 화면을 PDF로 만든다 (저장과 미리보기가 같은 결과가 나오도록 한 곳에서)
+  const makePdf = win => win.webContents.printToPDF({
+    landscape: true,
+    preferCSSPageSize: true, // 월 실적표처럼 @page로 용지(A4 세로)를 정한 화면은 그 크기를 따른다
+    printBackground: true,
+    pageSize: 'A4',
+    margins: { marginType: 'custom', top: 0.5, bottom: 0.5, left: 0.5, right: 0.5 },
+  });
+
+  // PDF 미리보기: 임시 파일로 만들어 새 창(내장 PDF 뷰어)에 띄운다. 뷰어의 다운로드/인쇄 버튼도 쓸 수 있다
+  ipcMain.handle('preview-pdf', async (event) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (!win) return { success: false, error: 'window not found' };
+    try {
+      const file = path.join(os.tmpdir(), `boksil-preview-${Date.now()}.pdf`);
+      fs.writeFileSync(file, await makePdf(win));
+      const preview = new BrowserWindow({ parent: win, width: 900, height: 1000, title: 'PDF 미리보기', webPreferences: { plugins: true } });
+      preview.setMenuBarVisibility(false);
+      preview.on('closed', () => fs.rm(file, { force: true }, () => {}));
+      await preview.loadFile(file);
+      return { success: true };
+    } catch (err) {
+      return { success: false, error: String(err) };
+    }
+  });
+
   // PDF 저장
   ipcMain.handle('save-pdf', async (event) => {
     const win = BrowserWindow.fromWebContents(event.sender);
@@ -197,13 +223,7 @@ function registerIPC() {
     if (canceled || !filePath) return { success: false, canceled: true };
 
     try {
-      const pdfData = await win.webContents.printToPDF({
-        landscape: true,
-        printBackground: true,
-        pageSize: 'A4',
-        margins: { marginType: 'custom', top: 0.5, bottom: 0.5, left: 0.5, right: 0.5 },
-      });
-      fs.writeFileSync(filePath, pdfData);
+      fs.writeFileSync(filePath, await makePdf(win));
       return { success: true, filePath };
     } catch (err) {
       return { success: false, error: String(err) };

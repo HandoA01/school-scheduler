@@ -42,6 +42,18 @@
 }
 .app-shell .app-layout { height: auto; flex: 1; min-height: 0; }
 
+/* PDF 저장(printToPDF): 화면 높이 고정을 풀어 보고서가 여러 쪽으로 이어지게 하고, 보고서 외 화면 요소는 숨긴다 */
+@media print {
+  .app-shell, .app-layout { height: auto; overflow: visible; }
+  html, body, #root, .app-content { overflow: visible; background: #fff; }
+  .sidebar, .app-shell > header, .no-print { display: none !important; }
+  .home-page { padding: 0 !important; min-height: 0 !important; } /* home.css가 뒤에 불러와져서 !important 필요 */
+  .calendar-card { padding: 0 !important; box-shadow: none !important; background: none !important; }
+  .screen-only { display: none !important; }
+  .print-only { display: block !important; }
+}
+.print-only { display: none; } /* PDF에만 나오는 내용 (예: 월 실적표 A4 용지) */
+
 /* 학교명/선생님 이름은 상단 헤더로 옮겨 사이드바에서는 숨긴다 */
 :root[data-theme="bright"] .sidebar-header { display: none; }
 
