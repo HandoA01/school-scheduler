@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Upload } from 'lucide-react';
 import { useScheduleStore } from '../store/scheduleStore';
 import { useTodoStore } from '../store/todoStore';
 import { loadSchoolEvents, type SchoolEvent } from '../lib/schoolFeed';
 import { HIGHLIGHT } from './home/TodoModal';
 import type { AutoEvent } from '../lib/calendarAuto';
-import type { SchoolLink, Todo } from '../types';
+import type { SchoolCalendarEvent, SchoolLink, Todo } from '../types';
 
 interface CalendarProps {
   selectedDate: string | null;
@@ -13,6 +13,8 @@ interface CalendarProps {
   autoEvents?: AutoEvent[];   // 다른 화면에 입력한 기록에서 자동으로 센 항목 (직접 입력한 일정과 합쳐서 센다)
   schoolLink?: SchoolLink | null;  // 연결된 학교가 있으면 나이스 학사일정을 함께 보여준다
   onOpenTodo?: (todo: Todo) => void;
+  uploadedEvents?: SchoolCalendarEvent[];  // 학사일정 파일을 올려 저장한 일정
+  onOpenSchoolCalendar?: () => void;
 }
 
 const MAX_TODOS = 3; // 칸에 보여줄 할 일 수 (넘치면 +N)
@@ -23,7 +25,7 @@ const categoryColors = {
   donation:   'var(--cat-resource-fg, var(--accent-yellow))',
 };
 
-export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate, autoEvents = [], schoolLink, onOpenTodo }) => {
+export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate, autoEvents = [], schoolLink, onOpenTodo, uploadedEvents = [], onOpenSchoolCalendar }) => {
   // ✅ 오늘 날짜로 초기화
   const [viewDate, setViewDate] = useState(() => {
     const now = new Date();
@@ -82,6 +84,11 @@ export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate, 
       <div className="calendar-header">
         <h2 className="calendar-title">{year}.{pad(month + 1)}</h2>
         <div className="calendar-nav">
+          {onOpenSchoolCalendar && (
+            <button className="calendar-upload-btn" onClick={onOpenSchoolCalendar} title="학교 학사일정 파일(엑셀·한글·PDF·사진)을 올려 달력에 넣기">
+              <Upload size={14} /> 학사일정 올리기
+            </button>
+          )}
           <button onClick={prevMonth}><ChevronLeft size={20} /></button>
           <button onClick={nextMonth}><ChevronRight size={20} /></button>
         </div>
@@ -100,7 +107,10 @@ export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate, 
             const tod      = current && isToday(day);
             const col      = di === 0 ? 'day-sun' : di === 6 ? 'day-sat' : '';
             const hasAny   = counts.counseling > 0 || counts.meeting > 0 || counts.donation > 0;
-            const dayEvents = current ? schoolEvents.filter(e => e.date === ds) : [];
+            // 나이스 일정 + 올린 학사일정 (같은 이름은 하나만)
+            const dayEvents = current
+              ? [...schoolEvents, ...uploadedEvents].filter((e, i, all) => e.date === ds && all.findIndex(o => o.date === ds && o.title === e.title) === i)
+              : [];
             const dayTodos  = current ? todos.filter(t => t.date === ds) : [];
             const holiday   = dayEvents.some(e => e.holiday);
 

@@ -51,6 +51,7 @@
 - Zustand `scheduleStore`로 로그인한 사용자의 일정을 로드
 - 달력 화면 배치: 왼쪽 달력, 오른쪽 창 묶음(`home/SideStack.tsx`): 할 일, 가정통신문/공지사항, 고른 날짜의 상담·협의회·후원물품 기록(각 메뉴 기록에서 자동 집계, 직접 입력칸 없음), 급식(나이스 `mealServiceDietInfo`, 알레르기 번호 제거)
 - 창을 꾹(0.4초) 누르고 끌면 순서가 바뀌고, 창 사이 틈을 끌면 높이, 달력과의 틈을 끌면 너비가 바뀐다. 틈을 두 번 누르면 원래 크기. 배치는 localStorage `home-side-layout`(PC별)
+- 학사일정 올리기(달력 머리 버튼, `SchoolCalendarModal`): 나이스에 학사일정을 안 넣은 학교용. 엑셀·한글(hwp/hwpx)·워드·PDF·사진을 읽어(`lib/calendarImport.ts`) 날짜별 일정을 뽑고(`lib/calendarParse.ts`, 점검: `npx esbuild src/lib/calendarParse.check.ts --bundle --platform=node | node`), 원본을 보며 고친 뒤 저장한다. 사진·스캔 PDF는 OCR이라 정확도가 낮다. 배포용·암호 걸린 hwp, 옛 .doc는 PDF로 저장해서 올리라고 안내
 - 할 일(`todoStore`, `todos.json`): 팝업으로 추가/수정(제목, 날짜, 세부 메모, 형광펜 색), 완료 체크. 완료 안 한 지난 할 일은 홈에 올 때 오늘로 옮긴다
 - 나이스 학사일정(`lib/schoolFeed.ts`): 설정의 학교명·지역(시도, 시군구)으로 나이스 학교를 찾아 자동 연결한다(`hooks/useSchoolLink.ts`, `narrowSchools`). 설정을 바꾸면 다시 찾는다. 그래도 여러 곳이 남을 때만 오른쪽 카드에서 고른다. 학사일정은 학교가 나이스에 입력한 만큼만 나온다(공휴일만 넣은 학교도 있음). 토요휴업일은 뺀다. 인증키는 `.env`의 `VITE_NEIS_API_KEY`(없어도 동작)
 - 가정통신문/공지사항: 학교 홈페이지 메뉴에서 두 게시판을 이름으로 찾아 RSS로 최근 글을 보여준다. 카드 제목 옆 < > 로 게시판을 넘긴다. 교육청 공용 홈페이지(`/na/ntt/selectNttList.do`) 형식만 인식한다. 홈페이지 요청은 CORS 때문에 메인 프로세스(`fetch-text` IPC)에서 한다. 30분마다 새로 확인하고, 지난번 이후 올라온 글에 N 표시

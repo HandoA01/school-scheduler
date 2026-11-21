@@ -41,6 +41,15 @@ export interface Todo {
   done: boolean;
 }
 
+// 학교에서 받은 학사일정 파일을 올려 저장한 일정 (schoolCalendar.json). 나이스에 학사일정이 없는 학교용
+export interface SchoolCalendarEvent {
+  id: string;
+  userId: string;
+  date: string;      // YYYY-MM-DD
+  title: string;
+  holiday: boolean;  // 쉬는 날(빨간 날)
+}
+
 // 나이스 학교 연결 (schoolLink.json, 사용자별 1개)
 export interface SchoolLink {
   userId: string;

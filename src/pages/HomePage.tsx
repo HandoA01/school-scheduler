@@ -7,6 +7,8 @@ import { TodoModal } from '../components/home/TodoModal';
 import { SchoolBoardPanel } from '../components/home/SchoolBoardPanel';
 import { MealPanel } from '../components/home/MealPanel';
 import { SideStack } from '../components/home/SideStack';
+import { SchoolCalendarModal } from '../components/home/SchoolCalendarModal';
+import { readData } from '../lib/storage';
 import { useTodoStore } from '../store/todoStore';
 import { useSchoolLink } from '../hooks/useSchoolLink';
 import { MonthlyReport } from '../components/report/MonthlyReport';
@@ -14,7 +16,7 @@ import { YearlyReport } from '../components/report/YearlyReport';
 import { useScheduleStore } from '../store/scheduleStore';
 import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Check } from 'lucide-react';
 import RangePicker from '../components/ui/RangePicker';
-import type { DateRange, Todo } from '../types';
+import type { DateRange, SchoolCalendarEvent, Todo } from '../types';
 
 type TabType = 'calendar' | 'report-monthly' | 'report-yearly';
 
@@ -104,6 +106,11 @@ export const HomePage: React.FC<{ userId: string; schoolName: string; teacherNam
   const [editingTodo, setEditingTodo] = useState<Todo | null>(null);
   const newTodo = (date: string): Todo => ({ id: Date.now().toString(), userId, date, title: '', memo: '', color: 'none', done: false });
   const school = useSchoolLink(userId, schoolName, province, city);
+  const [uploaded, setUploaded] = useState<SchoolCalendarEvent[]>([]);
+  const [calendarUploadOpen, setCalendarUploadOpen] = useState(false);
+  useEffect(() => {
+    readData<SchoolCalendarEvent>('schoolCalendar.json').then(all => setUploaded(all.filter(e => e.userId === userId))).catch(() => {});
+  }, [userId]);
   // 상담일지/협의회/자원연계에 입력한 기록을 달력에 자동으로 세어 보여준다 (홈으로 올 때마다 다시 읽음)
   const [autoEvents, setAutoEvents] = useState<AutoEvent[]>([]);
   useEffect(() => { loadAutoEvents(userId).then(setAutoEvents).catch(() => setAutoEvents([])); }, [userId]);
@@ -132,7 +139,8 @@ export const HomePage: React.FC<{ userId: string; schoolName: string; teacherNam
         <div className="calendar-section">
           <div className="calendar-card">
             <Calendar selectedDate={selectedDate} onSelectDate={setSelectedDate} autoEvents={autoEvents}
-              schoolLink={school.link} onOpenTodo={setEditingTodo} />
+              schoolLink={school.link} onOpenTodo={setEditingTodo}
+              uploadedEvents={uploaded} onOpenSchoolCalendar={() => setCalendarUploadOpen(true)} />
           </div>
           <SideStack panels={[
             { id: 'todo',   node: <TodoPanel date={selectedDate} onOpen={setEditingTodo} newTodo={newTodo} /> },
@@ -140,6 +148,9 @@ export const HomePage: React.FC<{ userId: string; schoolName: string; teacherNam
             { id: 'record', node: <SchedulePanel date={selectedDate} autoEvents={autoEvents} /> },
             { id: 'meal',   node: <MealPanel link={school.link} date={selectedDate} /> },
           ]} />
+          {calendarUploadOpen && (
+            <SchoolCalendarModal userId={userId} events={uploaded} onSaved={setUploaded} onClose={() => setCalendarUploadOpen(false)} />
+          )}
           {editingTodo && <TodoModal key={editingTodo.id} todo={editingTodo} onClose={() => setEditingTodo(null)} />}
         </div>
       )}
