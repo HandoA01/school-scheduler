@@ -136,9 +136,9 @@ export const SchoolCalendarModal: React.FC<Props> = ({ userId, schoolName, event
                 <div key={r.id} className="schoolcal-row">
                   <input type="date" className="panel-input" value={r.date} onChange={e => update(r.id, { date: e.target.value })} />
                   <GradePicker grades={r.grades} count={gradeCount} onChange={grades => update(r.id, { grades })} />
-                  <TextColorPicker value={r.color} onChange={color => update(r.id, { color })} />
                   <input className="panel-input" value={r.title} placeholder="행사 이름" style={{ color: textColorOf(r.color) }}
                     onChange={e => update(r.id, { title: e.target.value })} />
+                  <TextColorPicker value={r.color} onChange={color => update(r.id, { color })} />
                   <label title="달력에 빨간 날로 표시">
                     <input type="checkbox" checked={r.holiday} onChange={e => update(r.id, { holiday: e.target.checked })} /> 쉬는 날
                   </label>

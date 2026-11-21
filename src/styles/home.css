@@ -137,7 +137,7 @@
 .todo-school-events { list-style: none; margin: 0; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; background: var(--surface-2); border-radius: var(--radius-sm); }
 .todo-school-events li { font-size: 12.5px; font-weight: 600; color: var(--text-muted); line-height: 1.45; }
 .todo-school-events li.holiday { color: var(--danger); }
-.color-swatch.pen { font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.color-swatch.pen { background: var(--surface); font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
 .todo-list, .board-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 280px; overflow-y: auto; }
 .todo-item { display: flex; align-items: center; gap: 8px; }
 .todo-item input { flex-shrink: 0; width: 15px; height: 15px; cursor: pointer; accent-color: var(--primary); }
@@ -388,7 +388,7 @@
 .grade-picker-sep { font-size: 11px; color: var(--text-light); padding: 6px 8px 2px; border-top: 1px solid var(--border); margin-top: 2px; }
 .grade-picker-grid { display: grid; gap: 4px; padding: 0 8px 4px; }
 .grade-picker-grid label { font-size: 12px; display: flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap; }
-.schoolcal-row { display: grid; grid-template-columns: 118px auto auto 1fr auto auto; gap: 6px; align-items: center; }
+.schoolcal-row { display: grid; grid-template-columns: 118px auto 1fr auto auto auto; gap: 6px; align-items: center; }
 .schoolcal-row .panel-input { padding: 6px 8px; }
 .schoolcal-row input[type=date].panel-input { padding: 6px 4px 6px 6px; font-size: 12px; }
 .text-color-btn { width: 32px; height: 32px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }

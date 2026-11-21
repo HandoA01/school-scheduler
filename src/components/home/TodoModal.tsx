@@ -78,7 +78,7 @@ export const TodoModal: React.FC<Props> = ({ todo, onClose }) => {
               <button key={key || 'none'} type="button" title={c.label} aria-label={`펜 ${c.label}`}
                 onClick={() => set('penColor', key || undefined)}
                 className={`color-swatch pen ${(form.penColor ?? '') === key ? 'active' : ''}`}
-                style={{ color: c.color, background: HIGHLIGHT[form.color] }}>가</button>
+                style={{ color: c.color }}>가</button>
             ))}
           </div>
         </div>
