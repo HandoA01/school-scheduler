@@ -59,6 +59,12 @@ export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate, 
 
   const prevMonth = () => setViewDate(new Date(year, month - 1, 1));
   const nextMonth = () => setViewDate(new Date(year, month + 1, 1));
+  // 오늘이 있는 달로 가고 오늘을 고른다 (오른쪽 할 일·기록·급식도 오늘 것으로)
+  const goToday = () => {
+    const t = new Date();
+    setViewDate(new Date(t.getFullYear(), t.getMonth(), 1));
+    onSelectDate(`${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`);
+  };
 
   const pad     = (n: number) => String(n).padStart(2, '0');
   const dateStr = (d: number) => `${year}-${pad(month + 1)}-${pad(d)}`;
@@ -94,6 +100,7 @@ export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate, 
               <Upload size={14} /> 학사일정 올리기
             </button>
           )}
+          <button className="calendar-today-btn" onClick={goToday} title="오늘 날짜로 이동">오늘</button>
           <button onClick={prevMonth}><ChevronLeft size={20} /></button>
           <button onClick={nextMonth}><ChevronRight size={20} /></button>
         </div>
