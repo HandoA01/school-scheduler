@@ -37,7 +37,7 @@ const mine = all.filter(r => r.userId === uid || r.userId === '');
 | `teacherRoster.json` | **담임교사 명단** (연도·학년·반 → 담임) | `TeacherRosterEntry` | `src/lib/teacherRoster.ts` |
 | `welfareServiceItems.json` | 필요 복지서비스 항목 (학생세부·자원연계 서비스 구분 체크 창 공용) | `WelfareServiceItem` | `src/lib/welfareServiceItems.ts` |
 | `todos.json` | 달력 할 일 (메모, 형광펜 색, 완료) | `Todo` | `todoStore`, `HomePage` |
-| `schoolCalendar.json` | 학사일정 파일을 올려 저장한 일정 (날짜, 행사, 쉬는 날, 학년) | `SchoolCalendarEvent` | `SchoolCalendarModal`, `HomePage` |
+| `schoolCalendar.json` | 학사일정 파일을 올려 저장한 일정 (날짜, 행사, 쉬는 날, 학년, 글자 색) | `SchoolCalendarEvent` | `SchoolCalendarModal`, `HomePage` |
 | `schoolLink.json` | 사용자별 나이스 학교 연결 + 찾은 게시판(가정통신문, 공지사항)의 RSS 주소와 마지막으로 본 글 시각 | `SchoolLink` | `lib/schoolFeed.ts`, `hooks/useSchoolLink.ts` |
 | `schoolStats.json` | **연도별 학교 규모** (전교생/남/여) | `SchoolStats` | `src/lib/schoolStats.ts` |
 

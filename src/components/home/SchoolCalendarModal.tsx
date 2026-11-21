@@ -6,6 +6,7 @@ import { ACCEPT, extractFile } from '../../lib/calendarImport';
 import { parseRows, type Row } from '../../lib/calendarParse';
 import { gradeCountOf } from '../../lib/normalize';
 import { GradePicker } from './GradePicker';
+import { TextColorPicker, textColorOf } from './TextColorPicker';
 import { writeData, readData } from '../../lib/storage';
 import type { SchoolCalendarEvent } from '../../types';
 
@@ -66,7 +67,10 @@ export const SchoolCalendarModal: React.FC<Props> = ({ userId, schoolName, event
       setRows(prev => {
         const keys = new Set(prev.map(e => `${e.date}|${e.title}`));
         return [...prev, ...found.filter(e => !keys.has(`${e.date}|${e.title}`))
-          .map(e => ({ ...e, grades: e.grades.filter(g => g <= gradeCount), id: newId(), userId }))];
+          .map(e => {
+            const grades = e.grades.filter(g => g <= gradeCount);
+            return { ...e, grades: grades.length === gradeCount ? [] : grades, id: newId(), userId }; // 모든 학년 = 전체
+          })];
       });
       setStatus(found.length
         ? `${found.length}개를 찾았어요.${ex.ocr ? ' 사진에서 글자를 읽은 거라 틀린 곳이 많을 수 있어요.' : ''} 왼쪽 원본과 비교해서 고쳐 주세요.`
@@ -114,7 +118,7 @@ export const SchoolCalendarModal: React.FC<Props> = ({ userId, schoolName, event
               ? previews.map((src, i) => <img key={i} src={src} alt={`원본 ${i + 1}쪽`} />)
               : sourceRows
                 ? <OriginalTables rows={sourceRows} />
-                : <p className="no-schedule">파일을 올리면 여기에 원본이 보여요</p>}
+                : <p className="no-schedule">{rows.length ? '저장해 둔 일정을 고치는 중이에요. 원본을 보려면 파일을 다시 올려 주세요' : '파일을 올리면 여기에 원본이 보여요'}</p>}
           </div>
 
           <div className="schoolcal-table">
@@ -132,7 +136,9 @@ export const SchoolCalendarModal: React.FC<Props> = ({ userId, schoolName, event
                 <div key={r.id} className="schoolcal-row">
                   <input type="date" className="panel-input" value={r.date} onChange={e => update(r.id, { date: e.target.value })} />
                   <GradePicker grades={r.grades} count={gradeCount} onChange={grades => update(r.id, { grades })} />
-                  <input className="panel-input" value={r.title} placeholder="행사 이름" onChange={e => update(r.id, { title: e.target.value })} />
+                  <TextColorPicker value={r.color} onChange={color => update(r.id, { color })} />
+                  <input className="panel-input" value={r.title} placeholder="행사 이름" style={{ color: textColorOf(r.color) }}
+                    onChange={e => update(r.id, { title: e.target.value })} />
                   <label title="달력에 빨간 날로 표시">
                     <input type="checkbox" checked={r.holiday} onChange={e => update(r.id, { holiday: e.target.checked })} /> 쉬는 날
                   </label>

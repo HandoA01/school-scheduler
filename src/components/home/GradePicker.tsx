@@ -16,14 +16,11 @@ const PRESETS_ELEMENTARY: { label: string; grades: number[] }[] = [
   { label: '고학년 (5·6)', grades: [5, 6] },
 ];
 
-interface Props { grades: number[] | undefined; count: number; onChange: (grades: number[]) => void }
-
-export const GradePicker: React.FC<Props> = ({ grades = [], count, onChange }) => {
+// 버튼 아래에 뜨는 작은 창. 바깥을 누르거나 스크롤하면 닫는다 (목록이 스크롤돼도 창이 엉뚱한 곳에 남지 않게)
+export function usePopover(height: number) {
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
   const btn = useRef<HTMLButtonElement>(null);
   const pop = useRef<HTMLDivElement>(null);
-
-  // 바깥을 누르거나 스크롤하면 닫는다 (목록이 스크롤돼도 창이 엉뚱한 곳에 남지 않게)
   useEffect(() => {
     if (!pos) return;
     const close = (e: Event) => { if (!pop.current?.contains(e.target as Node) && !btn.current?.contains(e.target as Node)) setPos(null); };
@@ -31,28 +28,33 @@ export const GradePicker: React.FC<Props> = ({ grades = [], count, onChange }) =
     document.addEventListener('scroll', close, true);
     return () => { document.removeEventListener('mousedown', close); document.removeEventListener('scroll', close, true); };
   }, [pos]);
-
-  const open = () => {
+  const toggle = () => {
     const r = btn.current!.getBoundingClientRect();
-    // 아래 공간이 모자라면 위로 연다
-    const top = r.bottom + 230 > window.innerHeight ? r.top - 230 : r.bottom + 4;
+    const top = r.bottom + height > window.innerHeight ? r.top - height : r.bottom + 4; // 아래 공간이 모자라면 위로
     setPos(pos ? null : { left: r.left, top });
   };
+  return { pos, btn, pop, toggle, close: () => setPos(null) };
+}
+
+interface Props { grades: number[] | undefined; count: number; onChange: (grades: number[]) => void }
+
+export const GradePicker: React.FC<Props> = ({ grades = [], count, onChange }) => {
+  const { pos, btn, pop, toggle: open, close } = usePopover(230);
   const toggle = (g: number) => onChange(grades.includes(g) ? grades.filter(x => x !== g) : [...grades, g].sort((a, b) => a - b));
   const same = (a: number[]) => a.length === grades.length && a.every(g => grades.includes(g));
 
   return (
     <>
-      <button ref={btn} type="button" className={`grade-picker-btn ${grades.length ? 'set' : ''}`} onClick={open}>
+      <button ref={btn} type="button" className={`grade-picker-btn ${gradeLabel(grades, count) !== '전체' ? 'set' : ''}`} onClick={open}>
         {gradeLabel(grades, count)} <ChevronDown size={12} />
       </button>
       {pos && (
         <div ref={pop} className="grade-picker-pop" style={{ left: pos.left, top: pos.top }}>
-          <button type="button" className={`grade-preset ${grades.length === 0 ? 'on' : ''}`} onClick={() => { onChange([]); setPos(null); }}>
+          <button type="button" className={`grade-preset ${grades.length === 0 ? 'on' : ''}`} onClick={() => { onChange([]); close(); }}>
             전체 학년
           </button>
           {count === 6 && PRESETS_ELEMENTARY.map(p => (
-            <button key={p.label} type="button" className={`grade-preset ${same(p.grades) ? 'on' : ''}`} onClick={() => { onChange(p.grades); setPos(null); }}>
+            <button key={p.label} type="button" className={`grade-preset ${same(p.grades) ? 'on' : ''}`} onClick={() => { onChange(p.grades); close(); }}>
               {p.label}
             </button>
           ))}

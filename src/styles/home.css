@@ -167,7 +167,7 @@
 .day-todo { color: var(--text); cursor: pointer; }
 .day-todo.done { text-decoration: line-through; color: var(--text-light); }
 .day-todo-more { font-size: 10px; color: var(--text-light); padding: 0 3px; }
-.calendar-day.selected .day-school-event { color: white; }
+.calendar-day.selected .day-school-event { color: white !important; }
 .calendar-day.selected .day-todo-more { color: white; }
 .calendar-day.selected .day-todo.done { color: var(--text-muted); background: rgba(255,255,255,0.75) !important; }
 .no-schedule { font-size: 11px; color: var(--text-light); text-align: center; padding: 8px 0; }
@@ -384,7 +384,16 @@
 .grade-picker-sep { font-size: 11px; color: var(--text-light); padding: 6px 8px 2px; border-top: 1px solid var(--border); margin-top: 2px; }
 .grade-picker-grid { display: grid; gap: 4px; padding: 0 8px 4px; }
 .grade-picker-grid label { font-size: 12px; display: flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap; }
-.schoolcal-row { display: grid; grid-template-columns: 140px auto 1fr auto auto; gap: 6px; align-items: center; }
+.schoolcal-row { display: grid; grid-template-columns: 118px auto auto 1fr auto auto; gap: 6px; align-items: center; }
 .schoolcal-row .panel-input { padding: 6px 8px; }
+.schoolcal-row input[type=date].panel-input { padding: 6px 4px 6px 6px; font-size: 12px; }
+.text-color-btn { width: 32px; height: 32px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+.text-color-btn span { font-size: 13px; font-weight: 700; line-height: 1; }
+.text-color-btn i { width: 16px; height: 3px; border-radius: 2px; }
+.text-color-pop { width: auto; flex-direction: row; flex-wrap: wrap; max-width: 260px; }
+.text-color-swatch { width: 28px; height: 28px; border-radius: 6px; font-size: 14px; font-weight: 700; border: 1px solid transparent; }
+.text-color-swatch.none { color: var(--text); }
+.text-color-swatch:hover { background: var(--gray-100); }
+.text-color-swatch.on { border-color: var(--primary); background: var(--primary-tint, var(--gray-100)); }
 .schoolcal-row label { font-size: 11.5px; color: var(--text-muted); display: flex; align-items: center; gap: 3px; white-space: nowrap; }
 .schoolcal-foot { display: flex; justify-content: flex-end; gap: 8px; }

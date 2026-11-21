@@ -49,6 +49,7 @@ export interface SchoolCalendarEvent {
   title: string;
   holiday: boolean;  // 쉬는 날(빨간 날)
   grades?: number[]; // 해당 학년 (비어 있으면 전체)
+  color?: string;    // 달력 글자 색 키 (TextColorPicker의 TEXT_COLORS). 없으면 기본(쉬는 날은 빨강)
 }
 
 // 나이스 학교 연결 (schoolLink.json, 사용자별 1개)

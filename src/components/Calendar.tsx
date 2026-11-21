@@ -5,6 +5,7 @@ import { useTodoStore } from '../store/todoStore';
 import { loadSchoolEvents, type SchoolEvent } from '../lib/schoolFeed';
 import { HIGHLIGHT } from './home/TodoModal';
 import { gradeLabel } from './home/GradePicker';
+import { textColorOf } from './home/TextColorPicker';
 import type { AutoEvent } from '../lib/calendarAuto';
 import type { SchoolCalendarEvent, SchoolLink, Todo } from '../types';
 
@@ -137,7 +138,8 @@ export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate, 
               >
                 <span className="day-number">{day}</span>
                 {dayEvents.map((e, ei) => (
-                  <span key={ei} className={`day-school-event ${e.holiday ? 'holiday' : ''}`} title={e.title}>{e.title}</span>
+                  <span key={ei} className={`day-school-event ${e.holiday ? 'holiday' : ''}`} title={e.title}
+                    style={{ color: textColorOf((e as { color?: string }).color) }}>{e.title}</span>
                 ))}
                 {dayTodos.slice(0, MAX_TODOS).map(t => (
                   <span key={t.id} className={`day-todo ${t.done ? 'done' : ''}`} title={t.memo || t.title}
