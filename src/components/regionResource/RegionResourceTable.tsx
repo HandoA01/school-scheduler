@@ -41,7 +41,7 @@ const BlurTextInput: React.FC<{ value: string; onCommit: (v: string) => void; pl
 
 interface Props {
   rows: RegionResourceRecord[];
-  subCategoryOptions: { label: string; items: string[] }[];
+  subCategoryOptions: { label: string; items: string[]; description?: string }[];
   editMode: boolean;
   onToggleEdit: () => void;
   onCellChange: (id: string, patch: Partial<RegionResourceRecord>) => void;

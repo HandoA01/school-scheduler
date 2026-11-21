@@ -43,7 +43,7 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
 
   const [records, setRecords] = useState<RegionResourceRecord[]>([]);
   const [loading, setLoading] = useState(true);
-  const [subCategoryOptions, setSubCategoryOptions] = useState<{ label: string; items: string[] }[]>([]);
+  const [subCategoryOptions, setSubCategoryOptions] = useState<{ label: string; items: string[]; description?: string }[]>([]);
   const [trashOpen, setTrashOpen] = useState(false);
 
   useEffect(() => {
@@ -100,8 +100,8 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
   });
 
   const filtered = useMemo(() => active.filter(r => {
-    // 아직 대분류를 안 고른 새 행은 필터와 무관하게 항상 보여준다
-    if (r.majorCategory && !majorCategoryFilter.has(r.majorCategory)) return false;
+    // 대분류가 없거나 현행 선택지에 없는 구 카테고리명은 필터와 무관하게 항상 보여준다
+    if (r.majorCategory && SERVICE_CATEGORY_OPTIONS.includes(r.majorCategory as never) && !majorCategoryFilter.has(r.majorCategory)) return false;
     if (r.districtGu && excludedDistricts.has(r.districtGu)) return false;
     if (orgQuery.trim() && !r.orgName.includes(orgQuery.trim())) return false;
     if (authorQuery.trim() && !r.createdBy.includes(authorQuery.trim())) return false;
