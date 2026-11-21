@@ -167,6 +167,19 @@ function registerIPC() {
     }
   });
 
+  // 학교 홈페이지/가정통신문 RSS 읽기 (렌더러에서 직접 받으면 CORS에 막혀 메인 프로세스에서 받는다)
+  ipcMain.handle('fetch-text', async (_, url) => {
+    if (!/^https?:\/\//i.test(String(url))) throw new Error('http(s) 주소만 열 수 있습니다.');
+    const res = await fetch(url, { signal: AbortSignal.timeout(10000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return { url: res.url, text: await res.text() };
+  });
+
+  // 가정통신문 글을 기본 브라우저로 열기
+  ipcMain.handle('open-external', (_, url) => {
+    if (/^https?:\/\//i.test(String(url))) shell.openExternal(url);
+  });
+
   // 탐색기에서 폴더 열기
   ipcMain.handle('open-folder', (_, folderPath) => shell.openPath(folderPath));
 

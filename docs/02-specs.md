@@ -5,7 +5,7 @@
 - 상태: Zustand(일정, 이동 차단), 나머지는 React local state
 - 인증/계정: Firebase Auth, Firestore
 - 스타일: 인라인 style, `src/styles/*.css`의 CSS 변수. 아이콘은 lucide-react
-- 기타: xlsx(엑셀 가져오기). mammoth은 설치돼 있으나 현재 코드에서 쓰지 않는다.
+- 기타: xlsx(엑셀 가져오기, 학사일정 파일의 zip/OLE 읽기에도 씀), mammoth(학사일정 워드 파일), pdfjs-dist 3.x(학사일정 PDF. 4.x는 Electron 25의 Chromium에서 안 돎), tesseract.js 5(사진·스캔 PDF 글자 인식. 처음 한 번 인식 자료를 CDN에서 내려받음). 모두 PC 안에서 처리하고 비용이 없다
 - 빌드: `npm run build`(tsc → vite build → electron-builder), Windows NSIS 인스톨러
 - 개발 실행: `npm run dev`
 

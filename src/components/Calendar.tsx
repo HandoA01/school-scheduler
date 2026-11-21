@@ -1,13 +1,37 @@
-import React, { useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ChevronLeft, ChevronRight, Upload } from 'lucide-react';
 import { useScheduleStore } from '../store/scheduleStore';
+import { useTodoStore } from '../store/todoStore';
+import { loadSchoolEvents, type SchoolEvent } from '../lib/schoolFeed';
+import { HIGHLIGHT, PEN } from './home/TodoModal';
+import { gradeLabel } from './home/GradePicker';
+import { textColorOf } from './home/TextColorPicker';
 import type { AutoEvent } from '../lib/calendarAuto';
+import type { SchoolCalendarEvent, SchoolLink, Todo } from '../types';
 
 interface CalendarProps {
   selectedDate: string | null;
   onSelectDate: (date: string) => void;
   autoEvents?: AutoEvent[];   // 다른 화면에 입력한 기록에서 자동으로 센 항목 (직접 입력한 일정과 합쳐서 센다)
+  schoolLink?: SchoolLink | null;  // 연결된 학교가 있으면 나이스 학사일정을 함께 보여준다
+  onOpenTodo?: (todo: Todo) => void;
+  uploadedEvents?: SchoolCalendarEvent[];  // 학사일정 파일을 올려 저장한 일정
+  onOpenSchoolCalendar?: () => void;
 }
+
+// 괄호, 띄어쓰기, 점 모양, "연휴"를 빼고 비교한다
+const eventKey = (t: string) => t.replace(/\(.*?\)|\s|[·‧・.]|연휴/g, '');
+const sameEvent = (a: string, b: string) => eventKey(a) === eventKey(b);
+
+export interface DayEvent { title: string; holiday: boolean; color?: string }
+// 하루치 나이스 일정 + 올린 학사일정. 올린 것 중 나이스에 이미 있는 행사("설날(연휴)" ↔ "설날")는 뺀다
+export function mergeDayEvents(neisDay: SchoolEvent[], uploadedDay: SchoolCalendarEvent[]): DayEvent[] {
+  return [...neisDay, ...uploadedDay
+    .filter(e => !neisDay.some(n => sameEvent(n.title, e.title)))
+    .map(e => ({ title: e.grades?.length ? `${gradeLabel(e.grades, 0)} ${e.title}` : e.title, holiday: e.holiday, color: e.color }))];
+}
+
+const MAX_TODOS = 3; // 칸에 보여줄 할 일 수 (넘치면 +N)
 
 const categoryColors = {
   counseling: 'var(--cat-counsel-fg, #4f6ef7)',
@@ -15,16 +39,28 @@ const categoryColors = {
   donation:   'var(--cat-resource-fg, var(--accent-yellow))',
 };
 
-export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate, autoEvents = [] }) => {
+export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate, autoEvents = [], schoolLink, onOpenTodo, uploadedEvents = [], onOpenSchoolCalendar }) => {
   // ✅ 오늘 날짜로 초기화
   const [viewDate, setViewDate] = useState(() => {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), 1);
   });
   const { schedules } = useScheduleStore();
+  const { todos } = useTodoStore();
 
   const year  = viewDate.getFullYear();
   const month = viewDate.getMonth();
+
+  const [schoolEvents, setSchoolEvents] = useState<SchoolEvent[]>([]);
+  useEffect(() => {
+    if (!schoolLink) { setSchoolEvents([]); return; }
+    let alive = true;
+    // ponytail: 오프라인이면 학사일정이 비어 보인다. 필요해지면 받은 결과를 로컬에 저장해 둘 것
+    loadSchoolEvents(schoolLink, year, month + 1)
+      .then(ev => alive && setSchoolEvents(ev))
+      .catch(() => alive && setSchoolEvents([]));
+    return () => { alive = false; };
+  }, [schoolLink?.atptCode, schoolLink?.schoolCode, year, month]);
 
   const firstDay    = new Date(year, month, 1).getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
@@ -32,6 +68,12 @@ export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate, 
 
   const prevMonth = () => setViewDate(new Date(year, month - 1, 1));
   const nextMonth = () => setViewDate(new Date(year, month + 1, 1));
+  // 오늘이 있는 달로 가고 오늘을 고른다 (오른쪽 할 일·기록·급식도 오늘 것으로)
+  const goToday = () => {
+    const t = new Date();
+    setViewDate(new Date(t.getFullYear(), t.getMonth(), 1));
+    onSelectDate(`${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`);
+  };
 
   const pad     = (n: number) => String(n).padStart(2, '0');
   const dateStr = (d: number) => `${year}-${pad(month + 1)}-${pad(d)}`;
@@ -62,6 +104,12 @@ export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate, 
       <div className="calendar-header">
         <h2 className="calendar-title">{year}.{pad(month + 1)}</h2>
         <div className="calendar-nav">
+          {onOpenSchoolCalendar && (
+            <button className="calendar-upload-btn" onClick={onOpenSchoolCalendar} title="학교 학사일정 파일(엑셀·한글·PDF·사진)을 올려 달력에 넣기">
+              <Upload size={14} /> 학사일정 올리기
+            </button>
+          )}
+          <button className="calendar-today-btn" onClick={goToday} title="오늘 날짜로 이동">오늘</button>
           <button onClick={prevMonth}><ChevronLeft size={20} /></button>
           <button onClick={nextMonth}><ChevronRight size={20} /></button>
         </div>
@@ -80,14 +128,31 @@ export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate, 
             const tod      = current && isToday(day);
             const col      = di === 0 ? 'day-sun' : di === 6 ? 'day-sat' : '';
             const hasAny   = counts.counseling > 0 || counts.meeting > 0 || counts.donation > 0;
+            const dayEvents = current
+              ? mergeDayEvents(schoolEvents.filter(e => e.date === ds), uploadedEvents.filter(e => e.date === ds))
+              : [];
+            const dayTodos  = current ? todos.filter(t => t.date === ds) : [];
+            const holiday   = dayEvents.some(e => e.holiday);
 
             return (
               <div
                 key={`${wi}-${di}`}
-                className={`calendar-day ${!current ? 'other-month' : ''} ${selected ? 'selected' : ''} ${tod ? 'today' : ''} ${col}`}
+                className={`calendar-day ${!current ? 'other-month' : ''} ${selected ? 'selected' : ''} ${tod ? 'today' : ''} ${col} ${holiday ? 'day-holiday' : ''}`}
                 onClick={() => current && onSelectDate(ds)}
               >
                 <span className="day-number">{day}</span>
+                {dayEvents.map((e, ei) => (
+                  <span key={ei} className={`day-school-event ${e.holiday ? 'holiday' : ''}`} title={e.title}
+                    style={{ color: textColorOf(e.color) }}>{e.title}</span>
+                ))}
+                {dayTodos.slice(0, MAX_TODOS).map(t => (
+                  <span key={t.id} className={`day-todo ${t.done ? 'done' : ''}`} title={t.memo || t.title}
+                    style={{ background: t.color === 'none' ? undefined : HIGHLIGHT[t.color], color: PEN[t.penColor ?? '']?.color }}
+                    onClick={e => { e.stopPropagation(); onSelectDate(ds); onOpenTodo?.(t); }}>
+                    {t.title}
+                  </span>
+                ))}
+                {dayTodos.length > MAX_TODOS && <span className="day-todo-more">+{dayTodos.length - MAX_TODOS}</span>}
                 {current && hasAny && (
                   <div className="day-counts">
                     {counts.counseling > 0 && (

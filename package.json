@@ -35,8 +35,10 @@
     "firebase": "^12.10.0",
     "lucide-react": "^0.263.1",
     "mammoth": "^1.12.0",
+    "pdfjs-dist": "^3.11.174",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
+    "tesseract.js": "^5.1.1",
     "xlsx": "^0.18.5",
     "zustand": "^4.4.0"
   },

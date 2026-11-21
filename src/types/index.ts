@@ -29,6 +29,51 @@ export interface Schedule {
   category: Category;
 }
 
+// 달력 할 일 (todos.json). 완료 안 한 지난 할 일은 불러올 때 오늘 날짜로 옮긴다
+export type TodoColor = 'none' | 'yellow' | 'green' | 'pink' | 'blue' | 'purple';
+export interface Todo {
+  id: string;
+  userId: string;
+  date: string;      // YYYY-MM-DD
+  title: string;
+  memo: string;
+  color: TodoColor;  // 형광펜 배경색
+  penColor?: string; // 펜(글자) 색 키 (TodoModal의 PEN). 없으면 기본 검정
+  done: boolean;
+}
+
+// 학교에서 받은 학사일정 파일을 올려 저장한 일정 (schoolCalendar.json). 나이스에 학사일정이 없는 학교용
+export interface SchoolCalendarEvent {
+  id: string;
+  userId: string;
+  date: string;      // YYYY-MM-DD
+  title: string;
+  holiday: boolean;  // 쉬는 날(빨간 날)
+  grades?: number[]; // 해당 학년 (비어 있으면 전체)
+  color?: string;    // 달력 글자 색 키 (TextColorPicker의 TEXT_COLORS). 없으면 기본(쉬는 날은 빨강)
+}
+
+// 나이스 학교 연결 (schoolLink.json, 사용자별 1개)
+export interface SchoolLink {
+  userId: string;
+  atptCode: string;     // 시도교육청 코드
+  schoolCode: string;   // 학교 코드
+  schoolName: string;
+  region: string;       // 시도교육청 이름
+  province: string;     // 소재지 시/도 (나이스 LCTN_SC_NM)
+  address: string;
+  query?: string;       // 연결할 때 쓴 '학교명|시도|시군구'. 설정이 바뀌면 다시 찾는다
+  homepage: string;
+  boards?: SchoolBoard[]; // 홈페이지에서 찾은 게시판. 없으면 아직 안 찾음, []면 못 찾음
+}
+
+export interface SchoolBoard {
+  name: string;         // 가정통신문, 공지사항
+  boardUrl: string;     // 게시판 목록 주소
+  feedUrl: string;      // RSS 주소
+  lastSeenAt?: number;  // 마지막으로 본 글 시각 (새 글 표시용)
+}
+
 export interface User {
   schoolName: string;
   teacherName: string;

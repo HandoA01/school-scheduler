@@ -16,4 +16,6 @@ contextBridge.exposeInMainWorld('electron', {
   backupData:     (destDir)        => ipcRenderer.invoke('backup-data', destDir),
   restoreData:    (sourceDir)      => ipcRenderer.invoke('restore-data', sourceDir),
   openFolder:     (folderPath)     => ipcRenderer.invoke('open-folder', folderPath),
+  fetchText:      (url)            => ipcRenderer.invoke('fetch-text', url),
+  openExternal:   (url)            => ipcRenderer.invoke('open-external', url),
 });
