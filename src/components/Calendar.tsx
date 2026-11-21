@@ -4,6 +4,7 @@ import { useScheduleStore } from '../store/scheduleStore';
 import { useTodoStore } from '../store/todoStore';
 import { loadSchoolEvents, type SchoolEvent } from '../lib/schoolFeed';
 import { HIGHLIGHT } from './home/TodoModal';
+import { gradeLabel } from './home/GradePicker';
 import type { AutoEvent } from '../lib/calendarAuto';
 import type { SchoolCalendarEvent, SchoolLink, Todo } from '../types';
 
@@ -116,7 +117,7 @@ export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate, 
             const dayEvents = current
               ? [...neisDay, ...uploadedEvents
                   .filter(e => e.date === ds && !neisDay.some(n => sameEvent(n.title, e.title)))
-                  .map(e => ({ ...e, title: e.grades?.length ? `${e.grades.join('·')}학년 ${e.title}` : e.title }))]
+                  .map(e => ({ ...e, title: e.grades?.length ? `${gradeLabel(e.grades, 0)} ${e.title}` : e.title }))]
               : [];
             const dayTodos  = current ? todos.filter(t => t.date === ds) : [];
             const holiday   = dayEvents.some(e => e.holiday);

@@ -5,6 +5,7 @@ import { ActionButton } from '../ui/ActionButton';
 import { ACCEPT, extractFile } from '../../lib/calendarImport';
 import { parseRows, type Row } from '../../lib/calendarParse';
 import { gradeCountOf } from '../../lib/normalize';
+import { GradePicker } from './GradePicker';
 import { writeData, readData } from '../../lib/storage';
 import type { SchoolCalendarEvent } from '../../types';
 
@@ -118,7 +119,7 @@ export const SchoolCalendarModal: React.FC<Props> = ({ userId, schoolName, event
 
           <div className="schoolcal-table">
             <div className="schoolcal-table-head">
-              <span>일정 {rows.length}개 <small>학년을 고르지 않으면 전체 학년</small></span>
+              <span>일정 {rows.length}개 </span>
               <div style={{ display: 'flex', gap: 'var(--sp-6)' }}>
                 {rows.length > 0 && <ActionButton variant="danger" onClick={() => setRows([])}>모두 지우기</ActionButton>}
                 <ActionButton onClick={() => setRows(rs => [{ id: newId(), userId, date: '', title: '', holiday: false }, ...rs])}>
@@ -130,17 +131,7 @@ export const SchoolCalendarModal: React.FC<Props> = ({ userId, schoolName, event
               {sorted.map(r => (
                 <div key={r.id} className="schoolcal-row">
                   <input type="date" className="panel-input" value={r.date} onChange={e => update(r.id, { date: e.target.value })} />
-                  <div className="grade-chips" title="해당 학년 (여러 개 고를 수 있어요)">
-                    {Array.from({ length: gradeCount }, (_, i) => i + 1).map(g => {
-                      const on = r.grades?.includes(g) ?? false;
-                      return (
-                        <button key={g} type="button" className={on ? 'on' : ''}
-                          onClick={() => update(r.id, { grades: on ? (r.grades ?? []).filter(x => x !== g) : [...(r.grades ?? []), g].sort() })}>
-                          {g}
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <GradePicker grades={r.grades} count={gradeCount} onChange={grades => update(r.id, { grades })} />
                   <input className="panel-input" value={r.title} placeholder="행사 이름" onChange={e => update(r.id, { title: e.target.value })} />
                   <label title="달력에 빨간 날로 표시">
                     <input type="checkbox" checked={r.holiday} onChange={e => update(r.id, { holiday: e.target.checked })} /> 쉬는 날
