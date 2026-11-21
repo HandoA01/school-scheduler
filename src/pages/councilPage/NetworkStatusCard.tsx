@@ -1,32 +1,24 @@
 import React, { useState } from 'react';
-import { Search, Plus, X } from 'lucide-react';
+import { BarChart3, Plus, X } from 'lucide-react';
 import { readData, writeData } from '../../lib/storage';
 import { auth } from '../../firebase';
-import LabelBox from '../../components/ui/LabelBox';
-import CalendarPicker from '../../components/ui/CalendarPicker';
-import ActionButton from '../../components/ui/ActionButton';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
-import { CheckBtn } from '../../components/search/SearchControls';
+import ActionButton from '../../components/ui/ActionButton';
 import {
   COUNCIL_MAJOR_OPTIONS, COUNCIL_MAJOR_LABELS, COUNCIL_MIDDLE_OPTIONS,
   SUBCATEGORY_COLORS, SUBCATEGORY_DEFAULT_COLOR,
 } from '../../constants/program';
 import type { CouncilRecord, CouncilSubCategory } from '../../constants/program';
-import { cardS, statTh, statTd, inputS, BlueBar } from './common';
+import { cardS, statTh, statTd } from './common';
 
 interface NetworkStatusCardProps {
   records: CouncilRecord[];
   subCategories: CouncilSubCategory[];
   onSubCategoryAdded: (entry: CouncilSubCategory) => void;
   onSubCategoryRemoved: (id: string) => void;
-  periodRange: string;
-  setPeriodRange: (v: string) => void;
-  typeFilter: Record<string, boolean>;
-  setTypeFilter: (fn: (prev: Record<string, boolean>) => Record<string, boolean>) => void;
-  onSearch: () => void;
 }
 
-const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCategories, onSubCategoryAdded, onSubCategoryRemoved, periodRange, setPeriodRange, typeFilter, setTypeFilter, onSearch }) => {
+const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCategories, onSubCategoryAdded, onSubCategoryRemoved }) => {
   const [showTaxonomy, setShowTaxonomy] = useState(false);
   const [addSubTarget, setAddSubTarget] = useState<{ major: string; mid: string } | null>(null);
   const [newSubLabel, setNewSubLabel] = useState('');
@@ -34,9 +26,14 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
   const [removeTarget, setRemoveTarget] = useState<CouncilSubCategory | null>(null);
 
   const curYM = `${new Date().getFullYear()}.${String(new Date().getMonth() + 1).padStart(2, '0')}`;
-  const curMonthLabel = `${new Date().getMonth() + 1}월`;
+  const curMonthLabel = `${new Date().getFullYear()}년 ${new Date().getMonth() + 1}월`;
+
+  const curMonthRecords = records.filter(r => r.date.startsWith(curYM));
   const countFor = (major: string, mid: string) =>
-    records.filter(r => r.majorCategory === major && r.minorCategory === mid && r.date.startsWith(curYM)).length;
+    curMonthRecords.filter(r => r.majorCategory === major && r.minorCategory === mid).length;
+  const totalParticipants = curMonthRecords.reduce(
+    (s, r) => s + r.participantStudentIds.length + r.adultParticipants.length, 0
+  );
 
   const openAddSub = (major: string, mid: string) => {
     setAddSubTarget({ major, mid });
@@ -56,7 +53,6 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
     onSubCategoryAdded(entry);
     setAddSubTarget(null);
   };
-
   const removeSub = async () => {
     if (!removeTarget) return;
     const all = await readData<CouncilSubCategory>('councilSubCategories.json');
@@ -68,13 +64,21 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
   return (
     <>
       <div style={{ ...cardS, marginTop: 16, marginBottom: 16 }}>
-        <div onClick={() => setShowTaxonomy(v => !v)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', marginBottom: 12 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
-            <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>{showTaxonomy ? '소분류 관리' : '이번 달 네트워크 실적 (자동 집계)'}</span>
-            {!showTaxonomy && <span style={{ fontSize: 9.5, color: 'var(--text-muted)' }}>협의회를 등록하면 자동으로 세어집니다</span>}
+        {/* 헤더 */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div style={{ width: 36, height: 36, borderRadius: 10, background: 'var(--accent-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <BarChart3 size={18} color="var(--primary)" />
+            </div>
+            <div>
+              <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>사업 연도별 회의 통계</div>
+              <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 1 }}>최근 1년간 회의 현황을 확인할 수 있습니다.</div>
+            </div>
           </div>
-          <span style={{ fontSize: 9.5, color: 'var(--text-muted)' }}>{showTaxonomy ? '◂ 실적 현황 보기' : '소분류 관리 ▸'}</span>
+          <button onClick={() => setShowTaxonomy(v => !v)}
+            style={{ fontSize: 10, color: 'var(--text-muted)', background: 'none', border: '1px solid var(--border)', borderRadius: 6, padding: '4px 10px', cursor: 'pointer' }}>
+            {showTaxonomy ? '◂ 통계 보기' : '소분류 관리 ▸'}
+          </button>
         </div>
 
         {showTaxonomy ? (
@@ -128,14 +132,18 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
               <tr>
-                <th style={{ ...statTh, width: 70 }} rowSpan={2}>구분</th>
+                <th style={{ ...statTh, width: 110 }} rowSpan={2}>구분</th>
                 {COUNCIL_MAJOR_OPTIONS.map(major => (
-                  <th key={major} style={statTh} colSpan={COUNCIL_MIDDLE_OPTIONS[major].length}>{COUNCIL_MAJOR_LABELS[major]}</th>
+                  <th key={major} style={statTh} colSpan={COUNCIL_MIDDLE_OPTIONS[major].length}>
+                    {COUNCIL_MAJOR_LABELS[major]}
+                  </th>
                 ))}
+                <th style={{ ...statTh, width: 60 }} rowSpan={2}>인원수</th>
+                <th style={{ ...statTh, width: 60 }} rowSpan={2}>실적수</th>
               </tr>
               <tr>
                 {COUNCIL_MAJOR_OPTIONS.flatMap(major => COUNCIL_MIDDLE_OPTIONS[major].map(mid => (
-                  <th key={`${major}-${mid}`} style={statTh}>{mid}</th>
+                  <th key={`${major}-${mid}`} style={{ ...statTh, fontSize: 9 }}>{mid}</th>
                 )))}
               </tr>
             </thead>
@@ -145,36 +153,16 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
                 {COUNCIL_MAJOR_OPTIONS.flatMap(major => COUNCIL_MIDDLE_OPTIONS[major].map(mid => (
                   <td key={`${major}-${mid}`} style={statTd}>{countFor(major, mid)}</td>
                 )))}
+                <td style={{ ...statTd, fontWeight: 600, color: 'var(--primary)' }}>{totalParticipants}</td>
+                <td style={{ ...statTd, fontWeight: 600, color: 'var(--primary)' }}>{curMonthRecords.length}</td>
               </tr>
             </tbody>
           </table>
         )}
-
-        <div style={{ height: 1, background: 'var(--border)', margin: '18px 0 16px' }} />
-
-        <BlueBar title="네트워크 검색" />
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-          <LabelBox>기간</LabelBox>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: '0 1 320px' }}>
-            <CalendarPicker split value={periodRange} onChange={setPeriodRange} style={{ ...inputS, fontSize: 10 }} />
-          </div>
-          <div style={{ width: 284, flexShrink: 0 }} />
-          <LabelBox width={90}>네트워크 유형</LabelBox>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            {COUNCIL_MAJOR_OPTIONS.map(major => (
-              <CheckBtn key={major} active={typeFilter[major]} onClick={() => setTypeFilter(prev => ({ ...prev, [major]: !prev[major] }))}>
-                {COUNCIL_MAJOR_LABELS[major]}
-              </CheckBtn>
-            ))}
-          </div>
-          <div style={{ flex: 1 }} />
-          <ActionButton variant="primary" onClick={onSearch}><Search size={13} /> 조회</ActionButton>
-        </div>
       </div>
 
       <ConfirmDialog open={!!removeTarget} title="소분류 삭제"
-        message={`'${removeTarget?.label ?? ''}' 소분류를 삭제할까요?
-이미 등록된 협의회 기록에는 소분류 이름이 그대로 남습니다.`}
+        message={`'${removeTarget?.label ?? ''}' 소분류를 삭제할까요?\n이미 등록된 협의회 기록에는 소분류 이름이 그대로 남습니다.`}
         confirmLabel="삭제" confirmVariant="warning"
         onConfirm={removeSub} onCancel={() => setRemoveTarget(null)} />
 

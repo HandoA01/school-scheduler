@@ -3,13 +3,24 @@ import { readData, writeData, saveAttachment, openAttachment } from '../lib/stor
 import { auth } from '../firebase';
 import type { Student } from '../types';
 import PageTitle from '../components/ui/PageTitle';
-import { COUNCIL_MAJOR_OPTIONS, COUNCIL_MIDDLE_OPTIONS, COUNCIL_MAJOR_COLORS, COUNCIL_MIDDLE_SHORT, EMPTY_COUNCIL, isWelfare } from '../constants/program';
+import { COUNCIL_MAJOR_OPTIONS, COUNCIL_MAJOR_COLORS, COUNCIL_MAJOR_LABELS, COUNCIL_MIDDLE_OPTIONS, COUNCIL_MIDDLE_SHORT, EMPTY_COUNCIL, isWelfare } from '../constants/program';
 import type { CouncilRecord, CouncilSubCategory, ProgramFile, AdultParticipant, ProgramRecord } from '../constants/program';
-import { cardS, listTh, listTd, BlueBar, shortDate } from './councilPage/common';
+import { cardS, listTh, listTd } from './councilPage/common';
 import NetworkStatusCard from './councilPage/NetworkStatusCard';
 import CouncilFormCard from './councilPage/CouncilFormCard';
 import CouncilParticipantsPanel from './councilPage/CouncilParticipantsPanel';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
+import { Search, ListFilter } from 'lucide-react';
+
+const PAGE_SIZE = 10;
+const DOW = ['일', '월', '화', '수', '목', '금', '토'];
+const listDateFmt = (d: string) => {
+  const date = new Date(d.replace(/\./g, '-'));
+  if (isNaN(date.getTime())) return d;
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}.${m}.${day} (${DOW[date.getDay()]})`;
+};
 
 const blankCouncil = (): CouncilRecord => ({ id: `council-${Date.now()}`, ...EMPTY_COUNCIL() });
 
@@ -20,10 +31,10 @@ const CouncilPage: React.FC = () => {
   const [programs, setPrograms] = useState<ProgramRecord[]>([]);
   const [selected, setSelected] = useState<CouncilRecord>(blankCouncil);
 
-  const [periodRange, setPeriodRange] = useState('');
-  const [typeFilter, setTypeFilter] = useState<Record<string, boolean>>({ '교내': false, '교외': false, '공동': false });
-  const [appliedPeriod, setAppliedPeriod] = useState('');
-  const [appliedMajors, setAppliedMajors] = useState<string[]>([]);
+  const [tabFilter, setTabFilter] = useState('');
+  const [yearFilter, setYearFilter] = useState('');
+  const [searchText, setSearchText] = useState('');
+  const [listPage, setListPage] = useState(1);
 
   const [participantView, setParticipantView] = useState<'student' | 'adult'>('student');
   const [adultNameInput, setAdultNameInput] = useState('');
@@ -45,21 +56,30 @@ const CouncilPage: React.FC = () => {
   };
   useEffect(() => { load(); }, []);
 
+  const yearOptions = useMemo(() => {
+    const years = new Set(records.map(r => r.date.slice(0, 4)).filter(Boolean));
+    return Array.from(years).sort().reverse();
+  }, [records]);
+
   const filtered = useMemo(() => {
-    const [fromRaw, toRaw] = appliedPeriod.split('~').map(s => s.trim());
-    const from = fromRaw || '';
-    const to = toRaw || '';
     return records.filter(r => {
-      if (appliedMajors.length > 0 && !appliedMajors.includes(r.majorCategory)) return false;
-      if (from && r.date < from) return false;
-      if (to && r.date > to) return false;
+      if (tabFilter && r.majorCategory !== tabFilter) return false;
+      if (yearFilter && !r.date.startsWith(yearFilter)) return false;
+      if (searchText) {
+        const q = searchText.toLowerCase();
+        if (!r.topic.toLowerCase().includes(q) && !r.subCategory.toLowerCase().includes(q)) return false;
+      }
       return true;
     }).sort((a, b) => b.date.localeCompare(a.date));
-  }, [records, appliedMajors, appliedPeriod]);
+  }, [records, tabFilter, yearFilter, searchText]);
 
-  const runSearch = () => {
-    setAppliedPeriod(periodRange);
-    setAppliedMajors(COUNCIL_MAJOR_OPTIONS.filter(m => typeFilter[m]));
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(listPage, totalPages);
+  const pagedItems = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
+  const changeFilter = (setter: (v: any) => void, v: any) => {
+    setter(v);
+    setListPage(1);
   };
 
   const openEdit = (r: CouncilRecord) => { setSelected(r); setEditParticipants(false); };
@@ -113,7 +133,6 @@ const CouncilPage: React.FC = () => {
   };
   const removeFile = (id: string) => set('files', selected.files.filter(f => f.id !== id));
 
-  // 프로그램에서 만든 협의회(programId 있음)는 그 프로그램의 참여자 목록을 그대로 보여줌
   const linkedProgram = useMemo(() => programs.find(p => p.id === selected.programId) || null, [programs, selected.programId]);
   const activeStudentIds = linkedProgram ? linkedProgram.participantStudentIds : selected.participantStudentIds;
   const activeAdults = linkedProgram ? linkedProgram.adultParticipants : selected.adultParticipants;
@@ -131,12 +150,12 @@ const CouncilPage: React.FC = () => {
   const participants = useMemo(() => students.filter(s => activeStudentIds.includes(s.id)), [students, activeStudentIds]);
   const welfareCnt = participants.filter(s => isWelfare(s)).length;
   const regularCnt = participants.length - welfareCnt;
+
   const addParticipant = (id: string) => {
     if (linkedProgram) updateProgramParticipants({ participantStudentIds: [...activeStudentIds, id] });
     else set('participantStudentIds', [...activeStudentIds, id]);
   };
   const removeParticipant = (id: string) => {
-    // 프로그램에 연결된 협의회는 바로 저장되므로, 되돌릴 수 없는 삭제 전에 한 번 확인한다
     if (linkedProgram) {
       setConfirmAction({ message: '정말 삭제하시겠습니까?', run: () => updateProgramParticipants({ participantStudentIds: activeStudentIds.filter(x => x !== id) }) });
     } else set('participantStudentIds', activeStudentIds.filter(x => x !== id));
@@ -167,45 +186,93 @@ const CouncilPage: React.FC = () => {
         records={records} subCategories={subCategories}
         onSubCategoryAdded={entry => setSubCategories(prev => [...prev, entry])}
         onSubCategoryRemoved={id => setSubCategories(prev => prev.filter(s => s.id !== id))}
-        periodRange={periodRange} setPeriodRange={setPeriodRange}
-        typeFilter={typeFilter} setTypeFilter={setTypeFilter}
-        onSearch={runSearch}
       />
 
-      {/* 하단: 검색조회목록 / 네트워크목록 / 참여자목록 */}
       <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
+        {/* 회의 목록 카드 */}
         <div style={{ ...cardS, flex: 1, minWidth: 0 }}>
-          <BlueBar title="검색 조회 목록" />
+          {/* 헤더 + 탭 */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <ListFilter size={15} color="var(--primary)" />
+              <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>회의 목록</span>
+            </div>
+            <div style={{ display: 'flex', gap: 5 }}>
+              {(['', ...COUNCIL_MAJOR_OPTIONS] as const).map(m => {
+                const label = m === '' ? '전체' : COUNCIL_MAJOR_LABELS[m];
+                const active = tabFilter === m;
+                return (
+                  <button key={m} onClick={() => changeFilter(setTabFilter, m)}
+                    style={{ padding: '4px 10px', borderRadius: 20, fontSize: 10.5, fontWeight: 600, cursor: 'pointer', border: 'none', background: active ? 'var(--primary)' : 'var(--surface-th)', color: active ? 'white' : 'var(--text-muted)' }}>
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 필터 행 */}
+          <div style={{ display: 'flex', gap: 7, marginBottom: 12, alignItems: 'center' }}>
+            <select value={yearFilter} onChange={e => changeFilter(setYearFilter, e.target.value)}
+              style={{ padding: '6px 10px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 10.5, background: 'var(--surface)', color: 'var(--text)', outline: 'none' }}>
+              <option value="">전체 연도</option>
+              {yearOptions.map(y => <option key={y} value={y}>{y}년</option>)}
+            </select>
+            <div style={{ position: 'relative', flex: 1 }}>
+              <Search size={11} color="var(--text-muted)" style={{ position: 'absolute', left: 9, top: '50%', transform: 'translateY(-50%)' }} />
+              <input value={searchText} onChange={e => changeFilter(setSearchText, e.target.value)}
+                placeholder="회의명을 검색하세요..."
+                style={{ width: '100%', padding: '6px 10px 6px 28px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 10.5, outline: 'none', boxSizing: 'border-box', background: 'var(--surface)' }} />
+            </div>
+          </div>
+
+          {/* 테이블 */}
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
               <colgroup>
-                <col style={{ width: 93 }} /><col style={{ width: 81 }} /><col style={{ width: 81 }} /><col style={{ width: 105 }} /><col />
+                <col style={{ width: 32 }} />
+                <col style={{ width: 108 }} />
+                <col style={{ width: 54 }} />
+                <col style={{ width: 54 }} />
+                <col style={{ width: 72 }} />
+                <col />
               </colgroup>
               <thead>
                 <tr>
-                  <th style={listTh}>날짜</th><th style={listTh}>대분류</th><th style={listTh}>중분류</th><th style={listTh}>소분류</th><th style={listTh}>회의 주제</th>
+                  <th style={listTh}>번호</th>
+                  <th style={listTh}>날짜</th>
+                  <th style={listTh}>대분류</th>
+                  <th style={listTh}>중분류</th>
+                  <th style={listTh}>소분류</th>
+                  <th style={{ ...listTh, textAlign: 'left' }}>주제</th>
                 </tr>
               </thead>
               <tbody>
-                {filtered.length === 0 ? (
-                  <tr><td colSpan={5} style={{ ...listTd, padding: '20px 0', color: 'var(--text-muted)' }}>등록된 협의회가 없습니다.</td></tr>
+                {pagedItems.length === 0 ? (
+                  <tr><td colSpan={6} style={{ ...listTd, padding: '20px 0', color: 'var(--text-muted)' }}>등록된 협의회가 없습니다.</td></tr>
                 ) : (
-                  filtered.map(r => {
-                    const majorColor = COUNCIL_MAJOR_COLORS[r.majorCategory] ?? { bg: 'var(--gray-100)', color: 'var(--text-muted)' };
+                  pagedItems.map((r, idx) => {
+                    const globalNum = filtered.length - ((safePage - 1) * PAGE_SIZE + idx);
+                    const majorColor = COUNCIL_MAJOR_COLORS[r.majorCategory];
                     return (
                       <tr key={r.id} onClick={() => openEdit(r)} style={{ cursor: 'pointer', background: selected.id === r.id ? '#F5F8FF' : undefined }}>
-                        <td style={listTd}>{shortDate(r.date)}</td>
+                        <td style={{ ...listTd, color: 'var(--text-muted)', fontSize: 9 }}>{globalNum}</td>
+                        <td style={{ ...listTd, fontSize: 9 }}>{listDateFmt(r.date)}</td>
                         <td style={listTd}>
-                          <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 10, fontSize: 9, fontWeight: 600, background: majorColor.color, color: 'var(--on-primary)' }}>{r.majorCategory}</span>
-                        </td>
-                        <td style={listTd}>
-                          {r.minorCategory && (
-                            <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 10, fontSize: 9, fontWeight: 600, background: 'var(--surface)', border: `1px solid ${majorColor.color}`, color: majorColor.color }}>
-                              {COUNCIL_MIDDLE_SHORT[r.minorCategory] ?? r.minorCategory}
+                          {r.majorCategory && majorColor && (
+                            <span style={{ display: 'inline-block', padding: '2px 7px', borderRadius: 10, fontSize: 9, fontWeight: 700, background: majorColor.color, color: 'white' }}>
+                              {r.majorCategory}
                             </span>
                           )}
                         </td>
-                        <td style={listTd}>{r.subCategory}</td>
+                        <td style={{ ...listTd, fontSize: 9 }}>{COUNCIL_MIDDLE_SHORT[r.minorCategory] ?? (r.minorCategory || '—')}</td>
+                        <td style={listTd}>
+                          {r.subCategory && majorColor && (
+                            <span style={{ display: 'inline-block', padding: '1px 6px', borderRadius: 10, fontSize: 9, border: `1px solid ${majorColor.color}`, color: majorColor.color }}>
+                              {r.subCategory}
+                            </span>
+                          )}
+                        </td>
                         <td style={{ ...listTd, textAlign: 'left' }}>{r.topic}</td>
                       </tr>
                     );
@@ -214,16 +281,41 @@ const CouncilPage: React.FC = () => {
               </tbody>
             </table>
           </div>
+
+          {/* 페이지네이션 */}
+          {totalPages > 1 && (
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 4, marginTop: 12 }}>
+              <button onClick={() => setListPage(p => Math.max(1, p - 1))} disabled={safePage === 1}
+                style={{ padding: '4px 10px', border: '1px solid var(--border)', borderRadius: 6, fontSize: 11, cursor: safePage === 1 ? 'default' : 'pointer', background: 'var(--surface)', color: safePage === 1 ? 'var(--text-muted)' : 'var(--text)' }}>
+                &lt;
+              </button>
+              {(() => {
+                const start = Math.max(1, Math.min(safePage - 2, totalPages - 4));
+                return Array.from({ length: Math.min(5, totalPages) }, (_, i) => start + i).map(p => (
+                  <button key={p} onClick={() => setListPage(p)}
+                    style={{ padding: '4px 10px', border: '1px solid var(--border)', borderRadius: 6, fontSize: 11, cursor: 'pointer', fontWeight: safePage === p ? 700 : 400, background: safePage === p ? 'var(--primary)' : 'var(--surface)', color: safePage === p ? 'white' : 'var(--text)' }}>
+                    {p}
+                  </button>
+                ));
+              })()}
+              <button onClick={() => setListPage(p => Math.min(totalPages, p + 1))} disabled={safePage === totalPages}
+                style={{ padding: '4px 10px', border: '1px solid var(--border)', borderRadius: 6, fontSize: 11, cursor: safePage === totalPages ? 'default' : 'pointer', background: 'var(--surface)', color: safePage === totalPages ? 'var(--text-muted)' : 'var(--text)' }}>
+                &gt;
+              </button>
+            </div>
+          )}
         </div>
 
         <CouncilFormCard
           selected={selected} subCategories={subCategories} set={set}
           changeMajor={changeMajor} changeMiddle={changeMiddle} toggleResult={toggleResult}
           onFilesAdded={handleFiles} removeFile={removeFile} onOpenFile={openAttachment}
+          onReset={() => setSelected(blankCouncil())}
+          onSave={handleSave} onDelete={handleDelete}
+          isExisting={isExisting} showSaveDelete={showSaveDelete}
         />
 
         <CouncilParticipantsPanel
-          showSaveDelete={showSaveDelete} isExisting={isExisting} onSave={handleSave} onDelete={handleDelete}
           welfareCnt={welfareCnt} regularCnt={regularCnt} participants={participants}
           editParticipants={editParticipants} onToggleEditParticipants={() => setEditParticipants(p => !p)}
           participantView={participantView} onToggleParticipantView={() => setParticipantView(v => v === 'adult' ? 'student' : 'adult')}
