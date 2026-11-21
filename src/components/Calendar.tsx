@@ -17,6 +17,10 @@ interface CalendarProps {
   onOpenSchoolCalendar?: () => void;
 }
 
+// 괄호, 띄어쓰기, 점 모양, "연휴"를 빼고 비교한다
+const eventKey = (t: string) => t.replace(/\(.*?\)|\s|[·‧・.]|연휴/g, '');
+const sameEvent = (a: string, b: string) => eventKey(a) === eventKey(b);
+
 const MAX_TODOS = 3; // 칸에 보여줄 할 일 수 (넘치면 +N)
 
 const categoryColors = {
@@ -107,9 +111,12 @@ export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate, 
             const tod      = current && isToday(day);
             const col      = di === 0 ? 'day-sun' : di === 6 ? 'day-sat' : '';
             const hasAny   = counts.counseling > 0 || counts.meeting > 0 || counts.donation > 0;
-            // 나이스 일정 + 올린 학사일정 (같은 이름은 하나만)
+            // 나이스 일정 + 올린 학사일정. 올린 것 중 나이스에 이미 있는 행사("설날(연휴)" ↔ "설날")는 뺀다
+            const neisDay = current ? schoolEvents.filter(e => e.date === ds) : [];
             const dayEvents = current
-              ? [...schoolEvents, ...uploadedEvents].filter((e, i, all) => e.date === ds && all.findIndex(o => o.date === ds && o.title === e.title) === i)
+              ? [...neisDay, ...uploadedEvents
+                  .filter(e => e.date === ds && !neisDay.some(n => sameEvent(n.title, e.title)))
+                  .map(e => ({ ...e, title: e.grades?.length ? `${e.grades.join('·')}학년 ${e.title}` : e.title }))]
               : [];
             const dayTodos  = current ? todos.filter(t => t.date === ds) : [];
             const holiday   = dayEvents.some(e => e.holiday);
@@ -121,8 +128,8 @@ export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate, 
                 onClick={() => current && onSelectDate(ds)}
               >
                 <span className="day-number">{day}</span>
-                {dayEvents.map(e => (
-                  <span key={e.title} className={`day-school-event ${e.holiday ? 'holiday' : ''}`} title={e.title}>{e.title}</span>
+                {dayEvents.map((e, ei) => (
+                  <span key={ei} className={`day-school-event ${e.holiday ? 'holiday' : ''}`} title={e.title}>{e.title}</span>
                 ))}
                 {dayTodos.slice(0, MAX_TODOS).map(t => (
                   <span key={t.id} className={`day-todo ${t.done ? 'done' : ''}`} title={t.memo || t.title}

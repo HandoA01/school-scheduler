@@ -48,6 +48,7 @@ export interface SchoolCalendarEvent {
   date: string;      // YYYY-MM-DD
   title: string;
   holiday: boolean;  // 쉬는 날(빨간 날)
+  grades?: number[]; // 해당 학년 (비어 있으면 전체)
 }
 
 // 나이스 학교 연결 (schoolLink.json, 사용자별 1개)

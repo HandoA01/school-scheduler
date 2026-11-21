@@ -7,6 +7,7 @@ export interface Extracted {
   sep: string;          // 셀을 이을 때 쓸 구분자 (OCR은 단어 단위라 ' ')
   previews: string[];   // 원본 미리보기 이미지 (사진, PDF 페이지)
   ocr: boolean;
+  grid: boolean;        // true면 셀의 x가 표의 열 번호(×100)라 원본을 표로 다시 그릴 수 있다 (한글, 엑셀, 워드)
 }
 
 type Progress = (msg: string) => void;
@@ -18,7 +19,7 @@ export const ACCEPT = '.xlsx,.xls,.csv,.hwp,.hwpx,.docx,.pdf,' + IMAGE.map(e => 
 export async function extractFile(file: File, onProgress: Progress): Promise<Extracted> {
   const e = ext(file.name);
   const buf = new Uint8Array(await file.arrayBuffer());
-  const plain = (rows: Row[]): Extracted => ({ rows, sep: ' | ', previews: [], ocr: false });
+  const plain = (rows: Row[]): Extracted => ({ rows, sep: ' | ', previews: [], ocr: false, grid: true });
 
   if (['xlsx', 'xls', 'csv'].includes(e)) return plain(await excelRows(buf));
   if (e === 'hwp') return plain(await hwpRows(buf));
@@ -31,7 +32,7 @@ export async function extractFile(file: File, onProgress: Progress): Promise<Ext
   if (e === 'pdf') return pdfRows(buf, onProgress);
   if (IMAGE.includes(e)) {
     const url = URL.createObjectURL(file);
-    return { rows: await ocrImage(url, onProgress), sep: ' ', previews: [url], ocr: true };
+    return { rows: await ocrImage(url, onProgress), sep: ' ', previews: [url], ocr: true, grid: false };
   }
   if (e === 'doc' || e === 'hwt') throw new Error('이 형식은 읽을 수 없어요. 한글이나 워드에서 PDF로 저장해서 올려 주세요.');
   throw new Error('엑셀, 한글, 워드, PDF, 사진 파일만 올릴 수 있어요.');
@@ -43,13 +44,19 @@ async function excelRows(buf: Uint8Array): Promise<Row[]> {
   const wb = XLSX.read(buf, { type: 'array', cellDates: true });
   const rows: Row[] = [];
   for (const name of wb.SheetNames) {
-    const aoa = XLSX.utils.sheet_to_json<unknown[]>(wb.Sheets[name], { header: 1, raw: true, defval: '' });
-    for (const r of aoa) {
+    const ws = wb.Sheets[name];
+    const spans = new Map<string, number>(); // 병합된 칸 너비 (행,열 → 칸 수)
+    for (const m of ws['!merges'] ?? []) spans.set(`${m.s.r},${m.s.c}`, m.e.c - m.s.c + 1);
+    const aoa = XLSX.utils.sheet_to_json<unknown[]>(ws, { header: 1, raw: true, defval: '', blankrows: true });
+    const r0 = XLSX.utils.decode_range(ws['!ref'] ?? 'A1').s;
+    rows.push([]); // 시트마다 따로 읽는다
+    aoa.forEach((r, ri) => {
       rows.push(r.map((v, i) => ({
         text: v instanceof Date ? `${v.getFullYear()}.${v.getMonth() + 1}.${v.getDate()}` : String(v ?? ''),
         x: i * 100,
+        span: spans.get(`${ri + r0.r},${i + r0.c}`) ?? 1,
       })));
-    }
+    });
   }
   return rows;
 }
@@ -89,20 +96,37 @@ export function markupRows(xml: string, tags: Tags): Row[] {
   const is = (name: string, pattern: string) => new RegExp(`^(?:${pattern})$`).test(name);
   const rows: Row[] = [];
   let depth = 0, inT = 0, para = '', row: Cell[] = [], cell = '';
+  let col = 0, span = 1, nextCol = 0;  // 칸의 실제 열 번호와 병합 너비 (hwpx: cellAddr/cellSpan, html: colspan)
   let m: RegExpExecArray | null;
   while ((m = re.exec(xml))) {
-    const [, close, name, selfClose, text] = m;
+    const [whole, close, name, selfClose, text] = m;
     if (text !== undefined) {
       if (tags.t && !inT) continue;
       const t = decodeEntities(text);
       if (depth > 0) cell += t; else para += t;
       continue;
     }
+    if (depth === 1 && !name) {
+      const addr = whole.match(/cellAddr[^>]*colAddr="(\d+)"/);
+      if (addr) col = +addr[1];
+      const cs = whole.match(/cellSpan[^>]*colSpan="(\d+)"/);
+      if (cs) span = +cs[1];
+      continue;
+    }
     if (!name || selfClose) continue;
     if (tags.t && is(name, tags.t)) { inT += close ? -1 : 1; continue; }
-    if (is(name, tags.tbl)) { depth += close ? -1 : 1; continue; }
-    if (depth === 1 && is(name, tags.tr) && close) { rows.push(row); row = []; continue; }
-    if (depth === 1 && is(name, tags.tc) && close) { row.push({ text: cell.trim(), x: row.length * 100 }); cell = ''; continue; }
+    if (is(name, tags.tbl)) {
+      depth += close ? -1 : 1;
+      if ((!close && depth === 1) || (close && depth === 0)) rows.push([]); // 표마다 따로 읽는다
+      continue;
+    }
+    if (depth === 1 && is(name, tags.tr)) { if (close) { rows.push(row); row = []; } nextCol = 0; continue; }
+    if (depth === 1 && is(name, tags.tc)) {
+      if (!close) { col = nextCol; span = +(whole.match(/colspan="(\d+)"/i)?.[1] ?? 1); continue; }
+      row.push({ text: cell.trim(), x: col * 100, span });
+      nextCol = col + span; cell = '';
+      continue;
+    }
     if (is(name, tags.p) && close) {
       if (depth > 0) cell += ' ';
       else { if (para.trim()) rows.push([{ text: para.trim(), x: 0 }]); para = ''; }
@@ -143,16 +167,18 @@ function hwpText(d: Uint8Array): string {
 function hwpSectionRows(d: Uint8Array): Row[] {
   const dv = new DataView(d.buffer, d.byteOffset, d.byteLength);
   const rows: Row[] = [];
-  let table: { level: number; sizes: number[]; cells: { row: number; col: number; text: string }[] } | null = null;
+  let table: { level: number; sizes: number[]; cells: { row: number; col: number; span: number; text: string }[] } | null = null;
 
   const flush = () => {
     if (!table) return;
     const byRow = new Map<number, Cell[]>();
     for (const c of table.cells) {
       if (!byRow.has(c.row)) byRow.set(c.row, []);
-      byRow.get(c.row)!.push({ text: c.text, x: c.col * 100 });
+      byRow.get(c.row)!.push({ text: c.text, x: c.col * 100, span: c.span });
     }
-    [...byRow.keys()].sort((a, b) => a - b).forEach(k => rows.push(byRow.get(k)!));
+    rows.push([]); // 표마다 따로 읽는다
+    [...byRow.keys()].sort((a, b) => a - b).forEach(k => rows.push(byRow.get(k)!.sort((a, b) => a.x - b.x)));
+    rows.push([]);
     table = null;
   };
 
@@ -172,10 +198,16 @@ function hwpSectionRows(d: Uint8Array): Row[] {
       const sizes = Array.from({ length: n }, (_, i) => (18 + i * 2 + 2 <= rec.length ? rv.getUint16(18 + i * 2, true) : 0));
       table = { level, sizes, cells: [] };
     } else if (tag === TAG_LIST_HEADER && table && level === table.level) {
-      // 셀은 행 순서대로 나온다. 행마다 셀 수(sizes)로 몇 번째 행·칸인지 센다
-      let idx = table.cells.length, r = 0;
-      while (r < table.sizes.length && idx >= table.sizes[r]) idx -= table.sizes[r++];
-      table.cells.push({ row: r, col: idx, text: '' });
+      // 셀 레코드: 문단 수(4) 속성(4) 다음에 열 주소, 행 주소, 열 병합 수 (hwp-rs Cell 참고).
+      // 짧으면 행마다 셀 수(sizes)로 몇 번째 행·칸인지 센다
+      if (rec.length >= 14) {
+        const rv = new DataView(rec.buffer, rec.byteOffset, rec.byteLength);
+        table.cells.push({ col: rv.getUint16(8, true), row: rv.getUint16(10, true), span: rv.getUint16(12, true) || 1, text: '' });
+      } else {
+        let idx = table.cells.length, r = 0;
+        while (r < table.sizes.length && idx >= table.sizes[r]) idx -= table.sizes[r++];
+        table.cells.push({ row: r, col: idx, span: 1, text: '' });
+      }
     } else if (tag === TAG_PARA_TEXT) {
       const text = hwpText(rec);
       if (!text) continue;
@@ -230,9 +262,9 @@ async function pdfRows(buf: Uint8Array, onProgress: Progress): Promise<Extracted
     for (let i = 0; i < canvases.length; i++) {
       ocrRows.push(...await ocrCanvas(canvases[i], m => onProgress(`${i + 1}/${canvases.length}쪽 ${m}`)));
     }
-    return { rows: ocrRows, sep: ' ', previews, ocr: true };
+    return { rows: ocrRows, sep: ' ', previews, ocr: true, grid: false };
   }
-  return { rows, sep: ' | ', previews, ocr: false };
+  return { rows, sep: ' | ', previews, ocr: false, grid: false };
 }
 
 // 가까운 글 조각을 한 칸으로 합친다. 한글 OCR은 글자마다 따로 나오는 경우가 많고,

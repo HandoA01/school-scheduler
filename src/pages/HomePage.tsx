@@ -149,7 +149,7 @@ export const HomePage: React.FC<{ userId: string; schoolName: string; teacherNam
             { id: 'meal',   node: <MealPanel link={school.link} date={selectedDate} /> },
           ]} />
           {calendarUploadOpen && (
-            <SchoolCalendarModal userId={userId} events={uploaded} onSaved={setUploaded} onClose={() => setCalendarUploadOpen(false)} />
+            <SchoolCalendarModal userId={userId} schoolName={schoolName} events={uploaded} onSaved={setUploaded} onClose={() => setCalendarUploadOpen(false)} />
           )}
           {editingTodo && <TodoModal key={editingTodo.id} todo={editingTodo} onClose={() => setEditingTodo(null)} />}
         </div>

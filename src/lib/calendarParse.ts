@@ -7,16 +7,16 @@
 // - 월별 블록이 가로로 여러 개인 양식: 한 줄에 "3월 4월 5월 6월" 머리가 있으면 그 위치로 칸을 나눠 따로 읽음
 // - 달력형 표: 날짜 숫자 줄 바로 아래 줄에 행사 이름이 같은 칸에 있는 경우
 
-export interface Cell { text: string; x: number }
-export type Row = Cell[];
-export interface ParsedEvent { date: string; title: string; holiday: boolean }
+export interface Cell { text: string; x: number; span?: number }
+export type Row = Cell[];   // 빈 줄([])은 표·시트가 바뀌는 자리: 앞의 월 정보를 잊는다
+export interface ParsedEvent { date: string; title: string; holiday: boolean; grades: number[] }
 
 const WD = '[월화수목금토일]';
-const HOLIDAY = /방학|휴업|공휴|대체|휴일|설날|설연휴|추석|성탄|기독탄신|개천|한글날|광복|현충|어린이날|신정|1월\s*1일|3[·.]?1절|삼일절|석가|부처|노동절|근로자|(?:지방|대통령|국회의원|총)선거/;
+const HOLIDAY = /방학(?!식)|휴업|공휴|대체|휴일|설날|설연휴|추석|성탄|기독탄신|개천|한글날|광복|현충|어린이날|신정|1월\s*1일|3\s*[·.‧・]?\s*1절|삼일절|석가|부처|노동절|근로자|(?:지방|대통령|국회의원|총)선거/;
 // 셀 하나가 월 머리인지: "3월", "3월 (21일)", "2027년 1월 (0일)"
 const MONTH_HEAD = /^(?:(20\d{2})\s*년\s*)?(\d{1,2})\s*월(?:\s*\(.*\))?$/;
 // 연·월·일이 다 있거나 월·일이 있는 날짜: 2026.3.2. / 2026-03-02 / 3.2.(월) / 3월 2일(월)
-const DATE = new RegExp(String.raw`(?:(20\d{2})\s*(?:년|[.\-/])\s*)?(\d{1,2})\s*(?:월\s*|[./]\s*(?=\d))(\d{1,2})\s*(?:일|\.)?(?:\s*\(\s*${WD}\s*\))?`, 'y');
+const DATE = new RegExp(String.raw`(?:(20\d{2})\s*(?:년|[.\-/])\s*)?(\d{1,2})(?:\s*월\s*|[./]\s*(?=\d))(\d{1,2})\s*(?:일|\.)?(?:\s*\(\s*${WD}\s*\))?`, 'y');
 // 일만 있는 날짜 (월은 앞에서 정해진 것): 2 / 2일 / 2(월)
 const DAY = new RegExp(String.raw`(\d{1,2})(?:\s*일)?(?:\s*\(\s*${WD}\s*\))?(?=[\s|,~∼～\-–]|$)`, 'y');
 const RANGE_SEP = /\s*[~∼～\-–]\s*/y;
@@ -24,7 +24,7 @@ const RANGE_SEP = /\s*[~∼～\-–]\s*/y;
 const pad = (n: number) => String(n).padStart(2, '0');
 const isDigitsOnly = (s: string) => /^[\d\s.,|()~\-]*$/.test(s);
 // 행사 이름이라면 한글이 두 글자 이상 있다 (달력 숫자 줄, 표 테두리를 잘못 읽은 글자 등을 거른다). 예외: "3·1절"
-const looksLikeTitle = (s: string) => (s.match(/[가-힣]/g) ?? []).length >= 2 || /^[\d·.\s]+절$/.test(s);
+const looksLikeTitle = (s: string) => (s.match(/[가-힣]/g) ?? []).length >= 2 || /^[\d·.‧・\s]+절$/.test(s);
 const clean = (s: string) => s
   .replace(new RegExp(String.raw`^\s*\(\s*${WD}\s*\)`), '')   // 앞에 남은 요일
   .replace(/\s*\|\s*/g, ', ')
@@ -32,18 +32,44 @@ const clean = (s: string) => s
   .replace(/\s{2,}/g, ' ')
   .trim();
 
+// 행사 이름 앞에 붙은 날짜 목록 (뒤가 교시·학년이면 날짜가 아니다: "5,6교시", "2,3학년")
+const DAY_LIST = /^(\d{1,2}(?:\s*[,.]\s*\d{1,2}){1,})\s*(?!교시|학년|차|시|반)([가-힣].*)$/;
+
+// "2,3학년1차 지필평가" → 학년 [2,3], 이름 "1차 지필평가". 학년 언급이 여러 곳이면 이름은 그대로 두고 학년만 모은다
+const GRADE = /((?:\d\s*[,·.~]\s*)*\d)\s*학년/g;
+export function splitGrades(title: string): { title: string; grades: number[] } {
+  const found = [...title.matchAll(GRADE)];
+  const set = new Set<number>();
+  for (const m of found) {
+    const nums = m[1].split(/[,·.~]/).map(s => +s.trim());
+    if (m[1].includes('~') && nums.length === 2) for (let g = nums[0]; g <= nums[1]; g++) set.add(g);
+    else nums.forEach(n => set.add(n));
+  }
+  const grades = [...set].filter(g => g >= 1 && g <= 6).sort();
+  if (found.length === 1 && found[0].index === 0) {
+    const rest = title.slice(found[0][0].length).trim();
+    if (rest.match(/[가-힣]/)) return { title: rest, grades };
+  }
+  return { title, grades };
+}
+
 interface Ctx { month: number | null; year: number | null }
 
 interface Token { start: number; end: number; from: [number | null, number, number]; to?: [number | null, number, number] }
 
-export function parseRows(rows: Row[], schoolYear: number, sep = ' | '): ParsedEvent[] {
+export function parseRows(rows: Row[], fallbackYear: number, sep = ' | '): ParsedEvent[] {
   const out: ParsedEvent[] = [];
+  // 파일에 "2026학년도"가 있으면 그 학년도를 쓴다. 학년도(3월~다음 해 2월) 밖의 날짜는 버린다 (예: 제목의 "2025.10.14. 수정")
+  const yearText = rows.flat().map(c => c.text).join(' ').match(/(20\d{2})\s*학년도/);
+  const schoolYear = yearText ? +yearText[1] : fallbackYear;
+  const from = `${schoolYear}-03-01`, to = `${schoolYear + 1}-02-31`;
   const yearOf = (explicit: number | null, month: number) => explicit ?? (month >= 3 ? schoolYear : schoolYear + 1);
 
-  const push = (y: number, m: number, d: number, title: string) => {
+  const push = (y: number, m: number, d: number, rawTitle: string) => {
     const dt = new Date(y, m - 1, d);
     if (dt.getMonth() !== m - 1 || dt.getDate() !== d) return; // 없는 날짜
-    out.push({ date: `${y}-${pad(m)}-${pad(d)}`, title, holiday: HOLIDAY.test(title) });
+    const { title, grades } = splitGrades(rawTitle);
+    out.push({ date: `${y}-${pad(m)}-${pad(d)}`, title, holiday: HOLIDAY.test(title), grades });
   };
 
   // 날짜 토큰 하나를 pos 위치에서 읽는다. dayOk면 "일만 있는" 날짜도 허용
@@ -56,7 +82,7 @@ export function parseRows(rows: Row[], schoolYear: number, sep = ' | '): ParsedE
     const d = DAY.exec(text);
     if (!d || +d[1] < 1 || +d[1] > 31) return null;
     // "5,6,7교시", "1학년" 같은 숫자는 날짜가 아니다
-    if (/^\s*(교시|학년|차|시|반|명|개|회|주|번|,\s*\d)/.test(text.slice(DAY.lastIndex))) return null;
+    if (/^\s*(교시|학년|차|시|반|명|개|회|주|번|,\s*\d|[~∼～\-]\s*\d+\s*(교시|학년|차|시))/.test(text.slice(DAY.lastIndex))) return null;
     return { end: DAY.lastIndex, v: [ctx.year, ctx.month, +d[1]] };
   };
 
@@ -70,6 +96,7 @@ export function parseRows(rows: Row[], schoolYear: number, sep = ' | '): ParsedE
       // 일만 있는 날짜는 덩어리 맨 앞이나 칸(|) 바로 뒤에서만 인정 (제목 속 숫자 오인 방지)
       const atCellStart = /^\s*$/.test(text.slice(0, i)) || /\|\s*$/.test(text.slice(0, i));
       if (i > 0 && /[\d]/.test(text[i - 1])) continue;
+      if (/\d\s*[,.]\s*$/.test(text.slice(Math.max(0, i - 4), i))) continue; // "3,10.17.24" 같은 숫자 목록의 중간
       const a = readDate(text, i, ctx, atCellStart);
       if (!a) continue;
       const tok: Token = { start: i, end: a.end, from: a.v };
@@ -90,6 +117,12 @@ export function parseRows(rows: Row[], schoolYear: number, sep = ' | '): ParsedE
       if (!title || !looksLikeTitle(title)) return;
       const [fy, fm, fd] = t.from;
       const sy = yearOf(fy, fm);
+      // "5 | 3,10,17,24,31 스포츠": 앞 숫자는 횟수, 행사 이름 앞의 날짜 목록이 실제 날짜
+      const list = title.match(DAY_LIST);
+      if (list && !t.to) {
+        list[1].split(/[,.]/).map(Number).forEach(d => push(sy, fm, d, list[2]));
+        return;
+      }
       if (!t.to) { push(sy, fm, fd, title); return; }
       let [ty, tm, td] = t.to;
       if (tm === fm && td < fd) tm = fm === 12 ? 1 : fm + 1; // "29-1" → 다음 달 1일
@@ -110,6 +143,7 @@ export function parseRows(rows: Row[], schoolYear: number, sep = ' | '): ParsedE
   let dayRow: Map<number, number> | null = null;           // 달력형 표의 날짜 숫자 줄 (x → 일)
 
   for (const rawRow of rows) {
+    if (!rawRow.length) { columns = null; single.month = null; single.year = null; dayRow = null; continue; }
     const row = rawRow.map(c => ({ ...c, text: c.text.replace(/\s+/g, ' ').trim() })).filter(c => c.text);
     if (!row.length) continue;
 
@@ -183,7 +217,7 @@ export function parseRows(rows: Row[], schoolYear: number, sep = ' | '): ParsedE
 
   // 같은 날 같은 행사는 하나만
   const seen = new Set<string>();
-  return out.filter(e => {
+  return out.filter(e => e.date >= from && e.date <= to).filter(e => {
     const k = `${e.date}|${e.title}`;
     if (seen.has(k)) return false;
     seen.add(k);
