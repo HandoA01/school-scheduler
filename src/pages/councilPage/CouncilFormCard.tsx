@@ -8,7 +8,6 @@ import RichTextEditor from '../../components/ui/RichTextEditor';
 import RemoveButton from '../../components/ui/RemoveButton';
 import {
   COUNCIL_MAJOR_OPTIONS, COUNCIL_MAJOR_LABELS, COUNCIL_MIDDLE_OPTIONS,
-  COUNCIL_METHOD_OPTIONS, COUNCIL_MEETING_TYPE_OPTIONS, COUNCIL_RESULT_OPTIONS,
 } from '../../constants/program';
 import type { CouncilRecord, CouncilSubCategory } from '../../constants/program';
 import { cardS } from './common';
@@ -36,7 +35,7 @@ interface CouncilFormCardProps {
   set: <K extends keyof CouncilRecord>(key: K, value: CouncilRecord[K]) => void;
   changeMajor: (major: string) => void;
   changeMiddle: (mid: string) => void;
-  toggleResult: (opt: string) => void;
+  toggleResult?: (opt: string) => void;
   onFilesAdded: (fileList: FileList | null) => void;
   removeFile: (id: string) => void;
   onOpenFile: (storedPath: string) => void;
@@ -51,7 +50,7 @@ const CouncilFormCard: React.FC<CouncilFormCardProps> = ({
   selected, subCategories, set, changeMajor, changeMiddle, toggleResult,
   onFilesAdded, removeFile, onOpenFile, onReset, onSave, onDelete, isExisting, showSaveDelete,
 }) => (
-  <div style={{ ...cardS, flex: 1.6, minWidth: 0 }}>
+  <div style={{ ...cardS, flex: 1, minWidth: 0 }}>
     {/* 브레드크럼 + 액션 버튼 */}
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 10, color: 'var(--text-muted)' }}>
@@ -145,31 +144,6 @@ const CouncilFormCard: React.FC<CouncilFormCardProps> = ({
               style={{ flex: 1, border: 'none', outline: 'none', fontSize: 11, background: 'transparent', fontFamily: 'inherit', color: 'var(--text)' }} />
           </div>
         </div>
-        {/* 소분류 */}
-        <div>
-          <label style={labelS}>소분류</label>
-          <select value={selected.subCategory} onChange={e => set('subCategory', e.target.value)} style={fieldInputS}>
-            <option value="">소분류 선택</option>
-            {subCategories.filter(s => s.majorCategory === selected.majorCategory && s.middleCategory === selected.minorCategory).map(s => (
-              <option key={s.id} value={s.label}>{s.label}</option>
-            ))}
-          </select>
-        </div>
-        {/* 회의방식 */}
-        <div>
-          <label style={labelS}>회의방식</label>
-          <div style={{ display: 'flex', gap: 5 }}>
-            <select value={selected.method} onChange={e => set('method', e.target.value)} style={{ ...fieldInputS, flex: 1 }}>
-              {COUNCIL_METHOD_OPTIONS.map(o => <option key={o}>{o}</option>)}
-            </select>
-            {COUNCIL_MEETING_TYPE_OPTIONS.length > 0 && (
-              <select value={selected.meetingType} onChange={e => set('meetingType', e.target.value)} style={{ ...fieldInputS, flex: 1 }}>
-                <option value="">회의구분</option>
-                {COUNCIL_MEETING_TYPE_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
-              </select>
-            )}
-          </div>
-        </div>
       </div>
     </div>
 
@@ -193,45 +167,6 @@ const CouncilFormCard: React.FC<CouncilFormCardProps> = ({
         placeholder="회의 내용을 입력해주세요."
         minHeight={150}
       />
-    </div>
-
-    {/* 회의결과 */}
-    <div style={{ background: '#f7f9ff', border: '1px solid var(--border)', borderRadius: 10, padding: '10px 14px', marginBottom: 12 }}>
-      <label style={{ ...labelS, marginBottom: 8 }}>회의 결과</label>
-      <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginBottom: 8 }}>
-        {COUNCIL_RESULT_OPTIONS.map(opt => (
-          <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 10, color: 'var(--gray-700)', cursor: 'pointer' }}>
-            <input type="checkbox" checked={selected.results.includes(opt)} onChange={() => toggleResult(opt)} />
-            {opt}
-          </label>
-        ))}
-      </div>
-      <input value={selected.followUp} onChange={e => set('followUp', e.target.value)}
-        placeholder="후속 조치 입력"
-        style={fieldInputS} />
-    </div>
-
-    {/* 추가 입력 */}
-    <div style={{ background: '#f7f9ff', border: '1px solid var(--border)', borderRadius: 10, padding: '10px 14px', marginBottom: 12 }}>
-      <label style={{ ...labelS, marginBottom: 8 }}>추가 입력 (선택)</label>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-        <div>
-          <label style={{ ...labelS, fontWeight: 500 }}>관련 학생</label>
-          <input value={selected.relatedStudent} onChange={e => set('relatedStudent', e.target.value)} placeholder="입력" style={fieldInputS} />
-        </div>
-        <div>
-          <label style={{ ...labelS, fontWeight: 500 }}>기관정보</label>
-          <input value={selected.orgInfo} onChange={e => set('orgInfo', e.target.value)} placeholder="입력" style={fieldInputS} />
-        </div>
-        <div>
-          <label style={{ ...labelS, fontWeight: 500 }}>관련 공문</label>
-          <input value={selected.relatedDoc} onChange={e => set('relatedDoc', e.target.value)} placeholder="입력" style={fieldInputS} />
-        </div>
-        <div>
-          <label style={{ ...labelS, fontWeight: 500 }}>비고</label>
-          <input value={selected.note} onChange={e => set('note', e.target.value)} placeholder="입력" style={fieldInputS} />
-        </div>
-      </div>
     </div>
 
     {/* 첨부파일 섹션 */}
