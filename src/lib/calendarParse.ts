@@ -299,10 +299,14 @@ export function parseRows(rows: Row[], fallbackYear: number, sep = ' | ', grid =
   // 같은 날 한쪽 이름이 다른 쪽에 들어 있으면 같은 행사 ("7교시 자율(소방훈련)" ↔ 다른 표의 "소방훈련"). 긴 이름을 남긴다
   const compact = (t: string) => t.replace(/[\s()·,]/g, '');
   const kept: ParsedEvent[] = [];
+  // 같은 날끼리만, 줄인 이름을 한 번만 만들어 비교한다 (큰 파일에서 모든 일정끼리 비교하면 몇 분 걸림)
+  const keptByDate = new Map<string, { e: ParsedEvent; key: string }[]>();
   for (const e of [...merged.values()].sort((a, b) => b.title.length - a.title.length)) {
-    const host = compact(e.title).length >= 3
-      ? kept.find(k => k.date === e.date && compact(k.title).includes(compact(e.title))) : undefined;
-    if (!host) { kept.push(e); continue; }
+    const key = compact(e.title);
+    let sameDay = keptByDate.get(e.date);
+    if (!sameDay) keptByDate.set(e.date, (sameDay = []));
+    const host = key.length >= 3 ? sameDay.find(k => k.key.includes(key))?.e : undefined;
+    if (!host) { kept.push(e); sameDay.push({ e, key }); continue; }
     host.holiday ||= e.holiday;
     host.grades = !host.grades.length || !e.grades.length ? [] : [...new Set([...host.grades, ...e.grades])].sort();
   }

@@ -1,5 +1,8 @@
 // 학사일정 파일을 "줄(셀 목록)"로 읽는다. 형식별로 읽는 방법만 다르고, 일정 뽑기는 calendarParse가 한다.
 // 모두 PC 안에서 처리한다(무료). 사진·스캔 PDF는 tesseract.js로 글자를 읽는데, 처음 한 번 인식 자료를 내려받는다.
+// xlsx는 앱의 다른 곳(학생 엑셀 가져오기)에서도 쓰는 거라 바로 불러온다. 나중에 불러오기(import())로 두면
+// 화면과 worker가 같은 조각을 나눠 갖게 돼 빌드가 깨진다(vite 4)
+import * as XLSX from 'xlsx';
 import type { Cell, Row } from './calendarParse';
 
 export interface Extracted {
@@ -10,9 +13,9 @@ export interface Extracted {
   grid: boolean;        // true면 셀의 x가 표의 열 번호(×100)라 원본을 표로 다시 그릴 수 있다 (한글, 엑셀, 워드)
 }
 
-type Progress = (msg: string) => void;
+export type Progress = (msg: string) => void;
 
-const ext = (name: string) => name.toLowerCase().split('.').pop() ?? '';
+export const ext = (name: string) => name.toLowerCase().split('.').pop() ?? '';
 const IMAGE = ['png', 'jpg', 'jpeg', 'gif', 'bmp', 'webp'];
 export const ACCEPT = '.xlsx,.xls,.csv,.hwp,.hwpx,.docx,.pdf,' + IMAGE.map(e => '.' + e).join(',');
 
@@ -39,8 +42,7 @@ export async function extractFile(file: File, onProgress: Progress): Promise<Ext
 }
 
 // ─── 엑셀 ─────────────────────────────────────────────────
-async function excelRows(buf: Uint8Array): Promise<Row[]> {
-  const XLSX = await import('xlsx');
+export async function excelRows(buf: Uint8Array): Promise<Row[]> {
   const wb = XLSX.read(buf, { type: 'array', cellDates: true });
   const rows: Row[] = [];
   for (const name of wb.SheetNames) {
@@ -69,7 +71,6 @@ async function excelRows(buf: Uint8Array): Promise<Row[]> {
 
 // ─── zip/OLE 안의 파일 꺼내기 (SheetJS의 CFB 사용: hwpx는 zip, hwp는 OLE) ──
 async function openContainer(buf: Uint8Array) {
-  const XLSX = await import('xlsx');
   const CFB = (XLSX as any).CFB;
   const cfb = CFB.read(buf, { type: 'array' });
   const entries = (re: RegExp): { path: string; data: Uint8Array }[] => cfb.FullPaths
@@ -81,7 +82,7 @@ async function openContainer(buf: Uint8Array) {
 }
 
 // ─── 한글 hwpx (zip 안의 Contents/section*.xml) ─────────────
-async function hwpxRows(buf: Uint8Array): Promise<Row[]> {
+export async function hwpxRows(buf: Uint8Array): Promise<Row[]> {
   const { entries } = await openContainer(buf);
   const sections = entries(/Contents\/section\d+\.xml$/);
   if (!sections.length) throw new Error('한글 파일 내용을 찾지 못했어요.');

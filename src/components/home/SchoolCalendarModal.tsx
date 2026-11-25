@@ -1,8 +1,9 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Keyboard, Plus, Trash2, Upload } from 'lucide-react';
 import Modal from '../ui/Modal';
 import { ActionButton } from '../ui/ActionButton';
-import { ACCEPT, extractFile } from '../../lib/calendarImport';
+import { ACCEPT } from '../../lib/calendarImport';
+import { ImportCancelled, importFile } from '../../lib/calendarImportJob';
 import { parseRows, type ParsedEvent, type Row } from '../../lib/calendarParse';
 import { gradeCountOf } from '../../lib/normalize';
 import { currentSchoolYear } from '../../lib/schoolYear';
@@ -55,6 +56,8 @@ export const SchoolCalendarModal: React.FC<Props> = ({ userId, schoolName, event
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
+  const cancelRef = useRef<(() => void) | null>(null);
+  useEffect(() => () => cancelRef.current?.(), []); // 창을 닫으면 읽던 것도 멈춘다
   const [quickOpen, setQuickOpen] = useState(false);
   const [quickText, setQuickText] = useState('');
 
@@ -92,19 +95,23 @@ export const SchoolCalendarModal: React.FC<Props> = ({ userId, schoolName, event
   const onFile = async (file: File) => {
     setBusy(true); setError(''); setStatus('파일 읽는 중…');
     try {
-      const ex = await extractFile(file, setStatus);
+      const job = importFile(file, year, setStatus);
+      cancelRef.current = job.cancel;
+      const ex = await job.promise;
       setPreviews(ex.previews);
       setSourceRows(ex.grid ? ex.rows : null);
-      const found = parseRows(ex.rows, year, ex.sep, ex.grid);
+      const found = ex.events;
       addFound(found);
       setStatus(found.length
         ? `${found.length}개를 찾았어요.${ex.ocr ? ' 사진에서 글자를 읽은 거라 틀린 곳이 많을 수 있어요. 잘 안 맞으면 "빠르게 입력"을 써 보세요.' : ''} 왼쪽 원본과 비교해서 고쳐 주세요.`
         : '일정을 찾지 못했어요. 왼쪽 원본을 보면서 "빠르게 입력"으로 적어 주세요.');
       if (!found.length || ex.ocr) setQuickOpen(true);
     } catch (e) {
+      if (e instanceof ImportCancelled) { setStatus(e.message); return; }
       setError(e instanceof Error ? e.message : '파일을 읽지 못했어요.');
       setStatus('');
     } finally {
+      cancelRef.current = null;
       setBusy(false);
       if (fileRef.current) fileRef.current.value = '';
     }
@@ -136,7 +143,12 @@ export const SchoolCalendarModal: React.FC<Props> = ({ userId, schoolName, event
         <p className="schoolcal-help">
           엑셀, 한글(hwp·hwpx), 워드, PDF, 사진(캡처) 모두 올릴 수 있어요. 찾은 일정은 오른쪽 표에 들어가고, 저장 전에 고칠 수 있어요.
         </p>
-        {(status || error) && <p className={`schoolcal-status ${error ? 'error' : ''}`}>{error || status}</p>}
+        {(status || error) && (
+          <div className="schoolcal-status-row">
+            <p className={`schoolcal-status ${error ? 'error' : ''}`}>{error || status}</p>
+            {busy && <ActionButton onClick={() => cancelRef.current?.()}>취소</ActionButton>}
+          </div>
+        )}
 
         <div className="schoolcal-split">
           <div className="schoolcal-original">
