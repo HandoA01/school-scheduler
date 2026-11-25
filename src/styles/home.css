@@ -32,21 +32,20 @@
 .priority-card-count { font-size: 23px; font-weight: 700; color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif; }
 
 /* Calendar Section: 왼쪽 달력+날짜 기록, 오른쪽 할 일+가정통신문 */
-.calendar-section { display: flex; gap: 20px; align-items: flex-start; }
+.calendar-section { display: flex; gap: 20px; align-items: stretch; }
 .calendar-section > .calendar-card { min-width: 0; }
 
 /* 오른쪽 창 묶음 (SideStack): 꾹 눌러 순서 이동, 틈을 끌어 크기 조절 */
-.home-side { flex-shrink: 0; display: flex; flex-direction: column; position: relative; }
+.home-side { flex-shrink: 0; display: flex; flex-direction: column; gap: 16px; position: relative; }
 .side-width-handle { position: absolute; left: -16px; top: 0; bottom: 0; width: 12px; cursor: col-resize; border-radius: 6px; }
-.side-gap { height: 16px; flex-shrink: 0; cursor: row-resize; border-radius: 6px; }
-.side-width-handle:hover, .side-gap:hover { background: var(--primary-tint, var(--gray-100)); }
-.side-slot { min-height: 0; transition: opacity 0.15s; }
+.side-width-handle:hover { background: var(--primary-tint, var(--gray-100)); }
+.side-slot { flex: none; transition: opacity 0.15s; }
 .side-slot.dragging { opacity: 0.6; cursor: grabbing; }
 .side-slot.dragging > * { outline: 2px dashed var(--primary); outline-offset: 2px; }
-.side-slot.fixed > .side-card { height: 100%; overflow: hidden; }
-.side-slot.fixed .todo-list, .side-slot.fixed .board-list, .side-slot.fixed .meal-list,
-.side-slot.fixed .day-summary { flex: 1; min-height: 0; max-height: none; overflow-y: auto; }
-.side-slot.fixed .schedule-list { max-height: none; }
+/* 남는 높이를 쓰는 창(가정통신문): 묶음이 달력 높이를 넘지 않게 줄어들고 안에서 스크롤. 최근 글 2개 높이는 남긴다 */
+.side-slot.fill { flex: 1 1 0; min-height: 190px; display: flex; flex-direction: column; }
+.side-slot.fill > .side-card { flex: 1; min-height: 0; overflow: hidden; }
+.side-slot.fill .board-list { flex: 1; min-height: 0; max-height: none; overflow-y: auto; }
 
 /* 달력 카드 래퍼 */
 .calendar-card {
@@ -138,7 +137,8 @@
 .todo-school-events li { font-size: 12.5px; font-weight: 600; color: var(--text-muted); line-height: 1.45; }
 .todo-school-events li.holiday { color: var(--danger); }
 .color-swatch.pen { background: var(--surface); font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
-.todo-list, .board-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 280px; overflow-y: auto; }
+.todo-list, .board-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.todo-count { font-size: 12px; font-weight: 600; color: var(--text-muted); }
 .todo-item { display: flex; align-items: center; gap: 8px; }
 .todo-item input { flex-shrink: 0; width: 15px; height: 15px; cursor: pointer; accent-color: var(--primary); }
 .todo-title { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; text-align: left; font-size: 13px; color: var(--text); padding: 3px 0; }
