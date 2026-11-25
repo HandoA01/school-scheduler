@@ -1,7 +1,7 @@
 import React from 'react';
 import {
-  FileText, Upload, ChevronRight, Home, Info, MessageSquare, Paperclip,
-  Calendar, MapPin, Users, RotateCcw, Save, Trash2,
+  FileText, Info, MessageSquare, Paperclip, Upload,
+  Calendar, MapPin, Users,
 } from 'lucide-react';
 import CalendarPicker from '../../components/ui/CalendarPicker';
 import RichTextEditor from '../../components/ui/RichTextEditor';
@@ -10,7 +10,6 @@ import {
   COUNCIL_MAJOR_OPTIONS, COUNCIL_MAJOR_LABELS, COUNCIL_MIDDLE_OPTIONS,
 } from '../../constants/program';
 import type { CouncilRecord, CouncilSubCategory } from '../../constants/program';
-import { cardS } from './common';
 
 const labelS: React.CSSProperties = {
   display: 'block', fontSize: 10, fontWeight: 600, color: 'var(--gray-700)', marginBottom: 4,
@@ -35,65 +34,16 @@ interface CouncilFormCardProps {
   set: <K extends keyof CouncilRecord>(key: K, value: CouncilRecord[K]) => void;
   changeMajor: (major: string) => void;
   changeMiddle: (mid: string) => void;
-  toggleResult?: (opt: string) => void;
   onFilesAdded: (fileList: FileList | null) => void;
   removeFile: (id: string) => void;
   onOpenFile: (storedPath: string) => void;
-  onReset: () => void;
-  onSave: () => void;
-  onDelete: () => void;
-  isExisting: boolean;
-  showSaveDelete: boolean;
 }
 
 const CouncilFormCard: React.FC<CouncilFormCardProps> = ({
-  selected, subCategories, set, changeMajor, changeMiddle, toggleResult,
-  onFilesAdded, removeFile, onOpenFile, onReset, onSave, onDelete, isExisting, showSaveDelete,
+  selected, subCategories, set, changeMajor, changeMiddle,
+  onFilesAdded, removeFile, onOpenFile,
 }) => (
-  <div style={{ ...cardS, flex: 1, minWidth: 0 }}>
-    {/* 브레드크럼 + 액션 버튼 */}
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 10, color: 'var(--text-muted)' }}>
-        <Home size={11} />
-        <span>홈</span>
-        <ChevronRight size={10} />
-        <span>협의회</span>
-        <ChevronRight size={10} />
-        <span style={{ color: 'var(--primary)', fontWeight: 600 }}>회의록 입력</span>
-      </div>
-      <div style={{ display: 'flex', gap: 6 }}>
-        <button onClick={onReset}
-          style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 11px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 11, cursor: 'pointer', background: 'var(--surface)', color: 'var(--text-muted)' }}>
-          <RotateCcw size={11} /> 초기화
-        </button>
-        {showSaveDelete && (
-          <>
-            <button onClick={onSave}
-              style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 14px', border: 'none', borderRadius: 7, fontSize: 11, cursor: 'pointer', background: 'var(--primary)', color: 'white', fontWeight: 600 }}>
-              <Save size={11} /> 저장
-            </button>
-            {isExisting && (
-              <button onClick={onDelete}
-                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 11px', border: '1px solid var(--danger)', borderRadius: 7, fontSize: 11, cursor: 'pointer', background: 'var(--surface)', color: 'var(--danger)' }}>
-                <Trash2 size={11} /> 삭제
-              </button>
-            )}
-          </>
-        )}
-      </div>
-    </div>
-
-    {/* 카드 제목 */}
-    <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
-      <div style={{ width: 34, height: 34, borderRadius: 9, background: 'var(--accent-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-        <FileText size={16} color="var(--primary)" />
-      </div>
-      <div>
-        <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>회의록 입력</div>
-        <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>회의 내용을 입력하고 저장합니다.</div>
-      </div>
-    </div>
-
+  <div style={{ flex: 1, minWidth: 0, padding: '16px', overflowY: 'auto' }}>
     {/* 기본정보 섹션 */}
     <div style={{ background: '#f7f9ff', border: '1px solid var(--border)', borderRadius: 10, padding: '12px 14px', marginBottom: 12 }}>
       <div style={sectionHeaderS}>
@@ -112,7 +62,7 @@ const CouncilFormCard: React.FC<CouncilFormCardProps> = ({
         </div>
         {/* 회의구분 */}
         <div>
-          <label style={labelS}>회의구분</label>
+          <label style={labelS}>회의구분 <span style={{ color: 'var(--danger)' }}>*</span></label>
           <div style={{ display: 'flex', gap: 5 }}>
             <select value={selected.majorCategory} onChange={e => changeMajor(e.target.value)}
               style={{ ...fieldInputS, flex: 1 }}>
@@ -184,6 +134,7 @@ const CouncilFormCard: React.FC<CouncilFormCardProps> = ({
             <Upload size={16} color="var(--primary)" />
           </div>
           <span style={{ color: 'var(--text-muted)', fontSize: 10 }}>클릭하여 파일을 업로드하거나 드래그 앤 드롭하세요</span>
+          <div style={{ color: 'var(--text-muted)', fontSize: 9.5, marginTop: 2 }}>(최대 10개, 각 10MB 이내)</div>
           <input type="file" multiple style={{ display: 'none' }} onChange={e => { onFilesAdded(e.target.files); e.target.value = ''; }} />
         </label>
       </div>

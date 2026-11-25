@@ -10,7 +10,7 @@ import NetworkStatusCard from './councilPage/NetworkStatusCard';
 import CouncilFormCard from './councilPage/CouncilFormCard';
 import CouncilParticipantsPanel from './councilPage/CouncilParticipantsPanel';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
-import { Search, ListFilter } from 'lucide-react';
+import { Search, ListFilter, Home, ChevronRight, RotateCcw, Save, Trash2, SendHorizonal, FileText } from 'lucide-react';
 
 const PAGE_SIZE = 10;
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
@@ -306,25 +306,74 @@ const CouncilPage: React.FC = () => {
           )}
         </div>
 
-        <CouncilFormCard
-          selected={selected} subCategories={subCategories} set={set}
-          changeMajor={changeMajor} changeMiddle={changeMiddle} toggleResult={toggleResult}
-          onFilesAdded={handleFiles} removeFile={removeFile} onOpenFile={openAttachment}
-          onReset={() => setSelected(blankCouncil())}
-          onSave={handleSave} onDelete={handleDelete}
-          isExisting={isExisting} showSaveDelete={showSaveDelete}
-        />
+        {/* 폼 + 참여자 영역 */}
+        <div style={{ flex: 2, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
+          {/* 브레드크럼 + 액션 버튼 */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 10, color: 'var(--text-muted)' }}>
+              <Home size={11} />
+              <span>홈</span>
+              <ChevronRight size={10} />
+              <span>협의회</span>
+              <ChevronRight size={10} />
+              <span style={{ color: 'var(--primary)', fontWeight: 600 }}>회의록 입력</span>
+            </div>
+            <div style={{ display: 'flex', gap: 6 }}>
+              <button onClick={() => setSelected(blankCouncil())}
+                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 11px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 11, cursor: 'pointer', background: 'var(--surface)', color: 'var(--text-muted)' }}>
+                <RotateCcw size={11} /> 초기화
+              </button>
+              {showSaveDelete && (
+                <>
+                  <button onClick={handleSave}
+                    style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 14px', border: 'none', borderRadius: 7, fontSize: 11, cursor: 'pointer', background: 'var(--primary)', color: 'white', fontWeight: 600 }}>
+                    <Save size={11} /> 저장
+                  </button>
+                  <button onClick={handleSave}
+                    style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 14px', border: 'none', borderRadius: 7, fontSize: 11, cursor: 'pointer', background: 'var(--primary)', color: 'white', fontWeight: 600 }}>
+                    <SendHorizonal size={11} /> 등록완료
+                  </button>
+                  {isExisting && (
+                    <button onClick={handleDelete}
+                      style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 11px', border: '1px solid var(--danger)', borderRadius: 7, fontSize: 11, cursor: 'pointer', background: 'var(--surface)', color: 'var(--danger)' }}>
+                      <Trash2 size={11} /> 삭제
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
 
-        <CouncilParticipantsPanel
-          welfareCnt={welfareCnt} regularCnt={regularCnt} participants={participants}
-          editParticipants={editParticipants} onToggleEditParticipants={() => setEditParticipants(p => !p)}
-          participantView={participantView} onToggleParticipantView={() => setParticipantView(v => v === 'adult' ? 'student' : 'adult')}
-          allStudents={students} activeStudentIds={activeStudentIds}
-          addParticipant={addParticipant} removeParticipant={removeParticipant}
-          onStudentCreated={s => setStudents(p => [...p, s])}
-          activeAdults={activeAdults} adultNameInput={adultNameInput} onAdultNameInputChange={setAdultNameInput}
-          handleAddAdult={handleAddAdult} handleRemoveAdult={handleRemoveAdult}
-        />
+          {/* 타이틀 */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div style={{ width: 40, height: 40, borderRadius: 10, background: 'var(--accent-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <FileText size={20} color="var(--primary)" />
+            </div>
+            <div>
+              <div style={{ fontSize: 18, fontWeight: 700, color: 'var(--text)' }}>회의록 입력</div>
+              <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>회의 내용을 입력하고 저장합니다.</div>
+            </div>
+          </div>
+
+          {/* 외부 컨테이너: 폼 + 참여자 */}
+          <div style={{ display: 'flex', border: '1.5px solid var(--border)', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', flex: 1 }}>
+            <CouncilFormCard
+              selected={selected} subCategories={subCategories} set={set}
+              changeMajor={changeMajor} changeMiddle={changeMiddle}
+              onFilesAdded={handleFiles} removeFile={removeFile} onOpenFile={openAttachment}
+            />
+            <CouncilParticipantsPanel
+              welfareCnt={welfareCnt} regularCnt={regularCnt} participants={participants}
+              editParticipants={editParticipants} onToggleEditParticipants={() => setEditParticipants(p => !p)}
+              participantView={participantView} onToggleParticipantView={() => setParticipantView(v => v === 'adult' ? 'student' : 'adult')}
+              allStudents={students} activeStudentIds={activeStudentIds}
+              addParticipant={addParticipant} removeParticipant={removeParticipant}
+              onStudentCreated={s => setStudents(p => [...p, s])}
+              activeAdults={activeAdults} adultNameInput={adultNameInput} onAdultNameInputChange={setAdultNameInput}
+              handleAddAdult={handleAddAdult} handleRemoveAdult={handleRemoveAdult}
+            />
+          </div>
+        </div>
       </div>
       <ConfirmDialog open={!!confirmAction} title="협의회" message={confirmAction?.message ?? ''}
         onConfirm={() => { confirmAction?.run(); setConfirmAction(null); }}
