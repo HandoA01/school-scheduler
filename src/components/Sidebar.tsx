@@ -63,6 +63,7 @@ const menuItems: MenuItem[] = [
     icon: Radio,
     children: [
       { id: 'professional-training',label: '연수·워크샵' },
+      { id: 'duty-training',        label: '개인참여 교육' },
     ],
   },
   {
@@ -76,11 +77,10 @@ const menuItems: MenuItem[] = [
   },
   {
     id: 'duty',
-    label: '복무·개인연수',
+    label: '복무',
     icon: UserCircle,
     children: [
       { id: 'duty-personal',label: '개별 복무' },
-      { id: 'duty-training',label: '개인참여 교육' },
     ],
   },
   { id: 'settings',label: '설정',   icon: Settings },
