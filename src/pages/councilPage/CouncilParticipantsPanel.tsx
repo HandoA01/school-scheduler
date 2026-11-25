@@ -7,7 +7,7 @@ import ActionButton from '../../components/ui/ActionButton';
 import RemoveButton from '../../components/ui/RemoveButton';
 import StudentSearchAdd from '../../components/student/StudentSearchAdd';
 import type { FullStudent } from '../studentDetail/common';
-import { cardS, inputS } from './common';
+import { inputS } from './common';
 
 interface CouncilParticipantsPanelProps {
   welfareCnt: number;
@@ -35,8 +35,7 @@ const CouncilParticipantsPanel: React.FC<CouncilParticipantsPanelProps> = ({
   allStudents, activeStudentIds, addParticipant, removeParticipant, onStudentCreated,
   activeAdults, adultNameInput, onAdultNameInputChange, handleAddAdult, handleRemoveAdult,
 }) => (
-  <div style={{ width: 260, flexShrink: 0 }}>
-    <div style={{ ...cardS, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+  <div style={{ width: 220, flexShrink: 0, borderLeft: '1px solid var(--border)', display: 'flex', flexDirection: 'column', padding: '16px 14px', minHeight: 0 }}>
       {/* 헤더 */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
         <div style={{ width: 32, height: 32, borderRadius: 8, background: 'var(--accent-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
@@ -52,7 +51,7 @@ const CouncilParticipantsPanel: React.FC<CouncilParticipantsPanelProps> = ({
         </ActionButton>
       </div>
 
-      {/* 학생/성인 토글 */}
+      {/* 학생 / 성인 토글 */}
       <div onClick={onToggleParticipantView}
         style={{ display: 'flex', background: 'var(--surface-th)', borderRadius: 8, padding: 2, marginBottom: 10, cursor: 'pointer', marginTop: 8 }}>
         {([['adult', '성인'], ['student', '학생']] as const).map(([v, lbl]) => (
@@ -116,7 +115,6 @@ const CouncilParticipantsPanel: React.FC<CouncilParticipantsPanelProps> = ({
           </div>
         </>
       )}
-    </div>
   </div>
 );
 
