@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { currentSchoolYear, schoolYearRange } from '../../lib/schoolYear';
 import { Search } from 'lucide-react';
 import RangePicker from '../ui/RangePicker';
 import LabelBox from '../ui/LabelBox';
@@ -42,12 +43,10 @@ const ResourceFilters: React.FC<Props> = ({
   periodRange, onPeriodRangeChange, catFilter, onToggleCat,
   orgSearch, onOrgSearchChange, nameSearch, onNameSearchChange,
 }) => {
-  const thisYear = new Date().getFullYear();
+  const thisYear = currentSchoolYear();
   const years = Array.from({ length: 5 }, (_, i) => thisYear - 2 + i);
   const [pickerOpen, setPickerOpen] = useState(false);
-  const pickerRange: DateRange = parseRange(periodRange) ?? {
-    startYear: thisYear, startMonth: 1, startDay: 1, endYear: thisYear, endMonth: 12, endDay: 31,
-  };
+  const pickerRange: DateRange = parseRange(periodRange) ?? schoolYearRange(thisYear);
 
   // N개월: 오늘(그날 포함)부터 N개월 이전까지를 구간으로 잡는다
   const applyMonths = (n: number) => {
@@ -77,10 +76,10 @@ const ResourceFilters: React.FC<Props> = ({
             <option value="">개월</option>
             {Array.from({ length: 12 }, (_, i) => i + 1).map(m => <option key={m} value={m}>{m}개월</option>)}
           </select>
-          <select value="" onChange={e => { const y = e.target.value; if (y) onPeriodRangeChange(`${y}.01.01 ~ ${y}.12.31`); }}
+          <select value="" onChange={e => { const y = Number(e.target.value); if (y) onPeriodRangeChange(fmtRange(schoolYearRange(y))); }}
             style={{ ...inputS, cursor: 'pointer' }}>
-            <option value="">년도</option>
-            {years.map(y => <option key={y} value={y}>{y}년</option>)}
+            <option value="">학년도</option>
+            {years.map(y => <option key={y} value={y}>{y}학년도</option>)}
           </select>
           <ActionButton variant="primary"><Search size={12} /> 조회</ActionButton>
         </div>

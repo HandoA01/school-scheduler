@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { currentSchoolYear, schoolYearRange } from '../lib/schoolYear';
 import { Calendar } from '../components/Calendar';
 import { loadAutoEvents, type AutoEvent } from '../lib/calendarAuto';
 import { SchedulePanel } from '../components/home/SchedulePanel';
@@ -57,13 +58,13 @@ const YearPicker: React.FC<{
     return () => document.removeEventListener('mousedown', h);
   }, [open]);
 
-  const years = Array.from({ length: currentYear - 2018 + 1 }, (_, i) => currentYear - i);
+  const years = Array.from({ length: currentSchoolYear() - 2018 + 1 }, (_, i) => currentSchoolYear() - i);
 
   return (
     <div ref={ref} style={{ position: 'relative' }}>
       <button onClick={onToggle}
         style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '9px 16px', background: 'var(--primary)', color: 'var(--on-primary)', border: 'none', borderRadius: 10, fontSize: 16, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}>
-        <span>날짜 선택: {selectedYear}년</span>
+        <span>날짜 선택: {selectedYear}학년도</span>
         {open ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
       </button>
 
@@ -76,7 +77,7 @@ const YearPicker: React.FC<{
                 onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.background = '#f3f4f6'; }}
                 onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.background = 'transparent'; }}
               >
-                {y}년
+                {y}학년도
                 {selectedYear === y && <Check size={15} color="#2A6EF0" />}
               </div>
             ))}
@@ -99,7 +100,7 @@ export const HomePage: React.FC<{ userId: string; schoolName: string; teacherNam
     endYear: currentYear, endMonth: currentMonth,
     endDay: new Date(currentYear, currentMonth, 0).getDate(),
   });
-  const [selectedYear, setSelectedYear] = useState(currentYear);
+  const [selectedYear, setSelectedYear] = useState(currentSchoolYear());
   const { loadSchedules } = useScheduleStore();
 
   useEffect(() => { loadSchedules(userId); }, [userId]);
@@ -175,7 +176,7 @@ export const HomePage: React.FC<{ userId: string; schoolName: string; teacherNam
 
       {activeTab === 'report-yearly' && (
         <div className="calendar-card" style={{ padding: '28px 32px' }}>
-          <YearlyReport schoolName={schoolName} teacherName={teacherName} dateRange={{ startYear: selectedYear, startMonth: 1, startDay: 1, endYear: selectedYear, endMonth: 12, endDay: 31 }} />
+          <YearlyReport schoolName={schoolName} teacherName={teacherName} dateRange={schoolYearRange(selectedYear)} />
         </div>
       )}
     </main>

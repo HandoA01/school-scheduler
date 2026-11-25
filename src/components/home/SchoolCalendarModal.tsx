@@ -5,6 +5,7 @@ import { ActionButton } from '../ui/ActionButton';
 import { ACCEPT, extractFile } from '../../lib/calendarImport';
 import { parseRows, type ParsedEvent, type Row } from '../../lib/calendarParse';
 import { gradeCountOf } from '../../lib/normalize';
+import { currentSchoolYear } from '../../lib/schoolYear';
 import { GradePicker } from './GradePicker';
 import { TextColorPicker, textColorOf } from './TextColorPicker';
 import { writeData, readData } from '../../lib/storage';
@@ -20,7 +21,6 @@ interface Props {
   onSaved: (events: SchoolCalendarEvent[]) => void;
 }
 
-const thisSchoolYear = () => { const n = new Date(); return n.getMonth() >= 2 ? n.getFullYear() : n.getFullYear() - 1; };
 let seq = 0;
 const newId = () => `${Date.now()}-${seq++}`;
 
@@ -47,7 +47,7 @@ const OriginalTables: React.FC<{ rows: Row[] }> = ({ rows }) => {
 
 export const SchoolCalendarModal: React.FC<Props> = ({ userId, schoolName, events, onClose, onSaved }) => {
   const [rows, setRows] = useState(events);
-  const [year, setYear] = useState(thisSchoolYear());
+  const [year, setYear] = useState(currentSchoolYear());
   const [previews, setPreviews] = useState<string[]>([]);
   const [sourceRows, setSourceRows] = useState<Row[] | null>(null);
   const gradeCount = gradeCountOf(schoolName);
@@ -125,7 +125,7 @@ export const SchoolCalendarModal: React.FC<Props> = ({ userId, schoolName, event
     <Modal title="학사일정 올리기" onClose={onClose} maxWidth={1200} withinContent closeOnOverlayClick={false}
       headerActions={<>
         <select className="panel-select" style={{ width: 130 }} value={year} onChange={e => setYear(+e.target.value)} title="파일에 연도가 없을 때 쓸 학년도">
-          {[-1, 0, 1].map(d => thisSchoolYear() + d).map(y => <option key={y} value={y}>{y}학년도</option>)}
+          {[-1, 0, 1].map(d => currentSchoolYear() + d).map(y => <option key={y} value={y}>{y}학년도</option>)}
         </select>
         <ActionButton variant="primary" onClick={() => fileRef.current?.click()} disabled={busy}>
           <Upload size={14} /> 파일 올리기

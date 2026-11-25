@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { currentSchoolYear, schoolYearRange } from '../lib/schoolYear';
 import type { DateRange, Student } from '../types';
 import { CATEGORIES, isWelfare, getComputedStatus } from '../constants/program';
 import type { ProgramRecord } from '../constants/program';
@@ -103,7 +104,7 @@ const parseDate = (s: string): Date | null => {
 
 const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram, onCopyProgram }) => {
   const ovMonth = (new Date().getMonth() + 1).toString();
-  const curYear = new Date().getFullYear();
+  const curYear = currentSchoolYear();
   const filterCats: Record<string, boolean> = { '프로그램': true, '사례관리': true, '네트워크': true, '운영지원': true };
   // 종료된 프로그램도 언제든 볼 수 있어야 해서 기본은 모두 켜 두고, 참여율 아래에서 골라 본다
   const [filterStatus, setFilterStatus] = useState<Record<string, boolean>>({ '진행중': true, '계획중': true, '종료': true });
@@ -116,9 +117,7 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram,
     () => periodRange ? programs.filter(p => String(p.year) === String(viewYear)) : programs,
     [programs, periodRange, viewYear],
   );
-  const rangeForPicker: DateRange = periodRange ?? {
-    startYear: curYear, startMonth: 1, startDay: 1, endYear: curYear, endMonth: 12, endDay: 31,
-  };
+  const rangeForPicker: DateRange = periodRange ?? schoolYearRange(curYear);
 
   const catPrograms = (catId: string) => programs.filter(p => p.categoryId === catId);
 
