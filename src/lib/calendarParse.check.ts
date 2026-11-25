@@ -163,6 +163,12 @@ assert.deepEqual(parseRows([line('4. 16.(목) 7교시 자율(소방훈련)'), li
   assert.equal(ev.find(e => e.title === '제헌절')!.holiday, true);
 }
 
+// 짧은 이름(학년 없음)이 합쳐져도 긴 쪽 학년은 남는다 (시험 마지막 날 학년이 빠지던 문제)
+{
+  const ev = parseRows([line('12월'), line('7~9', '1,2학년 2차 지필평가'), line('급식미실시 12/9(2차지필)')], 2026);
+  assert.deepEqual(ev.map(e => `${e.date} ${e.grades.join()} ${e.title}`), ['2026-12-07 1,2 2차 지필평가', '2026-12-08 1,2 2차 지필평가', '2026-12-09 1,2 2차 지필평가']);
+}
+
 // 숫자만 있는 줄, "5,6,7교시"의 숫자는 일정이 아니다
 assert.equal(parseRows([line('3월'), line('8 9 10 11 12 13 14')], 2026).length, 0);
 console.log('calendarParse OK');
