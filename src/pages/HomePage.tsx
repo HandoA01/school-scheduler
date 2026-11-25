@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { currentSchoolYear, schoolYearRange } from '../lib/schoolYear';
 import { Calendar } from '../components/Calendar';
-import { loadAutoEvents, type AutoEvent } from '../lib/calendarAuto';
+import { birthdaysOn, loadAutoEvents, loadCaseBirthdays, type AutoEvent, type Birthday } from '../lib/calendarAuto';
 import { SchedulePanel } from '../components/home/SchedulePanel';
 import { TodoPanel } from '../components/home/TodoPanel';
 import { TodoModal } from '../components/home/TodoModal';
@@ -127,6 +127,8 @@ export const HomePage: React.FC<{ userId: string; schoolName: string; teacherNam
   // 상담일지/협의회/자원연계에 입력한 기록을 달력에 자동으로 세어 보여준다 (홈으로 올 때마다 다시 읽음)
   const [autoEvents, setAutoEvents] = useState<AutoEvent[]>([]);
   useEffect(() => { loadAutoEvents(userId).then(setAutoEvents).catch(() => setAutoEvents([])); }, [userId]);
+  const [birthdays, setBirthdays] = useState<Birthday[]>([]);
+  useEffect(() => { loadCaseBirthdays(userId).then(setBirthdays).catch(() => setBirthdays([])); }, [userId]);
 
   return (
     <main className="home-page">
@@ -153,10 +155,11 @@ export const HomePage: React.FC<{ userId: string; schoolName: string; teacherNam
           <div className="calendar-card">
             <Calendar selectedDate={selectedDate} onSelectDate={setSelectedDate} autoEvents={autoEvents}
               schoolLink={school.link} onOpenTodo={setEditingTodo}
-              uploadedEvents={uploaded} onOpenSchoolCalendar={() => setCalendarUploadOpen(true)} />
+              uploadedEvents={uploaded} onOpenSchoolCalendar={() => setCalendarUploadOpen(true)} birthdays={birthdays} />
           </div>
           <SideStack fillId="board" panels={[
-            { id: 'todo',   node: <TodoPanel date={selectedDate} onOpen={setEditingTodo} newTodo={newTodo} schoolEvents={selectedSchoolEvents} /> },
+            { id: 'todo',   node: <TodoPanel date={selectedDate} onOpen={setEditingTodo} newTodo={newTodo} schoolEvents={selectedSchoolEvents}
+              birthdayNames={birthdaysOn(birthdays, selectedDate).map(b => b.name)} /> },
             { id: 'board',  node: <SchoolBoardPanel {...school} /> },
             { id: 'record', node: <SchedulePanel date={selectedDate} autoEvents={autoEvents} /> },
             { id: 'meal',   node: <MealPanel link={school.link} date={selectedDate} /> },

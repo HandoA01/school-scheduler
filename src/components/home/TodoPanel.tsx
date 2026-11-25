@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
-import { Plus, StickyNote } from 'lucide-react';
+import { Cake, Plus, StickyNote } from 'lucide-react';
 import { useTodoStore } from '../../store/todoStore';
 import { HIGHLIGHT, PEN } from './TodoModal';
 import { textColorOf } from './TextColorPicker';
@@ -14,6 +14,7 @@ interface Props {
   onOpen: (todo: Todo) => void;  // 할 일 팝업 열기 (새 할 일이면 빈 할 일)
   newTodo: (date: string) => Todo;
   schoolEvents?: DayEvent[];     // 그날 학사일정 (달력 칸에서는 잘려서 여기서 전체를 보여 준다)
+  birthdayNames?: string[];      // 그날 생일인 사례관리 학생
 }
 
 const formatDate = (date: string) => {
@@ -21,7 +22,7 @@ const formatDate = (date: string) => {
   return `${m}월 ${d}일`;
 };
 
-export const TodoPanel: React.FC<Props> = ({ date, onOpen, newTodo, schoolEvents = [] }) => {
+export const TodoPanel: React.FC<Props> = ({ date, onOpen, newTodo, schoolEvents = [], birthdayNames = [] }) => {
   const { todos, saveTodo } = useTodoStore();
   // 안 한 것 먼저
   const dayTodos = todos.filter(t => t.date === date).sort((a, b) => Number(a.done) - Number(b.done));
@@ -41,10 +42,11 @@ export const TodoPanel: React.FC<Props> = ({ date, onOpen, newTodo, schoolEvents
         <h3>{formatDate(date)} 할 일{dayTodos.length > VISIBLE_TODOS && <span className="todo-count"> {dayTodos.length}개</span>}</h3>
         <button className="icon-btn" title="할 일 추가" onClick={() => onOpen(newTodo(date))}><Plus size={16} /></button>
       </div>
-      {schoolEvents.length > 0 && (
+      {(schoolEvents.length > 0 || birthdayNames.length > 0) && (
         <ul className="todo-school-events">
+          {birthdayNames.map(n => <li key={`b-${n}`}><span className="day-birthday"><Cake size={12} /> {n}학생 생일</span></li>)}
           {schoolEvents.map((e, i) => (
-            <li key={i} className={e.holiday ? 'holiday' : ''} style={{ color: textColorOf(e.color) }}>{e.title}</li>
+            <li key={i} className={e.holiday ? 'holiday' : ''}><span style={{ color: textColorOf(e.color) }}>{e.title}</span></li>
           ))}
         </ul>
       )}
