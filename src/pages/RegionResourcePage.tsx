@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { schoolYearRange } from '../lib/schoolYear';
 import PageTitle from '../components/ui/PageTitle';
 import LabelBox from '../components/ui/LabelBox';
 import SectionCard from '../components/ui/SectionCard';
@@ -132,10 +133,7 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
     return { newThisMonth, availableThisMonth, availableNextMonth };
   }, [active, year, thisMonth, nextMonth]);
 
-  const curYear = new Date().getFullYear();
-  const rangeForPicker: DateRange = dateRange ?? {
-    startYear: curYear, startMonth: 1, startDay: 1, endYear: curYear, endMonth: 12, endDay: 31,
-  };
+  const rangeForPicker: DateRange = dateRange ?? schoolYearRange();
 
   // 표
   const [editMode, setEditMode] = useState(false);
