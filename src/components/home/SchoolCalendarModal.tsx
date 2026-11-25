@@ -1,9 +1,9 @@
 import React, { useRef, useState } from 'react';
-import { Plus, Trash2, Upload } from 'lucide-react';
+import { Keyboard, Plus, Trash2, Upload } from 'lucide-react';
 import Modal from '../ui/Modal';
 import { ActionButton } from '../ui/ActionButton';
 import { ACCEPT, extractFile } from '../../lib/calendarImport';
-import { parseRows, type Row } from '../../lib/calendarParse';
+import { parseRows, type ParsedEvent, type Row } from '../../lib/calendarParse';
 import { gradeCountOf } from '../../lib/normalize';
 import { GradePicker } from './GradePicker';
 import { TextColorPicker, textColorOf } from './TextColorPicker';
@@ -55,6 +55,39 @@ export const SchoolCalendarModal: React.FC<Props> = ({ userId, schoolName, event
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
+  const [quickOpen, setQuickOpen] = useState(false);
+  const [quickText, setQuickText] = useState('');
+
+  // 찾은 일정을 기존 목록에 더한다 (1학기·2학기 파일이 따로 있는 학교도 있어서). 같은 날 같은 행사는 하나만
+  const addFound = (found: ParsedEvent[]) => setRows(prev => {
+    const keys = new Set(prev.map(e => `${e.date}|${e.title}`));
+    return [...prev, ...found.filter(e => !keys.has(`${e.date}|${e.title}`))
+      .map(e => {
+        const grades = e.grades.filter(g => g <= gradeCount);
+        return { ...e, grades: grades.length === gradeCount ? [] : grades, id: newId(), userId }; // 모든 학년 = 전체
+      })];
+  });
+
+  // 빠르게 입력: "3/2 입학식"처럼 한 줄에 하나씩. 읽은 줄은 지우고 못 읽은 줄은 남겨 고칠 수 있게 한다
+  const onQuick = () => {
+    const lines = quickText.split('\n').map(l => l.trim()).filter(Boolean);
+    const toRows = (ls: string[]): Row[] => ls.map(text => [{ text, x: 0 }]);
+    const left: string[] = [];
+    let before = 0;
+    lines.forEach((l, i) => {
+      // 앞 줄들의 달을 이어 쓰므로("3월" 다음 줄 "27(금) 총회") 앞 줄까지 함께 읽어 이 줄로 늘어난 일정이 있는지 본다
+      const n = parseRows(toRows(lines.slice(0, i + 1)), year).length;
+      if (n === before && !/^\d{1,2}\s*월$/.test(l)) left.push(l);
+      before = n;
+    });
+    const found = parseRows(toRows(lines), year);
+    addFound(found);
+    setQuickText(left.join('\n'));
+    setError('');
+    setStatus(left.length
+      ? `${found.length}개를 넣었어요. 날짜를 못 읽은 ${left.length}줄은 입력칸에 남겨 뒀어요. "3/2 입학식"처럼 날짜를 앞에 적어 주세요.`
+      : `${found.length}개를 넣었어요.`);
+  };
 
   const onFile = async (file: File) => {
     setBusy(true); setError(''); setStatus('파일 읽는 중…');
@@ -62,19 +95,12 @@ export const SchoolCalendarModal: React.FC<Props> = ({ userId, schoolName, event
       const ex = await extractFile(file, setStatus);
       setPreviews(ex.previews);
       setSourceRows(ex.grid ? ex.rows : null);
-      const found = parseRows(ex.rows, year, ex.sep);
-      // 기존 목록에 더한다 (1학기·2학기 파일이 따로 있는 학교도 있어서). 같은 날 같은 행사는 하나만
-      setRows(prev => {
-        const keys = new Set(prev.map(e => `${e.date}|${e.title}`));
-        return [...prev, ...found.filter(e => !keys.has(`${e.date}|${e.title}`))
-          .map(e => {
-            const grades = e.grades.filter(g => g <= gradeCount);
-            return { ...e, grades: grades.length === gradeCount ? [] : grades, id: newId(), userId }; // 모든 학년 = 전체
-          })];
-      });
+      const found = parseRows(ex.rows, year, ex.sep, ex.grid);
+      addFound(found);
       setStatus(found.length
-        ? `${found.length}개를 찾았어요.${ex.ocr ? ' 사진에서 글자를 읽은 거라 틀린 곳이 많을 수 있어요.' : ''} 왼쪽 원본과 비교해서 고쳐 주세요.`
-        : '일정을 찾지 못했어요. 왼쪽 원본을 보면서 직접 추가해 주세요.');
+        ? `${found.length}개를 찾았어요.${ex.ocr ? ' 사진에서 글자를 읽은 거라 틀린 곳이 많을 수 있어요. 잘 안 맞으면 "빠르게 입력"을 써 보세요.' : ''} 왼쪽 원본과 비교해서 고쳐 주세요.`
+        : '일정을 찾지 못했어요. 왼쪽 원본을 보면서 "빠르게 입력"으로 적어 주세요.');
+      if (!found.length || ex.ocr) setQuickOpen(true);
     } catch (e) {
       setError(e instanceof Error ? e.message : '파일을 읽지 못했어요.');
       setStatus('');
@@ -126,11 +152,22 @@ export const SchoolCalendarModal: React.FC<Props> = ({ userId, schoolName, event
               <span>일정 {rows.length}개 </span>
               <div style={{ display: 'flex', gap: 'var(--sp-6)' }}>
                 {rows.length > 0 && <ActionButton variant="danger" onClick={() => setRows([])}>모두 지우기</ActionButton>}
+                <ActionButton onClick={() => setQuickOpen(o => !o)}><Keyboard size={14} /> 빠르게 입력</ActionButton>
                 <ActionButton onClick={() => setRows(rs => [{ id: newId(), userId, date: '', title: '', holiday: false }, ...rs])}>
                   <Plus size={14} /> 일정 추가
                 </ActionButton>
               </div>
             </div>
+            {quickOpen && (
+              <div className="schoolcal-quick">
+                <textarea className="panel-textarea" rows={5} value={quickText} onChange={e => setQuickText(e.target.value)}
+                  placeholder={'한 줄에 하나씩 적어 주세요\n3/2 입학식\n4/28~29 1학년 1차 지필평가\n7/20 방학식'} />
+                <div className="schoolcal-quick-foot">
+                  <span>기간(~), "1,2학년", 쉬는 날(설날·추석 등)도 알아서 넣어요</span>
+                  <ActionButton variant="primary" onClick={onQuick} disabled={!quickText.trim()}>표에 넣기</ActionButton>
+                </div>
+              </div>
+            )}
             <div className="schoolcal-rows">
               {sorted.map(r => (
                 <div key={r.id} className="schoolcal-row">
