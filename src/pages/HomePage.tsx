@@ -155,7 +155,7 @@ export const HomePage: React.FC<{ userId: string; schoolName: string; teacherNam
               schoolLink={school.link} onOpenTodo={setEditingTodo}
               uploadedEvents={uploaded} onOpenSchoolCalendar={() => setCalendarUploadOpen(true)} />
           </div>
-          <SideStack panels={[
+          <SideStack fillId="board" panels={[
             { id: 'todo',   node: <TodoPanel date={selectedDate} onOpen={setEditingTodo} newTodo={newTodo} schoolEvents={selectedSchoolEvents} /> },
             { id: 'board',  node: <SchoolBoardPanel {...school} /> },
             { id: 'record', node: <SchedulePanel date={selectedDate} autoEvents={autoEvents} /> },

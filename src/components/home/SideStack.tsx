@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-// 달력 오른쪽 창 묶음. 창을 꾹 누르고 끌면 순서가 바뀌고, 창 사이 틈을 끌면 위아래 높이가,
-// 달력과의 틈을 끌면 너비가 바뀐다. 틈을 두 번 누르면 원래 크기로. 배치는 이 PC(localStorage)에 저장한다.
-interface Layout { order: string[]; heights: Record<string, number>; width: number }
+// 달력 오른쪽 창 묶음. 창을 꾹 누르고 끌면 순서가 바뀌고, 달력과의 틈을 끌면 너비가 바뀐다(두 번 누르면 원래대로).
+// 높이는 손으로 정하지 않는다: 창들은 내용만큼, fillId 창(가정통신문)만 남는 높이를 써서 묶음이 달력 높이에 맞춰진다.
+// 배치는 이 PC(localStorage)에 저장한다.
+interface Layout { order: string[]; width: number }
 
 const KEY = 'home-side-layout';
 const LONG_PRESS_MS = 400;
-const MIN_H = 90;
 const MIN_W = 260, MAX_W = 640, DEFAULT_W = 340;
 
 const loadLayout = (ids: string[]): Layout => {
@@ -14,7 +14,7 @@ const loadLayout = (ids: string[]): Layout => {
   try { saved = JSON.parse(localStorage.getItem(KEY) ?? '{}'); } catch {}
   // 저장 뒤에 창이 추가/삭제됐을 수 있어 맞춰 준다
   const order = (saved.order ?? []).filter(id => ids.includes(id));
-  return { order: [...order, ...ids.filter(id => !order.includes(id))], heights: saved.heights ?? {}, width: saved.width ?? DEFAULT_W };
+  return { order: [...order, ...ids.filter(id => !order.includes(id))], width: saved.width ?? DEFAULT_W };
 };
 
 // 누른 채로 움직이는 동안 move를 부르고, 손을 떼면 up을 부른다
@@ -29,7 +29,7 @@ const track = (move: (e: PointerEvent) => void, up: (e: PointerEvent) => void) =
   window.addEventListener('pointerup', onUp);
 };
 
-export const SideStack: React.FC<{ panels: { id: string; node: React.ReactNode }[] }> = ({ panels }) => {
+export const SideStack: React.FC<{ panels: { id: string; node: React.ReactNode }[]; fillId?: string }> = ({ panels, fillId }) => {
   const ids = panels.map(p => p.id);
   const [layout, setLayout] = useState(() => loadLayout(ids));
   const [dragging, setDragging] = useState<string | null>(null);
@@ -37,7 +37,6 @@ export const SideStack: React.FC<{ panels: { id: string; node: React.ReactNode }
 
   useEffect(() => { localStorage.setItem(KEY, JSON.stringify(layout)); }, [layout]);
 
-  const heightOf = (id: string) => slots.current[id]?.getBoundingClientRect().height ?? 0;
 
   // ─── 꾹 눌러서 순서 바꾸기 ───
   const onPanelDown = (e: React.PointerEvent, id: string) => {
@@ -78,21 +77,6 @@ export const SideStack: React.FC<{ panels: { id: string; node: React.ReactNode }
     });
   };
 
-  // ─── 창 사이 틈 끌어서 높이 조절 ───
-  const onGapDown = (e: React.PointerEvent, a: string, b: string) => {
-    e.preventDefault();
-    const y0 = e.clientY, ha = heightOf(a), hb = heightOf(b);
-    document.body.style.userSelect = 'none';
-    track(ev => {
-      const dy = Math.min(Math.max(ev.clientY - y0, MIN_H - ha), hb - MIN_H);
-      setLayout(l => ({ ...l, heights: { ...l.heights, [a]: ha + dy, [b]: hb - dy } }));
-    }, () => {});
-  };
-  const resetHeights = (a: string, b: string) => setLayout(l => {
-    const { [a]: _a, [b]: _b, ...rest } = l.heights;
-    return { ...l, heights: rest };
-  });
-
   // ─── 달력과의 틈 끌어서 너비 조절 ───
   const onWidthDown = (e: React.PointerEvent) => {
     e.preventDefault();
@@ -106,24 +90,13 @@ export const SideStack: React.FC<{ panels: { id: string; node: React.ReactNode }
     <div className="home-side" style={{ width: layout.width }}>
       <div className="side-width-handle" title="끌어서 너비 조절 (두 번 누르면 원래대로)"
         onPointerDown={onWidthDown} onDoubleClick={() => setLayout(l => ({ ...l, width: DEFAULT_W }))} />
-      {layout.order.map((id, i) => {
-        const h = layout.heights[id];
-        const next = layout.order[i + 1];
-        return (
-          <React.Fragment key={id}>
-            <div ref={el => { slots.current[id] = el; }}
-              className={`side-slot ${h ? 'fixed' : ''} ${dragging === id ? 'dragging' : ''}`}
-              style={h ? { height: h } : undefined}
-              onPointerDown={e => onPanelDown(e, id)}>
-              {byId[id]}
-            </div>
-            {next && (
-              <div className="side-gap" title="끌어서 크기 조절 (두 번 누르면 원래대로)"
-                onPointerDown={e => onGapDown(e, id, next)} onDoubleClick={() => resetHeights(id, next)} />
-            )}
-          </React.Fragment>
-        );
-      })}
+      {layout.order.map(id => (
+        <div key={id} ref={el => { slots.current[id] = el; }}
+          className={`side-slot ${id === fillId ? 'fill' : ''} ${dragging === id ? 'dragging' : ''}`}
+          onPointerDown={e => onPanelDown(e, id)}>
+          {byId[id]}
+        </div>
+      ))}
     </div>
   );
 };
