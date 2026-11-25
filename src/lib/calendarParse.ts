@@ -12,7 +12,7 @@ export type Row = Cell[];   // 빈 줄([])은 표·시트가 바뀌는 자리: �
 export interface ParsedEvent { date: string; title: string; holiday: boolean; grades: number[] }
 
 const WD = '[월화수목금토일]';
-const HOLIDAY = /방학(?!식)|휴업|공휴|대체|휴일|설날|설연휴|추석|성탄|기독탄신|개천|한글날|광복|현충|어린이날|신정|1월\s*1일|3\s*[·.‧・]?\s*1절|삼일절|석가|부처|노동절|근로자|(?:지방|대통령|국회의원|총)선거/;
+const HOLIDAY = /방학(?!식)|제헌절|휴업|공휴|대체|휴일|설날|설연휴|추석|성탄|기독탄신|개천|한글날|광복|현충|어린이날|신정|1월\s*1일|3\s*[·.‧・]?\s*1절|삼일절|석가|부처|노동절|근로자|(?:지방|대통령|국회의원|총)선거/;
 // 셀 하나가 월 머리인지: "3월", "3월 (21일)", "2027년 1월 (0일)"
 const MONTH_HEAD = /^(?:(20\d{2})\s*년\s*)?(\d{1,2})\s*월(?:\s*\(.*\))?$/;
 // 연·월·일이 다 있거나 월·일이 있는 날짜: 2026.3.2. / 2026-03-02 / 3.2.(월) / 3월 2일(월)
@@ -30,7 +30,9 @@ const clean = (s: string) => s
   .replace(/\s*\|\s*/g, ', ')
   .replace(/^[\s,·:\-–~]+|[\s,·:\-–~]+$/g, '')
   .replace(/\s{2,}/g, ' ')
-  .trim();
+  .trim()
+  // 세로로 쓰려고 한 글자씩 띄운 글("학 부 모", "숙 박 형 체 험 학 습 (2)")은 붙인다
+  .replace(/(?:^|(?<=\s))[가-힣](?:\s[가-힣](?=\s|$|\())+/g, m => m.replace(/\s/g, ''));
 
 // 행사 이름 앞에 붙은 날짜 목록 (뒤가 교시·학년이면 날짜가 아니다: "5,6교시", "2,3학년")
 const DAY_LIST = /^(\d{1,2}(?:\s*[,.]\s*\d{1,2}){1,})\s*(?!교시|학년|차|시|반)([가-힣].*)$/;
@@ -110,6 +112,9 @@ export function parseRows(rows: Row[], fallbackYear: number, sep = ' | ', grid =
       const atCellStart = /^\s*$/.test(text.slice(0, i)) || /\|\s*$/.test(text.slice(0, i));
       if (i > 0 && /[\d]/.test(text[i - 1])) continue;
       if (/\d\s*[,.]\s*$/.test(text.slice(Math.max(0, i - 4), i))) continue; // "3,10.17.24" 같은 숫자 목록의 중간
+      // 괄호 안 날짜는 행사 이름의 일부: "체육주간(4.24~4.30)"
+      const before = text.slice(0, i);
+      if ((before.match(/[(（]/g)?.length ?? 0) > (before.match(/[)）]/g)?.length ?? 0)) continue;
       const a = readDate(text, i, ctx, atCellStart);
       if (!a) continue;
       const tok: Token = { start: i, end: a.end, from: a.v };
@@ -294,10 +299,14 @@ export function parseRows(rows: Row[], fallbackYear: number, sep = ' | ', grid =
   // 같은 날 한쪽 이름이 다른 쪽에 들어 있으면 같은 행사 ("7교시 자율(소방훈련)" ↔ 다른 표의 "소방훈련"). 긴 이름을 남긴다
   const compact = (t: string) => t.replace(/[\s()·,]/g, '');
   const kept: ParsedEvent[] = [];
+  // 같은 날끼리만, 줄인 이름을 한 번만 만들어 비교한다 (큰 파일에서 모든 일정끼리 비교하면 몇 분 걸림)
+  const keptByDate = new Map<string, { e: ParsedEvent; key: string }[]>();
   for (const e of [...merged.values()].sort((a, b) => b.title.length - a.title.length)) {
-    const host = compact(e.title).length >= 3
-      ? kept.find(k => k.date === e.date && compact(k.title).includes(compact(e.title))) : undefined;
-    if (!host) { kept.push(e); continue; }
+    const key = compact(e.title);
+    let sameDay = keptByDate.get(e.date);
+    if (!sameDay) keptByDate.set(e.date, (sameDay = []));
+    const host = key.length >= 3 ? sameDay.find(k => k.key.includes(key))?.e : undefined;
+    if (!host) { kept.push(e); sameDay.push({ e, key }); continue; }
     host.holiday ||= e.holiday;
     // 짧은 쪽에 학년이 없으면(예: 급식 안내의 "(2차지필)") 긴 쪽 학년을 그대로 둔다. 둘 다 있으면 합친다
     if (e.grades.length && host.grades.length) host.grades = [...new Set([...host.grades, ...e.grades])].sort();
