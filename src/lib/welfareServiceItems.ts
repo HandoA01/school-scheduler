@@ -28,6 +28,9 @@ const DEFAULT_ITEMS: { category: string; label: string }[] = [
   { category: '프로그램 지원', label: '부모교육' },
 ];
 
+// 항목명 → 올바른 카테고리 (CATEGORY_MIGRATIONS의 뭉텅이 이전을 항목 단위로 보정)
+const ITEM_CATEGORY: Record<string, string> = Object.fromEntries(DEFAULT_ITEMS.map(d => [d.label, d.category]));
+
 const LABEL_MIGRATIONS: Record<string, string> = {
   // 구 라벨 → 신 라벨
   '장학금 및 후원금 지원': '장학금',
@@ -99,8 +102,9 @@ export async function migrateWelfareServiceData(uid: string): Promise<void> {
   let itemsChanged = false;
   const nextItems: WelfareServiceItem[] = [];
   for (const item of items) {
-    const category = migrateCategory(item.category);
     const label = migrateLabel(item.label);
+    // 항목명으로 올바른 카테고리를 먼저 확인하고, 없으면 카테고리명 이전을 적용
+    const category = ITEM_CATEGORY[label] ?? migrateCategory(item.category);
     if (category !== item.category || label !== item.label) itemsChanged = true;
     const key = `${item.userId}::${category}::${label}`;
     if (seen.has(key)) { itemsChanged = true; continue; }
