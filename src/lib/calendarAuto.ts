@@ -32,3 +32,36 @@ export async function loadAutoEvents(uid: string): Promise<AutoEvent[]> {
     .forEach(r => push(`d-${r.id}`, r.appliedDate, 'donation', [r.orgName, r.content].filter(Boolean).join(' ') || '현물 지원'));
   return out;
 }
+
+// ─── 사례관리 학생 생일 ───────────────────────────────────
+// 현재 학년에 사례관리 체크된 학생(전학·졸업 제외)의 생일. 해마다 같은 날 달력에 보인다
+export interface Birthday { month: number; day: number; name: string }
+
+interface StudentRow {
+  id: string; userId?: string; name?: string; birthDate?: string; grade?: string; currentGrade?: number;
+  enrolled?: boolean; enrollStatus?: string; gradeData?: Record<number, { caseManagement?: boolean }>;
+}
+
+export async function loadCaseBirthdays(uid: string): Promise<Birthday[]> {
+  const all = await readData<StudentRow>('students.json');
+  // 같은 학생이 공용('')과 내 것으로 둘 다 있으면 내 것을 쓴다 (studentStats와 같은 규칙)
+  const byId = new Map<string, StudentRow>();
+  for (const s of mine(all, uid)) if (!byId.has(s.id) || s.userId === uid) byId.set(s.id, s);
+  const out: Birthday[] = [];
+  for (const s of byId.values()) {
+    const status = s.enrollStatus ?? (s.enrolled === false ? '전학' : '재학');
+    if (status === '전학' || status === '졸업') continue;
+    if (!s.gradeData?.[s.currentGrade ?? (Number(s.grade) || 1)]?.caseManagement) continue;
+    const d = (s.birthDate ?? '').replace(/\D/g, '');
+    if (d.length !== 8 || !s.name) continue;
+    out.push({ month: +d.slice(4, 6), day: +d.slice(6, 8), name: s.name });
+  }
+  return out;
+}
+
+// 그 날짜(YYYY-MM-DD)가 생일인 학생들. 2월 29일생은 평년엔 2월 28일에
+export function birthdaysOn(list: Birthday[], date: string): Birthday[] {
+  const [y, m, d] = date.split('-').map(Number);
+  const leap = new Date(y, 1, 29).getDate() === 29;
+  return list.filter(b => b.month === m && (b.day === d || (!leap && b.month === 2 && b.day === 29 && d === 28)));
+}

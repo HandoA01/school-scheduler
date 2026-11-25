@@ -135,7 +135,8 @@
 
 .todo-school-events { list-style: none; margin: 0; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; background: var(--surface-2); border-radius: var(--radius-sm); }
 .todo-school-events li { font-size: 12.5px; font-weight: 600; color: var(--text-muted); line-height: 1.45; }
-.todo-school-events li.holiday { color: var(--danger); }
+.todo-school-events li.holiday > span { color: var(--danger); background: #ffdcdc; padding: 0 3px; border-radius: 3px; }
+.todo-school-events .day-birthday { display: inline-flex; width: auto; font-size: 12.5px; }
 .color-swatch.pen { background: var(--surface); font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
 .todo-list, .board-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .todo-count { font-size: 12px; font-weight: 600; color: var(--text-muted); }
@@ -167,11 +168,15 @@
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .day-school-event { color: var(--text-muted); font-weight: 600; }
-.day-school-event.holiday { color: var(--danger); }
+.day-school-event.holiday { color: var(--danger); background: #ffdcdc; } /* 공휴일·쉬는 날: 빨간 형광펜 */
+.day-birthday { display: flex; align-items: center; gap: 3px; width: 100%; font-size: 11px; line-height: 1.4; padding: 0 3px; border-radius: 3px;
+  background: #cfeaff; color: var(--text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* 사례관리 학생 생일: 하늘색 형광펜 */
+.day-birthday svg { flex-shrink: 0; color: #1c7ed6; }
 .day-todo { color: var(--text); cursor: pointer; }
 .day-todo.done { text-decoration: line-through; color: var(--text-light); }
 .day-todo-more { font-size: 10px; color: var(--text-light); padding: 0 3px; }
 .calendar-day.selected .day-school-event { color: white !important; }
+.calendar-day.selected .day-school-event.holiday { color: var(--danger) !important; } /* 형광펜 위라 흰 글씨면 안 보임 */
 .calendar-day.selected .day-todo-more { color: white; }
 .calendar-day.selected .day-todo.done { color: var(--text-muted); background: rgba(255,255,255,0.75) !important; }
 .no-schedule { font-size: 11px; color: var(--text-light); text-align: center; padding: 8px 0; }
