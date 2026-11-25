@@ -78,6 +78,12 @@ const ProgramManagePage: React.FC<Props> = ({ initialView = 'overview' }) => {
     if (!uid || sourceIds.length === 0) return;
     const srcs = sourceIds.map(id => programs.find(p => p.id === id)).filter(Boolean) as ProgramRecord[];
     const yr = year || new Date().getFullYear().toString();
+    const key = (s: string) => s.replace(/\s+/g, '');
+    const dups = srcs.filter(src => programs.some(p => p.year === yr && key(p.name || '') === key(src.name || '')));
+    if (dups.length > 0) {
+      const names = dups.map(d => `'${d.name}'`).join(', ');
+      if (!window.confirm(`${yr}년에 이미 같은 이름의 프로그램이 있습니다: ${names}\n그래도 복사할까요?`)) return;
+    }
     const copies: ProgramRecord[] = srcs.map((src, i) => ({
       ...EMPTY_FORM(), id: `prog-${Date.now()}-${i}`, categoryId: src.categoryId, userId: uid,
       name: src.name, division: src.division,
