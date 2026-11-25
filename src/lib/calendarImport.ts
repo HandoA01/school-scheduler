@@ -47,8 +47,14 @@ async function excelRows(buf: Uint8Array): Promise<Row[]> {
     const ws = wb.Sheets[name];
     const spans = new Map<string, number>(); // 병합된 칸 너비 (행,열 → 칸 수)
     for (const m of ws['!merges'] ?? []) spans.set(`${m.s.r},${m.s.c}`, m.e.c - m.s.c + 1);
-    const aoa = XLSX.utils.sheet_to_json<unknown[]>(ws, { header: 1, raw: true, defval: '', blankrows: true });
+    // 행·열 전체에 서식을 준 파일은 범위가 엑셀 최대(XFD1048576)로 저장돼 있어, 그대로 읽으면 빈 칸 수십억 개를 만들다 멈춘다.
+    // 실제로 값이 있는 마지막 칸까지만 읽는다
+    const cells = Object.keys(ws).filter(k => k[0] !== '!').map(k => XLSX.utils.decode_cell(k));
+    if (!cells.length) continue;
     const r0 = XLSX.utils.decode_range(ws['!ref'] ?? 'A1').s;
+    const e = cells.reduce((a, c) => ({ r: Math.max(a.r, c.r), c: Math.max(a.c, c.c) }), { r: 0, c: 0 });
+    const range = { s: r0, e };
+    const aoa = XLSX.utils.sheet_to_json<unknown[]>(ws, { header: 1, raw: true, defval: '', blankrows: true, range });
     rows.push([]); // 시트마다 따로 읽는다
     aoa.forEach((r, ri) => {
       rows.push(r.map((v, i) => ({

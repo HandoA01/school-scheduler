@@ -156,6 +156,13 @@ check('머리 이름 표', parseRows([
 assert.deepEqual(parseRows([line('4. 16.(목) 7교시 자율(소방훈련)'), line('4. 16.(목) 소방훈련'), line('4. 16.(목) 진로체험')], 2026).map(e => e.title),
   ['7교시 자율(소방훈련)', '진로체험']);
 
+// 한 글자씩 띄운 글은 붙이고, 괄호 안 날짜는 이름의 일부, 제헌절은 쉬는 날
+{
+  const ev = parseRows([line('4월'), line('24', '동아리활동(6~7) 체육주간(4.24~4.30)'), line('30', '학 부 모'), line('9월'), line('14', '숙 박 형 체 험 학 습 (2)'), line('7월'), line('17', '제헌절')], 2026);
+  assert.deepEqual(ev.map(e => `${e.date} ${e.title}`), ['2026-04-24 동아리활동(6~7) 체육주간(4.24~4.30)', '2026-04-30 학부모', '2026-07-17 제헌절', '2026-09-14 숙박형체험학습 (2)']);
+  assert.equal(ev.find(e => e.title === '제헌절')!.holiday, true);
+}
+
 // 숫자만 있는 줄, "5,6,7교시"의 숫자는 일정이 아니다
 assert.equal(parseRows([line('3월'), line('8 9 10 11 12 13 14')], 2026).length, 0);
 console.log('calendarParse OK');
