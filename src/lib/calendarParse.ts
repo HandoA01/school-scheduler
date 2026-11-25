@@ -299,7 +299,8 @@ export function parseRows(rows: Row[], fallbackYear: number, sep = ' | ', grid =
       ? kept.find(k => k.date === e.date && compact(k.title).includes(compact(e.title))) : undefined;
     if (!host) { kept.push(e); continue; }
     host.holiday ||= e.holiday;
-    host.grades = !host.grades.length || !e.grades.length ? [] : [...new Set([...host.grades, ...e.grades])].sort();
+    // 짧은 쪽에 학년이 없으면(예: 급식 안내의 "(2차지필)") 긴 쪽 학년을 그대로 둔다. 둘 다 있으면 합친다
+    if (e.grades.length && host.grades.length) host.grades = [...new Set([...host.grades, ...e.grades])].sort();
   }
   return kept.sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title));
 }

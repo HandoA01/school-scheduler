@@ -353,7 +353,7 @@
 /* 학사일정 올리기 */
 .calendar-nav { align-items: center; }
 .calendar-nav button.calendar-today-btn {
-  width: auto; padding: 0 12px; font-size: 12px; font-weight: 600; color: var(--text); border: 1px solid var(--border); margin-right: 4px;
+  width: auto; padding: 0 12px; font-size: 12px; font-weight: 600; color: var(--text); border: 1px solid var(--border); margin: 0 2px;
 }
 .calendar-nav button.calendar-upload-btn {
   width: auto; padding: 0 10px; gap: 4px; font-size: 12px; font-weight: 600; color: var(--primary);

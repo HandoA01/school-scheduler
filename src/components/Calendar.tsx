@@ -109,8 +109,8 @@ export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate, 
               <Upload size={14} /> 학사일정 올리기
             </button>
           )}
-          <button className="calendar-today-btn" onClick={goToday} title="오늘 날짜로 이동">오늘</button>
           <button onClick={prevMonth}><ChevronLeft size={20} /></button>
+          <button className="calendar-today-btn" onClick={goToday} title="오늘 날짜로 이동">오늘</button>
           <button onClick={nextMonth}><ChevronRight size={20} /></button>
         </div>
       </div>
