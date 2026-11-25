@@ -53,11 +53,23 @@ export function splitGrades(title: string): { title: string; grades: number[] } 
   return { title, grades };
 }
 
+// 합계·머리 줄은 일정이 아니다 ("수업일수 20일", "누계 30일")
+const NOT_EVENT = /^(수업\s*일\s*수|누\s*계|합\s*계|소\s*계|주\s*계|월\s*계|비\s*고|요\s*일|주요\s*행\s*사|행\s*사|교\s*육\s*활\s*동)$/;
+// 표 맨 앞 '월' 칸에 들어 있는 달: "9", "2027 1", "2027년 1"
+const MONTH_CELL = /^(?:(20\d{2})\s*년?\s*)?(\d{1,2})\s*월?$/;
+
+// 칸 머리 이름으로 읽는 목록형 표: "월 | 일 | 요일 | 교시 | 학년 | 운영 내용" (띄어쓰기 무시)
+const HEAD_DAY = /^(일|날짜|일자|날)$/;
+const HEAD_TITLE = /^((주요)?행사(명|내용)?|(운영|활동|교육)?내용|활동|교육활동|주요일정|일정)$/;
+const HEAD_GRADE = /^(학년|대상|대상학년)$/;
+interface NamedTable { month?: number; day: number; title: number; grade?: number; ctx: Ctx; lastDay: string }
+
 interface Ctx { month: number | null; year: number | null }
 
 interface Token { start: number; end: number; from: [number | null, number, number]; to?: [number | null, number, number] }
 
-export function parseRows(rows: Row[], fallbackYear: number, sep = ' | '): ParsedEvent[] {
+// grid: 셀 x가 표의 열 번호(×100)인 한글·엑셀·워드. 사진·PDF는 x가 화면 위치라 false
+export function parseRows(rows: Row[], fallbackYear: number, sep = ' | ', grid = false): ParsedEvent[] {
   const out: ParsedEvent[] = [];
   // 파일에 "2026학년도"가 있으면 그 학년도를 쓴다. 학년도(3월~다음 해 2월) 밖의 날짜는 버린다 (예: 제목의 "2025.10.14. 수정")
   const yearText = rows.flat().map(c => c.text).join(' ').match(/(20\d{2})\s*학년도/);
@@ -69,6 +81,7 @@ export function parseRows(rows: Row[], fallbackYear: number, sep = ' | '): Parse
     const dt = new Date(y, m - 1, d);
     if (dt.getMonth() !== m - 1 || dt.getDate() !== d) return; // 없는 날짜
     const { title, grades } = splitGrades(rawTitle);
+    if (NOT_EVENT.test(title)) return;
     out.push({ date: `${y}-${pad(m)}-${pad(d)}`, title, holiday: HOLIDAY.test(title), grades });
   };
 
@@ -141,10 +154,13 @@ export function parseRows(rows: Row[], fallbackYear: number, sep = ' | '): Parse
   let columns: { left: number; ctx: Ctx }[] | null = null; // 월별 블록이 가로로 나뉜 양식
   const single: Ctx = { month: null, year: null };
   let dayRow: Map<number, number> | null = null;           // 달력형 표의 날짜 숫자 줄 (x → 일)
+  let named: NamedTable | null = null;                     // 머리 이름으로 읽는 목록형 표
+  let monthColX: number | null = null;                     // 맨 앞 칸 머리가 '월'인 표: 그 칸의 숫자가 달 (주 단위 표, 가로 달력)
+  const nearMonthCol = (x: number) => monthColX !== null && Math.abs(x - monthColX) < 20;
 
   for (const rawRow of rows) {
-    if (!rawRow.length) { columns = null; single.month = null; single.year = null; dayRow = null; continue; }
-    const row = rawRow.map(c => ({ ...c, text: c.text.replace(/\s+/g, ' ').trim() })).filter(c => c.text);
+    if (!rawRow.length) { columns = null; single.month = null; single.year = null; dayRow = null; monthColX = null; named = null; continue; }
+    let row = rawRow.map(c => ({ ...c, text: c.text.replace(/\s+/g, ' ').trim() })).filter(c => c.text);
     if (!row.length) continue;
 
     const heads = row.map(c => ({ c, m: c.text.match(MONTH_HEAD) })).filter(h => h.m && +h.m[2] >= 1 && +h.m[2] <= 12);
@@ -162,8 +178,9 @@ export function parseRows(rows: Row[], fallbackYear: number, sep = ' | '): Parse
           hs.splice(i, 0, { x: hs[i - 1].x + step, month: m, year: m === 1 && hs[i - 1].year ? hs[i - 1].year! + 1 : hs[i - 1].year });
         }
       }
+      // 사진·PDF는 머리가 칸 가운데에 있어 머리 사이 중간을 경계로, 한글·엑셀은 병합된 머리 칸의 시작이 곧 경계
       columns = hs.map((h, i) => ({
-        left: i === 0 ? -Infinity : (hs[i - 1].x + h.x) / 2,
+        left: i === 0 ? -Infinity : grid ? h.x : (hs[i - 1].x + h.x) / 2,
         ctx: { month: h.month, year: h.year },
       }));
       dayRow = null;
@@ -187,6 +204,47 @@ export function parseRows(rows: Row[], fallbackYear: number, sep = ' | '): Parse
       continue;
     }
 
+    // 머리 이름으로 읽는 목록형 표: '일'과 '행사/내용' 머리가 있는 줄을 만나면 그 칸 위치로 아래 줄을 읽는다
+    const key = (c: Cell) => c.text.replace(/\s/g, '');
+    const dayHead = row.find(c => HEAD_DAY.test(key(c))), titleHead = row.find(c => HEAD_TITLE.test(key(c)));
+    if (dayHead && titleHead && !row.some(c => /\d/.test(c.text))) {
+      named = {
+        month: row.find(c => key(c) === '월')?.x, day: dayHead.x, title: titleHead.x,
+        grade: row.find(c => HEAD_GRADE.test(key(c)))?.x, ctx: { month: single.month, year: single.year }, lastDay: '',
+      };
+      monthColX = null; dayRow = null;
+      continue;
+    }
+    if (named) {
+      const t = named;
+      const cellAt = (x?: number) => (x === undefined ? undefined : row.find(c => Math.abs(c.x - x) < 20)?.text);
+      const m = cellAt(t.month)?.match(MONTH_CELL) ?? cellAt(t.month)?.match(MONTH_HEAD);
+      if (m && +m[2] >= 1 && +m[2] <= 12) { t.ctx.month = +m[2]; t.ctx.year = m[1] ? +m[1] : t.ctx.year; t.lastDay = ''; }
+      const title = cellAt(t.title);
+      // 일 칸이 위 줄과 병합돼 비어 있으면 위 줄의 날짜를 쓴다 (한 날에 학년별로 줄이 나뉜 경우)
+      const day = cellAt(t.day) ?? t.lastDay;
+      if (cellAt(t.day)) t.lastDay = day;
+      if (title && day && t.ctx.month) {
+        const grade = cellAt(t.grade);
+        const g = grade && /^[\d\s,·~]+$/.test(grade) ? `${grade}학년 ` : '';
+        parseText(`${day} | ${g}${title}`, t.ctx, false);
+      }
+      continue;
+    }
+
+    // 맨 앞 칸이 '월'인 머리 줄을 기억하고, 아래 줄에서는 그 칸의 숫자를 달로 쓴다 (병합돼 비어 있으면 위 줄의 달 그대로)
+    const first = row.reduce((a, b) => (b.x < a.x ? b : a));
+    const monthHeader = first.text === '월';
+    if (monthHeader) { monthColX = first.x; row = row.filter(c => c !== first); }
+    else if (nearMonthCol(first.x)) {
+      const mc = first.text.match(MONTH_CELL);
+      if (mc && +mc[2] >= 1 && +mc[2] <= 12) {
+        single.month = +mc[2]; single.year = mc[1] ? +mc[1] : null;
+        row = row.filter(c => c !== first);
+      }
+    }
+    if (!row.length) continue;
+
     // 한 칸짜리 월 머리, 또는 표 맨 앞의 "3월" 칸
     const rest = row.filter(c => {
       const m = c.text.match(MONTH_HEAD);
@@ -199,28 +257,49 @@ export function parseRows(rows: Row[], fallbackYear: number, sep = ' | '): Parse
 
     // 달력형: 숫자만 있는 칸이 줄의 대부분인 줄은 날짜 줄로 기억하고, 다음 줄의 같은 칸 글을 그 날짜의 행사로 본다
     // (첫 주처럼 날짜가 2~3개뿐인 줄은 숫자 칸만 있을 때만)
+    // (행사 이름이 든 칸이 있으면 날짜 줄이 아니다: 주 단위 표의 "1 | 8/31 | 개학식 | 1 | 2 | 3" 같은 줄. '수업일수' 머리 하나는 봐준다)
     const dayCells = rest.filter(c => /^\d{1,2}$/.test(c.text) && +c.text <= 31);
-    if ((dayCells.length >= 4 && dayCells.length >= rest.length * 0.6) || (dayCells.length >= 2 && dayCells.length === rest.length)) {
+    const titled = rest.filter(c => looksLikeTitle(c.text)).length;
+    // '월' 칸이 있는 표에서는 그 머리 줄(가로 달력의 "월 | 1 | 2 | … | 31")만 날짜 줄이다
+    if ((monthColX === null || monthHeader) && titled <= 1 && ((dayCells.length >= 4 && dayCells.length >= rest.length * 0.6) || (dayCells.length >= 2 && dayCells.length === rest.length))) {
       dayRow = new Map(dayCells.map(c => [c.x, +c.text]));
       continue;
     }
     if (dayRow && single.month) {
       const below = rest.filter(c => dayRow!.has(c.x) && !isDigitsOnly(c.text));
       if (below.length) {
-        below.filter(c => looksLikeTitle(c.text)).forEach(c => push(yearOf(single.year, single.month!), single.month!, dayRow!.get(c.x)!, clean(c.text)));
+        const y = yearOf(single.year, single.month), m = single.month;
+        below.filter(c => looksLikeTitle(c.text)).forEach(c => {
+          // 여러 날 칸에 걸쳐 병합된 글("학부모상담주간")은 그 기간 전체
+          const startDay = dayRow!.get(c.x)!;
+          const endDay = (c.span ?? 1) > 1 ? dayRow!.get(c.x + ((c.span ?? 1) - 1) * 100) ?? startDay : startDay;
+          for (let d = startDay; d <= endDay; d++) push(y, m, d, clean(c.text));
+        });
         continue;
       }
     }
 
-    parseText(rest.map(c => c.text).join(sep), single, true);
+    // 달을 '월' 칸이 정해 주는 표에서는 "8/31" 같은 날짜가 나와도 그 달로 바꾸지 않는다
+    parseText(rest.map(c => c.text).join(sep), single, monthColX === null);
   }
 
-  // 같은 날 같은 행사는 하나만
-  const seen = new Set<string>();
-  return out.filter(e => e.date >= from && e.date <= to).filter(e => {
+  // 같은 날 같은 행사는 하나로. 학년별로 줄이 나뉜 경우("학년축제" 1학년/2학년/3학년)는 학년을 합친다 (어느 쪽이든 전체면 전체)
+  const merged = new Map<string, ParsedEvent>();
+  for (const e of out.filter(e => e.date >= from && e.date <= to)) {
     const k = `${e.date}|${e.title}`;
-    if (seen.has(k)) return false;
-    seen.add(k);
-    return true;
-  }).sort((a, b) => a.date.localeCompare(b.date));
+    const prev = merged.get(k);
+    if (!prev) { merged.set(k, e); continue; }
+    prev.grades = !prev.grades.length || !e.grades.length ? [] : [...new Set([...prev.grades, ...e.grades])].sort();
+  }
+  // 같은 날 한쪽 이름이 다른 쪽에 들어 있으면 같은 행사 ("7교시 자율(소방훈련)" ↔ 다른 표의 "소방훈련"). 긴 이름을 남긴다
+  const compact = (t: string) => t.replace(/[\s()·,]/g, '');
+  const kept: ParsedEvent[] = [];
+  for (const e of [...merged.values()].sort((a, b) => b.title.length - a.title.length)) {
+    const host = compact(e.title).length >= 3
+      ? kept.find(k => k.date === e.date && compact(k.title).includes(compact(e.title))) : undefined;
+    if (!host) { kept.push(e); continue; }
+    host.holiday ||= e.holiday;
+    host.grades = !host.grades.length || !e.grades.length ? [] : [...new Set([...host.grades, ...e.grades])].sort();
+  }
+  return kept.sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title));
 }
