@@ -1,10 +1,13 @@
-import React from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { Plus, StickyNote } from 'lucide-react';
 import { useTodoStore } from '../../store/todoStore';
 import { HIGHLIGHT, PEN } from './TodoModal';
 import { textColorOf } from './TextColorPicker';
 import type { DayEvent } from '../Calendar';
 import type { Todo } from '../../types';
+
+// 한 번에 보이는 할 일 수. 넘으면 목록 안에서 스크롤 (보통 창 크기에서 오른쪽 묶음이 달력 높이에 맞는 개수)
+const VISIBLE_TODOS = 5;
 
 interface Props {
   date: string;
@@ -22,11 +25,20 @@ export const TodoPanel: React.FC<Props> = ({ date, onOpen, newTodo, schoolEvents
   const { todos, saveTodo } = useTodoStore();
   // 안 한 것 먼저
   const dayTodos = todos.filter(t => t.date === date).sort((a, b) => Number(a.done) - Number(b.done));
+  // 실제 줄 높이로 5줄 높이를 잰다 (화면 배율이 달라도 맞게)
+  const listRef = useRef<HTMLUListElement>(null);
+  const [maxHeight, setMaxHeight] = useState<number>();
+  useLayoutEffect(() => {
+    const items = listRef.current?.children;
+    if (!items || items.length <= VISIBLE_TODOS) { setMaxHeight(undefined); return; }
+    const first = items[0] as HTMLElement, last = items[VISIBLE_TODOS - 1] as HTMLElement;
+    setMaxHeight(last.offsetTop + last.offsetHeight - first.offsetTop);
+  }, [dayTodos.length, date]);
 
   return (
     <section className="side-card">
       <div className="side-card-header">
-        <h3>{formatDate(date)} 할 일</h3>
+        <h3>{formatDate(date)} 할 일{dayTodos.length > VISIBLE_TODOS && <span className="todo-count"> {dayTodos.length}개</span>}</h3>
         <button className="icon-btn" title="할 일 추가" onClick={() => onOpen(newTodo(date))}><Plus size={16} /></button>
       </div>
       {schoolEvents.length > 0 && (
@@ -39,7 +51,7 @@ export const TodoPanel: React.FC<Props> = ({ date, onOpen, newTodo, schoolEvents
       {dayTodos.length === 0 ? (
         <p className="no-schedule">할 일이 없습니다</p>
       ) : (
-        <ul className="todo-list">
+        <ul className="todo-list" ref={listRef} style={maxHeight ? { maxHeight, overflowY: 'auto' } : undefined}>
           {dayTodos.map(t => (
             <li key={t.id} className={`todo-item ${t.done ? 'done' : ''}`}>
               <input type="checkbox" checked={t.done} aria-label="완료"
