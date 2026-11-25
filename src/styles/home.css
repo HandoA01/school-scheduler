@@ -142,7 +142,7 @@
 .todo-count { font-size: 12px; font-weight: 600; color: var(--text-muted); }
 .todo-item { display: flex; align-items: center; gap: 8px; }
 .todo-item input { flex-shrink: 0; width: 15px; height: 15px; cursor: pointer; accent-color: var(--primary); }
-.todo-title { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; text-align: left; font-size: 13px; color: var(--text); padding: 3px 0; }
+.todo-title { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; text-align: left; font-size: 13px; font-weight: 600; color: var(--text); padding: 3px 0; }
 .todo-title > span { padding: 1px 3px; border-radius: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .todo-item.done .todo-title { color: var(--text-light); text-decoration: line-through; }
 .todo-memo-icon { color: var(--text-light); flex-shrink: 0; }
@@ -172,7 +172,7 @@
 .day-birthday { display: flex; align-items: center; gap: 3px; width: 100%; font-size: 11px; line-height: 1.4; padding: 0 3px; border-radius: 3px;
   background: #cfeaff; color: var(--text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* 사례관리 학생 생일: 하늘색 형광펜 */
 .day-birthday svg { flex-shrink: 0; color: #1c7ed6; }
-.day-todo { color: var(--text); cursor: pointer; }
+.day-todo { color: var(--text); font-weight: 600; cursor: pointer; }
 .day-todo.done { text-decoration: line-through; color: var(--text-light); }
 .day-todo-more { font-size: 10px; color: var(--text-light); padding: 0 3px; }
 .calendar-day.selected .day-school-event { color: white !important; }
