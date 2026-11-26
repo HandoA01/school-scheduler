@@ -7,7 +7,7 @@ import { EMPTY_DETAIL, EMPTY_GRADE_INFO } from '../../constants/student';
 import type { Student, GradeInfo, FamilyMember, StudentDetailExtra, TeacherRosterEntry, HomeVisitRecord } from '../../types';
 import {
   cardS, inputS, labelS, thL, tdL, grayBoxS, formatPhone,
-  CardTitle, UpdatedBadge, Tooltip, HoverTip, SiblingPicker, CheckCell, WelfareServicePicker, SubTabBar, MealResolutionFields,
+  CardTitle, UpdatedBadge, Tooltip, HoverTip, SiblingPicker, CheckCell, WelfareServicePicker, SubTabBar, ProfilePhoto, MealResolutionFields,
   type FullStudent, type WelfareServiceCategoryGroup,
 } from './common';
 
@@ -356,6 +356,8 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
       </div>
 
       <div style={{ display: 'flex', gap: 14, alignItems: 'stretch', marginTop: 10 }}>
+        <ProfilePhoto path={detail.photoPath} editable={editMode} onPick={p => setDetail('photoPath', p)} />
+
         {/* 윗줄: 학생자격 + 위기군 / 아랫줄: 유형별 현황 */}
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div style={{ display: 'flex', gap: 10, alignItems: 'stretch' }}>
