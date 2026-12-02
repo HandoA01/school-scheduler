@@ -13,8 +13,9 @@ import Modal from '../ui/Modal';
 import ConfirmDialog from '../ui/ConfirmDialog';
 import StudentSearchAdd, { type StudentLike } from './StudentSearchAdd';
 import { loadTeacherRoster } from '../../lib/teacherRoster';
+import { loadStaffRoster, staffForYear } from '../../lib/staffRoster';
 import { currentSchoolYear } from '../../lib/schoolYear';
-import type { TeacherRosterEntry } from '../../types';
+import type { StaffEntry, TeacherRosterEntry } from '../../types';
 
 interface Props {
   onClose: () => void;
@@ -183,25 +184,30 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
     setSearchQuery(s.name);
   };
 
-  // 담임교사도 이름 검색에 나오게: 상담 날짜의 학년도 명단, 없으면 가장 최근 연도 명단
+  // 담임교사·교직원(교장, 교감 등)도 이름 검색에 나오게: 상담 날짜의 학년도 명단, 없으면 가장 최근 연도 명단
   const [roster, setRoster] = useState<TeacherRosterEntry[]>([]);
+  const [staff, setStaff] = useState<StaffEntry[]>([]);
   useEffect(() => {
     const uid = auth.currentUser?.uid;
     if (uid) loadTeacherRoster(uid).then(setRoster).catch(() => setRoster([]));
+    if (uid) loadStaffRoster(uid).then(setStaff).catch(() => setStaff([]));
   }, []);
   const teachers = useMemo<StudentLike[]>(() => {
     const d = /^(\d{4})\D(\d{1,2})/.exec(form.date || '');
     const year = d ? (+d[2] >= 3 ? +d[1] : +d[1] - 1) : currentSchoolYear();
     const years = [...new Set(roster.map(e => e.year))].filter(y => y <= year).sort((a, b) => b - a);
     const useYear = years[0];
-    return roster.filter(e => e.year === useYear && e.teacher)
-      .map(e => ({ id: `teacher:${e.id}`, name: e.teacher, grade: String(e.grade), cls: String(e.cls), badge: `교사 · ${e.grade}학년 ${e.cls}반 담임` }));
-  }, [roster, form.date]);
+    const homeroom = roster.filter(e => e.year === useYear && e.teacher)
+      .map(e => ({ id: `teacher:${e.id}`, name: e.teacher, grade: String(e.grade), cls: String(e.cls), badge: `교사 · ${e.grade}학년 ${e.cls}반 담임`, pickDetail: `${e.grade}학년 ${e.cls}반 담임` }));
+    const others = staffForYear(staff, year).rows.filter(e => e.name)
+      .map(e => ({ id: `teacher:${e.id}`, name: e.name, grade: '', cls: '', badge: `교직원 · ${e.role}`, pickDetail: e.role }));
+    return [...homeroom, ...others];
+  }, [roster, staff, form.date]);
 
   const pickFromSearch = (s: StudentLike) => {
     if (!s.id.startsWith('teacher:')) { selectStudent(s); return; }
-    // 교사를 고르면 상담대상 '교사', 대상상세 'n학년 n반 담임'
-    setForm(prev => ({ ...prev, studentName: s.name, grade: '', classNum: '', number: '', relations: ['교사'], targetDetail: `${s.grade}학년 ${s.cls}반 담임` }));
+    // 교사를 고르면 상담대상 '교사', 대상상세는 'n학년 n반 담임' 또는 직책(교장 등)
+    setForm(prev => ({ ...prev, studentName: s.name, grade: '', classNum: '', number: '', relations: ['교사'], targetDetail: s.pickDetail ?? '' }));
     setSearchQuery(s.name);
   };
 

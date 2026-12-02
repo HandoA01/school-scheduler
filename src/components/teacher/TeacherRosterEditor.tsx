@@ -18,6 +18,8 @@ interface Props {
   fontSize?: number;
   /** 가운데 정렬된 화면용 (온보딩) */
   centered?: boolean;
+  /** 있으면 '나이스에서 반 불러오기' 버튼을 보여 준다. 결과 문구를 돌려준다 */
+  onImportClasses?: (year: number) => Promise<string>;
 }
 
 const cellS: React.CSSProperties = { padding: '4px 6px', border: '1px solid var(--border)', textAlign: 'center', color: 'var(--text)' };
@@ -33,9 +35,17 @@ const delBtnS: React.CSSProperties = {
   border: 'none', background: 'transparent', cursor: 'pointer', color: '#9aa3b2', padding: '0 2px', fontFamily: 'inherit', lineHeight: 1,
 };
 
-const TeacherRosterEditor: React.FC<Props> = ({ roster, onUpsert, onDelete, defaultYear, gradeCount = 3, fontSize = 11, centered = false }) => {
+const TeacherRosterEditor: React.FC<Props> = ({ roster, onUpsert, onDelete, defaultYear, gradeCount = 3, fontSize = 11, centered = false, onImportClasses }) => {
   const baseYear = defaultYear ?? new Date().getFullYear();
   const [year, setYear] = useState(baseYear);
+  const [importMsg, setImportMsg] = useState('');
+  const [importing, setImporting] = useState(false);
+  const importClasses = async () => {
+    if (!onImportClasses) return;
+    setImporting(true);
+    setImportMsg(await onImportClasses(year).catch(() => '나이스에 연결하지 못했어요. 잠시 뒤 다시 눌러 주세요.'));
+    setImporting(false);
+  };
 
   // 다음 학년도 ~ 3년 전 + 명단에 이미 있는 연도를 드롭다운으로 고른다
   const years = Array.from(new Set([baseYear + 1, baseYear, baseYear - 1, baseYear - 2, baseYear - 3, ...roster.map(e => e.year)])).sort((a, b) => b - a);
@@ -89,8 +99,14 @@ const TeacherRosterEditor: React.FC<Props> = ({ roster, onUpsert, onDelete, defa
 
   return (
     <div style={centered ? { display: 'inline-flex', flexDirection: 'column' } : undefined}>
-      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
-        <select value={year} onChange={e => setYear(Number(e.target.value))} style={{ ...inputS(fontSize), cursor: 'pointer' }}>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+        {importMsg && <span style={{ fontSize: fontSize - 1, color: 'var(--text-muted)', marginRight: 'auto' }}>{importMsg}</span>}
+        {onImportClasses && (
+          <button type="button" onClick={importClasses} disabled={importing} style={{ ...addBtnS, fontSize: fontSize - 1, borderStyle: 'solid', color: 'var(--text)' }}>
+            {importing ? '불러오는 중...' : '나이스에서 반 불러오기'}
+          </button>
+        )}
+        <select value={year} onChange={e => { setYear(Number(e.target.value)); setImportMsg(''); }} style={{ ...inputS(fontSize), cursor: 'pointer' }}>
           {years.map(y => <option key={y} value={y}>{y} 학년도</option>)}
         </select>
       </div>

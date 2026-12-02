@@ -8,7 +8,7 @@ import QuickAddStudentModal from './QuickAddStudentModal';
 // 키보드: ↑/↓로 결과 이동(처음엔 첫 결과), 엔터로 추가, Esc로 닫기
 
 // badge: 학생이 아닌 항목(예: 담임교사)의 오른쪽 설명. 없으면 '학년-반'
-export type StudentLike = { id: string; name: string; grade: string; cls: string; num?: string; badge?: string };
+export type StudentLike = { id: string; name: string; grade: string; cls: string; num?: string; badge?: string; pickDetail?: string };
 
 interface Props {
   students: StudentLike[];

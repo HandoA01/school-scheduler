@@ -10,7 +10,7 @@ import {
 } from '../lib/handover';
 import { normalizeSchool, gradeCountOf } from '../lib/normalize';
 import { toDateInput, todayDateInput } from '../lib/date';
-import { loadTeacherRoster, upsertTeacherRosterEntry, deleteTeacherRosterEntry } from '../lib/teacherRoster';
+import { loadTeacherRoster, upsertTeacherRosterEntry, deleteTeacherRosterEntry, addTeacherRosterClasses } from '../lib/teacherRoster';
 import { loadSchoolStats, upsertSchoolStats, findSchoolStats } from '../lib/schoolStats';
 import PageTitle from '../components/ui/PageTitle';
 import ToggleSwitch from '../components/ui/ToggleSwitch';
@@ -19,10 +19,15 @@ import ActionButton from '../components/ui/ActionButton';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
 import RegionSelect from '../components/RegionSelect';
 import TeacherRosterEditor from '../components/teacher/TeacherRosterEditor';
+import StaffRosterEditor from '../components/teacher/StaffRosterEditor';
+import { loadStaffRoster, saveStaffYear } from '../lib/staffRoster';
+import { loadSchoolClasses } from '../lib/schoolFeed';
+import { currentSchoolYear } from '../lib/schoolYear';
+import { useSchoolLink } from '../hooks/useSchoolLink';
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 import { ZOOM_OPTIONS, DEFAULT_ZOOM, getSavedZoom, applyZoom } from '../hooks/useZoomControl';
 import { useTheme, type Theme } from '../store/themeStore';
-import type { UserProfile, TeacherRosterEntry, SchoolStats } from '../types';
+import type { UserProfile, TeacherRosterEntry, SchoolStats, StaffEntry } from '../types';
 
 interface Props {
   profile: UserProfile;
@@ -89,6 +94,10 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
   const [formError, setFormError]       = useState('');
 
   const [teacherRoster, setTeacherRoster] = useState<TeacherRosterEntry[]>([]);
+  const [tab, setTab] = useState<'general' | 'staff'>('general');
+  const [staffRoster, setStaffRoster] = useState<StaffEntry[] | null>(null); // 불러오기 전엔 null (표는 불러온 뒤 그린다)
+  const [staffSaved, setStaffSaved] = useState(false);
+  const schoolLink = useSchoolLink(auth.currentUser?.uid ?? '', profile.school ?? '', profile.province, profile.region);
 
   // 연도별 학생 수 - 실적 보고서 비율 계산에 쓰는 참고값
   const nowYear = new Date().getFullYear();
@@ -105,6 +114,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
     const uid = auth.currentUser?.uid;
     if (uid) loadTeacherRoster(uid).then(setTeacherRoster);
     if (uid) loadSchoolStats(uid).then(setSchoolStats);
+    if (uid) loadStaffRoster(uid).then(setStaffRoster).catch(() => setStaffRoster([]));
   }, []);
 
   useEffect(() => {
@@ -136,6 +146,26 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
     setRosterSaved(true);
     window.setTimeout(() => setRosterSaved(false), 2000);
   };
+  // 나이스 학급정보의 학년·반 중 명단에 없는 반만 빈 칸으로 추가 (교사 이름은 나이스에 없음)
+  const handleImportClasses = async (year: number): Promise<string> => {
+    const uid = auth.currentUser?.uid;
+    if (!uid) return '';
+    if (!schoolLink.link) return schoolLink.status === 'loading' ? '학교를 찾는 중이에요. 잠시 뒤 다시 눌러 주세요.' : '나이스에서 학교를 찾지 못했어요. 일반 탭의 학교명·지역을 확인해 주세요.';
+    const classes = await loadSchoolClasses(schoolLink.link, year);
+    if (!classes.length) return `나이스에 ${year}학년도 반 정보가 아직 없어요.`;
+    const { roster, added } = await addTeacherRosterClasses(uid, year, classes);
+    setTeacherRoster(roster);
+    return added ? `${classes.length}개 반 중 ${added}개 반을 추가했어요. 이름만 입력해 주세요.` : `${classes.length}개 반이 이미 모두 있어요.`;
+  };
+
+  const handleStaffSave = async (year: number, rows: { role: string; name: string }[]) => {
+    const uid = auth.currentUser?.uid;
+    if (!uid) return;
+    setStaffRoster(await saveStaffYear(uid, year, rows));
+    setStaffSaved(true);
+    window.setTimeout(() => setStaffSaved(false), 2000);
+  };
+
   const handleTeacherRosterDelete = async (year: number, grade: number, cls: number) => {
     const uid = auth.currentUser?.uid;
     if (!uid) return;
@@ -299,6 +329,50 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
     <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
       <PageTitle title="설정" breadcrumb={['설정']} />
 
+      <div className="home-tabs" style={{ borderBottom: '1px solid var(--border)', marginTop: 12 }}>
+        {([['general', '일반'], ['staff', '교직원']] as const).map(([key, label]) => (
+          <button key={key} className={`home-tab-btn ${tab === key ? 'active' : ''}`} onClick={() => setTab(key)}>
+            <span className="tab-label">{label}</span>
+          </button>
+        ))}
+      </div>
+
+      {tab === 'staff' && (
+      <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start', flexWrap: 'wrap', marginTop: 16, maxWidth: 1500 }}>
+        <div style={{ flex: '1 1 520px', minWidth: 0 }}>
+      <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)', padding: '16px 18px', marginBottom: 16 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+          <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text)' }}>담임교사 명단</span>
+          <span style={{ fontSize: 9, color: 'var(--text-muted)', background: 'var(--surface-th)', border: '1px solid var(--border)', borderRadius: 10, padding: '1px 8px' }}>자동 저장</span>
+          {rosterSaved && <span style={{ fontSize: 9.5, color: '#16a34a', fontWeight: 600 }}>저장되었습니다</span>}
+        </div>
+        <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 14 }}>
+          학년도·학년·반별 담임교사를 등록해두면, 학생세부정보에서 학년·반을 입력할 때 담임교사가 자동으로 채워집니다.
+          이미 등록된 학생도 세부정보를 열면 비어 있던 담임교사 칸이 명단 값으로 자동 반영됩니다. 이름을 입력하고 칸을 벗어나면 바로 저장됩니다. 나이스는 학년·반 목록만 주고 교사 이름은 주지 않아서, 반은 불러오고 이름은 직접 입력해 주세요.
+        </div>
+        <TeacherRosterEditor roster={teacherRoster} onUpsert={handleTeacherRosterUpsert} onDelete={handleTeacherRosterDelete}
+          defaultYear={currentSchoolYear()} gradeCount={gradeCountOf(profile.school ?? '')} onImportClasses={handleImportClasses} />
+      </div>
+
+        </div>
+        <div style={{ flex: '0 1 420px', minWidth: 0 }}>
+      <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)', padding: '16px 18px', marginBottom: 16 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+          <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text)' }}>교직원 명단</span>
+          <span style={{ fontSize: 9, color: 'var(--text-muted)', background: 'var(--surface-th)', border: '1px solid var(--border)', borderRadius: 10, padding: '1px 8px' }}>자동 저장</span>
+          {staffSaved && <span style={{ fontSize: 9.5, color: '#16a34a', fontWeight: 600 }}>저장되었습니다</span>}
+        </div>
+        <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 14 }}>
+          교장·교감 등 담임 외 교직원의 성함을 적어 두면 상담기록에서 이름으로 검색할 수 있고, 고르면 대상상세에 직책이 들어갑니다.
+          없는 직책은 '+ 직책 추가'로 넣고, 직책 이름도 바로 고칠 수 있습니다.
+        </div>
+        {staffRoster && <StaffRosterEditor roster={staffRoster} onSave={handleStaffSave} defaultYear={currentSchoolYear()} />}
+      </div>
+        </div>
+      </div>
+      )}
+
+      {tab === 'general' && (<>
       {/* 화면이 넓으면 카드가 여러 열로 나뉜다. columnWidth 라서 열 수는 폭에 따라 자동으로 정해진다 */}
       <div style={{ columnWidth: 470, columnGap: 16, maxWidth: 1500, marginTop: 16 }}>
 
@@ -335,20 +409,6 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
           </ActionButton>
           {saved && <span style={{ fontSize: 10, color: 'var(--accent-green)', fontWeight: 600 }}>저장되었습니다</span>}
         </div>
-      </div>
-
-      <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)', padding: '16px 18px', marginBottom: 16, breakInside: 'avoid' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-          <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text)' }}>담임교사 명단</span>
-          <span style={{ fontSize: 9, color: 'var(--text-muted)', background: 'var(--surface-th)', border: '1px solid var(--border)', borderRadius: 10, padding: '1px 8px' }}>자동 저장</span>
-          {rosterSaved && <span style={{ fontSize: 9.5, color: '#16a34a', fontWeight: 600 }}>저장되었습니다</span>}
-        </div>
-        <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 14 }}>
-          학년도·학년·반별 담임교사를 등록해두면, 학생세부정보에서 학년·반을 입력할 때 담임교사가 자동으로 채워집니다.
-          이미 등록된 학생도 세부정보를 열면 비어 있던 담임교사 칸이 명단 값으로 자동 반영됩니다. 이름을 입력하고 칸을 벗어나면 바로 저장됩니다.
-        </div>
-        <TeacherRosterEditor roster={teacherRoster} onUpsert={handleTeacherRosterUpsert} onDelete={handleTeacherRosterDelete}
-          defaultYear={new Date().getFullYear()} gradeCount={gradeCountOf(profile.school ?? '')} />
       </div>
 
       <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)', padding: '16px 18px', marginBottom: 16, breakInside: 'avoid' }}>
@@ -586,7 +646,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
       </div>
 
       </div>
-
+      </>)}
 
       <ConfirmDialog open={!!confirmAction} title="설정" message={confirmAction?.message ?? ''}
         onConfirm={() => { confirmAction?.run(); setConfirmAction(null); }}
