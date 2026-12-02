@@ -5,10 +5,12 @@ const os   = require('os');
 
 const isDev = !app.isPackaged;
 
-const dataDir = path.join(os.homedir(), 'Documents', 'boksil-data');
+const dataDir = isDev
+  ? path.join(app.getPath('userData'), 'boksil-data')
+  : path.join(os.homedir(), 'Documents', 'boksil-data');
 const oldDataDir = path.join(os.homedir(), 'Desktop', 'boksil-data');
 // 바탕화면(oldDataDir)에 있던 기존 사용자 데이터를 문서 폴더로 한 번만 이동
-if (!fs.existsSync(dataDir) && fs.existsSync(oldDataDir)) fs.renameSync(oldDataDir, dataDir);
+if (!isDev && !fs.existsSync(dataDir) && fs.existsSync(oldDataDir)) fs.renameSync(oldDataDir, dataDir);
 if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
 
 const attachmentsDir = path.join(dataDir, 'attachments');

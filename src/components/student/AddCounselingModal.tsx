@@ -228,6 +228,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
     if (!form.studentName || !form.date) { setValidationAlert('날짜와 이름은 필수입니다.'); return false; }
     // relations가 비어있으면 상담일지 목록 필터에서 걸러져 저장은 됐는데 안 보이는 것처럼 느껴짐 - 필수값으로 막는다
     if (form.relations.length === 0) { setValidationAlert('상담대상을 선택해주세요.'); return false; }
+    if (form.content.trim().length < 10) { setValidationAlert('상세 일지는 10자 이상 입력해야 저장할 수 있습니다.'); return false; }
     // 학생본인/보호자 상담일 때만 학생 명단에 있는 이름이어야 한다. 교사·유관기관·기타는 자유 입력 허용.
     if (studentMode && !students.some(s => s.name === form.studentName)) {
       setValidationAlert('학생정보에 등록되지 않은 학생입니다.\n학생 검색 목록에서 학생을 선택해주세요.');
