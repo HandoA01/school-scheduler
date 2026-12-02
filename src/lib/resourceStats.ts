@@ -1,4 +1,4 @@
-import { SERVICE_CATEGORY_OPTIONS, serviceCategoriesOf, type ResourceRecord } from '../constants/resource';
+import { SERVICE_CATEGORY_OPTIONS, amountValue, serviceCategoriesOf, type ResourceRecord } from '../constants/resource';
 
 export interface ResourceStats {
   cash: number;
@@ -11,7 +11,7 @@ export interface ResourceStats {
 
 export function computeResourceStats(records: ResourceRecord[]): ResourceStats {
   const sumOf = (catId: string) =>
-    records.filter(r => r.categoryId === catId).reduce((s, r) => s + (parseFloat(r.amount) || 0), 0);
+    records.filter(r => r.categoryId === catId).reduce((s, r) => s + amountValue(r.amount), 0);
 
   const cash = sumOf('cat-cash');
   const goods = sumOf('cat-goods');
