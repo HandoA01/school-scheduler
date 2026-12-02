@@ -14,6 +14,7 @@ import ProgramManagePage from "./pages/ProgramManagePage";
 import ResourceLinkagePage from "./pages/ResourceLinkagePage";
 import SettingsPage from "./pages/SettingsPage";
 import CouncilPage from "./pages/CouncilPage";
+import CaseConferencePage from './pages/CaseConferencePage';
 import RegionResourcePage from "./pages/RegionResourcePage";
 import WelfareServiceStatusPage from "./pages/WelfareServiceStatusPage";
 import { useScheduleStore } from "./store/scheduleStore";
@@ -31,7 +32,6 @@ import type { UserProfile } from "./types";
 
 const placeholderPages: Record<string, string> = {
   'students-focus':       '집중지원 학생',
-  'stats-case':           '사례 협의회',
   'program-participation':'학생별 참여현황',
   'program-budget':       '예산관리',
   'professional-training':'연수·워크샵',
@@ -146,6 +146,8 @@ function App() {
       // 협의회
       case 'stats-council':
         return <CouncilPage />;
+      case 'stats-case':
+        return <CaseConferencePage />;
       case 'resources-region-pool':
         return <RegionResourcePage profile={profile} />;
 
