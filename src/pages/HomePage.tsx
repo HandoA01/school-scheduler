@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { currentSchoolYear, schoolYearRange } from '../lib/schoolYear';
 import { Calendar } from '../components/Calendar';
 import { birthdaysOn, loadAutoEvents, loadCaseBirthdays, type AutoEvent, type Birthday } from '../lib/calendarAuto';
+import { loadBirthdaySetting } from '../lib/birthdaySetting';
 import { SchedulePanel } from '../components/home/SchedulePanel';
 import { TodoPanel } from '../components/home/TodoPanel';
 import { TodoModal } from '../components/home/TodoModal';
@@ -128,7 +129,11 @@ export const HomePage: React.FC<{ userId: string; schoolName: string; teacherNam
   const [autoEvents, setAutoEvents] = useState<AutoEvent[]>([]);
   useEffect(() => { loadAutoEvents(userId).then(setAutoEvents).catch(() => setAutoEvents([])); }, [userId]);
   const [birthdays, setBirthdays] = useState<Birthday[]>([]);
-  useEffect(() => { loadCaseBirthdays(userId).then(setBirthdays).catch(() => setBirthdays([])); }, [userId]);
+  const [birthdaySetting] = useState(loadBirthdaySetting); // 설정 화면에서 바꾸고 오면 홈이 다시 열리며 새로 읽힌다
+  useEffect(() => {
+    if (!birthdaySetting.show) { setBirthdays([]); return; }
+    loadCaseBirthdays(userId).then(setBirthdays).catch(() => setBirthdays([]));
+  }, [userId, birthdaySetting.show]);
 
   return (
     <main className="home-page">
@@ -155,11 +160,11 @@ export const HomePage: React.FC<{ userId: string; schoolName: string; teacherNam
           <div className="calendar-card">
             <Calendar selectedDate={selectedDate} onSelectDate={setSelectedDate} autoEvents={autoEvents}
               schoolLink={school.link} onOpenTodo={setEditingTodo}
-              uploadedEvents={uploaded} onOpenSchoolCalendar={() => setCalendarUploadOpen(true)} birthdays={birthdays} />
+              uploadedEvents={uploaded} onOpenSchoolCalendar={() => setCalendarUploadOpen(true)} birthdays={birthdays} birthdayColor={birthdaySetting.color} />
           </div>
           <SideStack fillId="board" panels={[
             { id: 'todo',   node: <TodoPanel date={selectedDate} onOpen={setEditingTodo} newTodo={newTodo} schoolEvents={selectedSchoolEvents}
-              birthdayNames={birthdaysOn(birthdays, selectedDate).map(b => b.name)} /> },
+              birthdayNames={birthdaysOn(birthdays, selectedDate).map(b => b.name)} birthdayColor={birthdaySetting.color} /> },
             { id: 'board',  node: <SchoolBoardPanel {...school} /> },
             { id: 'record', node: <SchedulePanel date={selectedDate} autoEvents={autoEvents} /> },
             { id: 'meal',   node: <MealPanel link={school.link} date={selectedDate} /> },

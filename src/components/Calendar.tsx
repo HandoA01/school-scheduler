@@ -7,6 +7,7 @@ import { HIGHLIGHT, PEN } from './home/TodoModal';
 import { gradeLabel } from './home/GradePicker';
 import { textColorOf } from './home/TextColorPicker';
 import { birthdaysOn, type AutoEvent, type Birthday } from '../lib/calendarAuto';
+import { birthdayHighlight } from '../lib/birthdaySetting';
 import type { SchoolCalendarEvent, SchoolLink, Todo } from '../types';
 
 interface CalendarProps {
@@ -18,6 +19,7 @@ interface CalendarProps {
   uploadedEvents?: SchoolCalendarEvent[];  // 학사일정 파일을 올려 저장한 일정
   onOpenSchoolCalendar?: () => void;
   birthdays?: Birthday[];  // 사례관리 학생 생일
+  birthdayColor?: string;  // 설정에서 고른 생일 형광펜 색
 }
 
 // 괄호, 띄어쓰기, 점 모양, "연휴"를 빼고 비교한다
@@ -40,7 +42,7 @@ const categoryColors = {
   donation:   'var(--cat-resource-fg, var(--accent-yellow))',
 };
 
-export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate, autoEvents = [], schoolLink, onOpenTodo, uploadedEvents = [], onOpenSchoolCalendar, birthdays = [] }) => {
+export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate, autoEvents = [], schoolLink, onOpenTodo, uploadedEvents = [], onOpenSchoolCalendar, birthdays = [], birthdayColor = '#039be5' }) => {
   // ✅ 오늘 날짜로 초기화
   const [viewDate, setViewDate] = useState(() => {
     const now = new Date();
@@ -143,7 +145,9 @@ export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate, 
               >
                 <span className="day-number">{day}</span>
                 {current && birthdaysOn(birthdays, ds).map(b => (
-                  <span key={`b-${b.name}`} className="day-birthday" title={`${b.name}학생 생일`}><Cake size={11} /> {b.name}학생 생일</span>
+                  <span key={`b-${b.name}`} className="day-birthday" title={`${b.name}학생 생일`} style={{ background: birthdayHighlight(birthdayColor) }}>
+                    <Cake size={11} color={birthdayColor} /> {b.name}학생 생일
+                  </span>
                 ))}
                 {dayEvents.map((e, ei) => (
                   <span key={ei} className={`day-school-event ${e.holiday ? 'holiday' : ''}`} title={e.title}

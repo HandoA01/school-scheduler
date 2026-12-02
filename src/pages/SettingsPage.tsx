@@ -14,6 +14,7 @@ import { loadTeacherRoster, upsertTeacherRosterEntry, deleteTeacherRosterEntry }
 import { loadSchoolStats, upsertSchoolStats, findSchoolStats } from '../lib/schoolStats';
 import PageTitle from '../components/ui/PageTitle';
 import ToggleSwitch from '../components/ui/ToggleSwitch';
+import { BirthdaySettingRow } from '../components/home/BirthdaySettingRow';
 import ActionButton from '../components/ui/ActionButton';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
 import RegionSelect from '../components/RegionSelect';
@@ -551,6 +552,10 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
           </div>
           <ToggleSwitch checked={autoLogin} onChange={toggleAutoLogin} />
         </div>
+      </div>
+
+      <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)', padding: '16px 18px', marginBottom: 16, breakInside: 'avoid' }}>
+        <BirthdaySettingRow />
       </div>
 
       <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)', padding: '16px 18px', marginBottom: 16, breakInside: 'avoid' }}>
