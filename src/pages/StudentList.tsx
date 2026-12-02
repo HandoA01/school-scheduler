@@ -78,8 +78,8 @@ const StatCard: React.FC<{ label: string; value: number; sub?: number; minWidth?
   <div style={{ flex: '1 1 0%', minWidth, border: '1px solid var(--border)', borderRadius: 10, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
     <div style={{ flex: 1, padding: '5px 4px', background: 'var(--surface-2)', textAlign: 'center', fontSize: 10, color: 'var(--text-muted)', whiteSpace: 'pre-line', lineHeight: 1.3, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 36 }}>{label}</div>
     <div style={{ borderTop: '1px solid var(--border)', background: 'var(--surface)', padding: '4px 4px', textAlign: 'center' }}>
-      <span style={{ fontSize: 14, fontWeight: 400, color: 'var(--text)' }}>{value}</span>
-      {sub != null && <span style={{ fontSize: 10, fontWeight: 400, color: 'var(--text-muted)' }}>({sub})</span>}
+      <span style={{ fontSize: 14, fontWeight: 400, color: 'var(--text)' }}>{sub != null ? sub : value}</span>
+      {sub != null && <span style={{ fontSize: 10, fontWeight: 400, color: 'var(--text-muted)' }}>({value})</span>}
     </div>
   </div>
 );

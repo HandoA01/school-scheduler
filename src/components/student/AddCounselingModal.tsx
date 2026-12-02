@@ -325,11 +325,11 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
       <ActionButton variant="secondary" onClick={handleClose}>닫기</ActionButton>
     </>}>
         {/* 바디 */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 330px', gap: 16, padding: '0 24px 24px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 220px', gap: 16, padding: '0 24px 24px' }}>
           <div style={{ background: 'var(--surface)', borderRadius: 14, padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: 20 }}>
 
             {/* 학생명 검색 + 상담대상 + 대상상세 */}
-            <div style={{ display: 'grid', gridTemplateColumns: '0.7fr 1.18fr 0.82fr', gap: 12 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.18fr 0.82fr', gap: 12 }}>
               <div ref={searchRef}>
                 <label style={lS}><span style={{ color: '#e11d48' }}>*</span> 이름</label>
                 {viewingRecord ? (
@@ -346,6 +346,11 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
                 {form.studentName && (
                   <div style={{ marginTop: 6, fontSize: 11, color: 'var(--program)', fontWeight: 600 }}>
                     {form.studentName}{form.grade ? ` · ${form.grade}학년 ${form.classNum}반 ${form.number}번` : ''}
+                  </div>
+                )}
+                {!viewingRecord && form.relations.length === 0 && (
+                  <div style={{ marginTop: 6, fontSize: 10, color: 'var(--text-muted)' }}>
+                    교사·유관기관·기타인 경우<br />상담대상 부터 클릭해주세요
                   </div>
                 )}
               </div>
@@ -456,8 +461,11 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
             {/* 상세 일지 */}
             <div>
               <label style={lS}>상세 일지</label>
-              <textarea value={form.content} onChange={e => set('content', e.target.value)}
-                style={{ ...iS, minHeight: 180, resize: 'vertical', lineHeight: 1.6 }} />
+              <textarea value={form.content}
+                onChange={e => { set('content', e.target.value); e.currentTarget.style.height = 'auto'; e.currentTarget.style.height = e.currentTarget.scrollHeight + 'px'; }}
+                ref={el => { if (el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; } }}
+                placeholder={"상담 사유(계기)\n주요 대화 및 관찰 내용(객관적 사실)\n개입·지원 내용\n추후 조치"}
+                style={{ ...iS, minHeight: 80, height: 'auto', resize: 'none', lineHeight: 1.6, overflow: 'hidden' }} />
             </div>
 
             {/* 비고 */}
