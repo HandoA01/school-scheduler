@@ -49,7 +49,7 @@ const QuickAddStudentModal: React.FC<Props> = ({ initialName, onClose, onCreated
 
   const save = async () => {
     const uid = auth.currentUser?.uid;
-    if (!uid) return;
+    if (!uid) { setErr('로그인 정보를 확인할 수 없습니다. 프로그램을 다시 실행해주세요.'); return; }
     if (!name.trim()) { setErr('이름을 입력해주세요.'); return; }
     setSaving(true);
     try {
@@ -58,7 +58,6 @@ const QuickAddStudentModal: React.FC<Props> = ({ initialName, onClose, onCreated
       const mine = (s: FullStudent) => s.userId === uid || s.userId === '' || !s.userId;
       if (all.some(s => mine(s) && s.name === name.trim() && String(s.grade) === String(g) && String(s.cls) === cls.trim())) {
         setErr('같은 학년·반에 같은 이름의 학생이 이미 있습니다.\n학생 검색에서 선택해주세요.');
-        setSaving(false);
         return;
       }
       const student: FullStudent = {
@@ -76,6 +75,8 @@ const QuickAddStudentModal: React.FC<Props> = ({ initialName, onClose, onCreated
       };
       await writeData('students.json', [...all, { ...student, userId: uid }]);
       onCreated(student);
+    } catch (e) {
+      setErr(`저장 오류: ${e instanceof Error ? e.message : String(e)}`);
     } finally {
       setSaving(false);
     }
