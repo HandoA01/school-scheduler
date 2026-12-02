@@ -170,8 +170,9 @@
 .day-school-event { color: var(--text-muted); font-weight: 600; }
 .day-school-event.holiday { color: var(--danger); background: #ffdcdc; } /* 공휴일·쉬는 날: 빨간 형광펜 */
 .day-birthday { display: flex; align-items: center; gap: 3px; width: 100%; font-size: 11px; line-height: 1.4; padding: 0 3px; border-radius: 3px;
-  background: #cfeaff; color: var(--text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* 사례관리 학생 생일: 하늘색 형광펜 */
-.day-birthday svg { flex-shrink: 0; color: #1c7ed6; }
+  color: var(--text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* 사례관리 학생 생일: 설정에서 고른 색의 형광펜 */
+.day-birthday svg { flex-shrink: 0; }
+.calendar-day.selected .day-birthday { background-color: rgba(255, 255, 255, 0.85) !important; } /* 파란 칸 위에서도 읽히게 */
 .day-todo { color: var(--text); font-weight: 600; cursor: pointer; }
 .day-todo.done { text-decoration: line-through; color: var(--text-light); }
 .day-todo-more { font-size: 10px; color: var(--text-light); padding: 0 3px; }
@@ -412,3 +413,11 @@
 .schoolcal-foot { display: flex; justify-content: flex-end; gap: 8px; }
 .todo-item.done .todo-title > span, .day-todo.done { opacity: 0.55; }
 .calendar-day.selected .day-todo { background: rgba(255, 255, 255, 0.85); } /* 파란 칸에서도 읽히게 (형광펜 없는 할 일) */
+
+/* 설정: 생일 표시 색 고르기 */
+.bday-color-btn { display: flex; align-items: center; gap: 4px; height: 30px; padding: 0 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text-muted); }
+.bday-color-btn:disabled { opacity: 0.4; cursor: default; }
+.bday-dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+.bday-color-pop { width: auto; display: grid !important; grid-template-columns: repeat(6, 24px); gap: 8px; padding: 12px; }
+.bday-swatch { width: 24px; height: 24px; border-radius: 50%; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.bday-swatch.on { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--primary); }
