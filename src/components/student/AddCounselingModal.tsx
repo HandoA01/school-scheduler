@@ -11,7 +11,10 @@ import CalendarPicker from '../ui/CalendarPicker';
 import ActionButton from '../ui/ActionButton';
 import Modal from '../ui/Modal';
 import ConfirmDialog from '../ui/ConfirmDialog';
-import StudentSearchAdd from './StudentSearchAdd';
+import StudentSearchAdd, { type StudentLike } from './StudentSearchAdd';
+import { loadTeacherRoster } from '../../lib/teacherRoster';
+import { currentSchoolYear } from '../../lib/schoolYear';
+import type { TeacherRosterEntry } from '../../types';
 
 interface Props {
   onClose: () => void;
@@ -174,7 +177,31 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
       grade: String(s.grade ?? ''),
       classNum: String(s.cls ?? ''),
       number: String(s.num ?? ''),
+      // 등록된 학생을 고르면 상담대상을 아직 안 골랐을 때 '학생본인'으로 (보호자 상담이면 이미 골라 둔 걸 그대로 둔다)
+      relations: prev.relations.length ? prev.relations : ['학생본인'],
     }));
+    setSearchQuery(s.name);
+  };
+
+  // 담임교사도 이름 검색에 나오게: 상담 날짜의 학년도 명단, 없으면 가장 최근 연도 명단
+  const [roster, setRoster] = useState<TeacherRosterEntry[]>([]);
+  useEffect(() => {
+    const uid = auth.currentUser?.uid;
+    if (uid) loadTeacherRoster(uid).then(setRoster).catch(() => setRoster([]));
+  }, []);
+  const teachers = useMemo<StudentLike[]>(() => {
+    const d = /^(\d{4})\D(\d{1,2})/.exec(form.date || '');
+    const year = d ? (+d[2] >= 3 ? +d[1] : +d[1] - 1) : currentSchoolYear();
+    const years = [...new Set(roster.map(e => e.year))].filter(y => y <= year).sort((a, b) => b - a);
+    const useYear = years[0];
+    return roster.filter(e => e.year === useYear && e.teacher)
+      .map(e => ({ id: `teacher:${e.id}`, name: e.teacher, grade: String(e.grade), cls: String(e.cls), badge: `교사 · ${e.grade}학년 ${e.cls}반 담임` }));
+  }, [roster, form.date]);
+
+  const pickFromSearch = (s: StudentLike) => {
+    if (!s.id.startsWith('teacher:')) { selectStudent(s); return; }
+    // 교사를 고르면 상담대상 '교사', 대상상세 'n학년 n반 담임'
+    setForm(prev => ({ ...prev, studentName: s.name, grade: '', classNum: '', number: '', relations: ['교사'], targetDetail: `${s.grade}학년 ${s.cls}반 담임` }));
     setSearchQuery(s.name);
   };
 
@@ -308,7 +335,8 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
                 {viewingRecord ? (
                   <div style={iS}>{form.studentName || '—'}</div>
                 ) : studentMode ? (
-                  <StudentSearchAdd students={students} onPick={selectStudent} placeholder="이름으로 검색"
+                  <StudentSearchAdd students={form.relations.length ? students : [...students, ...teachers]} onPick={pickFromSearch}
+                    placeholder={form.relations.length ? '이름으로 검색' : '학생·담임 이름으로 검색'}
                     initialQuery={form.studentName}
                     onCreated={s => setExtraStudents(prev => [...prev, s])} />
                 ) : (

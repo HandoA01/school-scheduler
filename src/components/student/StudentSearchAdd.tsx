@@ -7,7 +7,8 @@ import QuickAddStudentModal from './QuickAddStudentModal';
 // 프로그램 참여자 목록의 검색 UI를 공용화한 것. 추가 버튼은 빠른 추가 팝업을 연다.
 // 키보드: ↑/↓로 결과 이동(처음엔 첫 결과), 엔터로 추가, Esc로 닫기
 
-export type StudentLike = { id: string; name: string; grade: string; cls: string; num?: string };
+// badge: 학생이 아닌 항목(예: 담임교사)의 오른쪽 설명. 없으면 '학년-반'
+export type StudentLike = { id: string; name: string; grade: string; cls: string; num?: string; badge?: string };
 
 interface Props {
   students: StudentLike[];
@@ -75,7 +76,7 @@ const StudentSearchAdd: React.FC<Props> = ({ students, excludeIds = [], onPick, 
                 style={{ padding: '7px 12px', fontSize: 11, cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: 'var(--text)',
                   background: i === active ? 'var(--row-selected, #EBF2FF)' : 'var(--surface)' }}>
                 <span style={{ fontWeight: 500 }}>{s.name}</span>
-                <span style={{ color: 'var(--text-muted)', fontSize: 10 }}>{s.grade}-{s.cls}</span>
+                <span style={{ color: s.badge ? '#2e7d32' : 'var(--text-muted)', fontSize: 10 }}>{s.badge ?? `${s.grade}-${s.cls}`}</span>
               </div>
             ))}
           </div>
