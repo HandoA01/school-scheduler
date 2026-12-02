@@ -53,6 +53,14 @@ export interface SchoolCalendarEvent {
   color?: string;    // 달력 글자 색 키 (TextColorPicker의 TEXT_COLORS). 없으면 기본(쉬는 날은 빨강)
 }
 
+// 학사일정 하나의 형광펜·펜 색 (schoolEventStyles.json). 나이스 일정도 바꿀 수 있게 '날짜|행사 이름'으로 저장
+export interface SchoolEventStyle {
+  userId: string;
+  key: string;           // YYYY-MM-DD|행사 이름 (학년 붙이기 전 이름)
+  highlight?: TodoColor; // 형광펜 (할 일과 같은 색)
+  pen?: string;          // 펜 색 키 (TodoModal의 PEN)
+}
+
 // 나이스 학교 연결 (schoolLink.json, 사용자별 1개)
 export interface SchoolLink {
   userId: string;
