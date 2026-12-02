@@ -166,6 +166,12 @@ export interface SchoolStats {
 }
 
 // ─── 담임교사 명단 (학교/사용자 공용, 연도·학년·반 -> 담임 성명) ─────────────────
+// 담임 외 교직원 (교장, 교감 등). 학년도마다 직책 순서대로 저장
+export interface StaffEntry {
+  id: string; userId: string;
+  year: number; role: string; name: string; order: number;
+}
+
 export interface TeacherRosterEntry {
   id: string; userId: string;
   year: number; grade: number; cls: number; teacher: string;

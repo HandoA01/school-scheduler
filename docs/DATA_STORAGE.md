@@ -35,6 +35,7 @@ const mine = all.filter(r => r.userId === uid || r.userId === '');
 | `processlog.json` | 과정 기록지 | `ProcessLogRecord` | `StudentDetail` (계획·과정기록 탭) |
 | `monitoring.json` | 중간점검(모니터링) | `MonitoringRecord` | `StudentDetail` (모니터링 탭) |
 | `teacherRoster.json` | **담임교사 명단** (연도·학년·반 → 담임) | `TeacherRosterEntry` | `src/lib/teacherRoster.ts` |
+| `staffRoster.json` | **교직원 명단** (연도·직책 → 성함, 교장·교감 등 담임 외) | `StaffEntry` | `src/lib/staffRoster.ts` |
 | `welfareServiceItems.json` | 필요 복지서비스 항목 (학생세부·자원연계 서비스 구분 체크 창 공용) | `WelfareServiceItem` | `src/lib/welfareServiceItems.ts` |
 | `todos.json` | 달력 할 일 (메모, 형광펜 색, 펜 색, 완료) | `Todo` | `todoStore`, `HomePage` |
 | `schoolCalendar.json` | 학사일정 파일을 올려 저장한 일정 (날짜, 행사, 쉬는 날, 학년, 글자 색) | `SchoolCalendarEvent` | `SchoolCalendarModal`, `HomePage` |

@@ -34,6 +34,15 @@ export function narrowSchools(list: SchoolCandidate[], name: string, province: s
   return out;
 }
 
+// 나이스 학급정보로 그 학년도의 학년·반 목록을 가져온다. 이름이 숫자가 아닌 반(특수학급 등)은 뺀다
+export async function loadSchoolClasses(link: SchoolLink, year: number): Promise<{ grade: number; cls: number }[]> {
+  const rows = await neis('classInfo', { ATPT_OFCDC_SC_CODE: link.atptCode, SD_SCHUL_CODE: link.schoolCode, AY: String(year), pSize: '1000' });
+  const seen = new Set<string>();
+  return rows
+    .map(r => ({ grade: Number(r.GRADE), cls: parseInt(r.CLASS_NM, 10) }))
+    .filter(c => c.grade > 0 && c.cls > 0 && !seen.has(`${c.grade}-${c.cls}`) && !!seen.add(`${c.grade}-${c.cls}`));
+}
+
 export interface SchoolEvent { date: string; title: string; holiday: boolean }
 
 // 같은 학교·같은 달은 앱을 켜 둔 동안 한 번만 부른다 (달력과 할 일 창이 같이 씀). 실패하면 다음에 다시 부름

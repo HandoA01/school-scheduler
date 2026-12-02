@@ -20,6 +20,20 @@ export async function upsertTeacherRosterEntry(
   return next.filter(e => e.userId === uid || e.userId === '');
 }
 
+// 나이스에서 불러온 반 중 명단에 없는 반만 빈 이름으로 추가한다 (이미 있는 반·이름은 그대로). 추가한 수를 돌려준다
+export async function addTeacherRosterClasses(
+  uid: string, year: number, classes: { grade: number; cls: number }[]
+): Promise<{ roster: TeacherRosterEntry[]; added: number }> {
+  const all = await readData<TeacherRosterEntry>('teacherRoster.json');
+  const mine = (e: TeacherRosterEntry) => e.userId === uid || e.userId === '';
+  const fresh = classes
+    .filter(c => !all.some(e => mine(e) && e.year === year && e.grade === c.grade && e.cls === c.cls))
+    .map((c, i) => ({ id: `tr-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 6)}`, userId: uid, year, grade: c.grade, cls: c.cls, teacher: '' }));
+  const next = [...all, ...fresh];
+  if (fresh.length) await writeData('teacherRoster.json', next);
+  return { roster: next.filter(mine), added: fresh.length };
+}
+
 export async function deleteTeacherRosterEntry(
   uid: string, year: number, grade: number, cls: number
 ): Promise<TeacherRosterEntry[]> {
