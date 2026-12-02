@@ -3,9 +3,9 @@ import { Cake, Plus, StickyNote } from 'lucide-react';
 import { useTodoStore } from '../../store/todoStore';
 import { HIGHLIGHT, PEN } from './TodoModal';
 import { textColorOf } from './TextColorPicker';
-import type { DayEvent } from '../Calendar';
+import { eventLook, type DayEvent } from '../Calendar';
 import { birthdayHighlight } from '../../lib/birthdaySetting';
-import type { Todo } from '../../types';
+import type { SchoolEventStyle, Todo } from '../../types';
 
 // 한 번에 보이는 할 일 수. 넘으면 목록 안에서 스크롤 (보통 창 크기에서 오른쪽 묶음이 달력 높이에 맞는 개수)
 const VISIBLE_TODOS = 5;
@@ -17,6 +17,8 @@ interface Props {
   schoolEvents?: DayEvent[];     // 그날 학사일정 (달력 칸에서는 잘려서 여기서 전체를 보여 준다)
   birthdayNames?: string[];      // 그날 생일인 사례관리 학생
   birthdayColor?: string;
+  eventStyles?: Record<string, SchoolEventStyle>;
+  onOpenEvent?: (e: DayEvent) => void;  // 학사일정을 누르면 색 고르기
 }
 
 const formatDate = (date: string) => {
@@ -24,7 +26,7 @@ const formatDate = (date: string) => {
   return `${m}월 ${d}일`;
 };
 
-export const TodoPanel: React.FC<Props> = ({ date, onOpen, newTodo, schoolEvents = [], birthdayNames = [], birthdayColor = '#039be5' }) => {
+export const TodoPanel: React.FC<Props> = ({ date, onOpen, newTodo, schoolEvents = [], birthdayNames = [], birthdayColor = '#039be5', eventStyles = {}, onOpenEvent }) => {
   const { todos, saveTodo } = useTodoStore();
   // 안 한 것 먼저
   const dayTodos = todos.filter(t => t.date === date).sort((a, b) => Number(a.done) - Number(b.done));
@@ -48,7 +50,11 @@ export const TodoPanel: React.FC<Props> = ({ date, onOpen, newTodo, schoolEvents
         <ul className="todo-school-events">
           {birthdayNames.map(n => <li key={`b-${n}`}><span className="day-birthday" style={{ background: birthdayHighlight(birthdayColor) }}><Cake size={12} color={birthdayColor} /> {n}학생 생일</span></li>)}
           {schoolEvents.map((e, i) => (
-            <li key={i} className={e.holiday ? 'holiday' : ''}><span style={{ color: textColorOf(e.color) }}>{e.title}</span></li>
+            <li key={i}>
+              {(() => { const look = eventLook(e, eventStyles[e.key]); return (
+                <button type="button" className={`todo-school-event ${look.className}`} style={look.style} title="눌러서 색 바꾸기" onClick={() => onOpenEvent?.(e)}>{e.title}</button>
+              ); })()}
+            </li>
           ))}
         </ul>
       )}

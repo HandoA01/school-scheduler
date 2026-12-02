@@ -10,9 +10,10 @@ import { SchoolBoardPanel } from '../components/home/SchoolBoardPanel';
 import { MealPanel } from '../components/home/MealPanel';
 import { SideStack } from '../components/home/SideStack';
 import { SchoolCalendarModal } from '../components/home/SchoolCalendarModal';
-import { readData } from '../lib/storage';
+import { readData, writeData } from '../lib/storage';
 import { loadSchoolEvents, type SchoolEvent } from '../lib/schoolFeed';
-import { mergeDayEvents } from '../components/Calendar';
+import { mergeDayEvents, type DayEvent } from '../components/Calendar';
+import { SchoolEventStyleModal } from '../components/home/SchoolEventStyleModal';
 import { useTodoStore } from '../store/todoStore';
 import { useSchoolLink } from '../hooks/useSchoolLink';
 import { MonthlyReport } from '../components/report/MonthlyReport';
@@ -20,7 +21,7 @@ import { YearlyReport } from '../components/report/YearlyReport';
 import { useScheduleStore } from '../store/scheduleStore';
 import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Check } from 'lucide-react';
 import RangePicker from '../components/ui/RangePicker';
-import type { DateRange, SchoolCalendarEvent, Todo } from '../types';
+import type { DateRange, SchoolCalendarEvent, SchoolEventStyle, Todo, TodoColor } from '../types';
 
 type TabType = 'calendar' | 'report-monthly' | 'report-yearly';
 
@@ -112,6 +113,20 @@ export const HomePage: React.FC<{ userId: string; schoolName: string; teacherNam
   const school = useSchoolLink(userId, schoolName, province, city);
   const [uploaded, setUploaded] = useState<SchoolCalendarEvent[]>([]);
   const [calendarUploadOpen, setCalendarUploadOpen] = useState(false);
+  // 학사일정별 형광펜·펜 색
+  const [eventStyles, setEventStyles] = useState<Record<string, SchoolEventStyle>>({});
+  const [styleTarget, setStyleTarget] = useState<DayEvent | null>(null);
+  useEffect(() => {
+    readData<SchoolEventStyle>('schoolEventStyles.json')
+      .then(all => setEventStyles(Object.fromEntries(all.filter(s => s.userId === userId).map(s => [s.key, s]))))
+      .catch(() => {});
+  }, [userId]);
+  const saveEventStyle = async (key: string, style: { highlight?: TodoColor; pen?: string } | null) => {
+    const others = (await readData<SchoolEventStyle>('schoolEventStyles.json')).filter(s => !(s.userId === userId && s.key === key));
+    const next = style && (style.highlight || style.pen) ? [...others, { userId, key, ...style }] : others;
+    await writeData('schoolEventStyles.json', next);
+    setEventStyles(Object.fromEntries(next.filter(s => s.userId === userId).map(s => [s.key, s])));
+  };
   // 고른 날의 학사일정 (나이스는 달마다 한 번만 부르고 달력과 같이 씀)
   const [neisMonth, setNeisMonth] = useState<SchoolEvent[]>([]);
   const selYear = +selectedDate.slice(0, 4), selMonth = +selectedDate.slice(5, 7);
@@ -160,17 +175,22 @@ export const HomePage: React.FC<{ userId: string; schoolName: string; teacherNam
           <div className="calendar-card">
             <Calendar selectedDate={selectedDate} onSelectDate={setSelectedDate} autoEvents={autoEvents}
               schoolLink={school.link} onOpenTodo={setEditingTodo}
-              uploadedEvents={uploaded} onOpenSchoolCalendar={() => setCalendarUploadOpen(true)} birthdays={birthdays} birthdayColor={birthdaySetting.color} />
+              uploadedEvents={uploaded} onOpenSchoolCalendar={() => setCalendarUploadOpen(true)} birthdays={birthdays} birthdayColor={birthdaySetting.color} eventStyles={eventStyles} />
           </div>
           <SideStack fillId="board" panels={[
             { id: 'todo',   node: <TodoPanel date={selectedDate} onOpen={setEditingTodo} newTodo={newTodo} schoolEvents={selectedSchoolEvents}
-              birthdayNames={birthdaysOn(birthdays, selectedDate).map(b => b.name)} birthdayColor={birthdaySetting.color} /> },
+              birthdayNames={birthdaysOn(birthdays, selectedDate).map(b => b.name)} birthdayColor={birthdaySetting.color}
+              eventStyles={eventStyles} onOpenEvent={setStyleTarget} /> },
             { id: 'board',  node: <SchoolBoardPanel {...school} /> },
             { id: 'record', node: <SchedulePanel date={selectedDate} autoEvents={autoEvents} /> },
             { id: 'meal',   node: <MealPanel link={school.link} date={selectedDate} /> },
           ]} />
           {calendarUploadOpen && (
             <SchoolCalendarModal userId={userId} schoolName={schoolName} events={uploaded} onSaved={setUploaded} onClose={() => setCalendarUploadOpen(false)} />
+          )}
+          {styleTarget && (
+            <SchoolEventStyleModal event={styleTarget} current={eventStyles[styleTarget.key]}
+              onSave={style => saveEventStyle(styleTarget.key, style)} onClose={() => setStyleTarget(null)} />
           )}
           {editingTodo && <TodoModal key={editingTodo.id} todo={editingTodo} onClose={() => setEditingTodo(null)} />}
         </div>

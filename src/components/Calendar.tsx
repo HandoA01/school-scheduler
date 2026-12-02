@@ -8,7 +8,7 @@ import { gradeLabel } from './home/GradePicker';
 import { textColorOf } from './home/TextColorPicker';
 import { birthdaysOn, type AutoEvent, type Birthday } from '../lib/calendarAuto';
 import { birthdayHighlight } from '../lib/birthdaySetting';
-import type { SchoolCalendarEvent, SchoolLink, Todo } from '../types';
+import type { SchoolCalendarEvent, SchoolEventStyle, SchoolLink, Todo } from '../types';
 
 interface CalendarProps {
   selectedDate: string | null;
@@ -20,18 +20,30 @@ interface CalendarProps {
   onOpenSchoolCalendar?: () => void;
   birthdays?: Birthday[];  // 사례관리 학생 생일
   birthdayColor?: string;  // 설정에서 고른 생일 형광펜 색
+  eventStyles?: Record<string, SchoolEventStyle>;  // 학사일정별 형광펜·펜 색 (key → 색)
 }
 
 // 괄호, 띄어쓰기, 점 모양, "연휴"를 빼고 비교한다
 const eventKey = (t: string) => t.replace(/\(.*?\)|\s|[·‧・.]|연휴/g, '');
 const sameEvent = (a: string, b: string) => eventKey(a) === eventKey(b);
 
-export interface DayEvent { title: string; holiday: boolean; color?: string }
+export interface DayEvent { key: string; title: string; holiday: boolean; color?: string }
+export const eventStyleKey = (date: string, title: string) => `${date}|${title}`;
 // 하루치 나이스 일정 + 올린 학사일정. 올린 것 중 나이스에 이미 있는 행사("설날(연휴)" ↔ "설날")는 뺀다
 export function mergeDayEvents(neisDay: SchoolEvent[], uploadedDay: SchoolCalendarEvent[]): DayEvent[] {
-  return [...neisDay, ...uploadedDay
+  return [...neisDay.map(e => ({ key: eventStyleKey(e.date, e.title), title: e.title, holiday: e.holiday })), ...uploadedDay
     .filter(e => !neisDay.some(n => sameEvent(n.title, e.title)))
-    .map(e => ({ title: e.grades?.length ? `${gradeLabel(e.grades, 0)} ${e.title}` : e.title, holiday: e.holiday, color: e.color }))];
+    .map(e => ({ key: eventStyleKey(e.date, e.title), title: e.grades?.length ? `${gradeLabel(e.grades, 0)} ${e.title}` : e.title, holiday: e.holiday, color: e.color }))];
+}
+
+// 학사일정 글자에 고른 형광펜·펜 색 입히기 (없으면 올릴 때 고른 글자 색, 쉬는 날은 CSS의 빨간 형광펜)
+export function eventLook(e: DayEvent, style?: SchoolEventStyle): { className: string; style: React.CSSProperties } {
+  const pen = style?.pen ? PEN[style.pen]?.color : undefined;
+  const color = pen ?? textColorOf(e.color);
+  return {
+    className: `${e.holiday ? 'holiday' : ''} ${style?.highlight ? 'marked' : ''}`,
+    style: { ...(style?.highlight ? { background: HIGHLIGHT[style.highlight] } : {}), ...(color ? { color, ['--pen' as string]: color } : {}) },
+  };
 }
 
 const MAX_TODOS = 3; // 칸에 보여줄 할 일 수 (넘치면 +N)
@@ -42,7 +54,7 @@ const categoryColors = {
   donation:   'var(--cat-resource-fg, var(--accent-yellow))',
 };
 
-export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate, autoEvents = [], schoolLink, onOpenTodo, uploadedEvents = [], onOpenSchoolCalendar, birthdays = [], birthdayColor = '#039be5' }) => {
+export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate, autoEvents = [], schoolLink, onOpenTodo, uploadedEvents = [], onOpenSchoolCalendar, birthdays = [], birthdayColor = '#039be5', eventStyles = {} }) => {
   // ✅ 오늘 날짜로 초기화
   const [viewDate, setViewDate] = useState(() => {
     const now = new Date();
@@ -149,10 +161,10 @@ export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate, 
                     <Cake size={11} color={birthdayColor} /> {b.name}학생 생일
                   </span>
                 ))}
-                {dayEvents.map((e, ei) => (
-                  <span key={ei} className={`day-school-event ${e.holiday ? 'holiday' : ''}`} title={e.title}
-                    style={{ color: textColorOf(e.color) }}>{e.title}</span>
-                ))}
+                {dayEvents.map((e, ei) => {
+                  const look = eventLook(e, eventStyles[e.key]);
+                  return <span key={ei} className={`day-school-event ${look.className}`} title={e.title} style={look.style}>{e.title}</span>;
+                })}
                 {dayTodos.slice(0, MAX_TODOS).map(t => (
                   <span key={t.id} className={`day-todo ${t.done ? 'done' : ''}`} title={t.memo || t.title}
                     style={{ background: t.color === 'none' ? undefined : HIGHLIGHT[t.color], color: PEN[t.penColor ?? '']?.color }}
