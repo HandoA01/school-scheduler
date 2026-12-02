@@ -18,7 +18,7 @@ import { CaseProgressCard, ProgressReferenceCard, CloseReportCard } from './stud
 import { CaseConfListCard, CaseConfFormCard, ParticipantPanel } from './studentDetail/CaseConfSection';
 import AddCounselingModal from '../components/student/AddCounselingModal';
 import ResourceModal from '../components/resource/ResourceModal';
-import { EMPTY_RESOURCE_FORM } from '../constants/resource';
+import { EMPTY_RESOURCE_FORM, isScholarshipReceived } from '../constants/resource';
 import type { ProgramRecord } from '../constants/program';
 import type { ResourceRecord } from '../constants/resource';
 import ActionButton from '../components/ui/ActionButton';
@@ -549,7 +549,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
   const computedGuardianRelation = detail.familyMembers.find(m => m.isPrimary)?.relation || '—';
 
   const autoProgramCount = programs.length;
-  const autoScholarshipCount = resources.filter(r => (r.content || '').includes('장학') || (r.orgName || '').includes('장학')).length;
+  const autoScholarshipCount = resources.filter(isScholarshipReceived).length;
 
   return (
     <div style={{ position: 'fixed', top: 0, left: 'var(--sidebar-width)', right: 0, bottom: 0, background: 'var(--bg)', zIndex: 100, overflowY: 'auto', scrollbarGutter: 'stable' }}>

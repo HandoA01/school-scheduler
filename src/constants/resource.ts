@@ -59,6 +59,11 @@ export interface ResourceRecord {
 export const serviceCategoriesOf = (r: ResourceRecord): string[] =>
   r.serviceCategories?.length ? r.serviceCategories : r.serviceCategory ? [r.serviceCategory] : [];
 
+// 장학금을 받은 기록: 서비스 항목에 금전지원 '장학금'(예전 이름 포함)이 있고, 연계 여부가 심사중·탈락이 아닌 것 (빈칸인 예전 기록은 받은 것으로)
+const SCHOLARSHIP_ITEMS = ['장학금', '장학금 및 후원금 지원', '장학금(후원금) 지원'];
+export const isScholarshipReceived = (r: ResourceRecord) =>
+  (r.serviceItems ?? []).some(i => SCHOLARSHIP_ITEMS.includes(i)) && r.linked !== '심사중' && r.linked !== '탈락';
+
 export const EMPTY_RESOURCE_FORM =(): Omit<ResourceRecord, 'id' | 'userId'> => ({
   studentId: '', grade: '', cls: '', name: '', householdQual: '',
   categoryId: 'cat-network', serviceCategory: '',

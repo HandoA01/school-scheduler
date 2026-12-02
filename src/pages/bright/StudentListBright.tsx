@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Search, Pencil, UserPlus, UserCircle2, Users, ClipboardList, CalendarCheck, Link2, Home, Award, PieChart, StickyNote, User } from 'lucide-react';
 import type { CounselingRecord, HomeVisitRecord, CaseConferenceRecord } from '../../types';
 import type { ProgramRecord } from '../../constants/program';
-import type { ResourceRecord } from '../../constants/resource';
+import { isScholarshipReceived, type ResourceRecord } from '../../constants/resource';
 import { readData, readAttachmentBytes } from '../../lib/storage';
 import { computeHouseholdQualLabel } from '../../lib/householdQual';
 import { byGradeClsNumName } from '../../lib/sortOrder';
@@ -269,7 +269,8 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
         </div>
 
         {/* 프로필 패널 */}
-        {selected ? <ProfilePanel s={selected} activities={activities} counts={counts} tab={tab} setTab={setTab} onEdit={() => setDetailId(selected.id)} />
+        {selected ? <ProfilePanel s={selected} activities={activities} counts={counts}
+          scholarships={resources.filter(r => r.studentId === selected.id && isScholarshipReceived(r)).length} tab={tab} setTab={setTab} onEdit={() => setDetailId(selected.id)} />
           : <div style={{ ...card, padding: 40, textAlign: 'center', color: 'var(--text-muted)', fontSize: 12 }}>학생을 선택하세요.</div>}
       </div>
 
@@ -298,9 +299,9 @@ const ViewTabs: React.FC<{ view: 'card' | 'table'; setView: (v: 'card' | 'table'
 );
 
 const ProfilePanel: React.FC<{
-  s: FullStudent; activities: Activity[]; counts: Record<Kind, number>;
+  s: FullStudent; activities: Activity[]; counts: Record<Kind, number>; scholarships: number;
   tab: '전체' | Kind; setTab: (t: '전체' | Kind) => void; onEdit: () => void;
-}> = ({ s, activities, counts, tab, setTab, onEdit }) => {
+}> = ({ s, activities, counts, scholarships, tab, setTab, onEdit }) => {
   const gi = gradeInfoOf(s);
   const status = statusOf(s);
   const qual = computeHouseholdQualLabel(s);
@@ -334,7 +335,7 @@ const ProfilePanel: React.FC<{
     { label: '프로그램', value: `${counts['프로그램']}개`, cat: 'program', icon: <CalendarCheck size={14} /> },
     { label: '자원연계', value: `${counts['자원연계']}건`, cat: 'resource', icon: <Link2 size={14} /> },
     { label: '가정방문', value: `${counts['가정방문']}회`, cat: 'homevisit', icon: <Home size={14} /> },
-    { label: '장학금', value: s.scholarship ? '수혜' : '-', cat: 'council', icon: <Award size={14} /> },
+    { label: '장학금', value: `${scholarships}건`, cat: 'council', icon: <Award size={14} /> },
   ];
 
   return (
