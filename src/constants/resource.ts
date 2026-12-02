@@ -64,6 +64,10 @@ const SCHOLARSHIP_ITEMS = ['장학금', '장학금 및 후원금 지원', '장�
 export const isScholarshipReceived = (r: ResourceRecord) =>
   (r.serviceItems ?? []).some(i => SCHOLARSHIP_ITEMS.includes(i)) && r.linked !== '심사중' && r.linked !== '탈락';
 
+// 금액: 저장은 숫자만, 보여 줄 때 쉼표. 예전에 '50,000'처럼 쉼표째 저장된 금액도 숫자만 골라 읽는다
+export const amountValue = (s?: string) => Number((s ?? '').replace(/[^\d]/g, '')) || 0;
+export const formatAmount = (s?: string) => { const n = amountValue(s); return n ? n.toLocaleString() : ''; };
+
 export const EMPTY_RESOURCE_FORM =(): Omit<ResourceRecord, 'id' | 'userId'> => ({
   studentId: '', grade: '', cls: '', name: '', householdQual: '',
   categoryId: 'cat-network', serviceCategory: '',

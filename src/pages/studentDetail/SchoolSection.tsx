@@ -1,7 +1,7 @@
 import React from 'react';
 import type { StudentDetailExtra, CounselingRecord } from '../../types';
 import type { ProgramRecord } from '../../constants/program';
-import { RESOURCE_CATEGORIES, type ResourceRecord } from '../../constants/resource';
+import { RESOURCE_CATEGORIES, formatAmount, type ResourceRecord } from '../../constants/resource';
 import { RELATION_OPTIONS } from '../../constants/counseling';
 import {
   SCHOOL_ATTENDANCE_OPTIONS, SCHOOL_DISCIPLINARY_OPTIONS, SCHOOL_PEER_RELATION_OPTIONS, SCHOOL_ACADEMIC_OPTIONS,
@@ -133,7 +133,7 @@ export const SchoolRegionServiceCard: React.FC<SchoolRegionServiceCardProps> = (
                       {r.orgName && <div style={{ fontSize: 9, color: 'var(--text-muted)' }}>{r.orgName}</div>}
                       <div>{r.content || '—'}</div>
                     </td>
-                    <td style={tdL}>{r.amount ? Number(r.amount).toLocaleString() : '—'}</td>
+                    <td style={tdL}>{formatAmount(r.amount) || '—'}</td>
                     <td style={tdL}>{r.note || '—'}</td>
                   </tr>
                 ))}

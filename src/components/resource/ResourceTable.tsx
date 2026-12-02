@@ -1,5 +1,5 @@
 import React from 'react';
-import { RESOURCE_CATEGORIES, serviceCategoriesOf, type ResourceRecord } from '../../constants/resource';
+import { RESOURCE_CATEGORIES, formatAmount, serviceCategoriesOf, type ResourceRecord } from '../../constants/resource';
 import { Tooltip } from '../../pages/studentDetail/common';
 import ToggleSwitch from '../ui/ToggleSwitch';
 import ActionButton from '../ui/ActionButton';
@@ -134,7 +134,7 @@ const ResourceTable: React.FC<Props> = ({
                   </td>
                   <td style={td}><div style={cellBox(ROW_H)}>{row.linkStart}</div></td>
                   <td style={td}><div style={cellBox(ROW_H)}>{row.linkEnd}</div></td>
-                  <td style={td}><div style={cellBox(ROW_H)}>{row.categoryId === 'cat-network' ? '-' : (row.amount ? Number(row.amount).toLocaleString() : '')}</div></td>
+                  <td style={td}><div style={cellBox(ROW_H)}>{row.categoryId === 'cat-network' ? '-' : formatAmount(row.amount)}</div></td>
                   <td style={td}><div style={cellBox(ROW_H)}>{row.note}</div></td>
                   <td style={td} onClick={e => e.stopPropagation()}>
                     <div style={cellBox(ROW_H)}>

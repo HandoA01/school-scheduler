@@ -5,8 +5,7 @@ import ConfirmDialog from '../ui/ConfirmDialog';
 import CalendarPicker from '../ui/CalendarPicker';
 import {
   RESOURCE_CATEGORIES, LINK_STATUS_OPTIONS,
-  type ResourceRecord, type ResourceCategoryId, type LinkStatus, type ServiceCategory,
-} from '../../constants/resource';
+  type ResourceRecord, type ResourceCategoryId, type LinkStatus, type ServiceCategory, formatAmount } from '../../constants/resource';
 import type { Student } from '../../types';
 import { computeHouseholdQualLabel } from '../../lib/householdQual';
 import { ChevronDown, X } from 'lucide-react';
@@ -217,7 +216,7 @@ const ResourceModal: React.FC<Props> = ({ record, isNew, students, serviceGroups
             </div>
             <div>
               <label style={lS}>금액(환산금액)</label>
-              <input value={form.amount} onChange={e => set('amount', e.target.value)} placeholder="00,000원" style={iS} />
+              <input value={formatAmount(form.amount)} onChange={e => set('amount', e.target.value.replace(/[^\d]/g, ''))} inputMode="numeric" placeholder="00,000원" style={iS} />
             </div>
           </div>
 
