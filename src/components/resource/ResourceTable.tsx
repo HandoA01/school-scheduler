@@ -68,20 +68,22 @@ const ResourceTable: React.FC<Props> = ({
       <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
         <colgroup>
           {selectMode && <col style={{ width: 32 }} />}
+          <col style={{ width: 84 }} />
           <col style={{ width: 40 }} /><col style={{ width: 36 }} /><col style={{ width: 60 }} /><col style={{ width: 70 }} />
           <col style={{ width: 50 }} /><col style={{ width: 90 }} />
           <col style={{ width: 160 }} />
-          <col style={{ width: 84 }} /><col style={{ width: 60 }} /><col style={{ width: 84 }} /><col style={{ width: 84 }} /><col style={{ width: 100 }} /><col style={{ width: 110 }} />
+          <col style={{ width: 60 }} /><col style={{ width: 100 }} /><col style={{ width: 110 }} />
           <col style={{ width: 90 }} />
         </colgroup>
         <thead style={{ position: 'sticky', top: 0, zIndex: 5 }}>
           <tr>
             {selectMode && <th rowSpan={2} style={th} />}
+            <th rowSpan={2} style={th}>신청일</th>
             <th colSpan={4} style={th}>학생정보</th>
             <th rowSpan={2} style={th}>구분</th>
             <th rowSpan={2} style={th}>서비스구분</th>
             <th rowSpan={2} style={th}>{'기관명\n연계내용'}</th>
-            <th colSpan={6} style={th}>지원내용</th>
+            <th colSpan={3} style={th}>지원내용</th>
             <th rowSpan={2} style={th}>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                 실적적용
@@ -91,13 +93,12 @@ const ResourceTable: React.FC<Props> = ({
           </tr>
           <tr>
             <th style={th}>학년</th><th style={th}>반</th><th style={th}>이름</th><th style={th}>가구자격</th>
-            <th style={th}>신청일</th><th style={th}>연계여부</th><th style={th}>연계시작</th>
-            <th style={th}>연계종료</th><th style={th}>{'금액\n(환산금액)'}</th><th style={th}>비고</th>
+            <th style={th}>연계여부</th><th style={th}>{'금액\n(환산금액)'}</th><th style={th}>비고</th>
           </tr>
         </thead>
         <tbody>
           {rows.length === 0 ? (
-            <tr><td colSpan={14 + (selectMode ? 1 : 0)} style={{ ...td, padding: '20px 0', color: 'var(--text-muted)' }}>등록된 자원연계가 없습니다.</td></tr>
+            <tr><td colSpan={12 + (selectMode ? 1 : 0)} style={{ ...td, padding: '20px 0', color: 'var(--text-muted)' }}>등록된 자원연계가 없습니다.</td></tr>
           ) : (
             rows.map(row => {
               const statusStyle = LINK_STATUS_STYLE[row.linked];
@@ -110,6 +111,7 @@ const ResourceTable: React.FC<Props> = ({
                       </div>
                     </td>
                   )}
+                  <td style={td}><div style={cellBox(ROW_H)}>{row.appliedDate}</div></td>
                   <td style={td}><div style={cellBox(ROW_H)}>{row.grade}</div></td>
                   <td style={td}><div style={cellBox(ROW_H)}>{row.cls}</div></td>
                   <td style={td}><div style={cellBox(ROW_H)}>{row.name}</div></td>
@@ -122,7 +124,6 @@ const ResourceTable: React.FC<Props> = ({
                       <span style={{ fontSize: 10, color: 'var(--text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={row.content}>{row.content}</span>
                     </div>
                   </td>
-                  <td style={td}><div style={cellBox(ROW_H)}>{row.appliedDate}</div></td>
                   <td style={td}>
                     <div style={cellBox(ROW_H)}>
                       {row.linked && statusStyle && (
@@ -132,8 +133,6 @@ const ResourceTable: React.FC<Props> = ({
                       )}
                     </div>
                   </td>
-                  <td style={td}><div style={cellBox(ROW_H)}>{row.linkStart}</div></td>
-                  <td style={td}><div style={cellBox(ROW_H)}>{row.linkEnd}</div></td>
                   <td style={td}><div style={cellBox(ROW_H)}>{row.categoryId === 'cat-network' ? '-' : formatAmount(row.amount)}</div></td>
                   <td style={td}><div style={cellBox(ROW_H)}>{row.note}</div></td>
                   <td style={td} onClick={e => e.stopPropagation()}>
