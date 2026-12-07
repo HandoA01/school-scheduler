@@ -4,9 +4,15 @@ interface Props {
   checked: boolean;
   onChange: (checked: boolean) => void;
   disabled?: boolean;
+  showState?: boolean; // 옆에 '사용 / 사용 안 함' 글자
 }
 
-const ToggleSwitch: React.FC<Props> = ({ checked, onChange, disabled }) => (
+const ToggleSwitch: React.FC<Props> = ({ checked, onChange, disabled, showState }) => showState ? (
+  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-8)' }}>
+    <ToggleSwitch checked={checked} onChange={onChange} disabled={disabled} />
+    <span style={{ fontSize: 'var(--fs-9)', color: checked ? 'var(--text)' : 'var(--text-muted)' }}>{checked ? '사용' : '사용 안 함'}</span>
+  </span>
+) : (
   <button
     type="button"
     role="switch"

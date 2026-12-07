@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import StatTile, { type Cat } from '../../components/ui/StatTile';
 import { Search, Pencil, UserPlus, UserCircle2, Users, ClipboardList, CalendarCheck, Link2, Home, Award, PieChart, StickyNote, User, Phone } from 'lucide-react';
 import type { CounselingRecord, HomeVisitRecord, CaseConferenceRecord } from '../../types';
 import type { ProgramRecord } from '../../constants/program';
@@ -330,7 +331,7 @@ const ProfilePanel: React.FC<{
     return `var(--cat-${KIND_CAT[k]}-fg, var(--primary)) ${from}deg ${acc}deg`;
   });
 
-  const tiles: { label: string; value: string; cat: string; icon: React.ReactNode }[] = [
+  const tiles: { label: string; value: string; cat: Cat; icon: React.ReactNode }[] = [
     { label: '상담', value: `${counts['상담']}회`, cat: 'counsel', icon: <User size={14} /> },
     { label: '사례회의', value: `${counts['사례회의']}건`, cat: 'caseconf', icon: <ClipboardList size={14} /> },
     { label: '프로그램', value: `${counts['프로그램']}개`, cat: 'program', icon: <CalendarCheck size={14} /> },
@@ -394,15 +395,7 @@ const ProfilePanel: React.FC<{
         <div style={{ border: '1px solid var(--border)', borderRadius: 8, padding: 12 }}>
           <CardTitle icon={<Users size={14} />} title="지원현황 요약" />
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
-            {tiles.map(t => (
-              <div key={t.label} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', borderRadius: 8, background: `var(--cat-${t.cat}-bg, var(--surface-2))` }}>
-                <span style={{ color: `var(--cat-${t.cat}-fg, var(--text-muted))`, display: 'flex' }}>{t.icon}</span>
-                <div>
-                  <div style={{ fontSize: 10, color: `var(--cat-${t.cat}-fg, var(--text-muted))`, fontWeight: 600 }}>{t.label}</div>
-                  <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--gray-700)' }}>{t.value}</div>
-                </div>
-              </div>
-            ))}
+            {tiles.map(t => <StatTile key={t.label} {...t} />)}
           </div>
         </div>
       </div>

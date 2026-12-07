@@ -136,7 +136,7 @@
 :root[data-ui-mode="simple"] {
 }
 
-/* 새 디자인(bright): 색과 모서리만 덮어쓴다. 크기는 간결 모드 몫이라 건드리지 않는다 */
+/* 새 디자인(bright): 색과 그림자만 덮어쓴다. 크기는 간결 모드 몫이라 건드리지 않는다 */
 :root[data-theme="bright"] {
   --primary:       #1c68d4;
   --primary-hover: #1558b8;
@@ -173,7 +173,7 @@
   --sidebar-sub-active-bg: #436494;
   --sidebar-sub-active-fg: #ffffff;
 
-  --radius-card:  var(--r-8);
+  /* 카드 모서리는 두 디자인이 같다 (갑자기 바뀌면 어색해서 덮어쓰지 않는다) */
   --shadow-card:  0 1px 3px rgba(28, 48, 80, 0.06);
   --row-selected: #e6f2fe;
 
