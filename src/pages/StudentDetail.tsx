@@ -75,7 +75,6 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
   const [draft, setDraft]     = useState<FullStudent | null>(null);
   const [editMode, setEditMode] = useState(false); // 기본정보 영역 수정 중
   const [familyEdit, setFamilyEdit] = useState(false); // 가족 영역(가족관계 표) 수정 중
-  const [schoolEdit, setSchoolEdit] = useState(false); // 학교 생활 영역 수정 중
   const [saving, setSaving]   = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -619,7 +618,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
           <SchoolRegionServiceCard counseling={counseling} programs={programs} resources={resources} studentId={studentId}
             onAddCounseling={() => setAddCounselingOpen(true)} onAddResource={openAddResource} />
 
-          <SchoolLifeCard detail={detail} editMode={isNew || schoolEdit} onToggleEdit={isNew ? undefined : () => setSchoolEdit(v => !v)} setDetail={autoDetail} />
+          <SchoolLifeCard detail={detail} editMode setDetail={autoDetail} />
 
         </div>
         )}

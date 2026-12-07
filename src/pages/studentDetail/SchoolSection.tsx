@@ -9,7 +9,7 @@ import {
   ASSESS_AFTER_SCHOOL_OPTIONS, ASSESS_HOME_ALONE_COMPANION_OPTIONS,
 } from '../../constants/student';
 import { saveAttachment, openAttachment } from '../../lib/storage';
-import { cardS, inputS, thL, tdL, grayBoxS, CardTitle, CardEditButton, UpdatedBadge, FileUploadField } from './common';
+import { cardS, inputS, thL, tdL, grayBoxS, CardTitle, UpdatedBadge, FileUploadField } from './common';
 
 // ─── 학교 생활 탭 전용 스타일 ──────────────────────────────────────────────────
 
@@ -153,12 +153,11 @@ interface SchoolLifeCardProps {
   detail: StudentDetailExtra;
   editMode: boolean;
   setDetail: <K extends keyof StudentDetailExtra>(key: K, value: StudentDetailExtra[K]) => void;
-  onToggleEdit?: () => void; // 연필 버튼 (입력은 바로 저장되므로 완료만)
 }
 
-export const SchoolLifeCard: React.FC<SchoolLifeCardProps> = ({ detail, editMode, setDetail, onToggleEdit }) => (
+export const SchoolLifeCard: React.FC<SchoolLifeCardProps> = ({ detail, editMode, setDetail }) => (
   <div style={{ ...cardS, gridColumn: '1 / -1' }}>
-    <CardTitle right={onToggleEdit && <CardEditButton editing={editMode} onEdit={onToggleEdit} onDone={onToggleEdit} />}>학교 생활</CardTitle>
+    <CardTitle>학교 생활</CardTitle>
 
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 0.75fr 1fr', gap: 16 }}>
       {/* 왼쪽: 출결/징계/학업성취도 | 교우관계/친한친구, 아래 학교생활 만족도 */}
