@@ -9,7 +9,7 @@
 
 ## 규칙
 - **새 화면은 공용 부품으로 만든다.** 아래 부품에 있는 모양은 직접 그리지 않는다. 디자인별 차이는 부품과 토큰 안에서만 바뀌므로, 부품을 쓰면 새 화면도 자동으로 규격을 따른다.
-- 화면 코드에 모서리 숫자(`borderRadius: 8`)와 색 hex를 쓰지 않는다. `var(--r-*)`, `var(--radius-card)`, 색 토큰을 쓴다. `npm run check:design`이 develop 대비 새로 추가된 줄에서 이 둘을 찾아 준다 (공용 부품 `src/components/ui`와 `src/styles`는 제외). PR 전에 돌린다.
+- 화면 코드에 모서리 숫자(`borderRadius: 8`)와 색 hex를 쓰지 않는다. `var(--r-*)`, `var(--radius-card)`, 색 토큰을 쓴다. `npm run check:design`이 develop 대비 새로 추가된 줄에서 이 둘을 찾아 준다 (공용 부품 `src/components/ui`와 `src/styles`는 제외). PR 전에 돌린다. develop으로 가는 PR은 GitHub Actions(`design-check`)가 자동으로 돌려서, 걸리면 PR에 빨간 X가 뜬다(#471). PR 템플릿에도 디자인 체크리스트가 있다.
 - 화면 코드에 색 hex를 직접 쓰지 않는다. 토큰을 쓴다.
 - 역할 토큰이 있으면 역할 토큰을 쓴다. 상태 배지는 `--tone-*`, 지원 영역 칩은 `--cat-*`, 카드는 `--radius-card`/`--shadow-card`.
 - 새 토큰의 기본값은 지금 화면과 같게 둔다. 기본 디자인 화면은 bright 작업 전후로 같아야 한다.

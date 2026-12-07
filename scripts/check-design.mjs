@@ -1,6 +1,7 @@
 // 디자인 규격 검사: develop 대비 새로 추가된 줄에서 모서리 숫자·색 hex 직접 사용을 찾는다.
 // 공용 부품(src/components/ui)과 스타일 파일(src/styles)은 토큰을 정의하는 곳이라 제외한다.
 // 사용: npm run check:design  (기준 브랜치를 바꾸려면 npm run check:design -- main)
+// GitHub Actions(.github/workflows/design-check.yml)가 develop으로 가는 PR마다 이걸 돌린다.
 import { execSync } from 'node:child_process';
 
 const base = process.argv[2] || 'origin/develop';
