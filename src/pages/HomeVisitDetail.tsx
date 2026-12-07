@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import StaffNameInput from '../components/teacher/StaffNameInput';
 import { auth } from '../firebase';
 import { readData, writeData } from '../lib/storage';
 import type { HomeVisitRecord, Student, StudentDetailExtra } from '../types';
@@ -310,7 +311,7 @@ export default function HomeVisitDetail({ onClose, onSaved, students, allRecords
                         <label style={lS}>동행자 (복지사를 제외한 인원)</label>
                         <div style={{ display: 'flex', gap: 8 }}>
                           <input value={form.companionCount} onChange={e => set('companionCount', e.target.value)} placeholder="인원" style={{ ...iS, ...grayInputStyle, width: 80, fontSize: 12.5, padding: '4px 10px' }} />
-                          <input value={form.companionNames} onChange={e => set('companionNames', e.target.value)} placeholder="예) 담임교사, 1학년 부장" style={{ ...iS, ...grayInputStyle, fontSize: 12.5, padding: '4px 10px' }} />
+                          <StaffNameInput value={form.companionNames} onChange={v => set('companionNames', v)} placeholder="예) 담임교사, 1학년 부장 (이름·직책으로 검색)" style={{ ...iS, ...grayInputStyle, fontSize: 12.5, padding: '4px 10px' }} />
                         </div>
                       </div>
                     </div>
