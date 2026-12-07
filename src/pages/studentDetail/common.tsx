@@ -80,7 +80,7 @@ export const CardEditButton: React.FC<{
         <span style={{ position: 'absolute', bottom: 'calc(100% + 8px)', right: 0, zIndex: 20, whiteSpace: 'nowrap', padding: '6px 10px', borderRadius: 8, background: 'var(--surface, #fff)', border: '1px solid var(--primary)', color: 'var(--text)', fontSize: 10.5, fontWeight: 600, boxShadow: '0 4px 12px rgba(0,0,0,.08)', pointerEvents: 'none' }}>
           ✏️ 연필 버튼을 누르면 수정할 수 있어요
           <span style={{ position: 'absolute', top: '100%', right: 9, borderWidth: 6, borderStyle: 'solid', borderColor: 'var(--primary) transparent transparent transparent' }} />
-          <span style={{ position: 'absolute', top: '100%', right: 10, borderWidth: 5, borderStyle: 'solid', borderColor: 'var(--surface, #fff) transparent transparent transparent' }} />
+          <span style={{ position: 'absolute', top: 'calc(100% - 1px)', right: 10, borderWidth: 5, borderStyle: 'solid', borderColor: 'var(--surface, #fff) transparent transparent transparent' }} />
         </span>
       )}
     </span>
