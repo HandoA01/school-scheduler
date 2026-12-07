@@ -7,7 +7,7 @@ import { EMPTY_DETAIL, EMPTY_GRADE_INFO } from '../../constants/student';
 import type { Student, GradeInfo, FamilyMember, StudentDetailExtra, TeacherRosterEntry, HomeVisitRecord } from '../../types';
 import {
   cardS, inputS, labelS, thL, tdL, grayBoxS, formatPhone,
-  CardTitle, CardEditButton, UpdatedBadge, Tooltip, HoverTip, SiblingPicker, CheckCell, WelfareServicePicker, SubTabBar, ProfilePhoto, MealResolutionFields,
+  CardTitle, CardEditButton, useEditNudge, UpdatedBadge, Tooltip, HoverTip, SiblingPicker, CheckCell, WelfareServicePicker, SubTabBar, ProfilePhoto, MealResolutionFields,
   type FullStudent, type WelfareServiceCategoryGroup,
 } from './common';
 
@@ -165,8 +165,10 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
   // ROLE_META에 없는 값이면 "해당없음"으로 취급해 화면이 깨지지 않도록 한다.
   const roleMeta = ROLE_META[gd.role] ?? ROLE_META[''];
 
+  const { nudge, onClickCapture } = useEditNudge(editMode || !edit);
+
   return (
-    <div style={cardS}>
+    <div style={cardS} onClickCapture={onClickCapture}>
       <CardTitle right={
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <div style={{ display: 'flex', borderRadius: 999, overflow: 'hidden', border: '1px solid var(--border)', minWidth: 260 }}>
@@ -185,7 +187,7 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
           </div>
           <div style={{ flex: 1, background: 'var(--surface)' }} />
         </div>
-        {edit && <CardEditButton editing={editMode} onEdit={edit.onEdit} onDone={edit.onCancel} onSave={edit.onSave} saving={edit.saving} />}
+        {edit && <CardEditButton editing={editMode} onEdit={edit.onEdit} onDone={edit.onCancel} onSave={edit.onSave} saving={edit.saving} nudge={nudge} />}
         </div>
       }>기본정보 영역</CardTitle>
 
@@ -541,10 +543,11 @@ export const FamilyAreaCard: React.FC<FamilyAreaCardProps> = ({ detail, editMode
     const dc = b.date.localeCompare(a.date);
     return dc !== 0 ? dc : (b.timeFrom || '').localeCompare(a.timeFrom || '');
   })[0];
+  const { nudge, onClickCapture } = useEditNudge(editMode || !onToggleEdit);
 
   return (
-  <div style={cardS}>
-    <CardTitle right={onToggleEdit && <CardEditButton editing={editMode} onEdit={onToggleEdit} onDone={onToggleEdit} />}>가족 영역</CardTitle>
+  <div style={cardS} onClickCapture={onClickCapture}>
+    <CardTitle right={onToggleEdit && <CardEditButton editing={editMode} onEdit={onToggleEdit} onDone={onToggleEdit} nudge={nudge} />}>가족 영역</CardTitle>
 
     <div>
       <div style={{ fontSize: 11, fontWeight: 700, marginTop: 10, marginBottom: 4 }}>가정형태</div>

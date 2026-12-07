@@ -41,18 +41,48 @@ export const CardTitle: React.FC<{ children: React.ReactNode; titleExtra?: React
 );
 
 // 영역(흰 네모) 오른쪽 위 연필 버튼: 누르면 그 영역만 수정. 수정 중엔 취소·저장, onSave가 없으면(바로 저장되는 영역) 완료
+// 수정 중이 아닌 영역을 클릭하면 연필 버튼 옆에 안내 말풍선을 띄우기 위한 신호.
+// 영역 바깥 div에 onClickCapture를 달고, nudge 값을 CardEditButton에 넘긴다.
+// 관리유형 드롭다운처럼 평소에도 쓸 수 있는 버튼·입력칸을 누른 건 안내하지 않는다
+export function useEditNudge(editing: boolean) {
+  const [nudge, setNudge] = useState(0);
+  const onClickCapture = (e: React.MouseEvent) => {
+    if (editing) return;
+    const t = e.target as HTMLElement;
+    if (t.closest('button:not(:disabled), select:not(:disabled), input:not(:disabled), textarea:not(:disabled), a')) return;
+    setNudge(n => n + 1);
+  };
+  return { nudge, onClickCapture };
+}
+
 export const CardEditButton: React.FC<{
-  editing: boolean; onEdit: () => void; onDone: () => void; onSave?: () => void; saving?: boolean; disabled?: boolean;
-}> = ({ editing, onEdit, onDone, onSave, saving, disabled }) => {
+  editing: boolean; onEdit: () => void; onDone: () => void; onSave?: () => void; saving?: boolean; disabled?: boolean; nudge?: number;
+}> = ({ editing, onEdit, onDone, onSave, saving, disabled, nudge = 0 }) => {
+  const [hint, setHint] = useState(false);
+  useEffect(() => {
+    if (!nudge) return;
+    setHint(true);
+    const t = window.setTimeout(() => setHint(false), 2000);
+    return () => window.clearTimeout(t);
+  }, [nudge]);
   const btn: React.CSSProperties = {
     display: 'inline-flex', alignItems: 'center', gap: 3, height: 24, padding: '0 8px', borderRadius: 6, fontSize: 10, fontWeight: 600,
     fontFamily: 'inherit', cursor: 'pointer', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)',
   };
   if (!editing) return (
-    <button type="button" title="이 영역 수정" onClick={onEdit} disabled={disabled}
-      style={{ ...btn, width: 26, padding: 0, justifyContent: 'center', color: 'var(--text-muted)', opacity: disabled ? 0.4 : 1, cursor: disabled ? 'default' : 'pointer' }}>
-      <Pencil size={12} />
-    </button>
+    <span style={{ position: 'relative', display: 'inline-flex' }}>
+      <button type="button" title="이 영역 수정" onClick={onEdit} disabled={disabled}
+        style={{ ...btn, width: 26, padding: 0, justifyContent: 'center', color: hint ? 'var(--primary)' : 'var(--text-muted)', borderColor: hint ? 'var(--primary)' : 'var(--border)', opacity: disabled ? 0.4 : 1, cursor: disabled ? 'default' : 'pointer' }}>
+        <Pencil size={12} />
+      </button>
+      {hint && (
+        // 연필 버튼 위 말풍선 (꼬리가 버튼을 가리킴)
+        <span style={{ position: 'absolute', bottom: 'calc(100% + 8px)', right: 0, zIndex: 20, whiteSpace: 'nowrap', padding: '6px 10px', borderRadius: 8, background: 'var(--gray-700, #374151)', color: '#fff', fontSize: 10.5, fontWeight: 600, boxShadow: '0 4px 12px rgba(0,0,0,.15)', pointerEvents: 'none' }}>
+          ✏️ 연필 버튼을 누르면 수정할 수 있어요
+          <span style={{ position: 'absolute', top: '100%', right: 9, borderWidth: 5, borderStyle: 'solid', borderColor: 'var(--gray-700, #374151) transparent transparent transparent' }} />
+        </span>
+      )}
+    </span>
   );
   return (
     <span style={{ display: 'inline-flex', gap: 4 }}>
