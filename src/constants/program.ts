@@ -10,6 +10,7 @@ export interface ProgramFile {
 export interface AdultParticipant {
   id: string;
   name: string;
+  role?: string;
 }
 
 export interface CouncilRecord {
@@ -45,6 +46,7 @@ export interface CouncilSubCategory {
   middleCategory: string;
   label: string;
   color: string;
+  defaultParticipants?: { name: string; role: string }[];
 }
 
 export interface InstructorLogRow {
