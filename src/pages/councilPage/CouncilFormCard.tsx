@@ -1,14 +1,12 @@
 import React from 'react';
 import {
   FileText, Info, MessageSquare, Paperclip, Upload,
-  Calendar, MapPin, Users,
+  Calendar, MapPin, Users, ChevronDown,
 } from 'lucide-react';
 import CalendarPicker from '../../components/ui/CalendarPicker';
 import RichTextEditor from '../../components/ui/RichTextEditor';
 import RemoveButton from '../../components/ui/RemoveButton';
-import {
-  COUNCIL_MAJOR_OPTIONS, COUNCIL_MAJOR_LABELS, COUNCIL_MIDDLE_OPTIONS,
-} from '../../constants/program';
+import { COUNCIL_MAJOR_LABELS } from '../../constants/program';
 import type { CouncilRecord, CouncilSubCategory } from '../../constants/program';
 import StaffNameInput from '../../components/teacher/StaffNameInput';
 
@@ -33,16 +31,15 @@ interface CouncilFormCardProps {
   selected: CouncilRecord;
   subCategories: CouncilSubCategory[];
   set: <K extends keyof CouncilRecord>(key: K, value: CouncilRecord[K]) => void;
-  changeMajor: (major: string) => void;
-  changeMiddle: (mid: string) => void;
   onFilesAdded: (fileList: FileList | null) => void;
   removeFile: (id: string) => void;
   onOpenFile: (storedPath: string) => void;
+  onOpenCategoryModal: () => void;
 }
 
 const CouncilFormCard: React.FC<CouncilFormCardProps> = ({
-  selected, subCategories, set, changeMajor, changeMiddle,
-  onFilesAdded, removeFile, onOpenFile,
+  selected, subCategories, set,
+  onFilesAdded, removeFile, onOpenFile, onOpenCategoryModal,
 }) => (
   <div style={{ flex: 1, minWidth: 0, padding: '16px', overflowY: 'auto' }}>
     {/* 기본정보 섹션 */}
@@ -64,18 +61,19 @@ const CouncilFormCard: React.FC<CouncilFormCardProps> = ({
         {/* 회의구분 */}
         <div>
           <label style={labelS}>회의구분 <span style={{ color: 'var(--danger)' }}>*</span></label>
-          <div style={{ display: 'flex', gap: 5 }}>
-            <select value={selected.majorCategory} onChange={e => changeMajor(e.target.value)}
-              style={{ ...fieldInputS, flex: 1 }}>
-              <option value="">대분류</option>
-              {COUNCIL_MAJOR_OPTIONS.map(o => <option key={o} value={o}>{COUNCIL_MAJOR_LABELS[o]}</option>)}
-            </select>
-            <select value={selected.minorCategory} onChange={e => changeMiddle(e.target.value)}
-              style={{ ...fieldInputS, flex: 1 }}>
-              <option value="">중분류</option>
-              {(COUNCIL_MIDDLE_OPTIONS[selected.majorCategory] ?? []).map(o => <option key={o} value={o}>{o}</option>)}
-            </select>
-          </div>
+          <button onClick={onOpenCategoryModal}
+            style={{ ...fieldInputS, display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', textAlign: 'left' }}>
+            {selected.majorCategory ? (
+              <span style={{ color: 'var(--text)', fontSize: 11 }}>
+                {COUNCIL_MAJOR_LABELS[selected.majorCategory]}
+                {selected.minorCategory && ` > ${selected.minorCategory}`}
+                {selected.subCategory && ` > ${selected.subCategory}`}
+              </span>
+            ) : (
+              <span style={{ color: 'var(--text-muted)', fontSize: 11 }}>회의구분 선택</span>
+            )}
+            <ChevronDown size={12} color="var(--text-muted)" style={{ flexShrink: 0 }} />
+          </button>
         </div>
         {/* 회의장소 */}
         <div>

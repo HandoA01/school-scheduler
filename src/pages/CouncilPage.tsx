@@ -9,6 +9,7 @@ import { cardS, listTh, listTd } from './councilPage/common';
 import NetworkStatusCard from './councilPage/NetworkStatusCard';
 import CouncilFormCard from './councilPage/CouncilFormCard';
 import CouncilParticipantsPanel from './councilPage/CouncilParticipantsPanel';
+import CouncilCategoryModal from './councilPage/CouncilCategoryModal';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
 import { Search, ListFilter, Home, ChevronRight, RotateCcw, Save, Trash2, SendHorizonal, FileText } from 'lucide-react';
 
@@ -36,6 +37,7 @@ const CouncilPage: React.FC = () => {
   const [searchText, setSearchText] = useState('');
   const [listPage, setListPage] = useState(1);
 
+  const [showCategoryModal, setShowCategoryModal] = useState(false);
   const [participantView, setParticipantView] = useState<'student' | 'adult'>('student');
   const [adultNameInput, setAdultNameInput] = useState('');
   const [editParticipants, setEditParticipants] = useState(false);
@@ -172,6 +174,20 @@ const CouncilPage: React.FC = () => {
     if (linkedProgram) {
       setConfirmAction({ message: '정말 삭제하시겠습니까?', run: () => updateProgramParticipants({ adultParticipants: activeAdults.filter(a => a.id !== id) }) });
     } else set('adultParticipants', activeAdults.filter(a => a.id !== id));
+  };
+
+  const handleCategorySelect = (sub: CouncilSubCategory) => {
+    setSelected(prev => ({
+      ...prev,
+      majorCategory: sub.majorCategory,
+      minorCategory: sub.middleCategory,
+      subCategory: sub.label,
+      adultParticipants: (sub.defaultParticipants ?? []).map((p, i) => ({
+        id: `adult-sub-${Date.now()}-${i}`,
+        name: p.name,
+        role: p.role,
+      })),
+    }));
   };
 
   const isExisting = records.some(r => r.id === selected.id);
@@ -359,8 +375,8 @@ const CouncilPage: React.FC = () => {
           <div style={{ display: 'flex', border: '1.5px solid var(--border)', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', flex: 1 }}>
             <CouncilFormCard
               selected={selected} subCategories={subCategories} set={set}
-              changeMajor={changeMajor} changeMiddle={changeMiddle}
               onFilesAdded={handleFiles} removeFile={removeFile} onOpenFile={openAttachment}
+              onOpenCategoryModal={() => setShowCategoryModal(true)}
             />
             <CouncilParticipantsPanel
               welfareCnt={welfareCnt} regularCnt={regularCnt} participants={participants}
@@ -375,6 +391,14 @@ const CouncilPage: React.FC = () => {
           </div>
         </div>
       </div>
+      {showCategoryModal && (
+        <CouncilCategoryModal
+          subCategories={subCategories}
+          onSelect={sub => { handleCategorySelect(sub); setShowCategoryModal(false); }}
+          onClose={() => setShowCategoryModal(false)}
+          onSubCategoryAdded={entry => setSubCategories(prev => [...prev, entry])}
+        />
+      )}
       <ConfirmDialog open={!!confirmAction} title="협의회" message={confirmAction?.message ?? ''}
         onConfirm={() => { confirmAction?.run(); setConfirmAction(null); }}
         onCancel={() => setConfirmAction(null)} />
