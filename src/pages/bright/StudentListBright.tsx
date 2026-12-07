@@ -208,8 +208,8 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
         <ActionButton variant="primary" onClick={() => setDetailId(null)}><UserPlus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />학생 추가</ActionButton>
       } />
 
-      {/* 검색·필터 줄 */}
-      <div style={{ ...card, padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+      {/* 검색·필터 줄: 학년 · 반 · 성별 · 지원구분 · 재학상태 */}
+      <div style={{ ...card, padding: '12px 14px', display: 'flex', alignItems: 'center', columnGap: 24, rowGap: 10, flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: '0 1 320px', minWidth: 200, height: 30, padding: '0 10px', border: '1px solid var(--border)', borderRadius: 6 }}>
           <Search size={13} color="var(--text-muted)" />
           <input value={query} onChange={e => setQuery(e.target.value)} placeholder="학생 이름 또는 연락처를 입력하세요."
@@ -217,9 +217,9 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
         </div>
         <Labeled label="학년"><select value={grade} onChange={e => { setGrade(e.target.value); setCls(''); }} style={selectS}><option value="">전체</option>{grades.map(g => <option key={g} value={g}>{g}학년</option>)}</select></Labeled>
         <Labeled label="반"><select value={cls} onChange={e => setCls(e.target.value)} style={selectS}><option value="">전체</option>{classes.map(c => <option key={c} value={c}>{c}반</option>)}</select></Labeled>
+        <Labeled label="성별"><select value={gender} onChange={e => setGender(e.target.value)} style={selectS}><option value="">전체</option><option value="남">남</option><option value="여">여</option></select></Labeled>
         <Labeled label="지원구분"><select value={support} onChange={e => setSupport(e.target.value as typeof support)} style={selectS}><option value="">전체</option><option value="priority">우선지원</option><option value="general">일반</option></select></Labeled>
         <Labeled label="재학상태"><select value={enroll} onChange={e => setEnroll(e.target.value as EnrollFilter)} style={selectS}><option value="enrolled">재학</option><option value="transfer">전학·유예</option><option value="graduated">졸업</option><option value="all">전체</option></select></Labeled>
-        <Labeled label="성별"><select value={gender} onChange={e => setGender(e.target.value)} style={selectS}><option value="">전체</option><option value="남">남</option><option value="여">여</option></select></Labeled>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(360px, 5fr) 7fr', gap: 12, alignItems: 'start' }}>
