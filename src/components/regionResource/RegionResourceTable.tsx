@@ -93,12 +93,11 @@ const RegionResourceTable: React.FC<Props> = ({
           {deleteMode && <col style={{ width: 30 }} />}
           <col style={{ width: 44 }} /><col style={{ width: 70 }} />
           <col style={{ width: 90 }} /><col style={{ width: 100 }} />
-          <col style={{ width: 90 }} /><col style={{ width: 130 }} />
-          <col style={{ width: 200 }} />
+          <col style={{ width: 140 }} />
+          <col style={{ width: 408 }} />
           <col style={{ width: 60 }} /><col style={{ width: 60 }} />
           <col style={{ width: 110 }} />
-          <col style={{ width: 74 }} /><col style={{ width: 74 }} />
-          <col style={{ width: 74 }} /><col style={{ width: 74 }} />
+          <col style={{ width: 84 }} /><col style={{ width: 84 }} />
         </colgroup>
         <thead>
           <tr>
@@ -106,19 +105,16 @@ const RegionResourceTable: React.FC<Props> = ({
             <th rowSpan={2} style={th}>순번</th>
             <th rowSpan={2} style={th}>운영시기</th>
             <th colSpan={2} style={th}>구분</th>
-            <th rowSpan={2} style={th}>기관명</th>
-            <th rowSpan={2} style={th}>사업명</th>
+            <th rowSpan={2} style={th}>{'기관명\n사업명'}</th>
             <th rowSpan={2} style={th}>조건 및 지원내용</th>
             <th colSpan={2} style={th}>소재지</th>
             <th rowSpan={2} style={th}>{'담당자/\n연락처'}</th>
-            <th colSpan={2} style={th}>기록</th>
-            <th colSpan={2} style={th}>수정</th>
+            <th rowSpan={2} style={th}>{'기록일\n최초입력'}</th>
+            <th rowSpan={2} style={th}>{'수정일자\n최근수정자'}</th>
           </tr>
           <tr>
             <th style={th}>대분류</th><th style={th}>중분류</th>
             <th style={th}>구</th><th style={th}>동</th>
-            <th style={th}>기록일</th><th style={th}>{'최초\n입력'}</th>
-            <th style={th}>수정일자</th><th style={th}>{'최근\n수정자'}</th>
           </tr>
         </thead>
         <tbody>
@@ -158,19 +154,19 @@ const RegionResourceTable: React.FC<Props> = ({
                     <td style={td}><div style={cellBox}>{row.subCategory}</div></td>
                   </>
                 )}
-                <td style={td}>
-                  <div style={cellBox}>
-                    {editMode
-                      ? <BlurTextInput value={row.orgName} onCommit={v => onCellChange(row.id, { orgName: v })} placeholder="기관명" />
-                      : row.orgName}
-                  </div>
-                </td>
-                <td style={td}>
-                  <div style={cellBox}>
-                    {editMode
-                      ? <BlurTextInput value={row.projectName} onCommit={v => onCellChange(row.id, { projectName: v })} placeholder="사업명" />
-                      : row.projectName}
-                  </div>
+                {/* 자원연계 표처럼 기관명(위, 작게)과 사업명(아래)을 한 칸에 */}
+                <td style={{ ...td, textAlign: 'left' }}>
+                  {editMode ? (
+                    <div style={{ minHeight: ROW_H, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 5, padding: '5px 0' }}>
+                      <BlurTextInput value={row.orgName} onCommit={v => onCellChange(row.id, { orgName: v })} placeholder="기관명" />
+                      <BlurTextInput value={row.projectName} onCommit={v => onCellChange(row.id, { projectName: v })} placeholder="사업명" />
+                    </div>
+                  ) : (
+                    <div style={{ height: ROW_H, display: 'flex', flexDirection: 'column', justifyContent: 'center', overflow: 'hidden', padding: '0 4px' }}>
+                      <span style={{ fontSize: 9, color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={row.orgName}>{row.orgName}</span>
+                      <span style={{ fontSize: 10, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={row.projectName}>{row.projectName}</span>
+                    </div>
+                  )}
                 </td>
                 <td style={{ ...td, textAlign: 'left' }}>
                   <div style={{ ...cellBox, justifyContent: 'flex-start', padding: '0 8px' }}>
@@ -210,16 +206,21 @@ const RegionResourceTable: React.FC<Props> = ({
                     </div>
                   )}
                 </td>
-                <td style={td}><div style={cellBox}>{row.createdAt.slice(0, 10)}</div></td>
-                <td style={td}><div style={cellBox}>{row.createdBy}</div></td>
-                <td style={td}><div style={cellBox}>{row.updatedAt.slice(0, 10)}</div></td>
-                <td style={td}><div style={cellBox}>{row.updatedBy}</div></td>
+                {/* 날짜 아래에 사람 이름 */}
+                {([[row.createdAt, row.createdBy], [row.updatedAt, row.updatedBy]] as const).map(([at, by], k) => (
+                  <td key={k} style={td}>
+                    <div style={{ height: ROW_H, display: 'flex', flexDirection: 'column', justifyContent: 'center', overflow: 'hidden' }}>
+                      <span style={{ fontSize: 10 }}>{at.slice(0, 10)}</span>
+                      <span style={{ fontSize: 9, color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{by}</span>
+                    </div>
+                  </td>
+                ))}
               </tr>
             );
           })}
           {Array.from({ length: Math.max(0, MIN_VISIBLE_ROWS - rows.length) }, (_, i) => (
             <tr key={`placeholder-${i}`} style={{ height: ROW_H, background: '#FAFBFC' }}>
-              {Array.from({ length: deleteMode ? 15 : 14 }, (_, ci) => <td key={ci} style={td} />)}
+              {Array.from({ length: deleteMode ? 12 : 11 }, (_, ci) => <td key={ci} style={td} />)}
             </tr>
           ))}
         </tbody>
