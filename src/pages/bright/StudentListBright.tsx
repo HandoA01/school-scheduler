@@ -5,6 +5,7 @@ import type { ProgramRecord } from '../../constants/program';
 import { isScholarshipReceived, type ResourceRecord } from '../../constants/resource';
 import { readData, readAttachmentBytes } from '../../lib/storage';
 import { computeHouseholdQualLabel } from '../../lib/householdQual';
+import { afterSchoolSummary } from '../../constants/student';
 import { byGradeClsNumName } from '../../lib/sortOrder';
 import { auth } from '../../firebase';
 import type { FullStudent } from '../studentDetail/common';
@@ -311,7 +312,7 @@ const ProfilePanel: React.FC<{
 
   const info: [string, React.ReactNode][] = [
     ['성명', s.name],
-    ['학년/반', `${s.grade}학년 ${s.cls}반 ${s.num ? `${s.num}번` : ''}`],
+    ['학년/반', `${s.grade}학년 ${s.cls}반${s.num ? ` ${s.num}번` : ''}${gi?.teacher ? ` (${gi.teacher}t)` : ''}`],
     ['성별', s.gender || '-'],
     ['생년월일', s.birthDate ? <>{fmtDate(s.birthDate)}{age !== null && <span style={{ color: 'var(--text-muted)' }}> (만 {age}세)</span>}</> : '-'],
     ['연락처', gi?.studentPhone || s.studentPhone || '-'],
@@ -319,7 +320,7 @@ const ProfilePanel: React.FC<{
     ['보호자 연락처', gi?.guardianPhone || s.contact || '-'],
     ['주소', gi?.address || '-'],
     ['가구자격', qual],
-    ['담임', gi?.teacher || '-'],
+    ['방과후 활동', afterSchoolSummary(s.detail) || '-'],
   ];
 
   // 지원이력 통계 도넛: 영역별 건수를 conic-gradient로 그린다

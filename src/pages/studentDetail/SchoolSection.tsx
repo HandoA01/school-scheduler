@@ -4,6 +4,7 @@ import type { ProgramRecord } from '../../constants/program';
 import { RESOURCE_CATEGORIES, formatAmount, type ResourceRecord } from '../../constants/resource';
 import { RELATION_OPTIONS } from '../../constants/counseling';
 import {
+  WEEKDAYS,
   SCHOOL_ATTENDANCE_OPTIONS, SCHOOL_DISCIPLINARY_OPTIONS, SCHOOL_PEER_RELATION_OPTIONS, SCHOOL_ACADEMIC_OPTIONS,
   ASSESS_AFTER_SCHOOL_OPTIONS, ASSESS_HOME_ALONE_COMPANION_OPTIONS,
 } from '../../constants/student';
@@ -259,10 +260,10 @@ export const SchoolLifeCard: React.FC<SchoolLifeCardProps> = ({ detail, editMode
           <div style={{ fontSize: 10, fontWeight: 700, marginBottom: 4 }}>방과후 활동(보호)</div>
           <div style={{ display: 'flex', gap: 10 }}>
             {([
-              { label: '1순위', typeKey: 'afterSchool1Type' as const, detailKey: 'afterSchool1Detail' as const },
-              { label: '2순위', typeKey: 'afterSchool2Type' as const, detailKey: 'afterSchool2Detail' as const },
-              { label: '3순위', typeKey: 'afterSchool3Type' as const, detailKey: 'afterSchool3Detail' as const },
-            ]).map(({ label, typeKey, detailKey }) => {
+              { label: '1순위', typeKey: 'afterSchool1Type' as const, detailKey: 'afterSchool1Detail' as const, daysKey: 'afterSchool1Days' as const },
+              { label: '2순위', typeKey: 'afterSchool2Type' as const, detailKey: 'afterSchool2Detail' as const, daysKey: 'afterSchool2Days' as const },
+              { label: '3순위', typeKey: 'afterSchool3Type' as const, detailKey: 'afterSchool3Detail' as const, daysKey: 'afterSchool3Days' as const },
+            ]).map(({ label, typeKey, detailKey, daysKey }) => {
               const type = detail[typeKey];
               const isHome = type === '자택';
               return (
@@ -294,6 +295,22 @@ export const SchoolLifeCard: React.FC<SchoolLifeCardProps> = ({ detail, editMode
                       <div style={{ ...grayBoxS, padding: '4px 6px', fontSize: 9 }}>{detail[detailKey] || '—'}</div>
                     )
                   )}
+                  {/* 이용 요일: 눌러서 켜고 끈다. 수정 모드가 아니면 고른 요일만 진하게 */}
+                  <div style={{ display: 'flex', gap: 3 }}>
+                    {WEEKDAYS.map(d => {
+                      const days = detail[daysKey] ?? [];
+                      const on = days.includes(d);
+                      return (
+                        <button key={d} type="button" disabled={!editMode}
+                          onClick={() => setDetail(daysKey, on ? days.filter(x => x !== d) : WEEKDAYS.filter(x => x === d || days.includes(x)))}
+                          style={{ flex: 1, padding: '2px 0', fontSize: 9, fontFamily: 'inherit', borderRadius: 5, cursor: editMode ? 'pointer' : 'default',
+                            border: `1px solid ${on ? 'var(--primary)' : 'var(--border)'}`, background: on ? 'var(--primary-tint)' : 'var(--surface)',
+                            color: on ? 'var(--primary)' : 'var(--text-muted)', fontWeight: on ? 700 : 400 }}>
+                          {d}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               );
             })}

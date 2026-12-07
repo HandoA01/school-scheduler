@@ -198,3 +198,17 @@ export const ALL_COLS: ColDef[] = [
   { key: 'summary',       label: '현황요약' },
 ];
 
+
+// 방과후 활동(보호) 이용 요일
+export const WEEKDAYS = ['월', '화', '수', '목', '금'];
+
+// 방과후 활동 한 줄 요약: 'OO지역아동센터(월·수), 자택(금)'. 기관명이 없으면 종류, 자택은 '자택'
+export function afterSchoolSummary(d?: Partial<StudentDetailExtra>): string {
+  if (!d) return '';
+  return ([1, 2, 3] as const).map(n => {
+    const type = d[`afterSchool${n}Type`] ?? '';
+    const place = type === '자택' ? '자택' : (d[`afterSchool${n}Detail`] || type);
+    const days = d[`afterSchool${n}Days`] ?? [];
+    return place ? `${place}${days.length ? `(${days.join('·')})` : ''}` : '';
+  }).filter(Boolean).join(', ');
+}
