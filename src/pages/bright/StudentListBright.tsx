@@ -315,7 +315,8 @@ const ProfilePanel: React.FC<{
     .map(r => { const sib = students.find(x => x.id === r.studentId); return sib ? `${sib.name} (${sib.grade}-${sib.cls})` : ''; })
     .filter(Boolean);
 
-  const list = (items: string[]) => items.map((t, i) => <span key={t} style={{ whiteSpace: 'nowrap' }}>{t}{i < items.length - 1 ? ', ' : ''}</span>);
+  // 항목(쉼표까지)은 한 덩어리로 묶고, 띄어쓰기는 덩어리 밖에 둬서 항목 사이에서만 줄이 바뀐다
+  const list = (items: string[]) => items.map((t, i) => <React.Fragment key={t}><span style={{ whiteSpace: 'nowrap' }}>{t}{i < items.length - 1 ? ',' : ''}</span>{i < items.length - 1 ? ' ' : ''}</React.Fragment>);
   const row = (k: string, v: React.ReactNode) => (
     <div style={{ display: 'flex', gap: 8, fontSize: 12, minWidth: 0 }}>
       <span style={{ width: 84, flexShrink: 0, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{k}</span>
