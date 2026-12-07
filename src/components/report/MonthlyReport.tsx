@@ -1,7 +1,7 @@
 import React, { createContext, useContext } from 'react';
 import { PdfSaveButton, type ReportProps } from './reportUtils';
 import { useStudentStats } from '../../lib/studentStats';
-import { useReportData, type CouncilCard } from '../../lib/reportData';
+import { useReportData } from '../../lib/reportData';
 
 // 이전 표 형식 월 실적표는 MonthlyReport.legacy.tsx에 주석으로 보관한다.
 // 인쇄물이라 테마와 상관없이 밝은 바탕에 고정 색을 쓴다.
@@ -71,43 +71,6 @@ const Bullets: React.FC<{ items: string[]; max?: number }> = ({ items, max = 4 }
   ) : <>—</>
 );
 
-// 네트워크 카드 한 장: 횟수 / 이름 / 주요내용·관련기관
-const NetworkCard: React.FC<{ icon: string; title: string; t: Theme; rows: [string, React.ReactNode][] }> = ({ icon, title, t, rows }) => {
-  const v = useV();
-  const { cell, head } = useCell();
-  return (
-  // 카드 높이는 한 줄에서 가장 긴 카드에 맞춰지므로, 표가 남는 높이를 채워 아래 빈 공간이 생기지 않게 한다
-  <Card style={{ padding: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-    <div style={{ display: 'flex', alignItems: 'center', gap: v(8, 6), padding: v('10px 12px', '6px 8px'), borderBottom: `1px solid ${LINE}`, fontWeight: 800, fontSize: v(14, 12) }}>
-      <span style={{ fontSize: v(20, 16) }}>{icon}</span>{title}
-    </div>
-    <table style={{ width: '100%', flex: 1, borderCollapse: 'collapse', tableLayout: 'fixed' }}>
-      <colgroup><col style={{ width: v(70, 58) }} /><col /></colgroup>
-      <tbody>
-        {rows.map(([k, val]) => (
-          <tr key={k}><td style={{ ...head(t), fontWeight: 600 }}>{k}</td><td style={{ ...cell, height: v(34, 28) }}>{val}</td></tr>
-        ))}
-      </tbody>
-    </table>
-  </Card>
-  );
-};
-
-const councilRows = (c: CouncilCard): [string, React.ReactNode][] => [
-  ['횟수', `${c.count}회`],
-  ['회의명', <Bullets items={c.middles.map(([m, n]) => n > 1 ? `${m} ${n}회` : m)} />],
-  ['주요내용\n/관련기관', <ContentCell items={c.topics} agencies={c.subs} />],
-];
-
-// 주요내용(앞 2건) 아래에 관련기관을 회색 괄호로
-const ContentCell: React.FC<{ items: string[]; agencies: string[] }> = ({ items, agencies }) => (
-  <>
-    {items.length > 0 && <div>{items.slice(0, 2).join(', ')}{items.length > 2 ? ` 외 ${items.length - 2}건` : ''}</div>}
-    {agencies.length > 0 && <div style={{ color: MUTED, fontSize: 10 }}>({agencies.join(', ')})</div>}
-    {!items.length && !agencies.length && '—'}
-  </>
-);
-
 const Stat: React.FC<{ icon: string; label: string; value: React.ReactNode; bg: string }> = ({ icon, label, value, bg }) => {
   const v = useV();
   return (
@@ -144,13 +107,29 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
   const { blue, green, purple, orange } = THEMES;
 
   const isSameMonth = startMonth === endMonth && startYear === endYear;
-  const periodLabel = isSameMonth
-    ? `${startYear}년 ${startMonth}월`
-    : `${startYear}.${String(startMonth).padStart(2,'0')}.${String(startDay).padStart(2,'0')} ~ ${endYear}.${String(endMonth).padStart(2,'0')}.${String(endDay).padStart(2,'0')}`;
+  const reportTitle = isSameMonth ? `${startMonth}월 실적 보고서` : '월 실적 보고서';
+  const yy = String(startYear).slice(-2);
+  const periodShort = startYear === endYear
+    ? `${yy}.${String(startMonth).padStart(2,'0')}.${String(startDay).padStart(2,'0')}~${String(endMonth).padStart(2,'0')}.${String(endDay).padStart(2,'0')}`
+    : `${yy}.${String(startMonth).padStart(2,'0')}.${String(startDay).padStart(2,'0')}~${String(endYear).slice(-2)}.${String(endMonth).padStart(2,'0')}.${String(endDay).padStart(2,'0')}`;
 
   const male = stat.남일반 + stat.남우선, female = stat.여일반 + stat.여우선;
   const caseTotal = rd.case.프로그램연계 + rd.case.복지사 + rd.case.기관연계;
   const programRows = [...d.programs, ...Array(Math.max(0, 3 - d.programs.length)).fill(null)] as (typeof d.programs[number] | null)[];
+
+  // 사례관리 대상 학생 카드: 섹션 2·3에서 공통으로 사용
+  const caseStudentCard = (
+    <Card style={{ textAlign: 'center' }}>
+      <div style={{ fontSize: v(30, 24) }}>🏠</div>
+      <div style={{ fontSize: 13, fontWeight: 700, color: green.main }}>사례관리 대상 학생</div>
+      <div style={{ fontSize: v(30, 24), fontWeight: 900, color: '#14532d' }}>{caseTotal}명</div>
+      <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
+        {([['집중(위기)형', rd.case.복지사 + rd.case.기관연계], ['프로그램연계형', rd.case.프로그램연계]] as const).map(([k, n]) => (
+          <div key={k} style={{ flex: 1, background: green.soft, borderRadius: 6, padding: '4px 2px', fontSize: 10 }}>{k}<br /><b style={{ fontSize: 13 }}>{n}명</b></div>
+        ))}
+      </div>
+    </Card>
+  );
 
   return (
       <div style={{ background: '#fff', color: INK, fontFamily: FONT }}>
@@ -159,11 +138,11 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
           <span style={{ fontSize: v(64, 44) }}>🏫</span>
           <div style={{ flex: 1 }}>
             <div style={{ fontSize: v(14, 12), fontWeight: 700, color: blue.main }}>교육복지우선지원사업</div>
-            <div style={{ fontSize: v(34, 28), fontWeight: 900, color: '#1e3a8a', letterSpacing: -1 }}>월 실적 보고서</div>
+            <div style={{ fontSize: v(34, 28), fontWeight: 900, color: '#1e3a8a', letterSpacing: -1 }}>{reportTitle}</div>
             <div style={{ fontSize: 11, color: MUTED }}>더 많은 학생이 행복한 성장을 할 수 있도록, 교육복지실이 함께합니다.</div>
           </div>
           <Card style={{ width: v(280, 230), padding: v('6px 14px', '2px 10px') }}>
-            {([['📅', '보고기간', periodLabel], ['🏫', '학교명', schoolName], ['👤', '작성자', `교육복지사 ${teacherName}`]] as const).map(([ic, k, val], i) => (
+            {([['📅', '실적기간', periodShort], ['🏫', '학교명', schoolName], ['👤', '작성자', `교육복지사 ${teacherName}`]] as const).map(([ic, k, val], i) => (
               <div key={k} style={{ display: 'flex', gap: v(8, 6), padding: v('7px 0', '4px 0'), fontSize: v(12, 11), borderTop: i ? `1px solid ${LINE}` : 'none' }}>
                 <span>{ic}</span><span style={{ width: v(56, 48), color: MUTED }}>{k}</span><b>{val || '—'}</b>
               </div>
@@ -174,18 +153,18 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
         {/* 1. 학교현황 */}
         <Section no={1} title="학교현황" slogan="모든 학생이 존중받는 행복한 학교 ♡" t={blue}>
           <div style={{ display: 'grid', gridTemplateColumns: v('1fr 200px', '1fr 130px'), gap: v(12, 8) }}>
-            <Card>
-              <div style={{ fontWeight: 700, fontSize: v(13, 12), marginBottom: v(10, 6) }}>전체학생 및 저소득학생 현황</div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: v(16, 10) }}>
+            <Card style={{ padding: v('8px 12px', '6px 10px') }}>
+              <div style={{ fontWeight: 700, fontSize: v(13, 12), marginBottom: v(6, 4) }}>전체학생 및 저소득학생 현황</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: v(12, 8) }}>
                 <div style={{ textAlign: 'center' }}>
-                  <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 6 }}>전체학생</div>
-                  <Donut parts={[[male, blue.main], [female, '#93c5fd']]} total={stat.total} track={blue.line}>{stat.total}명</Donut>
-                  <div style={{ fontSize: 10, color: MUTED, marginTop: 6 }}>남: {male}명, 여: {female}명</div>
+                  <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 4 }}>전체학생</div>
+                  <Donut parts={[[male, blue.main], [female, '#93c5fd']]} total={stat.total} track={blue.line} size={v(72, 60)}>{stat.total}명</Donut>
+                  <div style={{ fontSize: 10, color: MUTED, marginTop: 4 }}>남: {male}명, 여: {female}명</div>
                 </div>
                 <div style={{ textAlign: 'center' }}>
-                  <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 6 }}>저소득학생</div>
-                  <Donut parts={[[stat.계, '#60a5fa']]} total={stat.total} track={blue.line}>{stat.계}명</Donut>
-                  <div style={{ fontSize: 10, color: MUTED, marginTop: 6 }}>남: {stat.남우선}명, 여: {stat.여우선}명</div>
+                  <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 4 }}>저소득학생</div>
+                  <Donut parts={[[stat.계, '#60a5fa']]} total={stat.total} track={blue.line} size={v(72, 60)}>{stat.계}명</Donut>
+                  <div style={{ fontSize: 10, color: MUTED, marginTop: 4 }}>남: {stat.남우선}명, 여: {stat.여우선}명</div>
                 </div>
                 <table style={{ flex: 1, borderCollapse: 'collapse', border: `1px solid ${LINE}` }}>
                   <thead><tr>{['구분', '학생 수(명)', '비율(%)'].map(h => <th key={h} style={head(blue)}>{h}</th>)}</tr></thead>
@@ -206,37 +185,47 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
           </div>
         </Section>
 
-        {/* 2. 사례관리 운영현황 */}
+        {/* 2. 사례관리 운영현황: [학생카드] [구분·실적·누계 표] [자원연계 내용] */}
         <Section no={2} title="사례관리 운영현황" slogan="학생 한 명 한 명의 이야기에 귀 기울입니다." t={green}>
-          <div style={{ display: 'grid', gridTemplateColumns: v('180px 1fr 1.4fr', '140px 1fr 1.3fr'), gap: v(12, 8) }}>
-            <Card style={{ textAlign: 'center' }}>
-              <div style={{ fontSize: v(30, 24) }}>🏠</div>
-              <div style={{ fontSize: 13, fontWeight: 700, color: green.main }}>사례관리 대상 학생</div>
-              <div style={{ fontSize: v(30, 24), fontWeight: 900, color: '#14532d' }}>{caseTotal}명</div>
-              <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
-                {([['집중(위기)형', rd.case.복지사 + rd.case.기관연계], ['프로그램연계형', rd.case.프로그램연계]] as const).map(([k, n]) => (
-                  <div key={k} style={{ flex: 1, background: green.soft, borderRadius: 6, padding: '4px 2px', fontSize: 10 }}>{k}<br /><b style={{ fontSize: 13 }}>{n}명</b></div>
-                ))}
-              </div>
-            </Card>
+          <div style={{ display: 'grid', gridTemplateColumns: v('160px 1fr 1.4fr', '130px 1fr 1.3fr'), gap: v(12, 8) }}>
+            {caseStudentCard}
             <Card style={{ padding: 0, overflow: 'hidden' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                <thead><tr><th style={head(green)}>구분</th><th style={head(green)}>실적</th></tr></thead>
+                <thead>
+                  <tr>
+                    <th style={head(green)}>구분</th>
+                    <th style={head(green)}>실적</th>
+                    <th style={head(green)}>누계</th>
+                  </tr>
+                </thead>
                 <tbody>
-                  {([['상담 횟수', rd.month.상담], ['가정방문', rd.month.가정방문], ['사례회의 횟수', rd.month.교내사례회의 + rd.month.통합사례회의]] as const).map(([k, n]) => (
-                    <tr key={k}><td style={{ ...cell, textAlign: 'left' }}>{k}</td><td style={{ ...cell, fontWeight: 700 }}>{n}회</td></tr>
+                  {([
+                    ['상담 횟수', rd.month.상담, rd.total.상담],
+                    ['가정방문', rd.month.가정방문, rd.total.가정방문],
+                    ['기관방문', rd.month.수퍼비전 + rd.month.연수, rd.total.수퍼비전 + rd.total.연수],
+                    ['사례회의 횟수', rd.month.교내사례회의 + rd.month.통합사례회의, rd.total.교내사례회의 + rd.total.통합사례회의],
+                    ['자원연계', rd.month.자원연계건, rd.total.자원연계건],
+                  ] as [string, number, number][]).map(([k, m, t]) => (
+                    <tr key={k}>
+                      <td style={{ ...cell, textAlign: 'left', fontWeight: 600 }}>{k}</td>
+                      <td style={{ ...cell, fontWeight: 700 }}>{m}회</td>
+                      <td style={cell}>{t}회</td>
+                    </tr>
                   ))}
+                  <tr>
+                    <td style={{ ...cell, textAlign: 'left', fontWeight: 600 }}>환산금액</td>
+                    <td style={{ ...cell, fontWeight: 700 }}>{rd.month.자원연계만원}만원</td>
+                    <td style={cell}>{rd.total.자원연계만원}만원</td>
+                  </tr>
                 </tbody>
               </table>
-              <div style={{ padding: '8px 10px' }}><Bullets items={d.conferences} max={3} /></div>
             </Card>
             <Card>
-              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, marginBottom: v(8, 6) }}>
                 <span style={{ fontSize: v(24, 18) }}>🤝</span>
                 <span style={{ fontSize: v(16, 14), fontWeight: 800, color: green.main }}>자원연계 <span style={{ fontSize: 12 }}>내용</span></span>
-                <div style={{ marginLeft: 'auto', textAlign: 'right', fontSize: 11 }}>* 환산금액<br /><b style={{ fontSize: 13 }}>{won(d.resource.won)}</b></div>
               </div>
-              <div style={{ fontSize: 11, margin: '8px 0', color: '#14532d' }}>
+              <div style={{ fontSize: 11, marginBottom: 6, color: '#14532d' }}>
                 {d.resource.byCat.length ? d.resource.byCat.map(([k, n]) => `${k} ${n}건`).join(' / ') : '연계 실적 없음'}
               </div>
               <Bullets items={d.resource.items} />
@@ -244,22 +233,60 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
           </div>
         </Section>
 
-        {/* 3. 네트워크 현황 — 협의회는 대분류별, 회의명은 중분류, 관련기관은 소분류 */}
+        {/* 3. 네트워크 현황: [학생카드] [협의회 종류별 횟수] [회의명 목록] */}
         <Section no={3} title="네트워크 현황" slogan="함께하는 네트워크, 더 넓은 지원!" t={purple}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: v(10, 6) }}>
-            <NetworkCard icon="🏫" title="교내협의회" t={purple} rows={councilRows(d.councils.교내)} />
-            <NetworkCard icon="🏢" title="교외협의회" t={purple} rows={councilRows(d.councils.교외)} />
-            <NetworkCard icon="👥" title="공동사업 협의회" t={purple} rows={councilRows(d.councils.공동)} />
-            <NetworkCard icon="🔗" title="자문·연수 및 기관방문" t={purple} rows={[
-              ['횟수', `${d.trainings.count}회`],
-              ['주제', <Bullets items={d.trainings.topics} max={3} />],
-              ['주요내용\n/관련기관', <ContentCell items={d.trainings.contents} agencies={d.trainings.places} />],
-            ]} />
+          <div style={{ display: 'grid', gridTemplateColumns: v('160px 1fr 1.4fr', '130px 1fr 1.3fr'), gap: v(12, 8) }}>
+            {caseStudentCard}
+            <Card style={{ padding: 0, overflow: 'hidden' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                <thead>
+                  <tr>
+                    <th style={head(purple)}>구분</th>
+                    <th style={head(purple)}>실적</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {([
+                    ['교내협의회', d.councils.교내.count],
+                    ['교외협의회', d.councils.교외.count],
+                    ['공동사업협의회', d.councils.공동.count],
+                  ] as [string, number][]).map(([k, n]) => (
+                    <tr key={k}>
+                      <td style={{ ...cell, textAlign: 'left', fontWeight: 600 }}>{k}</td>
+                      <td style={{ ...cell, fontWeight: 700 }}>{n}회</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </Card>
+            <Card>
+              <div style={{ fontSize: v(14, 13), fontWeight: 800, color: purple.main, marginBottom: v(8, 6) }}>💜 회의명</div>
+              <div style={{ fontSize: 11, lineHeight: 1.9 }}>
+                {(['교내', '교외', '공동'] as const).map(major => {
+                  const c = d.councils[major];
+                  if (!c.count) return null;
+                  const names = c.middles.map(([m, n]) => n > 1 ? `${m} ${n}회` : m).join(', ');
+                  return (
+                    <div key={major}>
+                      <span style={{ color: purple.main, fontWeight: 700 }}>({major})</span>{' '}
+                      {names}{c.topics.length > 0 && <span style={{ color: MUTED }}>, {c.topics.slice(0, 2).join(', ')}</span>}
+                    </div>
+                  );
+                })}
+                {!d.councils.교내.count && !d.councils.교외.count && !d.councils.공동.count && '—'}
+              </div>
+            </Card>
           </div>
         </Section>
 
-        {/* 4. 프로그램 진행 — 출석부에 해당 기간 날짜가 입력된 회기를 진행으로 본다 */}
+        {/* 4. 프로그램 진행 — 통계 카드 상단, 표+예산 차트 하단 */}
         <Section no={4} title="프로그램 진행" slogan="함께하는 프로그램, 더 큰 변화로! ♡" t={orange}>
+          <div style={{ display: 'flex', gap: v(10, 6), marginBottom: v(12, 8) }}>
+            <Stat icon="👨‍👩‍👧" label="총 프로그램 갯수" value={`${d.programCount.all}개`} bg="#ffedd5" />
+            <Stat icon="🎓" label="진행중 프로그램" value={`${d.programCount.running}개`} bg="#dcfce7" />
+            <Stat icon="🗂️" label="완료된 프로그램" value={`${d.programCount.done}개`} bg="#dbeafe" />
+            <Stat icon="📄" label="우선지원학생 참여율" value={d.welfareRate === null ? '—' : `${d.welfareRate}%`} bg="#ede9fe" />
+          </div>
           <div style={{ display: 'grid', gridTemplateColumns: v('1fr 250px', '1fr 160px'), gap: v(12, 8) }}>
             <Card style={{ padding: 0, overflow: 'hidden' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
@@ -292,12 +319,6 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
                 </div>
               </div>
             </Card>
-          </div>
-          <div style={{ display: 'flex', gap: v(10, 6), marginTop: v(12, 8) }}>
-            <Stat icon="👨‍👩‍👧" label="총 프로그램 갯수" value={`${d.programCount.all}개`} bg="#ffedd5" />
-            <Stat icon="🎓" label="진행중 프로그램" value={`${d.programCount.running}개`} bg="#dcfce7" />
-            <Stat icon="🗂️" label="완료된 프로그램" value={`${d.programCount.done}개`} bg="#dbeafe" />
-            <Stat icon="📄" label="우선지원학생 참여율" value={d.welfareRate === null ? '—' : `${d.welfareRate}%`} bg="#ede9fe" />
           </div>
         </Section>
 
