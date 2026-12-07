@@ -55,14 +55,6 @@ const curGradeOf = (s: FullStudent) => s.currentGrade ?? (Number(s.grade) || 1);
 const gradeInfoOf = (s: FullStudent) => s.gradeData?.[curGradeOf(s)];
 const statusOf = (s: FullStudent) => s.enrollStatus ?? (s.enrolled === false ? '전학' : '재학');
 const isPriority = (s: FullStudent) => computeHouseholdQualLabel(s) !== '일반';
-const ageOf = (birth: string) => {
-  const b = new Date(birth);
-  if (isNaN(b.getTime())) return null;
-  const now = new Date();
-  let age = now.getFullYear() - b.getFullYear();
-  if (now.getMonth() < b.getMonth() || (now.getMonth() === b.getMonth() && now.getDate() < b.getDate())) age--;
-  return age;
-};
 // 상담·가정방문은 학생 id 없이 이름(+학년/반)으로 연결된다. 학생세부정보와 같은 기준을 쓰되,
 // 같은 이름 학생이 섞이지 않게 학년·반이 기록돼 있으면 함께 비교한다.
 const sameStudent = (s: FullStudent, name: string, grade?: string, cls?: string) =>
@@ -306,7 +298,6 @@ const ProfilePanel: React.FC<{
   const gi = gradeInfoOf(s);
   const status = statusOf(s);
   const qual = computeHouseholdQualLabel(s);
-  const age = s.birthDate ? ageOf(s.birthDate) : null;
   const total = activities.length;
   const shown = (tab === '전체' ? activities : activities.filter(a => a.kind === tab)).slice(0, 8);
 
@@ -319,13 +310,15 @@ const ProfilePanel: React.FC<{
   const members = s.detail?.familyMembers ?? [];
   const guardian = members.find(m => m.isPrimary) ?? members[0];
   const guardianPhone = guardian?.contact || gi?.guardianPhone || s.contact || '';
-  const siblingText = (s.detail?.siblingRefs ?? [])
+  const afterSchool = afterSchoolSummary(s.detail);
+  const siblings = (s.detail?.siblingRefs ?? [])
     .map(r => { const sib = students.find(x => x.id === r.studentId); return sib ? `${sib.name} (${sib.grade}-${sib.cls})` : ''; })
-    .filter(Boolean).join(', ');
+    .filter(Boolean);
 
+  const list = (items: string[]) => items.map((t, i) => <span key={t} style={{ whiteSpace: 'nowrap' }}>{t}{i < items.length - 1 ? ', ' : ''}</span>);
   const row = (k: string, v: React.ReactNode) => (
     <div style={{ display: 'flex', gap: 8, fontSize: 12, minWidth: 0 }}>
-      <span style={{ width: 72, flexShrink: 0, color: 'var(--text-muted)' }}>{k}</span>
+      <span style={{ width: 84, flexShrink: 0, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{k}</span>
       <span style={{ color: 'var(--text)', minWidth: 0, wordBreak: 'keep-all' }}>{v}</span>
     </div>
   );
@@ -374,28 +367,28 @@ const ProfilePanel: React.FC<{
           <CardTitle icon={<User size={14} />} title="기본정보" />
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', columnGap: 16, rowGap: 8 }}>
             {row('성명', s.name)}
-            {row('학년/반', <>{s.grade}학년 {s.cls}반{s.num ? ` ${s.num}번` : ''}{gi?.teacher && <b> ({gi.teacher}t)</b>}</>)}
+            {row('학년/반', <>{s.grade}학년 {s.cls}반{s.num ? ` ${s.num}번` : ''}{gi?.teacher && ` (${gi.teacher}t)`}</>)}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {row('연락처', gi?.studentPhone || s.studentPhone || '-')}
               {row('생년월일/성별', s.birthDate || s.gender
-                ? <>{s.birthDate ? fmtDate(s.birthDate) : ''}{s.gender && ` (${s.gender})`}{age !== null && <span style={{ color: 'var(--text-muted)' }}> 만 {age}세</span>}</>
+                ? <>{s.birthDate ? fmtDate(s.birthDate) : ''}{s.gender && ` (${s.gender})`}</>
                 : '-')}
             </div>
             {/* 보호자: 이름(관계)과 전화번호를 생년월일/성별 옆에 나란히 */}
             {row('보호자', guardian || guardianPhone ? (
               <span style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                {guardian && <span>{guardian.name}{guardian.relation && <span style={{ color: 'var(--text-muted)' }}> ({guardian.relation})</span>}</span>}
-                {guardianPhone && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: 'var(--primary)', fontWeight: 600 }}><Phone size={11} />{guardianPhone}</span>}
+                <span>{guardian?.name || '-'}{guardian?.name && guardian.relation && <span style={{ color: 'var(--text-muted)' }}> ({guardian.relation})</span>}</span>
+                {guardianPhone && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Phone size={11} />{guardianPhone}</span>}
               </span>
             ) : '-')}
             <div style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, minWidth: 0 }}>
-              <span style={{ width: 72, flexShrink: 0, color: 'var(--text-muted)' }}>주소</span>
+              <span style={{ width: 84, flexShrink: 0, color: 'var(--text-muted)' }}>주소</span>
               <span style={{ flex: 1, minWidth: 0, padding: '5px 10px', borderRadius: 6, background: 'var(--surface-2)', border: '1px solid var(--border)', color: 'var(--text)' }}>{gi?.address || '-'}</span>
             </div>
-            {row('가구자격', <b>{quals.length ? quals.join(', ') : qual}</b>)}
-            {row('형제/자매', siblingText || '-')}
+            {row('가구자격', <b>{list(quals.length ? quals : [qual])}</b>)}
+            {row('형제/자매', siblings.length ? list(siblings) : '-')}
             {row('가정유형', familyTypes.length ? <span style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>{familyTypes.map(tag)}</span> : '-')}
-            {row('방과후 활동', afterSchoolSummary(s.detail) || '-')}
+            {row('방과후 활동', afterSchool ? list(afterSchool.split(', ')) : '-')}
           </div>
         </div>
         {/* 지원현황 요약 */}
