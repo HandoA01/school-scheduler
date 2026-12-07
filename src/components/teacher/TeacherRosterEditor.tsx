@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Select from '../ui/Select';
 import type { TeacherRosterEntry } from '../../types';
 
 // 학년도·학년·반별 담임교사 명단을 편집하는 공용 표.
@@ -106,9 +107,8 @@ const TeacherRosterEditor: React.FC<Props> = ({ roster, onUpsert, onDelete, defa
             {importing ? '불러오는 중...' : '나이스에서 반 불러오기'}
           </button>
         )}
-        <select value={year} onChange={e => { setYear(Number(e.target.value)); setImportMsg(''); }} style={{ ...inputS(fontSize), cursor: 'pointer' }}>
-          {years.map(y => <option key={y} value={y}>{y} 학년도</option>)}
-        </select>
+        <Select value={year} onChange={y => { setYear(y); setImportMsg(''); }} style={inputS(fontSize)}
+          options={years.map(y => ({ value: y, label: `${y} 학년도` }))} />
       </div>
 
       {gradeRows.map(row => (

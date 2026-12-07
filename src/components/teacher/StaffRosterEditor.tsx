@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import Select from '../ui/Select';
 import { DEFAULT_STAFF_ROLES, staffForYear } from '../../lib/staffRoster';
 import type { StaffEntry } from '../../types';
 
@@ -50,9 +51,8 @@ const StaffRosterEditor: React.FC<Props> = ({ roster, onSave, defaultYear, fontS
         <span style={{ fontSize: fontSize - 1, color: 'var(--text-muted)' }}>
           {fromYear !== null && fromYear !== year ? `${fromYear}학년도 명단을 불러왔어요. 바뀐 분만 고치면 ${year}학년도로 저장돼요.` : ''}
         </span>
-        <select value={year} onChange={e => setYear(Number(e.target.value))} style={{ ...inputS(fontSize), cursor: 'pointer' }}>
-          {years.map(y => <option key={y} value={y}>{y} 학년도</option>)}
-        </select>
+        <Select value={year} onChange={setYear} style={inputS(fontSize)}
+          options={years.map(y => ({ value: y, label: `${y} 학년도` }))} />
       </div>
 
       <table style={{ borderCollapse: 'collapse', fontSize }}>
