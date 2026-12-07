@@ -230,6 +230,10 @@ export interface StudentDetailExtra {
   afterSchool2Detail: string;
   afterSchool3Type: string;
   afterSchool3Detail: string;
+  // 방과후 활동 1~3순위 요일 ('월'~'금'). 예전 기록엔 없다
+  afterSchool1Days?: string[];
+  afterSchool2Days?: string[];
+  afterSchool3Days?: string[];
   welfareOpinion: string;
   teacherOpinion: string;
   note: string;

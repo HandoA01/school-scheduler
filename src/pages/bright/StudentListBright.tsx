@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Search, Pencil, UserPlus, UserCircle2, Users, ClipboardList, CalendarCheck, Link2, Home, Award, PieChart, StickyNote, User } from 'lucide-react';
+import { Search, Pencil, UserPlus, UserCircle2, Users, ClipboardList, CalendarCheck, Link2, Home, Award, PieChart, StickyNote, User, Phone } from 'lucide-react';
 import type { CounselingRecord, HomeVisitRecord, CaseConferenceRecord } from '../../types';
 import type { ProgramRecord } from '../../constants/program';
 import { isScholarshipReceived, type ResourceRecord } from '../../constants/resource';
 import { readData, readAttachmentBytes } from '../../lib/storage';
-import { computeHouseholdQualLabel } from '../../lib/householdQual';
+import { computeHouseholdQualLabel, isQualified60 } from '../../lib/householdQual';
+import { afterSchoolSummary, ALL_COLS } from '../../constants/student';
 import { byGradeClsNumName } from '../../lib/sortOrder';
 import { auth } from '../../firebase';
 import type { FullStudent } from '../studentDetail/common';
@@ -54,14 +55,6 @@ const curGradeOf = (s: FullStudent) => s.currentGrade ?? (Number(s.grade) || 1);
 const gradeInfoOf = (s: FullStudent) => s.gradeData?.[curGradeOf(s)];
 const statusOf = (s: FullStudent) => s.enrollStatus ?? (s.enrolled === false ? '전학' : '재학');
 const isPriority = (s: FullStudent) => computeHouseholdQualLabel(s) !== '일반';
-const ageOf = (birth: string) => {
-  const b = new Date(birth);
-  if (isNaN(b.getTime())) return null;
-  const now = new Date();
-  let age = now.getFullYear() - b.getFullYear();
-  if (now.getMonth() < b.getMonth() || (now.getMonth() === b.getMonth() && now.getDate() < b.getDate())) age--;
-  return age;
-};
 // 상담·가정방문은 학생 id 없이 이름(+학년/반)으로 연결된다. 학생세부정보와 같은 기준을 쓰되,
 // 같은 이름 학생이 섞이지 않게 학년·반이 기록돼 있으면 함께 비교한다.
 const sameStudent = (s: FullStudent, name: string, grade?: string, cls?: string) =>
@@ -215,8 +208,8 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
         <ActionButton variant="primary" onClick={() => setDetailId(null)}><UserPlus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />학생 추가</ActionButton>
       } />
 
-      {/* 검색·필터 줄 */}
-      <div style={{ ...card, padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+      {/* 검색·필터 줄: 학년 · 반 · 성별 · 지원구분 · 재학상태 */}
+      <div style={{ ...card, padding: '12px 14px', display: 'flex', alignItems: 'center', columnGap: 24, rowGap: 10, flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: '0 1 320px', minWidth: 200, height: 30, padding: '0 10px', border: '1px solid var(--border)', borderRadius: 6 }}>
           <Search size={13} color="var(--text-muted)" />
           <input value={query} onChange={e => setQuery(e.target.value)} placeholder="학생 이름 또는 연락처를 입력하세요."
@@ -224,8 +217,9 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
         </div>
         <Labeled label="학년"><select value={grade} onChange={e => { setGrade(e.target.value); setCls(''); }} style={selectS}><option value="">전체</option>{grades.map(g => <option key={g} value={g}>{g}학년</option>)}</select></Labeled>
         <Labeled label="반"><select value={cls} onChange={e => setCls(e.target.value)} style={selectS}><option value="">전체</option>{classes.map(c => <option key={c} value={c}>{c}반</option>)}</select></Labeled>
-        <Labeled label="지원구분"><select value={support} onChange={e => setSupport(e.target.value as typeof support)} style={selectS}><option value="">전체</option><option value="priority">우선지원</option><option value="general">일반</option></select></Labeled>
         <Labeled label="성별"><select value={gender} onChange={e => setGender(e.target.value)} style={selectS}><option value="">전체</option><option value="남">남</option><option value="여">여</option></select></Labeled>
+        <Labeled label="지원구분"><select value={support} onChange={e => setSupport(e.target.value as typeof support)} style={selectS}><option value="">전체</option><option value="priority">우선지원</option><option value="general">일반</option></select></Labeled>
+        <Labeled label="재학상태"><select value={enroll} onChange={e => setEnroll(e.target.value as EnrollFilter)} style={selectS}><option value="enrolled">재학</option><option value="transfer">전학·유예</option><option value="graduated">졸업</option><option value="all">전체</option></select></Labeled>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(360px, 5fr) 7fr', gap: 12, alignItems: 'start' }}>
@@ -233,9 +227,6 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
         <div style={{ ...card, padding: 12, minWidth: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
             <span style={{ fontSize: 12, color: 'var(--text)' }}>총 <b style={{ color: 'var(--primary)' }}>{filtered.length}</b>명</span>
-            <select value={enroll} onChange={e => setEnroll(e.target.value as EnrollFilter)} style={{ ...selectS, marginLeft: 'auto' }}>
-              <option value="enrolled">재학중</option><option value="transfer">전학·유예</option><option value="graduated">졸업</option><option value="all">전체</option>
-            </select>
           </div>
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
@@ -269,7 +260,7 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
         </div>
 
         {/* 프로필 패널 */}
-        {selected ? <ProfilePanel s={selected} activities={activities} counts={counts}
+        {selected ? <ProfilePanel s={selected} students={students} activities={activities} counts={counts}
           scholarships={resources.filter(r => r.studentId === selected.id && isScholarshipReceived(r)).length} tab={tab} setTab={setTab} onEdit={() => setDetailId(selected.id)} />
           : <div style={{ ...card, padding: 40, textAlign: 'center', color: 'var(--text-muted)', fontSize: 12 }}>학생을 선택하세요.</div>}
       </div>
@@ -299,28 +290,38 @@ const ViewTabs: React.FC<{ view: 'card' | 'table'; setView: (v: 'card' | 'table'
 );
 
 const ProfilePanel: React.FC<{
-  s: FullStudent; activities: Activity[]; counts: Record<Kind, number>; scholarships: number;
+  s: FullStudent; students: FullStudent[]; activities: Activity[]; counts: Record<Kind, number>; scholarships: number;
   tab: '전체' | Kind; setTab: (t: '전체' | Kind) => void; onEdit: () => void;
-}> = ({ s, activities, counts, scholarships, tab, setTab, onEdit }) => {
+}> = ({ s, students, activities, counts, scholarships, tab, setTab, onEdit }) => {
   const gi = gradeInfoOf(s);
   const status = statusOf(s);
   const qual = computeHouseholdQualLabel(s);
-  const age = s.birthDate ? ageOf(s.birthDate) : null;
   const total = activities.length;
   const shown = (tab === '전체' ? activities : activities.filter(a => a.kind === tab)).slice(0, 8);
 
-  const info: [string, React.ReactNode][] = [
-    ['성명', s.name],
-    ['학년/반', `${s.grade}학년 ${s.cls}반 ${s.num ? `${s.num}번` : ''}`],
-    ['성별', s.gender || '-'],
-    ['생년월일', s.birthDate ? <>{fmtDate(s.birthDate)}{age !== null && <span style={{ color: 'var(--text-muted)' }}> (만 {age}세)</span>}</> : '-'],
-    ['연락처', gi?.studentPhone || s.studentPhone || '-'],
-    ['보호자', s.guardianType || '-'],
-    ['보호자 연락처', gi?.guardianPhone || s.contact || '-'],
-    ['주소', gi?.address || '-'],
-    ['가구자격', qual],
-    ['담임', gi?.teacher || '-'],
-  ];
+  // 가구자격은 체크된 수급 자격을 모두(생계, 주거, 교육 …), 가정유형은 유형별 현황 체크값을 태그로
+  const flag = (k: string) => !!(s as unknown as Record<string, unknown>)[k];
+  const quals = ALL_COLS.filter(c => c.group === '수급자' && flag(c.key)).map(c => c.label);
+  if (flag('welfare_60이하') || isQualified60(s)) quals.push('60%이하');
+  const familyTypes = ALL_COLS.filter(c => c.group === '유형별현황' && flag(c.key)).map(c => c.label);
+  // 보호자: 가족관계 표의 주양육자 (없으면 첫 가족), 전화는 주양육자 연락처 → 학년 정보의 보호자 연락처
+  const members = s.detail?.familyMembers ?? [];
+  const guardian = members.find(m => m.isPrimary) ?? members[0];
+  const guardianPhone = guardian?.contact || gi?.guardianPhone || s.contact || '';
+  const afterSchool = afterSchoolSummary(s.detail);
+  const siblings = (s.detail?.siblingRefs ?? [])
+    .map(r => { const sib = students.find(x => x.id === r.studentId); return sib ? `${sib.name} (${sib.grade}-${sib.cls})` : ''; })
+    .filter(Boolean);
+
+  // 항목(쉼표까지)은 한 덩어리로 묶고, 띄어쓰기는 덩어리 밖에 둬서 항목 사이에서만 줄이 바뀐다
+  const list = (items: string[]) => items.map((t, i) => <React.Fragment key={t}><span style={{ whiteSpace: 'nowrap' }}>{t}{i < items.length - 1 ? ',' : ''}</span>{i < items.length - 1 ? ' ' : ''}</React.Fragment>);
+  const row = (k: string, v: React.ReactNode) => (
+    <div style={{ display: 'flex', gap: 8, fontSize: 12, minWidth: 0 }}>
+      <span style={{ width: 84, flexShrink: 0, color: 'var(--text-muted)', fontWeight: 700, whiteSpace: 'nowrap' }}>{k}</span>
+      <span style={{ color: 'var(--text)', minWidth: 0, wordBreak: 'keep-all' }}>{v}</span>
+    </div>
+  );
+  const tag = (t: string) => <span key={t} style={{ padding: '2px 8px', borderRadius: 6, background: 'var(--surface-2)', border: '1px solid var(--border)', fontSize: 10.5 }}>{t}</span>;
 
   // 지원이력 통계 도넛: 영역별 건수를 conic-gradient로 그린다
   let acc = 0;
@@ -364,12 +365,29 @@ const ProfilePanel: React.FC<{
         <div style={{ border: '1px solid var(--border)', borderRadius: 8, padding: 12, minWidth: 0 }}>
           <CardTitle icon={<User size={14} />} title="기본정보" />
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', columnGap: 16, rowGap: 8 }}>
-            {info.map(([k, v]) => (
-              <div key={k} style={{ display: 'flex', gap: 8, fontSize: 12, minWidth: 0 }}>
-                <span style={{ width: 64, flexShrink: 0, color: 'var(--text-muted)' }}>{k}</span>
-                <span style={{ color: 'var(--text)', minWidth: 0, wordBreak: 'keep-all' }}>{v}</span>
-              </div>
-            ))}
+            {row('성명', s.name)}
+            {row('학년/반', <>{s.grade}학년 {s.cls}반{s.num ? ` ${s.num}번` : ''}{gi?.teacher && ` (${gi.teacher}t)`}</>)}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {row('연락처', gi?.studentPhone || s.studentPhone || '-')}
+              {row('생년월일/성별', s.birthDate || s.gender
+                ? <>{s.birthDate ? fmtDate(s.birthDate) : ''}{s.gender && ` (${s.gender})`}</>
+                : '-')}
+            </div>
+            {/* 보호자: 이름(관계)과 전화번호를 생년월일/성별 옆에 나란히 */}
+            {row('보호자', guardian || guardianPhone ? (
+              <span style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                <span>{guardian?.name || '-'}{guardian?.name && guardian.relation && <span style={{ color: 'var(--text-muted)' }}> ({guardian.relation})</span>}</span>
+                {guardianPhone && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Phone size={11} />{guardianPhone}</span>}
+              </span>
+            ) : '-')}
+            <div style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, minWidth: 0 }}>
+              <span style={{ width: 84, flexShrink: 0, color: 'var(--text-muted)', fontWeight: 700 }}>주소</span>
+              <span style={{ flex: 1, minWidth: 0, padding: '5px 10px', borderRadius: 6, background: 'var(--surface-2)', border: '1px solid var(--border)', color: 'var(--text)' }}>{gi?.address || '-'}</span>
+            </div>
+            {row('가구자격', list(quals.length ? quals : [qual]))}
+            {row('형제/자매', siblings.length ? list(siblings) : '-')}
+            {row('가정유형', familyTypes.length ? <span style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>{familyTypes.map(tag)}</span> : '-')}
+            {row('방과후 활동', afterSchool ? list(afterSchool.split(', ')) : '-')}
           </div>
         </div>
         {/* 지원현황 요약 */}
