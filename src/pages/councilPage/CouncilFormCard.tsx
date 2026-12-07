@@ -10,6 +10,7 @@ import {
   COUNCIL_MAJOR_OPTIONS, COUNCIL_MAJOR_LABELS, COUNCIL_MIDDLE_OPTIONS,
 } from '../../constants/program';
 import type { CouncilRecord, CouncilSubCategory } from '../../constants/program';
+import StaffNameInput from '../../components/teacher/StaffNameInput';
 
 const labelS: React.CSSProperties = {
   display: 'block', fontSize: 10, fontWeight: 600, color: 'var(--gray-700)', marginBottom: 4,
@@ -90,8 +91,8 @@ const CouncilFormCard: React.FC<CouncilFormCardProps> = ({
           <label style={labelS}>참석자</label>
           <div style={iconFieldS}>
             <Users size={12} color="var(--text-muted)" style={{ flexShrink: 0 }} />
-            <input value={selected.participants} onChange={e => set('participants', e.target.value)} placeholder="예: 김OO 외 5명"
-              style={{ flex: 1, border: 'none', outline: 'none', fontSize: 11, background: 'transparent', fontFamily: 'inherit', color: 'var(--text)' }} />
+            <StaffNameInput value={selected.participants} onChange={v => set('participants', v)} placeholder="예: 교감 김OO, 2-3 담임 (이름·직책으로 검색)"
+              style={{ border: 'none', outline: 'none', fontSize: 11, background: 'transparent', fontFamily: 'inherit', color: 'var(--text)' }} />
           </div>
         </div>
       </div>

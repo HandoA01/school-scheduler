@@ -13,7 +13,7 @@ import Modal from '../ui/Modal';
 import ConfirmDialog from '../ui/ConfirmDialog';
 import StudentSearchAdd, { type StudentLike } from './StudentSearchAdd';
 import { loadTeacherRoster } from '../../lib/teacherRoster';
-import { loadStaffRoster, staffForYear } from '../../lib/staffRoster';
+import { loadStaffRoster, staffOptions } from '../../lib/staffRoster';
 import { currentSchoolYear } from '../../lib/schoolYear';
 import type { StaffEntry, TeacherRosterEntry } from '../../types';
 
@@ -195,13 +195,8 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
   const teachers = useMemo<StudentLike[]>(() => {
     const d = /^(\d{4})\D(\d{1,2})/.exec(form.date || '');
     const year = d ? (+d[2] >= 3 ? +d[1] : +d[1] - 1) : currentSchoolYear();
-    const years = [...new Set(roster.map(e => e.year))].filter(y => y <= year).sort((a, b) => b - a);
-    const useYear = years[0];
-    const homeroom = roster.filter(e => e.year === useYear && e.teacher)
-      .map(e => ({ id: `teacher:${e.id}`, name: e.teacher, grade: String(e.grade), cls: String(e.cls), badge: `교사 · ${e.grade}학년 ${e.cls}반 담임`, pickDetail: `${e.grade}학년 ${e.cls}반 담임` }));
-    const others = staffForYear(staff, year).rows.filter(e => e.name)
-      .map(e => ({ id: `teacher:${e.id}`, name: e.name, grade: '', cls: '', badge: `교직원 · ${e.role}`, pickDetail: e.role }));
-    return [...homeroom, ...others];
+    return staffOptions(roster, staff, year)
+      .map(o => ({ id: o.id, name: o.name, grade: '', cls: '', badge: `${o.detail.endsWith('담임') ? '교사' : '교직원'} · ${o.detail}`, pickDetail: o.detail }));
   }, [roster, staff, form.date]);
 
   const pickFromSearch = (s: StudentLike) => {
