@@ -1,8 +1,13 @@
 import React from 'react';
-import { S1, S2, COUNCIL_MAJOR_COLORS, COUNCIL_MIDDLE_SHORT } from '../../constants/program';
+import { Paperclip } from 'lucide-react';
+import { S1, S2 } from '../../constants/program';
+import type { Student } from '../../types';
 import type { ProgramRecord, CouncilRecord } from '../../constants/program';
 import ActionButton from '../../components/ui/ActionButton';
 import { thLight, tdLight } from './common';
+
+export type ProgramSubTab = 'budget' | 'council' | 'coop' | 'unit';
+const ellipsis: React.CSSProperties = { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' };
 
 interface BudgetCouncilCardProps {
   draft: ProgramRecord;
@@ -11,8 +16,9 @@ interface BudgetCouncilCardProps {
   execRate: number;
   balance: number;
   curMonth: string;
-  activeSubTab: 'budget' | 'council' | 'coop';
-  setActiveSubTab: (tab: 'budget' | 'council' | 'coop') => void;
+  activeSubTab: ProgramSubTab;
+  setActiveSubTab: (tab: ProgramSubTab) => void;
+  students: Student[];
   councils: CouncilRecord[];
   councilSelectMode: boolean;
   onEnterSelectMode: () => void;
@@ -20,19 +26,19 @@ interface BudgetCouncilCardProps {
   selectedCouncilIds: string[];
   toggleCouncilSelect: (id: string) => void;
   handleDeleteSelectedCouncils: () => void;
-  handleOpenNewCouncil: () => void;
+  handleOpenNewCouncil: (coop: boolean) => void;
   handleOpenEditCouncil: (record: CouncilRecord) => void;
 }
 
 const BudgetCouncilCard: React.FC<BudgetCouncilCardProps> = ({
   draft, setExp, budgetNum, execRate, balance, curMonth, activeSubTab, setActiveSubTab,
-  councils, councilSelectMode, onEnterSelectMode, onCancelSelectMode, selectedCouncilIds, toggleCouncilSelect,
+  students, councils, councilSelectMode, onEnterSelectMode, onCancelSelectMode, selectedCouncilIds, toggleCouncilSelect,
   handleDeleteSelectedCouncils, handleOpenNewCouncil, handleOpenEditCouncil,
 }) => (
   <div id="program-budget-council-print" style={{ background: 'var(--surface)', borderRadius: 12, padding: 20 }}>
     <div>
       <div style={{ display: 'flex', gap: 4, borderBottom: '1px solid var(--border)', marginBottom: 16 }}>
-        {([['budget', '예산'], ['council', '협의회'], ['coop', '공동추진']] as const).map(([tab, label]) => {
+        {([['budget', '예산'], ['council', '협의회'], ['coop', '공동추진'], ['unit', '단위사업']] as const).map(([tab, label]) => {
           const active = activeSubTab === tab;
           return (
             <button key={tab} onClick={() => setActiveSubTab(tab)}
@@ -75,83 +81,82 @@ const BudgetCouncilCard: React.FC<BudgetCouncilCardProps> = ({
         </div>
       )}
 
-      {activeSubTab === 'coop' && (
+      {activeSubTab === 'unit' && (
         <div style={{ padding: '48px 0', textAlign: 'center', color: 'var(--text-muted)', fontSize: 11 }}>
-          공동추진 기능은 준비 중입니다.
+          단위사업 기능은 준비 중입니다.
         </div>
       )}
 
-      {activeSubTab === 'council' && (
-        <div>
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginBottom: 12 }}>
-            {councilSelectMode ? (
-              <>
-                <ActionButton variant="secondary" onClick={onCancelSelectMode}>취소</ActionButton>
-                <ActionButton variant="danger" onClick={handleDeleteSelectedCouncils} disabled={selectedCouncilIds.length === 0}>
-                  선택 삭제{selectedCouncilIds.length > 0 ? ` (${selectedCouncilIds.length})` : ''}
-                </ActionButton>
-              </>
-            ) : (
-              <>
-                <ActionButton variant="primary" onClick={handleOpenNewCouncil}>협의회 추가</ActionButton>
-                <ActionButton variant="secondary" onClick={onEnterSelectMode}>삭제</ActionButton>
-              </>
-            )}
-          </div>
-          {/* 좁은 화면(배율 110~125%)에서는 표가 찌그러지지 않고 카드 안에서 가로 스크롤 */}
-          <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', minWidth: 640, borderCollapse: 'collapse', tableLayout: 'fixed' }}>
-            <colgroup>
-              {councilSelectMode && <col style={{ width: 36 }} />}
-              <col style={{ width: '13%' }} /><col style={{ width: '10%' }} /><col style={{ width: '14%' }} /><col style={{ width: '13%' }} />
-              <col /><col style={{ width: '14%' }} /><col style={{ width: '13%' }} />
-            </colgroup>
-            <thead>
-              <tr>
-                {councilSelectMode && <th style={thLight} />}
-                {['날짜', '대분류', '중분류', '소분류', '회의 주제', '참여인원', '장소'].map(h => (
-                  <th key={h} style={thLight}>{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {councils.length === 0 ? (
-                <tr><td colSpan={councilSelectMode ? 8 : 7} style={{ ...tdLight, padding: '28px 0', color: 'var(--text-muted)' }}>등록된 협의회가 없습니다</td></tr>
+      {/* 협의회와 공동추진은 같은 양식. 공동추진은 중분류가 '공동추진'인 협의회 기록 */}
+      {(activeSubTab === 'council' || activeSubTab === 'coop') && (() => {
+        const coop = activeSubTab === 'coop';
+        const list = councils.filter(c => (c.minorCategory === '공동추진') === coop);
+        const kind = coop ? '공동추진' : '협의회';
+        const nameOf = (id: string) => students.find(s => s.id === id)?.name;
+        return (
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginBottom: 12 }}>
+              {councilSelectMode ? (
+                <>
+                  <ActionButton variant="secondary" onClick={onCancelSelectMode}>취소</ActionButton>
+                  <ActionButton variant="danger" onClick={handleDeleteSelectedCouncils} disabled={selectedCouncilIds.length === 0}>
+                    선택 삭제{selectedCouncilIds.length > 0 ? ` (${selectedCouncilIds.length})` : ''}
+                  </ActionButton>
+                </>
               ) : (
-                councils.map(c => {
-                  const majorColor = COUNCIL_MAJOR_COLORS[c.majorCategory] ?? { bg: 'var(--gray-100)', color: 'var(--text-muted)' };
-                  const participantCount = c.participants.split(/[,、\s]+/).filter(Boolean).length;
-                  return (
-                    <tr key={c.id} onClick={() => councilSelectMode ? toggleCouncilSelect(c.id) : handleOpenEditCouncil(c)} style={{ cursor: 'pointer' }}>
-                      {councilSelectMode && (
-                        <td style={{ ...tdLight, padding: '10px 8px', textAlign: 'center' }}>
-                          <input type="checkbox" checked={selectedCouncilIds.includes(c.id)} onChange={() => toggleCouncilSelect(c.id)} onClick={e => e.stopPropagation()} style={{ accentColor: 'var(--primary)' }} />
-                        </td>
-                      )}
-                      <td style={{ ...tdLight, padding: '10px 8px' }}>{c.date}</td>
-                      <td style={{ ...tdLight, padding: '10px 8px' }}>
-                        <span style={{ display: 'inline-block', padding: '2px 10px', borderRadius: 10, fontSize: 9, fontWeight: 600, background: majorColor.color, color: 'var(--on-primary)' }}>{c.majorCategory}</span>
-                      </td>
-                      <td style={{ ...tdLight, padding: '10px 8px' }}>
-                        {c.minorCategory && (
-                          <span style={{ display: 'inline-block', padding: '2px 10px', borderRadius: 10, fontSize: 9, fontWeight: 600, background: 'var(--surface)', border: `1px solid ${majorColor.color}`, color: majorColor.color }}>
-                            {COUNCIL_MIDDLE_SHORT[c.minorCategory] ?? c.minorCategory}
-                          </span>
-                        )}
-                      </td>
-                      <td style={{ ...tdLight, padding: '10px 8px' }}>{c.subCategory}</td>
-                      <td style={{ ...tdLight, padding: '10px 8px', textAlign: 'left' }}>{c.topic}</td>
-                      <td style={{ ...tdLight, padding: '10px 8px' }}>{participantCount > 0 ? `${participantCount}명` : '-'}</td>
-                      <td style={{ ...tdLight, padding: '10px 8px' }}>{c.location || '-'}</td>
-                    </tr>
-                  );
-                })
+                <>
+                  <ActionButton variant="primary" onClick={() => handleOpenNewCouncil(coop)}>{kind} 추가</ActionButton>
+                  <ActionButton variant="secondary" onClick={onEnterSelectMode}>삭제</ActionButton>
+                </>
               )}
-            </tbody>
-          </table>
+            </div>
+            {/* 좁은 화면(배율 110~125%)에서는 표가 찌그러지지 않고 카드 안에서 가로 스크롤 */}
+            <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', minWidth: 640, borderCollapse: 'collapse', tableLayout: 'fixed' }}>
+              <colgroup>
+                {councilSelectMode && <col style={{ width: 36 }} />}
+                <col style={{ width: '13%' }} /><col /><col style={{ width: '26%' }} /><col style={{ width: '14%' }} /><col style={{ width: '10%' }} />
+              </colgroup>
+              <thead>
+                <tr>
+                  {councilSelectMode && <th style={thLight} />}
+                  {['날짜', coop ? '추진내용' : '회의명', '참여자', '장소', '첨부파일'].map(h => (
+                    <th key={h} style={thLight}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {list.length === 0 ? (
+                  <tr><td colSpan={councilSelectMode ? 6 : 5} style={{ ...tdLight, padding: '28px 0', color: 'var(--text-muted)' }}>등록된 {kind}가 없습니다</td></tr>
+                ) : (
+                  list.map(c => {
+                    // 참여자: 성인(교직원 등) + 학생 이름, 예전 기록은 참석자 글자
+                    const names = [...c.adultParticipants.map(a => a.name), ...c.participantStudentIds.map(nameOf).filter(Boolean)];
+                    const who = names.length ? names.join(', ') : c.participants;
+                    return (
+                      <tr key={c.id} onClick={() => councilSelectMode ? toggleCouncilSelect(c.id) : handleOpenEditCouncil(c)} style={{ cursor: 'pointer' }}>
+                        {councilSelectMode && (
+                          <td style={{ ...tdLight, padding: '10px 8px', textAlign: 'center' }}>
+                            <input type="checkbox" checked={selectedCouncilIds.includes(c.id)} onChange={() => toggleCouncilSelect(c.id)} onClick={e => e.stopPropagation()} style={{ accentColor: 'var(--primary)' }} />
+                          </td>
+                        )}
+                        <td style={{ ...tdLight, padding: '10px 8px' }}>{c.date}</td>
+                        <td style={{ ...tdLight, padding: '10px 8px', textAlign: 'left', ...ellipsis }} title={c.topic}>{c.topic}</td>
+                        <td style={{ ...tdLight, padding: '10px 8px', ...ellipsis }} title={who}>{who || '-'}</td>
+                        <td style={{ ...tdLight, padding: '10px 8px', ...ellipsis }}>{c.location || '-'}</td>
+                        <td style={{ ...tdLight, padding: '10px 8px' }}>
+                          {c.files.length ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}><Paperclip size={11} />{c.files.length}</span> : '-'}
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
     </div>
   </div>
 );

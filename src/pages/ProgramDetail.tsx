@@ -11,7 +11,7 @@ import ActionButton from '../components/ui/ActionButton';
 import { FileUploadField } from './programDetail/common';
 import ProgramSidebar from './programDetail/ProgramSidebar';
 import BasicInfoBudgetCard from './programDetail/BasicInfoBudgetCard';
-import BudgetCouncilCard from './programDetail/BudgetCouncilCard';
+import BudgetCouncilCard, { type ProgramSubTab } from './programDetail/BudgetCouncilCard';
 import ParticipantsPanel from './programDetail/ParticipantsPanel';
 import StudentDetail from './StudentDetail';
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
@@ -67,7 +67,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
   const [savedMsg, setSavedMsg]       = useState(false);
   const [editParticipants, setEditParticipants] = useState(false);
   const [showAttendance, setShowAttendance] = useState(false);
-  const [activeSubTab, setActiveSubTab] = useState<'budget' | 'council' | 'coop'>('budget');
+  const [activeSubTab, setActiveSubTab] = useState<ProgramSubTab>('budget');
   const [participantView, setParticipantView] = useState<'student' | 'adult'>('student');
   const [adultNameInput, setAdultNameInput] = useState('');
   const [councilModal, setCouncilModal] = useState<{ record: CouncilRecord; isNew: boolean } | null>(null);
@@ -128,8 +128,9 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
   const handleRemoveAdult = (id: string) =>
     set('adultParticipants', (draft?.adultParticipants ?? []).filter(a => a.id !== id));
 
-  const handleOpenNewCouncil = () =>
-    setCouncilModal({ record: { id: `council-${Date.now()}`, ...EMPTY_COUNCIL(), programId: selectedId }, isNew: true });
+  // 공동추진 탭에서 추가하면 대분류 '공동', 중분류 '공동추진'으로 시작
+  const handleOpenNewCouncil = (coop: boolean) =>
+    setCouncilModal({ record: { id: `council-${Date.now()}`, ...EMPTY_COUNCIL(), ...(coop ? { majorCategory: '공동', minorCategory: '공동추진' } : {}), programId: selectedId }, isNew: true });
   const handleOpenEditCouncil = (record: CouncilRecord) =>
     setCouncilModal({ record, isNew: false });
   const handleSaveCouncil = async (record: CouncilRecord) => {
@@ -428,7 +429,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
               <BudgetCouncilCard
                 draft={draft} setExp={setExp} budgetNum={budgetNum} execRate={execRate} balance={balance} curMonth={curMonth}
                 activeSubTab={activeSubTab} setActiveSubTab={setActiveSubTab}
-                councils={councils} councilSelectMode={councilSelectMode}
+                students={students} councils={councils} councilSelectMode={councilSelectMode}
                 onEnterSelectMode={() => setCouncilSelectMode(true)}
                 onCancelSelectMode={() => { setCouncilSelectMode(false); setSelectedCouncilIds([]); }}
                 selectedCouncilIds={selectedCouncilIds} toggleCouncilSelect={toggleCouncilSelect}
