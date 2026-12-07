@@ -160,8 +160,8 @@ const CouncilPage: React.FC = () => {
       setConfirmAction({ message: '정말 삭제하시겠습니까?', run: () => updateProgramParticipants({ participantStudentIds: activeStudentIds.filter(x => x !== id) }) });
     } else set('participantStudentIds', activeStudentIds.filter(x => x !== id));
   };
-  const handleAddAdult = () => {
-    const name = adultNameInput.trim();
+  const handleAddAdult = (picked?: string) => {
+    const name = (picked ?? adultNameInput).trim();
     if (!name) return;
     const newAdult: AdultParticipant = { id: `adult-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, name };
     if (linkedProgram) updateProgramParticipants({ adultParticipants: [...activeAdults, newAdult] });

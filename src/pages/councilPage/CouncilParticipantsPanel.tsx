@@ -6,6 +6,7 @@ import { isWelfare } from '../../constants/program';
 import ActionButton from '../../components/ui/ActionButton';
 import RemoveButton from '../../components/ui/RemoveButton';
 import StudentSearchAdd from '../../components/student/StudentSearchAdd';
+import StaffNameInput from '../../components/teacher/StaffNameInput';
 import type { FullStudent } from '../studentDetail/common';
 import { inputS } from './common';
 
@@ -25,7 +26,7 @@ interface CouncilParticipantsPanelProps {
   activeAdults: AdultParticipant[];
   adultNameInput: string;
   onAdultNameInputChange: (v: string) => void;
-  handleAddAdult: () => void;
+  handleAddAdult: (name?: string) => void;
   handleRemoveAdult: (id: string) => void;
 }
 
@@ -93,10 +94,11 @@ const CouncilParticipantsPanel: React.FC<CouncilParticipantsPanelProps> = ({
       ) : (
         <>
           <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
-            <input value={adultNameInput} onChange={e => onAdultNameInputChange(e.target.value)}
-              onKeyDown={e => { if (e.key === 'Enter') handleAddAdult(); }}
-              placeholder="이름 입력 후 추가" style={{ ...inputS, background: 'var(--surface-th)', border: '1px solid var(--surface-th)', fontSize: 11, flex: 1 }} />
-            <ActionButton variant="primary" onClick={handleAddAdult}>추가</ActionButton>
+            {/* 이름·직책으로 교직원 명단에서 찾아 바로 추가. 명단에 없는 사람은 적고 추가 */}
+            <StaffNameInput value={adultNameInput} onChange={onAdultNameInputChange}
+              onPick={name => handleAddAdult(name)} onEnter={() => handleAddAdult()} exclude={activeAdults.map(a => a.name)}
+              placeholder="이름·직책 검색 또는 입력" style={{ ...inputS, background: 'var(--surface-th)', border: '1px solid var(--surface-th)', fontSize: 11 }} />
+            <ActionButton variant="primary" onClick={() => handleAddAdult()}>추가</ActionButton>
           </div>
           <div style={{ overflowY: 'auto' }}>
             {activeAdults.length === 0 ? (
