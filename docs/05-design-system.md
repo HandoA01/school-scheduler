@@ -19,14 +19,18 @@
 ## 공용 부품 (`src/components/ui`)
 | 부품 | 쓰는 곳 |
 |---|---|
-| `Card` / `CardNote` / `CardFoot` | 아이콘+제목 카드, 카드 안 회색 안내, 카드 맨 아래 오른쪽 버튼 줄 (설정 화면 기준) |
+| `Card` / `CardNote` / `CardFoot` | 아이콘+제목 카드, 카드 안 회색 안내, 카드 맨 아래 오른쪽 버튼 줄 (설정 화면 기준). `cat`을 주면 컬러에서 제목 아이콘이 영역 색 |
+| `StatTile` | 영역별 요약 타일 (아이콘+라벨+숫자). 컬러는 영역 파스텔, 기본은 회색 바탕 |
 | `SectionCard` | 파란 세로바 제목 섹션 (조건검색 등) |
 | `FieldRow` / `fieldInput` | 왼쪽 라벨 + 오른쪽 입력 한 줄 / 입력·선택칸 모양 |
 | `Tabs` | 페이지 안 박스형 큰 탭 |
-| `Badge` | 상태 배지 (톤 5개: success·info·neutral·warning·danger) |
+| `Badge` | 상태 배지 `tone`(success·info·neutral·warning·danger) 또는 지원 영역 배지 `cat` |
 | `ToggleSwitch` | 켜고 끄기. `showState`면 옆에 '사용 / 사용 안 함' |
 | `ActionButton` | 버튼 (primary·secondary·danger·warning) |
 | `Modal` / `ConfirmDialog` | 팝업 |
+
+두 디자인의 분위기 차이(#467에서 정함): 기본은 지금 화면 그대로 두고, 컬러는 영역별 파스텔 색(`--cat-*`)과 색 배지로 말랑한 느낌을 낸다. 모서리는 두 디자인이 같다. 이모지 아이콘은 보류.
+부품에 영역 색을 넣을 때는 `var(--cat-x-bg, 기본 대체값)` 꼴로 써서 기본 디자인 모양이 바뀌지 않게 한다.
 
 부품에 없는 모양이 필요하면 화면에 직접 그리지 말고 부품을 먼저 만든다.
 
