@@ -77,8 +77,8 @@ export const CardEditButton: React.FC<{
       </button>
       {hint && (
         // 연필 버튼 위 말풍선: 흰 바탕에 파란 외곽선 (꼬리도 파란 테두리 + 흰 안쪽 두 겹)
-        <span style={{ position: 'absolute', bottom: 'calc(100% + 8px)', right: 0, zIndex: 20, whiteSpace: 'nowrap', padding: '6px 10px', borderRadius: 8, background: 'var(--surface, #fff)', border: '1px solid var(--primary)', color: 'var(--text)', fontSize: 10.5, fontWeight: 600, boxShadow: '0 4px 12px rgba(0,0,0,.08)', pointerEvents: 'none' }}>
-          ✏️ 연필 버튼을 누르면 수정할 수 있어요
+        <span style={{ position: 'absolute', bottom: 'calc(100% + 8px)', right: 0, zIndex: 20, whiteSpace: 'nowrap', padding: '6px 10px', display: 'inline-flex', alignItems: 'center', gap: 4, borderRadius: 8, background: 'var(--surface, #fff)', border: '1.5px solid var(--primary)', color: 'var(--text)', fontSize: 10.5, fontWeight: 600, boxShadow: '0 4px 12px rgba(0,0,0,.08)', pointerEvents: 'none' }}>
+          <Pencil size={12} strokeWidth={1.6} color="var(--primary)" />연필 버튼을 누르면 수정할 수 있어요
           <span style={{ position: 'absolute', top: '100%', right: 9, borderWidth: 6, borderStyle: 'solid', borderColor: 'var(--primary) transparent transparent transparent' }} />
           <span style={{ position: 'absolute', top: 'calc(100% - 1px)', right: 10, borderWidth: 5, borderStyle: 'solid', borderColor: 'var(--surface, #fff) transparent transparent transparent' }} />
         </span>
