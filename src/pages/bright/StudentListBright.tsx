@@ -218,6 +218,7 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
         <Labeled label="학년"><select value={grade} onChange={e => { setGrade(e.target.value); setCls(''); }} style={selectS}><option value="">전체</option>{grades.map(g => <option key={g} value={g}>{g}학년</option>)}</select></Labeled>
         <Labeled label="반"><select value={cls} onChange={e => setCls(e.target.value)} style={selectS}><option value="">전체</option>{classes.map(c => <option key={c} value={c}>{c}반</option>)}</select></Labeled>
         <Labeled label="지원구분"><select value={support} onChange={e => setSupport(e.target.value as typeof support)} style={selectS}><option value="">전체</option><option value="priority">우선지원</option><option value="general">일반</option></select></Labeled>
+        <Labeled label="재학상태"><select value={enroll} onChange={e => setEnroll(e.target.value as EnrollFilter)} style={selectS}><option value="enrolled">재학</option><option value="transfer">전학·유예</option><option value="graduated">졸업</option><option value="all">전체</option></select></Labeled>
         <Labeled label="성별"><select value={gender} onChange={e => setGender(e.target.value)} style={selectS}><option value="">전체</option><option value="남">남</option><option value="여">여</option></select></Labeled>
       </div>
 
@@ -226,9 +227,6 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
         <div style={{ ...card, padding: 12, minWidth: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
             <span style={{ fontSize: 12, color: 'var(--text)' }}>총 <b style={{ color: 'var(--primary)' }}>{filtered.length}</b>명</span>
-            <select value={enroll} onChange={e => setEnroll(e.target.value as EnrollFilter)} style={{ ...selectS, marginLeft: 'auto' }}>
-              <option value="enrolled">재학중</option><option value="transfer">전학·유예</option><option value="graduated">졸업</option><option value="all">전체</option>
-            </select>
           </div>
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
