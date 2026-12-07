@@ -385,7 +385,7 @@ const ProfilePanel: React.FC<{
               <span style={{ width: 84, flexShrink: 0, color: 'var(--text-muted)' }}>주소</span>
               <span style={{ flex: 1, minWidth: 0, padding: '5px 10px', borderRadius: 6, background: 'var(--surface-2)', border: '1px solid var(--border)', color: 'var(--text)' }}>{gi?.address || '-'}</span>
             </div>
-            {row('가구자격', <b>{list(quals.length ? quals : [qual])}</b>)}
+            {row('가구자격', list(quals.length ? quals : [qual]))}
             {row('형제/자매', siblings.length ? list(siblings) : '-')}
             {row('가정유형', familyTypes.length ? <span style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>{familyTypes.map(tag)}</span> : '-')}
             {row('방과후 활동', afterSchool ? list(afterSchool.split(', ')) : '-')}
