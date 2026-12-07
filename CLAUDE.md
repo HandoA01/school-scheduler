@@ -5,6 +5,7 @@
 ## 컨벤션
 - 이슈를 만들고 `feat/#이슈번호` 브랜치에서 작업한다. 하나의 브랜치에서 이어서 작업할 때는 새 이슈를 만들지 않는다.
 - 커밋은 `[태그] 제목 (#이슈번호)` 형식이다. 태그: `feature` `fix` `refactor` `UI` `chore` `docs` `remove` `test` (복수 가능)
+- 화면은 `src/components/ui` 공용 부품으로 만들고 모서리 숫자·색 hex를 직접 쓰지 않는다. PR 전에 `npm run check:design`을 돌린다 ([docs/05-design-system.md](docs/05-design-system.md)).
 - PR은 `develop`으로 올린다. 이슈와 PR 본문은 "어떤 기능인가요? / 무엇을 구현했나요? / TODOS / 참고할 만한 자료/기타사항" 순서로 쓴다.
 
 ## 문서

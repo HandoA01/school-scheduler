@@ -15,6 +15,9 @@ import { loadTeacherRoster, upsertTeacherRosterEntry, deleteTeacherRosterEntry, 
 import { loadSchoolStats, upsertSchoolStats, findSchoolStats } from '../lib/schoolStats';
 import PageTitle from '../components/ui/PageTitle';
 import ToggleSwitch from '../components/ui/ToggleSwitch';
+import { Card, CardNote, CardFoot } from '../components/ui/Card';
+import { FieldRow, fieldInput } from '../components/ui/FieldRow';
+import Tabs from '../components/ui/Tabs';
 import { BirthdaySettingRow } from '../components/home/BirthdaySettingRow';
 import ActionButton from '../components/ui/ActionButton';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
@@ -35,53 +38,12 @@ interface Props {
   onProfileUpdate: (profile: UserProfile) => void;
 }
 
-const inputStyle: React.CSSProperties = {
-  width: '100%', padding: '9px 12px', border: '1px solid var(--border)', borderRadius: 8,
-  fontSize: 11, color: 'var(--text)', fontFamily: 'inherit', boxSizing: 'border-box',
-};
 
 const defaultScheduledDate = () => { const d = new Date(); d.setDate(d.getDate() + 14); return toDateInput(d); };
 const formatKoreanDate = (iso: string) => {
   const d = new Date(iso);
   return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`;
 };
-
-const cardStyle: React.CSSProperties = {
-  background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)',
-  padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0,
-};
-// 설정 카드: 아이콘 제목 + 왼쪽 라벨/오른쪽 입력 줄들
-const Card: React.FC<{ icon: React.ReactNode; title: string; extra?: React.ReactNode; children: React.ReactNode }> = ({ icon, title, extra, children }) => (
-  <div style={cardStyle}>
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-      <span style={{ color: 'var(--primary)', display: 'inline-flex' }}>{icon}</span>
-      <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', flex: 1 }}>{title}</span>
-      {extra}
-    </div>
-    {children}
-  </div>
-);
-const Row: React.FC<{ label: string; hint?: string; children: React.ReactNode }> = ({ label, hint, children }) => (
-  <div>
-    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-      <div style={{ width: 92, flexShrink: 0, fontSize: 10.5, fontWeight: 600, color: 'var(--text)' }}>{label}</div>
-      <div style={{ flex: 1, minWidth: 0 }}>{children}</div>
-    </div>
-    {hint && <div style={{ fontSize: 9, color: 'var(--text-muted)', marginTop: 3, paddingLeft: 104 }}>{hint}</div>}
-  </div>
-);
-const Toggle: React.FC<{ checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }> = ({ checked, onChange, disabled }) => (
-  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-    <ToggleSwitch checked={checked} onChange={onChange} disabled={disabled} />
-    <span style={{ fontSize: 10.5, color: checked ? 'var(--text)' : 'var(--text-muted)' }}>{checked ? '사용' : '사용 안 함'}</span>
-  </span>
-);
-const Note: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div style={{ fontSize: 9.5, color: 'var(--text-muted)', lineHeight: 1.6 }}>{children}</div>
-);
-const CardFoot: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 10, marginTop: 'auto', paddingTop: 4 }}>{children}</div>
-);
 
 const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
   const [autoLaunch, setAutoLaunchState] = useState(false);
@@ -366,17 +328,8 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
     <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
       <PageTitle title="설정" breadcrumb={['설정']} />
 
-      <div style={{ display: 'flex', gap: 6, marginTop: 12 }}>
-        {([['general', '일반'], ['staff', '교직원']] as const).map(([key, label]) => {
-          const on = tab === key;
-          return (
-            <button key={key} type="button" onClick={() => setTab(key)} style={{
-              minWidth: 120, padding: '9px 20px', borderRadius: 8, fontSize: 11.5, fontWeight: on ? 700 : 500, fontFamily: 'inherit', cursor: 'pointer',
-              background: on ? 'var(--primary)' : 'var(--surface)', color: on ? 'var(--on-primary, #fff)' : 'var(--text)',
-              border: `1px solid ${on ? 'var(--primary)' : 'var(--border)'}`,
-            }}>{label}</button>
-          );
-        })}
+      <div style={{ marginTop: 'var(--sp-12)' }}>
+        <Tabs tabs={[['general', '일반'], ['staff', '교직원']] as const} value={tab} onChange={setTab} />
       </div>
 
       {tab === 'staff' && (
@@ -418,12 +371,12 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 16, maxWidth: 1500, marginTop: 16, alignItems: 'stretch' }}>
 
       <Card icon={<User size={16} />} title="기본정보">
-        <Row label="이름"><input style={inputStyle} value={name} onChange={e => { setName(e.target.value); setSaved(false); }} /></Row>
-        <Row label="지역">
-          <RegionSelect province={province} city={region} onChange={(p, c) => { setProvince(p); setRegion(c); setSaved(false); }} selectStyle={inputStyle} />
-        </Row>
-        <Row label="학교명"><input style={inputStyle} value={school} onChange={e => { setSchool(e.target.value); setSaved(false); }} /></Row>
-        <Row label="이메일"><input style={inputStyle} type="email" value={email} onChange={e => { setEmail(e.target.value); setSaved(false); }} /></Row>
+        <FieldRow label="이름"><input style={fieldInput} value={name} onChange={e => { setName(e.target.value); setSaved(false); }} /></FieldRow>
+        <FieldRow label="지역">
+          <RegionSelect province={province} city={region} onChange={(p, c) => { setProvince(p); setRegion(c); setSaved(false); }} selectStyle={fieldInput} />
+        </FieldRow>
+        <FieldRow label="학교명"><input style={fieldInput} value={school} onChange={e => { setSchool(e.target.value); setSaved(false); }} /></FieldRow>
+        <FieldRow label="이메일"><input style={fieldInput} type="email" value={email} onChange={e => { setEmail(e.target.value); setSaved(false); }} /></FieldRow>
         <CardFoot>
           {saved && <span style={{ fontSize: 10, color: 'var(--accent-green)', fontWeight: 600 }}>저장되었습니다</span>}
           <ActionButton variant="primary" onClick={handleSaveProfile} disabled={saving}>{saving ? '저장 중...' : '저장'}</ActionButton>
@@ -431,46 +384,46 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
       </Card>
 
       <Card icon={<Monitor size={16} />} title="화면·실행 환경">
-        <Row label="디자인">
-          <select value={theme} onChange={e => setTheme(e.target.value as Theme)} style={{ ...inputStyle, cursor: 'pointer' }}>
+        <FieldRow label="디자인">
+          <select value={theme} onChange={e => setTheme(e.target.value as Theme)} style={{ ...fieldInput, cursor: 'pointer' }}>
             <option value="default">기본</option>
             <option value="bright">컬러</option>
           </select>
-        </Row>
-        <Row label="화면 배율">
-          <select value={zoom} onChange={e => { const z = Number(e.target.value); setZoom(z); applyZoom(z); }} style={{ ...inputStyle, cursor: 'pointer' }}>
+        </FieldRow>
+        <FieldRow label="화면 배율">
+          <select value={zoom} onChange={e => { const z = Number(e.target.value); setZoom(z); applyZoom(z); }} style={{ ...fieldInput, cursor: 'pointer' }}>
             {ZOOM_OPTIONS.map(z => <option key={z} value={z}>{Math.round(z * 100)}%{z === DEFAULT_ZOOM ? ' (기본)' : ''}</option>)}
           </select>
-        </Row>
-        <Row label="PC 시작 시 실행" hint="컴퓨터를 켜면 이 프로그램이 자동으로 실행됩니다.">
-          <Toggle checked={autoLaunch} onChange={toggle} disabled={loading} />
-        </Row>
-        <Row label="자동로그인" hint="끄면 프로그램을 닫을 때 로그인이 풀립니다.">
-          <Toggle checked={autoLogin} onChange={toggleAutoLogin} />
-        </Row>
-        <Row label="생일 표시" hint="사례관리 학생의 생일을 달력과 할 일 창에 보여 줍니다.">
+        </FieldRow>
+        <FieldRow label="PC 시작 시 실행" hint="컴퓨터를 켜면 이 프로그램이 자동으로 실행됩니다.">
+          <ToggleSwitch showState checked={autoLaunch} onChange={toggle} disabled={loading} />
+        </FieldRow>
+        <FieldRow label="자동로그인" hint="끄면 프로그램을 닫을 때 로그인이 풀립니다.">
+          <ToggleSwitch showState checked={autoLogin} onChange={toggleAutoLogin} />
+        </FieldRow>
+        <FieldRow label="생일 표시" hint="사례관리 학생의 생일을 달력과 할 일 창에 보여 줍니다.">
           <BirthdaySettingRow bare />
-        </Row>
+        </FieldRow>
       </Card>
 
       <Card icon={<School size={16} />} title="학생 수">
-        <Row label="학년도">
-          <select value={statYear} onChange={e => setStatYear(Number(e.target.value))} style={{ ...inputStyle, cursor: 'pointer' }}>
+        <FieldRow label="학년도">
+          <select value={statYear} onChange={e => setStatYear(Number(e.target.value))} style={{ ...fieldInput, cursor: 'pointer' }}>
             {[nowYear + 1, nowYear, nowYear - 1, nowYear - 2].map(y => <option key={y} value={y}>{y}</option>)}
           </select>
-        </Row>
-        <Row label="남학생 수">
-          <input value={statMale} inputMode="numeric" placeholder="0" style={inputStyle}
+        </FieldRow>
+        <FieldRow label="남학생 수">
+          <input value={statMale} inputMode="numeric" placeholder="0" style={fieldInput}
             onChange={e => { setStatMale(e.target.value); const sum = (parseInt(e.target.value, 10) || 0) + (parseInt(statFemale, 10) || 0); if (sum > 0) setStatTotal(String(sum)); }} />
-        </Row>
-        <Row label="여학생 수">
-          <input value={statFemale} inputMode="numeric" placeholder="0" style={inputStyle}
+        </FieldRow>
+        <FieldRow label="여학생 수">
+          <input value={statFemale} inputMode="numeric" placeholder="0" style={fieldInput}
             onChange={e => { setStatFemale(e.target.value); const sum = (parseInt(statMale, 10) || 0) + (parseInt(e.target.value, 10) || 0); if (sum > 0) setStatTotal(String(sum)); }} />
-        </Row>
-        <Row label="전교생 수">
-          <input value={statTotal} inputMode="numeric" placeholder="0" onChange={e => setStatTotal(e.target.value)} style={{ ...inputStyle, fontWeight: 700 }} />
-        </Row>
-        <Note>실적 보고서에서 참여율 같은 비율을 계산할 때 쓰는 참고값이에요. 학년도마다 따로 저장됩니다.</Note>
+        </FieldRow>
+        <FieldRow label="전교생 수">
+          <input value={statTotal} inputMode="numeric" placeholder="0" onChange={e => setStatTotal(e.target.value)} style={{ ...fieldInput, fontWeight: 700 }} />
+        </FieldRow>
+        <CardNote>실적 보고서에서 참여율 같은 비율을 계산할 때 쓰는 참고값이에요. 학년도마다 따로 저장됩니다.</CardNote>
         <CardFoot>
           {statSaved && <span style={{ fontSize: 10, color: 'var(--accent-green)', fontWeight: 600 }}>저장되었습니다</span>}
           <ActionButton variant="primary" onClick={handleSaveSchoolStats} disabled={statSaving}>{statSaving ? '저장 중...' : '저장'}</ActionButton>
@@ -478,15 +431,15 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
       </Card>
 
       <Card icon={<KeyRound size={16} />} title="비밀번호 변경">
-        <Row label="현재 비밀번호">
-          <input style={inputStyle} type="password" value={currentPassword} onChange={e => { setCurrentPassword(e.target.value); setPwSaved(false); }} />
-        </Row>
-        <Row label="새 비밀번호">
-          <input style={inputStyle} type="password" placeholder="6자 이상" value={newPassword} onChange={e => { setNewPassword(e.target.value); setPwSaved(false); }} />
-        </Row>
-        <Row label="비밀번호 확인">
-          <input style={inputStyle} type="password" value={confirmPassword} onChange={e => { setConfirmPassword(e.target.value); setPwSaved(false); }} />
-        </Row>
+        <FieldRow label="현재 비밀번호">
+          <input style={fieldInput} type="password" value={currentPassword} onChange={e => { setCurrentPassword(e.target.value); setPwSaved(false); }} />
+        </FieldRow>
+        <FieldRow label="새 비밀번호">
+          <input style={fieldInput} type="password" placeholder="6자 이상" value={newPassword} onChange={e => { setNewPassword(e.target.value); setPwSaved(false); }} />
+        </FieldRow>
+        <FieldRow label="비밀번호 확인">
+          <input style={fieldInput} type="password" value={confirmPassword} onChange={e => { setConfirmPassword(e.target.value); setPwSaved(false); }} />
+        </FieldRow>
         {pwError && <div style={{ fontSize: 10, color: 'var(--danger)' }}>{pwError}</div>}
         <CardFoot>
           {pwSaved && <span style={{ fontSize: 10, color: 'var(--accent-green)', fontWeight: 600 }}>변경되었습니다</span>}
@@ -496,9 +449,9 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
 
       <Card icon={<Database size={16} />} title="데이터 백업 및 복원"
         extra={<span onClick={() => setShowGuide(p => !p)} style={{ fontSize: 10, color: 'var(--primary)', fontWeight: 600, cursor: 'pointer' }}>{showGuide ? '가이드 닫기' : '안내 보기'}</span>}>
-        <Note>이 컴퓨터에 저장된 모든 데이터(학생·상담·프로그램·일정 등)를 USB나 외장하드로 백업하거나, 백업 폴더로 복원합니다.</Note>
+        <CardNote>이 컴퓨터에 저장된 모든 데이터(학생·상담·프로그램·일정 등)를 USB나 외장하드로 백업하거나, 백업 폴더로 복원합니다.</CardNote>
         {showGuide && (
-          <div style={{ background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 8, padding: '12px 14px', fontSize: 10, color: 'var(--text)', lineHeight: 1.7 }}>
+          <div style={{ background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 'var(--r-8)', padding: '12px 14px', fontSize: 10, color: 'var(--text)', lineHeight: 1.7 }}>
             <div style={{ fontWeight: 600, marginBottom: 6 }}>새 컴퓨터로 옮기는 방법</div>
             <div>1. 기존 컴퓨터에서 <b>지금 백업하기</b>를 눌러 USB나 외장하드를 백업 위치로 선택합니다.</div>
             <div>2. USB를 새 컴퓨터에 연결하고, 새 컴퓨터에 이 프로그램을 설치·실행합니다.</div>
@@ -524,12 +477,12 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
       </Card>
 
       <Card icon={<ArrowRightLeft size={16} />} title="인수인계">
-        <Note>같은 컴퓨터를 다음 담당자에게 넘길 때, 내가 입력한 데이터를 관리자 승인을 거쳐 이관합니다.</Note>
+        <CardNote>같은 컴퓨터를 다음 담당자에게 넘길 때, 내가 입력한 데이터를 관리자 승인을 거쳐 이관합니다.</CardNote>
         {handoverLoading ? (
           <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>불러오는 중...</div>
         ) : (<>
           {myHandover ? (
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 8, padding: '10px 12px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 'var(--r-8)', padding: '10px 12px' }}>
               <span style={{ fontSize: 10, color: 'var(--text)' }}>
                 {myHandover.status === 'scheduled'
                   ? `${formatKoreanDate(myHandover.scheduledAt!)}에 인수인계 예약됨 — 그 전까지는 평소처럼 데이터를 사용할 수 있어요.`
@@ -538,23 +491,23 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
               <ActionButton variant="warning" onClick={handleCancelHandover} disabled={handoverBusy}>취소</ActionButton>
             </div>
           ) : showHandoverForm ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 8, padding: 12 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 'var(--r-8)', padding: 12 }}>
               <div style={{ fontSize: 9.5, color: 'var(--text-muted)', lineHeight: 1.6 }}>
                 인수인계는 보통 2주~한 달 정도 걸려요. 예정일 전까지는 평소처럼 데이터를 쓸 수 있고, 예정일이 되면 화면에서 숨겨져 인계 절차가 시작됩니다. 오늘 날짜를 고르면 바로 시작돼요.
               </div>
-              <Row label="상태">
+              <FieldRow label="상태">
                 <div style={{ display: 'flex', gap: 6 }}>
                   {(['퇴사', '인사이동'] as HandoverReason[]).map(r => (
                     <ActionButton key={r} variant={reason === r ? 'primary' : 'secondary'} onClick={() => { setReason(r); setFormError(''); }}>{r}</ActionButton>
                   ))}
                 </div>
-              </Row>
-              <Row label="예정일">
-                <input type="date" style={inputStyle} min={todayDateInput()} value={scheduledDate} onChange={e => { setScheduledDate(e.target.value); setFormError(''); }} />
-              </Row>
-              <Row label="후임자 (선택)">
-                <input style={inputStyle} value={successorName} onChange={e => setSuccessorName(e.target.value)} placeholder="모르면 비워두세요" />
-              </Row>
+              </FieldRow>
+              <FieldRow label="예정일">
+                <input type="date" style={fieldInput} min={todayDateInput()} value={scheduledDate} onChange={e => { setScheduledDate(e.target.value); setFormError(''); }} />
+              </FieldRow>
+              <FieldRow label="후임자 (선택)">
+                <input style={fieldInput} value={successorName} onChange={e => setSuccessorName(e.target.value)} placeholder="모르면 비워두세요" />
+              </FieldRow>
               {formError && <div style={{ fontSize: 10, color: 'var(--danger)' }}>{formError}</div>}
               <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
                 <ActionButton variant="secondary" onClick={() => { setShowHandoverForm(false); setReason(''); setSuccessorName(''); setScheduledDate(defaultScheduledDate()); setFormError(''); }} disabled={handoverBusy}>취소</ActionButton>
@@ -566,7 +519,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
           )}
           <div style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--text)', marginTop: 4 }}>받을 수 있는 인수인계</div>
           {claimable.length > 0 ? claimable.map(h => (
-            <div key={h.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 8, padding: '10px 12px' }}>
+            <div key={h.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 'var(--r-8)', padding: '10px 12px' }}>
               <span style={{ fontSize: 10, color: 'var(--text)' }}>{h.fromName} 선생님으로부터 ({h.reason})</span>
               <ActionButton variant="primary" onClick={() => handleClaim(h)} disabled={handoverBusy}>인수인계 받기</ActionButton>
             </div>

@@ -4,15 +4,31 @@
 - 디자인은 두 가지다. **기본**은 지금 화면(의뢰하신 선생님 디자인), **bright**는 새 디자인(다른 선생님들이 준 레퍼런스 기반)이다.
 - 데이터와 기능은 하나다. 디자인은 `<html data-theme="bright">` 속성으로 토큰 값만 바꾼다.
 - 토큰은 `src/styles/base.css`에 있다. `:root`가 기본값, `:root[data-theme="bright"]`가 새 디자인 값이다.
-- bright는 색과 모서리만 덮어쓴다. 글자 크기와 여백은 간결 모드(`data-ui-mode`, [todo/simple-mode.md](todo/simple-mode.md)) 몫이라 두 속성은 함께 쓸 수 있다.
+- bright는 색과 그림자만 덮어쓴다. 카드 모서리는 두 디자인이 같다(#467, 갑자기 바뀌면 어색해서). 글자 크기와 여백은 간결 모드(`data-ui-mode`, [todo/simple-mode.md](todo/simple-mode.md)) 몫이라 두 속성은 함께 쓸 수 있다.
 - 설정 화면의 '디자인' 항목(기본 / 컬러)에서 고른다. 선택값은 `store/themeStore.ts`가 localStorage `app-theme`에 저장하고 `<html data-theme>`에 반영한다. 기본값은 `default`(지금 디자인)다.
 
 ## 규칙
+- **새 화면은 공용 부품으로 만든다.** 아래 부품에 있는 모양은 직접 그리지 않는다. 디자인별 차이는 부품과 토큰 안에서만 바뀌므로, 부품을 쓰면 새 화면도 자동으로 규격을 따른다.
+- 화면 코드에 모서리 숫자(`borderRadius: 8`)와 색 hex를 쓰지 않는다. `var(--r-*)`, `var(--radius-card)`, 색 토큰을 쓴다. `npm run check:design`이 develop 대비 새로 추가된 줄에서 이 둘을 찾아 준다 (공용 부품 `src/components/ui`와 `src/styles`는 제외). PR 전에 돌린다.
 - 화면 코드에 색 hex를 직접 쓰지 않는다. 토큰을 쓴다.
 - 역할 토큰이 있으면 역할 토큰을 쓴다. 상태 배지는 `--tone-*`, 지원 영역 칩은 `--cat-*`, 카드는 `--radius-card`/`--shadow-card`.
 - 새 토큰의 기본값은 지금 화면과 같게 둔다. 기본 디자인 화면은 bright 작업 전후로 같아야 한다.
 - 레퍼런스에만 있고 앱에 없는 영역(장학금, 문화체험, 사업관리 등)은 토큰을 만들지 않는다.
 - `--program`은 덮어쓰지 않는다. 프로그램 화면 말고도 상담 대상 칩, 협의회/자원 모달의 보조 파랑으로 쓰인다. 프로그램 초록은 `--cat-program-*`다.
+
+## 공용 부품 (`src/components/ui`)
+| 부품 | 쓰는 곳 |
+|---|---|
+| `Card` / `CardNote` / `CardFoot` | 아이콘+제목 카드, 카드 안 회색 안내, 카드 맨 아래 오른쪽 버튼 줄 (설정 화면 기준) |
+| `SectionCard` | 파란 세로바 제목 섹션 (조건검색 등) |
+| `FieldRow` / `fieldInput` | 왼쪽 라벨 + 오른쪽 입력 한 줄 / 입력·선택칸 모양 |
+| `Tabs` | 페이지 안 박스형 큰 탭 |
+| `Badge` | 상태 배지 (톤 5개: success·info·neutral·warning·danger) |
+| `ToggleSwitch` | 켜고 끄기. `showState`면 옆에 '사용 / 사용 안 함' |
+| `ActionButton` | 버튼 (primary·secondary·danger·warning) |
+| `Modal` / `ConfirmDialog` | 팝업 |
+
+부품에 없는 모양이 필요하면 화면에 직접 그리지 말고 부품을 먼저 만든다.
 
 ## 토큰
 
@@ -23,7 +39,7 @@
 ### 카드와 표
 | 토큰 | 기본 | bright |
 |---|---|---|
-| `--radius-card` | 정의 안 함 | 8px |
+| `--radius-card` | 정의 안 함 | 정의 안 함 (두 디자인 같음, #467) |
 | `--shadow-card` | 정의 안 함 | `0 1px 3px` 옅은 그림자 |
 | `--row-selected` | `--primary-tint` | `#e6f2fe` |
 
