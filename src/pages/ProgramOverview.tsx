@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { TitleBar } from '../components/ui/TitleMark';
 import { currentSchoolYear, schoolYearRange } from '../lib/schoolYear';
 import type { DateRange, Student } from '../types';
 import { CATEGORIES, isWelfare, getComputedStatus } from '../constants/program';
@@ -166,8 +167,7 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram,
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 16, marginBottom: 16, alignItems: 'stretch' }}>
         <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)', padding: '12px 14px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-            <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
-            <span style={{ fontSize: 13, fontWeight: 700 }}>참여율</span>
+            <TitleBar>참여율</TitleBar>
           </div>
           <table style={{ width: '100%', borderCollapse: 'collapse', background: 'var(--surface)' }}>
             <tbody>
@@ -195,8 +195,7 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram,
 
         <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)', padding: '12px 14px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-            <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
-            <span style={{ fontSize: 13, fontWeight: 700 }}>구분별 현황</span>
+            <TitleBar>구분별 현황</TitleBar>
           </div>
           <table style={{ width: '100%', borderCollapse: 'collapse', background: 'var(--surface)' }}>
             <thead>
@@ -232,8 +231,7 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram,
       {/* 프로그램 목록 표: 별도 흰 바탕 카드 */}
       <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 12px)', boxShadow: 'var(--shadow-card, none)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '12px 14px' }}>
-          <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
-          <span style={{ fontSize: 13, fontWeight: 700 }}>프로그램 목록</span>
+          <TitleBar>프로그램 목록</TitleBar>
         </div>
         <div style={{ padding: '0 14px 14px' }}>
       <table style={{ width: '100%', borderCollapse: 'collapse', background: 'var(--surface)' }}>

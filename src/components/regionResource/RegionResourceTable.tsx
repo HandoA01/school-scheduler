@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { TitleBar } from '../ui/TitleMark';
 import ActionButton from '../ui/ActionButton';
 import RegionResourceCategoryModal from './RegionResourceCategoryModal';
 import { isRecentlyChanged, type RegionResourceRecord } from '../../constants/regionResource';
@@ -65,8 +66,7 @@ const RegionResourceTable: React.FC<Props> = ({
     <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)', padding: '12px 14px 16px', overflowX: 'auto' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
-          <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>대상 학생 및 연계내용</span>
+          <TitleBar>대상 학생 및 연계내용</TitleBar>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           {editMode ? (

@@ -159,7 +159,7 @@ const AdminPage: React.FC = () => {
         <ActionButton variant="secondary" onClick={refreshAll}>새로고침</ActionButton>
       } />
 
-      <div style={{ ...s.statsRow, marginTop: 20 }}>
+      <div style={s.statsRow}>
         <div style={s.statCard}>
           <span style={s.statNum}>{pendingRows.length}</span>
           <span style={s.statLabel}>승인 대기</span>

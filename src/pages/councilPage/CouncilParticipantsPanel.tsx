@@ -1,4 +1,5 @@
 import React from 'react';
+import TitleMark from '../../components/ui/TitleMark';
 import { User, Users } from 'lucide-react';
 import type { Student } from '../../types';
 import type { AdultParticipant } from '../../constants/program';
@@ -39,11 +40,12 @@ const CouncilParticipantsPanel: React.FC<CouncilParticipantsPanelProps> = ({
   <div style={{ width: 220, flexShrink: 0, borderLeft: '1px solid var(--border)', display: 'flex', flexDirection: 'column', padding: '16px 14px', minHeight: 0 }}>
       {/* 헤더 */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-        <div style={{ width: 32, height: 32, borderRadius: 8, background: 'var(--accent-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-          <Users size={15} color="var(--primary)" />
-        </div>
+        <TitleMark icon={
+          <div style={{ width: 32, height: 32, borderRadius: 'var(--r-8)', background: 'var(--accent-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <Users size={15} color="var(--primary)" />
+          </div>} />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>참여자 목록</div>
+          <div style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: 'var(--text)' }}>참여자 목록</div>
           <div style={{ fontSize: 9.5, color: 'var(--text-muted)' }}>대상 {welfareCnt}명 · 일반 {regularCnt}명</div>
         </div>
         <ActionButton variant="secondary" onClick={onToggleEditParticipants}

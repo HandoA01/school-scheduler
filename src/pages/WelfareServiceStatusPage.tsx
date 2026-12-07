@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { TitleBar } from '../components/ui/TitleMark';
 import { X } from 'lucide-react';
 import { auth } from '../firebase';
 import { readData } from '../lib/storage';
@@ -15,8 +16,7 @@ const cardS: React.CSSProperties = { background: 'var(--surface)', border: '1px 
 
 const CardHeader: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-    <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
-    <span style={{ fontSize: 17, fontWeight: 700, color: 'var(--text)' }}>{children}</span>
+    <TitleBar>{children}</TitleBar>
   </div>
 );
 
@@ -83,7 +83,7 @@ const WelfareServiceStatusPage: React.FC = () => {
     <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
       <PageTitle title="서비스 필요학생 조회" breadcrumb={['자원관리', '서비스 필요학생 조회']} />
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,0.85fr) minmax(0,1.15fr)', gap: 16, marginTop: 16, alignItems: 'start' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,0.85fr) minmax(0,1.15fr)', gap: 16, alignItems: 'start' }}>
         {/* 왼쪽: 검색 결과 대상 학생 */}
         <div style={cardS}>
           <CardHeader>검색 결과 : 대상 학생</CardHeader>

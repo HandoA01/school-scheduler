@@ -1,4 +1,5 @@
 import React from 'react';
+import { TitleBar } from '../../components/ui/TitleMark';
 import { cardS, CardTitle, thL, tdL, grayBoxS } from './common';
 import type { StudentDetailExtra, ProcessLogRecord } from '../../types';
 
@@ -7,9 +8,8 @@ const emptyRows = (n: number) => Array.from({ length: n }, (_, i) => i);
 type SetDetail = <K extends keyof StudentDetailExtra>(key: K, value: StudentDetailExtra[K]) => void;
 
 const FieldLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 5 }}>
-    <div style={{ width: 3, height: 13, background: 'var(--primary)', borderRadius: 2 }} />
-    <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--text)' }}>{children}</span>
+  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 5 }}>
+    <TitleBar>{children}</TitleBar>
   </div>
 );
 

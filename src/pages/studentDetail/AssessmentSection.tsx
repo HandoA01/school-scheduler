@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { TitleBar } from '../../components/ui/TitleMark';
 import { Check, ChevronDown } from 'lucide-react';
 import type { StudentDetailExtra, GradeInfo } from '../../types';
 import {
@@ -435,8 +436,7 @@ const VerdictBlock: React.FC<AssessmentSectionProps & { welfareCategories: Welfa
   return (
     <div style={{ background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 10, marginTop: 4, padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
-        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>판정</span>
+        <TitleBar>판정</TitleBar>
       </div>
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
         <span style={{ fontSize: 10, fontWeight: 700, flexShrink: 0, whiteSpace: 'nowrap' }}>학생에게 필요한 지원</span>
