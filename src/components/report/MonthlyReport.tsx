@@ -243,17 +243,19 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
                   <tr>
                     <th style={head(purple)}>구분</th>
                     <th style={head(purple)}>실적</th>
+                    <th style={head(purple)}>누계</th>
                   </tr>
                 </thead>
                 <tbody>
                   {([
-                    ['교내협의회', d.councils.교내.count],
-                    ['교외협의회', d.councils.교외.count],
-                    ['공동사업협의회', d.councils.공동.count],
-                  ] as [string, number][]).map(([k, n]) => (
+                    ['교내협의회', d.councils.교내.count, d.totalCouncils.교내],
+                    ['교외협의회', d.councils.교외.count, d.totalCouncils.교외],
+                    ['공동사업협의회', d.councils.공동.count, d.totalCouncils.공동],
+                  ] as [string, number, number][]).map(([k, m, t]) => (
                     <tr key={k}>
                       <td style={{ ...cell, textAlign: 'left', fontWeight: 600 }}>{k}</td>
-                      <td style={{ ...cell, fontWeight: 700 }}>{n}회</td>
+                      <td style={{ ...cell, fontWeight: 700 }}>{m}회</td>
+                      <td style={cell}>{t}회</td>
                     </tr>
                   ))}
                 </tbody>

@@ -54,6 +54,7 @@ export interface ProgramRun {
 }
 export interface MonthlyDetail {
   councils: Record<(typeof COUNCIL_MAJORS)[number], CouncilCard>;
+  totalCouncils: Record<(typeof COUNCIL_MAJORS)[number], number>;  // 학년도 누계 대분류별 횟수
   trainings: { count: number; topics: string[]; contents: string[]; places: string[] };
   conferences: string[];   // "통합 사례회의 (1학년 김**)"
   resource: { byCat: [string, number][]; won: number; items: string[] };
@@ -66,6 +67,7 @@ export interface MonthlyDetail {
 const EMPTY_CARD = (): CouncilCard => ({ count: 0, middles: [], subs: [], topics: [] });
 const EMPTY_DETAIL = (): MonthlyDetail => ({
   councils: { 교내: EMPTY_CARD(), 교외: EMPTY_CARD(), 공동: EMPTY_CARD() },
+  totalCouncils: { 교내: 0, 교외: 0, 공동: 0 },
   trainings: { count: 0, topics: [], contents: [], places: [] }, conferences: [],
   resource: { byCat: [], won: 0, items: [] }, programs: [], budget: { total: 0, spent: 0 },
   programCount: { all: 0, running: 0, done: 0 }, welfareRate: null,
@@ -182,11 +184,11 @@ export async function loadReportData(dateRange: DateRange, totalRange?: DateRang
     month, total,
     case: { 프로그램연계: countType('pm'), 복지사: countType('wer'), 기관연계: countType('agt') },
     programs: { 'cat-program': byCat('cat-program'), 'cat-case': byCat('cat-case'), 'cat-network': byCat('cat-network') },
-    detail: monthlyDetail(from, to, monthKeys, dateRange, { ...src, programs: mine(programs, uid), students: mine(students, uid), enrolled: en }),
+    detail: monthlyDetail(from, to, academicStart(dateRange), monthKeys, dateRange, { ...src, programs: mine(programs, uid), students: mine(students, uid), enrolled: en }),
   };
 }
 
-function monthlyDetail(from: number, to: number, monthKeys: Set<string>, r: DateRange, d: {
+function monthlyDetail(from: number, to: number, totalFrom: number, monthKeys: Set<string>, r: DateRange, d: {
   confs: CaseConferenceRecord[]; councils: CouncilRecord[]; resources: ResourceRecord[];
   programs: ProgramRecord[]; students: Student[]; enrolled: Student[];
 }): MonthlyDetail {
@@ -196,11 +198,13 @@ function monthlyDetail(from: number, to: number, monthKeys: Set<string>, r: Date
 
   // 네트워크: 협의회 대분류별 카드 — 회의명은 중분류, 관련기관은 소분류
   const councils = d.councils.filter(c => inP(c.date));
+  const inTotal = (raw: string | undefined) => { const v = ymd(raw); return v !== null && v >= totalFrom && v <= to; };
   COUNCIL_MAJORS.forEach(major => {
     const cs = councils.filter(c => c.majorCategory === major);
     const mids = new Map<string, number>();
     cs.forEach(c => c.minorCategory && mids.set(c.minorCategory, (mids.get(c.minorCategory) ?? 0) + 1));
     out.councils[major] = { count: cs.length, middles: [...mids], subs: uniq(cs.map(c => c.subCategory)), topics: uniq(cs.map(c => c.topic)) };
+    out.totalCouncils[major] = d.councils.filter(c => c.majorCategory === major && inTotal(c.date)).length;
   });
 
   const confs = d.confs.filter(c => inP(c.date));
