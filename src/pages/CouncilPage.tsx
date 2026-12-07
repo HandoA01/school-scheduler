@@ -364,7 +364,7 @@ const CouncilPage: React.FC = () => {
           {/* 타이틀 */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <TitleMark height={30} icon={
-              <div style={{ width: 40, height: 40, borderRadius: 10, background: 'var(--accent-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <div style={{ width: 40, height: 40, borderRadius: 'var(--r-10)', background: 'var(--accent-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                 <FileText size={20} color="var(--primary)" />
               </div>} />
             <div>
