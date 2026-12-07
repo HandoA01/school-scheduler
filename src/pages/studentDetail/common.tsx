@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { X, FileText, Check } from 'lucide-react';
+import { X, FileText, Check, Pencil } from 'lucide-react';
 import { readAttachmentBytes, saveAttachment } from '../../lib/storage';
 import type { Student, SiblingRef, StudentDetailExtra, StudentFormData } from '../../types';
 
@@ -39,6 +39,65 @@ export const CardTitle: React.FC<{ children: React.ReactNode; titleExtra?: React
     {right}
   </div>
 );
+
+// 영역(흰 네모) 오른쪽 위 연필 버튼: 누르면 그 영역만 수정. 수정 중엔 취소·저장, onSave가 없으면(바로 저장되는 영역) 완료
+// 수정 중이 아닌 영역을 클릭하면 연필 버튼 옆에 안내 말풍선을 띄우기 위한 신호.
+// 영역 바깥 div에 onClickCapture를 달고, nudge 값을 CardEditButton에 넘긴다.
+// 관리유형 드롭다운처럼 평소에도 쓸 수 있는 버튼·입력칸을 누른 건 안내하지 않는다
+export function useEditNudge(editing: boolean) {
+  const [nudge, setNudge] = useState(0);
+  const onClickCapture = (e: React.MouseEvent) => {
+    if (editing) return;
+    const t = e.target as HTMLElement;
+    if (t.closest('button:not(:disabled), select:not(:disabled), input:not(:disabled), textarea:not(:disabled), a')) return;
+    setNudge(n => n + 1);
+  };
+  return { nudge, onClickCapture };
+}
+
+export const CardEditButton: React.FC<{
+  editing: boolean; onEdit: () => void; onDone: () => void; onSave?: () => void; saving?: boolean; disabled?: boolean; nudge?: number;
+}> = ({ editing, onEdit, onDone, onSave, saving, disabled, nudge = 0 }) => {
+  const [hint, setHint] = useState(false);
+  useEffect(() => {
+    if (!nudge) return;
+    setHint(true);
+    const t = window.setTimeout(() => setHint(false), 2000);
+    return () => window.clearTimeout(t);
+  }, [nudge]);
+  const btn: React.CSSProperties = {
+    display: 'inline-flex', alignItems: 'center', gap: 3, height: 24, padding: '0 8px', borderRadius: 6, fontSize: 10, fontWeight: 600,
+    fontFamily: 'inherit', cursor: 'pointer', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)',
+  };
+  if (!editing) return (
+    <span style={{ position: 'relative', display: 'inline-flex' }}>
+      <button type="button" title="이 영역 수정" onClick={onEdit} disabled={disabled}
+        style={{ ...btn, width: 30, height: 30, padding: 0, borderRadius: 8, justifyContent: 'center', color: hint ? 'var(--primary)' : 'var(--text-muted)', borderColor: hint ? 'var(--primary)' : 'var(--border)', opacity: disabled ? 0.4 : 1, cursor: disabled ? 'default' : 'pointer' }}>
+        <Pencil size={15} strokeWidth={1.6} />
+      </button>
+      {hint && (
+        // 연필 버튼 위 말풍선: 흰 바탕에 파란 외곽선 (꼬리도 파란 테두리 + 흰 안쪽 두 겹)
+        <span style={{ position: 'absolute', bottom: 'calc(100% + 8px)', right: 0, zIndex: 20, whiteSpace: 'nowrap', padding: '8px 14px', display: 'inline-flex', alignItems: 'center', gap: 6, borderRadius: 10, background: 'var(--surface, #fff)', border: '1.5px solid var(--primary)', color: 'var(--text)', fontSize: 13, fontWeight: 600, boxShadow: '0 4px 12px rgba(0,0,0,.08)', pointerEvents: 'none' }}>
+          <Pencil size={15} strokeWidth={1.6} color="var(--primary)" />연필 버튼을 누르면 수정할 수 있어요
+          <span style={{ position: 'absolute', top: '100%', right: 9, borderWidth: 6, borderStyle: 'solid', borderColor: 'var(--primary) transparent transparent transparent' }} />
+          <span style={{ position: 'absolute', top: 'calc(100% - 1px)', right: 10, borderWidth: 5, borderStyle: 'solid', borderColor: 'var(--surface, #fff) transparent transparent transparent' }} />
+        </span>
+      )}
+    </span>
+  );
+  return (
+    <span style={{ display: 'inline-flex', gap: 4 }}>
+      {onSave ? (
+        <>
+          <button type="button" onClick={onDone} style={btn}>취소</button>
+          <button type="button" onClick={onSave} disabled={saving} style={{ ...btn, background: 'var(--primary)', borderColor: 'var(--primary)', color: 'var(--on-primary, #fff)' }}>{saving ? '저장 중...' : '저장'}</button>
+        </>
+      ) : (
+        <button type="button" onClick={onDone} style={{ ...btn, background: 'var(--primary)', borderColor: 'var(--primary)', color: 'var(--on-primary, #fff)' }}><Check size={12} />완료</button>
+      )}
+    </span>
+  );
+};
 
 export const UpdatedBadge: React.FC<{ date: string }> = ({ date }) => !date ? null : (
   <span style={{ fontSize: 'var(--fs-8)', color: 'var(--text-muted)', background: 'var(--surface-th)', padding: 'var(--sp-2) var(--sp-8)', borderRadius: 'var(--r-10)' }}>최신 변경일 {date}</span>
