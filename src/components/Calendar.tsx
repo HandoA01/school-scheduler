@@ -176,17 +176,17 @@ export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate, 
                 {current && hasAny && (
                   <div className="day-counts">
                     {counts.counseling > 0 && (
-                      <span className="day-count-item" style={{ color: selected ? 'white' : categoryColors.counseling }}>
+                      <span className="day-count-item" style={{ color: categoryColors.counseling }}>
                         상담 {counts.counseling}건
                       </span>
                     )}
                     {counts.meeting > 0 && (
-                      <span className="day-count-item" style={{ color: selected ? 'white' : categoryColors.meeting }}>
+                      <span className="day-count-item" style={{ color: categoryColors.meeting }}>
                         협의회 {counts.meeting}건
                       </span>
                     )}
                     {counts.donation > 0 && (
-                      <span className="day-count-item" style={{ color: selected ? 'white' : categoryColors.donation }}>
+                      <span className="day-count-item" style={{ color: categoryColors.donation }}>
                         후원물품 {counts.donation}가지
                       </span>
                     )}

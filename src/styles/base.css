@@ -127,6 +127,7 @@
   /* --radius-card, --shadow-card는 기본에서 정의하지 않는다. 카드마다 모서리가 달라
      var(--radius-card, 원래값)의 대체값으로 기본 모양을 유지하고, bright에서만 덮어쓴다 */
   --row-selected: var(--primary-tint);
+  --calendar-selected: #d4ebff; /* 메인 달력 고른 날짜 칸 하늘색 (#475). 두 디자인 같음 */
 
   /* 상태 톤(--tone-*)과 지원 영역(--cat-*)도 기본에서 정의하지 않는다. 지금 화면은 같은 톤이라도
      자리마다 색이 조금씩 달라, var(--tone-success-bg, 원래색)의 대체값으로 기본 모양을 유지한다 */

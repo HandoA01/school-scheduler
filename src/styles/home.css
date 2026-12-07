@@ -87,8 +87,8 @@
 .day-sun .day-number { color: var(--danger); }
 .day-sat .day-number { color: var(--primary); }
 .day-holiday .day-number { color: var(--danger); } /* 공휴일, 학교 쉬는 날 */
-.calendar-day.selected { background: var(--primary) !important; }
-.calendar-day.selected .day-number { color: white; }
+.calendar-day.selected { background: var(--calendar-selected) !important; } /* 고른 날짜(처음엔 오늘): 하늘색. 바탕이 밝아 글자는 평소 색 그대로 */
+.calendar-day.selected .day-number { font-weight: 700; }
 .day-bars {
   display: flex;
   flex-direction: column;
@@ -174,15 +174,9 @@
 .day-birthday { display: flex; align-items: center; gap: 3px; width: 100%; font-size: 11px; line-height: 1.4; padding: 0 3px; border-radius: 3px;
   color: var(--text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* 사례관리 학생 생일: 설정에서 고른 색의 형광펜 */
 .day-birthday svg { flex-shrink: 0; }
-.calendar-day.selected .day-birthday { background-color: rgba(255, 255, 255, 0.85) !important; } /* 파란 칸 위에서도 읽히게 */
 .day-todo { color: var(--text); font-weight: 600; cursor: pointer; }
 .day-todo.done { text-decoration: line-through; color: var(--text-light); }
 .day-todo-more { font-size: 10px; color: var(--text-light); padding: 0 3px; }
-.calendar-day.selected .day-school-event { color: white !important; }
-.calendar-day.selected .day-school-event.holiday { color: var(--danger) !important; } /* 형광펜 위라 흰 글씨면 안 보임 */
-.calendar-day.selected .day-school-event.marked { color: var(--pen, var(--text)) !important; } /* 고른 형광펜 위에서는 고른 펜 색 */
-.calendar-day.selected .day-todo-more { color: white; }
-.calendar-day.selected .day-todo.done { color: var(--text-muted); background: rgba(255,255,255,0.75) !important; }
 .no-schedule { font-size: 11px; color: var(--text-light); text-align: center; padding: 8px 0; }
 .schedule-item { display: flex; align-items: center; gap: 8px; }
 .schedule-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
@@ -415,7 +409,6 @@
 .schoolcal-row label { font-size: 11.5px; color: var(--text-muted); display: flex; align-items: center; gap: 3px; white-space: nowrap; }
 .schoolcal-foot { display: flex; justify-content: flex-end; gap: 8px; }
 .todo-item.done .todo-title > span, .day-todo.done { opacity: 0.55; }
-.calendar-day.selected .day-todo { background: rgba(255, 255, 255, 0.85); } /* 파란 칸에서도 읽히게 (형광펜 없는 할 일) */
 
 /* 설정: 생일 표시 색 고르기 */
 .bday-color-btn { display: flex; align-items: center; gap: 4px; height: 30px; padding: 0 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text-muted); }
