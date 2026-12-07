@@ -328,7 +328,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
     <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
       <PageTitle title="설정" breadcrumb={['설정']} />
 
-      <div style={{ marginTop: 'var(--sp-12)' }}>
+      <div>
         <Tabs tabs={[['general', '일반'], ['staff', '교직원']] as const} value={tab} onChange={setTab} />
       </div>
 

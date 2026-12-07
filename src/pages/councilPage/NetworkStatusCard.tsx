@@ -71,7 +71,7 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
 
   return (
     <>
-      <div style={{ ...cardS, marginTop: 16, marginBottom: 16 }}>
+      <div style={{ ...cardS, marginBottom: 16 }}>
         {/* 헤더 */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
