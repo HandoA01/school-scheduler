@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import TitleMark from '../components/ui/TitleMark';
 import { readData, writeData, saveAttachment, openAttachment } from '../lib/storage';
 import { auth } from '../firebase';
 import type { Student } from '../types';
@@ -210,7 +211,7 @@ const CouncilPage: React.FC = () => {
           {/* 헤더 + 탭 */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <ListFilter size={15} color="var(--primary)" />
+              <TitleMark icon={<ListFilter size={15} color="var(--primary)" />} />
               <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>회의 목록</span>
             </div>
             <div style={{ display: 'flex', gap: 5 }}>
@@ -362,9 +363,10 @@ const CouncilPage: React.FC = () => {
 
           {/* 타이틀 */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div style={{ width: 40, height: 40, borderRadius: 10, background: 'var(--accent-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <FileText size={20} color="var(--primary)" />
-            </div>
+            <TitleMark height={30} icon={
+              <div style={{ width: 40, height: 40, borderRadius: 10, background: 'var(--accent-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <FileText size={20} color="var(--primary)" />
+              </div>} />
             <div>
               <div style={{ fontSize: 18, fontWeight: 700, color: 'var(--text)' }}>회의록 입력</div>
               <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>회의 내용을 입력하고 저장합니다.</div>

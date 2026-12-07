@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import TitleMark from '../../components/ui/TitleMark';
 import { BarChart3, Plus, X } from 'lucide-react';
 import { readData, writeData } from '../../lib/storage';
 import { auth } from '../../firebase';
@@ -74,9 +75,10 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
         {/* 헤더 */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div style={{ width: 36, height: 36, borderRadius: 10, background: 'var(--accent-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <BarChart3 size={18} color="var(--primary)" />
-            </div>
+            <TitleMark height={30} icon={
+              <div style={{ width: 36, height: 36, borderRadius: 10, background: 'var(--accent-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <BarChart3 size={18} color="var(--primary)" />
+              </div>} />
             <div>
               <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>사업 연도별 회의 통계</div>
               <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 1 }}>최근 1년간 회의 현황을 확인할 수 있습니다.</div>

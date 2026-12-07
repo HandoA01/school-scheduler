@@ -1,4 +1,5 @@
 import React from 'react';
+import TitleMark from '../../components/ui/TitleMark';
 import {
   FileText, Info, MessageSquare, Paperclip, Upload,
   Calendar, MapPin, Users, ChevronDown,
@@ -45,7 +46,7 @@ const CouncilFormCard: React.FC<CouncilFormCardProps> = ({
     {/* 기본정보 섹션 */}
     <div style={{ background: '#f7f9ff', border: '1px solid var(--border)', borderRadius: 10, padding: '12px 14px', marginBottom: 12 }}>
       <div style={sectionHeaderS}>
-        <Info size={13} color="var(--primary)" />
+        <TitleMark height={14} icon={<Info size={13} color="var(--primary)" />} />
         <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--primary)' }}>기본정보</span>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
@@ -107,7 +108,7 @@ const CouncilFormCard: React.FC<CouncilFormCardProps> = ({
     {/* 회의내용 섹션 */}
     <div style={{ marginBottom: 12 }}>
       <div style={sectionHeaderS}>
-        <MessageSquare size={13} color="var(--primary)" />
+        <TitleMark height={14} icon={<MessageSquare size={13} color="var(--primary)" />} />
         <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--primary)' }}>회의내용</span>
       </div>
       <RichTextEditor
@@ -121,7 +122,7 @@ const CouncilFormCard: React.FC<CouncilFormCardProps> = ({
     {/* 첨부파일 섹션 */}
     <div>
       <div style={sectionHeaderS}>
-        <Paperclip size={13} color="var(--primary)" />
+        <TitleMark height={14} icon={<Paperclip size={13} color="var(--primary)" />} />
         <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--primary)' }}>첨부파일</span>
       </div>
       <div

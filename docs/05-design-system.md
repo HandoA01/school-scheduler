@@ -22,6 +22,7 @@
 | `Card` / `CardNote` / `CardFoot` | 아이콘+제목 카드, 카드 안 회색 안내, 카드 맨 아래 오른쪽 버튼 줄 (설정 화면 기준). `cat`을 주면 컬러에서 제목 아이콘이 영역 색 |
 | `StatTile` | 영역별 요약 타일 (아이콘+라벨+숫자). 컬러는 영역 파스텔, 기본은 회색 바탕 |
 | `SectionCard` | 파란 세로바 제목 섹션 (조건검색 등) |
+| `TitleMark` | 제목 앞 표시. 기본 디자인은 파란 세로바, 컬러 디자인은 아이콘 (협의회 페이지, #469) |
 | `FieldRow` / `fieldInput` | 왼쪽 라벨 + 오른쪽 입력 한 줄 / 입력·선택칸 모양 |
 | `Tabs` | 페이지 안 박스형 큰 탭 |
 | `Badge` | 상태 배지 `tone`(success·info·neutral·warning·danger) 또는 지원 영역 배지 `cat` |
