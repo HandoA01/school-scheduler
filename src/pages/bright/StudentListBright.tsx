@@ -317,7 +317,7 @@ const ProfilePanel: React.FC<{
   const list = (items: string[]) => items.map((t, i) => <React.Fragment key={t}><span style={{ whiteSpace: 'nowrap' }}>{t}{i < items.length - 1 ? ',' : ''}</span>{i < items.length - 1 ? ' ' : ''}</React.Fragment>);
   const row = (k: string, v: React.ReactNode) => (
     <div style={{ display: 'flex', gap: 8, fontSize: 12, minWidth: 0 }}>
-      <span style={{ width: 84, flexShrink: 0, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{k}</span>
+      <span style={{ width: 84, flexShrink: 0, color: 'var(--text-muted)', fontWeight: 700, whiteSpace: 'nowrap' }}>{k}</span>
       <span style={{ color: 'var(--text)', minWidth: 0, wordBreak: 'keep-all' }}>{v}</span>
     </div>
   );
@@ -381,7 +381,7 @@ const ProfilePanel: React.FC<{
               </span>
             ) : '-')}
             <div style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, minWidth: 0 }}>
-              <span style={{ width: 84, flexShrink: 0, color: 'var(--text-muted)' }}>주소</span>
+              <span style={{ width: 84, flexShrink: 0, color: 'var(--text-muted)', fontWeight: 700 }}>주소</span>
               <span style={{ flex: 1, minWidth: 0, padding: '5px 10px', borderRadius: 6, background: 'var(--surface-2)', border: '1px solid var(--border)', color: 'var(--text)' }}>{gi?.address || '-'}</span>
             </div>
             {row('가구자격', list(quals.length ? quals : [qual]))}
