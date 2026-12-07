@@ -1,4 +1,5 @@
 import React from 'react';
+import { TitleBar } from '../ui/TitleMark';
 import { RESOURCE_CATEGORIES, formatAmount, serviceCategoriesOf, type ResourceRecord } from '../../constants/resource';
 import { Tooltip } from '../../pages/studentDetail/common';
 import ToggleSwitch from '../ui/ToggleSwitch';
@@ -47,7 +48,7 @@ const ResourceTable: React.FC<Props> = ({
     <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)', padding: '12px 14px 16px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
+          <TitleBar />
           <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>대상 학생 및 연계내용</span>
         </div>
         {selectMode ? (

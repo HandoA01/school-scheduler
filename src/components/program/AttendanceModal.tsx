@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef } from 'react';
+import { TitleBar } from '../ui/TitleMark';
 import type { Student } from '../../types';
 import { CATEGORIES } from '../../constants/program';
 import type { ProgramRecord, InstructorLogRow } from '../../constants/program';
@@ -187,7 +188,7 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
           /* 표 제목 + 강사명 */
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
+              <TitleBar />
               <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--dark)' }}>{titleText}</span>
             </div>
             <span style={{ fontSize: 11, color: 'var(--gray-700)' }}>강사 : {instructor || '-'}</span>

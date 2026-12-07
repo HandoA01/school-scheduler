@@ -1,4 +1,5 @@
 import React from 'react';
+import { TitleBar } from '../../components/ui/TitleMark';
 
 // ─── 협의회 페이지 공용 스타일 ─────────────────────────────────────────────────
 
@@ -22,7 +23,7 @@ export const bareInputS: React.CSSProperties = {
 
 export const BlueBar: React.FC<{ title: string }> = ({ title }) => (
   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-    <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
+    <TitleBar />
     <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>{title}</span>
   </div>
 );

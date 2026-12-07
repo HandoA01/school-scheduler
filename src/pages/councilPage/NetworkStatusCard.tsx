@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import TitleMark from '../../components/ui/TitleMark';
+import TitleMark, { TitleBar } from '../../components/ui/TitleMark';
 import { BarChart3, Plus, X } from 'lucide-react';
 import { readData, writeData } from '../../lib/storage';
 import { auth } from '../../firebase';
@@ -75,7 +75,7 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
         {/* 헤더 */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <TitleMark height={30} icon={
+            <TitleMark icon={
               <div style={{ width: 36, height: 36, borderRadius: 'var(--r-10)', background: 'var(--accent-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                 <BarChart3 size={18} color="var(--primary)" />
               </div>} />
@@ -182,7 +182,7 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
             {/* 헤더 */}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20, flexWrap: 'wrap', gap: 10 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <div style={{ width: 5, height: 22, background: 'var(--primary)', borderRadius: 2 }} />
+                <TitleBar />
                 <span style={{ fontWeight: 700, fontSize: 17 }}>소분류 추가</span>
                 <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                   {COUNCIL_MAJOR_LABELS[addSubTarget.major]} &gt; {addSubTarget.mid}

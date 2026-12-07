@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { TitleBar } from '../components/ui/TitleMark';
 import StaffNameInput from '../components/teacher/StaffNameInput';
 import { auth } from '../firebase';
 import { readData, writeData } from '../lib/storage';
@@ -33,7 +34,7 @@ interface Props {
 const Box: React.FC<{ title: string; titleExtra?: React.ReactNode; right?: React.ReactNode; children: React.ReactNode }> = ({ title, titleExtra, right, children }) => (
   <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 12px)', boxShadow: 'var(--shadow-card, none)', padding: '14px 16px' }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-      <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
+      <TitleBar />
       <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>{title}</span>
       {titleExtra}
       {right && <div style={{ marginLeft: 'auto', display: 'flex', gap: 6 }}>{right}</div>}

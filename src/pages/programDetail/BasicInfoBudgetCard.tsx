@@ -1,4 +1,5 @@
 import React from 'react';
+import { TitleBar } from '../../components/ui/TitleMark';
 import { CATEGORIES, DIVISION_OPTIONS } from '../../constants/program';
 import type { ProgramRecord } from '../../constants/program';
 import CalendarPicker from '../../components/ui/CalendarPicker';
@@ -22,7 +23,7 @@ const BasicInfoBudgetCard: React.FC<BasicInfoBudgetCardProps> = ({ draft, set, h
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20, alignItems: 'stretch' }}>
       <div style={{ flex: '999 1 360px', minWidth: 0, display: 'flex', flexDirection: 'column' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-          <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
+          <TitleBar />
           <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>프로그램 기본 정보</span>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, border: '1px solid var(--border)', borderRadius: 12, padding: 16, flex: 1, minHeight: 0 }}>

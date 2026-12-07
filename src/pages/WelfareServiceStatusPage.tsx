@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { TitleBar } from '../components/ui/TitleMark';
 import { X } from 'lucide-react';
 import { auth } from '../firebase';
 import { readData } from '../lib/storage';
@@ -15,7 +16,7 @@ const cardS: React.CSSProperties = { background: 'var(--surface)', border: '1px 
 
 const CardHeader: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-    <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
+    <TitleBar />
     <span style={{ fontSize: 17, fontWeight: 700, color: 'var(--text)' }}>{children}</span>
   </div>
 );

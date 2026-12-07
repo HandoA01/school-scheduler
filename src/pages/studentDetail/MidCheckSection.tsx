@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { TitleBar } from '../../components/ui/TitleMark';
 import ActionButton from '../../components/ui/ActionButton';
 import RemoveButton from '../../components/ui/RemoveButton';
 import type { MonitoringRecord } from '../../types';
@@ -9,7 +10,7 @@ const emptyRows = (n: number) => Array.from({ length: n }, (_, i) => i);
 /* 보고서 안에서 쓰는 파란 세로줄 소제목 */
 const FieldLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 5 }}>
-    <div style={{ width: 3, height: 13, background: 'var(--primary)', borderRadius: 2 }} />
+    <TitleBar />
     <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--text)' }}>{children}</span>
   </div>
 );

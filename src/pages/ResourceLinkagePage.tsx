@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { TitleBar } from '../components/ui/TitleMark';
 import { readData, writeData } from '../lib/storage';
 import { auth } from '../firebase';
 import type { Student } from '../types';
@@ -124,7 +125,7 @@ const ResourceLinkagePage: React.FC = () => {
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.6fr', gap: 16, marginBottom: 16, alignItems: 'start' }}>
         <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)', padding: '12px 14px 16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-            <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
+            <TitleBar />
             <span style={{ fontSize: 17, fontWeight: 700, color: 'var(--text)' }}>{new Date().getFullYear()}년도 자원연계 지원금</span>
           </div>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
@@ -160,7 +161,7 @@ const ResourceLinkagePage: React.FC = () => {
 
       <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)', padding: '12px 14px 16px', marginBottom: 16 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-          <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
+          <TitleBar />
           <span style={{ fontSize: 17, fontWeight: 700, color: 'var(--text)' }}>교내, 교외 서비스 지원 횟수</span>
         </div>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>

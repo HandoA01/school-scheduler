@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { TitleBar } from '../ui/TitleMark';
 import type { DateRange } from '../../types';
 import ActionButton from '../ui/ActionButton';
 import ConfirmDialog from '../ui/ConfirmDialog';
@@ -30,7 +31,7 @@ export const EmptyTd: React.FC<{ h?: number }> = ({ h = 38 }) => (
 
 export const SectionTitle: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <div style={{ display: 'flex', alignItems: 'center', gap: 7, margin: '22px 0 8px' }}>
-    <span style={{ width: 4, height: 18, background: 'var(--primary)', display: 'inline-block', borderRadius: 2 }} />
+    <TitleBar />
     <span style={{ fontSize: 13, fontWeight: 700 }}>{children}</span>
   </div>
 );

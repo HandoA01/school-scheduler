@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { TitleBar } from '../ui/TitleMark';
 import { FileText, Upload, Plus } from 'lucide-react';
 import { saveAttachment, openAttachment, readData, writeData } from '../../lib/storage';
 import { printSection } from '../../lib/print';
@@ -175,7 +176,7 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
           <div style={{ border: '1px solid var(--border)', borderRadius: 10, padding: 14, marginBottom: 16, background: 'var(--surface)' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10, flexWrap: 'wrap', gap: 8 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <div style={{ width: 4, height: 16, background: 'var(--primary)', borderRadius: 2 }} />
+                <TitleBar />
                 <span style={{ fontWeight: 700, fontSize: 11 }}>소분류 추가</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>

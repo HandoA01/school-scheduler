@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { TitleBar } from '../ui/TitleMark';
 import { currentSchoolYear, schoolYearRange } from '../../lib/schoolYear';
 import { Search } from 'lucide-react';
 import RangePicker from '../ui/RangePicker';
@@ -58,7 +59,7 @@ const ResourceFilters: React.FC<Props> = ({
   return (
     <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)', padding: '12px 14px 16px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-        <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
+        <TitleBar />
         <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>네트워크 검색창</span>
       </div>
 

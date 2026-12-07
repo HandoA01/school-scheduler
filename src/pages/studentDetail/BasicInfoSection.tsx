@@ -1,4 +1,5 @@
 import { useGradeCount } from '../../store/schoolStore';
+import { TitleBar } from '../../components/ui/TitleMark';
 import React from 'react';
 import { ChevronDown } from 'lucide-react';
 import RemoveButton from '../../components/ui/RemoveButton';
@@ -668,7 +669,7 @@ export const FamilyAreaCard: React.FC<FamilyAreaCardProps> = ({ detail, editMode
 
     <div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, marginBottom: 4 }}>
-        <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
+        <TitleBar />
         <span style={{ fontSize: 11, fontWeight: 700 }}>가정방문 기록지</span>
       </div>
       <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed' }}>

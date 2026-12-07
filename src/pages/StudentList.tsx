@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { TitleBar } from '../components/ui/TitleMark';
 import { Users, ChevronDown, ChevronUp } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import type { Student, StudentDetailExtra, HomeVisitRecord } from '../types';
@@ -53,7 +54,7 @@ const Section: React.FC<{ title: string; action?: React.ReactNode; children: Rea
   <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)', marginBottom: 14 }}>
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 2 }} />
+        <TitleBar />
         <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>{title}</span>
       </div>
       {action}
@@ -67,7 +68,7 @@ const Section: React.FC<{ title: string; action?: React.ReactNode; children: Rea
 const StatGroup: React.FC<{ title: string; children: React.ReactNode; grow: number; minWidth: number }> = ({ title, children, grow, minWidth }) => (
   <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)', padding: '8px 10px', flex: `${grow} 1 0%`, minWidth }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 7 }}>
-      <div style={{ width: 4, height: 14, background: 'var(--primary)', borderRadius: 2 }} />
+      <TitleBar />
       <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)', whiteSpace: 'nowrap' }}>{title}</span>
     </div>
     <div style={{ display: 'flex', alignItems: 'stretch', gap: 5 }}>{children}</div>

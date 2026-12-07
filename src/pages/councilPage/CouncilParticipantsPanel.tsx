@@ -40,7 +40,7 @@ const CouncilParticipantsPanel: React.FC<CouncilParticipantsPanelProps> = ({
   <div style={{ width: 220, flexShrink: 0, borderLeft: '1px solid var(--border)', display: 'flex', flexDirection: 'column', padding: '16px 14px', minHeight: 0 }}>
       {/* 헤더 */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-        <TitleMark height={28} icon={
+        <TitleMark icon={
           <div style={{ width: 32, height: 32, borderRadius: 'var(--r-8)', background: 'var(--accent-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
             <Users size={15} color="var(--primary)" />
           </div>} />

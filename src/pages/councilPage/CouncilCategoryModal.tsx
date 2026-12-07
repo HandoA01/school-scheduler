@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { TitleBar } from '../../components/ui/TitleMark';
 import { Plus, X } from 'lucide-react';
 import { readData, writeData } from '../../lib/storage';
 import { auth } from '../../firebase';
@@ -65,7 +66,7 @@ const CouncilCategoryModal: React.FC<Props> = ({ subCategories, onSelect, onClos
         <div onClick={e => e.stopPropagation()} style={{ background: 'var(--surface)', borderRadius: 14, padding: 24, width: '100%', maxWidth: 680, boxShadow: '0 12px 40px rgba(0,0,0,.18)' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <div style={{ width: 5, height: 22, background: 'var(--primary)', borderRadius: 2 }} />
+              <TitleBar />
               <span style={{ fontWeight: 700, fontSize: 17 }}>협의회 선택</span>
             </div>
             <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', display: 'flex' }}>
@@ -122,7 +123,7 @@ const CouncilCategoryModal: React.FC<Props> = ({ subCategories, onSelect, onClos
           <div onClick={e => e.stopPropagation()} style={{ background: 'var(--surface)', borderRadius: 14, padding: 28, width: '100%', maxWidth: 760, boxShadow: '0 12px 40px rgba(0,0,0,.18)' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20, flexWrap: 'wrap', gap: 10 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <div style={{ width: 5, height: 22, background: 'var(--primary)', borderRadius: 2 }} />
+                <TitleBar />
                 <span style={{ fontWeight: 700, fontSize: 17 }}>소분류 추가</span>
                 <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                   {COUNCIL_MAJOR_LABELS[addTarget.major]} &gt; {addTarget.mid}

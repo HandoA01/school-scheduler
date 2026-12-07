@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { TitleBar } from '../../components/ui/TitleMark';
 import { createPortal } from 'react-dom';
 import { X, FileText, Check, Pencil } from 'lucide-react';
 import { readAttachmentBytes, saveAttachment } from '../../lib/storage';
@@ -32,7 +33,7 @@ export const formatPhone = (v: string) => {
 export const CardTitle: React.FC<{ children: React.ReactNode; titleExtra?: React.ReactNode; right?: React.ReactNode }> = ({ children, titleExtra, right }) => (
   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-8)' }}>
-      <div style={{ width: 4, height: 18, background: 'var(--primary)', borderRadius: 'var(--r-2)' }} />
+      <TitleBar />
       <span style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: 'var(--text)' }}>{children}</span>
       {titleExtra}
     </div>
