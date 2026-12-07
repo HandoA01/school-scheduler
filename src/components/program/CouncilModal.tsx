@@ -176,8 +176,7 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
           <div style={{ border: '1px solid var(--border)', borderRadius: 10, padding: 14, marginBottom: 16, background: 'var(--surface)' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10, flexWrap: 'wrap', gap: 8 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <TitleBar />
-                <span style={{ fontWeight: 700, fontSize: 11 }}>소분류 추가</span>
+                <TitleBar>소분류 추가</TitleBar>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>색상선택</span>

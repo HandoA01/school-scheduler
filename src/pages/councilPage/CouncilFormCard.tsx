@@ -25,7 +25,7 @@ const iconFieldS: React.CSSProperties = {
   background: 'var(--surface)',
 };
 const sectionHeaderS: React.CSSProperties = {
-  display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10,
+  display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10,
 };
 
 interface CouncilFormCardProps {
@@ -47,7 +47,7 @@ const CouncilFormCard: React.FC<CouncilFormCardProps> = ({
     <div style={{ background: '#f7f9ff', border: '1px solid var(--border)', borderRadius: 10, padding: '12px 14px', marginBottom: 12 }}>
       <div style={sectionHeaderS}>
         <TitleMark icon={<Info size={13} color="var(--primary)" />} />
-        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--primary)' }}>기본정보</span>
+        <span style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: 'var(--text)' }}>기본정보</span>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
         {/* 회의일자 */}
@@ -109,7 +109,7 @@ const CouncilFormCard: React.FC<CouncilFormCardProps> = ({
     <div style={{ marginBottom: 12 }}>
       <div style={sectionHeaderS}>
         <TitleMark icon={<MessageSquare size={13} color="var(--primary)" />} />
-        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--primary)' }}>회의내용</span>
+        <span style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: 'var(--text)' }}>회의내용</span>
       </div>
       <RichTextEditor
         value={selected.content}
@@ -123,7 +123,7 @@ const CouncilFormCard: React.FC<CouncilFormCardProps> = ({
     <div>
       <div style={sectionHeaderS}>
         <TitleMark icon={<Paperclip size={13} color="var(--primary)" />} />
-        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--primary)' }}>첨부파일</span>
+        <span style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: 'var(--text)' }}>첨부파일</span>
       </div>
       <div
         onDragOver={e => e.preventDefault()}

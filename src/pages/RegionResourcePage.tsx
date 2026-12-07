@@ -215,8 +215,7 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
         {/* 왼쪽: 연도별 통계 */}
         <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)', padding: '12px 14px 16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-            <TitleBar />
-            <span style={{ fontSize: 17, fontWeight: 700, color: 'var(--text)' }}>{year}년도 지역 자원</span>
+            <TitleBar>{year}년도 지역 자원</TitleBar>
           </div>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>

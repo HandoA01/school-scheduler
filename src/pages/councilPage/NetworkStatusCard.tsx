@@ -74,13 +74,13 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
       <div style={{ ...cardS, marginTop: 16, marginBottom: 16 }}>
         {/* 헤더 */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <TitleMark icon={
               <div style={{ width: 36, height: 36, borderRadius: 'var(--r-10)', background: 'var(--accent-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                 <BarChart3 size={18} color="var(--primary)" />
               </div>} />
             <div>
-              <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>사업 연도별 회의 통계</div>
+              <div style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: 'var(--text)' }}>사업 연도별 회의 통계</div>
               <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 1 }}>최근 1년간 회의 현황을 확인할 수 있습니다.</div>
             </div>
           </div>
@@ -181,9 +181,8 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
           <div onClick={e => e.stopPropagation()} style={{ background: 'var(--surface)', borderRadius: 14, padding: 28, width: '100%', maxWidth: 760, boxShadow: '0 12px 40px rgba(0,0,0,.18)' }}>
             {/* 헤더 */}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20, flexWrap: 'wrap', gap: 10 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <TitleBar />
-                <span style={{ fontWeight: 700, fontSize: 17 }}>소분류 추가</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <TitleBar>소분류 추가</TitleBar>
                 <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                   {COUNCIL_MAJOR_LABELS[addSubTarget.major]} &gt; {addSubTarget.mid}
                 </span>

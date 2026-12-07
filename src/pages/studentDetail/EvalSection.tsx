@@ -8,9 +8,8 @@ const emptyRows = (n: number) => Array.from({ length: n }, (_, i) => i);
 type SetDetail = <K extends keyof StudentDetailExtra>(key: K, value: StudentDetailExtra[K]) => void;
 
 const FieldLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 5 }}>
-    <TitleBar />
-    <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--text)' }}>{children}</span>
+  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 5 }}>
+    <TitleBar>{children}</TitleBar>
   </div>
 );
 

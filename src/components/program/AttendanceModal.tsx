@@ -188,8 +188,7 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
           /* 표 제목 + 강사명 */
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <TitleBar />
-              <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--dark)' }}>{titleText}</span>
+              <TitleBar>{titleText}</TitleBar>
             </div>
             <span style={{ fontSize: 11, color: 'var(--gray-700)' }}>강사 : {instructor || '-'}</span>
           </div>

@@ -669,8 +669,7 @@ export const FamilyAreaCard: React.FC<FamilyAreaCardProps> = ({ detail, editMode
 
     <div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, marginBottom: 4 }}>
-        <TitleBar />
-        <span style={{ fontSize: 11, fontWeight: 700 }}>가정방문 기록지</span>
+        <TitleBar>가정방문 기록지</TitleBar>
       </div>
       <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed' }}>
         <colgroup><col style={{ width: 60 }} /><col /><col style={{ width: 64 }} /></colgroup>

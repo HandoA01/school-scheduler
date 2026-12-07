@@ -212,7 +212,7 @@ const CouncilPage: React.FC = () => {
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <TitleMark icon={<ListFilter size={15} color="var(--primary)" />} />
-              <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>회의 목록</span>
+              <span style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: 'var(--text)' }}>회의 목록</span>
             </div>
             <div style={{ display: 'flex', gap: 5 }}>
               {(['', ...COUNCIL_MAJOR_OPTIONS] as const).map(m => {
@@ -362,13 +362,13 @@ const CouncilPage: React.FC = () => {
           </div>
 
           {/* 타이틀 */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <TitleMark icon={
               <div style={{ width: 40, height: 40, borderRadius: 'var(--r-10)', background: 'var(--accent-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                 <FileText size={20} color="var(--primary)" />
               </div>} />
             <div>
-              <div style={{ fontSize: 18, fontWeight: 700, color: 'var(--text)' }}>회의록 입력</div>
+              <div style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: 'var(--text)' }}>회의록 입력</div>
               <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>회의 내용을 입력하고 저장합니다.</div>
             </div>
           </div>

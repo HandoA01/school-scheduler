@@ -16,8 +16,7 @@ const cardS: React.CSSProperties = { background: 'var(--surface)', border: '1px 
 
 const CardHeader: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-    <TitleBar />
-    <span style={{ fontSize: 17, fontWeight: 700, color: 'var(--text)' }}>{children}</span>
+    <TitleBar>{children}</TitleBar>
   </div>
 );
 

@@ -45,7 +45,7 @@ const CouncilParticipantsPanel: React.FC<CouncilParticipantsPanelProps> = ({
             <Users size={15} color="var(--primary)" />
           </div>} />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>참여자 목록</div>
+          <div style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: 'var(--text)' }}>참여자 목록</div>
           <div style={{ fontSize: 9.5, color: 'var(--text-muted)' }}>대상 {welfareCnt}명 · 일반 {regularCnt}명</div>
         </div>
         <ActionButton variant="secondary" onClick={onToggleEditParticipants}

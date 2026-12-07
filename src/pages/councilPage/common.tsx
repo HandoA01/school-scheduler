@@ -23,8 +23,7 @@ export const bareInputS: React.CSSProperties = {
 
 export const BlueBar: React.FC<{ title: string }> = ({ title }) => (
   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-    <TitleBar />
-    <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>{title}</span>
+    <TitleBar>{title}</TitleBar>
   </div>
 );
 

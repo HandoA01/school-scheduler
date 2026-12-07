@@ -33,8 +33,7 @@ export const formatPhone = (v: string) => {
 export const CardTitle: React.FC<{ children: React.ReactNode; titleExtra?: React.ReactNode; right?: React.ReactNode }> = ({ children, titleExtra, right }) => (
   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-8)' }}>
-      <TitleBar />
-      <span style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: 'var(--text)' }}>{children}</span>
+      <TitleBar>{children}</TitleBar>
       {titleExtra}
     </div>
     {right}
