@@ -7,7 +7,7 @@ import { EMPTY_DETAIL, EMPTY_GRADE_INFO } from '../../constants/student';
 import type { Student, GradeInfo, FamilyMember, StudentDetailExtra, TeacherRosterEntry, HomeVisitRecord } from '../../types';
 import {
   cardS, inputS, labelS, thL, tdL, grayBoxS, formatPhone,
-  CardTitle, UpdatedBadge, Tooltip, HoverTip, SiblingPicker, CheckCell, WelfareServicePicker, SubTabBar, ProfilePhoto, MealResolutionFields,
+  CardTitle, CardEditButton, UpdatedBadge, Tooltip, HoverTip, SiblingPicker, CheckCell, WelfareServicePicker, SubTabBar, ProfilePhoto, MealResolutionFields,
   type FullStudent, type WelfareServiceCategoryGroup,
 } from './common';
 
@@ -129,10 +129,12 @@ interface BasicInfoCardProps {
   teacherRoster: TeacherRosterEntry[];
   // 수정 버튼과 무관하게 바로 반영/저장 (save=false면 타이핑 중이라 화면만, blur 등에서 save=true)
   patchNow: (mut: (s: FullStudent) => FullStudent, save?: boolean) => void;
+  // 영역 연필 버튼 (신규 입력 땐 없음 — 머리말 저장 버튼을 쓴다)
+  edit?: { onEdit: () => void; onCancel: () => void; onSave: () => void; saving: boolean };
 }
 
 export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
-  cur, detail, editMode, isNew, studentId, studentDirectory, welfareCategories, setDetail, setField, setGradeField, handleGradeChange,
+  edit, cur, detail, editMode, isNew, studentId, studentDirectory, welfareCategories, setDetail, setField, setGradeField, handleGradeChange,
   activeGrade, gd, gradeData, gradeNums, gradeYear, curEnrollStatus,
   computedHouseholdQual, computedFamilyType, computedGuardianRelation, autoProgramCount, autoScholarshipCount,
   familyTypeGroups, boolField, qualified60, isPotential, isGeneralQual,
@@ -166,6 +168,7 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
   return (
     <div style={cardS}>
       <CardTitle right={
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <div style={{ display: 'flex', borderRadius: 999, overflow: 'hidden', border: '1px solid var(--border)', minWidth: 260 }}>
           <div style={{ position: 'relative' }}>
             <ChevronDown size={12} style={{ position: 'absolute', left: 8, top: '50%', transform: 'translateY(-50%)', color: roleMeta.color, pointerEvents: 'none' }} />
@@ -181,6 +184,8 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
             </select>
           </div>
           <div style={{ flex: 1, background: 'var(--surface)' }} />
+        </div>
+        {edit && <CardEditButton editing={editMode} onEdit={edit.onEdit} onDone={edit.onCancel} onSave={edit.onSave} saving={edit.saving} />}
         </div>
       }>기본정보 영역</CardTitle>
 
@@ -521,6 +526,7 @@ export const OpinionNoteCard: React.FC<{
 interface FamilyAreaCardProps {
   detail: StudentDetailExtra;
   editMode: boolean;         // 가족관계 표(행 추가/삭제)만 이 값에 따름
+  onToggleEdit?: () => void; // 가족 영역 연필 버튼 (입력은 바로 저장되므로 완료만)
   alwaysEdit: boolean;       // 그 외 항목(가정형태·취침시간·식사·주거환경)은 항상 편집
   setDetail: <K extends keyof StudentDetailExtra>(key: K, value: StudentDetailExtra[K]) => void;
   patchDetail: (patch: Partial<StudentDetailExtra>) => void; // 여러 필드 동시 변경(가정형태 세부)
@@ -530,7 +536,7 @@ interface FamilyAreaCardProps {
   onNavigateToHomeVisit?: (recordId: string) => void;
 }
 
-export const FamilyAreaCard: React.FC<FamilyAreaCardProps> = ({ detail, editMode, alwaysEdit, setDetail, patchDetail, familyTab, setFamilyTab, homeVisits, onNavigateToHomeVisit }) => {
+export const FamilyAreaCard: React.FC<FamilyAreaCardProps> = ({ detail, editMode, onToggleEdit, alwaysEdit, setDetail, patchDetail, familyTab, setFamilyTab, homeVisits, onNavigateToHomeVisit }) => {
   const latestVisit = homeVisits.slice().sort((a, b) => {
     const dc = b.date.localeCompare(a.date);
     return dc !== 0 ? dc : (b.timeFrom || '').localeCompare(a.timeFrom || '');
@@ -538,7 +544,7 @@ export const FamilyAreaCard: React.FC<FamilyAreaCardProps> = ({ detail, editMode
 
   return (
   <div style={cardS}>
-    <CardTitle>가족 영역</CardTitle>
+    <CardTitle right={onToggleEdit && <CardEditButton editing={editMode} onEdit={onToggleEdit} onDone={onToggleEdit} />}>가족 영역</CardTitle>
 
     <div>
       <div style={{ fontSize: 11, fontWeight: 700, marginTop: 10, marginBottom: 4 }}>가정형태</div>

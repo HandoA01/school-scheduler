@@ -73,7 +73,8 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
   const isNew = studentId === null;
   const [record, setRecord]   = useState<FullStudent | null>(null);
   const [draft, setDraft]     = useState<FullStudent | null>(null);
-  const [editMode, setEditMode] = useState(false);
+  const [editMode, setEditMode] = useState(false); // 기본정보 영역 수정 중
+  const [familyEdit, setFamilyEdit] = useState(false); // 가족 영역(가족관계 표) 수정 중
   const [saving, setSaving]   = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -563,16 +564,9 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
             <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
               {isNew ? (
                 <ActionButton variant="primary" onClick={() => handleSave()} disabled={saving}>{saving ? '저장 중...' : '저장'}</ActionButton>
-              ) : editMode ? (
-                <>
-                  <ActionButton variant="secondary" onClick={cancelEdit}>취소</ActionButton>
-                  <ActionButton variant="primary" onClick={() => handleSave()} disabled={saving}>{saving ? '저장 중...' : '저장'}</ActionButton>
-                </>
               ) : (
-                <>
-                  <ActionButton variant="secondary" onClick={handlePrint}>프린터</ActionButton>
-                  <ActionButton variant="primary" onClick={startEdit}>수정</ActionButton>
-                </>
+                // 수정은 영역마다 오른쪽 위 연필 버튼으로 한다
+                <ActionButton variant="secondary" onClick={handlePrint}>프린터</ActionButton>
               )}
               <ActionButton variant="secondary" onClick={handleClose}>닫기</ActionButton>
             </div>
@@ -611,11 +605,12 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
             familyTypeGroups={familyTypeGroups} boolField={boolField}
             qualified60={qualified60} isPotential={isPotential} isGeneralQual={isGeneralQual}
             teacherRoster={teacherRoster} patchNow={patchNow}
+            edit={isNew ? undefined : { onEdit: startEdit, onCancel: cancelEdit, onSave: () => handleSave(), saving }}
           />
 
           {/* 오른쪽 열: 가족 영역 아래에 의견·비고 카드를 따로 쌓는다 */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0 }}>
-            <FamilyAreaCard detail={detail} editMode={editMode} alwaysEdit setDetail={autoDetail} patchDetail={patchDetail}
+            <FamilyAreaCard detail={detail} editMode={isNew || familyEdit} onToggleEdit={isNew ? undefined : () => setFamilyEdit(v => !v)} alwaysEdit setDetail={autoDetail} patchDetail={patchDetail}
               familyTab={familyTab} setFamilyTab={setFamilyTab} homeVisits={homeVisits} onNavigateToHomeVisit={onNavigateToHomeVisit} />
             <OpinionNoteCard detail={detail} patchDetail={patchDetail} />
           </div>

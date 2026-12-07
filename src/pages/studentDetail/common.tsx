@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { X, FileText, Check } from 'lucide-react';
+import { X, FileText, Check, Pencil } from 'lucide-react';
 import { readAttachmentBytes, saveAttachment } from '../../lib/storage';
 import type { Student, SiblingRef, StudentDetailExtra, StudentFormData } from '../../types';
 
@@ -39,6 +39,34 @@ export const CardTitle: React.FC<{ children: React.ReactNode; titleExtra?: React
     {right}
   </div>
 );
+
+// 영역(흰 네모) 오른쪽 위 연필 버튼: 누르면 그 영역만 수정. 수정 중엔 취소·저장, onSave가 없으면(바로 저장되는 영역) 완료
+export const CardEditButton: React.FC<{
+  editing: boolean; onEdit: () => void; onDone: () => void; onSave?: () => void; saving?: boolean; disabled?: boolean;
+}> = ({ editing, onEdit, onDone, onSave, saving, disabled }) => {
+  const btn: React.CSSProperties = {
+    display: 'inline-flex', alignItems: 'center', gap: 3, height: 24, padding: '0 8px', borderRadius: 6, fontSize: 10, fontWeight: 600,
+    fontFamily: 'inherit', cursor: 'pointer', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)',
+  };
+  if (!editing) return (
+    <button type="button" title="이 영역 수정" onClick={onEdit} disabled={disabled}
+      style={{ ...btn, width: 26, padding: 0, justifyContent: 'center', color: 'var(--text-muted)', opacity: disabled ? 0.4 : 1, cursor: disabled ? 'default' : 'pointer' }}>
+      <Pencil size={12} />
+    </button>
+  );
+  return (
+    <span style={{ display: 'inline-flex', gap: 4 }}>
+      {onSave ? (
+        <>
+          <button type="button" onClick={onDone} style={btn}>취소</button>
+          <button type="button" onClick={onSave} disabled={saving} style={{ ...btn, background: 'var(--primary)', borderColor: 'var(--primary)', color: 'var(--on-primary, #fff)' }}>{saving ? '저장 중...' : '저장'}</button>
+        </>
+      ) : (
+        <button type="button" onClick={onDone} style={{ ...btn, background: 'var(--primary)', borderColor: 'var(--primary)', color: 'var(--on-primary, #fff)' }}><Check size={12} />완료</button>
+      )}
+    </span>
+  );
+};
 
 export const UpdatedBadge: React.FC<{ date: string }> = ({ date }) => !date ? null : (
   <span style={{ fontSize: 'var(--fs-8)', color: 'var(--text-muted)', background: 'var(--surface-th)', padding: 'var(--sp-2) var(--sp-8)', borderRadius: 'var(--r-10)' }}>최신 변경일 {date}</span>
