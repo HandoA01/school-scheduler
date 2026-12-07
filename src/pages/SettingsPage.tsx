@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import Select from '../components/ui/Select';
 import { User, Monitor, School, KeyRound, Database, RotateCcw, ArrowRightLeft } from 'lucide-react';
 import { getAutoLaunch, setAutoLaunch, selectFolder, backupData, restoreData, openFolder } from '../lib/storage';
 import { getAutoLogin, setAutoLogin, applyAutoLoginPersistence } from '../lib/autoLogin';
@@ -385,15 +386,12 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
 
       <Card icon={<Monitor size={16} />} title="화면·실행 환경">
         <FieldRow label="디자인">
-          <select value={theme} onChange={e => setTheme(e.target.value as Theme)} style={{ ...fieldInput, cursor: 'pointer' }}>
-            <option value="default">기본</option>
-            <option value="bright">컬러</option>
-          </select>
+          <Select<Theme> value={theme} onChange={setTheme} style={fieldInput}
+            options={[{ value: 'default', label: '기본' }, { value: 'bright', label: '컬러' }]} />
         </FieldRow>
         <FieldRow label="화면 배율">
-          <select value={zoom} onChange={e => { const z = Number(e.target.value); setZoom(z); applyZoom(z); }} style={{ ...fieldInput, cursor: 'pointer' }}>
-            {ZOOM_OPTIONS.map(z => <option key={z} value={z}>{Math.round(z * 100)}%{z === DEFAULT_ZOOM ? ' (기본)' : ''}</option>)}
-          </select>
+          <Select value={zoom} onChange={z => { setZoom(z); applyZoom(z); }} style={fieldInput}
+            options={ZOOM_OPTIONS.map(z => ({ value: z, label: `${Math.round(z * 100)}%${z === DEFAULT_ZOOM ? ' (기본)' : ''}` }))} />
         </FieldRow>
         <FieldRow label="PC 시작 시 실행" hint="컴퓨터를 켜면 이 프로그램이 자동으로 실행됩니다.">
           <ToggleSwitch showState checked={autoLaunch} onChange={toggle} disabled={loading} />
@@ -408,9 +406,8 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
 
       <Card icon={<School size={16} />} title="학생 수">
         <FieldRow label="학년도">
-          <select value={statYear} onChange={e => setStatYear(Number(e.target.value))} style={{ ...fieldInput, cursor: 'pointer' }}>
-            {[nowYear + 1, nowYear, nowYear - 1, nowYear - 2].map(y => <option key={y} value={y}>{y}</option>)}
-          </select>
+          <Select value={statYear} onChange={setStatYear} style={fieldInput}
+            options={[nowYear + 1, nowYear, nowYear - 1, nowYear - 2].map(y => ({ value: y, label: String(y) }))} />
         </FieldRow>
         <FieldRow label="남학생 수">
           <input value={statMale} inputMode="numeric" placeholder="0" style={fieldInput}
