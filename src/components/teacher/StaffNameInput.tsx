@@ -14,9 +14,15 @@ interface Props {
   onChange: (v: string) => void;
   placeholder?: string;
   style?: React.CSSProperties;
+  /** 있으면 고른 사람을 칸에 넣지 않고 바로 넘긴다 (참여자 목록처럼 한 명씩 추가하는 곳) */
+  onPick?: (text: string) => void;
+  /** 추천이 없을 때 엔터 (직접 적은 이름 추가) */
+  onEnter?: () => void;
+  /** 이미 추가된 사람 ('교감 김OO' 형태) — 추천에서 뺀다 */
+  exclude?: string[];
 }
 
-const StaffNameInput: React.FC<Props> = ({ value, onChange, placeholder, style }) => {
+const StaffNameInput: React.FC<Props> = ({ value, onChange, placeholder, style, onPick, onEnter, exclude = [] }) => {
   const [options, setOptions] = useState<StaffOption[]>([]);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -39,18 +45,19 @@ const StaffNameInput: React.FC<Props> = ({ value, onChange, placeholder, style }
   const cut = value.lastIndexOf(',') + 1;
   const token = value.slice(cut).trim();
   const results = useMemo(
-    () => (token ? options.filter(o => o.keys.includes(token) && !value.includes(`${o.detail} ${o.name}`)).slice(0, 8) : []),
-    [token, options, value],
+    () => (token ? options.filter(o => o.keys.includes(token) && !value.includes(`${o.detail} ${o.name}`) && !exclude.includes(`${o.detail} ${o.name}`)).slice(0, 8) : []),
+    [token, options, value, exclude],
   );
   useEffect(() => { setActive(0); }, [token]);
 
   const pick = (o: StaffOption) => {
-    onChange(`${value.slice(0, cut)}${cut ? ' ' : ''}${o.detail} ${o.name}`);
+    if (onPick) onPick(`${o.detail} ${o.name}`);
+    else onChange(`${value.slice(0, cut)}${cut ? ' ' : ''}${o.detail} ${o.name}`);
     setOpen(false);
   };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (!open || !results.length) return;
+    if (!open || !results.length) { if (e.key === 'Enter') onEnter?.(); return; }
     if (e.key === 'Escape') setOpen(false);
     else if (e.key === 'ArrowDown') { e.preventDefault(); setActive(i => (i + 1) % results.length); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(i => (i - 1 + results.length) % results.length); }
