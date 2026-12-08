@@ -1,4 +1,5 @@
 import { readData } from './storage';
+import { isCaseManaged } from '../constants/student';
 import type { Category, CounselingRecord } from '../types';
 import type { CouncilRecord } from '../constants/program';
 import type { ResourceRecord } from '../constants/resource';
@@ -39,7 +40,7 @@ export interface Birthday { month: number; day: number; name: string }
 
 interface StudentRow {
   id: string; userId?: string; name?: string; birthDate?: string; grade?: string; currentGrade?: number;
-  enrolled?: boolean; enrollStatus?: string; gradeData?: Record<number, { caseManagement?: boolean }>;
+  enrolled?: boolean; enrollStatus?: string; gradeData?: Record<number, { role?: string; caseManagement?: boolean }>;
 }
 
 export async function loadCaseBirthdays(uid: string): Promise<Birthday[]> {
@@ -51,7 +52,7 @@ export async function loadCaseBirthdays(uid: string): Promise<Birthday[]> {
   for (const s of byId.values()) {
     const status = s.enrollStatus ?? (s.enrolled === false ? '전학' : '재학');
     if (status === '전학' || status === '졸업') continue;
-    if (!s.gradeData?.[s.currentGrade ?? (Number(s.grade) || 1)]?.caseManagement) continue;
+    if (!isCaseManaged(s.gradeData?.[s.currentGrade ?? (Number(s.grade) || 1)])) continue;
     const d = (s.birthDate ?? '').replace(/\D/g, '');
     if (d.length !== 8 || !s.name) continue;
     out.push({ month: +d.slice(4, 6), day: +d.slice(6, 8), name: s.name });

@@ -11,6 +11,10 @@ export const EMPTY_GRADE_INFO: GradeInfo = {
   teacher: '', role: '',
 };
 
+// 사례관리 학생 여부: 학생세부정보에서 사례관리 담당(W'er/Agt/PM)을 고르면 role에 저장된다.
+// caseManagement는 예전 항목이라 지금은 켜는 화면이 없지만, 옛 데이터를 위해 같이 본다.
+export const isCaseManaged = (gi?: { role?: string; caseManagement?: boolean } | null) => !!(gi?.role || gi?.caseManagement);
+
 // ─── StudentDetail 상수 ───────────────────────────────────────────────────────
 
 export const EMPTY_DETAIL = (): StudentDetailExtra => ({
