@@ -6,7 +6,7 @@ import type { ProgramRecord } from '../../constants/program';
 import { isScholarshipReceived, type ResourceRecord } from '../../constants/resource';
 import { readData, readAttachmentBytes } from '../../lib/storage';
 import { computeHouseholdQualLabel, isQualified60 } from '../../lib/householdQual';
-import { afterSchoolSummary, ALL_COLS } from '../../constants/student';
+import { afterSchoolSummary, ALL_COLS, isCaseManaged } from '../../constants/student';
 import { byGradeClsNumName } from '../../lib/sortOrder';
 import { auth } from '../../firebase';
 import type { FullStudent } from '../studentDetail/common';
@@ -243,7 +243,7 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
                       <td style={{ ...td, fontWeight: 600 }}>{s.name}</td>
                       <td style={td}>{isPriority(s) ? pill('tone-success', '우선지원') : pill('tone-neutral', '일반')}</td>
                       <td style={{ ...td, color: 'var(--text-muted)' }}>{fmtDate(lastCounsel[s.id] ?? '') || '-'}</td>
-                      <td style={td}>{gradeInfoOf(s)?.caseManagement ? '○' : '-'}</td>
+                      <td style={td}>{isCaseManaged(gradeInfoOf(s)) ? '○' : '-'}</td>
                     </tr>
                   );
                 })}
