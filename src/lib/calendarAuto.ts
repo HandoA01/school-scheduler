@@ -1,6 +1,7 @@
 import { readData } from './storage';
 import { isCaseManaged } from '../constants/student';
-import type { Category, CounselingRecord } from '../types';
+import { computeHouseholdQualLabel } from './householdQual';
+import type { Category, CounselingRecord, Student } from '../types';
 import type { CouncilRecord } from '../constants/program';
 import type { ResourceRecord } from '../constants/resource';
 
@@ -34,8 +35,8 @@ export async function loadAutoEvents(uid: string): Promise<AutoEvent[]> {
   return out;
 }
 
-// ─── 사례관리 학생 생일 ───────────────────────────────────
-// 현재 학년에 사례관리 체크된 학생(전학·졸업 제외)의 생일. 해마다 같은 날 달력에 보인다
+// ─── 지원 대상 학생 생일 ───────────────────────────────────
+// 가구자격이 '일반'이 아니거나 현재 학년에 사례관리인 학생(전학·졸업 제외)의 생일. 해마다 같은 날 달력에 보인다
 export interface Birthday { month: number; day: number; name: string }
 
 interface StudentRow {
@@ -52,7 +53,8 @@ export async function loadCaseBirthdays(uid: string): Promise<Birthday[]> {
   for (const s of byId.values()) {
     const status = s.enrollStatus ?? (s.enrolled === false ? '전학' : '재학');
     if (status === '전학' || status === '졸업') continue;
-    if (!isCaseManaged(s.gradeData?.[s.currentGrade ?? (Number(s.grade) || 1)])) continue;
+    const cased = isCaseManaged(s.gradeData?.[s.currentGrade ?? (Number(s.grade) || 1)]);
+    if (!cased && computeHouseholdQualLabel(s as unknown as Student) === '일반') continue;
     const d = (s.birthDate ?? '').replace(/\D/g, '');
     if (d.length !== 8 || !s.name) continue;
     out.push({ month: +d.slice(4, 6), day: +d.slice(6, 8), name: s.name });
