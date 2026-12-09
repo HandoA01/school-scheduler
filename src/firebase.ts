@@ -14,4 +14,5 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 
 export const auth = getAuth(app);
+auth.languageCode = 'ko'; // 비밀번호 재설정 메일 등을 한국어로
 export const db = getFirestore(app);
