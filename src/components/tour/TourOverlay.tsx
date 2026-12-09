@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { create } from 'zustand';
 import { TOUR_STEPS } from './tourSteps';
 
@@ -19,10 +19,15 @@ export const TourOverlay: React.FC<{ navigate: (page: string) => void }> = ({ na
   const [rect, setRect] = useState<DOMRect | null>(null);
   const step = index == null ? null : TOUR_STEPS[index];
 
-  // 화면을 옮기고 대상이 나타날 때까지 잠깐 기다린다. 끝내 없으면 그 단계는 건너뜀
+  const shownPage = useRef<string | null>(null);
+
+  // 화면을 옮기고 대상이 나타날 때까지 잠깐 기다린다. 끝내 없으면 그 단계는 건너뜀.
+  // 이미 떠 있는 화면이면 기다릴 필요가 없어 바로 건너뛴다(테마마다 없는 버튼 때문에 안내가 늦게 뜨지 않게)
   useEffect(() => {
-    if (index == null || !step) return;
+    if (index == null || !step) { shownPage.current = null; return; }
     setRect(null);
+    const maxTries = shownPage.current === step.page ? 1 : 15;
+    shownPage.current = step.page;
     navigate(step.page);
     let tries = 0;
     const timer = window.setInterval(() => {
@@ -31,7 +36,7 @@ export const TourOverlay: React.FC<{ navigate: (page: string) => void }> = ({ na
         window.clearInterval(timer);
         el.scrollIntoView({ block: 'nearest' });
         setRect(el.getBoundingClientRect());
-      } else if (++tries > 15) {
+      } else if (++tries > maxTries) {
         window.clearInterval(timer);
         const next = index + dir;
         if (next < 0 || next >= TOUR_STEPS.length) stop(); else go(next);
