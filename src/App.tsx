@@ -4,6 +4,7 @@ import { onAuthStateChanged, User, signOut } from "firebase/auth";
 import { doc, getDoc, updateDoc } from "firebase/firestore";
 import AuthPage from "./AuthPage";
 import OnboardingModal from "./components/OnboardingModal";
+import { TourOverlay } from "./components/tour/TourOverlay";
 import { Sidebar } from "./components/Sidebar";
 import { HomePage } from "./pages/HomePage";
 import StudentList from "./pages/StudentList";
@@ -193,15 +194,16 @@ function App() {
         message={'저장하지 않은 내용이 있습니다.\n이동하시겠습니까?'}
         onConfirm={() => { useNavGuard.getState().clearAll(); if (pendingPage) setActivePage(pendingPage); setPendingPage(null); }}
         onCancel={() => setPendingPage(null)} />
-      {!profile.onboardedAt && <OnboardingModal onDone={finishOnboarding} school={profile.school} />}
+      <TourOverlay navigate={navigate} />
+      {!profile.onboardedAt && <OnboardingModal onDone={finishOnboarding} school={profile.school} province={profile.province} region={profile.region} />}
     </div>
   );
 
-  // 컬러 디자인은 레퍼런스처럼 상단 헤더 아래에 사이드바와 본문을 둔다
-  if (theme !== 'bright') return layout;
+  // 컬러 디자인은 레퍼런스처럼 상단 헤더 아래에 사이드바와 본문을 둔다.
+  // 테마를 바꿔도 화면 구조(감싸는 div)는 그대로 두어야 열려 있던 온보딩·입력 중인 화면이 처음으로 돌아가지 않는다
   return (
     <div className="app-shell">
-      <TopHeader schoolName={profile.school} teacherName={profile.name} onOpenSettings={() => navigate('settings')} />
+      {theme === 'bright' && <TopHeader schoolName={profile.school} teacherName={profile.name} onOpenSettings={() => navigate('settings')} />}
       {layout}
     </div>
   );

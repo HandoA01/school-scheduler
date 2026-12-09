@@ -12,7 +12,7 @@ import {
 } from '../lib/handover';
 import { normalizeSchool, gradeCountOf } from '../lib/normalize';
 import { toDateInput, todayDateInput } from '../lib/date';
-import { loadTeacherRoster, upsertTeacherRosterEntry, deleteTeacherRosterEntry, addTeacherRosterClasses } from '../lib/teacherRoster';
+import { loadTeacherRoster, upsertTeacherRosterEntry, deleteTeacherRosterEntry } from '../lib/teacherRoster';
 import { loadSchoolStats, upsertSchoolStats, findSchoolStats } from '../lib/schoolStats';
 import PageTitle from '../components/ui/PageTitle';
 import ToggleSwitch from '../components/ui/ToggleSwitch';
@@ -20,13 +20,14 @@ import { Card, CardNote, CardFoot } from '../components/ui/Card';
 import { FieldRow, fieldInput } from '../components/ui/FieldRow';
 import Tabs from '../components/ui/Tabs';
 import { BirthdaySettingRow } from '../components/home/BirthdaySettingRow';
+import { useTour } from '../components/tour/TourOverlay';
 import ActionButton from '../components/ui/ActionButton';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
 import RegionSelect from '../components/RegionSelect';
 import TeacherRosterEditor from '../components/teacher/TeacherRosterEditor';
 import StaffRosterEditor from '../components/teacher/StaffRosterEditor';
 import { loadStaffRoster, saveStaffYear } from '../lib/staffRoster';
-import { loadSchoolClasses } from '../lib/schoolFeed';
+import { importRosterClasses } from '../lib/schoolFeed';
 import { currentSchoolYear } from '../lib/schoolYear';
 import { useSchoolLink } from '../hooks/useSchoolLink';
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
@@ -146,16 +147,12 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
     setRosterSaved(true);
     window.setTimeout(() => setRosterSaved(false), 2000);
   };
-  // 나이스 학급정보의 학년·반 중 명단에 없는 반만 빈 칸으로 추가 (교사 이름은 나이스에 없음)
   const handleImportClasses = async (year: number): Promise<string> => {
     const uid = auth.currentUser?.uid;
     if (!uid) return '';
-    if (!schoolLink.link) return schoolLink.status === 'loading' ? '학교를 찾는 중이에요. 잠시 뒤 다시 눌러 주세요.' : '나이스에서 학교를 찾지 못했어요. 일반 탭의 학교명·지역을 확인해 주세요.';
-    const classes = await loadSchoolClasses(schoolLink.link, year);
-    if (!classes.length) return `나이스에 ${year}학년도 반 정보가 아직 없어요.`;
-    const { roster, added } = await addTeacherRosterClasses(uid, year, classes);
-    setTeacherRoster(roster);
-    return added ? `${classes.length}개 반 중 ${added}개 반을 추가했어요. 이름만 입력해 주세요.` : `${classes.length}개 반이 이미 모두 있어요.`;
+    const { roster, msg } = await importRosterClasses(uid, schoolLink, year);
+    if (roster) setTeacherRoster(roster);
+    return msg;
   };
 
   const handleStaffSave = async (year: number, rows: { role: string; name: string }[]) => {
@@ -401,6 +398,9 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
         </FieldRow>
         <FieldRow label="생일 표시" hint="지원 대상(일반 외)·사례관리 학생의 생일을 달력과 할 일 창에 보여 줍니다.">
           <BirthdaySettingRow bare />
+        </FieldRow>
+        <FieldRow label="사용법 안내" hint="화면을 돌아다니며 어디서 무엇을 하는지 말풍선으로 다시 알려 줍니다.">
+          <ActionButton variant="secondary" onClick={() => useTour.getState().start()}>다시 보기</ActionButton>
         </FieldRow>
       </Card>
 

@@ -238,7 +238,7 @@ const HomeVisitPage: React.FC<Props> = ({ openRecordId, onOpened }) => {
           </div>
         ) : (
           <div style={{ display: 'flex', gap: 8 }}>
-            <ActionButton variant="primary" onClick={() => setShowModal(true)}>추가</ActionButton>
+            <span data-tour="visit-add" style={{ display: 'inline-flex' }}><ActionButton variant="primary" onClick={() => setShowModal(true)}>추가</ActionButton></span>
             <ActionButton variant="secondary" onClick={() => setSelectMode(true)}>삭제</ActionButton>
           </div>
         )

@@ -59,7 +59,7 @@ const ResourceTable: React.FC<Props> = ({
           </div>
         ) : (
           <div style={{ display: 'flex', gap: 8 }}>
-            <ActionButton variant="primary" onClick={onAddClick}>추가</ActionButton>
+            <span data-tour="resource-add" style={{ display: 'inline-flex' }}><ActionButton variant="primary" onClick={onAddClick}>추가</ActionButton></span>
             <ActionButton variant="secondary" onClick={onStartSelectMode}>삭제</ActionButton>
           </div>
         )}
