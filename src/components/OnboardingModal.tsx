@@ -300,10 +300,22 @@ const OnboardingModal: React.FC<Props> = ({ onDone, school, province, region }) 
                 {THEMES.map(t => (
                   <button key={t.value} type="button" onClick={() => setTheme(t.value)}
                     style={{
-                      width: 220, padding: '18px 16px', cursor: 'pointer', fontFamily: 'inherit', background: 'var(--surface)',
+                      width: 260, padding: '12px 12px 16px', cursor: 'pointer', fontFamily: 'inherit', background: 'var(--surface)',
                       border: `2px solid ${theme === t.value ? 'var(--primary)' : 'var(--border)'}`, borderRadius: 'var(--r-12)',
                     }}>
-                    <div style={{ fontSize: 15, fontWeight: 800, color: theme === t.value ? 'var(--primary)' : 'var(--text)' }}>{t.title}</div>
+                    {/* 두 디자인을 나란히 비교하는 작은 화면 그림 (색은 styles/themePreview.css) */}
+                    <div className={`tp tp-${t.value}`} aria-hidden>
+                      {t.value === 'bright' && <div className="tp-head" />}
+                      <div className="tp-body">
+                        <div className="tp-side"><i className="on" /><i /><i /><i /><i /></div>
+                        <div className="tp-main">
+                          <div className="tp-title">{t.value === 'default' && <b />}<i /></div>
+                          <div className="tp-tiles"><i /><i /><i /></div>
+                          <div className="tp-card"><i /><i /><i /><i /></div>
+                        </div>
+                      </div>
+                    </div>
+                    <div style={{ fontSize: 15, fontWeight: 800, color: theme === t.value ? 'var(--primary)' : 'var(--text)', marginTop: 12 }}>{t.title}</div>
                     <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6 }}>{t.desc}</div>
                   </button>
                 ))}
