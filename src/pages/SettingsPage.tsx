@@ -524,7 +524,9 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
           {claimable.length > 0 ? claimable.map(h => (
             <div key={h.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 'var(--r-8)', padding: '10px 12px' }}>
               <span style={{ fontSize: 10, color: 'var(--text)' }}>{h.fromName} 선생님으로부터 ({h.reason})</span>
-              <ActionButton variant="primary" onClick={() => handleClaim(h)} disabled={handoverBusy}>인수인계 받기</ActionButton>
+              {h.status === 'scheduled'
+                ? <span style={{ fontSize: 10, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{formatKoreanDate(h.scheduledAt!)}부터 받을 수 있어요</span>
+                : <ActionButton variant="primary" onClick={() => handleClaim(h)} disabled={handoverBusy}>인수인계 받기</ActionButton>}
             </div>
           )) : (
             <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>같은 학교({profile.school})에서 대기 중인 인수인계가 없습니다.</div>

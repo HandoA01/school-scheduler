@@ -39,7 +39,7 @@ const HandoverSection: React.FC<Props> = ({
                     <strong>{h.fromName}</strong> ({h.fromSchool}) · {dateOnly(h.createdAt)} · <span style={s.badgeGray}>{h.reason}</span>
                     {h.successorName && <> · 후임자: {h.successorName}</>}
                   </span>
-                  <span style={{ fontSize: 10, color: '#868e96' }}>
+                  <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>
                     {h.status === 'scheduled' ? `${dateOnly(h.scheduledAt)} 예정 — 그 전까지는 보내는 분이 데이터를 계속 사용합니다.` : '아직 받는 사람이 선택되지 않았습니다.'}
                   </span>
                 </div>
