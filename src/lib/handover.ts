@@ -131,9 +131,9 @@ export async function listPendingApprovals(): Promise<HandoverRecord[]> {
   return snap.docs.map(d => ({ id: d.id, ...(d.data() as Omit<HandoverRecord, 'id'>) }));
 }
 
-// 어드민 전용: 아직 아무도 안 받아간 요청 전체 조회 (학교 필터 없음)
+// 어드민 전용: 아직 아무도 안 받아간 요청 전체 조회 (예정일 전인 예약 요청 포함, 학교 필터 없음)
 export async function listAllPendingClaims(): Promise<HandoverRecord[]> {
-  const q = query(collection(db, 'handovers'), where('status', '==', 'pending_claim'));
+  const q = query(collection(db, 'handovers'), where('status', 'in', ['scheduled', 'pending_claim']));
   const snap = await getDocs(q);
   return snap.docs.map(d => ({ id: d.id, ...(d.data() as Omit<HandoverRecord, 'id'>) }));
 }

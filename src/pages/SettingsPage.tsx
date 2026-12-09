@@ -200,10 +200,16 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
     if (scheduledDate < todayDateInput()) { setFormError('예정일은 오늘 이후로 선택해주세요.'); return; }
     setFormError('');
     setHandoverBusy(true);
-    await startHandover(
-      uid, profile.name, normalizeSchool(profile.school), profile.region ?? '', profile.id, reason,
-      new Date(scheduledDate).toISOString(), successorName.trim() || undefined,
-    );
+    try {
+      await startHandover(
+        uid, profile.name, normalizeSchool(profile.school), profile.region ?? '', profile.id ?? '', reason,
+        new Date(scheduledDate).toISOString(), successorName.trim() || undefined,
+      );
+    } catch {
+      setFormError('요청을 보내지 못했어요. 인터넷 연결을 확인하고 다시 시도해주세요.');
+      setHandoverBusy(false);
+      return;
+    }
     setShowHandoverForm(false);
     setReason('');
     setSuccessorName('');
