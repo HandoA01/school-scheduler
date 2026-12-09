@@ -65,30 +65,31 @@ export const TourOverlay: React.FC<{ navigate: (page: string) => void }> = ({ na
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 5000 }}>
       {/* 대상만 밝게 남기고 나머지를 어둡게 (눌러도 아래 화면은 반응하지 않음) */}
+      {/* 자리를 옮길 때 미끄러지듯 움직이면 눈이 피로해서, 비추는 칸은 바로 옮기고 말풍선만 새 자리에서 살짝 나타나게 한다 */}
       {rect ? (
         <div style={{
           position: 'fixed', left: rect.left - PAD, top: rect.top - PAD, width: rect.width + PAD * 2, height: rect.height + PAD * 2,
           borderRadius: 'var(--r-10)', boxShadow: '0 0 0 9999px rgba(15,23,42,0.55)', outline: '2px solid var(--primary)',
-          transition: 'all .2s', pointerEvents: 'none',
+          pointerEvents: 'none',
         }} />
       ) : <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.55)' }} />}
 
-      <div style={{
+      {rect && <div key={index} className="tour-fade" style={{
         position: 'fixed', left, top, bottom, width: BUBBLE_W, background: 'var(--surface)', borderRadius: 'var(--r-12)',
-        boxShadow: '0 12px 32px rgba(0,0,0,0.25)', padding: '16px 18px 14px', transition: 'all .2s',
+        boxShadow: '0 12px 32px rgba(0,0,0,0.25)', padding: '16px 18px 14px',
       }}>
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 6 }}>
           <b style={{ fontSize: 14, color: 'var(--text)' }}>{step.title}</b>
           <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{index + 1} / {TOUR_STEPS.length}</span>
         </div>
-        <p style={{ fontSize: 12.5, lineHeight: 1.7, color: 'var(--text)', margin: 0 }}>{rect ? step.text : '화면을 여는 중…'}</p>
+        <p style={{ fontSize: 12.5, lineHeight: 1.7, color: 'var(--text)', margin: 0 }}>{step.text}</p>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 14 }}>
           <button type="button" onClick={stop} style={linkBtn}>안내 끝내기</button>
           <span style={{ flex: 1 }} />
           {index > 0 && <button type="button" onClick={() => go(index - 1)} style={secondaryBtn}>이전</button>}
           <button type="button" onClick={() => (last ? stop() : go(index + 1))} style={primaryBtn}>{last ? '시작하기' : '다음'}</button>
         </div>
-      </div>
+      </div>}
     </div>
   );
 };
