@@ -1,16 +1,20 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { auth } from '../firebase';
 import { loadTeacherRoster, upsertTeacherRosterEntry, deleteTeacherRosterEntry } from '../lib/teacherRoster';
 import { gradeCountOf } from '../lib/normalize';
 import { loadSchoolStats, upsertSchoolStats, findSchoolStats } from '../lib/schoolStats';
 import TeacherRosterEditor from './teacher/TeacherRosterEditor';
 import ActionButton from './ui/ActionButton';
+import { useSchoolLink } from '../hooks/useSchoolLink';
+import { importRosterClasses } from '../lib/schoolFeed';
 import type { TeacherRosterEntry } from '../types';
 
 interface Props {
   /** 마지막 단계까지 마쳤을 때 (다시 띄우지 않도록 기록) */
   onDone: () => void;
   school: string;
+  province?: string;
+  region?: string;
 }
 
 const STEPS = ['담임교사 명단', '학생 수', '시작하기'];
@@ -25,7 +29,7 @@ const labelS: React.CSSProperties = {
   fontSize: 9.5, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6, display: 'block', textAlign: 'center',
 };
 
-const OnboardingModal: React.FC<Props> = ({ onDone, school }) => {
+const OnboardingModal: React.FC<Props> = ({ onDone, school, province, region }) => {
   const [step, setStep] = useState(0);
   const [roster, setRoster] = useState<TeacherRosterEntry[]>([]);
   const [year, setYear] = useState(thisYear);
@@ -43,6 +47,24 @@ const OnboardingModal: React.FC<Props> = ({ onDone, school }) => {
       if (cur) { setTotal(String(cur.total)); setMale(String(cur.male)); setFemale(String(cur.female)); }
     });
   }, []);
+
+  // 나이스에서 학교를 찾으면, 올해 명단이 비어 있을 때 한 번만 학년·반을 빈 칸으로 채워 둔다
+  const uid0 = auth.currentUser?.uid ?? '';
+  const schoolLink = useSchoolLink(uid0, school, province, region);
+  const autoFilled = useRef(false);
+  useEffect(() => {
+    if (autoFilled.current || !uid0 || !schoolLink.link) return;
+    autoFilled.current = true;
+    loadTeacherRoster(uid0).then(list => {
+      if (list.some(e => e.year === thisYear)) return;
+      return importRosterClasses(uid0, schoolLink, thisYear).then(r => { if (r.roster) setRoster(r.roster); });
+    }).catch(() => { /* 나이스 연결 실패해도 직접 추가하면 된다 */ });
+  }, [uid0, schoolLink]);
+  const handleImportClasses = async (y: number) => {
+    const r = await importRosterClasses(uid0, schoolLink, y);
+    if (r.roster) setRoster(r.roster);
+    return r.msg;
+  };
 
   const handleUpsertRoster = async (y: number, grade: number, cls: number, teacher: string) => {
     const uid = auth.currentUser?.uid;
@@ -125,7 +147,7 @@ const OnboardingModal: React.FC<Props> = ({ onDone, school }) => {
               <div style={{ display: 'flex', justifyContent: 'center', overflowX: 'auto' }}>
                 <div style={{ display: 'inline-block', minWidth: 0 }}>
                   <TeacherRosterEditor roster={roster} onUpsert={handleUpsertRoster} onDelete={handleDeleteRoster}
-                    defaultYear={thisYear} gradeCount={gradeCountOf(school)} centered />
+                    defaultYear={thisYear} gradeCount={gradeCountOf(school)} centered onImportClasses={handleImportClasses} />
                 </div>
               </div>
             </>

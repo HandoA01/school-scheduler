@@ -1,5 +1,6 @@
 import { fetchText, readData, writeData } from './storage';
-import type { SchoolBoard, SchoolLink } from '../types';
+import type { SchoolBoard, SchoolLink, TeacherRosterEntry } from '../types';
+import { addTeacherRosterClasses } from './teacherRoster';
 
 // 나이스 교육정보 개방 포털(open.neis.go.kr). CORS가 열려 있어 렌더러에서 바로 부른다.
 // 인증키가 없어도 동작하지만 결과 수가 제한될 수 있어 .env의 VITE_NEIS_API_KEY를 쓴다.
@@ -41,6 +42,17 @@ export async function loadSchoolClasses(link: SchoolLink, year: number): Promise
   return rows
     .map(r => ({ grade: Number(r.GRADE), cls: parseInt(r.CLASS_NM, 10) }))
     .filter(c => c.grade > 0 && c.cls > 0 && !seen.has(`${c.grade}-${c.cls}`) && !!seen.add(`${c.grade}-${c.cls}`));
+}
+
+// 나이스 학급정보의 학년·반 중 명단에 없는 반만 빈 칸으로 추가 (교사 이름은 나이스에 없음). 설정·온보딩 공용
+export async function importRosterClasses(
+  uid: string, school: { link: SchoolLink | null; status: string }, year: number,
+): Promise<{ roster?: TeacherRosterEntry[]; msg: string }> {
+  if (!school.link) return { msg: school.status === 'loading' ? '학교를 찾는 중이에요. 잠시 뒤 다시 눌러 주세요.' : '나이스에서 학교를 찾지 못했어요. 설정의 학교명·지역을 확인해 주세요.' };
+  const classes = await loadSchoolClasses(school.link, year);
+  if (!classes.length) return { msg: `나이스에 ${year}학년도 반 정보가 아직 없어요.` };
+  const { roster, added } = await addTeacherRosterClasses(uid, year, classes);
+  return { roster, msg: added ? `${classes.length}개 반 중 ${added}개 반을 추가했어요. 이름만 입력해 주세요.` : `${classes.length}개 반이 이미 모두 있어요.` };
 }
 
 export interface SchoolEvent { date: string; title: string; holiday: boolean }

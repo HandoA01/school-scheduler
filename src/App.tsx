@@ -193,7 +193,7 @@ function App() {
         message={'저장하지 않은 내용이 있습니다.\n이동하시겠습니까?'}
         onConfirm={() => { useNavGuard.getState().clearAll(); if (pendingPage) setActivePage(pendingPage); setPendingPage(null); }}
         onCancel={() => setPendingPage(null)} />
-      {!profile.onboardedAt && <OnboardingModal onDone={finishOnboarding} school={profile.school} />}
+      {!profile.onboardedAt && <OnboardingModal onDone={finishOnboarding} school={profile.school} province={profile.province} region={profile.region} />}
     </div>
   );
 
