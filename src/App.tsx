@@ -4,6 +4,7 @@ import { onAuthStateChanged, User, signOut } from "firebase/auth";
 import { doc, getDoc, updateDoc } from "firebase/firestore";
 import AuthPage from "./AuthPage";
 import OnboardingModal from "./components/OnboardingModal";
+import WhatsNewModal, { markWhatsNewSeen } from "./components/WhatsNewModal";
 import { TourOverlay } from "./components/tour/TourOverlay";
 import { Sidebar } from "./components/Sidebar";
 import { HomePage } from "./pages/HomePage";
@@ -93,6 +94,7 @@ function App() {
 
   // 승인 후 첫 접속에만 온보딩을 띄운다. 완료 시각을 계정에 남겨 다시 뜨지 않게 한다.
   const finishOnboarding = async () => {
+    markWhatsNewSeen(); // 막 가입한 사람에게는 "새로워진 점"이 필요 없다
     const now = new Date().toISOString();
     setProfile(prev => prev ? { ...prev, onboardedAt: now } : prev);
     const uid = auth.currentUser?.uid;
@@ -195,6 +197,7 @@ function App() {
         onConfirm={() => { useNavGuard.getState().clearAll(); if (pendingPage) setActivePage(pendingPage); setPendingPage(null); }}
         onCancel={() => setPendingPage(null)} />
       <TourOverlay navigate={navigate} />
+      {profile.onboardedAt && <WhatsNewModal />}
       {!profile.onboardedAt && <OnboardingModal onDone={finishOnboarding} school={profile.school} province={profile.province} region={profile.region} />}
     </div>
   );
