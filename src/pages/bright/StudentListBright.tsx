@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import StatTile, { type Cat } from '../../components/ui/StatTile';
 import { Search, Pencil, UserPlus, UserCircle2, Users, ClipboardList, CalendarCheck, Link2, Home, Award, PieChart, StickyNote, User, Phone } from 'lucide-react';
 import type { CounselingRecord, HomeVisitRecord, CaseConferenceRecord } from '../../types';
@@ -14,6 +14,9 @@ import StudentList from '../StudentList';
 import StudentDetail from '../StudentDetail';
 import PageTitle from '../../components/ui/PageTitle';
 import ActionButton from '../../components/ui/ActionButton';
+import ConfirmDialog from '../../components/ui/ConfirmDialog';
+import ImportPreviewModal from '../../components/student/ImportPreviewModal';
+import { useStudentImport } from '../../hooks/useStudentImport';
 
 // 컬러 디자인 전용 학생관리 화면 (레퍼런스 1번: 왼쪽 목록 + 오른쪽 프로필).
 // 데이터는 읽기만 한다. 수정·추가는 기존 학생세부정보 화면(StudentDetail)을 그대로 띄우고,
@@ -133,6 +136,10 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
   };
   useEffect(() => { load(); }, []);
 
+  const importFileRef = useRef<HTMLInputElement>(null);
+  const [alertMsg, setAlertMsg] = useState<string | null>(null);
+  const studentImport = useStudentImport(load, setAlertMsg);
+
   const grades = useMemo(() => [...new Set(students.map(s => s.grade).filter(Boolean))].sort(), [students]);
   const classes = useMemo(() => [...new Set(students.filter(s => !grade || s.grade === grade).map(s => s.cls).filter(Boolean))].sort((a, b) => Number(a) - Number(b)), [students, grade]);
 
@@ -205,9 +212,11 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
       {/* 전체 표 화면과 같은 구조(버튼 → 제목 영역)로 맞춰, 두 화면을 오가도 버튼·제목 위치가 움직이지 않게 한다 */}
       <ViewTabs view={view} setView={setView} />
       <div style={{ padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <PageTitle title="학생현황 및 조회" breadcrumb={['학생관리', '학생현황 및 조회']} actions={
+      <PageTitle title="학생현황 및 조회" breadcrumb={['학생관리', '학생현황 및 조회']} actions={<>
+        <input ref={importFileRef} type="file" style={{ display: 'none' }} onChange={studentImport.onFileChange} />
+        <span data-tour="student-import" style={{ display: 'inline-flex' }}><ActionButton variant="secondary" onClick={() => importFileRef.current?.click()}>학생 불러오기</ActionButton></span>
         <span data-tour="student-add" style={{ display: 'inline-flex' }}><ActionButton variant="primary" onClick={() => setDetailId(null)}><UserPlus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />학생 추가</ActionButton></span>
-      } />
+      </>} />
 
       {/* 검색·필터 줄: 학년 · 반 · 성별 · 지원구분 · 재학상태 */}
       <div style={{ ...card, padding: '12px 14px', display: 'flex', alignItems: 'center', columnGap: 24, rowGap: 10, flexWrap: 'wrap' }}>
@@ -269,6 +278,11 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
       {detailId !== undefined && (
         <StudentDetail studentId={detailId} initialName="" onBack={() => setDetailId(undefined)} onUpdated={load} onNavigateToHomeVisit={onNavigateToHomeVisit} />
       )}
+      {studentImport.preview && (
+        <ImportPreviewModal data={studentImport.preview} onConfirm={studentImport.confirm} onCancel={studentImport.cancel} confirming={studentImport.importing} />
+      )}
+      <ConfirmDialog open={alertMsg !== null} title="학생정보" hideCancel confirmVariant="primary"
+        message={alertMsg ?? ''} onConfirm={() => setAlertMsg(null)} />
       </div>
     </div>
   );
