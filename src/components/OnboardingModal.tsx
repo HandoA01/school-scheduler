@@ -13,6 +13,7 @@ import { useTheme } from '../store/themeStore';
 import { ZOOM_OPTIONS, DEFAULT_ZOOM, getSavedZoom, applyZoom } from '../hooks/useZoomControl';
 import ImportPreviewModal from './student/ImportPreviewModal';
 import ConfirmDialog from './ui/ConfirmDialog';
+import { useTour } from './tour/TourOverlay';
 import Select from './ui/Select';
 import { BirthdaySettingRow } from './home/BirthdaySettingRow';
 import type { TeacherRosterEntry } from '../types';
@@ -25,18 +26,8 @@ interface Props {
   region?: string;
 }
 
-const STEPS = ['학교 확인', '담임교사 명단', '학생 명단', '학생 수', '화면 고르기', '둘러보기'];
+const STEPS = ['학교 확인', '담임교사 명단', '학생 명단', '학생 수', '화면 고르기', '시작하기'];
 const S_SCHOOL = 0, S_ROSTER = 1, S_STUDENTS = 2, S_STATS = 3, S_THEME = 4;
-
-// 마지막 단계: 메뉴마다 어디서 무엇을 하는지 짧게
-const TOUR: [string, string][] = [
-  ['메인화면', '달력·할 일·학사일정, 월 실적표를 한눈에 봅니다.'],
-  ['학생관리', '학생 명단과 세부정보, 상담일지, 가정방문 기록을 관리합니다.'],
-  ['사업관리', '프로그램을 만들고 참여 학생·출석·예산을 기록합니다.'],
-  ['자원관리', '학생에게 연결한 지원(금전·물품·기관)과 지역 자원을 정리합니다.'],
-  ['통계·조회', '교내·외 협의회와 사례 협의회 기록을 남깁니다.'],
-  ['설정', '학교 정보, 담임교사 명단, 화면·백업을 바꿉니다.'],
-];
 
 const THEMES = [
   { value: 'default' as const, title: '기본', desc: '차분하고 전문적인 화면' },
@@ -143,7 +134,7 @@ const OnboardingModal: React.FC<Props> = ({ onDone, school, province, region }) 
         finally { setSaving(false); }
       }
     }
-    if (step === STEPS.length - 1) { onDone(); return; }
+    if (step === STEPS.length - 1) { onDone(); useTour.getState().start(); return; }
     setStep(s => s + 1);
   };
 
@@ -327,17 +318,15 @@ const OnboardingModal: React.FC<Props> = ({ onDone, school, province, region }) 
 
           {step === STEPS.length - 1 && (
             <>
-              <div style={{ textAlign: 'center', marginBottom: 20 }}>
-                <h3 style={{ fontSize: 17, fontWeight: 800, margin: '0 0 8px' }}>준비가 끝났습니다</h3>
-                <p style={{ fontSize: 10.5, color: 'var(--text-muted)', lineHeight: 1.7, margin: 0 }}>왼쪽 메뉴에서 이런 일을 할 수 있어요.</p>
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, maxWidth: 640, margin: '0 auto' }}>
-                {TOUR.map(([menu, desc]) => (
-                  <div key={menu} style={{ border: '1px solid var(--border)', borderRadius: 'var(--r-10)', padding: '12px 16px' }}>
-                    <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--primary)' }}>{menu}</div>
-                    <div style={{ fontSize: 11, color: 'var(--text)', marginTop: 4, lineHeight: 1.6 }}>{desc}</div>
-                  </div>
-                ))}
+              <div style={{ padding: '26px 0 18px', textAlign: 'center' }}>
+                <h3 style={{ fontSize: 17, fontWeight: 800, margin: '0 0 14px' }}>준비가 끝났습니다</h3>
+                <p style={{ fontSize: 12, color: 'var(--text)', lineHeight: 1.9, margin: 0 }}>
+                  시작하기를 누르면 화면을 하나씩 돌아다니며<br />
+                  어디서 무엇을 하는지 말풍선으로 알려드릴게요.
+                </p>
+                <p style={{ fontSize: 10.5, color: 'var(--text-muted)', marginTop: 12 }}>
+                  안내는 언제든 끝낼 수 있고, 설정 &gt; 일반에서 다시 볼 수 있어요.
+                </p>
               </div>
             </>
           )}

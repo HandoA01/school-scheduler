@@ -206,7 +206,7 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
       <ViewTabs view={view} setView={setView} />
       <div style={{ padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: 12 }}>
       <PageTitle title="학생현황 및 조회" breadcrumb={['학생관리', '학생현황 및 조회']} actions={
-        <ActionButton variant="primary" onClick={() => setDetailId(null)}><UserPlus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />학생 추가</ActionButton>
+        <span data-tour="student-add" style={{ display: 'inline-flex' }}><ActionButton variant="primary" onClick={() => setDetailId(null)}><UserPlus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />학생 추가</ActionButton></span>
       } />
 
       {/* 검색·필터 줄: 학년 · 반 · 성별 · 지원구분 · 재학상태 */}
@@ -225,7 +225,7 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
 
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(360px, 5fr) 7fr', gap: 12, alignItems: 'start' }}>
         {/* 학생 목록 */}
-        <div style={{ ...card, padding: 12, minWidth: 0 }}>
+        <div data-tour="student-table" style={{ ...card, padding: 12, minWidth: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
             <span style={{ fontSize: 12, color: 'var(--text)' }}>총 <b style={{ color: 'var(--primary)' }}>{filtered.length}</b>명</span>
           </div>

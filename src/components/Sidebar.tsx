@@ -180,6 +180,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           return (
             <div key={item.id} className="nav-group">
               <button
+                data-tour={`nav-${item.id}`}
                 className={`nav-item ${parentActive ? 'active' : ''}`}
                 onClick={() => handleParentClick(item)}
               >

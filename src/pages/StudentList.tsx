@@ -344,7 +344,7 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit, school = '' }) =>
         <input ref={importFileRef} type="file" style={{ display: 'none' }} onChange={studentImport.onFileChange} />
         <ActionButton variant="secondary" onClick={handlePrint}>프린터</ActionButton>
         <ActionButton variant="primary" onClick={exportExcel}>엑셀저장</ActionButton>
-        <ActionButton variant="primary" onClick={() => importFileRef.current?.click()}>학생 불러오기</ActionButton>
+        <span data-tour="student-import" style={{ display: 'inline-flex' }}><ActionButton variant="primary" onClick={() => importFileRef.current?.click()}>학생 불러오기</ActionButton></span>
       </>} />
 
       {/* 1. 학생현황 */}
@@ -447,13 +447,14 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit, school = '' }) =>
             </>
           ) : (
             <>
-              <ActionButton variant="secondary" onClick={() => setShowCreateModal(true)}>+ 신규 입력</ActionButton>
+              <span data-tour="student-add" style={{ display: 'inline-flex' }}><ActionButton variant="secondary" onClick={() => setShowCreateModal(true)}>+ 신규 입력</ActionButton></span>
               <ActionButton variant="primary" onClick={startEdit}>수정</ActionButton>
               <ActionButton variant="secondary" onClick={startDeleteMode}>삭제</ActionButton>
             </>
           )}
         </div>
       }>
+        <div data-tour="student-table">
         <StudentTable
           displayData={displayData}
           activeCols={activeCols}
@@ -467,6 +468,7 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit, school = '' }) =>
           sortDir={sortDir}
           onSort={handleSort}
         />
+        </div>
       </Section>
       </div>
 

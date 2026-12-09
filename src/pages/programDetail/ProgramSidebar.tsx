@@ -34,7 +34,7 @@ const ProgramSidebar: React.FC<ProgramSidebarProps> = ({
   const catPrograms = (catId: string) => programs.filter(p => p.categoryId === catId && !isExpiredFromList(p.operationPeriod));
 
   return (
-    <aside style={{ width: 240, minWidth: 240, background: 'var(--surface-th)', borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+    <aside data-tour="program-list" style={{ width: 240, minWidth: 240, background: 'var(--surface-th)', borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
       <div style={{ padding: '16px 16px 10px', fontSize: 14, fontWeight: 700, color: 'var(--text)', borderBottom: '1px solid var(--border)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         프로그램 목록
         <button onClick={onQuickAdd} title="새 프로그램 추가"

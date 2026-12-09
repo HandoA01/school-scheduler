@@ -20,6 +20,7 @@ import { Card, CardNote, CardFoot } from '../components/ui/Card';
 import { FieldRow, fieldInput } from '../components/ui/FieldRow';
 import Tabs from '../components/ui/Tabs';
 import { BirthdaySettingRow } from '../components/home/BirthdaySettingRow';
+import { useTour } from '../components/tour/TourOverlay';
 import ActionButton from '../components/ui/ActionButton';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
 import RegionSelect from '../components/RegionSelect';
@@ -397,6 +398,9 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
         </FieldRow>
         <FieldRow label="생일 표시" hint="사례관리 학생의 생일을 달력과 할 일 창에 보여 줍니다.">
           <BirthdaySettingRow bare />
+        </FieldRow>
+        <FieldRow label="사용법 안내" hint="화면을 돌아다니며 어디서 무엇을 하는지 말풍선으로 다시 알려 줍니다.">
+          <ActionButton variant="secondary" onClick={() => useTour.getState().start()}>다시 보기</ActionButton>
         </FieldRow>
       </Card>
 

@@ -324,7 +324,7 @@ const CouncilPage: React.FC = () => {
         </div>
 
         {/* 폼 + 참여자 영역 */}
-        <div style={{ flex: 2, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div data-tour="council-form" style={{ flex: 2, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
           {/* 브레드크럼 + 액션 버튼 */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 10, color: 'var(--text-muted)' }}>

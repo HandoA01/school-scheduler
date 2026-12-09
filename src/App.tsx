@@ -4,6 +4,7 @@ import { onAuthStateChanged, User, signOut } from "firebase/auth";
 import { doc, getDoc, updateDoc } from "firebase/firestore";
 import AuthPage from "./AuthPage";
 import OnboardingModal from "./components/OnboardingModal";
+import { TourOverlay } from "./components/tour/TourOverlay";
 import { Sidebar } from "./components/Sidebar";
 import { HomePage } from "./pages/HomePage";
 import StudentList from "./pages/StudentList";
@@ -193,6 +194,7 @@ function App() {
         message={'저장하지 않은 내용이 있습니다.\n이동하시겠습니까?'}
         onConfirm={() => { useNavGuard.getState().clearAll(); if (pendingPage) setActivePage(pendingPage); setPendingPage(null); }}
         onCancel={() => setPendingPage(null)} />
+      <TourOverlay navigate={navigate} />
       {!profile.onboardedAt && <OnboardingModal onDone={finishOnboarding} school={profile.school} province={profile.province} region={profile.region} />}
     </div>
   );

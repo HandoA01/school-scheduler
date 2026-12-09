@@ -1,0 +1,42 @@
+// 사용법 안내(말풍선 투어) 단계. page로 화면을 옮긴 뒤 target(CSS 선택자)을 비춘다.
+// 그 화면에 target이 없으면(디자인 테마에 따라 버튼이 다르거나 아직 데이터가 없을 때) 그 단계는 건너뛴다.
+// 새 화면에 안내를 더하려면 버튼을 <span data-tour="이름">으로 감싸고 여기에 한 줄 추가하면 된다.
+export interface TourStep { page: string; target: string; title: string; text: string }
+
+export const TOUR_STEPS: TourStep[] = [
+  { page: 'home', target: '[data-tour="nav-home"]', title: '메인화면',
+    text: '달력과 할 일, 월·연간 실적표를 보는 첫 화면이에요.' },
+  { page: 'home', target: '.calendar-grid', title: '달력',
+    text: '날짜를 누르면 오른쪽에 그날 할 일이 보여요. 상담·협의회·자원연계 기록 수와 학생 생일도 날짜마다 자동으로 표시돼요.' },
+  { page: 'home', target: '.calendar-upload-btn', title: '학사일정 넣기',
+    text: '학교 학사일정 파일(엑셀·한글·PDF·사진)을 올리면 달력에 학사일정이 들어가요.' },
+  { page: 'home', target: '[title="할 일 추가"]', title: '할 일 추가',
+    text: '+ 를 눌러 고른 날짜에 할 일을 추가해요. 달력 칸에 보이는 할 일을 누르면 고치거나 지울 수 있어요.' },
+  { page: 'home', target: '.home-side', title: '오른쪽 창 옮기기',
+    text: '창을 꾹 눌러서 끌면 순서가 바뀌어요. 달력과 창 사이 틈을 끌면 너비가 바뀌고, 틈을 두 번 누르면 원래대로 돌아와요.' },
+  { page: 'home', target: '.home-tabs', title: '실적표',
+    text: '월 실적표·연간 실적표는 이 탭에서 봐요. 상담·프로그램·협의회에 기록한 내용이 자동으로 모여요.' },
+
+  { page: 'students-info', target: '[data-tour="nav-students"]', title: '학생관리',
+    text: '학생 명단과 세부정보, 상담일지, 가정방문 기록을 관리해요.' },
+  { page: 'students-info', target: '[data-tour="student-import"]', title: '학생 명단 불러오기',
+    text: '교육복지 신청서 엑셀을 고르면 학생 명단이 들어와요. 저장하기 전에 어떻게 읽었는지 먼저 보여줘요.' },
+  { page: 'students-info', target: '[data-tour="student-add"]', title: '학생 한 명 추가',
+    text: '엑셀 없이 학생을 한 명씩 직접 추가할 때 눌러요.' },
+  { page: 'students-info', target: '[data-tour="student-table"]', title: '학생 정보 보기·고치기',
+    text: '학생 이름을 누르면 세부정보가 열려요. 거기서 정보를 고치고, 상담·가정방문 기록도 함께 볼 수 있어요.' },
+  { page: 'students-counsel', target: '[data-tour="counsel-add"]', title: '상담일지',
+    text: '상담을 기록하려면 추가를 눌러요. 목록에서 기록을 누르면 고치거나 지울 수 있어요.' },
+  { page: 'students-visit', target: '[data-tour="visit-add"]', title: '가정방문',
+    text: '초기방문·재방문·장기결석 방문을 추가해요. 목록에서 기록을 누르면 내용을 고칠 수 있어요.' },
+
+  { page: 'program-detail', target: '[data-tour="program-list"]', title: '프로그램',
+    text: '+ 로 새 프로그램을 만들어요. 프로그램을 꾹 눌러 끌면 순서를 바꾸거나 다른 구분으로 옮길 수 있어요. 누르면 참여 학생·출석·예산을 기록하는 화면이 열려요.' },
+  { page: 'resources-link', target: '[data-tour="resource-add"]', title: '자원연계',
+    text: '학생에게 연결한 금전·물품·기관 지원을 추가해요. 목록의 행을 누르면 고칠 수 있어요.' },
+  { page: 'stats-council', target: '[data-tour="council-form"]', title: '협의회',
+    text: '여기에 바로 회의록을 입력하고 저장해요. 왼쪽 목록에서 기록을 누르면 불러와서 고칠 수 있어요.' },
+
+  { page: 'settings', target: '[data-tour="nav-settings"]', title: '설정',
+    text: '학교 정보, 담임교사 명단, 화면 크기·디자인, 백업은 설정에서 바꿔요. 이 안내는 설정 > 일반에서 언제든 다시 볼 수 있어요.' },
+];
