@@ -11,7 +11,7 @@ export const useTour = create<TourState>(set => ({
   go: i => set(s => ({ index: i, dir: i >= (s.index ?? 0) ? 1 : -1 })),
 }));
 
-const BUBBLE_W = 400;
+const BUBBLE_W = 340;
 const PAD = 6; // 비추는 칸이 대상보다 살짝 크게
 
 export const TourOverlay: React.FC<{ navigate: (page: string) => void }> = ({ navigate }) => {
@@ -44,18 +44,35 @@ export const TourOverlay: React.FC<{ navigate: (page: string) => void }> = ({ na
   useLayoutEffect(() => {
     if (!step) return;
     const remeasure = () => { const el = document.querySelector(step.target); if (el) setRect(el.getBoundingClientRect()); };
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') stop(); };
+    // 키보드로도 넘긴다: → · Enter · Space 다음, ← 이전, Esc 끝내기
+    const onKey = (e: KeyboardEvent) => {
+      const { index: i } = useTour.getState();
+      if (i == null) return;
+      if (e.key === 'Escape') stop();
+      else if (e.key === 'ArrowRight' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (i >= TOUR_STEPS.length - 1) stop(); else go(i + 1); }
+      else if (e.key === 'ArrowLeft' && i > 0) go(i - 1);
+    };
     window.addEventListener('resize', remeasure);
     window.addEventListener('keydown', onKey);
     return () => { window.removeEventListener('resize', remeasure); window.removeEventListener('keydown', onKey); };
-  }, [step, stop]);
+  }, [step, stop, go]);
 
   if (index == null || !step) return null;
   const last = index === TOUR_STEPS.length - 1;
+  const next = () => (last ? stop() : go(index + 1));
+
+  // 설명 창은 비추는 칸 바로 옆에 둔다(눈이 멀리 오가지 않게). 아래에 자리가 없으면 위에,
+  // 대상이 화면만큼 커서 위아래 둘 다 없으면 대상 안쪽 아래에. 버튼을 쫓아다니지 않도록 화면 아무 곳이나 눌러도 넘어간다
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const below = rect ? rect.bottom + 200 < vh : true;
+  const above = rect ? rect.top > 200 : false;
+  const left = rect ? Math.min(Math.max(rect.left, 12), vw - BUBBLE_W - 12) : 0;
+  const top = rect && below ? rect.bottom + PAD + 10 : undefined;
+  const bottom = rect && !below ? (above ? vh - rect.top + PAD + 10 : 24) : undefined;
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 5000 }}>
-      {/* 대상만 밝게 남기고 나머지를 어둡게 (눌러도 아래 화면은 반응하지 않음) */}
+    <div onClick={rect ? next : undefined} style={{ position: 'fixed', inset: 0, zIndex: 5000, cursor: 'pointer' }}>
+      {/* 대상만 밝게 남기고 나머지를 어둡게 (아래 화면은 눌리지 않고, 누르면 다음 단계로) */}
       {rect ? (
         <div style={{
           position: 'fixed', left: rect.left - PAD, top: rect.top - PAD, width: rect.width + PAD * 2, height: rect.height + PAD * 2,
@@ -64,10 +81,8 @@ export const TourOverlay: React.FC<{ navigate: (page: string) => void }> = ({ na
         }} />
       ) : <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.55)' }} />}
 
-      {/* 설명 창은 화면 아래 가운데에 고정한다. 단계마다 자리가 바뀌면 다음 버튼을 쫓아다녀야 해서 눈이 피로하다.
-          아래쪽을 기준으로 붙여서 글이 길어져도 버튼 줄은 같은 자리에 있다 */}
-      {rect && <div style={{
-        position: 'fixed', left: '50%', bottom: 28, transform: 'translateX(-50%)', width: BUBBLE_W, background: 'var(--surface)', borderRadius: 'var(--r-12)',
+      {rect && <div onClick={e => e.stopPropagation()} style={{
+        position: 'fixed', left, top, bottom, width: BUBBLE_W, cursor: 'default', background: 'var(--surface)', borderRadius: 'var(--r-12)',
         boxShadow: '0 12px 32px rgba(0,0,0,0.25)', padding: '16px 18px 14px',
       }}>
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 6 }}>
@@ -79,8 +94,9 @@ export const TourOverlay: React.FC<{ navigate: (page: string) => void }> = ({ na
           <button type="button" onClick={stop} style={linkBtn}>안내 끝내기</button>
           <span style={{ flex: 1 }} />
           {index > 0 && <button type="button" onClick={() => go(index - 1)} style={secondaryBtn}>이전</button>}
-          <button type="button" onClick={() => (last ? stop() : go(index + 1))} style={primaryBtn}>{last ? '시작하기' : '다음'}</button>
+          <button type="button" onClick={next} style={primaryBtn}>{last ? '시작하기' : '다음'}</button>
         </div>
+        <p style={{ fontSize: 10.5, color: 'var(--text-muted)', margin: '10px 0 0' }}>화면 아무 곳이나 누르거나 → 키를 눌러도 넘어가요</p>
       </div>}
     </div>
   );
