@@ -7,6 +7,14 @@ import TeacherRosterEditor from './teacher/TeacherRosterEditor';
 import ActionButton from './ui/ActionButton';
 import { useSchoolLink } from '../hooks/useSchoolLink';
 import { importRosterClasses } from '../lib/schoolFeed';
+import { useStudentImport } from '../hooks/useStudentImport';
+import { readData } from '../lib/storage';
+import { useTheme } from '../store/themeStore';
+import { ZOOM_OPTIONS, DEFAULT_ZOOM, getSavedZoom, applyZoom } from '../hooks/useZoomControl';
+import ImportPreviewModal from './student/ImportPreviewModal';
+import ConfirmDialog from './ui/ConfirmDialog';
+import Select from './ui/Select';
+import { BirthdaySettingRow } from './home/BirthdaySettingRow';
 import type { TeacherRosterEntry } from '../types';
 
 interface Props {
@@ -17,7 +25,23 @@ interface Props {
   region?: string;
 }
 
-const STEPS = ['담임교사 명단', '학생 수', '시작하기'];
+const STEPS = ['학교 확인', '담임교사 명단', '학생 명단', '학생 수', '화면 고르기', '둘러보기'];
+const S_SCHOOL = 0, S_ROSTER = 1, S_STUDENTS = 2, S_STATS = 3, S_THEME = 4;
+
+// 마지막 단계: 메뉴마다 어디서 무엇을 하는지 짧게
+const TOUR: [string, string][] = [
+  ['메인화면', '달력·할 일·학사일정, 월 실적표를 한눈에 봅니다.'],
+  ['학생관리', '학생 명단과 세부정보, 상담일지, 가정방문 기록을 관리합니다.'],
+  ['사업관리', '프로그램을 만들고 참여 학생·출석·예산을 기록합니다.'],
+  ['자원관리', '학생에게 연결한 지원(금전·물품·기관)과 지역 자원을 정리합니다.'],
+  ['통계·조회', '교내·외 협의회와 사례 협의회 기록을 남깁니다.'],
+  ['설정', '학교 정보, 담임교사 명단, 화면·백업을 바꿉니다.'],
+];
+
+const THEMES = [
+  { value: 'default' as const, title: '기본', desc: '차분하고 전문적인 화면' },
+  { value: 'bright' as const, title: '컬러', desc: '색이 많은 밝고 산뜻한 화면' },
+];
 const thisYear = new Date().getFullYear();
 
 const inputS: React.CSSProperties = {
@@ -66,6 +90,21 @@ const OnboardingModal: React.FC<Props> = ({ onDone, school, province, region }) 
     return r.msg;
   };
 
+  // 학생 명단 엑셀 불러오기 (학생목록과 같은 기능)
+  const [studentCount, setStudentCount] = useState(0);
+  const [importMsg, setImportMsg] = useState<string | null>(null);
+  const studentFileRef = useRef<HTMLInputElement>(null);
+  const countStudents = async () => {
+    const all = await readData<{ userId?: string }>('students.json');
+    setStudentCount(all.filter(s => s.userId === uid0 || s.userId === '').length);
+  };
+  useEffect(() => { countStudents(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const studentImport = useStudentImport(countStudents, setImportMsg);
+
+  // 화면 고르기: 누르는 즉시 바뀌어서 직접 보고 고를 수 있다 (설정에서 언제든 다시 바꿈)
+  const { theme, setTheme } = useTheme();
+  const [zoom, setZoom] = useState(getSavedZoom);
+
   const handleUpsertRoster = async (y: number, grade: number, cls: number, teacher: string) => {
     const uid = auth.currentUser?.uid;
     if (!uid) return;
@@ -86,14 +125,17 @@ const OnboardingModal: React.FC<Props> = ({ onDone, school, province, region }) 
   // 입력을 마쳐야 다음으로 넘어갈 수 있다
   const rosterFilled = roster.some(e => e.teacher.trim() !== '');
   const statsFilled = (parseInt(total, 10) || 0) > 0;
-  const canNext = step === 0 ? rosterFilled : step === 1 ? statsFilled : true;
-  const hint = step === 0
-    ? '담임교사를 한 명 이상 등록해야 다음으로 넘어갈 수 있습니다.'
-    : '전교생 수를 입력해야 다음으로 넘어갈 수 있습니다.';
+  const schoolPending = schoolLink.status === 'loading' || schoolLink.status === 'choose';
+  const canNext = step === S_SCHOOL ? !schoolPending : step === S_ROSTER ? rosterFilled : step === S_STATS ? statsFilled : true;
+  const hint = step === S_SCHOOL
+    ? (schoolLink.status === 'choose' ? '아래에서 학교를 골라야 다음으로 넘어갈 수 있습니다.' : '학교를 찾는 중입니다.')
+    : step === S_ROSTER
+      ? '담임교사를 한 명 이상 등록해야 다음으로 넘어갈 수 있습니다.'
+      : '전교생 수를 입력해야 다음으로 넘어갈 수 있습니다.';
 
   const next = async () => {
     if (!canNext) return;
-    if (step === 1) {
+    if (step === S_STATS) {
       const uid = auth.currentUser?.uid;
       if (uid) {
         setSaving(true);
@@ -134,7 +176,46 @@ const OnboardingModal: React.FC<Props> = ({ onDone, school, province, region }) 
 
         {/* 본문 - 담임교사 명단이 길어져도 여기만 스크롤된다 */}
         <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '24px 32px 26px' }}>
-          {step === 0 && (
+          {step === S_SCHOOL && (
+            <>
+              <div style={{ textAlign: 'center', marginBottom: 22 }}>
+                <h3 style={{ fontSize: 17, fontWeight: 800, margin: '0 0 8px' }}>우리 학교가 맞는지 확인해주세요</h3>
+                <p style={{ fontSize: 10.5, color: 'var(--text-muted)', lineHeight: 1.7, margin: 0 }}>
+                  나이스에서 학교를 찾아 연결해두면 학사일정이 달력에 뜨고, 학년·반을 자동으로 불러옵니다.
+                </p>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+                {schoolLink.status === 'loading' && <p style={{ fontSize: 12, color: 'var(--text-muted)' }}>나이스에서 '{school}'을(를) 찾고 있어요…</p>}
+                {schoolLink.status === 'ready' && schoolLink.link && (
+                  <div style={{ border: '1px solid var(--primary)', borderRadius: 'var(--r-12)', padding: '16px 28px', textAlign: 'center', minWidth: 360 }}>
+                    <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text)' }}>{schoolLink.link.schoolName}</div>
+                    <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6 }}>{schoolLink.link.address || schoolLink.link.region}</div>
+                  </div>
+                )}
+                {schoolLink.status === 'choose' && schoolLink.candidates.map(c => (
+                  <button key={c.schoolCode} type="button" onClick={() => schoolLink.choose(c)}
+                    style={{ border: '1px solid var(--border)', borderRadius: 'var(--r-10)', background: 'var(--surface)', padding: '10px 20px', minWidth: 360, cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit' }}>
+                    <b style={{ fontSize: 13, color: 'var(--text)' }}>{c.schoolName}</b>
+                    <span style={{ fontSize: 11, color: 'var(--text-muted)', marginLeft: 8 }}>{c.address || c.region}</span>
+                  </button>
+                ))}
+                {(schoolLink.status === 'notfound' || schoolLink.status === 'error') && (
+                  <>
+                    <p style={{ fontSize: 12, color: 'var(--text)', margin: 0 }}>
+                      {schoolLink.status === 'error' ? '나이스에 연결하지 못했어요.' : `나이스에서 '${school}'을(를) 찾지 못했어요.`}
+                    </p>
+                    <ActionButton variant="secondary" onClick={schoolLink.retry}>다시 찾기</ActionButton>
+                  </>
+                )}
+                <p style={{ fontSize: 9.5, color: 'var(--text-muted)', marginTop: 10, textAlign: 'center', lineHeight: 1.7 }}>
+                  다른 학교라면 나중에 설정 &gt; 일반에서 학교명·지역을 고치면 다시 찾습니다.<br />
+                  연결이 안 돼도 계속할 수 있어요. 학사일정과 반 불러오기만 쓸 수 없습니다.
+                </p>
+              </div>
+            </>
+          )}
+
+          {step === S_ROSTER && (
             <>
               <div style={{ textAlign: 'center', marginBottom: 18 }}>
                 <h3 style={{ fontSize: 17, fontWeight: 800, margin: '0 0 8px' }}>담임교사 명단부터 등록해주세요</h3>
@@ -153,7 +234,30 @@ const OnboardingModal: React.FC<Props> = ({ onDone, school, province, region }) 
             </>
           )}
 
-          {step === 1 && (
+          {step === S_STUDENTS && (
+            <>
+              <div style={{ textAlign: 'center', marginBottom: 22 }}>
+                <h3 style={{ fontSize: 17, fontWeight: 800, margin: '0 0 8px' }}>학생 명단을 불러와주세요</h3>
+                <p style={{ fontSize: 10.5, color: 'var(--text-muted)', lineHeight: 1.7, margin: 0 }}>
+                  교육복지 대상 학생 신청서 엑셀을 고르면, 저장하기 전에 어떻게 읽었는지 먼저 보여드려요.<br />
+                  지금 없으면 건너뛰고 나중에 학생관리 &gt; 학생현황 및 조회에서 불러와도 됩니다.
+                </p>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
+                <input ref={studentFileRef} type="file" accept=".xlsx,.xls" style={{ display: 'none' }} onChange={studentImport.onFileChange} />
+                <ActionButton variant="primary" onClick={() => studentFileRef.current?.click()}>엑셀 파일 고르기</ActionButton>
+                <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>지금 등록된 학생 <b style={{ color: 'var(--primary)' }}>{studentCount}</b>명</span>
+              </div>
+              <div style={{ maxWidth: 460, margin: '26px auto 0', border: '1px solid var(--border)', borderRadius: 'var(--r-12)', padding: '14px 18px' }}>
+                <BirthdaySettingRow />
+                <p style={{ fontSize: 9.5, color: 'var(--text-muted)', margin: '8px 0 0', lineHeight: 1.6 }}>
+                  생일은 학생 명단의 주민등록번호 앞자리에서 읽어옵니다.
+                </p>
+              </div>
+            </>
+          )}
+
+          {step === S_STATS && (
             <>
               <div style={{ textAlign: 'center', marginBottom: 22 }}>
                 <h3 style={{ fontSize: 17, fontWeight: 800, margin: '0 0 8px' }}>학생 수를 알려주세요</h3>
@@ -193,15 +297,49 @@ const OnboardingModal: React.FC<Props> = ({ onDone, school, province, region }) 
             </>
           )}
 
-          {step === 2 && (
-            <div style={{ padding: '26px 0 18px', textAlign: 'center' }}>
-              <div style={{ fontSize: 41, lineHeight: 1, marginBottom: 16 }}>🐾</div>
-              <h3 style={{ fontSize: 17, fontWeight: 800, margin: '0 0 14px' }}>준비가 끝났습니다</h3>
-              <p style={{ fontSize: 12, color: 'var(--text)', lineHeight: 1.9, margin: 0 }}>
-                심사보장 결정관리 학생명단 자료(추천),<br />
-                교육복지 수급자 관리를 넣어 편하게 관리해주세요
-              </p>
-            </div>
+          {step === S_THEME && (
+            <>
+              <div style={{ textAlign: 'center', marginBottom: 22 }}>
+                <h3 style={{ fontSize: 17, fontWeight: 800, margin: '0 0 8px' }}>보기 편한 화면을 골라주세요</h3>
+                <p style={{ fontSize: 10.5, color: 'var(--text-muted)', lineHeight: 1.7, margin: 0 }}>
+                  누르면 바로 바뀌어요. 설정 &gt; 일반에서 언제든 다시 바꿀 수 있습니다.
+                </p>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'center', gap: 14 }}>
+                {THEMES.map(t => (
+                  <button key={t.value} type="button" onClick={() => setTheme(t.value)}
+                    style={{
+                      width: 220, padding: '18px 16px', cursor: 'pointer', fontFamily: 'inherit', background: 'var(--surface)',
+                      border: `2px solid ${theme === t.value ? 'var(--primary)' : 'var(--border)'}`, borderRadius: 'var(--r-12)',
+                    }}>
+                    <div style={{ fontSize: 15, fontWeight: 800, color: theme === t.value ? 'var(--primary)' : 'var(--text)' }}>{t.title}</div>
+                    <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6 }}>{t.desc}</div>
+                  </button>
+                ))}
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 10, marginTop: 24 }}>
+                <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>글자·화면 크기</span>
+                <Select value={zoom} onChange={z => { setZoom(z); applyZoom(z); }} style={{ ...inputS, width: 140 }}
+                  options={ZOOM_OPTIONS.map(z => ({ value: z, label: `${Math.round(z * 100)}%${z === DEFAULT_ZOOM ? ' (기본)' : ''}` }))} />
+              </div>
+            </>
+          )}
+
+          {step === STEPS.length - 1 && (
+            <>
+              <div style={{ textAlign: 'center', marginBottom: 20 }}>
+                <h3 style={{ fontSize: 17, fontWeight: 800, margin: '0 0 8px' }}>준비가 끝났습니다</h3>
+                <p style={{ fontSize: 10.5, color: 'var(--text-muted)', lineHeight: 1.7, margin: 0 }}>왼쪽 메뉴에서 이런 일을 할 수 있어요.</p>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, maxWidth: 640, margin: '0 auto' }}>
+                {TOUR.map(([menu, desc]) => (
+                  <div key={menu} style={{ border: '1px solid var(--border)', borderRadius: 'var(--r-10)', padding: '12px 16px' }}>
+                    <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--primary)' }}>{menu}</div>
+                    <div style={{ fontSize: 11, color: 'var(--text)', marginTop: 4, lineHeight: 1.6 }}>{desc}</div>
+                  </div>
+                ))}
+              </div>
+            </>
           )}
         </div>
 
@@ -221,6 +359,11 @@ const OnboardingModal: React.FC<Props> = ({ onDone, school, province, region }) 
         </div>
       </div>
     </div>
+    {studentImport.preview && (
+      <ImportPreviewModal data={studentImport.preview} onConfirm={studentImport.confirm} onCancel={studentImport.cancel} confirming={studentImport.importing} />
+    )}
+    <ConfirmDialog open={importMsg !== null} title="학생 명단" hideCancel confirmVariant="primary"
+      message={importMsg ?? ''} onConfirm={() => setImportMsg(null)} />
     </>
   );
 };
