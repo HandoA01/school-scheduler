@@ -11,7 +11,7 @@ export const useTour = create<TourState>(set => ({
   go: i => set(s => ({ index: i, dir: i >= (s.index ?? 0) ? 1 : -1 })),
 }));
 
-const BUBBLE_W = 320;
+const BUBBLE_W = 400;
 const PAD = 6; // 비추는 칸이 대상보다 살짝 크게
 
 export const TourOverlay: React.FC<{ navigate: (page: string) => void }> = ({ navigate }) => {
@@ -53,19 +53,9 @@ export const TourOverlay: React.FC<{ navigate: (page: string) => void }> = ({ na
   if (index == null || !step) return null;
   const last = index === TOUR_STEPS.length - 1;
 
-  // 말풍선은 대상 아래에, 아래 자리가 모자라면 위에. 좌우는 화면 밖으로 나가지 않게
-  const vw = window.innerWidth, vh = window.innerHeight;
-  // 대상이 화면만큼 커서 위아래 둘 다 자리가 없으면 대상 안쪽 아래에 띄운다
-  const below = rect ? rect.bottom + 180 < vh : true;
-  const above = rect ? rect.top > 180 : false;
-  const left = rect ? Math.min(Math.max(rect.left, 12), vw - BUBBLE_W - 12) : (vw - BUBBLE_W) / 2;
-  const top = !rect ? vh / 2 - 80 : below ? rect.bottom + PAD + 10 : undefined;
-  const bottom = rect && !below ? (above ? vh - rect.top + PAD + 10 : 24) : undefined;
-
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 5000 }}>
       {/* 대상만 밝게 남기고 나머지를 어둡게 (눌러도 아래 화면은 반응하지 않음) */}
-      {/* 자리를 옮길 때 미끄러지듯 움직이면 눈이 피로해서, 비추는 칸은 바로 옮기고 말풍선만 새 자리에서 살짝 나타나게 한다 */}
       {rect ? (
         <div style={{
           position: 'fixed', left: rect.left - PAD, top: rect.top - PAD, width: rect.width + PAD * 2, height: rect.height + PAD * 2,
@@ -74,8 +64,10 @@ export const TourOverlay: React.FC<{ navigate: (page: string) => void }> = ({ na
         }} />
       ) : <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.55)' }} />}
 
-      {rect && <div key={index} className="tour-fade" style={{
-        position: 'fixed', left, top, bottom, width: BUBBLE_W, background: 'var(--surface)', borderRadius: 'var(--r-12)',
+      {/* 설명 창은 화면 아래 가운데에 고정한다. 단계마다 자리가 바뀌면 다음 버튼을 쫓아다녀야 해서 눈이 피로하다.
+          아래쪽을 기준으로 붙여서 글이 길어져도 버튼 줄은 같은 자리에 있다 */}
+      {rect && <div style={{
+        position: 'fixed', left: '50%', bottom: 28, transform: 'translateX(-50%)', width: BUBBLE_W, background: 'var(--surface)', borderRadius: 'var(--r-12)',
         boxShadow: '0 12px 32px rgba(0,0,0,0.25)', padding: '16px 18px 14px',
       }}>
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 6 }}>
