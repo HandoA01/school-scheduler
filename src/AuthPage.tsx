@@ -268,37 +268,55 @@ function SignupPanel({ onGoLogin }: { onGoLogin: () => void }) {
 }
 
 /* ── 비밀번호 찾기 ── */
+// 보낸 주소를 확인할 수 있게 앞 글자만 보여준다: teacher@gmail.com → t******@gmail.com
+const maskEmail = (e: string) => {
+  const [local, domain] = e.split("@");
+  return `${local.slice(0, 1)}${"*".repeat(Math.max(local.length - 1, 1))}@${domain}`;
+};
+
 function ResetPanel({ onGoLogin }: { onGoLogin: () => void }) {
-  const [email, setEmail] = useState("");
+  const [input, setInput] = useState("");
+  const [sentTo, setSentTo] = useState("");
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
 
   const handleReset = async () => {
     setError("");
-    if (!email) { setError("이메일을 입력해주세요."); return; }
-    if (!email.includes("@")) { setError("올바른 이메일 형식으로 입력해주세요."); return; }
+    const value = input.trim();
+    if (!value) { setError("아이디 또는 이메일을 입력해주세요."); return; }
     setLoading(true);
-    try { await sendPasswordResetEmail(auth, email); setSuccess(true); }
-    catch { setError("등록되지 않은 이메일이거나 오류가 발생했습니다."); }
+    try {
+      // @가 없으면 아이디로 보고, 가입 때 만든 아이디→이메일 매핑에서 이메일을 찾는다
+      let email = value;
+      if (!value.includes("@")) {
+        const snap = await getDoc(doc(db, "usernames", value));
+        if (!snap.exists()) { setError("등록된 이메일을 찾을 수 없는 아이디예요. 이메일로 입력하시거나 관리자에게 문의해주세요."); return; }
+        email = (snap.data() as { email: string }).email;
+      }
+      await sendPasswordResetEmail(auth, email);
+      setSentTo(maskEmail(email));
+      setSuccess(true);
+    }
+    catch { setError("등록되지 않은 아이디·이메일이거나 오류가 발생했습니다."); }
     finally { setLoading(false); }
   };
 
   return (
     <div style={s.formWrap}>
       <h2 style={s.formTitle}>비밀번호 찾기</h2>
-      <p style={s.formSub}>가입 시 등록한 이메일로 재설정 링크를 보내드려요</p>
+      <p style={s.formSub}>아이디나 이메일을 넣으면 가입 때 등록한 이메일로 재설정 링크를 보내드려요</p>
       {success ? (
         <div style={{ textAlign: "center", padding: "48px 0" }}>
           <div style={{ fontSize: 51, marginBottom: 16 }}>📧</div>
           <p style={{ fontSize: 18, fontWeight: 700, color: "var(--dark)", marginBottom: 8 }}>이메일을 확인해주세요</p>
-          <p style={{ fontSize: 16, color: "var(--text-faint)", marginBottom: 28 }}>비밀번호 재설정 링크가 발송됐어요</p>
+          <p style={{ fontSize: 16, color: "var(--text-faint)", marginBottom: 28 }}>{sentTo} 로 비밀번호 재설정 링크를 보냈어요<br />메일이 없으면 스팸함도 확인해주세요</p>
           <button onClick={onGoLogin} style={{ ...s.primaryBtn, cursor: "pointer" }}>로그인으로 돌아가기</button>
         </div>
       ) : (
         <>
           <div style={{ marginTop: 36 }}>
-            <InputField label="이메일" type="email" placeholder="가입 시 등록한 이메일" value={email} onChange={setEmail} />
+            <InputField label="아이디 또는 이메일" type="text" placeholder="아이디 또는 가입 시 등록한 이메일" value={input} onChange={setInput} />
           </div>
           {error && <p style={s.error}>{error}</p>}
           <button onClick={handleReset} disabled={loading}
