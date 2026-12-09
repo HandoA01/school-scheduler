@@ -11,7 +11,7 @@ export const useTour = create<TourState>(set => ({
   go: i => set(s => ({ index: i, dir: i >= (s.index ?? 0) ? 1 : -1 })),
 }));
 
-const BUBBLE_W = 340;
+const BUBBLE_W = 500; // 가장 긴 안내 문장(약 450px)이 한 줄에 들어가게
 const PAD = 6; // 비추는 칸이 대상보다 살짝 크게
 
 export const TourOverlay: React.FC<{ navigate: (page: string) => void }> = ({ navigate }) => {
@@ -85,17 +85,18 @@ export const TourOverlay: React.FC<{ navigate: (page: string) => void }> = ({ na
         position: 'fixed', left, top, bottom, width: BUBBLE_W, cursor: 'default', background: 'var(--surface)', borderRadius: 'var(--r-12)',
         boxShadow: '0 12px 32px rgba(0,0,0,0.25)', padding: '16px 18px 14px',
       }}>
-        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 6 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
           <b style={{ fontSize: 14, color: 'var(--text)' }}>{step.title}</b>
           <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{index + 1} / {TOUR_STEPS.length}</span>
-        </div>
-        <p style={{ fontSize: 12.5, lineHeight: 1.7, color: 'var(--text)', margin: 0 }}>{step.text}</p>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 12 }}>
-          <span style={{ fontSize: 10.5, color: 'var(--text-muted)' }}>
-            {last ? '화면 아무 곳이나 누르면 안내가 끝나요' : '화면 아무 곳이나 누르거나 → · 스페이스바로 넘겨요 (← 이전)'}
-          </span>
           <span style={{ flex: 1 }} />
           <button type="button" onClick={stop} style={linkBtn}>안내 끝내기</button>
+        </div>
+        {/* 문장마다 줄을 나눠 읽기 쉽게 */}
+        {step.text.split(/(?<=\.)\s+/).map((line, i) => (
+          <p key={i} style={{ fontSize: 12.5, lineHeight: 1.7, color: 'var(--text)', margin: 0 }}>{line}</p>
+        ))}
+        <div style={{ marginTop: 12, paddingTop: 10, borderTop: '1px solid var(--border)', fontSize: 12, fontWeight: 600, color: 'var(--primary)', whiteSpace: 'nowrap' }}>
+          {last ? '화면 아무 곳이나 누르면 안내가 끝나요' : '화면 아무 곳이나 누르거나 → · 스페이스바로 넘겨요 (← 이전)'}
         </div>
       </div>}
     </div>
@@ -103,4 +104,4 @@ export const TourOverlay: React.FC<{ navigate: (page: string) => void }> = ({ na
 };
 
 const baseBtn: React.CSSProperties = { fontSize: 12, fontWeight: 700, padding: '6px 14px', borderRadius: 'var(--r-8)', cursor: 'pointer', fontFamily: 'inherit' };
-const linkBtn: React.CSSProperties = { ...baseBtn, background: 'none', border: 'none', color: 'var(--text-muted)', fontWeight: 500, padding: '6px 0' };
+const linkBtn: React.CSSProperties = { ...baseBtn, background: 'none', border: 'none', color: 'var(--text-muted)', fontWeight: 500, padding: '2px 0', whiteSpace: 'nowrap' };
