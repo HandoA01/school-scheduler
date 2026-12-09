@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { readData, writeData, saveAttachment } from '../lib/storage';
 import { printSections } from '../lib/print';
+import * as XLSX from 'xlsx';
 import { auth } from '../firebase';
 import type { Student } from '../types';
 import { CATEGORIES, EMPTY_FORM, EMPTY_COUNCIL, isWelfare } from '../constants/program';
@@ -336,6 +337,30 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
   const addParticipant    = (id: string) => set('participantStudentIds', [...(draft?.participantStudentIds ?? []), id]);
   const removeParticipant = (id: string) => set('participantStudentIds', (draft?.participantStudentIds ?? []).filter(x => x !== id));
 
+  // 엑셀저장: 기본정보·월별 지출 시트 + 참여자·회기 출석 시트
+  const exportExcel = () => {
+    if (!draft) return;
+    const months = ['3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '1', '2'];
+    const info: (string | number)[][] = [
+      ['프로그램명', draft.name], ['구분', draft.division], ['연도', draft.year],
+      ['운영기간', draft.operationPeriod], ['운영회기', draft.operationSessions],
+      ['강사', draft.instructor], ['강사 연락처', draft.instructorContact], ['강사비', draft.instructorFee],
+      ['예산', Number(draft.budget) || 0], ['메모', draft.memo], [],
+      ['월', '지출액'], ...months.map(m => [`${m}월`, Number(draft.monthlyExpenses?.[m]) || 0]),
+    ];
+    const dates = draft.sessionDates ?? [];
+    const mark = (id: string) => dates.map((_, i) => (draft.attendance?.[id]?.[i] ? 'O' : ''));
+    const people: (string | number)[][] = [
+      ['구분', '학년', '반', '번호', '이름', ...dates.map((d, i) => d || `${i + 1}회기`)],
+      ...participants.map(s => [isWelfare(s) ? '대상' : '일반', s.grade, s.cls, s.num, s.name, ...mark(s.id)]),
+      ...draft.adultParticipants.map(a => ['성인', '', '', '', a.role ? `${a.name}(${a.role})` : a.name, ...mark(a.id)]),
+    ];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(info), '기본정보');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(people), '참여자·출석');
+    XLSX.writeFile(wb, `프로그램_${(draft.name || '이름없음').replace(/[\\/:*?"<>|]/g, '_')}.xlsx`);
+  };
+
   const handleOpenStudent = (id: string) => setStudentOverlay({ id });
   const handleStudentOverlaySaved = (saved?: FullStudent) => {
     if (!saved) return;
@@ -404,7 +429,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
           <div style={{ display: 'flex', gap: 8 }}>
             <CopyThisButton onCopy={year => onCopyProgram([draft.id], year)} />
             <ActionButton variant="secondary" onClick={() => printSections(['program-basic-print', 'program-budget-council-print', 'program-participants-print'], `프로그램 - ${draft.name}`)}>프린터</ActionButton>
-            <ActionButton variant="primary">엑셀저장</ActionButton>
+            <ActionButton variant="primary" onClick={exportExcel}>엑셀저장</ActionButton>
           </div>
         </div>
 

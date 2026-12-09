@@ -1,4 +1,4 @@
-// 달력의 사례관리 학생 생일 표시 설정 (켜기/끄기, 형광펜 색). 이 PC(localStorage)에 저장한다
+// 달력의 지원 대상 학생 생일 표시 설정 (켜기/끄기, 형광펜 색). 이 PC(localStorage)에 저장한다
 export interface BirthdaySetting { show: boolean; color: string }
 
 // 6칸 × 4줄. 사용자가 고르는 구분색이라 테마 토큰을 쓰지 않는다

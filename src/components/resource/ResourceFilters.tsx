@@ -1,10 +1,8 @@
 import React, { useState } from 'react';
 import { TitleBar } from '../ui/TitleMark';
 import { currentSchoolYear, schoolYearRange } from '../../lib/schoolYear';
-import { Search } from 'lucide-react';
 import RangePicker from '../ui/RangePicker';
 import LabelBox from '../ui/LabelBox';
-import ActionButton from '../ui/ActionButton';
 import { CheckBtn, SearchInput } from '../search/SearchControls';
 import { RESOURCE_CATEGORIES, type ResourceCategoryId } from '../../constants/resource';
 import type { DateRange } from '../../types';
@@ -81,7 +79,6 @@ const ResourceFilters: React.FC<Props> = ({
             <option value="">학년도</option>
             {years.map(y => <option key={y} value={y}>{y}학년도</option>)}
           </select>
-          <ActionButton variant="primary"><Search size={12} /> 조회</ActionButton>
         </div>
       </div>
 

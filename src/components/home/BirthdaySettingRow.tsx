@@ -4,7 +4,7 @@ import ToggleSwitch from '../ui/ToggleSwitch';
 import { usePopover } from './GradePicker';
 import { BIRTHDAY_COLORS, loadBirthdaySetting, saveBirthdaySetting, type BirthdaySetting } from '../../lib/birthdaySetting';
 
-// 설정 화면: 사례관리 학생 생일을 달력에 보일지와 형광펜 색
+// 설정 화면: 지원 대상 학생 생일을 달력에 보일지와 형광펜 색
 // bare: 설정 카드의 한 줄에 넣을 때 왼쪽 제목·설명 없이 스위치와 색만
 export const BirthdaySettingRow: React.FC<{ bare?: boolean }> = ({ bare }) => {
   const [setting, setSetting] = useState(loadBirthdaySetting);
@@ -21,7 +21,7 @@ export const BirthdaySettingRow: React.FC<{ bare?: boolean }> = ({ bare }) => {
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, color: 'var(--text)' }}>
           <Cake size={14} color={setting.color} /> 생일을 캘린더에 표시
         </div>
-        <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>사례관리 중인 학생의 생일을 달력과 할 일 창에 보여 줍니다.</div>
+        <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>가구자격이 일반이 아니거나 사례관리 중인 학생의 생일을 달력과 할 일 창에 보여 줍니다.</div>
       </div>}
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
         <ToggleSwitch checked={setting.show} onChange={show => update({ show })} />
