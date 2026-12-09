@@ -399,7 +399,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
         <FieldRow label="자동로그인" hint="끄면 프로그램을 닫을 때 로그인이 풀립니다.">
           <ToggleSwitch showState checked={autoLogin} onChange={toggleAutoLogin} />
         </FieldRow>
-        <FieldRow label="생일 표시" hint="사례관리 학생의 생일을 달력과 할 일 창에 보여 줍니다.">
+        <FieldRow label="생일 표시" hint="지원 대상(일반 외)·사례관리 학생의 생일을 달력과 할 일 창에 보여 줍니다.">
           <BirthdaySettingRow bare />
         </FieldRow>
       </Card>
