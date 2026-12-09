@@ -95,7 +95,7 @@ export const TourOverlay: React.FC<{ navigate: (page: string) => void }> = ({ na
         {step.text.split(/(?<=\.)\s+/).map((line, i) => (
           <p key={i} style={{ fontSize: 12.5, lineHeight: 1.7, color: 'var(--text)', margin: 0 }}>{line}</p>
         ))}
-        <div style={{ marginTop: 12, paddingTop: 10, borderTop: '1px solid var(--border)', fontSize: 12, fontWeight: 600, color: 'var(--primary)', whiteSpace: 'nowrap' }}>
+        <div style={{ marginTop: 12, paddingTop: 10, borderTop: '1px solid var(--border)', fontSize: 11.5, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
           {last ? '화면 아무 곳이나 누르면 안내가 끝나요' : '화면 아무 곳이나 누르거나 → · 스페이스바로 넘겨요 (← 이전)'}
         </div>
       </div>}
