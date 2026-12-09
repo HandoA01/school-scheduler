@@ -34,6 +34,10 @@ export const TOUR_STEPS: TourStep[] = [
     text: '+ 로 새 프로그램을 만들어요. 프로그램을 꾹 눌러 끌면 순서를 바꾸거나 다른 구분으로 옮길 수 있어요. 누르면 참여 학생·출석·예산을 기록하는 화면이 열려요.' },
   { page: 'resources-link', target: '[data-tour="resource-add"]', title: '자원연계',
     text: '학생에게 연결한 금전·물품·기관 지원을 추가해요. 목록의 행을 누르면 고칠 수 있어요.' },
+  { page: 'resources-region-pool', target: '[data-tour="region-pool-actions"]', title: '[공유] 지역자원 풀',
+    text: '같은 지역 선생님들이 함께 보고 함께 고치는 기관·사업 목록이에요. 여기서 추가·수정·삭제하면 같은 지역 모든 선생님 화면에 바로 반영돼요. 표에는 처음 입력한 사람과 마지막으로 고친 사람 이름이 남아요.' },
+  { page: 'resources-region-pool', target: '[data-tour="region-pool-trash"]', title: '지운 자원 되살리기',
+    text: '지운 자원은 휴지통에 30일 동안 남아요. 같은 지역 선생님 누구나 휴지통에서 다시 살릴 수 있어요.' },
   { page: 'stats-council', target: '[data-tour="council-form"]', title: '협의회',
     text: '여기에 바로 회의록을 입력하고 저장해요. 왼쪽 목록에서 기록을 누르면 불러와서 고칠 수 있어요.' },
 
