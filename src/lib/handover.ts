@@ -105,11 +105,11 @@ export async function getMyPendingHandover(fromUid: string): Promise<HandoverRec
   return { id: d.id, ...(d.data() as Omit<HandoverRecord, 'id'>) };
 }
 
-// 받는 사람: 같은 학교의 인계 대기 목록 조회.
+// 받는 사람: 같은 학교의 인계 대기 목록 조회. 예정일 전인 예약 요청도 미리 보이게 함께 가져온다(받기는 예정일부터).
 // 동명 학교가 다른 지역에도 있을 수 있어, 양쪽 다 지역 정보가 있는 경우에만 지역까지 일치해야 통과시킨다.
 // (지역 정보가 없는 예전 기록은 판단 근거가 없으므로 그대로 통과)
 export async function listClaimableHandovers(school: string, region: string): Promise<HandoverRecord[]> {
-  const q = query(collection(db, 'handovers'), where('status', '==', 'pending_claim'), where('fromSchool', '==', school));
+  const q = query(collection(db, 'handovers'), where('status', 'in', ['scheduled', 'pending_claim']), where('fromSchool', '==', school));
   const snap = await getDocs(q);
   return snap.docs
     .map(d => ({ id: d.id, ...(d.data() as Omit<HandoverRecord, 'id'>) }))
@@ -131,9 +131,9 @@ export async function listPendingApprovals(): Promise<HandoverRecord[]> {
   return snap.docs.map(d => ({ id: d.id, ...(d.data() as Omit<HandoverRecord, 'id'>) }));
 }
 
-// 어드민 전용: 아직 아무도 안 받아간 요청 전체 조회 (학교 필터 없음)
+// 어드민 전용: 아직 아무도 안 받아간 요청 전체 조회 (예정일 전인 예약 요청 포함, 학교 필터 없음)
 export async function listAllPendingClaims(): Promise<HandoverRecord[]> {
-  const q = query(collection(db, 'handovers'), where('status', '==', 'pending_claim'));
+  const q = query(collection(db, 'handovers'), where('status', 'in', ['scheduled', 'pending_claim']));
   const snap = await getDocs(q);
   return snap.docs.map(d => ({ id: d.id, ...(d.data() as Omit<HandoverRecord, 'id'>) }));
 }

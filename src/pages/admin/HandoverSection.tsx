@@ -28,7 +28,7 @@ const HandoverSection: React.FC<Props> = ({
       <div style={{ display: 'flex', gap: 20, alignItems: 'flex-start' }}>
         <div style={{ ...s.sectionCard, flex: '1 1 0%', minWidth: 0 }}>
           <div style={s.sectionTitle}>받는 사람 대기 중</div>
-          <div style={s.sectionDesc}>아직 아무도 받기를 누르지 않은 요청입니다. 어드민이 할 수 있는 작업은 없습니다.</div>
+          <div style={s.sectionDesc}>아직 아무도 받기를 누르지 않은 요청입니다. 예정일 전인 요청은 예정일이 되면 받는 사람에게 보입니다. 어드민이 할 수 있는 작업은 없습니다.</div>
           {pendingClaims.length === 0 ? (
             <div style={s.empty}>대기 중인 요청이 없어요</div>
           ) : (
@@ -39,7 +39,9 @@ const HandoverSection: React.FC<Props> = ({
                     <strong>{h.fromName}</strong> ({h.fromSchool}) · {dateOnly(h.createdAt)} · <span style={s.badgeGray}>{h.reason}</span>
                     {h.successorName && <> · 후임자: {h.successorName}</>}
                   </span>
-                  <span style={{ fontSize: 10, color: '#868e96' }}>아직 받는 사람이 선택되지 않았습니다.</span>
+                  <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>
+                    {h.status === 'scheduled' ? `${dateOnly(h.scheduledAt)} 예정 — 그 전까지는 보내는 분이 데이터를 계속 사용합니다.` : '아직 받는 사람이 선택되지 않았습니다.'}
+                  </span>
                 </div>
               ))}
             </div>
