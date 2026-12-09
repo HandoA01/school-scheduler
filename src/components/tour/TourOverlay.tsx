@@ -62,7 +62,7 @@ export const TourOverlay: React.FC<{ navigate: (page: string) => void }> = ({ na
   const next = () => (last ? stop() : go(index + 1));
 
   // 설명 창은 비추는 칸 바로 옆에 둔다(눈이 멀리 오가지 않게). 아래에 자리가 없으면 위에,
-  // 대상이 화면만큼 커서 위아래 둘 다 없으면 대상 안쪽 아래에. 버튼을 쫓아다니지 않도록 화면 아무 곳이나 눌러도 넘어간다
+  // 대상이 화면만큼 커서 위아래 둘 다 없으면 대상 안쪽 아래에. 넘기는 버튼은 두지 않고 화면 아무 곳이나 누르거나 키보드로 넘긴다
   const vw = window.innerWidth, vh = window.innerHeight;
   const below = rect ? rect.bottom + 200 < vh : true;
   const above = rect ? rect.top > 200 : false;
@@ -90,19 +90,17 @@ export const TourOverlay: React.FC<{ navigate: (page: string) => void }> = ({ na
           <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{index + 1} / {TOUR_STEPS.length}</span>
         </div>
         <p style={{ fontSize: 12.5, lineHeight: 1.7, color: 'var(--text)', margin: 0 }}>{step.text}</p>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 14 }}>
-          <button type="button" onClick={stop} style={linkBtn}>안내 끝내기</button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 12 }}>
+          <span style={{ fontSize: 10.5, color: 'var(--text-muted)' }}>
+            {last ? '화면 아무 곳이나 누르면 안내가 끝나요' : '화면 아무 곳이나 누르거나 → · 스페이스바로 넘겨요 (← 이전)'}
+          </span>
           <span style={{ flex: 1 }} />
-          {index > 0 && <button type="button" onClick={() => go(index - 1)} style={secondaryBtn}>이전</button>}
-          <button type="button" onClick={next} style={primaryBtn}>{last ? '시작하기' : '다음'}</button>
+          <button type="button" onClick={stop} style={linkBtn}>안내 끝내기</button>
         </div>
-        <p style={{ fontSize: 10.5, color: 'var(--text-muted)', margin: '10px 0 0' }}>화면 아무 곳이나 누르거나 → 키를 눌러도 넘어가요</p>
       </div>}
     </div>
   );
 };
 
 const baseBtn: React.CSSProperties = { fontSize: 12, fontWeight: 700, padding: '6px 14px', borderRadius: 'var(--r-8)', cursor: 'pointer', fontFamily: 'inherit' };
-const primaryBtn: React.CSSProperties = { ...baseBtn, background: 'var(--primary)', color: 'var(--on-primary)', border: '1px solid var(--primary)' };
-const secondaryBtn: React.CSSProperties = { ...baseBtn, background: 'var(--surface)', color: 'var(--text)', border: '1px solid var(--border)' };
 const linkBtn: React.CSSProperties = { ...baseBtn, background: 'none', border: 'none', color: 'var(--text-muted)', fontWeight: 500, padding: '6px 0' };
