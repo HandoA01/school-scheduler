@@ -104,12 +104,12 @@ const ProgramSidebar: React.FC<ProgramSidebarProps> = ({
                       display: 'flex', alignItems: 'center', gap: 6, padding: '5px 12px 5px 38px', fontSize: 11,
                       cursor: draggedId === prog.id ? 'grabbing' : 'pointer',
                       color: selectedId === prog.id ? 'var(--primary)' : 'var(--text-muted)',
-                      background: selectedId === prog.id ? '#dce8ff' : 'transparent',
+                      background: selectedId === prog.id ? 'var(--primary-tint)' : 'transparent',
                       fontWeight: selectedId === prog.id ? 600 : 400,
                       opacity: draggedId === prog.id ? 0.4 : 1,
                       borderTop: dragOverId === prog.id && draggedId !== prog.id ? '2px solid var(--primary)' : '2px solid transparent',
                     }}
-                    onMouseEnter={e => { if (selectedId !== prog.id) (e.currentTarget as HTMLDivElement).style.background = bright ? 'var(--surface-2)' : '#e8edf5'; }}
+                    onMouseEnter={e => { if (selectedId !== prog.id) (e.currentTarget as HTMLDivElement).style.background = 'var(--surface-2)'; }}
                     onMouseLeave={e => { if (selectedId !== prog.id) (e.currentTarget as HTMLDivElement).style.background = 'transparent'; }}>
                     {!bright && <span style={{ color: 'var(--text-light)', fontSize: 10 }}>–</span>}
                     <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{prog.name}</span>
