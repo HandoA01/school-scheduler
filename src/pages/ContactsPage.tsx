@@ -10,6 +10,7 @@ import type { UserProfile } from '../types';
 import type { ResourceRecord } from '../constants/resource';
 import childCentersRaw from '../data/childCenters.json';
 import youthCentersRaw from '../data/youthCounselingCenters.json';
+import Select from '../components/ui/Select';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -278,17 +279,13 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
         </button>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <span style={{ fontSize: 13, color: 'var(--text-muted)', flexShrink: 0 }}>기관유형</span>
-          <select style={{ ...inp, width: 140 }} value={typeFilter} onChange={e => changeFilter(() => setTypeFilter(e.target.value))}>
-            <option value="">전체</option>
-            {ALL_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
-          </select>
+          <Select style={{ width: 140 }} value={typeFilter} onChange={v => changeFilter(() => setTypeFilter(v))}
+            options={[{ value: '', label: '전체' }, ...ALL_TYPES.map(t => ({ value: t as string, label: t }))]} />
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <span style={{ fontSize: 13, color: 'var(--text-muted)', flexShrink: 0 }}>지역</span>
-          <select style={{ ...inp, width: 140 }} value={sidoFilter} onChange={e => changeFilter(() => setSidoFilter(e.target.value))}>
-            <option value="">전체</option>
-            {sidos.map(s => <option key={s} value={s}>{s}</option>)}
-          </select>
+          <Select style={{ width: 140 }} value={sidoFilter} onChange={v => changeFilter(() => setSidoFilter(v))}
+            options={[{ value: '', label: '전체' }, ...sidos.map(s => ({ value: s, label: s }))]} />
         </div>
       </div>
 

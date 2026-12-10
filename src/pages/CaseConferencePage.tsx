@@ -10,6 +10,7 @@ import StudentSearchAdd from '../components/student/StudentSearchAdd';
 import { CaseConfFormCard, ParticipantPanel, type ParticipantStudentRef } from './studentDetail/CaseConfSection';
 import { cardS, statTh, statTd, listTh, listTd, inputS, BlueBar } from './councilPage/common';
 import type { CaseConferenceRecord, Student } from '../types';
+import Select from '../components/ui/Select';
 
 // 통계·조회 > 사례 협의회. 학생상세 사례회의 탭에서 입력한 기록(caseconference.json)을 학년도별로 모아 보고 찾는다.
 // 연수는 연수·워크샵 몫이라 여기서는 교내·통합 사례회의와 슈퍼비전만 다룬다.
@@ -112,9 +113,7 @@ const CaseConferencePage: React.FC = () => {
               <button type="button" style={chip(months.length === 0)} onClick={() => setMonths([])}>전체</button>
               {MONTHS.map(m => <button key={m} type="button" style={chip(months.includes(m))} onClick={() => setMonths(p => toggle(p, m))}>{m}월</button>)}
             </div>
-            <select value={year} onChange={e => setYear(+e.target.value)} style={{ ...inputS, width: 'auto', cursor: 'pointer' }}>
-              {yearOptions.map(y => <option key={y} value={y}>{y}학년도</option>)}
-            </select>
+            <Select value={year} onChange={setYear} style={{ width: 'auto' }} options={yearOptions.map(y => ({ value: y, label: `${y}학년도` }))} />
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <span style={rowLabel}>구분</span>

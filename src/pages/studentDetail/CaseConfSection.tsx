@@ -6,6 +6,7 @@ import StudentSearchAdd from '../../components/student/StudentSearchAdd';
 import type { CaseConferenceRecord } from '../../types';
 import type { FullStudent } from './common';
 import { cardS, CardTitle, thL, tdL, inputS } from './common';
+import UiSelect from '../../components/ui/Select';
 
 export interface ParticipantStudentRef { id: string; name: string; grade: string; cls: string }
 
@@ -55,11 +56,8 @@ const Label: React.FC<{ children: React.ReactNode; sub?: string }> = ({ children
 );
 
 const Select: React.FC<{ value: string; onChange: (v: string) => void; options: readonly string[]; placeholder?: string; disabled?: boolean }> = ({ value, onChange, options, placeholder, disabled }) => (
-  <select value={value} disabled={disabled} onChange={e => onChange(e.target.value)}
-    style={{ ...boxS, cursor: disabled ? 'default' : 'pointer', textAlign: 'right', fontWeight: 600 }}>
-    {placeholder && <option value="">{placeholder}</option>}
-    {options.map(o => <option key={o}>{o}</option>)}
-  </select>
+  <UiSelect value={value} disabled={disabled} onChange={onChange} style={{ fontWeight: 600 }}
+    options={[...(placeholder ? [{ value: '', label: placeholder }] : []), ...options.map(o => ({ value: o, label: o }))]} />
 );
 
 // 관련학생은 학생 세부정보에서 자동으로 채워지므로 직접 고치지 않고 보여주기만 한다

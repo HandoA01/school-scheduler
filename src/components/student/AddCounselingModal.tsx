@@ -16,6 +16,7 @@ import { loadTeacherRoster } from '../../lib/teacherRoster';
 import { loadStaffRoster, staffOptions } from '../../lib/staffRoster';
 import { currentSchoolYear } from '../../lib/schoolYear';
 import type { StaffEntry, TeacherRosterEntry } from '../../types';
+import Select from '../ui/Select';
 
 interface Props {
   onClose: () => void;
@@ -302,11 +303,6 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
     borderRadius: 8, fontSize: 12, fontFamily: 'inherit', outline: 'none',
     background: 'var(--surface)', boxSizing: 'border-box' as const,
   };
-  const selS: React.CSSProperties = {
-    ...iS, appearance: 'none' as const,
-    backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")`,
-    backgroundRepeat: 'no-repeat', backgroundPosition: 'right 10px center', paddingRight: 28,
-  };
   const lS: React.CSSProperties = { fontSize: 12, fontWeight: 600, color: 'var(--gray-700)', marginBottom: 6, display: 'block' };
 
   // 다른 기록을 "보는 중"일 때는 화면에 보이는 게 내가 쓰던 초안이 아니라 savedForm에 따로 보관돼 있음
@@ -391,12 +387,8 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
               <div>
                 <label style={lS}>교시</label>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <select value={form.period} onChange={e => changePeriod(e.target.value)}
-                    style={{ ...selS, flex: periodCustom ? '0 0 150px' : '1 1 auto' }}>
-                    <option value="" />
-                    {PERIOD_OPTIONS.map(p => <option key={p}>{p}</option>)}
-                    <option>{PERIOD_CUSTOM}</option>
-                  </select>
+                  <Select value={form.period} onChange={changePeriod} style={{ flex: periodCustom ? '0 0 150px' : '1 1 auto' }}
+                    options={[{ value: '', label: '선택' }, ...PERIOD_OPTIONS.map(p => ({ value: p as string, label: p })), { value: PERIOD_CUSTOM, label: PERIOD_CUSTOM }]} />
 
                   {/* 직접입력일 때만 시간 입력 노출 */}
                   {periodCustom && (
@@ -438,24 +430,18 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16, alignItems: 'start' }}>
               <div>
                 <label style={lS}>상담유형</label>
-                <select value={form.counselingType} onChange={e => changeCounselingType(e.target.value)} style={selS}>
-                  <option value="" />
-                  {COUNSELING_TYPE_OPTIONS.map(t => <option key={t}>{t}</option>)}
-                </select>
+                <Select value={form.counselingType} onChange={changeCounselingType}
+                  options={[{ value: '', label: '선택' }, ...COUNSELING_TYPE_OPTIONS.map(t => ({ value: t as string, label: t }))]} />
                 {/* 서비스연계일 때만 구분내용 노출 */}
                 {form.counselingType === TYPE_DETAIL_PARENT && (
-                  <select value={form.typeDetail} onChange={e => set('typeDetail', e.target.value)}
-                    style={{ ...selS, width: '75%', marginTop: 8, marginLeft: '25%' }}>
-                    <option value="" />
-                    {COUNSELING_TYPE_DETAIL_OPTIONS.map(t => <option key={t}>{t}</option>)}
-                  </select>
+                  <Select value={form.typeDetail} onChange={v => set('typeDetail', v)} style={{ width: '75%', marginTop: 8, marginLeft: '25%' }}
+                    options={[{ value: '', label: '선택' }, ...COUNSELING_TYPE_DETAIL_OPTIONS.map(t => ({ value: t as string, label: t }))]} />
                 )}
               </div>
               <div>
                 <label style={lS}>상담방법</label>
-                <select value={form.method} onChange={e => set('method', e.target.value)} style={selS}>
-                  <option value="" /><option>대면</option><option>전화</option><option>교내메신저</option><option>카카오톡</option><option>E-mail</option><option>화상</option>
-                </select>
+                <Select value={form.method} onChange={v => set('method', v)}
+                  options={['', '대면', '전화', '교내메신저', '카카오톡', 'E-mail', '화상'].map(o => ({ value: o, label: o || '선택' }))} />
               </div>
             </div>
 

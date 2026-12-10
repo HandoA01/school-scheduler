@@ -18,6 +18,7 @@ import ActionButton from '../../components/ui/ActionButton';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import ImportPreviewModal from '../../components/student/ImportPreviewModal';
 import { useStudentImport } from '../../hooks/useStudentImport';
+import Select from '../../components/ui/Select';
 
 // 컬러 디자인 전용 학생관리 화면 (레퍼런스 1번: 왼쪽 목록 + 오른쪽 프로필).
 // 데이터는 읽기만 한다. 수정·추가는 기존 학생세부정보 화면(StudentDetail)을 그대로 띄우고,
@@ -48,10 +49,7 @@ const card: React.CSSProperties = {
 const pill = (cat: string, text: string, key?: React.Key) => (
   <span key={key} style={{ padding: '2px 9px', borderRadius: 999, fontSize: 10, fontWeight: 600, whiteSpace: 'nowrap', background: `var(--${cat}-bg)`, color: `var(--${cat}-fg)` }}>{text}</span>
 );
-const selectS: React.CSSProperties = {
-  height: 30, padding: '0 8px', border: '1px solid var(--border)', borderRadius: 6,
-  background: 'var(--surface)', color: 'var(--text)', fontSize: 12, fontFamily: 'inherit',
-};
+const selW: React.CSSProperties = { width: 'auto', minWidth: 90 }; // 필터 드롭다운 너비 (모양은 ui/Select)
 
 const fmtDate = (d: string) => (d || '').slice(0, 10).replace(/-/g, '.');
 const curGradeOf = (s: FullStudent) => s.currentGrade ?? (Number(s.grade) || 1);
@@ -224,11 +222,11 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
           <input value={query} onChange={e => setQuery(e.target.value)} placeholder="학생 이름 또는 연락처를 입력하세요."
             style={{ flex: 1, minWidth: 0, border: 'none', background: 'transparent', fontSize: 12, color: 'var(--text)' }} />
         </div>
-        <Labeled label="학년"><select value={grade} onChange={e => { setGrade(e.target.value); setCls(''); }} style={selectS}><option value="">전체</option>{grades.map(g => <option key={g} value={g}>{g}학년</option>)}</select></Labeled>
-        <Labeled label="반"><select value={cls} onChange={e => setCls(e.target.value)} style={selectS}><option value="">전체</option>{classes.map(c => <option key={c} value={c}>{c}반</option>)}</select></Labeled>
-        <Labeled label="성별"><select value={gender} onChange={e => setGender(e.target.value)} style={selectS}><option value="">전체</option><option value="남">남</option><option value="여">여</option></select></Labeled>
-        <Labeled label="지원구분"><select value={support} onChange={e => setSupport(e.target.value as typeof support)} style={selectS}><option value="">전체</option><option value="priority">우선지원</option><option value="general">일반</option></select></Labeled>
-        <Labeled label="재학상태"><select value={enroll} onChange={e => setEnroll(e.target.value as EnrollFilter)} style={selectS}><option value="enrolled">재학</option><option value="transfer">전학·유예</option><option value="graduated">졸업</option><option value="all">전체</option></select></Labeled>
+        <Labeled label="학년"><Select value={grade} onChange={v => { setGrade(v); setCls(''); }} style={selW} options={[{ value: '', label: '전체' }, ...grades.map(g => ({ value: String(g), label: `${g}학년` }))]} /></Labeled>
+        <Labeled label="반"><Select value={cls} onChange={setCls} style={selW} options={[{ value: '', label: '전체' }, ...classes.map(c => ({ value: String(c), label: `${c}반` }))]} /></Labeled>
+        <Labeled label="성별"><Select value={gender} onChange={setGender} style={selW} options={[{ value: '', label: '전체' }, { value: '남', label: '남' }, { value: '여', label: '여' }]} /></Labeled>
+        <Labeled label="지원구분"><Select value={support} onChange={setSupport} style={selW} options={[{ value: '' as typeof support, label: '전체' }, { value: 'priority' as typeof support, label: '우선지원' }, { value: 'general' as typeof support, label: '일반' }]} /></Labeled>
+        <Labeled label="재학상태"><Select<EnrollFilter> value={enroll} onChange={setEnroll} style={selW} options={[{ value: 'enrolled', label: '재학' }, { value: 'transfer', label: '전학·유예' }, { value: 'graduated', label: '졸업' }, { value: 'all', label: '전체' }]} /></Labeled>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(360px, 5fr) 7fr', gap: 12, alignItems: 'start', marginTop: 12 }}>

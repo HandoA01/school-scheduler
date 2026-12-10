@@ -10,6 +10,7 @@ import {
   ASSESS_AFTER_SCHOOL_OPTIONS, ASSESS_HOME_ALONE_COMPANION_OPTIONS,
   FAMILY_NEEDS_OPTIONS, INITIAL_RESULT_ACTION_OPTIONS,
 } from '../../../constants/homeVisit';
+import Select from '../../ui/Select';
 
 export type HomeVisitForm = typeof EMPTY_HOME_VISIT_FORM;
 
@@ -30,7 +31,6 @@ export const taS: React.CSSProperties = { ...iS, padding: '4px 10px', fontSize: 
 export const grayInputStyle: React.CSSProperties = { background: 'var(--surface-2)', border: '1.5px solid var(--border)' };
 
 // 학생 상세정보(사정 섹션)와 동일한 하늘색 알약 드롭다운 스타일
-export const pillSelectS: React.CSSProperties = { padding: '4px 10px', fontSize: 9.5, fontWeight: 600, border: 'none', borderRadius: 8, background: 'var(--primary-tint)', color: 'var(--primary)', cursor: 'pointer', fontFamily: 'inherit', outline: 'none' };
 
 export const chipStyle = (active: boolean, danger: boolean): React.CSSProperties => ({
   padding: '5px 10px', borderRadius: 14, fontSize: 10.5, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit',
@@ -297,25 +297,19 @@ export const AfterSchoolSection: React.FC<SectionProps> = ({ form, set }) => (
       <div style={{ flex: 2, minWidth: 0, display: 'flex', gap: 16 }}>
         <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ fontSize: 9, color: 'var(--text-muted)', flexShrink: 0, whiteSpace: 'nowrap' }}>주 이용기관(1순위)</span>
-          <select value={form.afterSchoolPrimary ?? ''} onChange={e => set('afterSchoolPrimary', e.target.value)} style={{ ...pillSelectS, flex: 1, minWidth: 0 }}>
-            <option value="">선택</option>
-            {ASSESS_AFTER_SCHOOL_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
-          </select>
+          <Select variant="pill" value={form.afterSchoolPrimary ?? ''} onChange={v => set('afterSchoolPrimary', v)} style={{ flex: 1, minWidth: 0 }}
+            options={[{ value: '', label: '선택' }, ...ASSESS_AFTER_SCHOOL_OPTIONS.map(o => ({ value: o as string, label: o }))]} />
         </div>
         <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ fontSize: 9, color: 'var(--text-muted)', flexShrink: 0, whiteSpace: 'nowrap' }}>주 이용기관(2순위)</span>
-          <select value={form.afterSchoolSecondary ?? ''} onChange={e => set('afterSchoolSecondary', e.target.value)} style={{ ...pillSelectS, flex: 1, minWidth: 0 }}>
-            <option value="">선택</option>
-            {ASSESS_AFTER_SCHOOL_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
-          </select>
+          <Select variant="pill" value={form.afterSchoolSecondary ?? ''} onChange={v => set('afterSchoolSecondary', v)} style={{ flex: 1, minWidth: 0 }}
+            options={[{ value: '', label: '선택' }, ...ASSESS_AFTER_SCHOOL_OPTIONS.map(o => ({ value: o as string, label: o }))]} />
         </div>
       </div>
       <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
         <span style={{ fontSize: 9, color: 'var(--text-muted)', flexShrink: 0, whiteSpace: 'nowrap' }}>자택 체류시 동반자</span>
-        <select value={form.homeAloneCompanion ?? ''} onChange={e => set('homeAloneCompanion', e.target.value)} style={{ ...pillSelectS, flex: 1, minWidth: 0 }}>
-          <option value="">선택</option>
-          {ASSESS_HOME_ALONE_COMPANION_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
-        </select>
+        <Select variant="pill" value={form.homeAloneCompanion ?? ''} onChange={v => set('homeAloneCompanion', v)} style={{ flex: 1, minWidth: 0 }}
+          options={[{ value: '', label: '선택' }, ...ASSESS_HOME_ALONE_COMPANION_OPTIONS.map(o => ({ value: o as string, label: o }))]} />
       </div>
     </div>
   </div>
@@ -355,18 +349,13 @@ export const MealSection: React.FC<SectionProps> = ({ form, set }) => (
           <div key={key} style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span style={{ fontSize: 9, color: 'var(--text-muted)', width: 52, flexShrink: 0 }}>{label}</span>
-              <select value={value} onChange={e => { set(key, e.target.value); set(menuKey, ''); }} style={{ ...pillSelectS, flex: 1, minWidth: 0 }}>
-                <option value="">선택</option>
-                {ASSESS_MEAL_METHOD_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
-              </select>
+              <Select variant="pill" value={value} onChange={v => { set(key, v); set(menuKey, ''); }} style={{ flex: 1, minWidth: 0 }}
+                options={[{ value: '', label: '선택' }, ...ASSESS_MEAL_METHOD_OPTIONS.map(o => ({ value: o as string, label: o }))]} />
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span style={{ fontSize: 9, color: 'var(--text-muted)', width: 52, flexShrink: 0 }}>{idx === 0 ? '메뉴형태' : ''}</span>
-              <select value={menuValue} onChange={e => set(menuKey, e.target.value)} disabled={menuOptions.length === 0}
-                style={{ ...pillSelectS, flex: 1, minWidth: 0, opacity: menuOptions.length === 0 ? 0.5 : 1 }}>
-                <option value="">선택</option>
-                {menuOptions.map(o => <option key={o} value={o}>{o}</option>)}
-              </select>
+              <Select variant="pill" value={menuValue} onChange={v => set(menuKey, v)} disabled={menuOptions.length === 0} style={{ flex: 1, minWidth: 0 }}
+                options={[{ value: '', label: '선택' }, ...menuOptions.map(o => ({ value: o as string, label: o }))]} />
             </div>
           </div>
         );

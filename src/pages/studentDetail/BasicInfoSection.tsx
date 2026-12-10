@@ -11,6 +11,7 @@ import {
   CardTitle, CardEditButton, useEditNudge, UpdatedBadge, Tooltip, HoverTip, SiblingPicker, CheckCell, WelfareServicePicker, SubTabBar, ProfilePhoto, MealResolutionFields,
   type FullStudent, type WelfareServiceCategoryGroup,
 } from './common';
+import Select from '../../components/ui/Select';
 
 // ─── 기본정보 탭 전용 스타일 ───────────────────────────────────────────────────
 
@@ -175,16 +176,9 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
         <div style={{ display: 'flex', borderRadius: 999, overflow: 'hidden', border: '1px solid var(--border)', minWidth: 260 }}>
           <div style={{ position: 'relative' }}>
             <ChevronDown size={12} style={{ position: 'absolute', left: 8, top: '50%', transform: 'translateY(-50%)', color: roleMeta.color, pointerEvents: 'none' }} />
-            <select value={ROLE_META[gd.role] ? gd.role : ''}
-              onChange={e => roleNow(e.target.value as GradeInfo['role'])}
-              style={{
-                WebkitAppearance: 'none', MozAppearance: 'none', appearance: 'none',
-                border: 'none', outline: 'none', padding: '3px 20px 3px 26px', minWidth: 130,
-                fontSize: 9, fontWeight: 700, textAlign: 'center', fontFamily: 'inherit', cursor: 'pointer',
-                background: roleMeta.bg, color: roleMeta.color,
-              }}>
-              {ROLE_DROPDOWN_OPTIONS.map(v => <option key={v} value={v} style={{ background: 'var(--surface)', color: 'var(--text)' }}>{ROLE_META[v].label}</option>)}
-            </select>
+            <Select<GradeInfo['role'] | ''> variant="pill" value={ROLE_META[gd.role] ? gd.role : ''} onChange={v => roleNow(v as GradeInfo['role'])}
+              style={{ padding: '3px 20px 3px 26px', minWidth: 130, fontSize: 9, fontWeight: 700, background: roleMeta.bg, color: roleMeta.color }}
+              options={ROLE_DROPDOWN_OPTIONS.map(v => ({ value: v, label: ROLE_META[v].label }))} />
           </div>
           <div style={{ flex: 1, background: 'var(--surface)' }} />
         </div>
@@ -204,10 +198,8 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
                     {isNew && (
                       <>
                         <Req />
-                        <select value={cur.currentGrade ?? 1} onChange={e => handleGradeChange(Number(e.target.value))}
-                          style={{ ...inputS, fontSize: 10, width: 62, padding: '3px 4px' }}>
-                          {Array.from({ length: gradeCount }, (_, i) => i + 1).map(n => <option key={n} value={n}>{n}학년</option>)}
-                        </select>
+                        <Select variant="sm" value={cur.currentGrade ?? 1} onChange={handleGradeChange} style={{ width: 62 }}
+                          options={Array.from({ length: gradeCount }, (_, i) => i + 1).map(n => ({ value: n, label: `${n}학년` }))} />
                       </>
                     )}
                   </>
@@ -215,11 +207,10 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
                   <span style={{ fontSize: 17, fontWeight: 800 }}>{cur.name}</span>
                 )}
                 {editMode ? (
-                  <select value={ENROLL_STATUS_META[curEnrollStatus] ? curEnrollStatus : '재학'}
-                    onChange={e => { const v = e.target.value as typeof curEnrollStatus; setField('enrollStatus', v); setField('enrolled', v === '재학'); }}
-                    style={{ padding: '2px 6px', borderRadius: 6, fontSize: 9, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', border: `1px solid ${enrollMeta.color}`, background: enrollMeta.bg, color: enrollMeta.color }}>
-                    {(['재학', '전학', '유예', '졸업'] as const).map(s => <option key={s} value={s}>{s}</option>)}
-                  </select>
+                  <Select variant="pill" value={ENROLL_STATUS_META[curEnrollStatus] ? curEnrollStatus : '재학'}
+                    onChange={v => { setField('enrollStatus', v); setField('enrolled', v === '재학'); }}
+                    style={{ padding: '2px 6px', fontSize: 9, fontWeight: 700, border: `1px solid ${enrollMeta.color}`, background: enrollMeta.bg, color: enrollMeta.color }}
+                    options={(['재학', '전학', '유예', '졸업'] as const).map(s => ({ value: s as typeof curEnrollStatus, label: s }))} />
                 ) : (
                   <span style={{ padding: '2px 9px', borderRadius: 6, fontSize: 9, fontWeight: 700, background: enrollMeta.bg, color: enrollMeta.color }}>{curEnrollStatus}</span>
                 )}
@@ -227,11 +218,8 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
               {editMode ? (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
                   <Req />
-                  <select value={cur.gender ?? '남'} onChange={e => setField('gender', e.target.value as FullStudent['gender'])}
-                    style={{ ...inputS, padding: '2px 4px', fontSize: 9, width: 48 }}>
-                    <option value="남">남</option>
-                    <option value="여">여</option>
-                  </select>
+                  <Select variant="sm" value={cur.gender ?? '남'} onChange={v => setField('gender', v)} style={{ width: 48 }}
+                    options={[{ value: '남' as FullStudent['gender'], label: '남' }, { value: '여' as FullStudent['gender'], label: '여' }]} />
                   <input value={cur.birthDate ?? ''} onChange={e => setField('birthDate', formatBirthDate(e.target.value))} placeholder="생년월일(0000-00-00)"
                     style={{ ...inputS, padding: '2px 6px', fontSize: 9, width: 108 }} maxLength={10} />
                 </div>
