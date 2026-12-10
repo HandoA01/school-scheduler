@@ -28,6 +28,7 @@
 | `FieldRow` / `fieldInput` | 왼쪽 라벨 + 오른쪽 입력 한 줄 / 입력·선택칸 모양 |
 | `Select` | 드롭다운. 펼친 항목 높이 약 36px (기본 select는 항목 높이를 못 바꿔서 직접 그림, #473). `style={fieldInput}`으로 닫힌 칸 모양을 맞춘다 |
 | `Tabs` | 페이지 안 박스형 큰 탭 |
+| `Table` / `Th` / `Td` / `Tr` / `EmptyRow` / `Pager` | 목록 표 (컬러 학생현황 표 기준, #507): 머리칸 11px(`--fs-10`) 굵게·회색 바탕, 칸 12px(`--fs-11`), 가로줄만, 가운데 정렬. `Tr`은 `onClick`이면 손가락 커서, `selected`면 연한 바탕. 칸 모양은 `style`로 덮어쓴다 |
 | `Badge` | 상태 배지 `tone`(success·info·neutral·warning·danger) 또는 지원 영역 배지 `cat` |
 | `ToggleSwitch` | 켜고 끄기. `showState`면 옆에 '사용 / 사용 안 함' |
 | `ActionButton` | 버튼 (primary·secondary·danger·warning) |

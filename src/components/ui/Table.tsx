@@ -1,0 +1,52 @@
+import React from 'react';
+
+// 목록 표 (컬러 디자인 학생현황 표 기준, #507).
+// 머리칸 11px 굵게·회색 바탕, 칸 12px, 가로줄만, 가운데 정렬, 줄바꿈 없음.
+// 칸마다 다른 모양(왼쪽 정렬, 굵게 등)은 style로 덮어쓴다. 너비·colSpan 같은 속성도 그대로 넘긴다.
+//   <Table>
+//     <thead><tr><Th>이름</Th>…</tr></thead>
+//     <tbody><Tr selected={…} onClick={…}><Td>…</Td></Tr><EmptyRow colSpan={7}>없습니다.</EmptyRow></tbody>
+//   </Table>
+//   <Pager page={page} pageCount={n} onChange={setPage} />
+
+export const thStyle: React.CSSProperties = {
+  padding: 'var(--sp-8) var(--sp-6)', fontSize: 'var(--fs-10)', fontWeight: 600, color: 'var(--text)',
+  background: 'var(--surface-th)', borderBottom: '1px solid var(--border)', textAlign: 'center', whiteSpace: 'nowrap',
+};
+export const tdStyle: React.CSSProperties = {
+  padding: 'var(--sp-8) var(--sp-6)', fontSize: 'var(--fs-11)', color: 'var(--text)',
+  borderBottom: '1px solid var(--border)', textAlign: 'center', whiteSpace: 'nowrap',
+};
+
+export const Table: React.FC<{ fixed?: boolean; children: React.ReactNode }> = ({ fixed, children }) => (
+  <div style={{ overflowX: 'auto' }}>
+    <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: fixed ? 'fixed' : undefined }}>{children}</table>
+  </div>
+);
+
+export const Th: React.FC<React.ThHTMLAttributes<HTMLTableCellElement>> = ({ style, ...p }) => <th style={{ ...thStyle, ...style }} {...p} />;
+export const Td: React.FC<React.TdHTMLAttributes<HTMLTableCellElement>> = ({ style, ...p }) => <td style={{ ...tdStyle, ...style }} {...p} />;
+
+// 누를 수 있는 줄이면 손가락 커서, 고른 줄은 연한 바탕
+export const Tr: React.FC<React.HTMLAttributes<HTMLTableRowElement> & { selected?: boolean }> = ({ selected, style, ...p }) => (
+  <tr style={{ cursor: p.onClick ? 'pointer' : undefined, background: selected ? 'var(--row-selected, var(--primary-tint))' : undefined, ...style }} {...p} />
+);
+
+export const EmptyRow: React.FC<{ colSpan: number; children: React.ReactNode }> = ({ colSpan, children }) => (
+  <tr><td colSpan={colSpan} style={{ ...tdStyle, padding: 'var(--sp-24)', color: 'var(--text-muted)' }}>{children}</td></tr>
+);
+
+export const Pager: React.FC<{ page: number; pageCount: number; onChange: (p: number) => void }> = ({ page, pageCount, onChange }) =>
+  pageCount > 1 ? (
+    <div style={{ display: 'flex', justifyContent: 'center', gap: 'var(--sp-4)', marginTop: 'var(--sp-10)' }}>
+      {Array.from({ length: pageCount }, (_, i) => i + 1).map(n => (
+        <button key={n} onClick={() => onChange(n)} style={{
+          minWidth: 24, height: 24, borderRadius: 'var(--r-3)', fontSize: 'var(--fs-10)',
+          background: n === page ? 'var(--primary)' : 'transparent', color: n === page ? 'var(--on-primary)' : 'var(--text)',
+          border: n === page ? 'none' : '1px solid var(--border)', cursor: 'pointer',
+        }}>{n}</button>
+      ))}
+    </div>
+  ) : null;
+
+export default Table;
