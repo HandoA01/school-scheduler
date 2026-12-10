@@ -39,17 +39,25 @@ export const EmptyRow: React.FC<{ colSpan: number; children: React.ReactNode }> 
   <tr><td colSpan={colSpan} style={{ ...tdStyle, padding: 'var(--sp-24)', color: 'var(--text-muted)' }}>{children}</td></tr>
 );
 
-export const Pager: React.FC<{ page: number; pageCount: number; onChange: (p: number) => void }> = ({ page, pageCount, onChange }) =>
-  pageCount > 1 ? (
-    <div style={{ display: 'flex', justifyContent: 'center', gap: 'var(--sp-4)', marginTop: 'var(--sp-10)' }}>
-      {Array.from({ length: pageCount }, (_, i) => i + 1).map(n => (
-        <button key={n} onClick={() => onChange(n)} style={{
-          minWidth: 24, height: 24, borderRadius: 'var(--r-3)', fontSize: 'var(--fs-10)',
-          background: n === page ? 'var(--primary)' : 'transparent', color: n === page ? 'var(--on-primary)' : 'var(--text)',
-          border: n === page ? 'none' : '1px solid var(--border)', cursor: 'pointer',
-        }}>{n}</button>
-      ))}
+// 쪽이 많으면 10쪽씩 묶어 보여 주고, 앞뒤 묶음은 ‹ › 로 넘긴다
+export const Pager: React.FC<{ page: number; pageCount: number; onChange: (p: number) => void }> = ({ page, pageCount, onChange }) => {
+  if (pageCount <= 1) return null;
+  const start = Math.floor((page - 1) / 10) * 10 + 1;
+  const end = Math.min(start + 9, pageCount);
+  const btn = (n: number, label: React.ReactNode = n) => (
+    <button key={`${n}-${String(label)}`} onClick={() => onChange(n)} style={{
+      minWidth: 24, height: 24, borderRadius: 'var(--r-3)', fontSize: 'var(--fs-10)',
+      background: n === page && label === n ? 'var(--primary)' : 'transparent', color: n === page && label === n ? 'var(--on-primary)' : 'var(--text)',
+      border: n === page && label === n ? 'none' : '1px solid var(--border)', cursor: 'pointer',
+    }}>{label}</button>
+  );
+  return (
+    <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 'var(--sp-4)', marginTop: 'var(--sp-10)' }}>
+      {start > 1 && btn(start - 1, '‹')}
+      {Array.from({ length: end - start + 1 }, (_, i) => btn(start + i))}
+      {end < pageCount && btn(end + 1, '›')}
     </div>
-  ) : null;
+  );
+};
 
 export default Table;

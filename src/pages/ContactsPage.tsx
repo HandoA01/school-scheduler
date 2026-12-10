@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Plus, Trash2, Building2, Search, Star } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, Trash2, Building2, Search, Star, Users, History } from 'lucide-react';
 import PageTitle from '../components/ui/PageTitle';
 import ActionButton from '../components/ui/ActionButton';
 import Modal from '../components/ui/Modal';
@@ -11,6 +11,12 @@ import type { ResourceRecord } from '../constants/resource';
 import childCentersRaw from '../data/childCenters.json';
 import youthCentersRaw from '../data/youthCounselingCenters.json';
 import Select from '../components/ui/Select';
+import { useTheme } from '../store/themeStore';
+import { Table, Th, Td, Tr, EmptyRow, Pager } from '../components/ui/Table';
+import {
+  StatTable, StatFilterRow, FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, Section, Rows,
+  EmptyDetail, Muted, Pill, filterSelect, fmtDate, type Tint, useListKeys,
+} from './bright/common';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -114,8 +120,13 @@ const SectionHeader: React.FC<{ icon: React.ReactNode; title: React.ReactNode; a
 
 // ─── Page ────────────────────────────────────────────────────────────────────
 
+// 컬러 모드 기관 유형 색 (개인이 적은 유형은 회색)
+const TYPE_TINT: Record<string, Tint> = { 지역아동센터: { cat: 'program' }, 청소년상담복지센터: { cat: 'counsel' } };
+const STATUS_TINT: Record<string, Tint> = { 선정: { tone: 'success' }, 심사중: { tone: 'warning' }, 탈락: { tone: 'danger' } };
+
 const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
   const uid = auth.currentUser?.uid ?? '';
+  const isBright = useTheme(t => t.theme) === 'bright';
 
   const [personalInsts, setPersonalInsts]   = useState<PersonalInstitution[]>([]);
   const [contacts, setContacts]             = useState<InstitutionContact[]>([]);
@@ -189,11 +200,13 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const pageItems  = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-  const selected   = allInstitutions.find(i => i.id === selectedId);
+  const selected   = allInstitutions.find(i => i.id === selectedId) ?? (isBright ? filtered[0] : undefined);
+  const cursorId   = useListKeys(filtered.map(i => i.id), selected?.id, setSelectedId,
+    { enabled: isBright && !addInstOpen && !addContactOpen, pageSize: PAGE_SIZE, onPage: setPage });
 
   const selectedContacts = useMemo(
-    () => contacts.filter(c => c.institutionId === selectedId),
-    [contacts, selectedId],
+    () => contacts.filter(c => c.institutionId === selected?.id),
+    [contacts, selected?.id],
   );
 
   const linkageHistory = useMemo(() => {
@@ -256,9 +269,9 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
   };
 
   const handleAddContact = async () => {
-    if (!selectedId || !newContact.name.trim()) return;
+    if (!selected || !newContact.name.trim()) return;
     const rec: InstitutionContact = {
-      id: String(Date.now()), userId: uid, institutionId: selectedId,
+      id: String(Date.now()), userId: uid, institutionId: selected.id,
       name: newContact.name.trim(), role: newContact.role, phone: newContact.phone,
       email: newContact.email || undefined, note: newContact.note || undefined,
       createdAt: new Date().toISOString(),
@@ -277,6 +290,179 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
     await writeData('institutionContacts.json', [...others, ...next]);
     setDeleteContactId(null);
   };
+
+  // 담당자 입력칸·모달은 두 모드가 같이 쓴다
+  const contactForm = (
+                <div style={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 'var(--r-8)', padding: '12px 14px', marginBottom: 12 }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, marginBottom: 8 }}>
+                    {([
+                      { label: '이름 *', key: 'name',  placeholder: '홍길동' },
+                      { label: '직책/업무', key: 'role', placeholder: '센터장' },
+                      { label: '연락처',  key: 'phone', placeholder: '010-0000-0000' },
+                      { label: '이메일',  key: 'email', placeholder: 'example@email.com' },
+                      { label: '비고',    key: 'note',  placeholder: '주요 업무 등' },
+                    ] as const).map(({ label, key, placeholder }) => (
+                      <div key={key}>
+                        <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 3 }}>{label}</div>
+                        <input style={inp} value={newContact[key]} placeholder={placeholder}
+                          onChange={e => setNewContact(p => ({ ...p, [key]: e.target.value }))} />
+                      </div>
+                    ))}
+                  </div>
+                  <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
+                    <ActionButton onClick={() => { setAddContactOpen(false); setNewContact(EMPTY_CONTACT()); }}>취소</ActionButton>
+                    <ActionButton variant="primary" onClick={handleAddContact} disabled={!newContact.name.trim()}>저장</ActionButton>
+                  </div>
+                </div>
+  );
+  const dialogs = (<>
+      {/* ─── Add institution modal ─── */}
+      {addInstOpen && (
+        <Modal title="기관 등록" onClose={() => { setAddInstOpen(false); setNewInst(EMPTY_INST()); }} maxWidth={520} sizing="max">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '0 var(--sp-28) var(--sp-24)' }}>{/* Modal은 몸통 여백이 없어 여기서 준다 */}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+              {([
+                { label: '기관명 *',  key: 'name',           placeholder: '○○복지관',    col: '1 / 3' },
+                { label: '기관유형',  key: 'type',           placeholder: '사회복지관'                },
+                { label: '연락처',    key: 'phone',          placeholder: '02-0000-0000'              },
+                { label: '시도',      key: 'sido',           placeholder: '경기도'                    },
+                { label: '시군구',    key: 'sigungu',        placeholder: '성남시'                    },
+                { label: '주소',      key: 'address',        placeholder: '도로명 주소',  col: '1 / 3' },
+                { label: '대표자',    key: 'representative', placeholder: '홍길동'                    },
+                { label: '홈페이지',  key: 'homepage',       placeholder: 'https://...'               },
+                { label: '비고',      key: 'note',           placeholder: '메모',         col: '1 / 3' },
+              ] as { label: string; key: keyof ReturnType<typeof EMPTY_INST>; placeholder: string; col?: string }[]).map(({ label, key, placeholder, col }) => (
+                <div key={key} style={col ? { gridColumn: col } : {}}>
+                  <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 3 }}>{label}</div>
+                  <input style={inp} value={newInst[key]} placeholder={placeholder}
+                    onChange={e => setNewInst(p => ({ ...p, [key]: e.target.value }))} />
+                </div>
+              ))}
+            </div>
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 4 }}>
+              <ActionButton onClick={() => { setAddInstOpen(false); setNewInst(EMPTY_INST()); }}>취소</ActionButton>
+              <ActionButton variant="primary" onClick={handleAddInst} disabled={!newInst.name.trim()}>저장</ActionButton>
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      <ConfirmDialog open={deleteContactId !== null} title="담당자 삭제"
+        message="이 담당자를 삭제하시겠습니까?"
+        onConfirm={() => deleteContactId && handleDeleteContact(deleteContactId)}
+        onCancel={() => setDeleteContactId(null)} />
+      <ConfirmDialog open={deleteInstConfirm} title="기관 삭제" confirmVariant="danger"
+        message={`${selected?.name ?? ''}을(를) 삭제하시겠습니까?\n등록된 담당자도 함께 삭제됩니다.`}
+        onConfirm={handleDeleteInst}
+        onCancel={() => setDeleteInstConfirm(false)} />
+  </>);
+
+  // 컬러 모드: 다른 컬러 페이지처럼 요약 타일 + 조건 검색, 왼쪽 기관 목록 · 오른쪽 기관 내용
+  if (isBright) {
+    const typeTint = (t: string): Tint => TYPE_TINT[t] ?? { tone: 'neutral' };
+    const star = (id: string) => (
+      <button onClick={e => handleToggleFavorite(id, e)} title="즐겨찾기"
+        style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, lineHeight: 1, color: favorites.has(id) ? 'var(--tone-warning-fg)' : 'var(--text-light)' }}>
+        <Star size={14} fill={favorites.has(id) ? 'currentColor' : 'none'} />
+      </button>
+    );
+    return (
+      <div style={{ padding: '24px 28px' }}>
+        <PageTitle title="기관·담당자 연락처" breadcrumb={['자원관리', '기관·담당자 연락처']}
+          actions={<ActionButton variant="primary" onClick={() => setAddInstOpen(true)}><Plus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />기관 등록</ActionButton>} />
+
+        <StatFilterRow stats={<StatTable items={[
+            { label: '기관', value: `${filtered.length.toLocaleString()}곳`, tint: { cat: 'resource' } },
+            { label: '즐겨찾기', value: `${favorites.size}곳`, tint: { tone: 'warning' } },
+            { label: '직접 등록', value: `${personalInsts.length}곳`, tint: { cat: 'homevisit' } },
+            { label: '담당자', value: `${contacts.length}명`, tint: { cat: 'counsel' } },
+          ]} />}>
+          <FilterBar>
+            <SearchBox value={nameQuery} onChange={v => { setNameQuery(v); setAppliedQ(v); setPage(1); setSelectedId(null); }} placeholder="기관명, 기관유형 검색" />
+            <Labeled label="기관유형"><Select value={typeFilter} onChange={v => changeFilter(() => setTypeFilter(v))} style={filterSelect}
+              options={[{ value: '', label: '전체' }, ...ALL_TYPES.map(t => ({ value: t as string, label: t }))]} /></Labeled>
+            <Labeled label="지역"><Select value={sidoFilter} onChange={v => changeFilter(() => setSidoFilter(v))} style={filterSelect}
+              options={[{ value: '', label: '전체' }, ...sidos.map(x => ({ value: x, label: x }))]} /></Labeled>
+          </FilterBar>
+        </StatFilterRow>
+
+        <ListDetail
+          list={<>
+            <ListCount n={filtered.length} unit="곳" />
+            <Table>
+              <thead><tr>{['', '기관명', '유형', '지역', '연락처'].map((h, k) => <Th key={k} style={k === 0 ? { width: 28 } : undefined}>{h}</Th>)}</tr></thead>
+              <tbody>
+                {pageItems.map(inst => (
+                  <Tr key={inst.id} selected={selected?.id === inst.id} active={cursorId === inst.id} onClick={() => { setSelectedId(inst.id); setAddContactOpen(false); }}>
+                    <Td>{star(inst.id)}</Td>
+                    <Td style={{ textAlign: 'left', maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis' }}><b>{inst.name}</b></Td>
+                    <Td><Pill tint={typeTint(inst.type)}>{inst.type}</Pill></Td>
+                    <Td>{[inst.sido, inst.sigungu].filter(Boolean).join(' ') || '-'}</Td>
+                    <Td>{inst.phone || '-'}</Td>
+                  </Tr>
+                ))}
+                {pageItems.length === 0 && <EmptyRow colSpan={5}>조건에 맞는 기관이 없습니다.</EmptyRow>}
+              </tbody>
+            </Table>
+            <Pager page={page} pageCount={totalPages} onChange={setPage} />
+          </>}
+          detail={selected ? <>
+            <DetailHero icon={<Building2 {...heroIcon} />} title={selected.name}
+              badges={<>
+                <Pill big tint={typeTint(selected.type)}>{selected.type}</Pill>
+                {selected.source === 'personal' && <Pill big tint={{ cat: 'homevisit' }}>직접 등록</Pill>}
+                {favorites.has(selected.id) && <Pill big tint={{ tone: 'warning' }}>즐겨찾기</Pill>}
+              </>}
+              action={<div style={{ display: 'flex', gap: 'var(--sp-4)', alignItems: 'center' }}>
+                {star(selected.id)}
+                {selected.source === 'personal' && <ActionButton variant="secondary" onClick={() => setDeleteInstConfirm(true)}><Trash2 size={12} style={{ marginRight: 4, verticalAlign: -2 }} />삭제</ActionButton>}
+              </div>} />
+            <Section title="기관 정보" icon={<Building2 size={14} />}>
+              <Rows>
+                <DetailRow label="지역">{[selected.sido, selected.sigungu].filter(Boolean).join(' ')}</DetailRow>
+                <DetailRow label="주소">{selected.address}</DetailRow>
+                <DetailRow label="연락처">{selected.phone}</DetailRow>
+                {selected.representative && <DetailRow label="대표자">{selected.representative}</DetailRow>}
+                {selected.homepage && <DetailRow label="홈페이지">{selected.homepage}</DetailRow>}
+                {selected.note && <DetailRow label="비고">{selected.note}</DetailRow>}
+              </Rows>
+            </Section>
+            <Section title={`담당자 ${selectedContacts.length}명`} icon={<Users size={14} />}
+              extra={<ActionButton onClick={() => setAddContactOpen(o => !o)}><Plus size={12} style={{ marginRight: 4, verticalAlign: -2 }} />담당자 추가</ActionButton>}>
+              {addContactOpen && contactForm}
+              {selectedContacts.length === 0 ? <Muted>등록된 담당자가 없습니다.</Muted> : (
+                <Table>
+                  <thead><tr>{['이름', '직책/업무', '연락처', '이메일', '비고', ''].map((h, k) => <Th key={k}>{h}</Th>)}</tr></thead>
+                  <tbody>{selectedContacts.map(c => (
+                    <Tr key={c.id}>
+                      <Td><b>{c.name}</b></Td><Td>{c.role || '-'}</Td><Td>{c.phone || '-'}</Td><Td>{c.email || '-'}</Td>
+                      <Td style={{ textAlign: 'left' }}>{c.note || '-'}</Td>
+                      <Td style={{ width: 28 }}><button title="삭제" style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: 0 }} onClick={() => setDeleteContactId(c.id)}><Trash2 size={13} /></button></Td>
+                    </Tr>
+                  ))}</tbody>
+                </Table>
+              )}
+            </Section>
+            <Section title="연계 이력 (최근 5건)" icon={<History size={14} />}>
+              {linkageHistory.length === 0 ? <Muted>이 기관과 연계한 기록이 없습니다.</Muted> : (
+                <Table>
+                  <thead><tr>{['신청일', '학생', '서비스', '내용', '연계'].map(h => <Th key={h}>{h}</Th>)}</tr></thead>
+                  <tbody>{linkageHistory.map(r => (
+                    <Tr key={r.id}>
+                      <Td>{fmtDate(r.appliedDate) || '-'}</Td><Td><b>{r.name || '-'}</b></Td><Td>{r.serviceCategory || '-'}</Td>
+                      <Td style={{ textAlign: 'left', maxWidth: 160, overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.content || '-'}</Td>
+                      <Td>{r.linked ? <Pill tint={STATUS_TINT[r.linked] ?? { tone: 'neutral' }}>{r.linked}</Pill> : '-'}</Td>
+                    </Tr>
+                  ))}</tbody>
+                </Table>
+              )}
+            </Section>
+          </> : <EmptyDetail text="기관을 고르면 내용이 여기에 보여요." />}
+        />
+        {dialogs}
+      </div>
+    );
+  }
 
   // ─── Render ───────────────────────────────────────────────────────────────
 
@@ -479,29 +665,7 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
                 }
               />
 
-              {addContactOpen && (
-                <div style={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 8, padding: '12px 14px', marginBottom: 12 }}>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, marginBottom: 8 }}>
-                    {([
-                      { label: '이름 *', key: 'name',  placeholder: '홍길동' },
-                      { label: '직책/업무', key: 'role', placeholder: '센터장' },
-                      { label: '연락처',  key: 'phone', placeholder: '010-0000-0000' },
-                      { label: '이메일',  key: 'email', placeholder: 'example@email.com' },
-                      { label: '비고',    key: 'note',  placeholder: '주요 업무 등' },
-                    ] as const).map(({ label, key, placeholder }) => (
-                      <div key={key}>
-                        <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 3 }}>{label}</div>
-                        <input style={inp} value={newContact[key]} placeholder={placeholder}
-                          onChange={e => setNewContact(p => ({ ...p, [key]: e.target.value }))} />
-                      </div>
-                    ))}
-                  </div>
-                  <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
-                    <ActionButton onClick={() => { setAddContactOpen(false); setNewContact(EMPTY_CONTACT()); }}>취소</ActionButton>
-                    <ActionButton variant="primary" onClick={handleAddContact} disabled={!newContact.name.trim()}>저장</ActionButton>
-                  </div>
-                </div>
-              )}
+              {addContactOpen && contactForm}
 
               {selectedContacts.length === 0 ? (
                 <div style={{ padding: '16px 0', textAlign: 'center', color: 'var(--text-muted)', fontSize: 13 }}>
@@ -583,45 +747,7 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
         )}
       </div>
 
-      {/* ─── Add institution modal ─── */}
-      {addInstOpen && (
-        <Modal title="기관 등록" onClose={() => { setAddInstOpen(false); setNewInst(EMPTY_INST()); }} maxWidth={520} sizing="max">
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '4px 0 8px' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-              {([
-                { label: '기관명 *',  key: 'name',           placeholder: '○○복지관',    col: '1 / 3' },
-                { label: '기관유형',  key: 'type',           placeholder: '사회복지관'                },
-                { label: '연락처',    key: 'phone',          placeholder: '02-0000-0000'              },
-                { label: '시도',      key: 'sido',           placeholder: '경기도'                    },
-                { label: '시군구',    key: 'sigungu',        placeholder: '성남시'                    },
-                { label: '주소',      key: 'address',        placeholder: '도로명 주소',  col: '1 / 3' },
-                { label: '대표자',    key: 'representative', placeholder: '홍길동'                    },
-                { label: '홈페이지',  key: 'homepage',       placeholder: 'https://...'               },
-                { label: '비고',      key: 'note',           placeholder: '메모',         col: '1 / 3' },
-              ] as { label: string; key: keyof ReturnType<typeof EMPTY_INST>; placeholder: string; col?: string }[]).map(({ label, key, placeholder, col }) => (
-                <div key={key} style={col ? { gridColumn: col } : {}}>
-                  <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 3 }}>{label}</div>
-                  <input style={inp} value={newInst[key]} placeholder={placeholder}
-                    onChange={e => setNewInst(p => ({ ...p, [key]: e.target.value }))} />
-                </div>
-              ))}
-            </div>
-            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 4 }}>
-              <ActionButton onClick={() => { setAddInstOpen(false); setNewInst(EMPTY_INST()); }}>취소</ActionButton>
-              <ActionButton variant="primary" onClick={handleAddInst} disabled={!newInst.name.trim()}>저장</ActionButton>
-            </div>
-          </div>
-        </Modal>
-      )}
-
-      <ConfirmDialog open={deleteContactId !== null} title="담당자 삭제"
-        message="이 담당자를 삭제하시겠습니까?"
-        onConfirm={() => deleteContactId && handleDeleteContact(deleteContactId)}
-        onCancel={() => setDeleteContactId(null)} />
-      <ConfirmDialog open={deleteInstConfirm} title="기관 삭제" confirmVariant="danger"
-        message={`${selected?.name ?? ''}을(를) 삭제하시겠습니까?\n등록된 담당자도 함께 삭제됩니다.`}
-        onConfirm={handleDeleteInst}
-        onCancel={() => setDeleteInstConfirm(false)} />
+      {dialogs}
     </div>
   );
 };
