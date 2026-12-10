@@ -29,7 +29,7 @@ const dash = (v: React.ReactNode) => (v === '' || v === null || v === undefined 
 const Section: React.FC<{ no: number; title: string; slogan: string; t: Theme; children: React.ReactNode }> = ({ no, title, slogan, t, children }) => {
   const v = useV();
   return (
-  <section style={{ border: `1.5px solid ${t.line}`, borderRadius: v(14, 12), background: t.soft, padding: v('14px 16px 16px', '10px 12px 12px'), marginTop: v(14, 10) }}>
+  <section style={{ border: `1.5px solid ${t.line}`, borderRadius: v(14, 12), background: t.soft, padding: v('14px 16px 16px', '10px 12px 12px'), marginTop: v(14, 7) }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: v(10, 8), marginBottom: v(12, 8) }}>
       <span style={{ width: v(30, 24), height: v(30, 24), borderRadius: '50%', background: t.main, color: '#fff', display: 'grid', placeItems: 'center', fontWeight: 800, fontSize: v(16, 14) }}>{no}</span>
       <span style={{ fontSize: v(18, 16), fontWeight: 800, color: t.main }}>{title}</span>
@@ -92,7 +92,7 @@ export const MonthlyReport: React.FC<ReportProps> = (p) => {
     <style>{'@page { size: A4 portrait; margin: 0; }'}</style>
     <div className="screen-only" style={{ padding: '44px 0 40px' }}>{/* 위 44px: PDF 버튼 자리 */}<ReportBody {...props} /></div>
     {/* PDF에만 나오는 A4 세로 용지: 210×297mm 그대로(100%) */}
-    <div className="print-only a4-sheet" style={{ width: '210mm', minHeight: '297mm', boxSizing: 'border-box', padding: '10mm', background: '#fff' }}>
+    <div className="print-only a4-sheet" style={{ width: '210mm', minHeight: '297mm', boxSizing: 'border-box', padding: '8mm 10mm', background: '#fff' }}>
       <PaperCtx.Provider value={true}><ReportBody {...props} /></PaperCtx.Provider>
     </div>
   </div>
@@ -121,12 +121,13 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
   // 사례관리 대상 학생 카드: 섹션 2·3에서 공통으로 사용
   const caseStudentCard = (
     <Card style={{ textAlign: 'center' }}>
-      <div style={{ fontSize: v(30, 24) }}>🏠</div>
-      <div style={{ fontSize: 13, fontWeight: 700, color: green.main }}>사례관리 대상 학생</div>
-      <div style={{ fontSize: v(30, 24), fontWeight: 900, color: '#14532d' }}>{caseTotal}명</div>
-      <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
+      <div style={{ fontSize: v(30, 20) }}>🏠</div>
+      {/* 칸이 좁아도 제목·유형 이름이 한 줄로: 유형은 위아래로 쌓고 이름 왼쪽·숫자 오른쪽 */}
+      <div style={{ fontSize: v(13, 11), fontWeight: 700, color: green.main, whiteSpace: 'nowrap' }}>사례관리 대상 학생</div>
+      <div style={{ fontSize: v(30, 22), fontWeight: 900, color: '#14532d' }}>{caseTotal}명</div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: v(8, 4) }}>
         {([['집중(위기)형', rd.case.복지사 + rd.case.기관연계], ['프로그램연계형', rd.case.프로그램연계]] as const).map(([k, n]) => (
-          <div key={k} style={{ flex: 1, background: green.soft, borderRadius: 6, padding: '4px 2px', fontSize: 10 }}>{k}<br /><b style={{ fontSize: 13 }}>{n}명</b></div>
+          <div key={k} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 4, background: green.soft, borderRadius: 6, padding: '3px 8px', fontSize: 10, whiteSpace: 'nowrap' }}>{k}<b style={{ fontSize: 12 }}>{n}명</b></div>
         ))}
       </div>
     </Card>
@@ -293,7 +294,7 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
           <div style={{ display: 'grid', gridTemplateColumns: v('1fr 250px', '1fr 160px'), gap: v(12, 8) }}>
             <Card style={{ padding: 0, overflow: 'hidden' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
-                <colgroup><col style={{ width: '22%' }} /><col /><col style={{ width: '17%' }} /><col style={{ width: '11%' }} /><col style={{ width: '17%' }} /></colgroup>
+                <colgroup><col style={{ width: '20%' }} /><col /><col style={{ width: '22%' }} /><col style={{ width: '11%' }} /><col style={{ width: '17%' }} /></colgroup>
                 <thead><tr>
                   {['프로그램명', '활동내용', '참여학생 실인원\n(우선지원학생)', '운영횟수', '월집행액\n(사용률)'].map(h => <th key={h} style={head(orange)}>{h}</th>)}
                 </tr></thead>
@@ -325,7 +326,7 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
           </div>
         </Section>
 
-        <footer style={{ marginTop: v(14, 10), padding: v('10px 0', '6px 0'), textAlign: 'center', fontSize: 12, color: MUTED, background: '#fff7ed', borderRadius: 10 }}>
+        <footer style={{ marginTop: v(14, 7), padding: v('10px 0', '6px 0'), textAlign: 'center', fontSize: 12, color: MUTED, background: '#fff7ed', borderRadius: 10 }}>
           🌷 교육복지실은 앞으로도 학생들의 꿈과 성장을 위해 최선을 다하겠습니다.
         </footer>
       </div>
