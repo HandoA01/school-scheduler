@@ -319,7 +319,7 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
       {/* ─── Add institution modal ─── */}
       {addInstOpen && (
         <Modal title="기관 등록" onClose={() => { setAddInstOpen(false); setNewInst(EMPTY_INST()); }} maxWidth={520} sizing="max">
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '4px 0 8px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '0 var(--sp-28) var(--sp-24)' }}>{/* Modal은 몸통 여백이 없어 여기서 준다 */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
               {([
                 { label: '기관명 *',  key: 'name',           placeholder: '○○복지관',    col: '1 / 3' },
