@@ -120,7 +120,7 @@ function App() {
   const renderPage = () => {
     // 컬러 디자인 전용 페이지가 있으면 그걸 쓴다 (pages/bright/index.tsx)
     const brightPage = theme === 'bright' ? BRIGHT_PAGES[activePage] : undefined;
-    if (brightPage) return brightPage({ profile, navigate, goToHomeVisit });
+    if (brightPage) return brightPage({ profile, navigate, goToHomeVisit, homeVisitOpenId, clearHomeVisitOpenId: () => setHomeVisitOpenId(null) });
     switch (activePage) {
       case 'home':
         return (

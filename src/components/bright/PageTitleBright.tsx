@@ -20,9 +20,10 @@ interface Props {
   title: string;
   breadcrumb: string[];
   actions?: React.ReactNode;
+  extra?: React.ReactNode; // 설명 옆에 붙는 것 (요약 칩 등)
 }
 
-const PageTitleBright: React.FC<Props> = ({ title, breadcrumb, actions }) => (
+const PageTitleBright: React.FC<Props> = ({ title, breadcrumb, actions, extra }) => (
   <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)', flexShrink: 0, padding: 'var(--sp-4) 0 var(--sp-8)' }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-4)', fontSize: 'var(--fs-10)', color: 'var(--text-muted)' }}>
       <Home size={12} />
@@ -36,6 +37,7 @@ const PageTitleBright: React.FC<Props> = ({ title, breadcrumb, actions }) => (
     <div style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--sp-10)' }}>
       <span style={{ fontSize: 'var(--fs-18)', fontWeight: 800, color: 'var(--gray-700)', lineHeight: 1.2 }}>{title}</span>
       {DESCRIPTIONS[title] && <span style={{ fontSize: 'var(--fs-11)', color: 'var(--text-muted)' }}>{DESCRIPTIONS[title]}</span>}
+      {extra && <div style={{ alignSelf: 'center' }}>{extra}</div>}
       {actions && <div style={{ marginLeft: 'auto', display: 'flex', gap: 'var(--sp-8)', alignItems: 'center', alignSelf: 'center' }}>{actions}</div>}
     </div>
   </div>

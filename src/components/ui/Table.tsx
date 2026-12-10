@@ -27,9 +27,12 @@ export const Table: React.FC<{ fixed?: boolean; children: React.ReactNode }> = (
 export const Th: React.FC<React.ThHTMLAttributes<HTMLTableCellElement>> = ({ style, ...p }) => <th style={{ ...thStyle, ...style }} {...p} />;
 export const Td: React.FC<React.TdHTMLAttributes<HTMLTableCellElement>> = ({ style, ...p }) => <td style={{ ...tdStyle, ...style }} {...p} />;
 
-// 누를 수 있는 줄이면 손가락 커서, 고른 줄은 연한 바탕
-export const Tr: React.FC<React.HTMLAttributes<HTMLTableRowElement> & { selected?: boolean }> = ({ selected, style, ...p }) => (
-  <tr style={{ cursor: p.onClick ? 'pointer' : undefined, background: selected ? 'var(--row-selected, var(--primary-tint))' : undefined, ...style }} {...p} />
+// 누를 수 있는 줄이면 손가락 커서, 고른 줄은 연한 바탕, 키보드(↑↓)로 가리키는 줄(active)은 테두리
+export const Tr: React.FC<React.HTMLAttributes<HTMLTableRowElement> & { selected?: boolean; active?: boolean }> = ({ selected, active, style, ...p }) => (
+  <tr data-active={active || undefined} style={{
+    cursor: p.onClick ? 'pointer' : undefined, background: selected ? 'var(--row-selected, var(--primary-tint))' : undefined,
+    outline: active && !selected ? '2px solid var(--primary)' : undefined, outlineOffset: -2, ...style,
+  }} {...p} />
 );
 
 export const EmptyRow: React.FC<{ colSpan: number; children: React.ReactNode }> = ({ colSpan, children }) => (

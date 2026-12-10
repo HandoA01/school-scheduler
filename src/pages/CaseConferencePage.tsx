@@ -184,7 +184,7 @@ const CaseConferencePage: React.FC = () => {
 };
 
 // 추가: 관련 학생을 먼저 고르고, 학생상세 사례회의 탭과 같은 입력 칸으로 저장한다
-const AddCaseConfModal: React.FC<{ students: Student[]; onClose: () => void; onSaved: () => void }> = ({ students, onClose, onSaved }) => {
+export const AddCaseConfModal: React.FC<{ students: Student[]; onClose: () => void; onSaved: () => void }> = ({ students, onClose, onSaved }) => {
   const [subject, setSubject] = useState<ParticipantStudentRef | null>(null);
   const [participantIds, setParticipantIds] = useState<string[]>([]);
   const [adults, setAdults] = useState<string[]>([]);
