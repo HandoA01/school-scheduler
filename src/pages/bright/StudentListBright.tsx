@@ -330,7 +330,7 @@ const ProfilePanel: React.FC<{
   let acc = 0;
   const stops = KINDS.filter(k => counts[k] > 0).map(k => {
     const from = acc; acc += counts[k] / (total || 1) * 360;
-    return `var(--cat-${KIND_CAT[k]}-fg, var(--primary)) ${from}deg ${acc}deg`;
+    return `var(--cat-${KIND_CAT[k]}-chart, var(--primary)) ${from}deg ${acc}deg`;
   });
 
   const tiles: { label: string; value: string; cat: Cat; icon: React.ReactNode }[] = [
@@ -442,7 +442,7 @@ const ProfilePanel: React.FC<{
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 11, flex: 1 }}>
                 {KINDS.map(k => (
                   <div key={k} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <span style={{ width: 8, height: 8, borderRadius: 2, background: `var(--cat-${KIND_CAT[k]}-fg, var(--primary))` }} />
+                    <span style={{ width: 8, height: 8, borderRadius: 'var(--r-2)', background: `var(--cat-${KIND_CAT[k]}-chart, var(--primary))` }} />
                     <span style={{ color: 'var(--text)' }}>{k}</span>
                     <span style={{ marginLeft: 'auto', color: 'var(--text-muted)' }}>{counts[k]}건{total ? ` (${Math.round(counts[k] / total * 100)}%)` : ''}</span>
                   </div>
