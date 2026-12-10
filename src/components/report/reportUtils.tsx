@@ -31,7 +31,7 @@ export const EmptyTd: React.FC<{ h?: number }> = ({ h = 38 }) => (
 
 export const SectionTitle: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <div style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '22px 0 8px' }}>
-    <TitleBar>{children}</TitleBar>
+    <TitleBar plain>{children}</TitleBar>
   </div>
 );
 
