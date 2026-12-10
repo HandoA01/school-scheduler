@@ -10,8 +10,7 @@ import {
   SUBCATEGORY_COLORS, SUBCATEGORY_DEFAULT_COLOR,
 } from '../../constants/program';
 import type { CouncilRecord, CouncilSubCategory } from '../../constants/program';
-import { cardS, statTh, statTd, MAJOR_TONE, IconTile } from './common';
-import { useTheme } from '../../store/themeStore';
+import { cardS, statTh, statTd, IconTile } from './common';
 
 interface NetworkStatusCardProps {
   records: CouncilRecord[];
@@ -21,9 +20,6 @@ interface NetworkStatusCardProps {
 }
 
 const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCategories, onSubCategoryAdded, onSubCategoryRemoved }) => {
-  const isBright = useTheme(s => s.theme) === 'bright';
-  // 컬러 모드: 대분류 머리칸과 그 아래 숫자에 대분류 색
-  const tone = (major: string) => isBright ? MAJOR_TONE[major] : undefined;
   const [showTaxonomy, setShowTaxonomy] = useState(false);
   const [addSubTarget, setAddSubTarget] = useState<{ major: string; mid: string } | null>(null);
   const [newSubLabel, setNewSubLabel] = useState('');
@@ -145,16 +141,16 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
               <tr>
                 <th style={{ ...statTh, width: 110 }} rowSpan={2}>구분</th>
                 {COUNCIL_MAJOR_OPTIONS.map(major => (
-                  <th key={major} style={{ ...statTh, ...(tone(major) && { background: tone(major)!.bg, color: tone(major)!.fg, fontWeight: 700 }) }} colSpan={COUNCIL_MIDDLE_OPTIONS[major].length}>
+                  <th key={major} style={statTh} colSpan={COUNCIL_MIDDLE_OPTIONS[major].length}>
                     {COUNCIL_MAJOR_LABELS[major]}
                   </th>
                 ))}
-                <th style={{ ...statTh, width: 60, ...(isBright && { background: 'var(--cat-caseconf-bg)', color: 'var(--cat-caseconf-fg)', fontWeight: 700 }) }} rowSpan={2}>인원수</th>
-                <th style={{ ...statTh, width: 60, ...(isBright && { background: 'var(--cat-resource-bg)', color: 'var(--cat-resource-fg)', fontWeight: 700 }) }} rowSpan={2}>실적수</th>
+                <th style={{ ...statTh, width: 60 }} rowSpan={2}>인원수</th>
+                <th style={{ ...statTh, width: 60 }} rowSpan={2}>실적수</th>
               </tr>
               <tr>
                 {COUNCIL_MAJOR_OPTIONS.flatMap(major => COUNCIL_MIDDLE_OPTIONS[major].map(mid => (
-                  <th key={`${major}-${mid}`} style={{ ...statTh, fontSize: 9, ...(tone(major) && { color: tone(major)!.fg }) }}>{mid}</th>
+                  <th key={`${major}-${mid}`} style={{ ...statTh, fontSize: 9 }}>{mid}</th>
                 )))}
               </tr>
             </thead>
@@ -162,10 +158,10 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
               <tr>
                 <td style={{ ...statTd, fontWeight: 600 }}>{curMonthLabel}</td>
                 {COUNCIL_MAJOR_OPTIONS.flatMap(major => COUNCIL_MIDDLE_OPTIONS[major].map(mid => (
-                  <td key={`${major}-${mid}`} style={{ ...statTd, ...(tone(major) && countFor(major, mid) > 0 && { color: tone(major)!.fg, fontWeight: 700 }) }}>{countFor(major, mid)}</td>
+                  <td key={`${major}-${mid}`} style={statTd}>{countFor(major, mid)}</td>
                 )))}
-                <td style={{ ...statTd, fontWeight: 600, color: isBright ? 'var(--cat-caseconf-fg)' : 'var(--primary)' }}>{totalParticipants}</td>
-                <td style={{ ...statTd, fontWeight: 600, color: isBright ? 'var(--cat-resource-fg)' : 'var(--primary)' }}>{curMonthRecords.length}</td>
+                <td style={{ ...statTd, fontWeight: 600, color: 'var(--primary)' }}>{totalParticipants}</td>
+                <td style={{ ...statTd, fontWeight: 600, color: 'var(--primary)' }}>{curMonthRecords.length}</td>
               </tr>
             </tbody>
           </table>

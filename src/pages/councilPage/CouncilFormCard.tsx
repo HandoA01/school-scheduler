@@ -1,6 +1,7 @@
 import React from 'react';
 import TitleMark from '../../components/ui/TitleMark';
-import { IconTile } from './common';
+import { IconTile, MAJOR_TONE } from './common';
+import Badge from '../../components/ui/Badge';
 import {
   FileText, Info, MessageSquare, Paperclip, Upload,
   Calendar, MapPin, Users, ChevronDown,
@@ -45,12 +46,33 @@ const CouncilFormCard: React.FC<CouncilFormCardProps> = ({
   onFilesAdded, removeFile, onOpenFile, onOpenCategoryModal, actions,
 }) => (
   <div style={{ flex: 1, minWidth: 0, padding: '16px', overflowY: 'auto' }}>
+    {/* 머리: 학생현황 프로필처럼 큰 문서 아이콘 + 회의명 + 날짜·구분 배지, 오른쪽에 저장·삭제 (이 카드는 컬러 모드에서만 보인다) */}
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
+      <FileText size={56} strokeWidth={1.2} color="var(--text-light)" style={{ flexShrink: 0 }} />
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, minWidth: 0 }}>
+          <span style={{ fontSize: 19, fontWeight: 800, color: selected.topic ? 'var(--gray-700)' : 'var(--text-light)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{selected.topic || '새 회의록'}</span>
+          {selected.date && <span style={{ fontSize: 11, color: 'var(--text-muted)', padding: '1px 8px', border: '1px solid var(--border)', borderRadius: 'var(--r-20)', whiteSpace: 'nowrap' }}>{selected.date.replace(/-/g, '.')}</span>}
+        </div>
+        <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+          {selected.majorCategory && (
+            <span style={{ padding: '2px 9px', borderRadius: 'var(--r-20)', fontSize: 'var(--fs-9)', fontWeight: 600, background: MAJOR_TONE[selected.majorCategory]?.bg, color: MAJOR_TONE[selected.majorCategory]?.fg }}>
+              {COUNCIL_MAJOR_LABELS[selected.majorCategory] ?? selected.majorCategory}
+            </span>
+          )}
+          {selected.minorCategory && <Badge tone="info">{selected.minorCategory}</Badge>}
+          {selected.subCategory && <Badge cat="caseconf">{selected.subCategory}</Badge>}
+          {selected.location && <Badge>{selected.location}</Badge>}
+        </div>
+      </div>
+      {actions && <div style={{ marginLeft: 'auto', display: 'flex', gap: 6, flexShrink: 0 }}>{actions}</div>}
+    </div>
+
     {/* 기본정보 섹션 */}
     <div style={{ background: '#f7f9ff', border: '1px solid var(--border)', borderRadius: 10, padding: '12px 14px', marginBottom: 12 }}>
       <div style={sectionHeaderS}>
         <TitleMark icon={<IconTile tone="caseconf" size={26}><Info size={14} /></IconTile>} />
         <span style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: 'var(--text)' }}>기본정보</span>
-        {actions && <div style={{ marginLeft: 'auto', display: 'flex', gap: 6 }}>{actions}</div>}
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
         {/* 회의일자 */}

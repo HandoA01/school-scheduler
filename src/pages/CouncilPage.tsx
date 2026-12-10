@@ -329,14 +329,13 @@ const CouncilPage: React.FC = () => {
                   pagedItems.map((r, idx) => {
                     const globalNum = filtered.length - ((safePage - 1) * PAGE_SIZE + idx);
                     const majorColor = COUNCIL_MAJOR_COLORS[r.majorCategory];
-                    const tone = isBright ? MAJOR_TONE[r.majorCategory] : undefined; // 컬러 모드: 연한 바탕 + 진한 글씨
                     return (
                       <tr key={r.id} onClick={() => isBright ? openEdit(r) : openModal(r, false)} style={{ cursor: 'pointer', background: isBright && selected.id === r.id ? 'var(--primary-tint)' : undefined }}>
                         <td style={{ ...listTd, color: 'var(--text-muted)', fontSize: 9 }}>{globalNum}</td>
                         <td style={{ ...listTd, fontSize: 9 }}>{listDateFmt(r.date)}</td>
                         <td style={listTd}>
                           {r.majorCategory && majorColor && (
-                            <span style={{ display: 'inline-block', padding: '2px 7px', borderRadius: 'var(--r-10)', fontSize: 9, fontWeight: 700, background: tone?.bg ?? majorColor.color, color: tone?.fg ?? 'white' }}>
+                            <span style={{ display: 'inline-block', padding: '2px 7px', borderRadius: 10, fontSize: 9, fontWeight: 700, background: majorColor.color, color: 'white' }}>
                               {r.majorCategory}
                             </span>
                           )}
