@@ -122,7 +122,13 @@ const CouncilPage: React.FC = () => {
 
   // 회의록 팝업(CouncilModal): 추가는 두 모드 공통, 기본 모드는 목록에서 누른 회의록도 이 팝업으로 연다
   const [modalCouncil, setModalCouncil] = useState<{ record: CouncilRecord; isNew: boolean } | null>(null);
-  const saveModalCouncil = async (record: CouncilRecord) => {
+  // 기본 모드는 팝업 옆에 참여자 목록을 띄우는데, 그 목록은 selected를 고치므로 팝업 열 때 같이 맞춰 둔다
+  const openModal = (record: CouncilRecord, isNew: boolean) => {
+    setModalCouncil({ record, isNew });
+    if (!isBright) { setSelected(record); setEditParticipants(false); }
+  };
+  const saveModalCouncil = async (form: CouncilRecord) => {
+    const record = isBright ? form : { ...form, participantStudentIds: selected.participantStudentIds, adultParticipants: selected.adultParticipants };
     const uid = auth.currentUser?.uid;
     if (!uid) return;
     const all = await readData<CouncilRecord & { userId: string }>('councils.json');
@@ -226,10 +232,25 @@ const CouncilPage: React.FC = () => {
   const hasContent = !!(selected.date || selected.topic || selected.majorCategory || selected.location || selected.content);
   const showSaveDelete = isExisting || hasContent;
 
+  const participantsPanel = (
+    <CouncilParticipantsPanel
+      welfareCnt={welfareCnt} regularCnt={regularCnt} participants={participants}
+      editParticipants={editParticipants} onToggleEditParticipants={() => setEditParticipants(p => !p)}
+      participantView={participantView} onToggleParticipantView={() => setParticipantView(v => v === 'adult' ? 'student' : 'adult')}
+      allStudents={students} activeStudentIds={activeStudentIds}
+      addParticipant={addParticipant} removeParticipant={removeParticipant}
+      onStudentCreated={s => setStudents(p => [...p, s])}
+      activeAdults={activeAdults} adultNameInput={adultNameInput} onAdultNameInputChange={setAdultNameInput}
+      handleAddAdult={handleAddAdult} handleRemoveAdult={handleRemoveAdult}
+    />
+  );
+  const sameParticipants = (a: CouncilRecord, b: CouncilRecord) =>
+    JSON.stringify([a.participantStudentIds, a.adultParticipants]) === JSON.stringify([b.participantStudentIds, b.adultParticipants]);
+
   return (
     <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
       <PageTitle title="교내·외 협의회 등" breadcrumb={['통계·조회', '교내·외 협의회 등']} actions={
-        <ActionButton variant="primary" onClick={() => setModalCouncil({ record: blankCouncil(), isNew: true })}><Plus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />회의록 추가</ActionButton>
+        <ActionButton variant="primary" onClick={() => openModal(blankCouncil(), true)}><Plus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />회의록 추가</ActionButton>
       } />
 
       <NetworkStatusCard
@@ -285,7 +306,7 @@ const CouncilPage: React.FC = () => {
                 <col style={{ width: 54 }} />
                 <col style={{ width: 54 }} />
                 <col style={{ width: 72 }} />
-                <col />
+                {isBright ? <col /> : <><col style={{ width: '28%' }} /><col /></>}
               </colgroup>
               <thead>
                 <tr>
@@ -295,17 +316,18 @@ const CouncilPage: React.FC = () => {
                   <th style={listTh}>중분류</th>
                   <th style={listTh}>소분류</th>
                   <th style={{ ...listTh, textAlign: 'left' }}>주제</th>
+                  {!isBright && <th style={{ ...listTh, textAlign: 'left' }}>내용</th>}
                 </tr>
               </thead>
               <tbody>
                 {pagedItems.length === 0 ? (
-                  <tr><td colSpan={6} style={{ ...listTd, padding: '20px 0', color: 'var(--text-muted)' }}>등록된 협의회가 없습니다.</td></tr>
+                  <tr><td colSpan={isBright ? 6 : 7} style={{ ...listTd, padding: '20px 0', color: 'var(--text-muted)' }}>등록된 협의회가 없습니다.</td></tr>
                 ) : (
                   pagedItems.map((r, idx) => {
                     const globalNum = filtered.length - ((safePage - 1) * PAGE_SIZE + idx);
                     const majorColor = COUNCIL_MAJOR_COLORS[r.majorCategory];
                     return (
-                      <tr key={r.id} onClick={() => isBright ? openEdit(r) : setModalCouncil({ record: r, isNew: false })} style={{ cursor: 'pointer', background: isBright && selected.id === r.id ? 'var(--primary-tint)' : undefined }}>
+                      <tr key={r.id} onClick={() => isBright ? openEdit(r) : openModal(r, false)} style={{ cursor: 'pointer', background: isBright && selected.id === r.id ? 'var(--primary-tint)' : undefined }}>
                         <td style={{ ...listTd, color: 'var(--text-muted)', fontSize: 9 }}>{globalNum}</td>
                         <td style={{ ...listTd, fontSize: 9 }}>{listDateFmt(r.date)}</td>
                         <td style={listTd}>
@@ -324,6 +346,7 @@ const CouncilPage: React.FC = () => {
                           )}
                         </td>
                         <td style={{ ...listTd, textAlign: 'left' }}>{r.topic}</td>
+                        {!isBright && <td style={{ ...listTd, textAlign: 'left', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.content.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ')}</td>}
                       </tr>
                     );
                   })
@@ -369,16 +392,7 @@ const CouncilPage: React.FC = () => {
                 {isExisting && <ActionButton variant="danger" onClick={handleDelete}><Trash2 size={12} style={{ marginRight: 4, verticalAlign: -2 }} />삭제</ActionButton>}
               </>}
             />
-            <CouncilParticipantsPanel
-              welfareCnt={welfareCnt} regularCnt={regularCnt} participants={participants}
-              editParticipants={editParticipants} onToggleEditParticipants={() => setEditParticipants(p => !p)}
-              participantView={participantView} onToggleParticipantView={() => setParticipantView(v => v === 'adult' ? 'student' : 'adult')}
-              allStudents={students} activeStudentIds={activeStudentIds}
-              addParticipant={addParticipant} removeParticipant={removeParticipant}
-              onStudentCreated={s => setStudents(p => [...p, s])}
-              activeAdults={activeAdults} adultNameInput={adultNameInput} onAdultNameInputChange={setAdultNameInput}
-              handleAddAdult={handleAddAdult} handleRemoveAdult={handleRemoveAdult}
-            />
+            {participantsPanel}
           </div>
         </div>}
       </div>
@@ -391,7 +405,8 @@ const CouncilPage: React.FC = () => {
         />
       )}
       {modalCouncil && (
-        <CouncilModal record={modalCouncil.record} isNew={modalCouncil.isNew} onSave={saveModalCouncil} onDelete={deleteModalCouncil} onClose={() => setModalCouncil(null)} />
+        <CouncilModal record={modalCouncil.record} isNew={modalCouncil.isNew} onSave={saveModalCouncil} onDelete={deleteModalCouncil} onClose={() => setModalCouncil(null)}
+          aside={!isBright && participantsPanel} asideDirty={!isBright && !sameParticipants(selected, modalCouncil.record)} />
       )}
       <ConfirmDialog open={!!confirmAction} title="협의회" message={confirmAction?.message ?? ''}
         onConfirm={() => { confirmAction?.run(); setConfirmAction(null); }}

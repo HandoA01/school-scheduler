@@ -7,6 +7,7 @@ import { auth } from '../../firebase';
 import CalendarPicker from '../ui/CalendarPicker';
 import ActionButton from '../ui/ActionButton';
 import Modal from '../ui/Modal';
+import RichTextEditor from '../ui/RichTextEditor';
 import RemoveButton from '../ui/RemoveButton';
 import ConfirmDialog from '../ui/ConfirmDialog';
 import {
@@ -23,6 +24,8 @@ interface Props {
   onSave: (record: CouncilRecord) => void;
   onDelete: () => void;
   onClose: () => void;
+  aside?: React.ReactNode;   // 오른쪽 옆 칸 (협의회 페이지 기본 모드: 참여자 목록)
+  asideDirty?: boolean;      // 옆 칸에서 고친 게 있으면 닫을 때 경고
 }
 
 const gridRowS: React.CSSProperties = { display: 'flex', borderBottom: '1px solid var(--border)' };
@@ -39,7 +42,7 @@ const bareInputS: React.CSSProperties = {
 // 드롭다운은 일자 칸과 같은 크기로 (10px는 눌러 고르기엔 작다)
 const selectS: React.CSSProperties = { ...bareInputS, fontSize: 13, padding: '6px 0', cursor: 'pointer' };
 
-const CouncilModal: React.FC<Props> = ({ record, isNew, hideCategoryPicker, onSave, onDelete, onClose }) => {
+const CouncilModal: React.FC<Props> = ({ record, isNew, hideCategoryPicker, onSave, onDelete, onClose, aside, asideDirty }) => {
   const [form, setForm] = useState<CouncilRecord>(record);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -105,7 +108,7 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, hideCategoryPicker, onSa
 
   const removeFile = (id: string) => setForm(prev => ({ ...prev, files: prev.files.filter(f => f.id !== id) }));
 
-  const isDirty = JSON.stringify(form) !== JSON.stringify(record);
+  const isDirty = asideDirty || JSON.stringify(form) !== JSON.stringify(record);
   const [showCloseWarn, setShowCloseWarn] = useState(false);
   const handleClose = () => {
     if (isDirty) { setShowCloseWarn(true); return; }
@@ -114,7 +117,7 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, hideCategoryPicker, onSa
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   return (
-    <Modal onClose={handleClose} title="네트워크 정보" barColor="var(--program)" headerActions={<>
+    <Modal onClose={handleClose} title="네트워크 정보" barColor="var(--program)" maxWidth={aside ? 1480 : undefined} headerActions={<>
       {!isNew && (
         <ActionButton variant="danger" onClick={() => setShowDeleteConfirm(true)}>삭제</ActionButton>
       )}
@@ -123,7 +126,8 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, hideCategoryPicker, onSa
       <ActionButton variant="secondary" onClick={handleClose}>닫기</ActionButton>
     </>}>
         {/* 바디 */}
-        <div id="council-modal-print-area" style={{ background: 'var(--surface)', borderRadius: 14, padding: '24px 28px', margin: '0 24px 24px', fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif" }}>
+        <div style={{ display: 'flex', alignItems: 'stretch' }}>
+        <div id="council-modal-print-area" style={{ flex: 1, minWidth: 0, background: 'var(--surface)', borderRadius: 14, padding: '24px 28px', margin: '0 24px 24px', fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif" }}>
 
         {/* 대분류 → 중분류 → 소분류 관리/선택 (새로 추가할 때만 표시 — 이미 있는 항목은 아래 그리드에 값이 그대로 보임) */}
         {isNew && !hideCategoryPicker && (
@@ -218,20 +222,20 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, hideCategoryPicker, onSa
             <div style={{ ...gridCellS, flex: 1, borderRight: '1px solid var(--border)' }}>
               <CalendarPicker singleDate defaultToday value={form.date} onChange={v => set('date', v)} style={{ ...bareInputS, fontSize: 13 }} />
             </div>
-            <div style={gridLabelS}>대분류</div>
+            <div style={{ ...gridLabelS, width: 80 }}>대분류</div>
             <div style={{ ...gridCellS, flex: 1, borderRight: '1px solid var(--border)' }}>
               <select value={form.majorCategory} onChange={e => changeMajor(e.target.value)} style={{ ...selectS, fontWeight: 600, color: 'var(--gray-700)' }}>
                 <option value=""></option>
                 {COUNCIL_MAJOR_OPTIONS.map(o => <option key={o} value={o}>{COUNCIL_MAJOR_LABELS[o]}</option>)}
               </select>
             </div>
-            <div style={gridLabelS}>중분류</div>
+            <div style={{ ...gridLabelS, width: 80 }}>중분류</div>
             <div style={{ ...gridCellS, flex: 1.3, borderRight: '1px solid var(--border)' }}>
               <select value={form.minorCategory} onChange={e => changeMiddle(e.target.value)} style={{ ...selectS, fontWeight: 600, color: 'var(--gray-700)' }}>
                 {(COUNCIL_MIDDLE_OPTIONS[form.majorCategory] ?? []).map(o => <option key={o} value={o}>{o}</option>)}
               </select>
             </div>
-            <div style={gridLabelS}>소분류</div>
+            <div style={{ ...gridLabelS, width: 80 }}>소분류</div>
             <div style={{ ...gridCellS, flex: 1 }}>
               <select value={form.subCategory} onChange={e => set('subCategory', e.target.value)} style={{ ...selectS, fontWeight: 600, color: 'var(--gray-700)' }}>
                 <option value=""></option>
@@ -275,8 +279,10 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, hideCategoryPicker, onSa
           <div style={gridRowS}>
             <div style={{ ...gridLabelS, width: 90 }}>주요 내용</div>
             <div style={{ ...gridCellS, alignItems: 'flex-start', padding: '10px 16px' }}>
-              <textarea value={form.content} onChange={e => set('content', e.target.value)} rows={4}
-                style={{ ...bareInputS, resize: 'vertical', lineHeight: 1.6 }} placeholder="입력" />
+              {/* 컬러 모드 협의회 화면이 서식 있는 글(HTML)로 저장하므로 같은 편집기로 보여 준다 */}
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <RichTextEditor value={form.content} onChange={v => set('content', v)} placeholder="입력" minHeight={100} />
+              </div>
             </div>
           </div>
 
@@ -349,6 +355,8 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, hideCategoryPicker, onSa
         )}
         <input ref={inputRef} type="file" multiple style={{ display: 'none' }} onChange={e => { handleFiles(e.target.files); e.target.value = ''; }} />
 
+        </div>
+        {aside && <div style={{ display: 'flex', marginRight: 24, marginBottom: 24 }}>{aside}</div>}
         </div>
       <ConfirmDialog open={showCloseWarn} title="네트워크 정보" barColor="var(--program)" confirmVariant="primary"
         message={'저장하지 않은 변경사항이 있습니다.\n닫으시겠습니까?'}
