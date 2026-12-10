@@ -17,11 +17,13 @@ interface NetworkStatusCardProps {
   subCategories: CouncilSubCategory[];
   onSubCategoryAdded: (entry: CouncilSubCategory) => void;
   onSubCategoryRemoved: (id: string) => void;
+  onSubCategoryUpdated: (entry: CouncilSubCategory) => void;
 }
 
-const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCategories, onSubCategoryAdded, onSubCategoryRemoved }) => {
+const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCategories, onSubCategoryAdded, onSubCategoryRemoved, onSubCategoryUpdated }) => {
   const [showTaxonomy, setShowTaxonomy] = useState(false);
   const [addSubTarget, setAddSubTarget] = useState<{ major: string; mid: string } | null>(null);
+  const [editSub, setEditSub] = useState<CouncilSubCategory | null>(null); // 있으면 추가 대신 기본 참여자·색 수정
   const [newSubLabel, setNewSubLabel] = useState('');
   const [newSubColor, setNewSubColor] = useState('');
   const [newSubParticipants, setNewSubParticipants] = useState<{ name: string; role: string }[]>([]);
@@ -40,6 +42,7 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
   );
 
   const openAddSub = (major: string, mid: string) => {
+    setEditSub(null);
     setAddSubTarget({ major, mid });
     setNewSubLabel('');
     setNewSubColor('');
@@ -47,9 +50,28 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
     setNewSubNameInput('');
     setNewSubRoleInput('');
   };
+  // 이미 있는 소분류를 누르면 같은 창에서 색·기본 참여자를 고친다.
+  // 이름은 지난 회의록이 이름으로 연결돼 있어 바꾸지 않는다.
+  const openEditSub = (t: CouncilSubCategory) => {
+    setEditSub(t);
+    setAddSubTarget({ major: t.majorCategory, mid: t.middleCategory });
+    setNewSubLabel(t.label);
+    setNewSubColor(t.color === SUBCATEGORY_DEFAULT_COLOR ? '' : t.color);
+    setNewSubParticipants(t.defaultParticipants ?? []);
+    setNewSubNameInput('');
+    setNewSubRoleInput('');
+  };
   const saveNewSub = async () => {
     const uid = auth.currentUser?.uid;
     if (!uid || !addSubTarget || !newSubLabel.trim()) return;
+    if (editSub) {
+      const updated: CouncilSubCategory = { ...editSub, color: newSubColor || SUBCATEGORY_DEFAULT_COLOR, defaultParticipants: newSubParticipants };
+      const all = await readData<CouncilSubCategory>('councilSubCategories.json');
+      await writeData('councilSubCategories.json', all.map(s => s.id === updated.id ? updated : s));
+      onSubCategoryUpdated(updated);
+      setAddSubTarget(null);
+      return;
+    }
     const entry: CouncilSubCategory = {
       id: `sub-${Date.now()}`, userId: uid,
       majorCategory: addSubTarget.major, middleCategory: addSubTarget.mid,
@@ -119,7 +141,9 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
                           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                             {tags.map(t => (
                               <span key={t.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 8px 3px 10px', borderRadius: 'var(--r-10)', fontSize: 'var(--fs-8)', fontWeight: 600, background: t.color, color: 'var(--on-primary)' }}>
-                                {t.label}
+                                <span onClick={() => openEditSub(t)} title="눌러서 기본 참여자 정하기" style={{ cursor: 'pointer' }}>
+                                  {t.label}{t.defaultParticipants?.length ? ` · ${t.defaultParticipants.length}명` : ''}
+                                </span>
                                 <button onClick={() => setRemoveTarget(t)} title="소분류 삭제"
                                   style={{ display: 'flex', alignItems: 'center', padding: 0, border: 'none', background: 'none', color: 'inherit', cursor: 'pointer' }}>
                                   <X size={10} />
@@ -180,7 +204,7 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
             {/* 헤더 */}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20, flexWrap: 'wrap', gap: 10 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <TitleBar>소분류 추가</TitleBar>
+                <TitleBar>{editSub ? '소분류 수정' : '소분류 추가'}</TitleBar>
                 <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                   {COUNCIL_MAJOR_LABELS[addSubTarget.major]} &gt; {addSubTarget.mid}
                 </span>
@@ -203,12 +227,13 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
               <div style={{ flex: 1, padding: '10px 14px', borderRight: '1px solid var(--border)', background: 'var(--surface-2)' }}>
                 <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--gray-700)', marginBottom: 6 }}>소분류 (협의회명)</div>
                 <input value={newSubLabel} onChange={e => setNewSubLabel(e.target.value)} placeholder="소분류명 입력"
-                  autoFocus
+                  autoFocus={!editSub} readOnly={!!editSub} title={editSub ? '이름은 지난 회의록과 이어져 있어 바꿀 수 없어요' : undefined}
                   style={{ width: '100%', padding: '7px 10px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 12, outline: 'none', boxSizing: 'border-box', fontFamily: 'inherit', background: 'var(--surface)' }} />
               </div>
               {/* 오른쪽: 참여자 */}
               <div style={{ flex: 1.6, padding: '10px 14px' }}>
-                <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--gray-700)', marginBottom: 6 }}>참여자</div>
+                <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--gray-700)', marginBottom: 2 }}>기본 참여자</div>
+                <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 6 }}>이 협의회로 회의록을 새로 쓰면 성인 참여자로 미리 들어가요.</div>
                 <div style={{ display: 'flex', gap: 6, marginBottom: 8 }}>
                   <input value={newSubRoleInput} onChange={e => setNewSubRoleInput(e.target.value)}
                     onKeyDown={e => {

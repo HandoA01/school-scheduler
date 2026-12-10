@@ -11,7 +11,6 @@ import RichTextEditor from '../../components/ui/RichTextEditor';
 import RemoveButton from '../../components/ui/RemoveButton';
 import { COUNCIL_MAJOR_LABELS } from '../../constants/program';
 import type { CouncilRecord, CouncilSubCategory } from '../../constants/program';
-import StaffNameInput from '../../components/teacher/StaffNameInput';
 
 const labelS: React.CSSProperties = {
   display: 'block', fontSize: 10, fontWeight: 600, color: 'var(--gray-700)', marginBottom: 4,
@@ -54,7 +53,8 @@ const CouncilFormCard: React.FC<CouncilFormCardProps> = ({
           <span style={{ fontSize: 19, fontWeight: 800, color: selected.topic ? 'var(--gray-700)' : 'var(--text-light)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{selected.topic || '새 회의록'}</span>
           {selected.date && <span style={{ fontSize: 11, color: 'var(--text-muted)', padding: '1px 8px', border: '1px solid var(--border)', borderRadius: 'var(--r-20)', whiteSpace: 'nowrap' }}>{selected.date.replace(/-/g, '.')}</span>}
         </div>
-        <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+        <div onClick={onOpenCategoryModal} title="눌러서 회의구분 바꾸기" style={{ display: 'flex', gap: 4, flexWrap: 'wrap', cursor: 'pointer' }}>
+          {!selected.majorCategory && <Badge>회의구분 고르기</Badge>}
           {selected.majorCategory && (
             <span style={{ padding: '2px 9px', borderRadius: 'var(--r-20)', fontSize: 'var(--fs-9)', fontWeight: 600, background: MAJOR_TONE[selected.majorCategory]?.bg, color: MAJOR_TONE[selected.majorCategory]?.fg }}>
               {COUNCIL_MAJOR_LABELS[selected.majorCategory] ?? selected.majorCategory}
@@ -84,23 +84,6 @@ const CouncilFormCard: React.FC<CouncilFormCardProps> = ({
               style={{ flex: 1, border: 'none', outline: 'none', fontSize: 11, background: 'transparent', fontFamily: 'inherit', color: 'var(--text)' }} />
           </div>
         </div>
-        {/* 회의구분 */}
-        <div>
-          <label style={labelS}>회의구분 <span style={{ color: 'var(--danger)' }}>*</span></label>
-          <button onClick={onOpenCategoryModal}
-            style={{ ...fieldInputS, display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', textAlign: 'left' }}>
-            {selected.majorCategory ? (
-              <span style={{ color: 'var(--text)', fontSize: 11 }}>
-                {COUNCIL_MAJOR_LABELS[selected.majorCategory]}
-                {selected.minorCategory && ` > ${selected.minorCategory}`}
-                {selected.subCategory && ` > ${selected.subCategory}`}
-              </span>
-            ) : (
-              <span style={{ color: 'var(--text-muted)', fontSize: 11 }}>회의구분 선택</span>
-            )}
-            <ChevronDown size={12} color="var(--text-muted)" style={{ flexShrink: 0 }} />
-          </button>
-        </div>
         {/* 회의장소 */}
         <div>
           <label style={labelS}>회의장소</label>
@@ -108,15 +91,6 @@ const CouncilFormCard: React.FC<CouncilFormCardProps> = ({
             <MapPin size={12} color="var(--text-muted)" style={{ flexShrink: 0 }} />
             <input value={selected.location} onChange={e => set('location', e.target.value)} placeholder="장소 입력"
               style={{ flex: 1, border: 'none', outline: 'none', fontSize: 11, background: 'transparent', fontFamily: 'inherit', color: 'var(--text)' }} />
-          </div>
-        </div>
-        {/* 참석자 */}
-        <div>
-          <label style={labelS}>참석자</label>
-          <div style={iconFieldS}>
-            <Users size={12} color="var(--text-muted)" style={{ flexShrink: 0 }} />
-            <StaffNameInput value={selected.participants} onChange={v => set('participants', v)} placeholder="예: 교감 김OO, 2-3 담임 (이름·직책으로 검색)"
-              style={{ border: 'none', outline: 'none', fontSize: 11, background: 'transparent', fontFamily: 'inherit', color: 'var(--text)' }} />
           </div>
         </div>
       </div>

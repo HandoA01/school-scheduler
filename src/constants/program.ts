@@ -39,6 +39,10 @@ export interface CouncilRecord {
 }
 
 // 협의회 소분류(사용자 정의 태그) — 앱 전체(로그인 사용자 기준) 공용, councilSubCategories.json에 저장
+// 소분류(협의회)마다 정해 둔 기본 참여자를 새 회의록의 성인 참여자로 넣는다
+export const subDefaultAdults = (sub: CouncilSubCategory): AdultParticipant[] =>
+  (sub.defaultParticipants ?? []).map((p, i) => ({ id: `adult-sub-${Date.now()}-${i}`, name: p.name, role: p.role }));
+
 export interface CouncilSubCategory {
   id: string;
   userId: string;

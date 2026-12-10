@@ -4,7 +4,7 @@ import { readData, writeData, saveAttachment, openAttachment } from '../lib/stor
 import { auth } from '../firebase';
 import type { Student } from '../types';
 import PageTitle from '../components/ui/PageTitle';
-import { COUNCIL_MAJOR_OPTIONS, COUNCIL_MAJOR_COLORS, COUNCIL_MAJOR_LABELS, COUNCIL_MIDDLE_OPTIONS, COUNCIL_MIDDLE_SHORT, EMPTY_COUNCIL, isWelfare } from '../constants/program';
+import { COUNCIL_MAJOR_OPTIONS, COUNCIL_MAJOR_COLORS, COUNCIL_MAJOR_LABELS, COUNCIL_MIDDLE_OPTIONS, COUNCIL_MIDDLE_SHORT, EMPTY_COUNCIL, isWelfare, subDefaultAdults } from '../constants/program';
 import type { CouncilRecord, CouncilSubCategory, ProgramFile, AdultParticipant, ProgramRecord } from '../constants/program';
 import { cardS, listTh, listTd, MAJOR_TONE } from './councilPage/common';
 import NetworkStatusCard from './councilPage/NetworkStatusCard';
@@ -220,11 +220,7 @@ const CouncilPage: React.FC = () => {
       majorCategory: sub.majorCategory,
       minorCategory: sub.middleCategory,
       subCategory: sub.label,
-      adultParticipants: (sub.defaultParticipants ?? []).map((p, i) => ({
-        id: `adult-sub-${Date.now()}-${i}`,
-        name: p.name,
-        role: p.role,
-      })),
+      adultParticipants: sub.defaultParticipants?.length ? subDefaultAdults(sub) : prev.adultParticipants,
     }));
   };
 
@@ -257,6 +253,7 @@ const CouncilPage: React.FC = () => {
         records={records} subCategories={subCategories}
         onSubCategoryAdded={entry => setSubCategories(prev => [...prev, entry])}
         onSubCategoryRemoved={id => setSubCategories(prev => prev.filter(s => s.id !== id))}
+        onSubCategoryUpdated={entry => setSubCategories(prev => prev.map(s => s.id === entry.id ? entry : s))}
       />
 
       <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
@@ -409,6 +406,7 @@ const CouncilPage: React.FC = () => {
       )}
       {modalCouncil && (
         <CouncilModal record={modalCouncil.record} isNew={modalCouncil.isNew} onSave={saveModalCouncil} onDelete={deleteModalCouncil} onClose={() => setModalCouncil(null)}
+          onSubPicked={sub => { if (!isBright && sub.defaultParticipants?.length) setSelected(prev => ({ ...prev, adultParticipants: subDefaultAdults(sub) })); }}
           aside={!isBright && participantsPanel} asideDirty={!isBright && !sameParticipants(selected, modalCouncil.record)} />
       )}
       <ConfirmDialog open={!!confirmAction} title="협의회" message={confirmAction?.message ?? ''}

@@ -13,7 +13,7 @@ import ConfirmDialog from '../ui/ConfirmDialog';
 import {
   COUNCIL_MAJOR_OPTIONS, COUNCIL_MAJOR_LABELS, COUNCIL_MIDDLE_OPTIONS,
   SUBCATEGORY_COLORS, SUBCATEGORY_DEFAULT_COLOR, COUNCIL_METHOD_OPTIONS,
-  COUNCIL_MEETING_TYPE_OPTIONS, COUNCIL_RESULT_OPTIONS,
+  COUNCIL_MEETING_TYPE_OPTIONS, COUNCIL_RESULT_OPTIONS, subDefaultAdults,
 } from '../../constants/program';
 import type { CouncilRecord, CouncilSubCategory, ProgramFile } from '../../constants/program';
 
@@ -24,6 +24,7 @@ interface Props {
   onSave: (record: CouncilRecord) => void;
   onDelete: () => void;
   onClose: () => void;
+  onSubPicked?: (sub: CouncilSubCategory) => void; // 소분류를 골랐을 때 (기본 모드 참여자 목록 맞추기)
   aside?: React.ReactNode;   // 오른쪽 옆 칸 (협의회 페이지 기본 모드: 참여자 목록)
   asideDirty?: boolean;      // 옆 칸에서 고친 게 있으면 닫을 때 경고
 }
@@ -42,7 +43,7 @@ const bareInputS: React.CSSProperties = {
 // 드롭다운은 일자 칸과 같은 크기로 (10px는 눌러 고르기엔 작다)
 const selectS: React.CSSProperties = { ...bareInputS, fontSize: 13, padding: '6px 0', cursor: 'pointer' };
 
-const CouncilModal: React.FC<Props> = ({ record, isNew, hideCategoryPicker, onSave, onDelete, onClose, aside, asideDirty }) => {
+const CouncilModal: React.FC<Props> = ({ record, isNew, hideCategoryPicker, onSave, onDelete, onClose, onSubPicked, aside, asideDirty }) => {
   const [form, setForm] = useState<CouncilRecord>(record);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -65,8 +66,14 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, hideCategoryPicker, onSa
   const toggleResult = (opt: string) =>
     setForm(prev => ({ ...prev, results: prev.results.includes(opt) ? prev.results.filter(r => r !== opt) : [...prev.results, opt] }));
 
-  const selectSub = (entry: CouncilSubCategory) =>
-    setForm(prev => ({ ...prev, majorCategory: entry.majorCategory, minorCategory: entry.middleCategory, subCategory: entry.label }));
+  // 소분류에 기본 참여자를 정해 뒀으면 성인 참여자로 채운다 (없으면 그대로)
+  const selectSub = (entry: CouncilSubCategory) => {
+    setForm(prev => ({
+      ...prev, majorCategory: entry.majorCategory, minorCategory: entry.middleCategory, subCategory: entry.label,
+      adultParticipants: entry.defaultParticipants?.length ? subDefaultAdults(entry) : prev.adultParticipants,
+    }));
+    onSubPicked?.(entry);
+  };
 
   const changeMajor = (major: string) => {
     const mid = COUNCIL_MIDDLE_OPTIONS[major]?.[0] ?? '';
