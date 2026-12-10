@@ -10,7 +10,7 @@ import {
   SUBCATEGORY_COLORS, SUBCATEGORY_DEFAULT_COLOR,
 } from '../../constants/program';
 import type { CouncilRecord, CouncilSubCategory } from '../../constants/program';
-import { cardS, statTh, statTd, IconTile } from './common';
+import { cardS, statTh, statTd } from './common';
 
 interface NetworkStatusCardProps {
   records: CouncilRecord[];
@@ -76,7 +76,7 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <TitleMark icon={
-              <IconTile tone="council" size={36}><BarChart3 size={18} /></IconTile>} />
+              <BarChart3 size={16} color="var(--text-muted)" />} />
             <div>
               <div style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: 'var(--text)' }}>사업 연도별 회의 통계</div>
               <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 1 }}>최근 1년간 회의 현황을 확인할 수 있습니다.</div>

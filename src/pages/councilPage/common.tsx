@@ -37,9 +37,3 @@ export const MAJOR_TONE: Record<string, { bg: string; fg: string }> = {
   '공동': { bg: 'var(--cat-homevisit-bg)', fg: 'var(--cat-homevisit-fg)' },
 };
 
-// 카드 제목 아이콘 네모. 카드마다 tone을 달리 줘서 알록달록하게 (TitleMark 안에서만 쓰여 기본 모드엔 안 보인다)
-export const IconTile: React.FC<{ tone: string; size?: number; children: React.ReactNode }> = ({ tone, size = 32, children }) => (
-  <div style={{ width: size, height: size, borderRadius: 'var(--r-8)', background: `var(--cat-${tone}-bg)`, color: `var(--cat-${tone}-fg)`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-    {children}
-  </div>
-);
