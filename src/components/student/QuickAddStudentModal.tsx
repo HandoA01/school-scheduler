@@ -8,6 +8,7 @@ import { CheckCell, thL, tdL, type FullStudent } from '../../pages/studentDetail
 import ActionButton from '../ui/ActionButton';
 import Modal from '../ui/Modal';
 import ConfirmDialog from '../ui/ConfirmDialog';
+import Select from '../ui/Select';
 
 // 상담기록·프로그램 출석부에서 명단에 없는 학생을 빠르게 추가하는 작은 팝업.
 // 이름/학년/반/번호/성별/학생자격만 받고, 세부정보는 나중에 학생명단에서 채운다.
@@ -101,9 +102,7 @@ const QuickAddStudentModal: React.FC<Props> = ({ initialName, onClose, onCreated
         <div style={{ display: 'flex', gap: 10 }}>
           <div style={{ width: 92 }}>
             <label style={lS}>학년</label>
-            <select value={grade} onChange={e => setGrade(e.target.value)} style={iS}>
-              {Array.from({ length: gradeCount }, (_, i) => String(i + 1)).map(n => <option key={n} value={n}>{n}학년</option>)}
-            </select>
+            <Select value={grade} onChange={setGrade} options={Array.from({ length: gradeCount }, (_, i) => String(i + 1)).map(n => ({ value: n, label: `${n}학년` }))} />
           </div>
           <div style={{ flex: 1 }}>
             <label style={lS}>반</label>

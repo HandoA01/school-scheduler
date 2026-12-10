@@ -11,6 +11,7 @@ import { computeHouseholdQualLabel } from '../../lib/householdQual';
 import { ChevronDown, X } from 'lucide-react';
 import StudentSearchAdd, { type StudentLike } from '../student/StudentSearchAdd';
 import { WelfareServiceModal, type WelfareServiceCategoryGroup } from '../../pages/studentDetail/common';
+import Select from '../ui/Select';
 
 interface Props {
   record: ResourceRecord;
@@ -210,9 +211,7 @@ const ResourceModal: React.FC<Props> = ({ record, isNew, students, serviceGroups
             </div>
             <div>
               <label style={reqS}>* 구분</label>
-              <select value={form.categoryId} onChange={e => set('categoryId', e.target.value as ResourceCategoryId)} style={{ ...iS, cursor: 'pointer' }}>
-                {RESOURCE_CATEGORIES.map(c => <option key={c.id} value={c.id}>{c.label}</option>)}
-              </select>
+              <Select value={form.categoryId} onChange={v => set('categoryId', v)} options={RESOURCE_CATEGORIES.map(c => ({ value: c.id as ResourceCategoryId, label: c.label }))} />
             </div>
             <div>
               <label style={lS}>금액(환산금액)</label>

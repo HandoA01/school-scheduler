@@ -10,6 +10,7 @@ import {
 } from '../../constants/student';
 import { saveAttachment, openAttachment } from '../../lib/storage';
 import { cardS, inputS, thL, tdL, grayBoxS, CardTitle, UpdatedBadge, FileUploadField } from './common';
+import Select from '../../components/ui/Select';
 
 // ─── 학교 생활 탭 전용 스타일 ──────────────────────────────────────────────────
 
@@ -271,20 +272,16 @@ export const SchoolLifeCard: React.FC<SchoolLifeCardProps> = ({ detail, editMode
                   <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                     <span style={{ fontSize: 9, color: 'var(--text-muted)', flexShrink: 0 }}>{label}</span>
                     {editMode ? (
-                      <select value={type} onChange={e => setDetail(typeKey, e.target.value)} style={{ ...inputS, flex: 1, minWidth: 0, fontSize: 9.5, padding: '3px 4px' }}>
-                        <option value="">선택</option>
-                        {ASSESS_AFTER_SCHOOL_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
-                      </select>
+                      <Select variant="sm" value={type} onChange={v => setDetail(typeKey, v)} style={{ flex: 1, minWidth: 0 }}
+                        options={[{ value: '', label: '선택' }, ...ASSESS_AFTER_SCHOOL_OPTIONS.map(o => ({ value: o as string, label: o }))]} />
                     ) : (
                       <span style={{ fontSize: 9.5, fontWeight: 700 }}>{type || '—'}</span>
                     )}
                   </div>
                   {isHome ? (
                     editMode ? (
-                      <select value={detail[detailKey]} onChange={e => setDetail(detailKey, e.target.value)} style={{ ...inputGrayS, fontSize: 9, padding: '4px 6px' }}>
-                        <option value="">동반자 선택</option>
-                        {ASSESS_HOME_ALONE_COMPANION_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
-                      </select>
+                      <Select variant="sm" value={detail[detailKey]} onChange={v => setDetail(detailKey, v)}
+                        options={[{ value: '', label: '동반자 선택' }, ...ASSESS_HOME_ALONE_COMPANION_OPTIONS.map(o => ({ value: o as string, label: o }))]} />
                     ) : (
                       <div style={{ ...grayBoxS, padding: '4px 6px', fontSize: 9 }}>동반자: {detail[detailKey] || '—'}</div>
                     )

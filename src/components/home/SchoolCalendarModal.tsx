@@ -11,6 +11,7 @@ import { GradePicker } from './GradePicker';
 import { TextColorPicker, textColorOf } from './TextColorPicker';
 import { writeData, readData } from '../../lib/storage';
 import type { SchoolCalendarEvent } from '../../types';
+import Select from '../ui/Select';
 
 // 학교 학사일정 파일(엑셀·한글·워드·PDF·사진)을 올려 일정을 뽑고, 원본을 보면서 고친 뒤 저장한다.
 // 나이스에 학사일정을 넣지 않은 학교용. 저장하면 달력에 학사일정으로 보인다.
@@ -131,9 +132,8 @@ export const SchoolCalendarModal: React.FC<Props> = ({ userId, schoolName, event
   return (
     <Modal title="학사일정 올리기" onClose={onClose} maxWidth={1200} withinContent closeOnOverlayClick={false}
       headerActions={<>
-        <select className="panel-select" style={{ width: 130 }} value={year} onChange={e => setYear(+e.target.value)} title="파일에 연도가 없을 때 쓸 학년도">
-          {[-1, 0, 1].map(d => currentSchoolYear() + d).map(y => <option key={y} value={y}>{y}학년도</option>)}
-        </select>
+        <Select style={{ width: 130 }} value={year} onChange={setYear} title="파일에 연도가 없을 때 쓸 학년도"
+          options={[-1, 0, 1].map(d => currentSchoolYear() + d).map(y => ({ value: y, label: `${y}학년도` }))} />
         <ActionButton variant="primary" onClick={() => fileRef.current?.click()} disabled={busy}>
           <Upload size={14} /> 파일 올리기
         </ActionButton>

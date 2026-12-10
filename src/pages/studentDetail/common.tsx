@@ -11,6 +11,7 @@ import ActionButton from '../../components/ui/ActionButton';
 import Modal from '../../components/ui/Modal';
 import RemoveButton from '../../components/ui/RemoveButton';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
+import Select from '../../components/ui/Select';
 
 // ─── 학생세부정보 공용 스타일 ────────────────────────────────────────────────
 
@@ -347,7 +348,6 @@ export const WelfareServicePicker: React.FC<{ categories: WelfareServiceCategory
 };
 
 // 사정Assessment 드롭다운(가형/나형과 동일한 하늘색 알약 스타일) - 식사 해결 방법에서도 재사용
-const pillSelectS: React.CSSProperties = { padding: 'var(--sp-4) var(--sp-10)', fontSize: 'var(--fs-8-5)', fontWeight: 600, border: 'none', borderRadius: 'var(--r-8)', background: 'var(--primary-tint)', color: 'var(--primary)', cursor: 'pointer', fontFamily: 'inherit', outline: 'none' };
 
 // 취침시간 카드와 함께 쓰이는 "식사 해결 방법" - 학생상세정보 기본정보 탭과 사정Assessment 탭이 같은 필드(assessMeal*)를 공유한다
 export const MealResolutionFields: React.FC<{
@@ -382,17 +382,13 @@ export const MealResolutionFields: React.FC<{
           <div key={key} style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)', minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-8)' }}>
               <span style={{ fontSize: 'var(--fs-8)', color: 'var(--text-muted)', width: 52, flexShrink: 0 }}>{label}</span>
-              <select value={value} onChange={e => { setDetail(key, e.target.value); setDetail(menuKey, ''); }} style={{ ...pillSelectS, flex: 1, minWidth: 0 }}>
-                <option value="">선택</option>
-                {ASSESS_MEAL_METHOD_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
-              </select>
+              <Select variant="pill" value={value} onChange={v => { setDetail(key, v); setDetail(menuKey, ''); }} style={{ flex: 1, minWidth: 0 }}
+                options={[{ value: '', label: '선택' }, ...ASSESS_MEAL_METHOD_OPTIONS.map(o => ({ value: o as string, label: o }))]} />
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-8)' }}>
               <span style={{ fontSize: 'var(--fs-8)', color: 'var(--text-muted)', width: 52, flexShrink: 0 }}>{idx === 0 ? '메뉴형태' : ''}</span>
-              <select value={menuValue} onChange={e => setDetail(menuKey, e.target.value)} disabled={menuOptions.length === 0} style={{ ...pillSelectS, flex: 1, minWidth: 0, opacity: menuOptions.length === 0 ? 0.5 : 1 }}>
-                <option value="">선택</option>
-                {menuOptions.map(o => <option key={o} value={o}>{o}</option>)}
-              </select>
+              <Select variant="pill" value={menuValue} onChange={v => setDetail(menuKey, v)} disabled={menuOptions.length === 0} style={{ flex: 1, minWidth: 0 }}
+                options={[{ value: '', label: '선택' }, ...menuOptions.map(o => ({ value: o as string, label: o }))]} />
             </div>
           </div>
         );

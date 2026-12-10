@@ -4,6 +4,7 @@ import { CATEGORIES, DIVISION_OPTIONS } from '../../constants/program';
 import type { ProgramRecord } from '../../constants/program';
 import CalendarPicker from '../../components/ui/CalendarPicker';
 import { inputS, labelS, fieldBox, FillTextarea, Donut, budgetRowLabelS, budgetRowValueS } from './common';
+import Select from '../../components/ui/Select';
 
 interface BasicInfoBudgetCardProps {
   draft: ProgramRecord;
@@ -28,7 +29,7 @@ const BasicInfoBudgetCard: React.FC<BasicInfoBudgetCardProps> = ({ draft, set, h
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, border: '1px solid var(--border)', borderRadius: 12, padding: 16, flex: 1, minHeight: 0 }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
             <div style={{ ...fieldBox(3), minWidth: 140 }}><label style={labelS}>프로그램 명</label><input value={draft.name} onChange={e => set('name', e.target.value)} style={inputS} /></div>
-            <div style={{ ...fieldBox(1), minWidth: 110 }}><label style={labelS}>구분</label><select value={CATEGORIES.find(c => c.id === draft.categoryId)?.label ?? ''} onChange={e => handleDivisionChange(e.target.value)} style={{ ...inputS, cursor: 'pointer' }}>{DIVISION_OPTIONS.map(o => <option key={o}>{o}</option>)}</select></div>
+            <div style={{ ...fieldBox(1), minWidth: 110 }}><label style={labelS}>구분</label><Select value={CATEGORIES.find(c => c.id === draft.categoryId)?.label ?? ''} onChange={handleDivisionChange} options={DIVISION_OPTIONS.map(o => ({ value: o, label: o }))} /></div>
             <div style={{ ...fieldBox(0.7), minWidth: 70 }}><label style={labelS}>년도</label><input value={draft.year} onChange={e => set('year', e.target.value)} style={inputS} /></div>
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', columnGap: 24, rowGap: 12 }}>
