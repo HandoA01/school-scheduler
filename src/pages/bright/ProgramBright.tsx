@@ -45,8 +45,8 @@ const execRate = (p: ProgramRecord) => { const b = num(p.budget); return b > 0 ?
 
 const Bar: React.FC<{ pct: number | null; tint: string }> = ({ pct, tint }) => pct === null ? <span style={{ color: 'var(--text-muted)' }}>-</span> : (
   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-6)' }}>
-    <span style={{ width: 70, height: 6, borderRadius: 999, background: 'var(--surface-2)', overflow: 'hidden', display: 'inline-block' }}>
-      <span style={{ display: 'block', height: '100%', width: `${Math.min(pct, 100)}%`, background: tint, borderRadius: 999 }} />
+    <span style={{ width: 70, height: 6, borderRadius: 'var(--r-20)', background: 'var(--surface-2)', overflow: 'hidden', display: 'inline-block' }}>
+      <span style={{ display: 'block', height: '100%', width: `${Math.min(pct, 100)}%`, background: tint, borderRadius: 'var(--r-20)' }} />
     </span>
     <span style={{ fontSize: 'var(--fs-9)', minWidth: 30, textAlign: 'right' }}>{pct}%</span>
   </span>

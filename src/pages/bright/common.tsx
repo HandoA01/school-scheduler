@@ -22,7 +22,7 @@ const fgOf = (t: Tint) => 'cat' in t ? `var(--cat-${t.cat}-fg)` : `var(--tone-${
 
 export const Pill: React.FC<{ tint: Tint; big?: boolean; children: React.ReactNode }> = ({ tint, big, children }) => (
   <span style={{
-    display: 'inline-block', padding: big ? 'var(--sp-3) var(--sp-10)' : 'var(--sp-2) var(--sp-8)', borderRadius: 999,
+    display: 'inline-block', padding: big ? 'var(--sp-3) var(--sp-10)' : 'var(--sp-2) var(--sp-8)', borderRadius: 'var(--r-20)',
     fontSize: big ? 'var(--fs-10)' : 'var(--fs-9)', fontWeight: 600, whiteSpace: 'nowrap', background: bgOf(tint), color: fgOf(tint),
   }}>{children}</span>
 );
@@ -46,7 +46,7 @@ export function ViewTabs<T extends string>({ tabs, value, onChange }: { tabs: [T
 export const SummaryChips: React.FC<{ items: { label: string; value: React.ReactNode; tint: Tint }[] }> = ({ items }) => (
   <div style={{ display: 'flex', gap: 'var(--sp-6)', flexWrap: 'wrap' }}>
     {items.map(it => (
-      <span key={it.label} style={{ display: 'inline-flex', alignItems: 'baseline', gap: 'var(--sp-6)', padding: 'var(--sp-4) var(--sp-10)', borderRadius: 999, fontSize: 'var(--fs-10)', background: bgOf(it.tint), whiteSpace: 'nowrap' }}>
+      <span key={it.label} style={{ display: 'inline-flex', alignItems: 'baseline', gap: 'var(--sp-6)', padding: 'var(--sp-4) var(--sp-10)', borderRadius: 'var(--r-20)', fontSize: 'var(--fs-10)', background: bgOf(it.tint), whiteSpace: 'nowrap' }}>
         <span style={{ color: fgOf(it.tint) }}>{it.label}</span>
         <b style={{ color: 'var(--gray-700)', fontSize: 'var(--fs-11)' }}>{it.value}</b>
       </span>
@@ -89,7 +89,7 @@ export const DetailHero: React.FC<{ icon: React.ReactNode; title: string; date?:
     <div style={{ flex: 1, minWidth: 0 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-10)', minWidth: 0 }}>
         <span style={{ fontSize: 'var(--fs-18)', fontWeight: 800, color: 'var(--gray-700)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</span>
-        {date && <span style={{ fontSize: 'var(--fs-10)', color: 'var(--text-muted)', padding: 'var(--sp-2) var(--sp-10)', border: '1px solid var(--border)', borderRadius: 999, whiteSpace: 'nowrap' }}>{date}</span>}
+        {date && <span style={{ fontSize: 'var(--fs-10)', color: 'var(--text-muted)', padding: 'var(--sp-2) var(--sp-10)', border: '1px solid var(--border)', borderRadius: 'var(--r-20)', whiteSpace: 'nowrap' }}>{date}</span>}
         {action && <span style={{ marginLeft: 'auto', flexShrink: 0 }}>{action}</span>}
       </div>
       {badges && <div style={{ display: 'flex', gap: 'var(--sp-6)', flexWrap: 'wrap', marginTop: 'var(--sp-8)' }}>{badges}</div>}
