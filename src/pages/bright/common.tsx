@@ -27,16 +27,18 @@ export const Pill: React.FC<{ tint: Tint; big?: boolean; children: React.ReactNo
   }}>{children}</span>
 );
 
-// 요약 통계: 조건 검색 왼쪽 작은 표 (위 칸 이름, 아래 칸 숫자). StatFilterRow로 검색 줄과 나란히 둔다
+// 요약 통계: 조건 검색 왼쪽, 학생현황 '지원현황 요약'(ui/StatTile)과 같은 파스텔 타일 (작은 이름 + 큰 숫자).
+// tone 색도 쓰려고 StatTile 대신 같은 모양을 여기서 그린다. StatFilterRow로 검색 줄과 나란히 둔다
 export const StatTable: React.FC<{ items: { label: string; value: React.ReactNode; tint: Tint }[] }> = ({ items }) => (
-  <div style={{ ...card, padding: 'var(--sp-10) var(--sp-12)' }}>
-    <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
-      <thead><tr>{items.map(it => <th key={it.label} style={{ ...statCell, background: 'var(--surface-th)', fontSize: 'var(--fs-10)', fontWeight: 600, color: 'var(--text)' }}>{it.label}</th>)}</tr></thead>
-      <tbody><tr>{items.map(it => <td key={it.label} style={{ ...statCell, fontSize: 'var(--fs-13)', fontWeight: 700, color: fgOf(it.tint) }}>{it.value}</td>)}</tr></tbody>
-    </table>
+  <div style={{ ...card, padding: 'var(--sp-10) var(--sp-12)', display: 'grid', gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))`, gap: 'var(--sp-6)', alignItems: 'stretch' }}>
+    {items.map(it => (
+      <div key={it.label} style={{ padding: 'var(--sp-8) var(--sp-10)', borderRadius: 'var(--r-8)', background: bgOf(it.tint), minWidth: 0 }}>
+        <div style={{ fontSize: 'var(--fs-9)', color: fgOf(it.tint), fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{it.label}</div>
+        <div style={{ fontSize: 'var(--fs-13)', fontWeight: 800, color: 'var(--gray-700)', whiteSpace: 'nowrap' }}>{it.value}</div>
+      </div>
+    ))}
   </div>
 );
-const statCell: React.CSSProperties = { padding: 'var(--sp-6) var(--sp-4)', border: '1px solid var(--border)', textAlign: 'center', whiteSpace: 'nowrap' };
 export const StatFilterRow: React.FC<{ stats: React.ReactNode; children: React.ReactNode }> = ({ stats, children }) => (
   <div style={{ display: 'grid', gridTemplateColumns: 'minmax(320px, 460px) minmax(0, 1fr)', gap: 12 }}>{stats}{children}</div>
 );
