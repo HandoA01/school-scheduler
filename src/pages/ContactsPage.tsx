@@ -49,15 +49,15 @@ interface FavoriteRecord {
 // ─── Static public data ───────────────────────────────────────────────────────
 
 const PUBLIC_INSTITUTIONS: Institution[] = [
-  ...(childCentersRaw as any).records.map((r: any) => ({
-    id: `child:${r['센터명']}`,
+  ...(childCentersRaw as any).records.map((r: any, idx: number) => ({
+    id: `child:${idx}`,
     name: r['센터명'] ?? '', type: '지역아동센터',
     sido: r['시도명'] ?? '', sigungu: r['시군구명'] ?? '',
     address: r['소재지도로명주소'] ?? '', phone: r['전화번호'] ?? '',
     representative: r['대표자명'] || undefined, source: 'public' as const,
   })),
-  ...(youthCentersRaw as any).records.map((r: any) => ({
-    id: `youth:${r['센터명']}`,
+  ...(youthCentersRaw as any).records.map((r: any, idx: number) => ({
+    id: `youth:${idx}`,
     name: r['센터명'] ?? '', type: '청소년상담복지센터',
     sido: r['시도'] ?? '', sigungu: r['시군구'] ?? '',
     address: `${r['주소1'] ?? ''} ${r['주소2'] ?? ''}`.trim(),
@@ -574,7 +574,7 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
           </div>
 
         ) : (
-          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{ flex: 1, alignSelf: 'stretch', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <div style={{ textAlign: 'center', color: 'var(--text-muted)' }}>
               <Building2 size={40} style={{ opacity: 0.3, marginBottom: 12 }} />
               <div style={{ fontSize: 14 }}>기관을 선택하면 상세정보가 표시됩니다</div>
