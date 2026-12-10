@@ -82,9 +82,9 @@ export const Labeled: React.FC<{ label: string; children: React.ReactNode }> = (
   <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-6)', fontSize: 'var(--fs-11)', fontWeight: 600, color: 'var(--text)' }}>{label}{children}</label>
 );
 
-// 목록(왼쪽) + 내용(오른쪽). 1920 기준 시안 비율 1.2 : 1
+// 목록(왼쪽) + 내용(오른쪽). 1920 기준 시안 비율 1.2 : 1. 학생현황처럼 두 칸 높이는 따로 (내용만큼)
 export const ListDetail: React.FC<{ list: React.ReactNode; detail: React.ReactNode }> = ({ list, detail }) => (
-  <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.2fr) minmax(360px, 1fr)', gap: 12, alignItems: 'stretch', marginTop: 12 }}>
+  <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.2fr) minmax(360px, 1fr)', gap: 12, alignItems: 'start', marginTop: 12 }}>
     <div style={{ ...card, padding: 12, minWidth: 0 }}>{list}</div>
     <div style={{ ...card, padding: 'var(--sp-14)', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>{detail}</div>
   </div>

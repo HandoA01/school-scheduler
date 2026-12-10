@@ -68,9 +68,10 @@ const Summary: React.FC<{ title: string; icon: React.ReactNode; cat: Cat; count?
 const lineS: React.CSSProperties = { fontSize: 12, color: 'var(--text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', lineHeight: 1.8 };
 const Recent: React.FC<{ items: { date: string; text: string }[] }> = ({ items }) => items.length === 0
   ? <div style={{ ...lineS, color: 'var(--text-muted)' }}>아직 없어요</div>
-  : <>{[...items].sort((a, b) => (isoOf(b.date) || '').localeCompare(isoOf(a.date) || '')).slice(0, 2).map((it, i) => (
-      <div key={i} style={lineS}><span style={{ color: 'var(--text-muted)', marginRight: 'var(--sp-6)' }}>{fmtDate(it.date).slice(5) || '-'}</span>{it.text || '(내용 없음)'}</div>
-    ))}</>;
+  // 내용이 있으면 한 건씩 흰 바탕 줄로 (색 상자 위에서 읽기 쉽게)
+  : <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>{[...items].sort((a, b) => (isoOf(b.date) || '').localeCompare(isoOf(a.date) || '')).slice(0, 2).map((it, i) => (
+      <div key={i} style={{ ...lineS, background: 'var(--surface)', borderRadius: 'var(--r-6)', padding: '2px 8px' }}><span style={{ color: 'var(--text-muted)', marginRight: 'var(--sp-6)' }}>{fmtDate(it.date).slice(5) || '-'}</span>{it.text || '(내용 없음)'}</div>
+    ))}</div>;
 
 export default function ProgramBright() {
   const [view, setView] = useState<'card' | 'detail' | 'attendance'>('card');
