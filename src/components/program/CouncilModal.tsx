@@ -36,6 +36,8 @@ const bareInputS: React.CSSProperties = {
   width: '100%', border: 'none', outline: 'none', fontSize: 10, color: 'var(--gray-700)',
   background: 'transparent', fontFamily: 'inherit', padding: '4px 0',
 };
+// 드롭다운은 일자 칸과 같은 크기로 (10px는 눌러 고르기엔 작다)
+const selectS: React.CSSProperties = { ...bareInputS, fontSize: 13, padding: '6px 0', cursor: 'pointer' };
 
 const CouncilModal: React.FC<Props> = ({ record, isNew, hideCategoryPicker, onSave, onDelete, onClose }) => {
   const [form, setForm] = useState<CouncilRecord>(record);
@@ -214,24 +216,24 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, hideCategoryPicker, onSa
           <div style={gridRowS}>
             <div style={{ ...gridLabelS, width: 90 }}>일자</div>
             <div style={{ ...gridCellS, flex: 1, borderRight: '1px solid var(--border)' }}>
-              <CalendarPicker singleDate value={form.date} onChange={v => set('date', v)} style={{ ...bareInputS, fontSize: 13 }} />
+              <CalendarPicker singleDate defaultToday value={form.date} onChange={v => set('date', v)} style={{ ...bareInputS, fontSize: 13 }} />
             </div>
             <div style={gridLabelS}>대분류</div>
             <div style={{ ...gridCellS, flex: 1, borderRight: '1px solid var(--border)' }}>
-              <select value={form.majorCategory} onChange={e => changeMajor(e.target.value)} style={{ ...bareInputS, cursor: 'pointer', fontWeight: 600, color: 'var(--gray-700)' }}>
+              <select value={form.majorCategory} onChange={e => changeMajor(e.target.value)} style={{ ...selectS, fontWeight: 600, color: 'var(--gray-700)' }}>
                 <option value=""></option>
                 {COUNCIL_MAJOR_OPTIONS.map(o => <option key={o} value={o}>{COUNCIL_MAJOR_LABELS[o]}</option>)}
               </select>
             </div>
             <div style={gridLabelS}>중분류</div>
             <div style={{ ...gridCellS, flex: 1.3, borderRight: '1px solid var(--border)' }}>
-              <select value={form.minorCategory} onChange={e => changeMiddle(e.target.value)} style={{ ...bareInputS, cursor: 'pointer', fontWeight: 600, color: 'var(--gray-700)' }}>
+              <select value={form.minorCategory} onChange={e => changeMiddle(e.target.value)} style={{ ...selectS, fontWeight: 600, color: 'var(--gray-700)' }}>
                 {(COUNCIL_MIDDLE_OPTIONS[form.majorCategory] ?? []).map(o => <option key={o} value={o}>{o}</option>)}
               </select>
             </div>
             <div style={gridLabelS}>소분류</div>
             <div style={{ ...gridCellS, flex: 1 }}>
-              <select value={form.subCategory} onChange={e => set('subCategory', e.target.value)} style={{ ...bareInputS, cursor: 'pointer', fontWeight: 600, color: 'var(--gray-700)' }}>
+              <select value={form.subCategory} onChange={e => set('subCategory', e.target.value)} style={{ ...selectS, fontWeight: 600, color: 'var(--gray-700)' }}>
                 <option value=""></option>
                 {subCategories.filter(s => s.majorCategory === form.majorCategory && s.middleCategory === form.minorCategory).map(s => (
                   <option key={s.id} value={s.label}>{s.label}</option>
@@ -248,7 +250,7 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, hideCategoryPicker, onSa
             </div>
             <div style={gridLabelS}>회의구분(선택)</div>
             <div style={{ ...gridCellS, flex: 2 }}>
-              <select value={form.meetingType} onChange={e => set('meetingType', e.target.value)} style={{ ...bareInputS, cursor: 'pointer' }}>
+              <select value={form.meetingType} onChange={e => set('meetingType', e.target.value)} style={{ ...selectS }}>
                 <option value="">회의구분</option>
                 {COUNCIL_MEETING_TYPE_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
               </select>
@@ -263,7 +265,7 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, hideCategoryPicker, onSa
             </div>
             <div style={gridLabelS}>회의방식</div>
             <div style={{ ...gridCellS, flex: 2 }}>
-              <select value={form.method} onChange={e => set('method', e.target.value)} style={{ ...bareInputS, cursor: 'pointer' }}>
+              <select value={form.method} onChange={e => set('method', e.target.value)} style={{ ...selectS }}>
                 {COUNCIL_METHOD_OPTIONS.map(o => <option key={o}>{o}</option>)}
               </select>
             </div>
