@@ -12,7 +12,10 @@ import CouncilFormCard from './councilPage/CouncilFormCard';
 import CouncilParticipantsPanel from './councilPage/CouncilParticipantsPanel';
 import CouncilCategoryModal from './councilPage/CouncilCategoryModal';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
-import { Search, ListFilter, Home, ChevronRight, RotateCcw, Save, Trash2, SendHorizonal, FileText } from 'lucide-react';
+import { Search, ListFilter, Save, Trash2, Plus } from 'lucide-react';
+import ActionButton from '../components/ui/ActionButton';
+import CouncilModal from '../components/program/CouncilModal';
+import { useTheme } from '../store/themeStore';
 
 const PAGE_SIZE = 10;
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
@@ -27,6 +30,8 @@ const listDateFmt = (d: string) => {
 const blankCouncil = (): CouncilRecord => ({ id: `council-${Date.now()}`, ...EMPTY_COUNCIL() });
 
 const CouncilPage: React.FC = () => {
+  // 기본 모드는 상담 페이지처럼 목록 → 누르면 팝업, 컬러 모드는 목록 옆에서 바로 보고 고친다
+  const isBright = useTheme(s => s.theme) === 'bright';
   const [records, setRecords] = useState<CouncilRecord[]>([]);
   const [subCategories, setSubCategories] = useState<CouncilSubCategory[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
@@ -58,7 +63,7 @@ const CouncilPage: React.FC = () => {
     setPrograms(allPrograms.filter(p => p.userId === uid || p.userId === ''));
     return allCouncils.filter(c => c.userId === uid || c.userId === '');
   };
-  // 처음 들어오면 빈 입력창 대신 목록 맨 위(가장 최근) 협의회를 보여준다. 새로 쓰려면 '초기화'
+  // 컬러 모드: 처음 들어오면 빈 입력창 대신 목록 맨 위(가장 최근) 협의회를 보여준다
   useEffect(() => {
     load().then(mine => {
       const latest = [...(mine ?? [])].sort((a, b) => b.date.localeCompare(a.date))[0];
@@ -112,8 +117,27 @@ const CouncilPage: React.FC = () => {
     const all = await readData<CouncilRecord & { userId: string }>('councils.json');
     const rest = all.filter(r => r.id !== selected.id);
     await writeData('councils.json', [...rest, { ...selected, userId: uid }]);
+    await load(); // 저장한 회의록을 그대로 보여준다
+  };
+
+  // 회의록 팝업(CouncilModal): 추가는 두 모드 공통, 기본 모드는 목록에서 누른 회의록도 이 팝업으로 연다
+  const [modalCouncil, setModalCouncil] = useState<{ record: CouncilRecord; isNew: boolean } | null>(null);
+  const saveModalCouncil = async (record: CouncilRecord) => {
+    const uid = auth.currentUser?.uid;
+    if (!uid) return;
+    const all = await readData<CouncilRecord & { userId: string }>('councils.json');
+    await writeData('councils.json', [...all.filter(r => r.id !== record.id), { ...record, userId: uid }]);
     await load();
-    setSelected(blankCouncil());
+    setSelected(record);
+    setModalCouncil(null);
+  };
+  const deleteModalCouncil = async () => {
+    const id = modalCouncil?.record.id;
+    setModalCouncil(null);
+    if (!modalCouncil || modalCouncil.isNew) return;
+    const all = await readData<CouncilRecord & { userId: string }>('councils.json');
+    await writeData('councils.json', all.filter(r => r.id !== id));
+    await load();
   };
 
   const [confirmAction, setConfirmAction] = useState<{ message: string; run: () => void } | null>(null);
@@ -125,8 +149,8 @@ const CouncilPage: React.FC = () => {
       if (!uid) return;
       const all = await readData<CouncilRecord & { userId: string }>('councils.json');
       await writeData('councils.json', all.filter(r => r.id !== selected.id));
-      await load();
-      setSelected(blankCouncil());
+      const mine = await load();
+      setSelected([...(mine ?? [])].sort((a, b) => b.date.localeCompare(a.date))[0] ?? blankCouncil());
     },
   });
 
@@ -204,7 +228,9 @@ const CouncilPage: React.FC = () => {
 
   return (
     <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
-      <PageTitle title="교내·외 협의회 등" breadcrumb={['통계·조회', '교내·외 협의회 등']} />
+      <PageTitle title="교내·외 협의회 등" breadcrumb={['통계·조회', '교내·외 협의회 등']} actions={
+        <ActionButton variant="primary" onClick={() => setModalCouncil({ record: blankCouncil(), isNew: true })}><Plus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />회의록 추가</ActionButton>
+      } />
 
       <NetworkStatusCard
         records={records} subCategories={subCategories}
@@ -254,7 +280,7 @@ const CouncilPage: React.FC = () => {
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
               <colgroup>
-                <col style={{ width: 32 }} />
+                <col style={{ width: 44 }} />
                 <col style={{ width: 108 }} />
                 <col style={{ width: 54 }} />
                 <col style={{ width: 54 }} />
@@ -279,7 +305,7 @@ const CouncilPage: React.FC = () => {
                     const globalNum = filtered.length - ((safePage - 1) * PAGE_SIZE + idx);
                     const majorColor = COUNCIL_MAJOR_COLORS[r.majorCategory];
                     return (
-                      <tr key={r.id} onClick={() => openEdit(r)} style={{ cursor: 'pointer', background: selected.id === r.id ? '#F5F8FF' : undefined }}>
+                      <tr key={r.id} onClick={() => isBright ? openEdit(r) : setModalCouncil({ record: r, isNew: false })} style={{ cursor: 'pointer', background: isBright && selected.id === r.id ? 'var(--primary-tint)' : undefined }}>
                         <td style={{ ...listTd, color: 'var(--text-muted)', fontSize: 9 }}>{globalNum}</td>
                         <td style={{ ...listTd, fontSize: 9 }}>{listDateFmt(r.date)}</td>
                         <td style={listTd}>
@@ -330,62 +356,18 @@ const CouncilPage: React.FC = () => {
           )}
         </div>
 
-        {/* 폼 + 참여자 영역 */}
-        <div data-tour="council-form" style={{ flex: 2, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {/* 브레드크럼 + 액션 버튼 */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 10, color: 'var(--text-muted)' }}>
-              <Home size={11} />
-              <span>홈</span>
-              <ChevronRight size={10} />
-              <span>협의회</span>
-              <ChevronRight size={10} />
-              <span style={{ color: 'var(--primary)', fontWeight: 600 }}>회의록 입력</span>
-            </div>
-            <div style={{ display: 'flex', gap: 6 }}>
-              <button onClick={() => setSelected(blankCouncil())}
-                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 11px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 11, cursor: 'pointer', background: 'var(--surface)', color: 'var(--text-muted)' }}>
-                <RotateCcw size={11} /> 초기화
-              </button>
-              {showSaveDelete && (
-                <>
-                  <button onClick={handleSave}
-                    style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 14px', border: 'none', borderRadius: 7, fontSize: 11, cursor: 'pointer', background: 'var(--primary)', color: 'white', fontWeight: 600 }}>
-                    <Save size={11} /> 저장
-                  </button>
-                  <button onClick={handleSave}
-                    style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 14px', border: 'none', borderRadius: 7, fontSize: 11, cursor: 'pointer', background: 'var(--primary)', color: 'white', fontWeight: 600 }}>
-                    <SendHorizonal size={11} /> 등록완료
-                  </button>
-                  {isExisting && (
-                    <button onClick={handleDelete}
-                      style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 11px', border: '1px solid var(--danger)', borderRadius: 7, fontSize: 11, cursor: 'pointer', background: 'var(--surface)', color: 'var(--danger)' }}>
-                      <Trash2 size={11} /> 삭제
-                    </button>
-                  )}
-                </>
-              )}
-            </div>
-          </div>
-
-          {/* 타이틀 */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <TitleMark icon={
-              <div style={{ width: 40, height: 40, borderRadius: 'var(--r-10)', background: 'var(--accent-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                <FileText size={20} color="var(--primary)" />
-              </div>} />
-            <div>
-              <div style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: 'var(--text)' }}>회의록 입력</div>
-              <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>회의 내용을 입력하고 저장합니다.</div>
-            </div>
-          </div>
-
+        {/* 폼 + 참여자 영역 (컬러 모드만) */}
+        {isBright && <div data-tour="council-form" style={{ flex: 2, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
           {/* 외부 컨테이너: 폼 + 참여자 */}
           <div style={{ display: 'flex', border: '1.5px solid var(--border)', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', flex: 1 }}>
             <CouncilFormCard
               selected={selected} subCategories={subCategories} set={set}
               onFilesAdded={handleFiles} removeFile={removeFile} onOpenFile={openAttachment}
               onOpenCategoryModal={() => setShowCategoryModal(true)}
+              actions={showSaveDelete && <>
+                <ActionButton variant="primary" onClick={handleSave}><Save size={12} style={{ marginRight: 4, verticalAlign: -2 }} />저장</ActionButton>
+                {isExisting && <ActionButton variant="danger" onClick={handleDelete}><Trash2 size={12} style={{ marginRight: 4, verticalAlign: -2 }} />삭제</ActionButton>}
+              </>}
             />
             <CouncilParticipantsPanel
               welfareCnt={welfareCnt} regularCnt={regularCnt} participants={participants}
@@ -398,7 +380,7 @@ const CouncilPage: React.FC = () => {
               handleAddAdult={handleAddAdult} handleRemoveAdult={handleRemoveAdult}
             />
           </div>
-        </div>
+        </div>}
       </div>
       {showCategoryModal && (
         <CouncilCategoryModal
@@ -407,6 +389,9 @@ const CouncilPage: React.FC = () => {
           onClose={() => setShowCategoryModal(false)}
           onSubCategoryAdded={entry => setSubCategories(prev => [...prev, entry])}
         />
+      )}
+      {modalCouncil && (
+        <CouncilModal record={modalCouncil.record} isNew={modalCouncil.isNew} onSave={saveModalCouncil} onDelete={deleteModalCouncil} onClose={() => setModalCouncil(null)} />
       )}
       <ConfirmDialog open={!!confirmAction} title="협의회" message={confirmAction?.message ?? ''}
         onConfirm={() => { confirmAction?.run(); setConfirmAction(null); }}
