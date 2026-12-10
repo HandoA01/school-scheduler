@@ -117,15 +117,15 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
   const caseTotal = rd.case.프로그램연계 + rd.case.복지사 + rd.case.기관연계;
   const programRows = [...d.programs, ...Array(Math.max(0, 3 - d.programs.length)).fill(null)] as (typeof d.programs[number] | null)[];
 
-  // 사례관리 대상 학생 카드: 섹션 2·3에서 공통으로 사용
-  const caseStudentCard = (
+  // 사례관리 대상 학생 카드: 섹션 2(초록)·3(보라)에서 그 섹션 색으로
+  const caseStudentCard = (t: Theme) => (
     <Card style={{ textAlign: 'center' }}>
       {/* 칸이 좁아도 제목·유형 이름이 한 줄로: 유형은 위아래로 쌓고 이름 왼쪽·숫자 오른쪽 */}
-      <div style={{ fontSize: v(13, 11), fontWeight: 700, color: green.main, whiteSpace: 'nowrap' }}>사례관리 대상 학생</div>
-      <div style={{ fontSize: v(30, 22), fontWeight: 900, color: 'var(--tone-success-fg)' }}>{caseTotal}명</div>
+      <div style={{ fontSize: v(13, 11), fontWeight: 700, color: t.main, whiteSpace: 'nowrap' }}>사례관리 대상 학생</div>
+      <div style={{ fontSize: v(30, 22), fontWeight: 900, color: t.main }}>{caseTotal}명</div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: v(8, 4) }}>
         {([['집중(위기)형', rd.case.복지사 + rd.case.기관연계], ['프로그램연계형', rd.case.프로그램연계]] as const).map(([k, n]) => (
-          <div key={k} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 4, background: green.soft, borderRadius: 'var(--r-6)', padding: '3px 8px', fontSize: 10, whiteSpace: 'nowrap' }}>{k}<b style={{ fontSize: 12 }}>{n}명</b></div>
+          <div key={k} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 4, background: t.soft, borderRadius: 'var(--r-6)', padding: '3px 8px', fontSize: 10, whiteSpace: 'nowrap' }}>{k}<b style={{ fontSize: 12 }}>{n}명</b></div>
         ))}
       </div>
     </Card>
@@ -186,7 +186,7 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
         {/* 2. 사례관리 운영현황: [학생카드] [구분·실적·누계 표] [자원연계 내용] */}
         <Section no={2} title="사례관리 운영현황" slogan="학생 한 명 한 명의 이야기에 귀 기울입니다." t={green}>
           <div style={{ display: 'grid', gridTemplateColumns: v('160px 1fr 1.4fr', '130px 1fr 1.3fr'), gap: v(12, 8) }}>
-            {caseStudentCard}
+            {caseStudentCard(green)}
             <Card style={{ padding: 0, overflow: 'hidden' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
@@ -233,7 +233,7 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
         {/* 3. 네트워크 현황: [학생카드] [협의회 종류별 횟수] [회의명 목록] */}
         <Section no={3} title="네트워크 현황" slogan="함께하는 네트워크, 더 넓은 지원!" t={purple}>
           <div style={{ display: 'grid', gridTemplateColumns: v('160px 1fr 1.4fr', '130px 1fr 1.3fr'), gap: v(12, 8) }}>
-            {caseStudentCard}
+            {caseStudentCard(purple)}
             <Card style={{ padding: 0, overflow: 'hidden' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
