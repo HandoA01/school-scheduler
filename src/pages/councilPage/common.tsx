@@ -28,3 +28,18 @@ export const BlueBar: React.FC<{ title: string }> = ({ title }) => (
 );
 
 export const shortDate = (d: string) => d.replace(/^20/, '').replace(/\./g, '-');
+
+// ─── 컬러 모드 색 ───────────────────────────────────────────────────────────────
+// 대분류마다 다른 색(교내 초록·교외 파랑·공동 분홍). --cat-* 토큰은 컬러 모드에만 있어 기본 모드에서는 쓰지 않는다.
+export const MAJOR_TONE: Record<string, { bg: string; fg: string }> = {
+  '교내': { bg: 'var(--cat-program-bg)', fg: 'var(--cat-program-fg)' },
+  '교외': { bg: 'var(--cat-counsel-bg)', fg: 'var(--cat-counsel-fg)' },
+  '공동': { bg: 'var(--cat-homevisit-bg)', fg: 'var(--cat-homevisit-fg)' },
+};
+
+// 카드 제목 아이콘 네모. 카드마다 tone을 달리 줘서 알록달록하게 (TitleMark 안에서만 쓰여 기본 모드엔 안 보인다)
+export const IconTile: React.FC<{ tone: string; size?: number; children: React.ReactNode }> = ({ tone, size = 32, children }) => (
+  <div style={{ width: size, height: size, borderRadius: 'var(--r-8)', background: `var(--cat-${tone}-bg)`, color: `var(--cat-${tone}-fg)`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+    {children}
+  </div>
+);

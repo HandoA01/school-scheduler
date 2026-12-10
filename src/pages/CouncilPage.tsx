@@ -6,7 +6,7 @@ import type { Student } from '../types';
 import PageTitle from '../components/ui/PageTitle';
 import { COUNCIL_MAJOR_OPTIONS, COUNCIL_MAJOR_COLORS, COUNCIL_MAJOR_LABELS, COUNCIL_MIDDLE_OPTIONS, COUNCIL_MIDDLE_SHORT, EMPTY_COUNCIL, isWelfare } from '../constants/program';
 import type { CouncilRecord, CouncilSubCategory, ProgramFile, AdultParticipant, ProgramRecord } from '../constants/program';
-import { cardS, listTh, listTd } from './councilPage/common';
+import { cardS, listTh, listTd, MAJOR_TONE, IconTile } from './councilPage/common';
 import NetworkStatusCard from './councilPage/NetworkStatusCard';
 import CouncilFormCard from './councilPage/CouncilFormCard';
 import CouncilParticipantsPanel from './councilPage/CouncilParticipantsPanel';
@@ -265,16 +265,19 @@ const CouncilPage: React.FC = () => {
           {/* 헤더 + 탭 */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <TitleMark icon={<ListFilter size={15} color="var(--primary)" />} />
+              <TitleMark icon={<IconTile tone="program"><ListFilter size={15} /></IconTile>} />
               <span style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: 'var(--text)' }}>회의 목록</span>
             </div>
             <div style={{ display: 'flex', gap: 5 }}>
               {(['', ...COUNCIL_MAJOR_OPTIONS] as const).map(m => {
                 const label = m === '' ? '전체' : COUNCIL_MAJOR_LABELS[m];
                 const active = tabFilter === m;
+                const t = isBright ? MAJOR_TONE[m] : undefined; // 컬러 모드: 탭도 대분류 색 (고르면 진하게)
                 return (
                   <button key={m} onClick={() => changeFilter(setTabFilter, m)}
-                    style={{ padding: '4px 10px', borderRadius: 20, fontSize: 10.5, fontWeight: 600, cursor: 'pointer', border: 'none', background: active ? 'var(--primary)' : 'var(--surface-th)', color: active ? 'white' : 'var(--text-muted)' }}>
+                    style={{ padding: '4px 10px', borderRadius: 'var(--r-20)', fontSize: 10.5, fontWeight: 600, cursor: 'pointer', border: 'none',
+                      background: active ? (t?.fg ?? 'var(--primary)') : (t?.bg ?? 'var(--surface-th)'),
+                      color: active ? 'white' : (t?.fg ?? 'var(--text-muted)') }}>
                     {label}
                   </button>
                 );
@@ -326,13 +329,14 @@ const CouncilPage: React.FC = () => {
                   pagedItems.map((r, idx) => {
                     const globalNum = filtered.length - ((safePage - 1) * PAGE_SIZE + idx);
                     const majorColor = COUNCIL_MAJOR_COLORS[r.majorCategory];
+                    const tone = isBright ? MAJOR_TONE[r.majorCategory] : undefined; // 컬러 모드: 연한 바탕 + 진한 글씨
                     return (
                       <tr key={r.id} onClick={() => isBright ? openEdit(r) : openModal(r, false)} style={{ cursor: 'pointer', background: isBright && selected.id === r.id ? 'var(--primary-tint)' : undefined }}>
                         <td style={{ ...listTd, color: 'var(--text-muted)', fontSize: 9 }}>{globalNum}</td>
                         <td style={{ ...listTd, fontSize: 9 }}>{listDateFmt(r.date)}</td>
                         <td style={listTd}>
                           {r.majorCategory && majorColor && (
-                            <span style={{ display: 'inline-block', padding: '2px 7px', borderRadius: 10, fontSize: 9, fontWeight: 700, background: majorColor.color, color: 'white' }}>
+                            <span style={{ display: 'inline-block', padding: '2px 7px', borderRadius: 'var(--r-10)', fontSize: 9, fontWeight: 700, background: tone?.bg ?? majorColor.color, color: tone?.fg ?? 'white' }}>
                               {r.majorCategory}
                             </span>
                           )}

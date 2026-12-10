@@ -10,7 +10,8 @@ import {
   SUBCATEGORY_COLORS, SUBCATEGORY_DEFAULT_COLOR,
 } from '../../constants/program';
 import type { CouncilRecord, CouncilSubCategory } from '../../constants/program';
-import { cardS, statTh, statTd } from './common';
+import { cardS, statTh, statTd, MAJOR_TONE, IconTile } from './common';
+import { useTheme } from '../../store/themeStore';
 
 interface NetworkStatusCardProps {
   records: CouncilRecord[];
@@ -20,6 +21,9 @@ interface NetworkStatusCardProps {
 }
 
 const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCategories, onSubCategoryAdded, onSubCategoryRemoved }) => {
+  const isBright = useTheme(s => s.theme) === 'bright';
+  // 컬러 모드: 대분류 머리칸과 그 아래 숫자에 대분류 색
+  const tone = (major: string) => isBright ? MAJOR_TONE[major] : undefined;
   const [showTaxonomy, setShowTaxonomy] = useState(false);
   const [addSubTarget, setAddSubTarget] = useState<{ major: string; mid: string } | null>(null);
   const [newSubLabel, setNewSubLabel] = useState('');
@@ -76,9 +80,7 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <TitleMark icon={
-              <div style={{ width: 36, height: 36, borderRadius: 'var(--r-10)', background: 'var(--accent-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                <BarChart3 size={18} color="var(--primary)" />
-              </div>} />
+              <IconTile tone="council" size={36}><BarChart3 size={18} /></IconTile>} />
             <div>
               <div style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: 'var(--text)' }}>사업 연도별 회의 통계</div>
               <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 1 }}>최근 1년간 회의 현황을 확인할 수 있습니다.</div>
@@ -143,16 +145,16 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
               <tr>
                 <th style={{ ...statTh, width: 110 }} rowSpan={2}>구분</th>
                 {COUNCIL_MAJOR_OPTIONS.map(major => (
-                  <th key={major} style={statTh} colSpan={COUNCIL_MIDDLE_OPTIONS[major].length}>
+                  <th key={major} style={{ ...statTh, ...(tone(major) && { background: tone(major)!.bg, color: tone(major)!.fg, fontWeight: 700 }) }} colSpan={COUNCIL_MIDDLE_OPTIONS[major].length}>
                     {COUNCIL_MAJOR_LABELS[major]}
                   </th>
                 ))}
-                <th style={{ ...statTh, width: 60 }} rowSpan={2}>인원수</th>
-                <th style={{ ...statTh, width: 60 }} rowSpan={2}>실적수</th>
+                <th style={{ ...statTh, width: 60, ...(isBright && { background: 'var(--cat-caseconf-bg)', color: 'var(--cat-caseconf-fg)', fontWeight: 700 }) }} rowSpan={2}>인원수</th>
+                <th style={{ ...statTh, width: 60, ...(isBright && { background: 'var(--cat-resource-bg)', color: 'var(--cat-resource-fg)', fontWeight: 700 }) }} rowSpan={2}>실적수</th>
               </tr>
               <tr>
                 {COUNCIL_MAJOR_OPTIONS.flatMap(major => COUNCIL_MIDDLE_OPTIONS[major].map(mid => (
-                  <th key={`${major}-${mid}`} style={{ ...statTh, fontSize: 9 }}>{mid}</th>
+                  <th key={`${major}-${mid}`} style={{ ...statTh, fontSize: 9, ...(tone(major) && { color: tone(major)!.fg }) }}>{mid}</th>
                 )))}
               </tr>
             </thead>
@@ -160,10 +162,10 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
               <tr>
                 <td style={{ ...statTd, fontWeight: 600 }}>{curMonthLabel}</td>
                 {COUNCIL_MAJOR_OPTIONS.flatMap(major => COUNCIL_MIDDLE_OPTIONS[major].map(mid => (
-                  <td key={`${major}-${mid}`} style={statTd}>{countFor(major, mid)}</td>
+                  <td key={`${major}-${mid}`} style={{ ...statTd, ...(tone(major) && countFor(major, mid) > 0 && { color: tone(major)!.fg, fontWeight: 700 }) }}>{countFor(major, mid)}</td>
                 )))}
-                <td style={{ ...statTd, fontWeight: 600, color: 'var(--primary)' }}>{totalParticipants}</td>
-                <td style={{ ...statTd, fontWeight: 600, color: 'var(--primary)' }}>{curMonthRecords.length}</td>
+                <td style={{ ...statTd, fontWeight: 600, color: isBright ? 'var(--cat-caseconf-fg)' : 'var(--primary)' }}>{totalParticipants}</td>
+                <td style={{ ...statTd, fontWeight: 600, color: isBright ? 'var(--cat-resource-fg)' : 'var(--primary)' }}>{curMonthRecords.length}</td>
               </tr>
             </tbody>
           </table>

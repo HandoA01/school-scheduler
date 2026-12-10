@@ -9,7 +9,7 @@ import RemoveButton from '../../components/ui/RemoveButton';
 import StudentSearchAdd from '../../components/student/StudentSearchAdd';
 import StaffNameInput from '../../components/teacher/StaffNameInput';
 import type { FullStudent } from '../studentDetail/common';
-import { inputS } from './common';
+import { inputS, IconTile } from './common';
 
 interface CouncilParticipantsPanelProps {
   welfareCnt: number;
@@ -41,9 +41,7 @@ const CouncilParticipantsPanel: React.FC<CouncilParticipantsPanelProps> = ({
       {/* 헤더 */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
         <TitleMark icon={
-          <div style={{ width: 32, height: 32, borderRadius: 'var(--r-8)', background: 'var(--accent-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-            <Users size={15} color="var(--primary)" />
-          </div>} />
+          <IconTile tone="homevisit"><Users size={15} /></IconTile>} />
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: 'var(--text)', whiteSpace: 'nowrap' }}>참여자 목록</div>
           <div style={{ fontSize: 9.5, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>대상 {welfareCnt}명 · 일반 {regularCnt}명</div>
