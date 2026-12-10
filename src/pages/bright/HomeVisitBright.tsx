@@ -159,7 +159,7 @@ export default function HomeVisitBright({ openRecordId, onOpened }: Props) {
                     <Td><Pill tint={TYPE_TINT[r.visitType] ?? { tone: 'neutral' }}>{r.visitType}</Pill></Td>
                     <Td>{targetsOf(r) || '-'}</Td>
                     <Td>{placeOf(r) || '-'}</Td>
-                    <Td>{r.companionCount ? `${r.companionCount}명` : '-'}</Td>
+                    <Td>{r.companionCount ? `${r.companionCount.trim().replace(/명$/, "")}명` : '-'}</Td>
                   </Tr>
                 ))}
                 {rows.length === 0 && <EmptyRow colSpan={7}>조건에 맞는 방문 기록이 없습니다.</EmptyRow>}
@@ -175,7 +175,7 @@ export default function HomeVisitBright({ openRecordId, onOpened }: Props) {
                 <Pill big tint={TYPE_TINT[selected.visitType] ?? { tone: 'neutral' }}>{selected.visitType}</Pill>
                 {placeOf(selected) && <Pill big tint={{ tone: 'neutral' }}>{placeOf(selected)}</Pill>}
                 {targetsOf(selected) && <Pill big tint={{ cat: 'resource' }}>{targetsOf(selected)}</Pill>}
-                {selected.companionCount && <Pill big tint={{ tone: 'neutral' }}>동행 {selected.companionCount}명</Pill>}
+                {selected.companionCount && <Pill big tint={{ tone: 'neutral' }}>동행 {selected.companionCount.trim().replace(/명$/, "")}명</Pill>}
               </>}
               action={<ActionButton variant="secondary" onClick={() => setModal({ editing: selected })}><Pencil size={12} style={{ marginRight: 4, verticalAlign: -2 }} />기록지 열기</ActionButton>} />
             <DetailRow label="학생">{selected.studentName ? `${selected.studentName}${selected.grade ? ` (${selected.grade}학년 ${selected.classNum}반${selected.number ? ` ${selected.number}번` : ''})` : ''}` : ''}</DetailRow>
