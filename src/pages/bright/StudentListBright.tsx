@@ -13,6 +13,7 @@ import type { FullStudent } from '../studentDetail/common';
 import StudentList from '../StudentList';
 import StudentDetail from '../StudentDetail';
 import PageTitle from '../../components/ui/PageTitle';
+import { Table, Th, Td, Tr, EmptyRow, Pager } from '../../components/ui/Table';
 import ActionButton from '../../components/ui/ActionButton';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import ImportPreviewModal from '../../components/student/ImportPreviewModal';
@@ -51,8 +52,6 @@ const selectS: React.CSSProperties = {
   height: 30, padding: '0 8px', border: '1px solid var(--border)', borderRadius: 6,
   background: 'var(--surface)', color: 'var(--text)', fontSize: 12, fontFamily: 'inherit',
 };
-const th: React.CSSProperties = { padding: '8px 6px', fontSize: 11, fontWeight: 600, color: 'var(--text)', background: 'var(--surface-th)', borderBottom: '1px solid var(--border)', textAlign: 'center', whiteSpace: 'nowrap' };
-const td: React.CSSProperties = { padding: '8px 6px', fontSize: 12, color: 'var(--text)', borderBottom: '1px solid var(--border)', textAlign: 'center', whiteSpace: 'nowrap' };
 
 const fmtDate = (d: string) => (d || '').slice(0, 10).replace(/-/g, '.');
 const curGradeOf = (s: FullStudent) => s.currentGrade ?? (Number(s.grade) || 1);
@@ -211,7 +210,7 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
     <div>
       {/* 전체 표 화면과 같은 구조(버튼 → 제목 영역)로 맞춰, 두 화면을 오가도 버튼·제목 위치가 움직이지 않게 한다 */}
       <ViewTabs view={view} setView={setView} />
-      <div style={{ padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div style={{ padding: '24px 28px' }}>
       <PageTitle title="학생현황 및 조회" breadcrumb={['학생관리', '학생현황 및 조회']} actions={<>
         <input ref={importFileRef} type="file" style={{ display: 'none' }} onChange={studentImport.onFileChange} />
         <span data-tour="student-import" style={{ display: 'inline-flex' }}><ActionButton variant="secondary" onClick={() => importFileRef.current?.click()}>학생 불러오기</ActionButton></span>
@@ -232,41 +231,30 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
         <Labeled label="재학상태"><select value={enroll} onChange={e => setEnroll(e.target.value as EnrollFilter)} style={selectS}><option value="enrolled">재학</option><option value="transfer">전학·유예</option><option value="graduated">졸업</option><option value="all">전체</option></select></Labeled>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(360px, 5fr) 7fr', gap: 12, alignItems: 'start' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(360px, 5fr) 7fr', gap: 12, alignItems: 'start', marginTop: 12 }}>
         {/* 학생 목록 */}
         <div data-tour="student-table" style={{ ...card, padding: 12, minWidth: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
             <span style={{ fontSize: 12, color: 'var(--text)' }}>총 <b style={{ color: 'var(--primary)' }}>{filtered.length}</b>명</span>
           </div>
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-              <thead><tr>{['학년', '반', '번호', '이름', '지원구분', '최근 상담일', '사례관리'].map(h => <th key={h} style={th}>{h}</th>)}</tr></thead>
-              <tbody>
-                {pageRows.map(s => {
-                  const active = selected?.id === s.id;
-                  return (
-                    <tr key={s.id} onClick={() => setSelectedId(s.id)} style={{ cursor: 'pointer', background: active ? 'var(--row-selected, var(--primary-tint))' : undefined }}>
-                      <td style={td}>{s.grade}</td>
-                      <td style={td}>{s.cls}</td>
-                      <td style={td}>{s.num}</td>
-                      <td style={{ ...td, fontWeight: 600 }}>{s.name}</td>
-                      <td style={td}>{isPriority(s) ? pill('tone-success', '우선지원') : pill('tone-neutral', '일반')}</td>
-                      <td style={{ ...td, color: 'var(--text-muted)' }}>{fmtDate(lastCounsel[s.id] ?? '') || '-'}</td>
-                      <td style={td}>{isCaseManaged(gradeInfoOf(s)) ? '○' : '-'}</td>
-                    </tr>
-                  );
-                })}
-                {pageRows.length === 0 && <tr><td colSpan={7} style={{ ...td, padding: 30, color: 'var(--text-muted)' }}>조건에 맞는 학생이 없습니다.</td></tr>}
-              </tbody>
-            </table>
-          </div>
-          {pageCount > 1 && (
-            <div style={{ display: 'flex', justifyContent: 'center', gap: 4, marginTop: 10 }}>
-              {Array.from({ length: pageCount }, (_, i) => i + 1).map(n => (
-                <button key={n} onClick={() => setPage(n)} style={{ minWidth: 24, height: 24, borderRadius: 4, fontSize: 11, background: n === page ? 'var(--primary)' : 'transparent', color: n === page ? 'var(--on-primary)' : 'var(--text)', border: n === page ? 'none' : '1px solid var(--border)' }}>{n}</button>
+          <Table>
+            <thead><tr>{['학년', '반', '번호', '이름', '지원구분', '최근 상담일', '사례관리'].map(h => <Th key={h}>{h}</Th>)}</tr></thead>
+            <tbody>
+              {pageRows.map(s => (
+                <Tr key={s.id} selected={selected?.id === s.id} onClick={() => setSelectedId(s.id)}>
+                  <Td>{s.grade}</Td>
+                  <Td>{s.cls}</Td>
+                  <Td>{s.num}</Td>
+                  <Td style={{ fontWeight: 600 }}>{s.name}</Td>
+                  <Td>{isPriority(s) ? pill('tone-success', '우선지원') : pill('tone-neutral', '일반')}</Td>
+                  <Td style={{ color: 'var(--text-muted)' }}>{fmtDate(lastCounsel[s.id] ?? '') || '-'}</Td>
+                  <Td>{isCaseManaged(gradeInfoOf(s)) ? '○' : '-'}</Td>
+                </Tr>
               ))}
-            </div>
-          )}
+              {pageRows.length === 0 && <EmptyRow colSpan={7}>조건에 맞는 학생이 없습니다.</EmptyRow>}
+            </tbody>
+          </Table>
+          <Pager page={page} pageCount={pageCount} onChange={setPage} />
         </div>
 
         {/* 프로필 패널 */}
@@ -427,19 +415,19 @@ const ProfilePanel: React.FC<{
       <div style={{ display: 'grid', gridTemplateColumns: '3fr 2fr', gap: 12 }}>
         <div style={{ border: '1px solid var(--border)', borderRadius: 8, padding: 12, minWidth: 0 }}>
           <CardTitle icon={<ClipboardList size={14} />} title="최근 활동 내역" />
-          <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
-            <thead><tr><th style={{ ...th, width: 80 }}>일자</th><th style={{ ...th, width: 70 }}>구분</th><th style={th}>내용</th></tr></thead>
+          <Table fixed>
+            <thead><tr><Th style={{ width: 80 }}>일자</Th><Th style={{ width: 70 }}>구분</Th><Th>내용</Th></tr></thead>
             <tbody>
               {shown.map((a, i) => (
                 <tr key={i}>
-                  <td style={td}>{fmtDate(a.date) || '-'}</td>
-                  <td style={td}>{pill(`cat-${KIND_CAT[a.kind]}`, a.kind)}</td>
-                  <td style={{ ...td, textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis' }}>{a.text}</td>
+                  <Td>{fmtDate(a.date) || '-'}</Td>
+                  <Td>{pill(`cat-${KIND_CAT[a.kind]}`, a.kind)}</Td>
+                  <Td style={{ textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis' }}>{a.text}</Td>
                 </tr>
               ))}
-              {shown.length === 0 && <tr><td colSpan={3} style={{ ...td, padding: 20, color: 'var(--text-muted)' }}>기록이 없습니다.</td></tr>}
+              {shown.length === 0 && <EmptyRow colSpan={3}>기록이 없습니다.</EmptyRow>}
             </tbody>
-          </table>
+          </Table>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ border: '1px solid var(--border)', borderRadius: 8, padding: 12 }}>
