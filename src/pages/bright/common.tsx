@@ -1,0 +1,130 @@
+import React from 'react';
+import { Search } from 'lucide-react';
+import type { Cat } from '../../components/ui/StatTile';
+import type { BadgeTone } from '../../components/ui/Badge';
+import { fieldInput } from '../../components/ui/FieldRow';
+
+// 컬러 디자인 "목록 + 오른쪽 내용" 화면들(상담일지·가정방문·자원연계·프로그램)이 같이 쓰는 부품 (#511).
+// 시안: 문서/복실이_컬러시안. 학생현황(StudentListBright)과 같은 틀이다.
+
+export const card: React.CSSProperties = {
+  background: 'var(--surface)', border: '1px solid var(--border)',
+  borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)',
+};
+
+// 필터 드롭다운 닫힌 칸 (펼친 목록은 ui/Select가 정한다)
+export const filterSelect: React.CSSProperties = { ...fieldInput, width: 'auto', minWidth: 96, padding: 'var(--sp-6) var(--sp-10)' };
+
+// 색: 지원 영역(cat) 또는 상태 톤(tone) 토큰
+export type Tint = { cat: Cat } | { tone: BadgeTone };
+const bgOf = (t: Tint) => 'cat' in t ? `var(--cat-${t.cat}-bg)` : `var(--tone-${t.tone}-bg)`;
+const fgOf = (t: Tint) => 'cat' in t ? `var(--cat-${t.cat}-fg)` : `var(--tone-${t.tone}-fg)`;
+
+export const Pill: React.FC<{ tint: Tint; big?: boolean; children: React.ReactNode }> = ({ tint, big, children }) => (
+  <span style={{
+    display: 'inline-block', padding: big ? 'var(--sp-3) var(--sp-10)' : 'var(--sp-2) var(--sp-8)', borderRadius: 999,
+    fontSize: big ? 'var(--fs-10)' : 'var(--fs-9)', fontWeight: 600, whiteSpace: 'nowrap', background: bgOf(tint), color: fgOf(tint),
+  }}>{children}</span>
+);
+
+// 위쪽 탭: 카드 화면 / 전체 표(기존 화면)
+export function ViewTabs<T extends string>({ tabs, value, onChange }: { tabs: [T, string][]; value: T; onChange: (v: T) => void }) {
+  return (
+    <div style={{ display: 'flex', gap: 'var(--sp-4)', padding: '20px 24px 0' }}>
+      {tabs.map(([v, label]) => (
+        <button key={v} onClick={() => onChange(v)} style={{
+          padding: 'var(--sp-6) var(--sp-14)', borderRadius: 'var(--r-6)', fontSize: 'var(--fs-11)', fontWeight: 600,
+          background: value === v ? 'var(--primary)' : 'var(--surface)', color: value === v ? 'var(--on-primary)' : 'var(--text)',
+          border: value === v ? 'none' : '1px solid var(--border)',
+        }}>{label}</button>
+      ))}
+    </div>
+  );
+}
+
+// 제목 옆 작은 요약 칩 (큰 요약 상자 대신: 목록이 아래로 밀리지 않게)
+export const SummaryChips: React.FC<{ items: { label: string; value: React.ReactNode; tint: Tint }[] }> = ({ items }) => (
+  <div style={{ display: 'flex', gap: 'var(--sp-6)', flexWrap: 'wrap' }}>
+    {items.map(it => (
+      <span key={it.label} style={{ display: 'inline-flex', alignItems: 'baseline', gap: 'var(--sp-6)', padding: 'var(--sp-4) var(--sp-10)', borderRadius: 999, fontSize: 'var(--fs-10)', background: bgOf(it.tint), whiteSpace: 'nowrap' }}>
+        <span style={{ color: fgOf(it.tint) }}>{it.label}</span>
+        <b style={{ color: 'var(--gray-700)', fontSize: 'var(--fs-11)' }}>{it.value}</b>
+      </span>
+    ))}
+  </div>
+);
+
+export const FilterBar: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <div style={{ ...card, padding: 'var(--sp-12) var(--sp-14)', display: 'flex', alignItems: 'center', columnGap: 20, rowGap: 10, flexWrap: 'wrap' }}>{children}</div>
+);
+
+export const SearchBox: React.FC<{ value: string; onChange: (v: string) => void; placeholder: string; width?: number }> = ({ value, onChange, placeholder, width = 300 }) => (
+  <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-6)', flex: `0 1 ${width}px`, minWidth: 180, height: 30, padding: '0 var(--sp-10)', border: '1px solid var(--border)', borderRadius: 'var(--r-6)', background: 'var(--surface)' }}>
+    <Search size={13} color="var(--text-muted)" />
+    <input value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
+      style={{ flex: 1, minWidth: 0, border: 'none', background: 'transparent', fontSize: 'var(--fs-11)', color: 'var(--text)' }} />
+  </div>
+);
+
+export const Labeled: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
+  <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-6)', fontSize: 'var(--fs-11)', fontWeight: 600, color: 'var(--text)' }}>{label}{children}</label>
+);
+
+// 목록(왼쪽) + 내용(오른쪽). 1920 기준 시안 비율 1.2 : 1
+export const ListDetail: React.FC<{ list: React.ReactNode; detail: React.ReactNode }> = ({ list, detail }) => (
+  <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.2fr) minmax(360px, 1fr)', gap: 12, alignItems: 'stretch', marginTop: 12 }}>
+    <div style={{ ...card, padding: 12, minWidth: 0 }}>{list}</div>
+    <div style={{ ...card, padding: 'var(--sp-16) var(--sp-18)', minWidth: 0, display: 'flex', flexDirection: 'column' }}>{detail}</div>
+  </div>
+);
+
+export const ListCount: React.FC<{ n: number; unit?: string; extra?: React.ReactNode }> = ({ n, unit = '건', extra }) => (
+  <div style={{ fontSize: 'var(--fs-11)', color: 'var(--text)', marginBottom: 'var(--sp-10)' }}>총 <b style={{ color: 'var(--primary)' }}>{n}</b>{unit}{extra}</div>
+);
+
+// 오른쪽 내용 맨 위: 큰 선 아이콘 + 제목 + 날짜 칩 + 배지 줄 + 오른쪽 버튼 (협의회 화면과 같은 머리)
+export const DetailHero: React.FC<{ icon: React.ReactNode; title: string; date?: string; badges?: React.ReactNode; action?: React.ReactNode }> = ({ icon, title, date, badges, action }) => (
+  <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-14)', paddingBottom: 'var(--sp-14)', marginBottom: 'var(--sp-12)', borderBottom: '1px solid var(--border)' }}>
+    <span style={{ display: 'flex', flexShrink: 0 }}>{icon}</span>
+    <div style={{ flex: 1, minWidth: 0 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-10)', minWidth: 0 }}>
+        <span style={{ fontSize: 'var(--fs-18)', fontWeight: 800, color: 'var(--gray-700)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</span>
+        {date && <span style={{ fontSize: 'var(--fs-10)', color: 'var(--text-muted)', padding: 'var(--sp-2) var(--sp-10)', border: '1px solid var(--border)', borderRadius: 999, whiteSpace: 'nowrap' }}>{date}</span>}
+        {action && <span style={{ marginLeft: 'auto', flexShrink: 0 }}>{action}</span>}
+      </div>
+      {badges && <div style={{ display: 'flex', gap: 'var(--sp-6)', flexWrap: 'wrap', marginTop: 'var(--sp-8)' }}>{badges}</div>}
+    </div>
+  </div>
+);
+export const heroIcon = { size: 56, strokeWidth: 1.2, color: 'var(--text-light)' } as const;
+
+export const DetailRow: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
+  <div style={{ display: 'flex', gap: 'var(--sp-10)', fontSize: 'var(--fs-11)', padding: 'var(--sp-8) 0', borderBottom: '1px solid var(--border)', minWidth: 0 }}>
+    <span style={{ width: 72, flexShrink: 0, fontWeight: 700, color: 'var(--gray-700)' }}>{label}</span>
+    <span style={{ color: 'var(--text)', minWidth: 0, wordBreak: 'keep-all', flex: 1 }}>{children || '-'}</span>
+  </div>
+);
+
+// 내용 상자. tint를 주면 그 색 바탕(예: 회의 결과 초록)
+export const TextBox: React.FC<{ title?: string; tint?: Tint; grow?: boolean; children: React.ReactNode }> = ({ title, tint, grow, children }) => (
+  <div style={{
+    marginTop: 'var(--sp-10)', padding: 'var(--sp-12) var(--sp-14)', borderRadius: 'var(--r-8)', fontSize: 'var(--fs-11)', lineHeight: 1.8,
+    whiteSpace: 'pre-wrap', wordBreak: 'keep-all', color: 'var(--text)', flex: grow ? 1 : undefined, minHeight: grow ? 120 : undefined,
+    background: tint ? bgOf(tint) : 'var(--surface-2)', border: tint ? 'none' : '1px solid var(--border)',
+  }}>
+    {title && <div style={{ fontWeight: 700, color: tint ? fgOf(tint) : 'var(--gray-700)', marginBottom: 'var(--sp-4)' }}>{title}</div>}
+    {children}
+  </div>
+);
+
+export const EmptyDetail: React.FC<{ text: string }> = ({ text }) => (
+  <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)', fontSize: 'var(--fs-11)', padding: 40 }}>{text}</div>
+);
+
+// ─── 날짜 ───────────────────────────────────────────────────────
+// 기록 날짜는 'YYYY-MM-DD' 또는 'YYYY.MM.DD'
+export const ymdOf = (d: string) => { const m = /^(\d{4})\D(\d{1,2})\D(\d{1,2})/.exec(d || ''); return m ? { y: +m[1], m: +m[2], d: +m[3] } : null; };
+export const fmtDate = (d: string) => { const p = ymdOf(d); return p ? `${p.y}.${String(p.m).padStart(2, '0')}.${String(p.d).padStart(2, '0')}` : (d || ''); };
+// 학년도: 3월~다음 해 2월
+export const schoolYearOfDate = (d: string) => { const p = ymdOf(d); return p ? (p.m >= 3 ? p.y : p.y - 1) : null; };
+export const MONTH_OPTIONS = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2];

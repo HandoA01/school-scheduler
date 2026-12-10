@@ -11,14 +11,17 @@ type ProgramSeed = { userId: string; key: string };
 
 interface Props {
   initialView?: 'overview' | 'detail';
+  // 컬러 디자인 프로그램 화면(ProgramBright)에서 고른 프로그램 상세를 바로 열고, 닫으면 그 화면으로 돌아가게 (#511)
+  initialSelectedId?: string;
+  onExitDetail?: () => void;
 }
 
-const ProgramManagePage: React.FC<Props> = ({ initialView = 'overview' }) => {
+const ProgramManagePage: React.FC<Props> = ({ initialView = 'overview', initialSelectedId, onExitDetail }) => {
   const [programs, setPrograms] = useState<ProgramRecord[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
   const [view, setView] = useState<'overview' | 'detail'>(initialView);
   // 마지막으로 열어본 프로그램 id — 사이드바의 "프로그램 상세"로 다시 들어오면 이걸 이어서 보여줌
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(initialSelectedId ?? null);
 
   useEffect(() => {
     const loadData = async () => {
@@ -105,7 +108,7 @@ const ProgramManagePage: React.FC<Props> = ({ initialView = 'overview' }) => {
           onProgramsChange={setPrograms}
           onStudentsChange={setStudents}
           onCopyProgram={handleCopyProgram}
-          onClose={() => setView('overview')}
+          onClose={() => onExitDetail ? onExitDetail() : setView('overview')}
         />
       ) : (
         <ProgramOverview

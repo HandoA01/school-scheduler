@@ -1,0 +1,198 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { ClipboardList, ArrowRight } from 'lucide-react';
+import { auth } from '../../firebase';
+import { readData } from '../../lib/storage';
+import { CATEGORIES, STATUS_OPTIONS, getComputedStatus, type ProgramRecord, type ProgramStatus } from '../../constants/program';
+import PageTitle from '../../components/ui/PageTitle';
+import ActionButton from '../../components/ui/ActionButton';
+import Select from '../../components/ui/Select';
+import { Table, Th, Td, Tr, EmptyRow, Pager } from '../../components/ui/Table';
+import ProgramManagePage from '../ProgramManagePage';
+import {
+  ViewTabs, SummaryChips, FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox,
+  EmptyDetail, Pill, filterSelect, fmtDate, ymdOf, type Tint,
+} from './common';
+
+// 컬러 디자인 사업 총괄표 (#511): 왼쪽 프로그램 목록 + 오른쪽 고른 프로그램 요약(기간·강사·참여·예산·회기별 출석).
+// 입력·수정은 '상세 보기'로 기존 프로그램 상세(ProgramDetail)를, 총괄표·복사는 '전체 표' 탭에서 기존 화면을 그대로 쓴다.
+
+const PAGE_SIZE = 15;
+const CAT_TINT: Record<string, Tint> = { 'cat-program': { cat: 'counsel' }, 'cat-case': { cat: 'resource' }, 'cat-network': { cat: 'council' }, 'cat-support': { cat: 'caseconf' } };
+const STATUS_TINT: Record<ProgramStatus, Tint> = { 진행중: { tone: 'success' }, 계획중: { tone: 'info' }, 종료: { tone: 'neutral' } };
+const catLabel = (id: string) => CATEGORIES.find(c => c.id === id)?.label ?? '';
+const num = (s?: string) => parseFloat((s ?? '').replace(/[^\d.]/g, '')) || 0;
+
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const isoOf = (s: string) => { const p = ymdOf(s); return p ? `${p.y}-${String(p.m).padStart(2, '0')}-${String(p.d).padStart(2, '0')}` : ''; };
+
+// 회기별 출석률: 날짜가 지난(오늘 포함) 회기만, 참여 학생 중 출석 체크한 비율
+const sessionRates = (p: ProgramRecord) => {
+  const ids = p.participantStudentIds;
+  const t = today();
+  return p.sessionDates.map((d, i) => {
+    const iso = isoOf(d || '');
+    if (!iso || iso > t || ids.length === 0) return { date: d, rate: null as number | null };
+    const n = ids.filter(id => p.attendance?.[id]?.[i]).length;
+    return { date: d, rate: Math.round(n / ids.length * 100) };
+  });
+};
+const avgRate = (p: ProgramRecord) => {
+  const held = sessionRates(p).filter(s => s.rate !== null).map(s => s.rate as number);
+  return held.length ? Math.round(held.reduce((a, b) => a + b, 0) / held.length) : null;
+};
+const spentOf = (p: ProgramRecord) => Object.values(p.monthlyExpenses ?? {}).reduce((s, v) => s + num(v), 0);
+const execRate = (p: ProgramRecord) => { const b = num(p.budget); return b > 0 ? Math.round(spentOf(p) / b * 100) : null; };
+
+const Bar: React.FC<{ pct: number | null; tint: string }> = ({ pct, tint }) => pct === null ? <span style={{ color: 'var(--text-muted)' }}>-</span> : (
+  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-6)' }}>
+    <span style={{ width: 70, height: 6, borderRadius: 999, background: 'var(--surface-2)', overflow: 'hidden', display: 'inline-block' }}>
+      <span style={{ display: 'block', height: '100%', width: `${Math.min(pct, 100)}%`, background: tint, borderRadius: 999 }} />
+    </span>
+    <span style={{ fontSize: 'var(--fs-9)', minWidth: 30, textAlign: 'right' }}>{pct}%</span>
+  </span>
+);
+
+export default function ProgramBright() {
+  const [view, setView] = useState<'card' | 'table' | 'detail'>('card');
+  const [programs, setPrograms] = useState<ProgramRecord[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  const [query, setQuery] = useState('');
+  const [year, setYear] = useState(String(new Date().getFullYear()));
+  const [cat, setCat] = useState('');
+  const [status, setStatus] = useState('');
+  const [page, setPage] = useState(1);
+
+  // ponytail: 읽기만 한다. "맞춤형 통합사례관리" 기본 항목 넣기·예전 협의회 옮기기는 기존 화면(ProgramManagePage)이 열릴 때 한다
+  const load = async () => {
+    const uid = auth.currentUser?.uid;
+    if (!uid) return;
+    const all = await readData<ProgramRecord>('programs.json');
+    setPrograms(all.filter(p => p.userId === uid || p.userId === ''));
+  };
+  useEffect(() => { load(); }, [view]);
+
+  const years = useMemo(() => {
+    const set = new Set(programs.map(p => p.year).filter(Boolean));
+    set.add(String(new Date().getFullYear()));
+    return [...set].sort((a, b) => b.localeCompare(a));
+  }, [programs]);
+
+  const filtered = useMemo(() => programs.filter(p => {
+    if (year && p.year && p.year !== year) return false;
+    if (cat && p.categoryId !== cat) return false;
+    if (status && getComputedStatus(p.operationPeriod) !== status) return false;
+    const q = query.trim();
+    if (q && !`${p.name} ${p.instructor}`.includes(q)) return false;
+    return true;
+  }).sort((a, b) => CATEGORIES.findIndex(c => c.id === a.categoryId) - CATEGORIES.findIndex(c => c.id === b.categoryId)), [programs, year, cat, status, query]);
+
+  useEffect(() => { setPage(1); }, [year, cat, status, query]);
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const rows = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const selected = filtered.find(p => p.id === selectedId) ?? filtered[0] ?? null;
+
+  const tabs: ['card' | 'table', string][] = [['card', '프로그램 카드'], ['table', '전체 표 (총괄표·복사)']];
+  if (view === 'detail' && selected) return <ProgramManagePage key={`detail-${selected.id}`} initialView="detail" initialSelectedId={selected.id} onExitDetail={() => setView('card')} />;
+  if (view === 'table') return (
+    <div>
+      <ViewTabs tabs={tabs} value="table" onChange={setView} />
+      <ProgramManagePage key="program-manage" initialView="overview" />
+    </div>
+  );
+
+  const budgetSum = filtered.reduce((s, p) => s + num(p.budget), 0);
+  const spentSum = filtered.reduce((s, p) => s + spentOf(p), 0);
+  const rates = filtered.map(avgRate).filter((r): r is number => r !== null);
+  const rs = selected ? sessionRates(selected) : [];
+  const lastHeld = rs.map((s, i) => ({ ...s, i })).filter(s => s.rate !== null).pop();
+
+  return (
+    <div>
+      <ViewTabs tabs={tabs} value="card" onChange={setView} />
+      <div style={{ padding: '24px 28px' }}>
+        <PageTitle title="사업 총괄표" breadcrumb={['사업관리', '사업 총괄표']}
+          extra={<SummaryChips items={[
+            { label: '운영 프로그램', value: `${filtered.length}개`, tint: { cat: 'counsel' } },
+            { label: '참여 학생', value: `${new Set(filtered.flatMap(p => p.participantStudentIds)).size}명`, tint: { cat: 'program' } },
+            { label: '예산 집행률', value: budgetSum ? `${Math.round(spentSum / budgetSum * 100)}%` : '-', tint: { cat: 'resource' } },
+            { label: '평균 출석률', value: rates.length ? `${Math.round(rates.reduce((a, b) => a + b, 0) / rates.length)}%` : '-', tint: { cat: 'council' } },
+          ]} />} />
+
+        <FilterBar>
+          <SearchBox value={query} onChange={setQuery} placeholder="프로그램 이름 또는 강사 검색" />
+          <Labeled label="연도"><Select value={year} onChange={setYear} style={filterSelect} options={[{ value: '', label: '전체' }, ...years.map(y => ({ value: y, label: `${y}년` }))]} /></Labeled>
+          <Labeled label="구분"><Select value={cat} onChange={setCat} style={filterSelect} options={[{ value: '', label: '전체' }, ...CATEGORIES.map(c => ({ value: c.id, label: c.label }))]} /></Labeled>
+          <Labeled label="상태"><Select value={status} onChange={setStatus} style={filterSelect} options={[{ value: '', label: '전체' }, ...STATUS_OPTIONS.map(s => ({ value: s as string, label: s }))]} /></Labeled>
+        </FilterBar>
+
+        <ListDetail
+          list={<>
+            <ListCount n={filtered.length} unit="개" />
+            <Table>
+              <thead><tr>{['프로그램', '구분', '운영기간', '참여', '출석률', '예산 집행', '상태'].map(h => <Th key={h}>{h}</Th>)}</tr></thead>
+              <tbody>
+                {rows.map(p => {
+                  const st = getComputedStatus(p.operationPeriod);
+                  return (
+                    <Tr key={p.id} selected={selected?.id === p.id} onClick={() => setSelectedId(p.id)}>
+                      <Td style={{ textAlign: 'left', maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        <b>{p.name || '(이름 없음)'}</b>{p.instructor && <span style={{ marginLeft: 5, fontSize: 'var(--fs-9)', color: 'var(--text-muted)' }}>{p.instructor}</span>}
+                      </Td>
+                      <Td>{catLabel(p.categoryId) ? <Pill tint={CAT_TINT[p.categoryId] ?? { tone: 'neutral' }}>{catLabel(p.categoryId)}</Pill> : '-'}</Td>
+                      <Td>{p.operationPeriod || '-'}</Td>
+                      <Td>{p.participantStudentIds.length ? `${p.participantStudentIds.length}명` : '-'}</Td>
+                      <Td><Bar pct={avgRate(p)} tint="var(--cat-program-chart, var(--primary))" /></Td>
+                      <Td><Bar pct={execRate(p)} tint="var(--cat-resource-chart, var(--primary))" /></Td>
+                      <Td><Pill tint={STATUS_TINT[st]}>{st}</Pill></Td>
+                    </Tr>
+                  );
+                })}
+                {rows.length === 0 && <EmptyRow colSpan={7}>조건에 맞는 프로그램이 없습니다.</EmptyRow>}
+              </tbody>
+            </Table>
+            <Pager page={page} pageCount={pageCount} onChange={setPage} />
+          </>}
+          detail={selected ? <>
+            <DetailHero icon={<ClipboardList {...heroIcon} />}
+              title={selected.name || '(이름 없음)'}
+              date={lastHeld ? `${lastHeld.i + 1}회기 · ${fmtDate(lastHeld.date).slice(5)}` : undefined}
+              badges={<>
+                {catLabel(selected.categoryId) && <Pill big tint={CAT_TINT[selected.categoryId] ?? { tone: 'neutral' }}>{catLabel(selected.categoryId)}</Pill>}
+                <Pill big tint={STATUS_TINT[getComputedStatus(selected.operationPeriod)]}>{getComputedStatus(selected.operationPeriod)}</Pill>
+                {selected.participantStudentIds.length > 0 && <Pill big tint={{ tone: 'neutral' }}>{selected.participantStudentIds.length}명</Pill>}
+                {avgRate(selected) !== null && <Pill big tint={{ cat: 'council' }}>출석 {avgRate(selected)}%</Pill>}
+              </>}
+              action={<ActionButton variant="secondary" onClick={() => setView('detail')}>상세 보기<ArrowRight size={12} style={{ marginLeft: 4, verticalAlign: -2 }} /></ActionButton>} />
+            <DetailRow label="기간">{[selected.operationPeriod, selected.operationSessions && `${selected.operationSessions}회기`].filter(Boolean).join(' · ')}</DetailRow>
+            <DetailRow label="강사">{[selected.instructor, selected.instructorContact].filter(Boolean).join(' · ')}</DetailRow>
+            <DetailRow label="참여">{[
+              selected.participantStudentIds.length && `학생 ${selected.participantStudentIds.length}명`,
+              selected.adultParticipants?.length && `성인 ${selected.adultParticipants.length}명`,
+            ].filter(Boolean).join(' · ')}</DetailRow>
+            <DetailRow label="예산">{num(selected.budget) ? `${num(selected.budget).toLocaleString()}원 중 ${spentOf(selected).toLocaleString()}원 집행 (${execRate(selected)}%)` : ''}</DetailRow>
+            {rs.length > 0 && (
+              <div style={{ marginTop: 'var(--sp-12)' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-4)' }}>
+                  {rs.map((s, i) => {
+                    const t: Tint | null = s.rate === null ? null : s.rate >= 90 ? { cat: 'program' } : s.rate >= 70 ? { tone: 'warning' } : { cat: 'homevisit' };
+                    return (
+                      <span key={i} title={s.date ? `${fmtDate(s.date)}${s.rate !== null ? ` · 출석 ${s.rate}%` : ''}` : '날짜 없음'} style={{
+                        width: 28, height: 28, borderRadius: 'var(--r-6)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-9)', fontWeight: 600,
+                        background: t ? ('cat' in t ? `var(--cat-${t.cat}-bg)` : `var(--tone-${t.tone}-bg)`) : 'var(--surface-2)',
+                        color: t ? ('cat' in t ? `var(--cat-${t.cat}-fg)` : `var(--tone-${t.tone}-fg)`) : 'var(--text-light)',
+                        border: t ? 'none' : '1px dashed var(--border)',
+                      }}>{i + 1}</span>
+                    );
+                  })}
+                </div>
+                <div style={{ fontSize: 'var(--fs-9)', color: 'var(--text-muted)', marginTop: 'var(--sp-6)' }}>회기별 출석 · 초록 90% 이상 · 노랑 70~89% · 분홍 70% 미만 · 점선은 아직 안 한 회기</div>
+              </div>
+            )}
+            <TextBox grow title="메모">{selected.memo || <span style={{ color: 'var(--text-muted)' }}>메모가 없습니다. 상세 보기에서 적어요.</span>}</TextBox>
+          </> : <EmptyDetail text="프로그램을 고르면 내용이 여기에 보여요." />}
+        />
+      </div>
+    </div>
+  );
+}
