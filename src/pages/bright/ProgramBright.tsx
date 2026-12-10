@@ -122,16 +122,16 @@ export default function ProgramBright() {
           list={<>
             <ListCount n={filtered.length} unit="개" />
             <Table>
-              <thead><tr>{['프로그램', '구분', '운영기간', '참여', '출석률', '예산 집행', '상태'].map(h => <Th key={h}>{h}</Th>)}</tr></thead>
+              <thead><tr>{['구분', '프로그램', '운영기간', '참여', '출석률', '예산 집행', '상태'].map(h => <Th key={h}>{h}</Th>)}</tr></thead>
               <tbody>
                 {rows.map(p => {
                   const st = getComputedStatus(p.operationPeriod);
                   return (
                     <Tr key={p.id} selected={selected?.id === p.id} active={cursorId === p.id} onClick={() => setSelectedId(p.id)}>
+                      <Td>{catLabel(p.categoryId) ? <Pill tint={CAT_TINT[p.categoryId] ?? { tone: 'neutral' }}>{catLabel(p.categoryId)}</Pill> : '-'}</Td>
                       <Td style={{ textAlign: 'left', maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         <b>{p.name || '(이름 없음)'}</b>{p.instructor && <span style={{ marginLeft: 5, fontSize: 'var(--fs-9)', color: 'var(--text-muted)' }}>{p.instructor}</span>}
                       </Td>
-                      <Td>{catLabel(p.categoryId) ? <Pill tint={CAT_TINT[p.categoryId] ?? { tone: 'neutral' }}>{catLabel(p.categoryId)}</Pill> : '-'}</Td>
                       <Td>{p.operationPeriod || '-'}</Td>
                       <Td>{p.participantStudentIds.length ? `${p.participantStudentIds.length}명` : '-'}</Td>
                       <Td><Bar pct={avgRate(p)} tint="var(--cat-program-chart, var(--primary))" /></Td>
