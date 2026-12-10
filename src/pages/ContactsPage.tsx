@@ -293,7 +293,7 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
 
   // 담당자 입력칸·모달은 두 모드가 같이 쓴다
   const contactForm = (
-                <div style={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 8, padding: '12px 14px', marginBottom: 12 }}>
+                <div style={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 'var(--r-8)', padding: '12px 14px', marginBottom: 12 }}>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, marginBottom: 8 }}>
                     {([
                       { label: '이름 *', key: 'name',  placeholder: '홍길동' },
