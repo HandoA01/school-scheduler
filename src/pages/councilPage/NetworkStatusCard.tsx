@@ -125,7 +125,7 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          {!showTaxonomy && <RangePicker light dateRange={range} onChange={setRange} open={pickerOpen} onToggle={() => setPickerOpen(o => !o)} />}
+          {!showTaxonomy && <RangePicker light ymFirst dateRange={range} onChange={setRange} open={pickerOpen} onToggle={() => setPickerOpen(o => !o)} />}
           <button onClick={() => setShowTaxonomy(v => !v)}
             style={{ fontSize: 10, color: 'var(--text-muted)', background: 'none', border: '1px solid var(--border)', borderRadius: 6, padding: '4px 10px', cursor: 'pointer' }}>
             {showTaxonomy ? '◂ 통계 보기' : '소분류 관리 ▸'}
