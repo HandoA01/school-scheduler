@@ -6,11 +6,12 @@ import { CATEGORIES, STATUS_OPTIONS, getComputedStatus, type ProgramRecord, type
 import PageTitle from '../../components/ui/PageTitle';
 import ActionButton from '../../components/ui/ActionButton';
 import Select from '../../components/ui/Select';
-import { Table, Th, Td, Tr, EmptyRow, Pager, thStyle, tdStyle } from '../../components/ui/Table';
+import { Table, Th, Td, Tr, EmptyRow, Pager } from '../../components/ui/Table';
 import type { Student } from '../../types';
+import type { Cat } from '../../components/ui/StatTile';
 import ProgramManagePage from '../ProgramManagePage';
 import {
-  card, FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox,
+  StatTable, StatFilterRow, FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox,
   EmptyDetail, Pill, filterSelect, fmtDate, ymdOf, type Tint, useListKeys,
 } from './common';
 
@@ -20,7 +21,6 @@ import {
 const PAGE_SIZE = 15;
 const CAT_TINT: Record<string, Tint> = { 'cat-program': { cat: 'counsel' }, 'cat-case': { cat: 'resource' }, 'cat-network': { cat: 'council' }, 'cat-support': { cat: 'caseconf' } };
 const STATUS_TINT: Record<ProgramStatus, Tint> = { 진행중: { tone: 'success' }, 계획중: { tone: 'info' }, 종료: { tone: 'neutral' } };
-const cell: React.CSSProperties = { padding: 'var(--sp-4) var(--sp-8)', border: '1px solid var(--border)' };
 const catLabel = (id: string) => CATEGORIES.find(c => c.id === id)?.label ?? '';
 const num = (s?: string) => parseFloat((s ?? '').replace(/[^\d.]/g, '')) || 0;
 
@@ -103,8 +103,11 @@ export default function ProgramBright() {
   const enrolled = students.filter(s => s.enrolled !== false);
   const rate = (list: Student[]) => {
     const n = list.filter(s => joined.has(s.id)).length;
-    return list.length ? `${(n / list.length * 100).toFixed(1)}% (${n}/${list.length}명)` : '-';
+    return list.length ? { pct: `${(n / list.length * 100).toFixed(1)}%`, sub: `${n}/${list.length}명` } : { pct: '-', sub: '' };
   };
+  const rateCols: [string, Student[], Cat][] = [
+    ['전체', enrolled, 'program'], ['남', enrolled.filter(s => s.gender === '남'), 'counsel'], ['여', enrolled.filter(s => s.gender === '여'), 'homevisit'],
+  ];
   const rs = selected ? sessionRates(selected) : [];
   const lastHeld = rs.map((s, i) => ({ ...s, i })).filter(s => s.rate !== null).pop();
 
@@ -113,26 +116,17 @@ export default function ProgramBright() {
       <div style={{ padding: '24px 28px' }}>
         <PageTitle title="사업 총괄표" breadcrumb={['사업관리', '사업 총괄표']} />
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(280px, 380px) minmax(0, 1fr)', gap: 12 }}>
-        <div style={{ ...card, padding: 'var(--sp-10) var(--sp-12)' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
-            <tbody>
-              {([['전체', enrolled], ['남', enrolled.filter(s => s.gender === '남')], ['여', enrolled.filter(s => s.gender === '여')]] as [string, Student[]][]).map(([label, list]) => (
-                <tr key={label}>
-                  <td style={{ ...thStyle, ...cell, width: '40%' }}>참여율({label})</td>
-                  <td style={{ ...tdStyle, ...cell }}>{rate(list)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <StatFilterRow stats={<StatTable items={rateCols.map(([label, list, c]) => {
+          const r = rate(list);
+          return { label: `참여율(${label})`, tint: { cat: c }, value: <>{r.pct}{r.sub && <span style={{ fontSize: 'var(--fs-9)', fontWeight: 600, color: 'var(--text-muted)', marginLeft: 'var(--sp-4)' }}>{r.sub}</span>}</> };
+        })} />}>
         <FilterBar>
           <SearchBox value={query} onChange={setQuery} placeholder="프로그램 이름 또는 강사 검색" />
           <Labeled label="연도"><Select value={year} onChange={setYear} style={filterSelect} options={[{ value: '', label: '전체' }, ...years.map(y => ({ value: y, label: `${y}년` }))]} /></Labeled>
           <Labeled label="구분"><Select value={cat} onChange={setCat} style={filterSelect} options={[{ value: '', label: '전체' }, ...CATEGORIES.map(c => ({ value: c.id, label: c.label }))]} /></Labeled>
           <Labeled label="상태"><Select value={status} onChange={setStatus} style={filterSelect} options={[{ value: '', label: '전체' }, ...STATUS_OPTIONS.map(s => ({ value: s as string, label: s }))]} /></Labeled>
         </FilterBar>
-        </div>
+        </StatFilterRow>
 
         <ListDetail
           list={<>

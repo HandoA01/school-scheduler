@@ -14,7 +14,8 @@ import {
   SUBCATEGORY_COLORS, SUBCATEGORY_DEFAULT_COLOR,
 } from '../../constants/program';
 import type { CouncilRecord, CouncilSubCategory } from '../../constants/program';
-import { cardS, statTh, statTd } from './common';
+import { cardS, statTh, statTd, MAJOR_TONE } from './common';
+import { GroupTiles } from '../bright/common';
 
 interface NetworkStatusCardProps {
   records: CouncilRecord[];
@@ -41,9 +42,6 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
   // 통계 기간: 기본은 이번 학년도(3월 ~ 다음 해 2월). 달력에서 원하는 기간으로 바꾼다
   const [localRange, setRange] = useState<DateRange>(() => schoolYearRange());
   const range = bright?.range ?? localRange;
-  // 컬러 모드는 표 글자·숫자를 크고 굵게
-  const th = bright ? { ...statTh, fontSize: 'var(--fs-11)', fontWeight: 700, color: 'var(--gray-700)' } : statTh;
-  const td = bright ? { ...statTd, fontSize: 'var(--fs-14)', fontWeight: 800, padding: 'var(--sp-10)' } : statTd;
   const [pickerOpen, setPickerOpen] = useState(false);
   const ymd = (y: number, m: number, d: number) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
   const from = ymd(range.startYear, range.startMonth, range.startDay);
@@ -189,33 +187,42 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
               })}
             </tbody>
           </table>
+        ) : bright ? (
+          // 컬러 모드: 대분류마다 파스텔 네모 하나, 안은 진한 같은 색 선으로 중분류를 나눈다. 기간은 제목 줄 달력에 보인다
+          <GroupTiles groups={[
+            ...COUNCIL_MAJOR_OPTIONS.map(major => ({
+              title: COUNCIL_MAJOR_LABELS[major], bg: MAJOR_TONE[major].bg, fg: MAJOR_TONE[major].fg,
+              cells: COUNCIL_MIDDLE_OPTIONS[major].map(mid => ({ label: mid, value: countFor(major, mid) })),
+            })),
+            { title: '합계', bg: 'var(--cat-caseconf-bg)', fg: 'var(--cat-caseconf-fg)', cells: [{ label: '인원수', value: totalParticipants }, { label: '실적수', value: periodRecords.length }] },
+          ]} />
         ) : (
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
               <tr>
-                <th style={{ ...th, width: 110 }} rowSpan={2}>구분</th>
+                <th style={{ ...statTh, width: 110 }} rowSpan={2}>구분</th>
                 {COUNCIL_MAJOR_OPTIONS.map(major => (
-                  <th key={major} style={th} colSpan={COUNCIL_MIDDLE_OPTIONS[major].length}>
+                  <th key={major} style={statTh} colSpan={COUNCIL_MIDDLE_OPTIONS[major].length}>
                     {COUNCIL_MAJOR_LABELS[major]}
                   </th>
                 ))}
-                <th style={{ ...th, width: 60 }} rowSpan={2}>인원수</th>
-                <th style={{ ...th, width: 60 }} rowSpan={2}>실적수</th>
+                <th style={{ ...statTh, width: 60 }} rowSpan={2}>인원수</th>
+                <th style={{ ...statTh, width: 60 }} rowSpan={2}>실적수</th>
               </tr>
               <tr>
                 {COUNCIL_MAJOR_OPTIONS.flatMap(major => COUNCIL_MIDDLE_OPTIONS[major].map(mid => (
-                  <th key={`${major}-${mid}`} style={bright ? th : { ...th, fontSize: 9 }}>{mid}</th>
+                  <th key={`${major}-${mid}`} style={{ ...statTh, fontSize: 9 }}>{mid}</th>
                 )))}
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td style={{ ...td, fontWeight: 600 }}>{periodLabel}</td>
+                <td style={{ ...statTd, fontWeight: 600 }}>{periodLabel}</td>
                 {COUNCIL_MAJOR_OPTIONS.flatMap(major => COUNCIL_MIDDLE_OPTIONS[major].map(mid => (
-                  <td key={`${major}-${mid}`} style={td}>{countFor(major, mid)}</td>
+                  <td key={`${major}-${mid}`} style={statTd}>{countFor(major, mid)}</td>
                 )))}
-                <td style={{ ...td, fontWeight: 600, color: 'var(--primary)' }}>{totalParticipants}</td>
-                <td style={{ ...td, fontWeight: 600, color: 'var(--primary)' }}>{periodRecords.length}</td>
+                <td style={{ ...statTd, fontWeight: 600, color: 'var(--primary)' }}>{totalParticipants}</td>
+                <td style={{ ...statTd, fontWeight: 600, color: 'var(--primary)' }}>{periodRecords.length}</td>
               </tr>
             </tbody>
           </table>

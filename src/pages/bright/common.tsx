@@ -32,20 +32,43 @@ export const Pill: React.FC<{ tint: Tint; big?: boolean; children: React.ReactNo
 export const StatTable: React.FC<{ items: { label: string; value: React.ReactNode; tint: Tint }[] }> = ({ items }) => (
   <div style={{ ...card, padding: 'var(--sp-10) var(--sp-12)', display: 'grid', gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))`, gap: 'var(--sp-6)', alignItems: 'stretch' }}>
     {items.map(it => (
-      <div key={it.label} style={{ padding: 'var(--sp-8) var(--sp-10)', borderRadius: 'var(--r-8)', background: bgOf(it.tint), minWidth: 0 }}>
-        <div style={{ fontSize: 'var(--fs-9)', color: fgOf(it.tint), fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{it.label}</div>
-        <div style={{ fontSize: 'var(--fs-13)', fontWeight: 800, color: 'var(--gray-700)', whiteSpace: 'nowrap' }}>{it.value}</div>
+      // 검색 줄이 두 줄이라 타일이 키가 커도 허전하지 않게 가운데 정렬, 숫자 크게
+      <div key={it.label} style={{ padding: 'var(--sp-8) var(--sp-10)', borderRadius: 'var(--r-8)', background: bgOf(it.tint), minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 'var(--sp-4)', textAlign: 'center' }}>
+        <div style={{ fontSize: 'var(--fs-10)', color: fgOf(it.tint), fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' }}>{it.label}</div>
+        <div style={{ fontSize: 'var(--fs-18)', fontWeight: 800, color: 'var(--gray-700)', whiteSpace: 'nowrap' }}>{it.value}</div>
       </div>
     ))}
   </div>
 );
+// 묶음 통계: 묶음마다 연한 파스텔 네모 하나, 안은 진한 같은 색 선으로 칸을 나눈다 (협의회 통계·사례회의 현황)
+export interface TileGroup { title: string; bg: string; fg: string; cells: { label: string; value: React.ReactNode }[] }
+export const GroupTiles: React.FC<{ groups: TileGroup[] }> = ({ groups }) => (
+  <div style={{ display: 'flex', gap: 'var(--sp-8)' }}>
+    {groups.map(g => (
+      <div key={g.title} style={{ flex: g.cells.length, minWidth: 0, background: g.bg, borderRadius: 'var(--r-10)', padding: 'var(--sp-8) var(--sp-10) var(--sp-10)' }}>
+        <div style={{ fontSize: 'var(--fs-11)', fontWeight: 800, color: g.fg, textAlign: 'center', paddingBottom: 'var(--sp-6)', borderBottom: `1px solid ${g.fg}` }}>{g.title}</div>
+        <div style={{ display: 'flex' }}>
+          {g.cells.map((c, i) => (
+            <div key={c.label} style={{ flex: 1, minWidth: 0, textAlign: 'center', padding: 'var(--sp-6) var(--sp-4) 0', borderLeft: i ? `1px solid ${g.fg}` : undefined, marginTop: 'var(--sp-6)' }}>
+              <div style={{ fontSize: 'var(--fs-10)', fontWeight: 600, color: g.fg, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.label}</div>
+              <div style={{ fontSize: 'var(--fs-16)', fontWeight: 800, color: g.fg, marginTop: 'var(--sp-2)' }}>{c.value}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+);
+
 export const StatFilterRow: React.FC<{ stats: React.ReactNode; children: React.ReactNode }> = ({ stats, children }) => (
   <div style={{ display: 'grid', gridTemplateColumns: 'minmax(320px, 460px) minmax(0, 1fr)', gap: 12 }}>{stats}{children}</div>
 );
 
 export const FilterBar: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div style={{ ...card, padding: 'var(--sp-12) var(--sp-14)', display: 'flex', alignItems: 'center', columnGap: 20, rowGap: 10, flexWrap: 'wrap' }}>{children}</div>
+  <div style={{ ...card, padding: 'var(--sp-12) var(--sp-14)', display: 'flex', alignItems: 'center', alignContent: 'center', columnGap: 20, rowGap: 10, flexWrap: 'wrap' }}>{children}</div>
 );
+// FilterBar 안에서 줄을 바꾼다 (윗줄 검색·기간 / 아랫줄 나머지)
+export const FilterBreak: React.FC = () => <div style={{ flexBasis: '100%', height: 0 }} />;
 
 export const SearchBox: React.FC<{ value: string; onChange: (v: string) => void; placeholder: string; width?: number }> = ({ value, onChange, placeholder, width = 300 }) => (
   <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-6)', flex: `0 1 ${width}px`, minWidth: 180, height: 30, padding: '0 var(--sp-10)', border: '1px solid var(--border)', borderRadius: 'var(--r-6)', background: 'var(--surface)' }}>

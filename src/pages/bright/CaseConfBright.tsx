@@ -7,11 +7,11 @@ import type { CaseConferenceRecord, Student } from '../../types';
 import PageTitle from '../../components/ui/PageTitle';
 import ActionButton from '../../components/ui/ActionButton';
 import Select from '../../components/ui/Select';
-import { Table, Th, Td, Tr, EmptyRow, Pager, thStyle, tdStyle } from '../../components/ui/Table';
+import { Table, Th, Td, Tr, EmptyRow, Pager } from '../../components/ui/Table';
 import { AddCaseConfModal } from '../CaseConferencePage';
 import {
   FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox,
-  EmptyDetail, Pill, card, filterSelect, fmtDate, ymdOf, schoolYearOfDate, MONTH_OPTIONS, type Tint, useListKeys,
+  EmptyDetail, Pill, card, GroupTiles, filterSelect, fmtDate, ymdOf, schoolYearOfDate, MONTH_OPTIONS, type Tint, useListKeys,
 } from './common';
 
 // 컬러 디자인 사례 협의회 (#511): 위쪽 학년도 사례회의 현황표 + 왼쪽 회의 목록 + 오른쪽 고른 회의 내용.
@@ -21,7 +21,6 @@ import {
 type Kind = '교내 사례회의' | '통합 사례회의' | '슈퍼비전';
 const KINDS: Kind[] = ['교내 사례회의', '통합 사례회의', '슈퍼비전'];
 const KIND_TINT: Record<Kind, Tint> = { '교내 사례회의': { tone: 'success' }, '통합 사례회의': { tone: 'info' }, '슈퍼비전': { cat: 'caseconf' } };
-const KIND_FG: Record<Kind, string> = { '교내 사례회의': 'var(--tone-success-fg)', '통합 사례회의': 'var(--tone-info-fg)', '슈퍼비전': 'var(--cat-caseconf-fg)' };
 const PAGE_SIZE = 15;
 
 export default function CaseConfBright() {
@@ -94,15 +93,12 @@ export default function CaseConfBright() {
         {/* 학년도 현황표(기존 화면의 현황표 그대로: 사례회의 교내·통합 / 슈퍼비전, 기간 필터의 학년도 기준) + 조건 */}
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(360px, 460px) minmax(0, 1fr)', gap: 12 }}>
           <div style={{ ...card, padding: 'var(--sp-10) var(--sp-12)' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
-              <thead>
-                <tr><th style={statTh} colSpan={2}>사례회의</th><th style={statTh}>슈퍼비전</th></tr>
-                <tr>{['교내 사례회의', '통합 사례회의', '학생 및 사업운영 자문'].map(h => <th key={h} style={statTh}>{h}</th>)}</tr>
-              </thead>
-              <tbody>
-                <tr>{KINDS.map(k => <td key={k} style={{ ...tdStyle, border: '1px solid var(--border)', fontSize: 'var(--fs-13)', fontWeight: 700, color: KIND_FG[k] }}>{count(k)}건</td>)}</tr>
-              </tbody>
-            </table>
+            <GroupTiles groups={[
+              { title: '사례회의', bg: 'var(--cat-counsel-bg)', fg: 'var(--cat-counsel-fg)', cells: [
+                { label: '교내 사례회의', value: `${count('교내 사례회의')}건` }, { label: '통합 사례회의', value: `${count('통합 사례회의')}건` }] },
+              { title: '슈퍼비전', bg: 'var(--cat-caseconf-bg)', fg: 'var(--cat-caseconf-fg)', cells: [
+                { label: '학생 및 사업운영 자문', value: `${count('슈퍼비전')}건` }] },
+            ]} />
           </div>
           <FilterBar>
             <SearchBox value={topicQ} onChange={setTopicQ} placeholder="회의명 검색" width={240} />
@@ -174,4 +170,3 @@ export default function CaseConfBright() {
   );
 }
 
-const statTh: React.CSSProperties = { ...thStyle, padding: 'var(--sp-4) var(--sp-6)', border: '1px solid var(--border)', fontSize: 'var(--fs-10)' };

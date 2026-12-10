@@ -1,3 +1,4 @@
+import type { Cat } from '../components/ui/StatTile';
 // id는 저장값이라 바꾸지 않는다 (예전 '현금'/'현물' 기록이 그대로 금전지원/물품지원으로 보이도록)
 export const RESOURCE_CATEGORIES = [
   { id: 'cat-cash',    label: '금전지원',     color: '#1d6f42', bg: '#e6f4ea' },
@@ -16,6 +17,10 @@ export const LINK_STATUS_OPTIONS = ['심사중', '선정', '탈락'] as const;
 export type LinkStatus = (typeof LINK_STATUS_OPTIONS)[number] | '';
 
 export const SERVICE_CATEGORY_OPTIONS = ['금전지원', '물품지원', '인적지원', '프로그램 지원', '기타 지원'] as const;
+// 컬러 모드에서 구분마다 쓰는 색 (서비스 필요학생 조회·지역자원 풀)
+export const SERVICE_CATEGORY_CAT: Record<string, Cat> = {
+  '금전지원': 'counsel', '물품지원': 'program', '인적지원': 'resource', '프로그램 지원': 'homevisit', '기타 지원': 'caseconf',
+};
 export type ServiceCategory = (typeof SERVICE_CATEGORY_OPTIONS)[number] | '';
 
 export const SERVICE_CATEGORY_DESCRIPTIONS: Record<string, string> = {

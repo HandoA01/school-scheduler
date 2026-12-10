@@ -9,6 +9,13 @@ import { SERVICE_CATEGORY_OPTIONS } from '../constants/resource';
 import type { Student, WelfareServiceItem, StudentDetailExtra } from '../types';
 import PageTitle from '../components/ui/PageTitle';
 import { thL, tdL } from './studentDetail/common';
+import { useTheme } from '../store/themeStore';
+import { Table, Th, Td, Tr, EmptyRow } from '../components/ui/Table';
+import { Pill } from './bright/common';
+import { SERVICE_CATEGORY_CAT } from '../constants/resource';
+
+// 컬러 모드: 구분(대분류)마다 색
+const CAT_OF = SERVICE_CATEGORY_OPTIONS.map(c => SERVICE_CATEGORY_CAT[c]);
 
 type FullStudent = Student & { detail?: StudentDetailExtra; userId?: string };
 
@@ -28,6 +35,7 @@ const WelfareServiceStatusPage: React.FC = () => {
   const [editingCategory, setEditingCategory] = useState<string | null>(null);
   const [addingCategory, setAddingCategory]   = useState<string | null>(null);
   const [newLabel, setNewLabel] = useState('');
+  const isBright = useTheme(t => t.theme) === 'bright';
 
   const load = async () => {
     const uid = auth.currentUser?.uid;
@@ -91,6 +99,31 @@ const WelfareServiceStatusPage: React.FC = () => {
             <div style={{ fontSize: 14.5, color: 'var(--text-muted)' }}>불러오는 중...</div>
           ) : checked.size === 0 ? (
             <div style={{ fontSize: 14.5, color: 'var(--text-muted)' }}>오른쪽에서 필요서비스 항목을 선택하면 대상 학생이 표시됩니다.</div>
+          ) : isBright ? (
+            <>
+              <div style={{ fontSize: 'var(--fs-11)', color: 'var(--text)', marginBottom: 'var(--sp-10)' }}>총 <b style={{ color: 'var(--primary)' }}>{filteredStudents.length}</b>명</div>
+              <Table>
+                <thead><tr>{['학년', '반', '이름', '가구자격', '필요 서비스'].map(h => <Th key={h}>{h}</Th>)}</tr></thead>
+                <tbody>
+                  {filteredStudents.length === 0 && <EmptyRow colSpan={5}>해당하는 학생이 없습니다.</EmptyRow>}
+                  {filteredStudents.map(s => (
+                    <Tr key={s.id}>
+                      <Td>{s.grade}</Td>
+                      <Td>{s.cls}</Td>
+                      <Td style={{ fontWeight: 700 }}>{s.name}</Td>
+                      <Td>{computeHouseholdQualLabel(s) || '—'}</Td>
+                      <Td style={{ textAlign: 'left' }}>
+                        <span style={{ display: 'inline-flex', gap: 'var(--sp-4)', flexWrap: 'wrap' }}>
+                          {items.filter(it => checked.has(it.label) && needsService(s, it.label)).map(it => (
+                            <Pill key={it.id} tint={{ cat: SERVICE_CATEGORY_CAT[it.category] ?? 'council' }}>{it.label}</Pill>
+                          ))}
+                        </span>
+                      </Td>
+                    </Tr>
+                  ))}
+                </tbody>
+              </Table>
+            </>
           ) : (
             <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed' }}>
               <colgroup>
@@ -124,11 +157,13 @@ const WelfareServiceStatusPage: React.FC = () => {
               const isEditing = editingCategory === cat;
               const isAdding = addingCategory === cat;
               return (
-                <div key={cat} style={{ border: '1px solid var(--border)', borderRadius: 10, padding: '12px 14px' }}>
+                <div key={cat} style={isBright
+                  ? { border: '1px solid var(--border)', borderLeft: `4px solid var(--cat-${CAT_OF[i]}-chart)`, borderRadius: 'var(--r-10)', padding: 'var(--sp-12) var(--sp-14)' }
+                  : { border: '1px solid var(--border)', borderRadius: 10, padding: '12px 14px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <span style={{ width: 20, height: 20, borderRadius: '50%', background: 'var(--primary)', color: 'var(--on-primary)', fontSize: 13, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{i + 1}</span>
-                      <span style={{ fontSize: 16, fontWeight: 700 }}>{cat}</span>
+                      <span style={{ width: 20, height: 20, borderRadius: '50%', background: isBright ? `var(--cat-${CAT_OF[i]}-chart)` : 'var(--primary)', color: 'var(--on-primary)', fontSize: 13, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{i + 1}</span>
+                      <span style={{ fontSize: 16, fontWeight: 700, color: isBright ? `var(--cat-${CAT_OF[i]}-fg)` : undefined }}>{cat}</span>
                     </div>
                     <div style={{ display: 'flex', gap: 6 }}>
                       <button onClick={() => setEditingCategory(isEditing ? null : cat)}
@@ -138,8 +173,23 @@ const WelfareServiceStatusPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 18px' }}>
-                    {catItems.map(it => (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: isBright ? 'var(--sp-6)' : '8px 18px' }}>
+                    {isBright ? catItems.map(it => {
+                      // 컬러 모드: 체크박스 대신 눌러서 고르는 알약. 고르면 그 구분 색으로 채워진다
+                      const on = checked.has(it.label);
+                      return (
+                        <span key={it.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-4)' }}>
+                          <button type="button" onClick={() => toggleChecked(it.label)} style={{
+                            padding: 'var(--sp-4) var(--sp-12)', borderRadius: 'var(--r-20)', fontSize: 'var(--fs-11)', fontWeight: on ? 700 : 500, cursor: 'pointer', fontFamily: 'inherit',
+                            border: `1px solid ${on ? `var(--cat-${CAT_OF[i]}-chart)` : 'var(--border)'}`,
+                            background: on ? `var(--cat-${CAT_OF[i]}-bg)` : 'var(--surface)', color: on ? `var(--cat-${CAT_OF[i]}-fg)` : 'var(--text)',
+                          }}>
+                            {it.label} <span style={{ fontWeight: 700, color: on ? 'inherit' : 'var(--text-muted)' }}>{countFor(it.label)}</span>
+                          </button>
+                          {isEditing && <X size={12} style={{ cursor: 'pointer', color: 'var(--danger)' }} onClick={() => handleRemove(it.id)} />}
+                        </span>
+                      );
+                    }) : catItems.map(it => (
                       <label key={it.id} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 14, cursor: 'pointer', whiteSpace: 'nowrap' }}>
                         <input type="checkbox" checked={checked.has(it.label)} onChange={() => toggleChecked(it.label)} style={{ accentColor: 'var(--primary)' }} />
                         {it.label}<span style={{ color: 'var(--text-muted)' }}>({countFor(it.label)})</span>
