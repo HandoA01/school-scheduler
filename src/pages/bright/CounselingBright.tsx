@@ -10,14 +10,13 @@ import ActionButton from '../../components/ui/ActionButton';
 import Select from '../../components/ui/Select';
 import { Table, Th, Td, Tr, EmptyRow, Pager } from '../../components/ui/Table';
 import AddCounselingModal from '../../components/student/AddCounselingModal';
-import CounselingPage from '../CounselingPage';
 import {
-  ViewTabs, SummaryChips, FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox,
+  SummaryChips, FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox,
   EmptyDetail, Pill, filterSelect, fmtDate, ymdOf, schoolYearOfDate, MONTH_OPTIONS, type Tint,
 } from './common';
 
 // 컬러 디자인 상담일지 (#511): 왼쪽 상담 목록 + 오른쪽 고른 상담 내용. 등록·수정은 기존 상담 입력 창,
-// 엑셀·여러 건 삭제·월별 그래프는 '전체 표' 탭에서 기존 화면(CounselingPage)을 그대로 쓴다.
+// 엑셀·여러 건 삭제·월별 그래프(기존 CounselingPage)는 컬러 화면에 두지 않는다.
 
 const PAGE_SIZE = 15;
 const REL_TINT: Record<string, Tint> = {
@@ -43,7 +42,6 @@ const sessionMap = (records: CounselingRecord[]) => {
 };
 
 export default function CounselingBright() {
-  const [view, setView] = useState<'card' | 'table'>('card');
   const [records, setRecords] = useState<CounselingRecord[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -96,16 +94,8 @@ export default function CounselingBright() {
   const now = new Date();
   const thisMonth = filtered.filter(r => { const p = ymdOf(r.date); return p?.y === now.getFullYear() && p.m === now.getMonth() + 1; }).length;
 
-  if (view === 'table') return (
-    <div>
-      <ViewTabs tabs={[['card', '상담 카드'], ['table', '전체 표 (엑셀·삭제)']]} value={view} onChange={v => { setView(v); load(); }} />
-      <CounselingPage />
-    </div>
-  );
-
   return (
     <div>
-      <ViewTabs tabs={[['card', '상담 카드'], ['table', '전체 표 (엑셀·삭제)']]} value={view} onChange={setView} />
       <div style={{ padding: '24px 28px' }}>
         <PageTitle title="상담일지" breadcrumb={['학생관리', '상담일지']}
           extra={<SummaryChips items={[

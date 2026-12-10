@@ -12,14 +12,13 @@ import ActionButton from '../../components/ui/ActionButton';
 import Select from '../../components/ui/Select';
 import { Table, Th, Td, Tr, EmptyRow, Pager } from '../../components/ui/Table';
 import ResourceModal from '../../components/resource/ResourceModal';
-import ResourceLinkagePage from '../ResourceLinkagePage';
 import {
-  ViewTabs, SummaryChips, FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox,
+  SummaryChips, FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox,
   EmptyDetail, Pill, filterSelect, fmtDate, schoolYearOfDate, type Tint,
 } from './common';
 
 // 컬러 디자인 자원 연계 (#511): 왼쪽 연계 목록 + 오른쪽 고른 연계 내용. 추가·수정은 기존 자원연계 입력 창(ResourceModal),
-// 지원금·서비스 횟수 표, 실적 체크, 여러 건 삭제는 '전체 표' 탭에서 기존 화면(ResourceLinkagePage)을 그대로 쓴다.
+// 지원금·서비스 횟수 표, 실적 체크, 여러 건 삭제(기존 ResourceLinkagePage)는 컬러 화면에 두지 않는다.
 
 const PAGE_SIZE = 15;
 const CAT_TINT: Record<string, Tint> = {
@@ -30,7 +29,6 @@ const STATUS_TINT: Record<string, Tint> = { 선정: { tone: 'success' }, 심사�
 const catLabel = (id: string) => RESOURCE_CATEGORIES.find(c => c.id === id)?.label ?? '';
 
 export default function ResourceBright() {
-  const [view, setView] = useState<'card' | 'table'>('card');
   const [records, setRecords] = useState<ResourceRecord[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
   const [serviceGroups, setServiceGroups] = useState<WelfareServiceCategoryGroup[]>([]);
@@ -101,18 +99,9 @@ export default function ResourceBright() {
   const rows = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const selected = filtered.find(r => r.id === selectedId) ?? filtered[0] ?? null;
   const total = filtered.filter(r => r.linked !== '탈락').reduce((s, r) => s + amountValue(r.amount), 0);
-  const tabs: ['card' | 'table', string][] = [['card', '연계 카드'], ['table', '전체 표 (지원금·실적·삭제)']];
-
-  if (view === 'table') return (
-    <div>
-      <ViewTabs tabs={tabs} value={view} onChange={v => { setView(v); load(); }} />
-      <ResourceLinkagePage />
-    </div>
-  );
 
   return (
     <div>
-      <ViewTabs tabs={tabs} value={view} onChange={setView} />
       <div style={{ padding: '24px 28px' }}>
         <PageTitle title="자원 연계" breadcrumb={['자원관리', '자원 연계']}
           extra={<SummaryChips items={[

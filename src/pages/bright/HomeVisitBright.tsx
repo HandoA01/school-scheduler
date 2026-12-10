@@ -9,14 +9,13 @@ import ActionButton from '../../components/ui/ActionButton';
 import Select from '../../components/ui/Select';
 import { Table, Th, Td, Tr, EmptyRow, Pager } from '../../components/ui/Table';
 import HomeVisitDetail from '../HomeVisitDetail';
-import HomeVisitPage from '../HomeVisitPage';
 import {
-  ViewTabs, SummaryChips, FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox,
+  SummaryChips, FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox,
   EmptyDetail, Pill, filterSelect, fmtDate, ymdOf, schoolYearOfDate, MONTH_OPTIONS, type Tint,
 } from './common';
 
 // 컬러 디자인 가정방문 (#511): 왼쪽 방문 목록 + 오른쪽 고른 방문 내용. 등록·수정은 기존 방문 기록지(HomeVisitDetail),
-// 여러 건 삭제·월별 그래프는 '전체 표' 탭에서 기존 화면(HomeVisitPage)을 그대로 쓴다.
+// 여러 건 삭제·월별 그래프(기존 HomeVisitPage)는 컬러 화면에 두지 않는다.
 
 const PAGE_SIZE = 15;
 const VISIT_TYPES = ['초기방문', '재방문', '장기결석'] as const;
@@ -45,7 +44,6 @@ interface Props {
 }
 
 export default function HomeVisitBright({ openRecordId, onOpened }: Props) {
-  const [view, setView] = useState<'card' | 'table'>('card');
   const [records, setRecords] = useState<HomeVisitRecord[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -112,21 +110,12 @@ export default function HomeVisitBright({ openRecordId, onOpened }: Props) {
 
   const now = new Date();
   const thisMonth = filtered.filter(r => { const p = ymdOf(r.date); return p?.y === now.getFullYear() && p.m === now.getMonth() + 1; }).length;
-  const tabs: ['card' | 'table', string][] = [['card', '방문 카드'], ['table', '전체 표 (삭제·월별)']];
-
-  if (view === 'table') return (
-    <div>
-      <ViewTabs tabs={tabs} value={view} onChange={v => { setView(v); load(); }} />
-      <HomeVisitPage />
-    </div>
-  );
 
   const photos = (selected?.sitePhotos ?? []).filter((p): p is NonNullable<typeof p> => !!p);
   const opinion = selected && (selected.visitorOpinion || selected.consultInterview || selected.familyMood || '');
 
   return (
     <div>
-      <ViewTabs tabs={tabs} value={view} onChange={setView} />
       <div style={{ padding: '24px 28px' }}>
         <PageTitle title="가정방문" breadcrumb={['학생관리', '가정방문']}
           extra={<SummaryChips items={[

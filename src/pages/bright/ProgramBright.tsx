@@ -9,12 +9,12 @@ import Select from '../../components/ui/Select';
 import { Table, Th, Td, Tr, EmptyRow, Pager } from '../../components/ui/Table';
 import ProgramManagePage from '../ProgramManagePage';
 import {
-  ViewTabs, SummaryChips, FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox,
+  SummaryChips, FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox,
   EmptyDetail, Pill, filterSelect, fmtDate, ymdOf, type Tint,
 } from './common';
 
 // 컬러 디자인 사업 총괄표 (#511): 왼쪽 프로그램 목록 + 오른쪽 고른 프로그램 요약(기간·강사·참여·예산·회기별 출석).
-// 입력·수정은 '상세 보기'로 기존 프로그램 상세(ProgramDetail)를, 총괄표·복사는 '전체 표' 탭에서 기존 화면을 그대로 쓴다.
+// 입력·수정은 '상세 보기'로 기존 프로그램 상세(ProgramDetail)를 그대로 쓴다. 총괄표·복사(ProgramOverview)는 컬러 화면에 두지 않는다.
 
 const PAGE_SIZE = 15;
 const CAT_TINT: Record<string, Tint> = { 'cat-program': { cat: 'counsel' }, 'cat-case': { cat: 'resource' }, 'cat-network': { cat: 'council' }, 'cat-support': { cat: 'caseconf' } };
@@ -53,7 +53,7 @@ const Bar: React.FC<{ pct: number | null; tint: string }> = ({ pct, tint }) => p
 );
 
 export default function ProgramBright() {
-  const [view, setView] = useState<'card' | 'table' | 'detail'>('card');
+  const [view, setView] = useState<'card' | 'detail'>('card');
   const [programs, setPrograms] = useState<ProgramRecord[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -92,15 +92,7 @@ export default function ProgramBright() {
   const rows = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const selected = filtered.find(p => p.id === selectedId) ?? filtered[0] ?? null;
 
-  const tabs: ['card' | 'table', string][] = [['card', '프로그램 카드'], ['table', '전체 표 (총괄표·복사)']];
   if (view === 'detail' && selected) return <ProgramManagePage key={`detail-${selected.id}`} initialView="detail" initialSelectedId={selected.id} onExitDetail={() => setView('card')} />;
-  if (view === 'table') return (
-    <div>
-      <ViewTabs tabs={tabs} value="table" onChange={setView} />
-      <ProgramManagePage key="program-manage" initialView="overview" />
-    </div>
-  );
-
   const budgetSum = filtered.reduce((s, p) => s + num(p.budget), 0);
   const spentSum = filtered.reduce((s, p) => s + spentOf(p), 0);
   const rates = filtered.map(avgRate).filter((r): r is number => r !== null);
@@ -109,7 +101,6 @@ export default function ProgramBright() {
 
   return (
     <div>
-      <ViewTabs tabs={tabs} value="card" onChange={setView} />
       <div style={{ padding: '24px 28px' }}>
         <PageTitle title="사업 총괄표" breadcrumb={['사업관리', '사업 총괄표']}
           extra={<SummaryChips items={[

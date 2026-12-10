@@ -27,7 +27,7 @@ export const Pill: React.FC<{ tint: Tint; big?: boolean; children: React.ReactNo
   }}>{children}</span>
 );
 
-// 위쪽 탭: 카드 화면 / 전체 표(기존 화면)
+// 위쪽 탭 (사례 협의회 분류 탭)
 export function ViewTabs<T extends string>({ tabs, value, onChange }: { tabs: [T, string][]; value: T; onChange: (v: T) => void }) {
   return (
     <div style={{ display: 'flex', gap: 'var(--sp-4)', padding: '20px 24px 0' }}>
