@@ -40,14 +40,14 @@ export const StatTable: React.FC<{ items: { label: string; value: React.ReactNod
     ))}
   </div>
 );
-// 묶음 통계: 묶음마다 색 테두리 네모 하나(안은 비움), 안은 같은 색 선으로 칸을 나눈다. 숫자는 검정 (협의회 통계·사례회의 현황)
-export interface TileGroup { title: string; fg: string; cells: { label: string; value: React.ReactNode }[] }
+// 묶음 통계: 묶음마다 색 테두리 네모 하나, 제목 줄만 파스텔로 채우고 칸은 같은 색 선으로 나눈다. 숫자는 검정 (협의회 통계·사례회의 현황)
+export interface TileGroup { title: string; bg: string; fg: string; cells: { label: string; value: React.ReactNode }[] }
 export const GroupTiles: React.FC<{ groups: TileGroup[] }> = ({ groups }) => (
   <div style={{ display: 'flex', gap: 'var(--sp-8)' }}>
     {groups.map(g => (
-      <div key={g.title} style={{ flex: g.cells.length, minWidth: 0, border: `1px solid ${g.fg}`, borderRadius: 'var(--r-10)', padding: 'var(--sp-8) var(--sp-10) var(--sp-10)' }}>
-        <div style={{ fontSize: 'var(--fs-10)', fontWeight: 700, color: g.fg, textAlign: 'center', paddingBottom: 'var(--sp-6)', borderBottom: `1px solid ${g.fg}` }}>{g.title}</div>
-        <div style={{ display: 'flex' }}>
+      <div key={g.title} style={{ flex: g.cells.length, minWidth: 0, border: `1px solid ${g.fg}`, borderRadius: 'var(--r-10)', overflow: 'hidden', paddingBottom: 'var(--sp-10)' }}>
+        <div style={{ fontSize: 'var(--fs-10)', fontWeight: 700, color: g.fg, textAlign: 'center', padding: 'var(--sp-6)', background: g.bg, borderBottom: `1px solid ${g.fg}` }}>{g.title}</div>
+        <div style={{ display: 'flex', padding: '0 var(--sp-10)' }}>
           {g.cells.map((c, i) => (
             <div key={c.label} style={{ flex: 1, minWidth: 0, textAlign: 'center', padding: 'var(--sp-6) var(--sp-4) 0', borderLeft: i ? `1px solid ${g.fg}` : undefined, marginTop: 'var(--sp-6)' }}>
               <div style={{ fontSize: 'var(--fs-9)', fontWeight: 600, color: g.fg, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.label}</div>

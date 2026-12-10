@@ -1,3 +1,4 @@
+import type { ProgramSubTab } from './programDetail/BudgetCouncilCard';
 import React, { useState, useEffect } from 'react';
 import { readData, writeData } from '../lib/storage';
 import { auth } from '../firebase';
@@ -15,9 +16,10 @@ interface Props {
   initialSelectedId?: string;
   onExitDetail?: () => void;
   openAttendance?: boolean;   // 상세를 열면서 출석부도 바로 연다
+  initialSubTab?: ProgramSubTab;
 }
 
-const ProgramManagePage: React.FC<Props> = ({ initialView = 'overview', initialSelectedId, onExitDetail, openAttendance }) => {
+const ProgramManagePage: React.FC<Props> = ({ initialView = 'overview', initialSelectedId, onExitDetail, openAttendance, initialSubTab }) => {
   const [programs, setPrograms] = useState<ProgramRecord[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
   const [view, setView] = useState<'overview' | 'detail'>(initialView);
@@ -111,6 +113,7 @@ const ProgramManagePage: React.FC<Props> = ({ initialView = 'overview', initialS
           onCopyProgram={handleCopyProgram}
           onClose={() => onExitDetail ? onExitDetail() : setView('overview')}
           openAttendance={openAttendance}
+          initialSubTab={initialSubTab}
         />
       ) : (
         <ProgramOverview

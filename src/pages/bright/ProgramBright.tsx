@@ -2,7 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ClipboardList, ArrowRight, CalendarCheck } from 'lucide-react';
 import { auth } from '../../firebase';
 import { readData } from '../../lib/storage';
-import { CATEGORIES, STATUS_OPTIONS, getComputedStatus, type ProgramRecord, type ProgramStatus } from '../../constants/program';
+import { CATEGORIES, STATUS_OPTIONS, getComputedStatus, type ProgramRecord, type ProgramStatus, type CouncilRecord } from '../../constants/program';
+import type { ProgramSubTab } from '../programDetail/BudgetCouncilCard';
 import PageTitle from '../../components/ui/PageTitle';
 import ActionButton from '../../components/ui/ActionButton';
 import Select from '../../components/ui/Select';
@@ -54,8 +55,31 @@ const Bar: React.FC<{ pct: number | null; tint: string }> = ({ pct, tint }) => p
   </span>
 );
 
+// 오른쪽 요약 상자 하나: 제목·건수·자세히(상세의 그 탭으로) + 내용 두어 줄. 고치기·추가는 상세에서만 한다
+const Summary: React.FC<{ title: string; cat: Cat; count?: number; onMore: () => void; children: React.ReactNode }> = ({ title, cat, count, onMore, children }) => (
+  <div style={{ border: '1px solid var(--border)', borderRadius: 'var(--r-8)', padding: 'var(--sp-8) var(--sp-10)', minWidth: 0 }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-6)', marginBottom: 'var(--sp-6)' }}>
+      <span style={{ fontSize: 'var(--fs-11)', fontWeight: 700, color: `var(--cat-${cat}-fg)` }}>{title}</span>
+      {count !== undefined && <Pill tint={{ cat }}>{count}건</Pill>}
+      <button type="button" onClick={onMore} style={{ marginLeft: 'auto', border: 'none', background: 'none', cursor: 'pointer', fontSize: 'var(--fs-10)', color: 'var(--text-muted)', fontFamily: 'inherit', padding: 0 }}>
+        자세히<ArrowRight size={11} style={{ marginLeft: 2, verticalAlign: -2 }} />
+      </button>
+    </div>
+    {children}
+  </div>
+);
+const lineS: React.CSSProperties = { fontSize: 'var(--fs-10)', color: 'var(--text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', lineHeight: 1.8 };
+const Recent: React.FC<{ items: { date: string; text: string }[] }> = ({ items }) => items.length === 0
+  ? <div style={{ ...lineS, color: 'var(--text-muted)' }}>아직 없어요</div>
+  : <>{[...items].sort((a, b) => (isoOf(b.date) || '').localeCompare(isoOf(a.date) || '')).slice(0, 2).map((it, i) => (
+      <div key={i} style={lineS}><span style={{ color: 'var(--text-muted)', marginRight: 'var(--sp-6)' }}>{fmtDate(it.date).slice(5) || '-'}</span>{it.text || '(내용 없음)'}</div>
+    ))}</>;
+
 export default function ProgramBright() {
   const [view, setView] = useState<'card' | 'detail' | 'attendance'>('card');
+  const [detailTab, setDetailTab] = useState<ProgramSubTab | undefined>(undefined);
+  const openDetail = (tab?: ProgramSubTab) => { setDetailTab(tab); setView('detail'); };
+  const [councils, setCouncils] = useState<CouncilRecord[]>([]);
   const [programs, setPrograms] = useState<ProgramRecord[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -70,7 +94,8 @@ export default function ProgramBright() {
   const load = async () => {
     const uid = auth.currentUser?.uid;
     if (!uid) return;
-    const [all, allStudents] = await Promise.all([readData<ProgramRecord>('programs.json'), readData<Student & { userId: string }>('students.json')]);
+    const [all, allStudents, allCouncils] = await Promise.all([readData<ProgramRecord>('programs.json'), readData<Student & { userId: string }>('students.json'), readData<CouncilRecord & { userId: string }>('councils.json')]);
+    setCouncils(allCouncils.filter(c => (c.userId === uid || c.userId === '') && c.programId));
     setPrograms(all.filter(p => p.userId === uid || p.userId === ''));
     setStudents(allStudents.filter(s => s.userId === uid || s.userId === ''));
   };
@@ -97,7 +122,7 @@ export default function ProgramBright() {
   const selected = filtered.find(p => p.id === selectedId) ?? filtered[0] ?? null;
   const cursorId = useListKeys(filtered.map(p => p.id), selected?.id, setSelectedId, { enabled: view === 'card', pageSize: PAGE_SIZE, onPage: setPage });
 
-  if (view !== 'card' && selected) return <ProgramManagePage key={`${view}-${selected.id}`} initialView="detail" initialSelectedId={selected.id} openAttendance={view === 'attendance'} onExitDetail={() => setView('card')} />;
+  if (view !== 'card' && selected) return <ProgramManagePage key={`${view}-${selected.id}-${detailTab ?? ''}`} initialView="detail" initialSelectedId={selected.id} openAttendance={view === 'attendance'} initialSubTab={detailTab} onExitDetail={() => setView('card')} />;
   // 참여율: 재학생 중 고른 연도 프로그램에 한 번이라도 참여한 학생 비율 (기본 화면 참여율 표와 같은 셈, 연도만 따른다)
   const joined = new Set(programs.filter(p => !year || !p.year || p.year === year).flatMap(p => p.participantStudentIds));
   const enrolled = students.filter(s => s.enrolled !== false);
@@ -109,6 +134,7 @@ export default function ProgramBright() {
     ['전체', enrolled, 'program'], ['남', enrolled.filter(s => s.gender === '남'), 'counsel'], ['여', enrolled.filter(s => s.gender === '여'), 'homevisit'],
   ];
   const rs = selected ? sessionRates(selected) : [];
+  const progCouncils = selected ? councils.filter(c => c.programId === selected.id) : [];
   const lastHeld = rs.map((s, i) => ({ ...s, i })).filter(s => s.rate !== null).pop();
 
   return (
@@ -169,14 +195,13 @@ export default function ProgramBright() {
                 {selected.participantStudentIds.length > 0 && <Pill big tint={{ tone: 'neutral' }}>{selected.participantStudentIds.length}명</Pill>}
                 {avgRate(selected) !== null && <Pill big tint={{ cat: 'council' }}>출석 {avgRate(selected)}%</Pill>}
               </>}
-              action={<ActionButton variant="secondary" onClick={() => setView('detail')}>상세 보기<ArrowRight size={12} style={{ marginLeft: 4, verticalAlign: -2 }} /></ActionButton>} />
+              action={<ActionButton variant="secondary" onClick={() => openDetail()}>상세 보기<ArrowRight size={12} style={{ marginLeft: 4, verticalAlign: -2 }} /></ActionButton>} />
             <DetailRow label="기간">{[selected.operationPeriod, selected.operationSessions && `${selected.operationSessions}회기`].filter(Boolean).join(' · ')}</DetailRow>
             <DetailRow label="강사">{[selected.instructor, selected.instructorContact].filter(Boolean).join(' · ')}</DetailRow>
             <DetailRow label="참여">{[
               selected.participantStudentIds.length && `학생 ${selected.participantStudentIds.length}명`,
               selected.adultParticipants?.length && `성인 ${selected.adultParticipants.length}명`,
             ].filter(Boolean).join(' · ')}</DetailRow>
-            <DetailRow label="예산">{num(selected.budget) ? `${num(selected.budget).toLocaleString()}원 중 ${spentOf(selected).toLocaleString()}원 집행 (${execRate(selected)}%)` : ''}</DetailRow>
             <div style={{ marginTop: 'var(--sp-12)', display: 'flex', alignItems: 'flex-start', gap: 'var(--sp-12)' }}>
               {rs.length > 0 && (
               <div style={{ flex: 1, minWidth: 0 }}>
@@ -196,7 +221,25 @@ export default function ProgramBright() {
                 <div style={{ fontSize: 'var(--fs-9)', color: 'var(--text-muted)', marginTop: 'var(--sp-6)' }}>회기별 출석 · 초록 90% 이상 · 노랑 70~89% · 분홍 70% 미만 · 점선은 아직 안 한 회기</div>
               </div>
               )}
-              <ActionButton variant="secondary" onClick={() => setView('attendance')} style={{ flexShrink: 0, marginLeft: 'auto' }}><CalendarCheck size={12} style={{ marginRight: 4, verticalAlign: -2 }} />출석부</ActionButton>
+              <ActionButton variant="secondary" onClick={() => { setDetailTab(undefined); setView('attendance'); }} style={{ flexShrink: 0, marginLeft: 'auto' }}><CalendarCheck size={12} style={{ marginRight: 4, verticalAlign: -2 }} />출석부</ActionButton>
+            </div>
+            {/* 예산·협의회·공동추진·단위사업 요약: 보기만 여기서, 자세히는 상세의 그 탭으로 */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 'var(--sp-8)', marginTop: 'var(--sp-12)' }}>
+              <Summary title="예산" cat="resource" onMore={() => openDetail('budget')}>
+                {num(selected.budget) ? <>
+                  <Bar pct={execRate(selected)} tint="var(--cat-resource-chart)" />
+                  <div style={lineS}>{spentOf(selected).toLocaleString()}원 집행 <span style={{ color: 'var(--text-muted)' }}>/ {num(selected.budget).toLocaleString()}원</span></div>
+                </> : <div style={{ ...lineS, color: 'var(--text-muted)' }}>예산이 없어요</div>}
+              </Summary>
+              <Summary title="단위사업" cat="program" count={selected.unitActivities?.length ?? 0} onMore={() => openDetail('unit')}>
+                <Recent items={(selected.unitActivities ?? []).map(u => ({ date: u.date, text: u.content }))} />
+              </Summary>
+              <Summary title="협의회" cat="council" count={progCouncils.filter(c => c.minorCategory !== '공동추진').length} onMore={() => openDetail('council')}>
+                <Recent items={progCouncils.filter(c => c.minorCategory !== '공동추진').map(c => ({ date: c.date, text: c.topic }))} />
+              </Summary>
+              <Summary title="공동추진" cat="homevisit" count={progCouncils.filter(c => c.minorCategory === '공동추진').length} onMore={() => openDetail('coop')}>
+                <Recent items={progCouncils.filter(c => c.minorCategory === '공동추진').map(c => ({ date: c.date, text: c.topic }))} />
+              </Summary>
             </div>
             <TextBox grow title="메모">{selected.memo || <span style={{ color: 'var(--text-muted)' }}>메모가 없습니다. 상세 보기에서 적어요.</span>}</TextBox>
           </> : <EmptyDetail text="프로그램을 고르면 내용이 여기에 보여요." />}
