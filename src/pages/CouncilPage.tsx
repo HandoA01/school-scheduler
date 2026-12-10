@@ -7,6 +7,7 @@ import PageTitle from '../components/ui/PageTitle';
 import { COUNCIL_MAJOR_OPTIONS, COUNCIL_MAJOR_COLORS, COUNCIL_MAJOR_LABELS, COUNCIL_MIDDLE_OPTIONS, COUNCIL_MIDDLE_SHORT, EMPTY_COUNCIL, isWelfare, subDefaultAdults } from '../constants/program';
 import type { CouncilRecord, CouncilSubCategory, ProgramFile, AdultParticipant, ProgramRecord } from '../constants/program';
 import { cardS, listTh, listTd, MAJOR_TONE } from './councilPage/common';
+import { thStyle, tdStyle, Pager } from '../components/ui/Table';
 import NetworkStatusCard from './councilPage/NetworkStatusCard';
 import CouncilFormCard from './councilPage/CouncilFormCard';
 import CouncilParticipantsPanel from './councilPage/CouncilParticipantsPanel';
@@ -90,6 +91,9 @@ const CouncilPage: React.FC = () => {
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(listPage, totalPages);
+  const thS = isBright ? thStyle : listTh;
+  const tdS = isBright ? tdStyle : listTd;
+  const small = isBright ? {} : { fontSize: 9 }; // 기본 모드만 작은 글씨
   const pagedItems = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   const changeFilter = (setter: (v: any) => void, v: any) => {
@@ -297,7 +301,7 @@ const CouncilPage: React.FC = () => {
             </div>
           </div>
 
-          {/* 테이블 */}
+          {/* 테이블: 컬러 모드는 학생현황 표와 같은 규격(ui/Table) */}
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
               <colgroup>
@@ -310,43 +314,43 @@ const CouncilPage: React.FC = () => {
               </colgroup>
               <thead>
                 <tr>
-                  <th style={listTh}>번호</th>
-                  <th style={listTh}>날짜</th>
-                  <th style={listTh}>대분류</th>
-                  <th style={listTh}>중분류</th>
-                  <th style={listTh}>소분류</th>
-                  <th style={{ ...listTh, textAlign: 'left' }}>주제</th>
-                  {!isBright && <th style={{ ...listTh, textAlign: 'left' }}>내용</th>}
+                  <th style={thS}>번호</th>
+                  <th style={thS}>날짜</th>
+                  <th style={thS}>대분류</th>
+                  <th style={thS}>중분류</th>
+                  <th style={thS}>소분류</th>
+                  <th style={{ ...thS, textAlign: 'left' }}>주제</th>
+                  {!isBright && <th style={{ ...thS, textAlign: 'left' }}>내용</th>}
                 </tr>
               </thead>
               <tbody>
                 {pagedItems.length === 0 ? (
-                  <tr><td colSpan={isBright ? 6 : 7} style={{ ...listTd, padding: '20px 0', color: 'var(--text-muted)' }}>등록된 협의회가 없습니다.</td></tr>
+                  <tr><td colSpan={isBright ? 6 : 7} style={{ ...tdS, padding: '20px 0', color: 'var(--text-muted)' }}>등록된 협의회가 없습니다.</td></tr>
                 ) : (
                   pagedItems.map((r, idx) => {
                     const globalNum = filtered.length - ((safePage - 1) * PAGE_SIZE + idx);
                     const majorColor = COUNCIL_MAJOR_COLORS[r.majorCategory];
                     return (
-                      <tr key={r.id} onClick={() => isBright ? openEdit(r) : openModal(r, false)} style={{ cursor: 'pointer', background: isBright && selected.id === r.id ? 'var(--primary-tint)' : undefined }}>
-                        <td style={{ ...listTd, color: 'var(--text-muted)', fontSize: 9 }}>{globalNum}</td>
-                        <td style={{ ...listTd, fontSize: 9 }}>{listDateFmt(r.date)}</td>
-                        <td style={listTd}>
+                      <tr key={r.id} onClick={() => isBright ? openEdit(r) : openModal(r, false)} style={{ cursor: 'pointer', background: isBright && selected.id === r.id ? 'var(--row-selected, var(--primary-tint))' : undefined }}>
+                        <td style={{ ...tdS, color: 'var(--text-muted)', ...small }}>{globalNum}</td>
+                        <td style={{ ...tdS, ...small }}>{listDateFmt(r.date)}</td>
+                        <td style={tdS}>
                           {r.majorCategory && majorColor && (
                             <span style={{ display: 'inline-block', padding: '2px 7px', borderRadius: 10, fontSize: 9, fontWeight: 700, background: majorColor.color, color: 'white' }}>
                               {r.majorCategory}
                             </span>
                           )}
                         </td>
-                        <td style={{ ...listTd, fontSize: 9 }}>{COUNCIL_MIDDLE_SHORT[r.minorCategory] ?? (r.minorCategory || '—')}</td>
-                        <td style={listTd}>
+                        <td style={{ ...tdS, ...small }}>{COUNCIL_MIDDLE_SHORT[r.minorCategory] ?? (r.minorCategory || '—')}</td>
+                        <td style={tdS}>
                           {r.subCategory && majorColor && (
                             <span style={{ display: 'inline-block', padding: '1px 6px', borderRadius: 10, fontSize: 9, border: `1px solid ${majorColor.color}`, color: majorColor.color }}>
                               {r.subCategory}
                             </span>
                           )}
                         </td>
-                        <td style={{ ...listTd, textAlign: 'left' }}>{r.topic}</td>
-                        {!isBright && <td style={{ ...listTd, textAlign: 'left', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.content.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ')}</td>}
+                        <td style={{ ...tdS, textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis', fontWeight: isBright ? 600 : undefined }}>{r.topic}</td>
+                        {!isBright && <td style={{ ...tdS, textAlign: 'left', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.content.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ')}</td>}
                       </tr>
                     );
                   })
@@ -356,7 +360,8 @@ const CouncilPage: React.FC = () => {
           </div>
 
           {/* 페이지네이션 */}
-          {totalPages > 1 && (
+          {isBright && <Pager page={safePage} pageCount={totalPages} onChange={setListPage} />}
+          {!isBright && totalPages > 1 && (
             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 4, marginTop: 12 }}>
               <button onClick={() => setListPage(p => Math.max(1, p - 1))} disabled={safePage === 1}
                 style={{ padding: '4px 10px', border: '1px solid var(--border)', borderRadius: 6, fontSize: 11, cursor: safePage === 1 ? 'default' : 'pointer', background: 'var(--surface)', color: safePage === 1 ? 'var(--text-muted)' : 'var(--text)' }}>
