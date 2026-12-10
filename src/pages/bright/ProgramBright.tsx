@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ClipboardList, ArrowRight, CalendarCheck, Wallet, Flag, Users, Link2 } from 'lucide-react';
 import { auth } from '../../firebase';
 import { readData } from '../../lib/storage';
-import { CATEGORIES, STATUS_OPTIONS, getComputedStatus, type ProgramRecord, type ProgramStatus, type CouncilRecord } from '../../constants/program';
+import { CATEGORIES, PROGRAM_CAT_COLOR, STATUS_OPTIONS, getComputedStatus, type ProgramRecord, type ProgramStatus, type CouncilRecord } from '../../constants/program';
 import type { ProgramSubTab } from '../programDetail/BudgetCouncilCard';
 import PageTitle from '../../components/ui/PageTitle';
 import ActionButton from '../../components/ui/ActionButton';
@@ -20,7 +20,7 @@ import {
 // 입력·수정은 '상세 보기'로 기존 프로그램 상세(ProgramDetail)를 그대로 쓴다. 총괄표·복사(ProgramOverview)는 컬러 화면에 두지 않는다.
 
 const PAGE_SIZE = 15;
-const CAT_TINT: Record<string, Tint> = { 'cat-program': { cat: 'counsel' }, 'cat-case': { cat: 'resource' }, 'cat-network': { cat: 'council' }, 'cat-support': { cat: 'caseconf' } };
+const CAT_TINT: Record<string, Tint> = Object.fromEntries(Object.entries(PROGRAM_CAT_COLOR).map(([k, c]) => [k, { cat: c }]));
 const STATUS_TINT: Record<ProgramStatus, Tint> = { 진행중: { tone: 'success' }, 계획중: { tone: 'info' }, 종료: { tone: 'neutral' } };
 const catLabel = (id: string) => CATEGORIES.find(c => c.id === id)?.label ?? '';
 const num = (s?: string) => parseFloat((s ?? '').replace(/[^\d.]/g, '')) || 0;

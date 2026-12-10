@@ -31,6 +31,7 @@ const CalendarPicker: React.FC<Props> = ({ value, onChange, style, placeholder, 
   const [picking, setPicking] = useState(false);
   const [ymMode, setYmMode] = useState(false); // 연/월 그리드 선택 모드
   const ref = useRef<HTMLDivElement>(null);
+  const [up, setUp] = useState(false); // 아래 공간이 모자라면 위로 펼친다 (화면·카드 아래에서 잘리지 않게)
 
   useEffect(() => {
     const parts = value.split('~').map(s => s.trim());
@@ -118,6 +119,8 @@ const CalendarPicker: React.FC<Props> = ({ value, onChange, style, placeholder, 
   const parts = value.split('~').map(s => s.trim());
 
   const openPicker = () => {
+    const r = ref.current?.getBoundingClientRect();
+    setUp(!!r && r.bottom + 340 > window.innerHeight && r.top > 340);
     if (defaultToday && !value) {
       const t = new Date(); t.setHours(0, 0, 0, 0);
       setStart(t); setVy(t.getFullYear()); setVm(t.getMonth());
@@ -152,7 +155,7 @@ const CalendarPicker: React.FC<Props> = ({ value, onChange, style, placeholder, 
       )}
       {show && (
         <div style={{
-          position: 'absolute', top: '100%', ...(align === 'right' ? { right: 0 } : { left: 0 }), zIndex: 200, marginTop: 'var(--sp-4)',
+          position: 'absolute', ...(up ? { bottom: '100%', marginBottom: 'var(--sp-4)' } : { top: '100%', marginTop: 'var(--sp-4)' }), ...(align === 'right' ? { right: 0 } : { left: 0 }), zIndex: 200,
           background: 'var(--surface)', borderRadius: 'var(--r-12)', padding: 'var(--sp-16) var(--sp-14)',
           boxShadow: '0 6px 24px rgba(0,0,0,0.13)', border: '1px solid var(--border)',
           width: 268, userSelect: 'none', fontFamily: 'inherit'

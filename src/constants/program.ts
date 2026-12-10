@@ -1,3 +1,4 @@
+import type { Cat } from '../components/ui/StatTile';
 import type { Student } from '../types';
 import { isLegallyQualified } from '../lib/householdQual';
 
@@ -97,6 +98,8 @@ export interface ProgramRecord {
   userId: string;
 }
 
+// 컬러 모드에서 사업 분류마다 쓰는 색 (사업 총괄표·프로그램 목록)
+export const PROGRAM_CAT_COLOR: Record<string, Cat> = { 'cat-program': 'counsel', 'cat-case': 'resource', 'cat-network': 'council', 'cat-support': 'caseconf' };
 export const CATEGORIES = [
   { id: 'cat-program', label: '프로그램', color: 'var(--cat-program-fg, var(--program))', bg: 'var(--cat-program-bg, #e7edff)' },
   { id: 'cat-case',    label: '사례관리', color: 'var(--cat-caseconf-fg, #e07b00)', bg: 'var(--cat-caseconf-bg, #fff0d6)' },
