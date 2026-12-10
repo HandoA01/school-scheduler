@@ -57,6 +57,16 @@ export interface InstructorLogRow {
   content: string;
 }
 
+// 단위사업: 프로그램 안에서 한 번 다녀오는 체험·활동. 공동추진과 같은 표로 보이고, 추가하면 출석부 빈 회차에 날짜가 들어간다
+export interface UnitActivity {
+  id: string;
+  date: string; // YYYY-MM-DD
+  content: string;
+  participants: string;
+  location: string;
+  files: ProgramFile[];
+}
+
 export interface ProgramRecord {
   id: string;
   categoryId: string;
@@ -79,6 +89,7 @@ export interface ProgramRecord {
   attendance: Record<string, boolean[]>;
   attendanceNotes: Record<string, string>;
   instructorLog: InstructorLogRow[];
+  unitActivities?: UnitActivity[];
   userId: string;
 }
 
