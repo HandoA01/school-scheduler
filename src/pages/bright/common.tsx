@@ -64,7 +64,14 @@ export const ListDetail: React.FC<{ list: React.ReactNode; detail: React.ReactNo
 );
 
 export const ListCount: React.FC<{ n: number; unit?: string; extra?: React.ReactNode }> = ({ n, unit = '건', extra }) => (
-  <div style={{ fontSize: 'var(--fs-11)', color: 'var(--text)', marginBottom: 'var(--sp-10)' }}>총 <b style={{ color: 'var(--primary)' }}>{n}</b>{unit}{extra}</div>
+  <div style={{ display: 'flex', alignItems: 'baseline', fontSize: 'var(--fs-11)', color: 'var(--text)', marginBottom: 'var(--sp-10)' }}>
+    <span>총 <b style={{ color: 'var(--primary)' }}>{n}</b>{unit}{extra}</span>
+    <KeyHint />
+  </div>
+);
+// 목록 키보드 안내 (useListKeys)
+export const KeyHint: React.FC = () => (
+  <span style={{ marginLeft: 'auto', fontSize: 'var(--fs-10)', color: 'var(--text-muted)' }}>↑↓ 키로 이동 · Enter로 열기</span>
 );
 
 // 오른쪽 내용 맨 위: 큰 선 아이콘 + 제목 + 날짜 칩 + 배지 줄 + 오른쪽 버튼 (협의회 화면과 같은 머리)

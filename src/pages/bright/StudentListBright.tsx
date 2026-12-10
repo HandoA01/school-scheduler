@@ -13,7 +13,7 @@ import type { FullStudent } from '../studentDetail/common';
 import StudentDetail from '../StudentDetail';
 import PageTitle from '../../components/ui/PageTitle';
 import { Table, Th, Td, Tr, EmptyRow, Pager } from '../../components/ui/Table';
-import { useListKeys } from './common';
+import { useListKeys, KeyHint } from './common';
 import * as XLSX from 'xlsx';
 import { buildStudentExportRows } from '../../lib/importStudentExcel';
 import ActionButton from '../../components/ui/ActionButton';
@@ -234,6 +234,7 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
         <div data-tour="student-table" style={{ ...card, padding: 12, minWidth: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
             <span style={{ fontSize: 12, color: 'var(--text)' }}>총 <b style={{ color: 'var(--primary)' }}>{filtered.length}</b>명</span>
+            <KeyHint />
           </div>
           <Table>
             <thead><tr>{['학년', '반', '번호', '이름', '지원구분', '최근 상담일', '사례관리'].map(h => <Th key={h}>{h}</Th>)}</tr></thead>
