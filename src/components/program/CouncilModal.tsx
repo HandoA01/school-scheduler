@@ -127,7 +127,7 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, hideCategoryPicker, onSa
     </>}>
         {/* 바디 */}
         <div style={{ display: 'flex', alignItems: 'stretch' }}>
-        <div id="council-modal-print-area" style={{ flex: 1, minWidth: 0, background: 'var(--surface)', borderRadius: 14, padding: '24px 28px', margin: '0 24px 24px', fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif" }}>
+        <div id="council-modal-print-area" style={{ flex: 1, minWidth: 0, background: 'var(--surface)', borderRadius: 'var(--r-14)', padding: '24px 28px', margin: '0 24px 24px', fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif" }}>
 
         {/* 대분류 → 중분류 → 소분류 관리/선택 (새로 추가할 때만 표시 — 이미 있는 항목은 아래 그리드에 값이 그대로 보임) */}
         {isNew && !hideCategoryPicker && (
