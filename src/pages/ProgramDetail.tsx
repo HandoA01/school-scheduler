@@ -85,13 +85,15 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
     setCouncils(all.filter(c => (c.userId === uid || c.userId === '') && c.programId === selectedId));
   };
 
+  // 프로그램 목록이 늦게 읽혀도(사업 총괄표에서 '상세 보기'로 바로 들어올 때) 읽히는 즉시 고른 프로그램을 띄운다
+  const programsLoaded = programs.length > 0;
   useEffect(() => {
     const p = programs.find(x => x.id === selectedId);
     if (p) setDraft({ ...EMPTY_FORM(), ...p });
     setCouncilSelectMode(false);
     setSelectedCouncilIds([]);
     loadCouncils();
-  }, [selectedId]);
+  }, [selectedId, programsLoaded]);
 
   const isDirty = useMemo(() => {
     if (!draft || !selectedId) return false;
