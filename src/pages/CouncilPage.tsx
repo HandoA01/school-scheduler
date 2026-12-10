@@ -6,13 +6,13 @@ import type { Student } from '../types';
 import PageTitle from '../components/ui/PageTitle';
 import { COUNCIL_MAJOR_OPTIONS, COUNCIL_MAJOR_COLORS, COUNCIL_MAJOR_LABELS, COUNCIL_MIDDLE_OPTIONS, COUNCIL_MIDDLE_SHORT, EMPTY_COUNCIL, isWelfare } from '../constants/program';
 import type { CouncilRecord, CouncilSubCategory, ProgramFile, AdultParticipant, ProgramRecord } from '../constants/program';
-import { cardS, listTh, listTd, MAJOR_TONE, IconTile } from './councilPage/common';
+import { cardS, listTh, listTd, MAJOR_TONE } from './councilPage/common';
 import NetworkStatusCard from './councilPage/NetworkStatusCard';
 import CouncilFormCard from './councilPage/CouncilFormCard';
 import CouncilParticipantsPanel from './councilPage/CouncilParticipantsPanel';
 import CouncilCategoryModal from './councilPage/CouncilCategoryModal';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
-import { Search, ListFilter, Save, Trash2, Plus } from 'lucide-react';
+import { Search, Save, Trash2, Plus } from 'lucide-react';
 import ActionButton from '../components/ui/ActionButton';
 import CouncilModal from '../components/program/CouncilModal';
 import { useTheme } from '../store/themeStore';
@@ -265,7 +265,7 @@ const CouncilPage: React.FC = () => {
           {/* 헤더 + 탭 */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <TitleMark icon={<IconTile tone="program"><ListFilter size={15} /></IconTile>} />
+              <TitleMark icon={null} />
               <span style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: 'var(--text)' }}>회의 목록</span>
             </div>
             <div style={{ display: 'flex', gap: 5 }}>

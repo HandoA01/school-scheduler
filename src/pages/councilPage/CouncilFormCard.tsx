@@ -1,6 +1,6 @@
 import React from 'react';
 import TitleMark from '../../components/ui/TitleMark';
-import { IconTile, MAJOR_TONE } from './common';
+import { MAJOR_TONE } from './common';
 import Badge from '../../components/ui/Badge';
 import {
   FileText, Info, MessageSquare, Paperclip, Upload,
@@ -71,7 +71,7 @@ const CouncilFormCard: React.FC<CouncilFormCardProps> = ({
     {/* 기본정보 섹션 */}
     <div style={{ background: '#f7f9ff', border: '1px solid var(--border)', borderRadius: 10, padding: '12px 14px', marginBottom: 12 }}>
       <div style={sectionHeaderS}>
-        <TitleMark icon={<IconTile tone="caseconf" size={26}><Info size={14} /></IconTile>} />
+        <TitleMark icon={<Info size={14} color="var(--text-muted)" />} />
         <span style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: 'var(--text)' }}>기본정보</span>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
@@ -133,7 +133,7 @@ const CouncilFormCard: React.FC<CouncilFormCardProps> = ({
     {/* 회의내용 섹션 */}
     <div style={{ marginBottom: 12 }}>
       <div style={sectionHeaderS}>
-        <TitleMark icon={<IconTile tone="counsel" size={26}><MessageSquare size={14} /></IconTile>} />
+        <TitleMark icon={<MessageSquare size={14} color="var(--text-muted)" />} />
         <span style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: 'var(--text)' }}>회의내용</span>
       </div>
       <RichTextEditor
@@ -147,7 +147,7 @@ const CouncilFormCard: React.FC<CouncilFormCardProps> = ({
     {/* 첨부파일 섹션 */}
     <div>
       <div style={sectionHeaderS}>
-        <TitleMark icon={<IconTile tone="resource" size={26}><Paperclip size={14} /></IconTile>} />
+        <TitleMark icon={<Paperclip size={14} color="var(--text-muted)" />} />
         <span style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: 'var(--text)' }}>첨부파일</span>
       </div>
       <div
