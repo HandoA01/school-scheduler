@@ -132,14 +132,16 @@ export default function CounselingBright() {
             <DetailHero icon={<FileText {...heroIcon} />}
               title={`${selected.studentName || '상담'} 상담`}
               date={fmtDate(selected.date)}
-              badges={sessions[selected.id] ? <Pill big tint={{ cat: 'counsel' }}>{sessions[selected.id]}회기</Pill> : undefined}
+              badges={<>
+                {sessions[selected.id] && <Pill big tint={{ tone: 'neutral' }}>{sessions[selected.id]}회기</Pill>}
+                {selected.relations.map(x => <Pill big key={x} tint={REL_TINT[x] ?? { tone: 'neutral' }}>{x}</Pill>)}
+                {selected.counselingType && <Pill big tint={TYPE_TINT(selected.counselingType)}>{typeLabel(selected)}</Pill>}
+              </>}
               action={<ActionButton variant="secondary" onClick={() => setModal({ editing: selected })}><Pencil size={12} style={{ marginRight: 4, verticalAlign: -2 }} />수정</ActionButton>} />
             <Section title="상담 정보" icon={<User size={14} />}>
               <Rows cols={2}>
                 <DetailRow label="학생">{selected.studentName ? `${selected.studentName}${selected.grade ? ` (${selected.grade}학년 ${selected.classNum}반${selected.number ? ` ${selected.number}번` : ''})` : ''}` : ''}</DetailRow>
                 <DetailRow label="일시">{[fmtDate(selected.date), selected.period, [selected.timeFrom, selected.timeTo].filter(Boolean).join('~')].filter(Boolean).join(' · ')}</DetailRow>
-                <DetailRow label="대상">{selected.relations.length ? <span style={{ display: 'inline-flex', gap: 4, flexWrap: 'wrap' }}>{selected.relations.map(x => <Pill key={x} tint={REL_TINT[x] ?? { tone: 'neutral' }}>{x}</Pill>)}</span> : ''}</DetailRow>
-                <DetailRow label="상담유형">{selected.counselingType ? <Pill tint={TYPE_TINT(selected.counselingType)}>{typeLabel(selected)}</Pill> : ''}</DetailRow>
                 <DetailRow label="상담방법">{selected.method}</DetailRow>
                 {selected.targetDetail && <DetailRow label="대상 상세">{selected.targetDetail}</DetailRow>}
                 {selected.typeDetail && <DetailRow label="구분 내용">{selected.typeDetail}</DetailRow>}
