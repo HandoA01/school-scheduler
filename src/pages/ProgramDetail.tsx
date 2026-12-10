@@ -28,6 +28,8 @@ interface Props {
   onStudentsChange: (students: Student[]) => void;
   onCopyProgram: (sourceIds: string[], year: string) => void;
   onClose: () => void;
+  /** 사업 총괄표(컬러)의 '출석부' 버튼으로 들어오면 출석부를 바로 열고, 출석부를 닫으면 상세도 닫고 돌아간다 */
+  openAttendance?: boolean;
 }
 
 // 상세정보 상단 "복사" — 지금 보고 있는 프로그램을 지정한 년도로 바로 복제한다.
@@ -60,14 +62,14 @@ const CopyThisButton: React.FC<{ onCopy: (year: string) => void }> = ({ onCopy }
   );
 };
 
-const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSelectId, onProgramsChange, onStudentsChange, onCopyProgram, onClose }) => {
+const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSelectId, onProgramsChange, onStudentsChange, onCopyProgram, onClose, openAttendance }) => {
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set(CATEGORIES.map(c => c.id)));
   const [addingCatId, setAddingCatId] = useState<string | null>(null);
   const [newName, setNewName]         = useState('');
   const [draft, setDraft]             = useState<ProgramRecord | null>(null);
   const [savedMsg, setSavedMsg]       = useState(false);
   const [editParticipants, setEditParticipants] = useState(false);
-  const [showAttendance, setShowAttendance] = useState(false);
+  const [showAttendance, setShowAttendance] = useState(!!openAttendance);
   const [activeSubTab, setActiveSubTab] = useState<ProgramSubTab>('budget');
   const [participantView, setParticipantView] = useState<'student' | 'adult'>('student');
   const [adultNameInput, setAdultNameInput] = useState('');
@@ -496,11 +498,11 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
         </div>
       </div>
 
-      {showAttendance && (
+      {showAttendance && draft && (
         <AttendanceModal
           draft={draft}
           participants={participants}
-          onClose={() => setShowAttendance(false)}
+          onClose={() => { setShowAttendance(false); if (openAttendance) handleClose(); }}
           onChange={handleSaveAttendance}
         />
       )}

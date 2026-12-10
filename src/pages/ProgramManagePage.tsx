@@ -14,9 +14,10 @@ interface Props {
   // 컬러 디자인 프로그램 화면(ProgramBright)에서 고른 프로그램 상세를 바로 열고, 닫으면 그 화면으로 돌아가게 (#511)
   initialSelectedId?: string;
   onExitDetail?: () => void;
+  openAttendance?: boolean;   // 상세를 열면서 출석부도 바로 연다
 }
 
-const ProgramManagePage: React.FC<Props> = ({ initialView = 'overview', initialSelectedId, onExitDetail }) => {
+const ProgramManagePage: React.FC<Props> = ({ initialView = 'overview', initialSelectedId, onExitDetail, openAttendance }) => {
   const [programs, setPrograms] = useState<ProgramRecord[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
   const [view, setView] = useState<'overview' | 'detail'>(initialView);
@@ -109,6 +110,7 @@ const ProgramManagePage: React.FC<Props> = ({ initialView = 'overview', initialS
           onStudentsChange={setStudents}
           onCopyProgram={handleCopyProgram}
           onClose={() => onExitDetail ? onExitDetail() : setView('overview')}
+          openAttendance={openAttendance}
         />
       ) : (
         <ProgramOverview

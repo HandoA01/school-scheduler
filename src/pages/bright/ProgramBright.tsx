@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ClipboardList, ArrowRight } from 'lucide-react';
+import { ClipboardList, ArrowRight, CalendarCheck } from 'lucide-react';
 import { auth } from '../../firebase';
 import { readData } from '../../lib/storage';
 import { CATEGORIES, STATUS_OPTIONS, getComputedStatus, type ProgramRecord, type ProgramStatus } from '../../constants/program';
@@ -55,7 +55,7 @@ const Bar: React.FC<{ pct: number | null; tint: string }> = ({ pct, tint }) => p
 );
 
 export default function ProgramBright() {
-  const [view, setView] = useState<'card' | 'detail'>('card');
+  const [view, setView] = useState<'card' | 'detail' | 'attendance'>('card');
   const [programs, setPrograms] = useState<ProgramRecord[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -97,7 +97,7 @@ export default function ProgramBright() {
   const selected = filtered.find(p => p.id === selectedId) ?? filtered[0] ?? null;
   const cursorId = useListKeys(filtered.map(p => p.id), selected?.id, setSelectedId, { enabled: view === 'card', pageSize: PAGE_SIZE, onPage: setPage });
 
-  if (view === 'detail' && selected) return <ProgramManagePage key={`detail-${selected.id}`} initialView="detail" initialSelectedId={selected.id} onExitDetail={() => setView('card')} />;
+  if (view !== 'card' && selected) return <ProgramManagePage key={`${view}-${selected.id}`} initialView="detail" initialSelectedId={selected.id} openAttendance={view === 'attendance'} onExitDetail={() => setView('card')} />;
   const budgetSum = filtered.reduce((s, p) => s + num(p.budget), 0);
   const spentSum = filtered.reduce((s, p) => s + spentOf(p), 0);
   const rates = filtered.map(avgRate).filter((r): r is number => r !== null);
@@ -192,8 +192,9 @@ export default function ProgramBright() {
               selected.adultParticipants?.length && `성인 ${selected.adultParticipants.length}명`,
             ].filter(Boolean).join(' · ')}</DetailRow>
             <DetailRow label="예산">{num(selected.budget) ? `${num(selected.budget).toLocaleString()}원 중 ${spentOf(selected).toLocaleString()}원 집행 (${execRate(selected)}%)` : ''}</DetailRow>
-            {rs.length > 0 && (
-              <div style={{ marginTop: 'var(--sp-12)' }}>
+            <div style={{ marginTop: 'var(--sp-12)', display: 'flex', alignItems: 'flex-start', gap: 'var(--sp-12)' }}>
+              {rs.length > 0 && (
+              <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-4)' }}>
                   {rs.map((s, i) => {
                     const t: Tint | null = s.rate === null ? null : s.rate >= 90 ? { cat: 'program' } : s.rate >= 70 ? { tone: 'warning' } : { cat: 'homevisit' };
@@ -209,7 +210,9 @@ export default function ProgramBright() {
                 </div>
                 <div style={{ fontSize: 'var(--fs-9)', color: 'var(--text-muted)', marginTop: 'var(--sp-6)' }}>회기별 출석 · 초록 90% 이상 · 노랑 70~89% · 분홍 70% 미만 · 점선은 아직 안 한 회기</div>
               </div>
-            )}
+              )}
+              <ActionButton variant="secondary" onClick={() => setView('attendance')} style={{ flexShrink: 0, marginLeft: 'auto' }}><CalendarCheck size={12} style={{ marginRight: 4, verticalAlign: -2 }} />출석부</ActionButton>
+            </div>
             <TextBox grow title="메모">{selected.memo || <span style={{ color: 'var(--text-muted)' }}>메모가 없습니다. 상세 보기에서 적어요.</span>}</TextBox>
           </> : <EmptyDetail text="프로그램을 고르면 내용이 여기에 보여요." />}
         />
