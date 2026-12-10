@@ -105,7 +105,7 @@ export default function ResourceBright() {
     <div>
       <div style={{ padding: '24px 28px' }}>
         <PageTitle title="자원 연계" breadcrumb={['자원관리', '자원 연계']}
-          actions={<ActionButton variant="primary" onClick={openNew}><Plus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />연계 추가</ActionButton>} />
+          actions={<span data-tour="resource-add" style={{ display: 'inline-flex' }}><ActionButton variant="primary" onClick={openNew}><Plus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />연계 추가</ActionButton></span>} />
 
         <StatFilterRow stats={<StatTable items={[
             { label: '총 연계', value: `${filtered.length}건`, tint: { cat: 'resource' } },

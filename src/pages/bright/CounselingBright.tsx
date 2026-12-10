@@ -87,7 +87,7 @@ export default function CounselingBright() {
     <div>
       <div style={{ padding: '24px 28px' }}>
         <PageTitle title="상담일지" breadcrumb={['학생관리', '상담일지']}
-          actions={<ActionButton variant="primary" onClick={() => setModal({})}><Plus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />상담 등록</ActionButton>} />
+          actions={<span data-tour="counsel-add" style={{ display: 'inline-flex' }}><ActionButton variant="primary" onClick={() => setModal({})}><Plus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />상담 등록</ActionButton></span>} />
 
         <StatFilterRow stats={<StatTable items={[
             { label: '총 상담', value: `${filtered.length}건`, tint: { cat: 'counsel' } },
