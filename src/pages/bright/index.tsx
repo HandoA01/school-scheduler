@@ -5,6 +5,7 @@ import CounselingBright from './CounselingBright';
 import HomeVisitBright from './HomeVisitBright';
 import ResourceBright from './ResourceBright';
 import ProgramBright from './ProgramBright';
+import CaseConfBright from './CaseConfBright';
 
 // 컬러 디자인(bright) 전용 페이지 목록. 여기에 있는 메뉴만 컬러일 때 새 화면으로 바뀌고,
 // 없는 메뉴는 기존 페이지를 그대로 쓴다. 기존 페이지 파일은 수정하지 않는다 (docs/05-design-system.md).
@@ -24,4 +25,5 @@ export const BRIGHT_PAGES: Record<string, (ctx: BrightPageContext) => React.Reac
   'resources-link':   () => <ResourceBright />,
   'program':          () => <ProgramBright />,
   'program-manage':   () => <ProgramBright />,
+  'stats-case':       () => <CaseConfBright />,
 };
