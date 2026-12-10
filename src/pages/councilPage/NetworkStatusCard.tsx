@@ -5,6 +5,7 @@ import { readData, writeData } from '../../lib/storage';
 import { auth } from '../../firebase';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import ActionButton from '../../components/ui/ActionButton';
+import StaffNameInput from '../../components/teacher/StaffNameInput';
 import {
   COUNCIL_MAJOR_OPTIONS, COUNCIL_MAJOR_LABELS, COUNCIL_MIDDLE_OPTIONS,
   SUBCATEGORY_COLORS, SUBCATEGORY_DEFAULT_COLOR,
@@ -58,6 +59,15 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
     setNewSubLabel(t.label);
     setNewSubColor(t.color === SUBCATEGORY_DEFAULT_COLOR ? '' : t.color);
     setNewSubParticipants(t.defaultParticipants ?? []);
+    setNewSubNameInput('');
+    setNewSubRoleInput('');
+  };
+  // 기본 참여자 한 명 추가: 명단에서 고르면 이름·직책이 같이 오고, 아니면 입력칸 글자 그대로
+  const addDefault = (pickedName?: string, pickedRole?: string) => {
+    const name = (pickedName ?? newSubNameInput).replace(/,/g, '').trim();
+    const role = (pickedRole ?? newSubRoleInput).replace(/,/g, '').trim();
+    if (!name) return;
+    setNewSubParticipants(p => [...p, { name, role }]);
     setNewSubNameInput('');
     setNewSubRoleInput('');
   };
@@ -222,9 +232,9 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
               </div>
             </div>
             {/* 2열 본문 */}
-            <div style={{ display: 'flex', border: '1px solid var(--border)', borderRadius: 10, overflow: 'hidden' }}>
+            <div style={{ display: 'flex', border: '1px solid var(--border)', borderRadius: 'var(--r-10)' }}>{/* overflow를 숨기면 교직원 추천 목록이 잘린다 */}
               {/* 왼쪽: 소분류 입력 */}
-              <div style={{ flex: 1, padding: '10px 14px', borderRight: '1px solid var(--border)', background: 'var(--surface-2)' }}>
+              <div style={{ flex: 1, padding: '10px 14px', borderRight: '1px solid var(--border)', background: 'var(--surface-2)', borderTopLeftRadius: 'var(--r-10)', borderBottomLeftRadius: 'var(--r-10)' }}>
                 <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--gray-700)', marginBottom: 6 }}>소분류 (협의회명)</div>
                 <input value={newSubLabel} onChange={e => setNewSubLabel(e.target.value)} placeholder="소분류명 입력"
                   autoFocus={!editSub} readOnly={!!editSub} title={editSub ? '이름은 지난 회의록과 이어져 있어 바꿀 수 없어요' : undefined}
@@ -234,32 +244,18 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
               <div style={{ flex: 1.6, padding: '10px 14px' }}>
                 <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--gray-700)', marginBottom: 2 }}>기본 참여자</div>
                 <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 6 }}>이 협의회로 회의록을 새로 쓰면 성인 참여자로 미리 들어가요.</div>
+                {/* 이름·직책으로 교직원 명단에서 찾아 넣고, 명단에 없는 사람은 직책·이름을 직접 적어 + */}
                 <div style={{ display: 'flex', gap: 6, marginBottom: 8 }}>
                   <input value={newSubRoleInput} onChange={e => setNewSubRoleInput(e.target.value)}
-                    onKeyDown={e => {
-                      if (e.key === 'Enter') {
-                        const name = newSubNameInput.replace(/,/g, '').trim();
-                        const role = newSubRoleInput.replace(/,/g, '').trim();
-                        if (name) { setNewSubParticipants(p => [...p, { name, role }]); setNewSubNameInput(''); setNewSubRoleInput(''); }
-                      }
-                    }}
+                    onKeyDown={e => { if (e.key === 'Enter') addDefault(); }}
                     placeholder="직책"
                     style={{ width: 80, flexShrink: 0, padding: '6px 8px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 11, outline: 'none', fontFamily: 'inherit', background: 'var(--surface)' }} />
-                  <input value={newSubNameInput} onChange={e => setNewSubNameInput(e.target.value)}
-                    onKeyDown={e => {
-                      if (e.key === 'Enter') {
-                        const name = newSubNameInput.replace(/,/g, '').trim();
-                        const role = newSubRoleInput.replace(/,/g, '').trim();
-                        if (name) { setNewSubParticipants(p => [...p, { name, role }]); setNewSubNameInput(''); setNewSubRoleInput(''); }
-                      }
-                    }}
-                    placeholder="이름"
-                    style={{ flex: 1, padding: '6px 8px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 11, outline: 'none', fontFamily: 'inherit', background: 'var(--surface)' }} />
-                  <button onClick={() => {
-                    const name = newSubNameInput.replace(/,/g, '').trim();
-                    const role = newSubRoleInput.replace(/,/g, '').trim();
-                    if (name) { setNewSubParticipants(p => [...p, { name, role }]); setNewSubNameInput(''); setNewSubRoleInput(''); }
-                  }}
+                  <StaffNameInput value={newSubNameInput} onChange={setNewSubNameInput}
+                    onPick={(_, o) => addDefault(o.name, o.detail)} onEnter={() => addDefault()}
+                    exclude={newSubParticipants.map(p => `${p.role} ${p.name}`)}
+                    placeholder="이름·직책으로 교직원 검색 또는 이름 입력"
+                    style={{ padding: '6px 8px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 11, outline: 'none', fontFamily: 'inherit', background: 'var(--surface)', boxSizing: 'border-box' }} />
+                  <button onClick={() => addDefault()}
                     style={{ padding: '6px 12px', border: 'none', borderRadius: 7, background: 'var(--primary)', color: 'white', fontSize: 14, cursor: 'pointer', fontWeight: 700 }}>+</button>
                 </div>
                 {newSubParticipants.length > 0 && (
