@@ -10,7 +10,7 @@ import Select from '../../components/ui/Select';
 import { Table, Th, Td, Tr, EmptyRow, Pager, thStyle, tdStyle } from '../../components/ui/Table';
 import { AddCaseConfModal } from '../CaseConferencePage';
 import {
-  ViewTabs, FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox,
+  FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox,
   EmptyDetail, Pill, card, filterSelect, fmtDate, ymdOf, schoolYearOfDate, MONTH_OPTIONS, type Tint,
 } from './common';
 
@@ -80,14 +80,12 @@ export default function CaseConfBright() {
   const selected = filtered.find(r => r.id === selectedId) ?? filtered[0] ?? null;
   const count = (k: Kind) => yearRecords.filter(r => r.kind === k).length;
 
-  const tabs: ['' | Kind, string][] = [['', '전체'], ...KINDS.map(k => [k, k] as ['' | Kind, string])];
   const st = selected ? studentOf(selected.subjectStudentId) : undefined;
   const meeting = selected?.kind !== '슈퍼비전';
   const people = selected ? selected.participantAdults.length + selected.participantStudentIds.length : 0;
 
   return (
     <div>
-      <ViewTabs tabs={tabs} value={kind} onChange={setKind} />
       <div style={{ padding: '24px 28px' }}>
         <PageTitle title="사례 협의회" breadcrumb={['통계·조회', '사례 협의회']}
           actions={<ActionButton variant="primary" onClick={() => setAdding(true)}><Plus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />사례회의 추가</ActionButton>} />
@@ -98,6 +96,7 @@ export default function CaseConfBright() {
             <SearchBox value={topicQ} onChange={setTopicQ} placeholder="회의명 검색" width={240} />
             <SearchBox value={studentQ} onChange={setStudentQ} placeholder="학생 이름" width={160} />
             <Labeled label="기간"><Select value={year} onChange={setYear} style={filterSelect} options={[{ value: '', label: '전체' }, ...years.map(y => ({ value: String(y), label: `${y}학년도` }))]} /></Labeled>
+            <Labeled label="분류"><Select value={kind} onChange={v => setKind(v as '' | Kind)} style={filterSelect} options={[{ value: '', label: '전체' }, ...KINDS.map(k => ({ value: k as string, label: k }))]} /></Labeled>
             <Labeled label="월"><Select value={month} onChange={setMonth} style={filterSelect} options={[{ value: '', label: '전체' }, ...MONTH_OPTIONS.map(m => ({ value: String(m), label: `${m}월` }))]} /></Labeled>
           </FilterBar>
           <div style={{ ...card, padding: 'var(--sp-10) var(--sp-12)' }}>

@@ -27,21 +27,6 @@ export const Pill: React.FC<{ tint: Tint; big?: boolean; children: React.ReactNo
   }}>{children}</span>
 );
 
-// 위쪽 탭 (사례 협의회 분류 탭)
-export function ViewTabs<T extends string>({ tabs, value, onChange }: { tabs: [T, string][]; value: T; onChange: (v: T) => void }) {
-  return (
-    <div style={{ display: 'flex', gap: 'var(--sp-4)', padding: '20px 24px 0' }}>
-      {tabs.map(([v, label]) => (
-        <button key={v} onClick={() => onChange(v)} style={{
-          padding: 'var(--sp-6) var(--sp-14)', borderRadius: 'var(--r-6)', fontSize: 'var(--fs-11)', fontWeight: 600,
-          background: value === v ? 'var(--primary)' : 'var(--surface)', color: value === v ? 'var(--on-primary)' : 'var(--text)',
-          border: value === v ? 'none' : '1px solid var(--border)',
-        }}>{label}</button>
-      ))}
-    </div>
-  );
-}
-
 // 제목 옆 작은 요약 칩 (큰 요약 상자 대신: 목록이 아래로 밀리지 않게)
 export const SummaryChips: React.FC<{ items: { label: string; value: React.ReactNode; tint: Tint }[] }> = ({ items }) => (
   <div style={{ display: 'flex', gap: 'var(--sp-6)', flexWrap: 'wrap' }}>
