@@ -10,30 +10,35 @@ const has = (v: V) => v !== undefined && v !== null && v !== '' && v !== false;
 const list = (xs?: string[], other?: string) => (xs ?? []).map(x => x === '기타' && other ? other : x).filter(Boolean).join(', ');
 const both = (a?: string, b?: string) => [a, b].filter(Boolean).join(' · ');
 
-// 짧은 값 상자 (두 줄씩)
-const Box: React.FC<{ title: string; icon: React.ReactNode; rows: [string, V][]; cols?: 1 | 2 }> = ({ title, icon, rows, cols = 2 }) => {
+// 짧은 값 상자. 비면 null (나란히 놓을 때 빈 칸을 빼려고 컴포넌트 대신 함수로 만든다)
+const box = (title: string, icon: React.ReactNode, rows: [string, V][], cols: 1 | 2 = 1) => {
   const shown = rows.filter(([, v]) => has(v));
   if (!shown.length) return null;
-  return <Section title={title} icon={icon}><Rows cols={cols}>{shown.map(([k, v]) => <DetailRow key={k} label={k}>{v}</DetailRow>)}</Rows></Section>;
+  return <Section key={title} title={title} icon={icon}><Rows cols={cols}>{shown.map(([k, v]) => <DetailRow key={k} label={k}>{v}</DetailRow>)}</Rows></Section>;
 };
 // 긴 글 상자
-const Text: React.FC<{ title: string; icon: React.ReactNode; text?: string; tint?: Tint }> = ({ title, icon, text, tint }) =>
-  text?.trim() ? <Section title={title} icon={icon} tint={tint}><BodyText>{text}</BodyText></Section> : null;
+const text = (title: string, icon: React.ReactNode, t?: string) =>
+  t?.trim() ? <Section key={title} title={title} icon={icon}><BodyText>{t}</BodyText></Section> : null;
+// 내용이 짧은 상자는 나란히 (하나만 있으면 한 줄 다 쓴다, 다 비면 없음)
+const Side: React.FC<{ min?: number; children: React.ReactNode[] }> = ({ min = 240, children }) => {
+  const shown = children.filter(Boolean);
+  return shown.length ? <div style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fit, minmax(${min}px, 1fr))`, gap: 12 }}>{shown}</div> : null;
+};
 
 const CHANGE_TINT = (v?: string): Tint => !v ? { tone: 'neutral' } : v.includes('없') ? { tone: 'neutral' } : v.includes('악화') || v.includes('부정') ? { cat: 'homevisit' } : { cat: 'program' };
 const change = (v?: string, detail?: string) => has(v) ? <>{<Pill tint={CHANGE_TINT(v)}>{v}</Pill>}{detail && <span style={{ marginLeft: 6 }}>{detail}</span>}</> : detail;
 
 export const VisitSections: React.FC<{ r: HomeVisitRecord }> = ({ r }) => {
   if (r.visitType === '초기방문') return <>
-    <Box title="주거 환경" icon={<Home size={14} />} rows={[
+    {box('주거 환경', <Home size={14} />, [
       ['소유형태', r.housingOwnership], ['주택유형', r.housingType],
       ['청결상태', both(r.housingCleanliness, r.housingCleanlinessDetail)],
       ['평수·방', both(r.housingPyeong && `약 ${r.housingPyeong}평`, r.housingRoomCount && `방 ${r.housingRoomCount}개`)],
       ['주방·욕실', [r.kitchenLocation && `주방 ${r.kitchenLocation}`, r.bathLocation && `욕실 ${r.bathLocation}`, r.toiletLocation && `화장실 ${r.toiletLocation}`].filter(Boolean).join(' · ')],
       ['공부환경', list(r.studyEnvironment)],
       ['특이사항', r.housingNote],
-    ]} />
-    <Box title="생활" icon={<Utensils size={14} />} rows={[
+    ], 2)}
+    {box('생활', <Utensils size={14} />, [
       ['취침·기상', both(r.bedTime && `취침 ${r.bedTime}`, r.wakeTime && `기상 ${r.wakeTime}`)],
       ['방과후', both(r.afterSchoolPrimary, r.afterSchoolSecondary)],
       ['집에 있을 때', r.homeAloneCompanion],
@@ -41,51 +46,57 @@ export const VisitSections: React.FC<{ r: HomeVisitRecord }> = ({ r }) => {
       ['평일 저녁', both(r.mealWeekday, r.mealWeekdayMenuType)],
       ['주말', both(r.mealWeekend, r.mealWeekendMenuType)],
       ['방학', both(r.mealVacation, r.mealVacationMenuType)],
-    ]} />
-    <Box title="가족" icon={<Users size={14} />} cols={1} rows={[
-      ['학생의 모습', r.familyMood],
-      ['원하는 도움', both(list(r.familyNeeds), r.familyNeedsDetail)],
-    ]} />
-    <Text title="방문자 의견" icon={<MessageSquare size={14} />} text={r.visitorOpinion} />
+    ], 2)}
+    <Side>{[
+      box('가족', <Users size={14} />, [['학생의 모습', r.familyMood], ['원하는 도움', both(list(r.familyNeeds), r.familyNeedsDetail)]]),
+      text('방문자 의견', <MessageSquare size={14} />, r.visitorOpinion),
+    ]}</Side>
   </>;
 
   if (r.visitType === '재방문') return <>
-    <Box title="재방문 목적" icon={<RefreshCw size={14} />} cols={1} rows={[['목적·점검', list(r.revisitPurpose, r.revisitPurposeOther)]]} />
-    <Box title="변화" icon={<RefreshCw size={14} />} cols={1} rows={[
-      ['주거·위생', change(r.changeHousing, r.changeHousingDetail)],
-      ['양육 태도', change(r.changeParenting, r.changeParentingDetail)],
-      ['생활 태도', change(r.changeStudent, r.changeStudentDetail)],
-      ['방과후·식사', change(r.changeAfterschool, r.changeAfterschoolDetail)],
-    ]} />
-    <Box title="서비스 점검" icon={<ClipboardCheck size={14} />} cols={1}
-      rows={(r.serviceChecks ?? []).filter(c => c.type).map(c => [c.type, both(c.status, c.reason)] as [string, V])} />
-    <Text title="제공 및 지원 내용" icon={<MessageSquare size={14} />} text={r.consultSupportContent} />
-    <Text title="보호자·학생 면담" icon={<MessageSquare size={14} />} text={r.consultInterview} />
-    <Box title="평가와 향후 계획" icon={<ClipboardCheck size={14} />} cols={1} rows={[
-      ['목표 달성도', r.goalAchievement],
-      ['향후 조치', both(list(r.futureActions), r.futureActionReason)],
-      ['차기 재방문', both(r.nextVisitPlanDate && fmtDate(r.nextVisitPlanDate), r.nextVisitPlanReason)],
-    ]} />
+    <Side>{[
+      box('재방문 목적', <RefreshCw size={14} />, [['목적·점검', list(r.revisitPurpose, r.revisitPurposeOther)]]),
+      box('서비스 점검', <ClipboardCheck size={14} />, (r.serviceChecks ?? []).filter(c => c.type).map(c => [c.type, both(c.status, c.reason)] as [string, V])),
+    ]}</Side>
+    <Side>{[
+      box('변화', <RefreshCw size={14} />, [
+        ['주거·위생', change(r.changeHousing, r.changeHousingDetail)],
+        ['양육 태도', change(r.changeParenting, r.changeParentingDetail)],
+        ['생활 태도', change(r.changeStudent, r.changeStudentDetail)],
+        ['방과후·식사', change(r.changeAfterschool, r.changeAfterschoolDetail)],
+      ]),
+      box('평가와 향후 계획', <ClipboardCheck size={14} />, [
+        ['목표 달성도', r.goalAchievement],
+        ['향후 조치', both(list(r.futureActions), r.futureActionReason)],
+        ['차기 재방문', both(r.nextVisitPlanDate && fmtDate(r.nextVisitPlanDate), r.nextVisitPlanReason)],
+      ]),
+    ]}</Side>
+    <Side>{[
+      text('제공 및 지원 내용', <MessageSquare size={14} />, r.consultSupportContent),
+      text('보호자·학생 면담', <MessageSquare size={14} />, r.consultInterview),
+    ]}</Side>
   </>;
 
   // 장기결석
   return <>
-    <Box title="결석 정보" icon={<CalendarX size={14} />} rows={[
-      ['결석 시작일', r.absenceStartDate && fmtDate(r.absenceStartDate)],
-      ['거주 여부', r.studentResiding],
-    ]} />
-    <Box title="결석 사유" icon={<CalendarX size={14} />} cols={1} rows={[
-      ['가사', list(r.absenceReasonHome, r.absenceReasonHomeOther)],
-      ['품행', list(r.absenceReasonConduct, r.absenceReasonConductOther)],
-      ['부적응', list(r.absenceReasonMaladapt, r.absenceReasonMaladaptOther)],
-      ['기타', list(r.absenceReasonEtc, r.absenceReasonEtcOther)],
-    ]} />
-    <Text title="가정 환경" icon={<Home size={14} />} text={r.homeEnvironmentNote} />
-    <Text title="학생 면담" icon={<MessageSquare size={14} />} text={r.studentInterviewNote} />
-    <Text title="보호자 면담" icon={<MessageSquare size={14} />} text={r.guardianInterviewNote} />
-    <Box title="결과 조치" icon={<ClipboardCheck size={14} />} cols={1} rows={[
-      ['조치', list(r.longTermResultActions)], ['기타 조치', r.longTermResultNote],
-    ]} />
+    <Side>{[
+      box('결석 정보', <CalendarX size={14} />, [
+        ['결석 시작일', r.absenceStartDate && fmtDate(r.absenceStartDate)],
+        ['거주 여부', r.studentResiding],
+      ]),
+      box('결석 사유', <CalendarX size={14} />, [
+        ['가사', list(r.absenceReasonHome, r.absenceReasonHomeOther)],
+        ['품행', list(r.absenceReasonConduct, r.absenceReasonConductOther)],
+        ['부적응', list(r.absenceReasonMaladapt, r.absenceReasonMaladaptOther)],
+        ['기타', list(r.absenceReasonEtc, r.absenceReasonEtcOther)],
+      ]),
+    ]}</Side>
+    <Side min={180}>{[
+      text('가정 환경', <Home size={14} />, r.homeEnvironmentNote),
+      text('학생 면담', <MessageSquare size={14} />, r.studentInterviewNote),
+      text('보호자 면담', <MessageSquare size={14} />, r.guardianInterviewNote),
+    ]}</Side>
+    {box('결과 조치', <ClipboardCheck size={14} />, [['조치', list(r.longTermResultActions)], ['기타 조치', r.longTermResultNote]])}
   </>;
 };
 
