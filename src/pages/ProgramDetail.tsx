@@ -447,7 +447,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
           <div style={{ display: 'flex', gap: 8 }}>
             <CopyThisButton onCopy={year => onCopyProgram([draft.id], year)} />
             <ActionButton variant="secondary" onClick={() => printSections(['program-basic-print', 'program-budget-council-print', 'program-participants-print'], `프로그램 - ${draft.name}`)}>프린터</ActionButton>
-            <ActionButton variant="primary" onClick={exportExcel}>엑셀저장</ActionButton>
+            <span data-tour="program-export" style={{ display: 'inline-flex' }}><ActionButton variant="primary" onClick={exportExcel}>엑셀저장</ActionButton></span>
           </div>
         </div>
 

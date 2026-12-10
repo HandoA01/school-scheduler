@@ -214,11 +214,11 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
 
   return (
     <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
-      <PageTitle title="[공유] 지역자원 풀(Pool)" breadcrumb={['자원관리', '[공유] 지역자원 풀(Pool)']} actions={
+      <div data-tour="region-pool-actions"><PageTitle title="[공유] 지역자원 풀(Pool)" breadcrumb={['자원관리', '[공유] 지역자원 풀(Pool)']} actions={
         <span data-tour="region-pool-trash"><ActionButton variant="secondary" onClick={() => setTrashOpen(true)}>
           휴지통{trashed.length > 0 ? ` (${trashed.length})` : ''}
         </ActionButton></span>
-      } />
+      } /></div>
 
       {isBright ? (
         <div style={{ marginBottom: 12 }}>

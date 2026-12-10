@@ -164,7 +164,7 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram,
         } />
 
       {/* 참여율 + 구분별 현황 (1:2 비율) */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 16, marginBottom: 16, alignItems: 'stretch' }}>
+      <div data-tour="program-overview-stats" style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 16, marginBottom: 16, alignItems: 'stretch' }}>
         <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)', padding: '12px 14px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
             <TitleBar>참여율</TitleBar>
@@ -229,7 +229,7 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram,
       </div>
 
       {/* 프로그램 목록 표: 별도 흰 바탕 카드 */}
-      <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 12px)', boxShadow: 'var(--shadow-card, none)' }}>
+      <div data-tour="program-overview-list" style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 12px)', boxShadow: 'var(--shadow-card, none)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '12px 14px' }}>
           <TitleBar>프로그램 목록</TitleBar>
         </div>

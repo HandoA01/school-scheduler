@@ -78,7 +78,7 @@ const RegionResourceTable: React.FC<Props> = ({
             ? <span style={{ fontSize: 'var(--fs-11)', color: 'var(--text)' }}>총 <b style={{ color: 'var(--primary)' }}>{rows.length}</b>건</span>
             : <TitleBar>대상 학생 및 연계내용</TitleBar>}
         </div>
-        <div data-tour="region-pool-actions" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           {editMode ? (
             <ActionButton variant="primary" onClick={onToggleEdit}>완료</ActionButton>
           ) : deleteMode ? (
