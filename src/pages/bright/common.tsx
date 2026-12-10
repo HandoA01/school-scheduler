@@ -32,10 +32,10 @@ export const Pill: React.FC<{ tint: Tint; big?: boolean; children: React.ReactNo
 export const StatTable: React.FC<{ items: { label: string; value: React.ReactNode; tint: Tint }[] }> = ({ items }) => (
   <div style={{ ...card, padding: 'var(--sp-10) var(--sp-12)', display: 'grid', gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))`, gap: 'var(--sp-6)', alignItems: 'stretch' }}>
     {items.map(it => (
-      // 검색 줄이 두 줄이라 타일이 키가 커도 허전하지 않게 가운데 정렬, 숫자 크게
-      <div key={it.label} style={{ padding: 'var(--sp-8) var(--sp-10)', borderRadius: 'var(--r-8)', background: bgOf(it.tint), minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 'var(--sp-4)', textAlign: 'center' }}>
-        <div style={{ fontSize: 'var(--fs-10)', color: fgOf(it.tint), fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' }}>{it.label}</div>
-        <div style={{ fontSize: 'var(--fs-18)', fontWeight: 800, color: 'var(--gray-700)', whiteSpace: 'nowrap' }}>{it.value}</div>
+      // 이름은 왼쪽 위, 숫자는 오른쪽 아래 (검색이 두 줄이라 타일 키가 커져도 빈 곳이 덜 보이게). 글자는 아래 목록보다 튀지 않게
+      <div key={it.label} style={{ padding: 'var(--sp-8) var(--sp-10)', borderRadius: 'var(--r-8)', background: bgOf(it.tint), minWidth: 0, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <div style={{ fontSize: 'var(--fs-9)', color: fgOf(it.tint), fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{it.label}</div>
+        <div style={{ fontSize: 'var(--fs-13)', fontWeight: 800, color: 'var(--gray-700)', whiteSpace: 'nowrap', textAlign: 'right' }}>{it.value}</div>
       </div>
     ))}
   </div>

@@ -139,7 +139,8 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
         </div>}
 
         {showTaxonomy ? (
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 10, tableLayout: 'fixed' }}>
+          // 컬러 모드는 목록 표처럼 글자 11px, 대분류 굵게
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: bright ? 'var(--fs-11)' : 10, tableLayout: 'fixed' }}>
             <colgroup>
               <col style={{ width: 90 }} /><col style={{ width: 160 }} /><col />
             </colgroup>
@@ -151,12 +152,12 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
                   return (
                     <tr key={`${major}-${mid}`}>
                       {mi === 0 && (
-                        <td rowSpan={mids.length} style={{ width: 90, padding: '10px 8px', border: '1px solid var(--border)', background: 'var(--surface-2)', fontSize: 10, fontWeight: 600, color: 'var(--gray-700)', textAlign: 'center', verticalAlign: 'middle' }}>
+                        <td rowSpan={mids.length} style={{ width: 90, padding: '10px 8px', border: '1px solid var(--border)', background: 'var(--surface-2)', fontSize: bright ? 'var(--fs-11)' : 10, fontWeight: bright ? 800 : 600, color: 'var(--gray-700)', textAlign: 'center', verticalAlign: 'middle' }}>
                           {COUNCIL_MAJOR_LABELS[major]}
                         </td>
                       )}
                       <td style={{ padding: '8px 10px', border: '1px solid var(--border)', background: 'var(--surface-2)', width: 160, position: 'relative' }}>
-                        <div style={{ textAlign: 'center' }}>{mid}</div>
+                        <div style={{ textAlign: 'center', fontWeight: bright ? 600 : undefined }}>{mid}</div>
                         <button onClick={() => openAddSub(major, mid)} title="소분류 추가"
                           style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid var(--border)', borderRadius: 4, background: 'var(--surface)', cursor: 'pointer', color: 'var(--text-muted)' }}>
                           <Plus size={11} />
@@ -164,11 +165,11 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
                       </td>
                       <td style={{ padding: '8px 10px', border: '1px solid var(--border)' }}>
                         {tags.length === 0 ? (
-                          <span style={{ color: 'var(--text-muted)', fontSize: 9.5 }}>—</span>
+                          <span style={{ color: 'var(--text-muted)', fontSize: bright ? 'var(--fs-11)' : 9.5 }}>—</span>
                         ) : (
                           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                             {tags.map(t => (
-                              <span key={t.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 8px 3px 10px', borderRadius: 'var(--r-10)', fontSize: 'var(--fs-8)', fontWeight: 600, background: t.color, color: 'var(--on-primary)' }}>
+                              <span key={t.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 8px 3px 10px', borderRadius: 'var(--r-10)', fontSize: bright ? 'var(--fs-10)' : 'var(--fs-8)', fontWeight: 600, background: t.color, color: 'var(--on-primary)' }}>
                                 <span onClick={() => openEditSub(t)} title="눌러서 기본 참여자 정하기" style={{ cursor: 'pointer' }}>
                                   {t.label}{t.defaultParticipants?.length ? ` · ${t.defaultParticipants.length}명` : ''}
                                 </span>
