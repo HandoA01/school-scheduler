@@ -16,6 +16,7 @@ import SettingsPage from "./pages/SettingsPage";
 import CouncilPage from "./pages/CouncilPage";
 import CaseConferencePage from './pages/CaseConferencePage';
 import RegionResourcePage from "./pages/RegionResourcePage";
+import ContactsPage from "./pages/ContactsPage";
 import WelfareServiceStatusPage from "./pages/WelfareServiceStatusPage";
 import { useScheduleStore } from "./store/scheduleStore";
 import { useNavGuard, isNavBlocked } from "./store/navGuardStore";
@@ -35,7 +36,6 @@ const placeholderPages: Record<string, string> = {
   'program-participation':'학생별 참여현황',
   'program-budget':       '예산관리',
   'professional-training':'연수·워크샵',
-  'resources-contacts':   '기관·담당자 연락처',
   'duty-personal':        '개별 복무',
   'duty-training':        '개인참여 교육',
 };
@@ -150,6 +150,8 @@ function App() {
         return <CaseConferencePage />;
       case 'resources-region-pool':
         return <RegionResourcePage profile={profile} />;
+      case 'resources-contacts':
+        return <ContactsPage profile={profile} />;
 
       // 프로그램
       case 'program':
