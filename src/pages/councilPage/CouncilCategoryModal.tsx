@@ -15,9 +15,11 @@ interface Props {
   onSelect: (sub: CouncilSubCategory) => void;
   onClose: () => void;
   onSubCategoryAdded: (entry: CouncilSubCategory) => void;
+  inline?: boolean; // true면 팝업이 아니라 페이지 안 카드로 그린다(협의회 페이지)
+  selected?: { major: string; mid: string; sub: string }; // inline일 때 지금 고른 소분류를 진하게
 }
 
-const CouncilCategoryModal: React.FC<Props> = ({ subCategories, onSelect, onClose, onSubCategoryAdded }) => {
+const CouncilCategoryModal: React.FC<Props> = ({ subCategories, onSelect, onClose, onSubCategoryAdded, inline, selected }) => {
   const [addTarget, setAddTarget] = useState<{ major: string; mid: string } | null>(null);
   const [newLabel, setNewLabel] = useState('');
   const [newColor, setNewColor] = useState('');
@@ -58,65 +60,53 @@ const CouncilCategoryModal: React.FC<Props> = ({ subCategories, onSelect, onClos
     setAddTarget(null);
   };
 
-  return (
-    <>
-      {/* 협의회 선택창 */}
-      <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.35)', zIndex: 500, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-        onClick={onClose}>
-        <div onClick={e => e.stopPropagation()} style={{ background: 'var(--surface)', borderRadius: 14, padding: 24, width: '100%', maxWidth: 680, boxShadow: '0 12px 40px rgba(0,0,0,.18)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <TitleBar>협의회 선택</TitleBar>
-            </div>
-            <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', display: 'flex' }}>
-              <X size={18} />
-            </button>
-          </div>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
-            <tbody>
-              {COUNCIL_MAJOR_OPTIONS.flatMap(major => {
-                const mids = COUNCIL_MIDDLE_OPTIONS[major];
-                return mids.map((mid, mi) => {
-                  const tags = subCategories.filter(s => s.majorCategory === major && s.middleCategory === mid);
-                  return (
-                    <tr key={`${major}-${mid}`}>
-                      {mi === 0 && (
-                        <td rowSpan={mids.length} style={{ width: 90, padding: '10px 8px', border: '1px solid var(--border)', background: 'var(--surface-2)', fontWeight: 600, color: 'var(--gray-700)', textAlign: 'center', verticalAlign: 'middle', fontSize: 11 }}>
-                          {COUNCIL_MAJOR_LABELS[major]}
-                        </td>
-                      )}
-                      <td style={{ padding: '8px 10px', border: '1px solid var(--border)', background: 'var(--surface-2)', width: 140, position: 'relative' }}>
-                        <div style={{ textAlign: 'center', fontSize: 11 }}>{mid}</div>
-                        <button onClick={() => openAdd(major, mid)} title="소분류 추가"
-                          style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid var(--border)', borderRadius: 4, background: 'var(--surface)', cursor: 'pointer', color: 'var(--text-muted)', padding: 0 }}>
-                          <Plus size={11} />
-                        </button>
-                      </td>
-                      <td style={{ padding: '8px 10px', border: '1px solid var(--border)' }}>
-                        {tags.length === 0 ? (
-                          <span style={{ color: 'var(--text-muted)', fontSize: 9.5 }}>—</span>
-                        ) : (
-                          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                            {tags.map(t => (
-                              <button key={t.id} onClick={() => { onSelect(t); onClose(); }}
-                                style={{ padding: '4px 12px', borderRadius: 20, fontSize: 11, fontWeight: 600, background: t.color, color: 'white', border: 'none', cursor: 'pointer' }}>
-                                {t.label}
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                });
-              })}
-            </tbody>
-          </table>
-        </div>
-      </div>
+  const isOn = (major: string, mid: string, label: string) =>
+    !!selected && selected.major === major && selected.mid === mid && selected.sub === label;
 
-      {/* 소분류 추가 서브 팝업 */}
-      {addTarget && (
+  const table = (
+      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
+        <tbody>
+          {COUNCIL_MAJOR_OPTIONS.flatMap(major => {
+            const mids = COUNCIL_MIDDLE_OPTIONS[major];
+            return mids.map((mid, mi) => {
+              const tags = subCategories.filter(s => s.majorCategory === major && s.middleCategory === mid);
+              return (
+                <tr key={`${major}-${mid}`}>
+                  {mi === 0 && (
+                    <td rowSpan={mids.length} style={{ width: 90, padding: '10px 8px', border: '1px solid var(--border)', background: 'var(--surface-2)', fontWeight: 600, color: 'var(--gray-700)', textAlign: 'center', verticalAlign: 'middle', fontSize: 11 }}>
+                      {COUNCIL_MAJOR_LABELS[major]}
+                    </td>
+                  )}
+                  <td style={{ padding: '8px 10px', border: '1px solid var(--border)', background: 'var(--surface-2)', width: 140, position: 'relative' }}>
+                    <div style={{ textAlign: 'center', fontSize: 11 }}>{mid}</div>
+                    <button onClick={() => openAdd(major, mid)} title="소분류 추가"
+                      style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid var(--border)', borderRadius: 4, background: 'var(--surface)', cursor: 'pointer', color: 'var(--text-muted)', padding: 0 }}>
+                      <Plus size={11} />
+                    </button>
+                  </td>
+                  <td style={{ padding: '8px 10px', border: '1px solid var(--border)' }}>
+                    {tags.length === 0 ? (
+                      <span style={{ color: 'var(--text-muted)', fontSize: 9.5 }}>—</span>
+                    ) : (
+                      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                        {tags.map(t => (
+                          <button key={t.id} onClick={() => { onSelect(t); if (!inline) onClose(); }}
+                            style={{ padding: '4px 12px', borderRadius: 20, fontSize: 11, fontWeight: 600, background: t.color, color: 'white', border: 'none', cursor: 'pointer', ...(isOn(major, mid, t.label) ? { outline: '2px solid var(--dark)', outlineOffset: 1 } : {}) }}>
+                            {t.label}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </td>
+                </tr>
+              );
+            });
+          })}
+        </tbody>
+      </table>
+  );
+
+  const addPopup = addTarget && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 600, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
           onClick={() => setAddTarget(null)}>
           <div onClick={e => e.stopPropagation()} style={{ background: 'var(--surface)', borderRadius: 14, padding: 28, width: '100%', maxWidth: 760, boxShadow: '0 12px 40px rgba(0,0,0,.18)' }}>
@@ -192,7 +182,41 @@ const CouncilCategoryModal: React.FC<Props> = ({ subCategories, onSelect, onClos
             </div>
           </div>
         </div>
-      )}
+  );
+
+  if (inline) {
+    return (
+      <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, var(--r-12))', boxShadow: 'var(--shadow-card, none)', padding: 'var(--sp-14)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-8)', marginBottom: 'var(--sp-10)' }}>
+          <TitleBar>회의구분 선택</TitleBar>
+          <span style={{ fontSize: 10.5, color: 'var(--text-muted)' }}>소분류를 누르면 회의록의 회의구분이 정해져요. + 로 소분류를 추가해요.</span>
+        </div>
+        {table}
+        {addPopup}
+      </div>
+    );
+  }
+
+  return (
+    <>
+      {/* 협의회 선택창 */}
+      <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.35)', zIndex: 500, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+        onClick={onClose}>
+        <div onClick={e => e.stopPropagation()} style={{ background: 'var(--surface)', borderRadius: 14, padding: 24, width: '100%', maxWidth: 680, boxShadow: '0 12px 40px rgba(0,0,0,.18)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <TitleBar>협의회 선택</TitleBar>
+            </div>
+            <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', display: 'flex' }}>
+              <X size={18} />
+            </button>
+          </div>
+          {table}
+        </div>
+      </div>
+
+
+      {addPopup}
     </>
   );
 };

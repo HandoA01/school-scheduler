@@ -12,7 +12,7 @@ import CouncilFormCard from './councilPage/CouncilFormCard';
 import CouncilParticipantsPanel from './councilPage/CouncilParticipantsPanel';
 import CouncilCategoryModal from './councilPage/CouncilCategoryModal';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
-import { Search, ListFilter, Home, ChevronRight, RotateCcw, Save, Trash2, SendHorizonal, FileText } from 'lucide-react';
+import { Search, ListFilter, RotateCcw, Save, Trash2, SendHorizonal } from 'lucide-react';
 
 const PAGE_SIZE = 10;
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
@@ -38,7 +38,6 @@ const CouncilPage: React.FC = () => {
   const [searchText, setSearchText] = useState('');
   const [listPage, setListPage] = useState(1);
 
-  const [showCategoryModal, setShowCategoryModal] = useState(false);
   const [participantView, setParticipantView] = useState<'student' | 'adult'>('student');
   const [adultNameInput, setAdultNameInput] = useState('');
   const [editParticipants, setEditParticipants] = useState(false);
@@ -206,8 +205,10 @@ const CouncilPage: React.FC = () => {
       />
 
       <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
+        {/* 왼쪽: 회의 목록 + 회의구분 표 */}
+        <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
         {/* 회의 목록 카드 */}
-        <div style={{ ...cardS, flex: 1, minWidth: 0 }}>
+        <div style={cardS}>
           {/* 헤더 + 탭 */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -323,18 +324,20 @@ const CouncilPage: React.FC = () => {
           )}
         </div>
 
+        {/* 회의구분 표: 소분류를 누르면 오른쪽 회의록의 회의구분이 정해진다 */}
+        <CouncilCategoryModal inline
+          subCategories={subCategories}
+          selected={{ major: selected.majorCategory, mid: selected.minorCategory, sub: selected.subCategory }}
+          onSelect={handleCategorySelect}
+          onClose={() => {}}
+          onSubCategoryAdded={entry => setSubCategories(prev => [...prev, entry])}
+        />
+        </div>
+
         {/* 폼 + 참여자 영역 */}
         <div data-tour="council-form" style={{ flex: 2, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {/* 브레드크럼 + 액션 버튼 */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 10, color: 'var(--text-muted)' }}>
-              <Home size={11} />
-              <span>홈</span>
-              <ChevronRight size={10} />
-              <span>협의회</span>
-              <ChevronRight size={10} />
-              <span style={{ color: 'var(--primary)', fontWeight: 600 }}>회의록 입력</span>
-            </div>
+          {/* 액션 버튼 */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
             <div style={{ display: 'flex', gap: 6 }}>
               <button onClick={() => setSelected(blankCouncil())}
                 style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 11px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 11, cursor: 'pointer', background: 'var(--surface)', color: 'var(--text-muted)' }}>
@@ -361,24 +364,11 @@ const CouncilPage: React.FC = () => {
             </div>
           </div>
 
-          {/* 타이틀 */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <TitleMark icon={
-              <div style={{ width: 40, height: 40, borderRadius: 'var(--r-10)', background: 'var(--accent-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                <FileText size={20} color="var(--primary)" />
-              </div>} />
-            <div>
-              <div style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: 'var(--text)' }}>회의록 입력</div>
-              <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>회의 내용을 입력하고 저장합니다.</div>
-            </div>
-          </div>
-
           {/* 외부 컨테이너: 폼 + 참여자 */}
           <div style={{ display: 'flex', border: '1.5px solid var(--border)', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', flex: 1 }}>
             <CouncilFormCard
               selected={selected} subCategories={subCategories} set={set}
               onFilesAdded={handleFiles} removeFile={removeFile} onOpenFile={openAttachment}
-              onOpenCategoryModal={() => setShowCategoryModal(true)}
             />
             <CouncilParticipantsPanel
               welfareCnt={welfareCnt} regularCnt={regularCnt} participants={participants}
@@ -393,14 +383,6 @@ const CouncilPage: React.FC = () => {
           </div>
         </div>
       </div>
-      {showCategoryModal && (
-        <CouncilCategoryModal
-          subCategories={subCategories}
-          onSelect={sub => { handleCategorySelect(sub); setShowCategoryModal(false); }}
-          onClose={() => setShowCategoryModal(false)}
-          onSubCategoryAdded={entry => setSubCategories(prev => [...prev, entry])}
-        />
-      )}
       <ConfirmDialog open={!!confirmAction} title="협의회" message={confirmAction?.message ?? ''}
         onConfirm={() => { confirmAction?.run(); setConfirmAction(null); }}
         onCancel={() => setConfirmAction(null)} />

@@ -2,7 +2,7 @@ import React from 'react';
 import TitleMark from '../../components/ui/TitleMark';
 import {
   FileText, Info, MessageSquare, Paperclip, Upload,
-  Calendar, MapPin, Users, ChevronDown,
+  Calendar, MapPin, Users,
 } from 'lucide-react';
 import CalendarPicker from '../../components/ui/CalendarPicker';
 import RichTextEditor from '../../components/ui/RichTextEditor';
@@ -35,12 +35,11 @@ interface CouncilFormCardProps {
   onFilesAdded: (fileList: FileList | null) => void;
   removeFile: (id: string) => void;
   onOpenFile: (storedPath: string) => void;
-  onOpenCategoryModal: () => void;
 }
 
 const CouncilFormCard: React.FC<CouncilFormCardProps> = ({
   selected, subCategories, set,
-  onFilesAdded, removeFile, onOpenFile, onOpenCategoryModal,
+  onFilesAdded, removeFile, onOpenFile,
 }) => (
   <div style={{ flex: 1, minWidth: 0, padding: '16px', overflowY: 'auto' }}>
     {/* 기본정보 섹션 */}
@@ -62,8 +61,8 @@ const CouncilFormCard: React.FC<CouncilFormCardProps> = ({
         {/* 회의구분 */}
         <div>
           <label style={labelS}>회의구분 <span style={{ color: 'var(--danger)' }}>*</span></label>
-          <button onClick={onOpenCategoryModal}
-            style={{ ...fieldInputS, display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', textAlign: 'left' }}>
+          <div title="왼쪽 회의구분 표에서 소분류를 눌러 골라요"
+            style={{ ...fieldInputS, display: 'flex', alignItems: 'center', justifyContent: 'space-between', textAlign: 'left' }}>
             {selected.majorCategory ? (
               <span style={{ color: 'var(--text)', fontSize: 11 }}>
                 {COUNCIL_MAJOR_LABELS[selected.majorCategory]}
@@ -71,10 +70,9 @@ const CouncilFormCard: React.FC<CouncilFormCardProps> = ({
                 {selected.subCategory && ` > ${selected.subCategory}`}
               </span>
             ) : (
-              <span style={{ color: 'var(--text-muted)', fontSize: 11 }}>회의구분 선택</span>
+              <span style={{ color: 'var(--text-muted)', fontSize: 11 }}>왼쪽 회의구분 표에서 골라요</span>
             )}
-            <ChevronDown size={12} color="var(--text-muted)" style={{ flexShrink: 0 }} />
-          </button>
+          </div>
         </div>
         {/* 회의장소 */}
         <div>
