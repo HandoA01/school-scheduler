@@ -121,6 +121,7 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
   const [contacts, setContacts]             = useState<InstitutionContact[]>([]);
   const [resources, setResources]           = useState<ResourceRecord[]>([]);
   const [favorites, setFavorites]           = useState<Set<string>>(new Set());
+  const [favoritesForSort, setFavoritesForSort] = useState<Set<string>>(new Set());
   const [selectedId, setSelectedId]         = useState<string | null>(null);
   const [page, setPage]                     = useState(1);
 
@@ -149,7 +150,9 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
       setPersonalInsts(insts.filter(i => i.userId === uid));
       setContacts(ctcts.filter(c => c.userId === uid));
       setResources(res.filter(r => r.userId === uid || r.userId === ''));
-      setFavorites(new Set(favs.filter(f => f.userId === uid).map(f => f.institutionId)));
+      const favSet = new Set(favs.filter(f => f.userId === uid).map(f => f.institutionId));
+      setFavorites(favSet);
+      setFavoritesForSort(favSet);
     });
   }, [uid]);
 
@@ -176,11 +179,11 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
       return true;
     });
     result.sort((a, b) => {
-      const score = (i: Institution) => (favorites.has(i.id) ? 2 : 0) + (profile.region && i.sigungu === profile.region ? 1 : 0);
+      const score = (i: Institution) => (favoritesForSort.has(i.id) ? 2 : 0) + (profile.region && i.sigungu === profile.region ? 1 : 0);
       return score(b) - score(a);
     });
     return result;
-  }, [allInstitutions, typeFilter, sidoFilter, appliedQ, profile.region, favorites]);
+  }, [allInstitutions, typeFilter, sidoFilter, appliedQ, profile.region, favoritesForSort]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const pageItems  = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
