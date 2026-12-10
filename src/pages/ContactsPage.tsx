@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Plus, Trash2, Building2, Search } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, Trash2, Building2, Search, Star } from 'lucide-react';
 import PageTitle from '../components/ui/PageTitle';
 import ActionButton from '../components/ui/ActionButton';
 import Modal from '../components/ui/Modal';
@@ -42,18 +42,22 @@ interface InstitutionContact {
   email?: string; note?: string; createdAt: string;
 }
 
+interface FavoriteRecord {
+  id: string; userId: string; institutionId: string;
+}
+
 // ─── Static public data ───────────────────────────────────────────────────────
 
 const PUBLIC_INSTITUTIONS: Institution[] = [
-  ...(childCentersRaw as any).records.map((r: any) => ({
-    id: `child:${r['센터명']}`,
+  ...(childCentersRaw as any).records.map((r: any, idx: number) => ({
+    id: `child:${idx}`,
     name: r['센터명'] ?? '', type: '지역아동센터',
     sido: r['시도명'] ?? '', sigungu: r['시군구명'] ?? '',
     address: r['소재지도로명주소'] ?? '', phone: r['전화번호'] ?? '',
     representative: r['대표자명'] || undefined, source: 'public' as const,
   })),
-  ...(youthCentersRaw as any).records.map((r: any) => ({
-    id: `youth:${r['센터명']}`,
+  ...(youthCentersRaw as any).records.map((r: any, idx: number) => ({
+    id: `youth:${idx}`,
     name: r['센터명'] ?? '', type: '청소년상담복지센터',
     sido: r['시도'] ?? '', sigungu: r['시군구'] ?? '',
     address: `${r['주소1'] ?? ''} ${r['주소2'] ?? ''}`.trim(),
@@ -116,6 +120,9 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
   const [personalInsts, setPersonalInsts]   = useState<PersonalInstitution[]>([]);
   const [contacts, setContacts]             = useState<InstitutionContact[]>([]);
   const [resources, setResources]           = useState<ResourceRecord[]>([]);
+  const [favorites, setFavorites]           = useState<Set<string>>(new Set());
+  const [favoritesForSort, setFavoritesForSort] = useState<Set<string>>(new Set());
+  const [allFavRecords, setAllFavRecords]   = useState<FavoriteRecord[]>([]);
   const [selectedId, setSelectedId]         = useState<string | null>(null);
   const [page, setPage]                     = useState(1);
 
@@ -139,10 +146,15 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
       readData<PersonalInstitution>('personalInstitutions.json'),
       readData<InstitutionContact>('institutionContacts.json'),
       readData<ResourceRecord & { userId: string }>('resources.json'),
-    ]).then(([insts, ctcts, res]) => {
+      readData<FavoriteRecord>('institutionFavorites.json'),
+    ]).then(([insts, ctcts, res, favs]) => {
       setPersonalInsts(insts.filter(i => i.userId === uid));
       setContacts(ctcts.filter(c => c.userId === uid));
       setResources(res.filter(r => r.userId === uid || r.userId === ''));
+      const favSet = new Set(favs.filter(f => f.userId === uid).map(f => f.institutionId));
+      setFavorites(favSet);
+      setFavoritesForSort(favSet);
+      setAllFavRecords(favs);
     });
   }, [uid]);
 
@@ -161,12 +173,19 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
     [allInstitutions],
   );
 
-  const filtered = useMemo(() => allInstitutions.filter(i => {
-    if (typeFilter && i.type !== typeFilter) return false;
-    if (sidoFilter && i.sido !== sidoFilter) return false;
-    if (appliedQ.trim() && !i.name.includes(appliedQ.trim()) && !i.type.includes(appliedQ.trim())) return false;
-    return true;
-  }), [allInstitutions, typeFilter, sidoFilter, appliedQ]);
+  const filtered = useMemo(() => {
+    const result = allInstitutions.filter(i => {
+      if (typeFilter && i.type !== typeFilter) return false;
+      if (sidoFilter && i.sido !== sidoFilter) return false;
+      if (appliedQ.trim() && !i.name.includes(appliedQ.trim()) && !i.type.includes(appliedQ.trim())) return false;
+      return true;
+    });
+    result.sort((a, b) => {
+      const score = (i: Institution) => (favoritesForSort.has(i.id) ? 2 : 0) + (profile.region && i.sigungu === profile.region ? 1 : 0);
+      return score(b) - score(a);
+    });
+    return result;
+  }, [allInstitutions, typeFilter, sidoFilter, appliedQ, profile.region, favoritesForSort]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const pageItems  = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -184,6 +203,19 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
       .sort((a, b) => (b.appliedDate ?? '').localeCompare(a.appliedDate ?? ''))
       .slice(0, 5);
   }, [selected, resources]);
+
+  const handleToggleFavorite = async (instId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    const next = new Set(favorites);
+    next.has(instId) ? next.delete(instId) : next.add(instId);
+    setFavorites(next);
+    const nextAll = [
+      ...allFavRecords.filter(f => f.userId !== uid),
+      ...[...next].map(id => ({ id: `${uid}:${id}`, userId: uid, institutionId: id })),
+    ];
+    setAllFavRecords(nextAll);
+    await writeData('institutionFavorites.json', nextAll);
+  };
 
   const applySearch = () => { setAppliedQ(nameQuery); setPage(1); setSelectedId(null); };
   const changeFilter = (fn: () => void) => { fn(); setPage(1); setSelectedId(null); };
@@ -260,40 +292,47 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
         }
       />
 
-      {/* ── Search bar ── */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <div style={{ flex: 1, position: 'relative' }}>
-          <Search size={15} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
-          <input
-            style={{ ...inp, paddingLeft: 32 }}
-            placeholder="기관명, 기관유형으로 검색하세요."
-            value={nameQuery}
-            onChange={e => setNameQuery(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && applySearch()}
-          />
-        </div>
-        <button
-          onClick={applySearch}
-          style={{ padding: '7px 18px', background: 'var(--primary)', color: 'var(--on-primary)', border: 'none', borderRadius: 7, fontSize: 13, fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5, flexShrink: 0 }}>
-          <Search size={14} /> 검색
-        </button>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span style={{ fontSize: 13, color: 'var(--text-muted)', flexShrink: 0 }}>기관유형</span>
-          <Select style={{ width: 140 }} value={typeFilter} onChange={v => changeFilter(() => setTypeFilter(v))}
-            options={[{ value: '', label: '전체' }, ...ALL_TYPES.map(t => ({ value: t as string, label: t }))]} />
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span style={{ fontSize: 13, color: 'var(--text-muted)', flexShrink: 0 }}>지역</span>
-          <Select style={{ width: 140 }} value={sidoFilter} onChange={v => changeFilter(() => setSidoFilter(v))}
-            options={[{ value: '', label: '전체' }, ...sidos.map(s => ({ value: s, label: s }))]} />
-        </div>
-      </div>
-
       {/* ── Two-panel layout ── */}
       <div style={{ display: 'flex', gap: 16, flex: 1, alignItems: 'flex-start' }}>
 
-        {/* ── Left: Institution table ── */}
-        <div style={{ width: 420, flexShrink: 0, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, boxShadow: 'var(--shadow-card, none)', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+        {/* ── Left column: search + table ── */}
+        <div style={{ width: 420, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
+
+          {/* Search bar */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <div style={{ flex: 1, position: 'relative' }}>
+                <Search size={15} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
+                <input
+                  style={{ ...inp, paddingLeft: 32 }}
+                  placeholder="기관명, 기관유형으로 검색하세요."
+                  value={nameQuery}
+                  onChange={e => setNameQuery(e.target.value)}
+                  onKeyDown={e => e.key === 'Enter' && applySearch()}
+                />
+              </div>
+              <button
+                onClick={applySearch}
+                style={{ padding: '7px 18px', background: 'var(--primary)', color: 'var(--on-primary)', border: 'none', borderRadius: 7, fontSize: 13, fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5, flexShrink: 0 }}>
+                <Search size={14} /> 검색
+              </button>
+            </div>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1 }}>
+                <span style={{ fontSize: 13, color: 'var(--text-muted)', flexShrink: 0 }}>기관유형</span>
+                <Select style={{ flex: 1 }} value={typeFilter} onChange={v => changeFilter(() => setTypeFilter(v))}
+                  options={[{ value: '', label: '전체' }, ...ALL_TYPES.map(t => ({ value: t as string, label: t }))]} />
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1 }}>
+                <span style={{ fontSize: 13, color: 'var(--text-muted)', flexShrink: 0 }}>지역</span>
+                <Select style={{ flex: 1 }} value={sidoFilter} onChange={v => changeFilter(() => setSidoFilter(v))}
+                  options={[{ value: '', label: '전체' }, ...sidos.map(s => ({ value: s, label: s }))]} />
+              </div>
+            </div>
+          </div>
+
+          {/* ── Institution table card ── */}
+          <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, boxShadow: 'var(--shadow-card, none)', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
           <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 6 }}>
             <Building2 size={15} style={{ color: 'var(--primary)' }} />
             <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>기관 목록</span>
@@ -304,6 +343,7 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr>
+                  <th style={{ ...th, width: 28, textAlign: 'center' }}></th>
                   <th style={{ ...th, width: 36, textAlign: 'center' }}>번호</th>
                   <th style={th}>기관명</th>
                   <th style={{ ...th, width: 110 }}>기관유형</th>
@@ -312,13 +352,19 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
               </thead>
               <tbody>
                 {pageItems.length === 0 ? (
-                  <tr><td colSpan={4} style={{ ...td, textAlign: 'center', color: 'var(--text-muted)', padding: '24px 0' }}>검색 결과가 없습니다</td></tr>
+                  <tr><td colSpan={5} style={{ ...td, textAlign: 'center', color: 'var(--text-muted)', padding: '24px 0' }}>검색 결과가 없습니다</td></tr>
                 ) : pageItems.map((inst, i) => {
                   const isSelected = selectedId === inst.id;
                   const s = typeStyle(inst.type);
                   return (
                     <tr key={inst.id} onClick={() => { setSelectedId(inst.id); setAddContactOpen(false); }}
                       style={{ cursor: 'pointer', background: isSelected ? 'color-mix(in srgb, var(--primary) 10%, transparent)' : 'transparent' }}>
+                      <td style={{ ...td, width: 28, textAlign: 'center', padding: '8px 4px' }}>
+                        <button onClick={e => handleToggleFavorite(inst.id, e)}
+                          style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 2, lineHeight: 1, color: favorites.has(inst.id) ? '#f59e0b' : 'var(--text-muted)' }}>
+                          <Star size={13} fill={favorites.has(inst.id) ? '#f59e0b' : 'none'} />
+                        </button>
+                      </td>
                       <td style={{ ...td, textAlign: 'center', color: 'var(--text-muted)', fontWeight: isSelected ? 700 : 400 }}>
                         {(page - 1) * PAGE_SIZE + i + 1}
                       </td>
@@ -357,6 +403,7 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
             </button>
           </div>
         </div>
+        </div>{/* end left column */}
 
         {/* ── Right: Detail panel ── */}
         {selected ? (
@@ -527,7 +574,7 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
           </div>
 
         ) : (
-          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{ flex: 1, alignSelf: 'stretch', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <div style={{ textAlign: 'center', color: 'var(--text-muted)' }}>
               <Building2 size={40} style={{ opacity: 0.3, marginBottom: 12 }} />
               <div style={{ fontSize: 14 }}>기관을 선택하면 상세정보가 표시됩니다</div>
