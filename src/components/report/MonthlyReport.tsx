@@ -71,11 +71,10 @@ const Bullets: React.FC<{ items: string[]; max?: number }> = ({ items, max = 4 }
   ) : <>—</>
 );
 
-const Stat: React.FC<{ icon: string; label: string; value: React.ReactNode; bg: string }> = ({ icon, label, value, bg }) => {
+const Stat: React.FC<{ label: string; value: React.ReactNode; bg: string }> = ({ label, value, bg }) => {
   const v = useV();
   return (
   <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: v(10, 8), background: bg, borderRadius: v(10, 8), padding: v('10px 12px', '6px 10px') }}>
-    <span style={{ fontSize: v(26, 20) }}>{icon}</span>
     <div><div style={{ fontSize: 11, fontWeight: 700 }}>{label}</div><div style={{ fontSize: v(18, 15), fontWeight: 800 }}>{value}</div></div>
   </div>
   );
@@ -92,7 +91,7 @@ export const MonthlyReport: React.FC<ReportProps> = (p) => {
     <style>{'@page { size: A4 portrait; margin: 0; }'}</style>
     <div className="screen-only" style={{ padding: '44px 0 40px' }}>{/* 위 44px: PDF 버튼 자리 */}<ReportBody {...props} /></div>
     {/* PDF에만 나오는 A4 세로 용지: 210×297mm 그대로(100%) */}
-    <div className="print-only a4-sheet" style={{ width: '210mm', minHeight: '297mm', boxSizing: 'border-box', padding: '8mm 10mm', background: '#fff' }}>
+    <div className="print-only a4-sheet" style={{ width: '210mm', minHeight: '297mm', boxSizing: 'border-box', padding: '8mm 10mm', background: 'var(--surface)' }}>
       <PaperCtx.Provider value={true}><ReportBody {...props} /></PaperCtx.Provider>
     </div>
   </div>
@@ -121,13 +120,12 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
   // 사례관리 대상 학생 카드: 섹션 2·3에서 공통으로 사용
   const caseStudentCard = (
     <Card style={{ textAlign: 'center' }}>
-      <div style={{ fontSize: v(30, 20) }}>🏠</div>
       {/* 칸이 좁아도 제목·유형 이름이 한 줄로: 유형은 위아래로 쌓고 이름 왼쪽·숫자 오른쪽 */}
       <div style={{ fontSize: v(13, 11), fontWeight: 700, color: green.main, whiteSpace: 'nowrap' }}>사례관리 대상 학생</div>
-      <div style={{ fontSize: v(30, 22), fontWeight: 900, color: '#14532d' }}>{caseTotal}명</div>
+      <div style={{ fontSize: v(30, 22), fontWeight: 900, color: 'var(--tone-success-fg)' }}>{caseTotal}명</div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: v(8, 4) }}>
         {([['집중(위기)형', rd.case.복지사 + rd.case.기관연계], ['프로그램연계형', rd.case.프로그램연계]] as const).map(([k, n]) => (
-          <div key={k} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 4, background: green.soft, borderRadius: 6, padding: '3px 8px', fontSize: 10, whiteSpace: 'nowrap' }}>{k}<b style={{ fontSize: 12 }}>{n}명</b></div>
+          <div key={k} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 4, background: green.soft, borderRadius: 'var(--r-6)', padding: '3px 8px', fontSize: 10, whiteSpace: 'nowrap' }}>{k}<b style={{ fontSize: 12 }}>{n}명</b></div>
         ))}
       </div>
     </Card>
@@ -137,16 +135,15 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
       <div style={{ background: '#fff', color: INK, fontFamily: FONT }}>
         {/* 머리글 */}
         <header style={{ display: 'flex', alignItems: 'center', gap: v(20, 12) }}>
-          <span style={{ fontSize: v(64, 44) }}>🏫</span>
           <div style={{ flex: 1 }}>
             <div style={{ fontSize: v(14, 12), fontWeight: 700, color: blue.main }}>교육복지우선지원사업</div>
             <div style={{ fontSize: v(34, 28), fontWeight: 900, color: '#1e3a8a', letterSpacing: -1 }}>{reportTitle}</div>
             <div style={{ fontSize: 11, color: MUTED }}>더 많은 학생이 행복한 성장을 할 수 있도록, 교육복지실이 함께합니다.</div>
           </div>
           <Card style={{ width: v(280, 230), padding: v('6px 14px', '2px 10px') }}>
-            {([['📅', '실적기간', periodShort], ['🏫', '학교명', schoolName], ['👤', '작성자', `교육복지사 ${teacherName}`]] as const).map(([ic, k, val], i) => (
+            {([['실적기간', periodShort], ['학교명', schoolName], ['작성자', `교육복지사 ${teacherName}`]] as const).map(([k, val], i) => (
               <div key={k} style={{ display: 'flex', gap: v(8, 6), padding: v('7px 0', '4px 0'), fontSize: v(12, 11), borderTop: i ? `1px solid ${LINE}` : 'none' }}>
-                <span>{ic}</span><span style={{ width: v(56, 48), color: MUTED }}>{k}</span><b>{val || '—'}</b>
+                <span style={{ width: v(56, 48), color: MUTED }}>{k}</span><b>{val || '—'}</b>
               </div>
             ))}
           </Card>
@@ -179,7 +176,6 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
               </div>
             </Card>
             <Card style={{ background: '#dbeafe', textAlign: 'center', display: 'grid', placeItems: 'center', alignContent: 'center', gap: 4 }}>
-              <span style={{ fontSize: v(36, 28) }}>👨‍👩‍👧‍👦</span>
               <div style={{ fontSize: v(15, 13), fontWeight: 800 }}>저소득학생 비율</div>
               <div style={{ fontSize: v(34, 28), fontWeight: 900, color: '#1e3a8a' }}>{pct(stat.계, stat.total)}%</div>
               <div style={{ fontSize: 12, color: MUTED }}>({stat.계}명 / {stat.total}명)</div>
@@ -224,7 +220,6 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
             </Card>
             <Card>
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, marginBottom: v(8, 6) }}>
-                <span style={{ fontSize: v(24, 18) }}>🤝</span>
                 <span style={{ fontSize: v(16, 14), fontWeight: 800, color: green.main }}>자원연계 <span style={{ fontSize: 12 }}>내용</span></span>
               </div>
               <div style={{ fontSize: 11, marginBottom: 6, color: '#14532d' }}>
@@ -264,7 +259,7 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
               </table>
             </Card>
             <Card>
-              <div style={{ fontSize: v(14, 13), fontWeight: 800, color: purple.main, marginBottom: v(8, 6) }}>💜 회의명</div>
+              <div style={{ fontSize: v(14, 13), fontWeight: 800, color: purple.main, marginBottom: v(8, 6) }}>회의명</div>
               <div style={{ fontSize: 11, lineHeight: 1.9 }}>
                 {(['교내', '교외', '공동'] as const).map(major => {
                   const c = d.councils[major];
@@ -286,10 +281,10 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
         {/* 4. 프로그램 진행 — 통계 카드 상단, 표+예산 차트 하단 */}
         <Section no={4} title="프로그램 진행" slogan="함께하는 프로그램, 더 큰 변화로! ♡" t={orange}>
           <div style={{ display: 'flex', gap: v(10, 6), marginBottom: v(12, 8) }}>
-            <Stat icon="👨‍👩‍👧" label="총 프로그램 갯수" value={`${d.programCount.all}개`} bg="#ffedd5" />
-            <Stat icon="🎓" label="진행중 프로그램" value={`${d.programCount.running}개`} bg="#dcfce7" />
-            <Stat icon="🗂️" label="완료된 프로그램" value={`${d.programCount.done}개`} bg="#dbeafe" />
-            <Stat icon="📄" label="우선지원학생 참여율" value={d.welfareRate === null ? '—' : `${d.welfareRate}%`} bg="#ede9fe" />
+            <Stat label="총 프로그램 갯수" value={`${d.programCount.all}개`} bg="var(--tone-warning-bg)" />
+            <Stat label="진행중 프로그램" value={`${d.programCount.running}개`} bg="var(--tone-success-bg)" />
+            <Stat label="완료된 프로그램" value={`${d.programCount.done}개`} bg="var(--tone-info-bg)" />
+            <Stat label="우선지원학생 참여율" value={d.welfareRate === null ? '—' : `${d.welfareRate}%`} bg="var(--tone-neutral-bg)" />
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: v('1fr 250px', '1fr 160px'), gap: v(12, 8) }}>
             <Card style={{ padding: 0, overflow: 'hidden' }}>
@@ -314,7 +309,7 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
               </table>
             </Card>
             <Card>
-              <div style={{ fontSize: v(14, 13), fontWeight: 800, color: orange.main, marginBottom: v(10, 6) }}>💰 예산사용 현황</div>
+              <div style={{ fontSize: v(14, 13), fontWeight: 800, color: orange.main, marginBottom: v(10, 6) }}>예산사용 현황</div>
               <div style={{ display: 'flex', alignItems: 'center', gap: v(10, 8) }}>
                 <Donut parts={[[d.budget.spent, '#3b82f6']]} total={d.budget.total} track="#dbeafe" size={v(100, 64)}>{pct(d.budget.spent, d.budget.total)}%</Donut>
                 <div style={{ display: 'grid', gap: 6, fontSize: 11 }}>
@@ -326,8 +321,8 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
           </div>
         </Section>
 
-        <footer style={{ marginTop: v(14, 7), padding: v('10px 0', '6px 0'), textAlign: 'center', fontSize: 12, color: MUTED, background: '#fff7ed', borderRadius: 10 }}>
-          🌷 교육복지실은 앞으로도 학생들의 꿈과 성장을 위해 최선을 다하겠습니다.
+        <footer style={{ marginTop: v(14, 7), padding: v('10px 0', '6px 0'), textAlign: 'center', fontSize: 12, color: MUTED, background: orange.soft, borderRadius: 'var(--r-10)' }}>
+          교육복지실은 앞으로도 학생들의 꿈과 성장을 위해 최선을 다하겠습니다.
         </footer>
       </div>
   );
