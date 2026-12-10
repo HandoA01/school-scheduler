@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ClipboardList, ArrowRight, BookOpen, HeartHandshake, Network, Wrench, type LucideIcon } from 'lucide-react';
+import { ClipboardList, ArrowRight } from 'lucide-react';
 import { auth } from '../../firebase';
 import { readData } from '../../lib/storage';
 import { CATEGORIES, STATUS_OPTIONS, getComputedStatus, type ProgramRecord, type ProgramStatus } from '../../constants/program';
@@ -19,18 +19,6 @@ import {
 const PAGE_SIZE = 15;
 const CAT_TINT: Record<string, Tint> = { 'cat-program': { cat: 'counsel' }, 'cat-case': { cat: 'resource' }, 'cat-network': { cat: 'council' }, 'cat-support': { cat: 'caseconf' } };
 const STATUS_TINT: Record<ProgramStatus, Tint> = { 진행중: { tone: 'success' }, 계획중: { tone: 'info' }, 종료: { tone: 'neutral' } };
-// 목록 구분 칸은 글자 대신 아이콘 하나 (이름은 마우스를 올리면 보인다)
-const CAT_ICON: Record<string, LucideIcon> = { 'cat-program': BookOpen, 'cat-case': HeartHandshake, 'cat-network': Network, 'cat-support': Wrench };
-const CatIcon: React.FC<{ id: string }> = ({ id }) => {
-  const Icon = CAT_ICON[id];
-  const t = CAT_TINT[id] ?? { tone: 'neutral' };
-  const v = 'cat' in t ? `cat-${t.cat}` : `tone-${t.tone}`;
-  return Icon ? (
-    <span title={catLabel(id)} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 24, height: 24, borderRadius: 'var(--r-20)', background: `var(--${v}-bg)`, color: `var(--${v}-fg)`, verticalAlign: 'middle' }}>
-      <Icon size={13} strokeWidth={2} />
-    </span>
-  ) : <>-</>;
-};
 const catLabel = (id: string) => CATEGORIES.find(c => c.id === id)?.label ?? '';
 const num = (s?: string) => parseFloat((s ?? '').replace(/[^\d.]/g, '')) || 0;
 
@@ -136,11 +124,15 @@ export default function ProgramBright() {
             <Table>
               <thead><tr>{['구분', '프로그램', '운영기간', '참여', '출석률', '예산 집행', '상태'].map(h => <Th key={h}>{h}</Th>)}</tr></thead>
               <tbody>
-                {rows.map(p => {
+                {rows.map((p, i) => {
                   const st = getComputedStatus(p.operationPeriod);
+                  // 구분은 같은 구분이 이어지는 줄을 한 칸으로 합쳐 가운데에 한 번만 적는다 (목록이 구분 순으로 정렬돼 있다)
+                  const groupStart = i === 0 || rows[i - 1].categoryId !== p.categoryId;
+                  let span = 1;
+                  while (groupStart && rows[i + span]?.categoryId === p.categoryId) span++;
                   return (
                     <Tr key={p.id} selected={selected?.id === p.id} active={cursorId === p.id} onClick={() => setSelectedId(p.id)}>
-                      <Td><CatIcon id={p.categoryId} /></Td>
+                      {groupStart && <Td rowSpan={span} style={{ background: 'var(--surface)' }}>{catLabel(p.categoryId) ? <Pill tint={CAT_TINT[p.categoryId] ?? { tone: 'neutral' }}>{catLabel(p.categoryId)}</Pill> : '-'}</Td>}
                       <Td style={{ textAlign: 'left', maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         <b>{p.name || '(이름 없음)'}</b>{p.instructor && <span style={{ marginLeft: 5, fontSize: 'var(--fs-9)', color: 'var(--text-muted)' }}>{p.instructor}</span>}
                       </Td>
