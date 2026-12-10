@@ -66,11 +66,13 @@ const Summary: React.FC<{ title: string; icon: React.ReactNode; cat: Cat; count?
   </>}>{children}</Section>
 );
 const lineS: React.CSSProperties = { fontSize: 12, color: 'var(--text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', lineHeight: 1.8 };
+// 색 상자 안 내용은 흰 바탕 줄로 (없어요 문구도 같은 줄)
+const whiteS: React.CSSProperties = { background: 'var(--surface)', borderRadius: 'var(--r-6)', padding: '2px 8px' };
 const Recent: React.FC<{ items: { date: string; text: string }[] }> = ({ items }) => items.length === 0
-  ? <div style={{ ...lineS, color: 'var(--text-muted)' }}>아직 없어요</div>
+  ? <div style={{ ...lineS, ...whiteS, color: 'var(--text-muted)' }}>아직 없어요</div>
   // 내용이 있으면 한 건씩 흰 바탕 줄로 (색 상자 위에서 읽기 쉽게)
   : <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>{[...items].sort((a, b) => (isoOf(b.date) || '').localeCompare(isoOf(a.date) || '')).slice(0, 2).map((it, i) => (
-      <div key={i} style={{ ...lineS, background: 'var(--surface)', borderRadius: 'var(--r-6)', padding: '2px 8px' }}><span style={{ color: 'var(--text-muted)', marginRight: 'var(--sp-6)' }}>{fmtDate(it.date).slice(5) || '-'}</span>{it.text || '(내용 없음)'}</div>
+      <div key={i} style={{ ...lineS, ...whiteS }}><span style={{ color: 'var(--text-muted)', marginRight: 'var(--sp-6)' }}>{fmtDate(it.date).slice(5) || '-'}</span>{it.text || '(내용 없음)'}</div>
     ))}</div>;
 
 export default function ProgramBright() {
@@ -231,16 +233,16 @@ export default function ProgramBright() {
             {/* 예산·협의회·공동추진·단위사업 요약: 보기만 여기서, 자세히는 상세의 그 탭으로 */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>
               <Summary title="예산" icon={<Wallet size={14} />} cat="resource" onMore={() => openDetail('budget')}>
-                {num(selected.budget) ? <>
+                {num(selected.budget) ? <div style={{ ...whiteS, padding: '6px 8px' }}>
                   {/* 상자 폭만큼 긴 막대 + 오른쪽 % */}
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <div style={{ flex: 1, height: 6, borderRadius: 'var(--r-20)', background: 'var(--surface)', overflow: 'hidden' }}>
+                    <div style={{ flex: 1, height: 6, borderRadius: 'var(--r-20)', background: 'var(--cat-resource-bg)', overflow: 'hidden' }}>
                       <div style={{ height: '100%', width: `${Math.min(execRate(selected) ?? 0, 100)}%`, background: 'var(--cat-resource-chart)', borderRadius: 'var(--r-20)' }} />
                     </div>
                     <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--cat-resource-fg)' }}>{execRate(selected)}%</span>
                   </div>
                   <div style={lineS}>{spentOf(selected).toLocaleString()}원 집행 <span style={{ color: 'var(--text-muted)' }}>/ {num(selected.budget).toLocaleString()}원</span></div>
-                </> : <div style={{ ...lineS, color: 'var(--text-muted)' }}>예산이 없어요</div>}
+                </div> : <div style={{ ...lineS, ...whiteS, color: 'var(--text-muted)' }}>예산이 없어요</div>}
               </Summary>
               <Summary title="단위사업" icon={<Flag size={14} />} cat="program" count={selected.unitActivities?.length ?? 0} onMore={() => openDetail('unit')}>
                 <Recent items={(selected.unitActivities ?? []).map(u => ({ date: u.date, text: u.content }))} />
