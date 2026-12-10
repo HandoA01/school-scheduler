@@ -22,10 +22,13 @@ interface NetworkStatusCardProps {
   onSubCategoryAdded: (entry: CouncilSubCategory) => void;
   onSubCategoryRemoved: (id: string) => void;
   onSubCategoryUpdated: (entry: CouncilSubCategory) => void;
+  // 컬러 모드: 기간·소분류 관리 버튼은 페이지 제목 줄(회의록 추가 옆)에 두고, 여기서는 머리말 없이 표만 크게 보인다
+  bright?: { range: DateRange; showTaxonomy: boolean };
 }
 
-const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCategories, onSubCategoryAdded, onSubCategoryRemoved, onSubCategoryUpdated }) => {
-  const [showTaxonomy, setShowTaxonomy] = useState(false);
+const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCategories, onSubCategoryAdded, onSubCategoryRemoved, onSubCategoryUpdated, bright }) => {
+  const [localTaxonomy, setShowTaxonomy] = useState(false);
+  const showTaxonomy = bright ? bright.showTaxonomy : localTaxonomy;
   const [addSubTarget, setAddSubTarget] = useState<{ major: string; mid: string } | null>(null);
   const [editSub, setEditSub] = useState<CouncilSubCategory | null>(null); // 있으면 추가 대신 기본 참여자·색 수정
   const [newSubLabel, setNewSubLabel] = useState('');
@@ -36,7 +39,11 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
   const [removeTarget, setRemoveTarget] = useState<CouncilSubCategory | null>(null);
 
   // 통계 기간: 기본은 이번 학년도(3월 ~ 다음 해 2월). 달력에서 원하는 기간으로 바꾼다
-  const [range, setRange] = useState<DateRange>(() => schoolYearRange());
+  const [localRange, setRange] = useState<DateRange>(() => schoolYearRange());
+  const range = bright?.range ?? localRange;
+  // 컬러 모드는 표 글자·숫자를 크고 굵게
+  const th = bright ? { ...statTh, fontSize: 'var(--fs-11)', fontWeight: 700, color: 'var(--gray-700)' } : statTh;
+  const td = bright ? { ...statTd, fontSize: 'var(--fs-14)', fontWeight: 800, padding: 'var(--sp-10)' } : statTd;
   const [pickerOpen, setPickerOpen] = useState(false);
   const ymd = (y: number, m: number, d: number) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
   const from = ymd(range.startYear, range.startMonth, range.startDay);
@@ -114,8 +121,8 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
   return (
     <>
       <div style={{ ...cardS, marginBottom: 16 }}>
-        {/* 헤더 */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
+        {/* 헤더 (기본 모드만) */}
+        {!bright && <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <TitleMark icon={
               <BarChart3 size={16} color="var(--text-muted)" />} />
@@ -131,7 +138,7 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
             {showTaxonomy ? '◂ 통계 보기' : '소분류 관리 ▸'}
           </button>
           </div>
-        </div>
+        </div>}
 
         {showTaxonomy ? (
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 10, tableLayout: 'fixed' }}>
@@ -186,29 +193,29 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
               <tr>
-                <th style={{ ...statTh, width: 110 }} rowSpan={2}>구분</th>
+                <th style={{ ...th, width: 110 }} rowSpan={2}>구분</th>
                 {COUNCIL_MAJOR_OPTIONS.map(major => (
-                  <th key={major} style={statTh} colSpan={COUNCIL_MIDDLE_OPTIONS[major].length}>
+                  <th key={major} style={th} colSpan={COUNCIL_MIDDLE_OPTIONS[major].length}>
                     {COUNCIL_MAJOR_LABELS[major]}
                   </th>
                 ))}
-                <th style={{ ...statTh, width: 60 }} rowSpan={2}>인원수</th>
-                <th style={{ ...statTh, width: 60 }} rowSpan={2}>실적수</th>
+                <th style={{ ...th, width: 60 }} rowSpan={2}>인원수</th>
+                <th style={{ ...th, width: 60 }} rowSpan={2}>실적수</th>
               </tr>
               <tr>
                 {COUNCIL_MAJOR_OPTIONS.flatMap(major => COUNCIL_MIDDLE_OPTIONS[major].map(mid => (
-                  <th key={`${major}-${mid}`} style={{ ...statTh, fontSize: 9 }}>{mid}</th>
+                  <th key={`${major}-${mid}`} style={bright ? th : { ...th, fontSize: 9 }}>{mid}</th>
                 )))}
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td style={{ ...statTd, fontWeight: 600 }}>{periodLabel}</td>
+                <td style={{ ...td, fontWeight: 600 }}>{periodLabel}</td>
                 {COUNCIL_MAJOR_OPTIONS.flatMap(major => COUNCIL_MIDDLE_OPTIONS[major].map(mid => (
-                  <td key={`${major}-${mid}`} style={statTd}>{countFor(major, mid)}</td>
+                  <td key={`${major}-${mid}`} style={td}>{countFor(major, mid)}</td>
                 )))}
-                <td style={{ ...statTd, fontWeight: 600, color: 'var(--primary)' }}>{totalParticipants}</td>
-                <td style={{ ...statTd, fontWeight: 600, color: 'var(--primary)' }}>{periodRecords.length}</td>
+                <td style={{ ...td, fontWeight: 600, color: 'var(--primary)' }}>{totalParticipants}</td>
+                <td style={{ ...td, fontWeight: 600, color: 'var(--primary)' }}>{periodRecords.length}</td>
               </tr>
             </tbody>
           </table>

@@ -2,7 +2,9 @@ import React, { useEffect, useMemo, useState } from 'react';
 import TitleMark from '../components/ui/TitleMark';
 import { readData, writeData, saveAttachment, openAttachment } from '../lib/storage';
 import { auth } from '../firebase';
-import type { Student } from '../types';
+import type { Student, DateRange } from '../types';
+import RangePicker from '../components/ui/RangePicker';
+import { schoolYearRange } from '../lib/schoolYear';
 import PageTitle from '../components/ui/PageTitle';
 import { COUNCIL_MAJOR_OPTIONS, COUNCIL_MAJOR_COLORS, COUNCIL_MAJOR_LABELS, COUNCIL_MIDDLE_OPTIONS, COUNCIL_MIDDLE_SHORT, EMPTY_COUNCIL, isWelfare, subDefaultAdults } from '../constants/program';
 import type { CouncilRecord, CouncilSubCategory, ProgramFile, AdultParticipant, ProgramRecord } from '../constants/program';
@@ -47,6 +49,10 @@ const CouncilPage: React.FC = () => {
   const [listPage, setListPage] = useState(1);
 
   const [showCategoryModal, setShowCategoryModal] = useState(false);
+  // 컬러 모드: 통계 기간·소분류 관리는 제목 줄 버튼으로 (기본 모드는 통계 카드 안에서 따로 관리)
+  const [statRange, setStatRange] = useState<DateRange>(() => schoolYearRange());
+  const [statPickerOpen, setStatPickerOpen] = useState(false);
+  const [showTaxonomy, setShowTaxonomy] = useState(false);
   const [participantView, setParticipantView] = useState<'student' | 'adult'>('student');
   const [adultNameInput, setAdultNameInput] = useState('');
   const [editParticipants, setEditParticipants] = useState(false);
@@ -256,7 +262,11 @@ const CouncilPage: React.FC = () => {
   return (
     <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
       <PageTitle title="교내·외 협의회 등" breadcrumb={['통계·조회', '교내·외 협의회 등']} actions={
-        <ActionButton variant="primary" onClick={() => openModal(blankCouncil(), true)}><Plus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />회의록 추가</ActionButton>
+        <>
+          {isBright && !showTaxonomy && <RangePicker light ymFirst dateRange={statRange} onChange={setStatRange} open={statPickerOpen} onToggle={() => setStatPickerOpen(o => !o)} />}
+          {isBright && <ActionButton variant="secondary" onClick={() => setShowTaxonomy(v => !v)}>{showTaxonomy ? '통계 보기' : '소분류 관리'}</ActionButton>}
+          <ActionButton variant="primary" onClick={() => openModal(blankCouncil(), true)}><Plus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />회의록 추가</ActionButton>
+        </>
       } />
 
       <NetworkStatusCard
@@ -264,6 +274,7 @@ const CouncilPage: React.FC = () => {
         onSubCategoryAdded={entry => setSubCategories(prev => [...prev, entry])}
         onSubCategoryRemoved={id => setSubCategories(prev => prev.filter(s => s.id !== id))}
         onSubCategoryUpdated={entry => setSubCategories(prev => prev.map(s => s.id === entry.id ? entry : s))}
+        bright={isBright ? { range: statRange, showTaxonomy } : undefined}
       />
 
       <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
