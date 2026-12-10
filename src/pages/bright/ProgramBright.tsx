@@ -6,10 +6,11 @@ import { CATEGORIES, STATUS_OPTIONS, getComputedStatus, type ProgramRecord, type
 import PageTitle from '../../components/ui/PageTitle';
 import ActionButton from '../../components/ui/ActionButton';
 import Select from '../../components/ui/Select';
-import { Table, Th, Td, Tr, EmptyRow, Pager } from '../../components/ui/Table';
+import { Table, Th, Td, Tr, EmptyRow, Pager, thStyle, tdStyle } from '../../components/ui/Table';
+import type { Student } from '../../types';
 import ProgramManagePage from '../ProgramManagePage';
 import {
-  SummaryChips, FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox,
+  card, SummaryChips, FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox,
   EmptyDetail, Pill, filterSelect, fmtDate, ymdOf, type Tint, useListKeys,
 } from './common';
 
@@ -19,6 +20,7 @@ import {
 const PAGE_SIZE = 15;
 const CAT_TINT: Record<string, Tint> = { 'cat-program': { cat: 'counsel' }, 'cat-case': { cat: 'resource' }, 'cat-network': { cat: 'council' }, 'cat-support': { cat: 'caseconf' } };
 const STATUS_TINT: Record<ProgramStatus, Tint> = { 진행중: { tone: 'success' }, 계획중: { tone: 'info' }, 종료: { tone: 'neutral' } };
+const cell: React.CSSProperties = { padding: 'var(--sp-4) var(--sp-8)', border: '1px solid var(--border)' };
 const catLabel = (id: string) => CATEGORIES.find(c => c.id === id)?.label ?? '';
 const num = (s?: string) => parseFloat((s ?? '').replace(/[^\d.]/g, '')) || 0;
 
@@ -55,6 +57,7 @@ const Bar: React.FC<{ pct: number | null; tint: string }> = ({ pct, tint }) => p
 export default function ProgramBright() {
   const [view, setView] = useState<'card' | 'detail'>('card');
   const [programs, setPrograms] = useState<ProgramRecord[]>([]);
+  const [students, setStudents] = useState<Student[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const [query, setQuery] = useState('');
@@ -67,8 +70,9 @@ export default function ProgramBright() {
   const load = async () => {
     const uid = auth.currentUser?.uid;
     if (!uid) return;
-    const all = await readData<ProgramRecord>('programs.json');
+    const [all, allStudents] = await Promise.all([readData<ProgramRecord>('programs.json'), readData<Student & { userId: string }>('students.json')]);
     setPrograms(all.filter(p => p.userId === uid || p.userId === ''));
+    setStudents(allStudents.filter(s => s.userId === uid || s.userId === ''));
   };
   useEffect(() => { load(); }, [view]);
 
@@ -97,6 +101,13 @@ export default function ProgramBright() {
   const budgetSum = filtered.reduce((s, p) => s + num(p.budget), 0);
   const spentSum = filtered.reduce((s, p) => s + spentOf(p), 0);
   const rates = filtered.map(avgRate).filter((r): r is number => r !== null);
+  // 참여율: 재학생 중 고른 연도 프로그램에 한 번이라도 참여한 학생 비율 (기본 화면 참여율 표와 같은 셈, 연도만 따른다)
+  const joined = new Set(programs.filter(p => !year || !p.year || p.year === year).flatMap(p => p.participantStudentIds));
+  const enrolled = students.filter(s => s.enrolled !== false);
+  const rate = (list: Student[]) => {
+    const n = list.filter(s => joined.has(s.id)).length;
+    return list.length ? `${(n / list.length * 100).toFixed(1)}% (${n}/${list.length}명)` : '-';
+  };
   const rs = selected ? sessionRates(selected) : [];
   const lastHeld = rs.map((s, i) => ({ ...s, i })).filter(s => s.rate !== null).pop();
 
@@ -111,12 +122,27 @@ export default function ProgramBright() {
             { label: '평균 출석률', value: rates.length ? `${Math.round(rates.reduce((a, b) => a + b, 0) / rates.length)}%` : '-', tint: { cat: 'council' } },
           ]} />} />
 
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(280px, 380px) minmax(0, 1fr)', gap: 12 }}>
+        <div style={{ ...card, padding: 'var(--sp-10) var(--sp-12)' }}>
+          <div style={{ fontSize: 'var(--fs-11)', fontWeight: 700, color: 'var(--gray-700)', marginBottom: 'var(--sp-6)' }}>참여율</div>
+          <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
+            <tbody>
+              {([['전체', enrolled], ['남', enrolled.filter(s => s.gender === '남')], ['여', enrolled.filter(s => s.gender === '여')]] as [string, Student[]][]).map(([label, list]) => (
+                <tr key={label}>
+                  <td style={{ ...thStyle, ...cell, width: '40%' }}>참여율({label})</td>
+                  <td style={{ ...tdStyle, ...cell }}>{rate(list)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
         <FilterBar>
           <SearchBox value={query} onChange={setQuery} placeholder="프로그램 이름 또는 강사 검색" />
           <Labeled label="연도"><Select value={year} onChange={setYear} style={filterSelect} options={[{ value: '', label: '전체' }, ...years.map(y => ({ value: y, label: `${y}년` }))]} /></Labeled>
           <Labeled label="구분"><Select value={cat} onChange={setCat} style={filterSelect} options={[{ value: '', label: '전체' }, ...CATEGORIES.map(c => ({ value: c.id, label: c.label }))]} /></Labeled>
           <Labeled label="상태"><Select value={status} onChange={setStatus} style={filterSelect} options={[{ value: '', label: '전체' }, ...STATUS_OPTIONS.map(s => ({ value: s as string, label: s }))]} /></Labeled>
         </FilterBar>
+        </div>
 
         <ListDetail
           list={<>
