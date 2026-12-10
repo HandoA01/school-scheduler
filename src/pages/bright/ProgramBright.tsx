@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ClipboardList, ArrowRight, CalendarCheck } from 'lucide-react';
+import { ClipboardList, ArrowRight, CalendarCheck, Wallet, Flag, Users, Link2 } from 'lucide-react';
 import { auth } from '../../firebase';
 import { readData } from '../../lib/storage';
 import { CATEGORIES, STATUS_OPTIONS, getComputedStatus, type ProgramRecord, type ProgramStatus, type CouncilRecord } from '../../constants/program';
@@ -12,7 +12,7 @@ import type { Student } from '../../types';
 import type { Cat } from '../../components/ui/StatTile';
 import ProgramManagePage from '../ProgramManagePage';
 import {
-  StatTable, StatFilterRow, FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox,
+  StatTable, StatFilterRow, FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox, Section, Rows,
   EmptyDetail, Pill, filterSelect, fmtDate, ymdOf, type Tint, useListKeys,
 } from './common';
 
@@ -56,19 +56,15 @@ const Bar: React.FC<{ pct: number | null; tint: string }> = ({ pct, tint }) => p
 );
 
 // 오른쪽 요약 상자 하나: 제목·건수·자세히(상세의 그 탭으로) + 내용 두어 줄. 고치기·추가는 상세에서만 한다
-const Summary: React.FC<{ title: string; cat: Cat; count?: number; onMore: () => void; children: React.ReactNode }> = ({ title, cat, count, onMore, children }) => (
-  <div style={{ border: '1px solid var(--border)', borderRadius: 'var(--r-8)', padding: 'var(--sp-8) var(--sp-10)', minWidth: 0 }}>
-    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-6)', marginBottom: 'var(--sp-6)' }}>
-      <span style={{ fontSize: 'var(--fs-11)', fontWeight: 700, color: `var(--cat-${cat}-fg)` }}>{title}</span>
-      {count !== undefined && <Pill tint={{ cat }}>{count}건</Pill>}
-      <button type="button" onClick={onMore} style={{ marginLeft: 'auto', border: 'none', background: 'none', cursor: 'pointer', fontSize: 'var(--fs-10)', color: 'var(--text-muted)', fontFamily: 'inherit', padding: 0 }}>
-        자세히<ArrowRight size={11} style={{ marginLeft: 2, verticalAlign: -2 }} />
-      </button>
-    </div>
-    {children}
-  </div>
+const Summary: React.FC<{ title: string; icon: React.ReactNode; cat: Cat; count?: number; onMore: () => void; children: React.ReactNode }> = ({ title, icon, cat, count, onMore, children }) => (
+  <Section title={title} icon={icon} extra={<>
+    {count !== undefined && <Pill tint={{ cat }}>{count}건</Pill>}
+    <button type="button" onClick={onMore} style={{ border: 'none', background: 'none', cursor: 'pointer', fontSize: 11, color: 'var(--text-muted)', fontFamily: 'inherit', padding: 0 }}>
+      자세히<ArrowRight size={11} style={{ marginLeft: 2, verticalAlign: -2 }} />
+    </button>
+  </>}>{children}</Section>
 );
-const lineS: React.CSSProperties = { fontSize: 'var(--fs-10)', color: 'var(--text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', lineHeight: 1.8 };
+const lineS: React.CSSProperties = { fontSize: 12, color: 'var(--text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', lineHeight: 1.8 };
 const Recent: React.FC<{ items: { date: string; text: string }[] }> = ({ items }) => items.length === 0
   ? <div style={{ ...lineS, color: 'var(--text-muted)' }}>아직 없어요</div>
   : <>{[...items].sort((a, b) => (isoOf(b.date) || '').localeCompare(isoOf(a.date) || '')).slice(0, 2).map((it, i) => (
@@ -196,13 +192,19 @@ export default function ProgramBright() {
                 {avgRate(selected) !== null && <Pill big tint={{ cat: 'council' }}>출석 {avgRate(selected)}%</Pill>}
               </>}
               action={<ActionButton variant="secondary" onClick={() => openDetail()}>상세 보기<ArrowRight size={12} style={{ marginLeft: 4, verticalAlign: -2 }} /></ActionButton>} />
+            <Section title="프로그램 정보" icon={<ClipboardList size={14} />}>
+              <Rows>
             <DetailRow label="기간">{[selected.operationPeriod, selected.operationSessions && `${selected.operationSessions}회기`].filter(Boolean).join(' · ')}</DetailRow>
             <DetailRow label="강사">{[selected.instructor, selected.instructorContact].filter(Boolean).join(' · ')}</DetailRow>
             <DetailRow label="참여">{[
               selected.participantStudentIds.length && `학생 ${selected.participantStudentIds.length}명`,
               selected.adultParticipants?.length && `성인 ${selected.adultParticipants.length}명`,
             ].filter(Boolean).join(' · ')}</DetailRow>
-            <div style={{ marginTop: 'var(--sp-12)', display: 'flex', alignItems: 'flex-start', gap: 'var(--sp-12)' }}>
+              </Rows>
+            </Section>
+            <Section title="회기별 출석" icon={<CalendarCheck size={14} />} extra={
+              <ActionButton variant="secondary" onClick={() => { setDetailTab(undefined); setView('attendance'); }}><CalendarCheck size={12} style={{ marginRight: 4, verticalAlign: -2 }} />출석부</ActionButton>}>
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--sp-12)' }}>
               {rs.length > 0 && (
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-4)' }}>
@@ -218,26 +220,27 @@ export default function ProgramBright() {
                     );
                   })}
                 </div>
-                <div style={{ fontSize: 'var(--fs-9)', color: 'var(--text-muted)', marginTop: 'var(--sp-6)' }}>회기별 출석 · 초록 90% 이상 · 노랑 70~89% · 분홍 70% 미만 · 점선은 아직 안 한 회기</div>
+                <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 'var(--sp-6)' }}>초록 90% 이상 · 노랑 70~89% · 분홍 70% 미만 · 점선은 아직 안 한 회기</div>
               </div>
               )}
-              <ActionButton variant="secondary" onClick={() => { setDetailTab(undefined); setView('attendance'); }} style={{ flexShrink: 0, marginLeft: 'auto' }}><CalendarCheck size={12} style={{ marginRight: 4, verticalAlign: -2 }} />출석부</ActionButton>
+              {rs.length === 0 && <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>회기 날짜가 없어요. 출석부에서 정해요.</div>}
             </div>
+            </Section>
             {/* 예산·협의회·공동추진·단위사업 요약: 보기만 여기서, 자세히는 상세의 그 탭으로 */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 'var(--sp-8)', marginTop: 'var(--sp-12)' }}>
-              <Summary title="예산" cat="resource" onMore={() => openDetail('budget')}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>
+              <Summary title="예산" icon={<Wallet size={14} />} cat="resource" onMore={() => openDetail('budget')}>
                 {num(selected.budget) ? <>
                   <Bar pct={execRate(selected)} tint="var(--cat-resource-chart)" />
                   <div style={lineS}>{spentOf(selected).toLocaleString()}원 집행 <span style={{ color: 'var(--text-muted)' }}>/ {num(selected.budget).toLocaleString()}원</span></div>
                 </> : <div style={{ ...lineS, color: 'var(--text-muted)' }}>예산이 없어요</div>}
               </Summary>
-              <Summary title="단위사업" cat="program" count={selected.unitActivities?.length ?? 0} onMore={() => openDetail('unit')}>
+              <Summary title="단위사업" icon={<Flag size={14} />} cat="program" count={selected.unitActivities?.length ?? 0} onMore={() => openDetail('unit')}>
                 <Recent items={(selected.unitActivities ?? []).map(u => ({ date: u.date, text: u.content }))} />
               </Summary>
-              <Summary title="협의회" cat="council" count={progCouncils.filter(c => c.minorCategory !== '공동추진').length} onMore={() => openDetail('council')}>
+              <Summary title="협의회" icon={<Users size={14} />} cat="council" count={progCouncils.filter(c => c.minorCategory !== '공동추진').length} onMore={() => openDetail('council')}>
                 <Recent items={progCouncils.filter(c => c.minorCategory !== '공동추진').map(c => ({ date: c.date, text: c.topic }))} />
               </Summary>
-              <Summary title="공동추진" cat="homevisit" count={progCouncils.filter(c => c.minorCategory === '공동추진').length} onMore={() => openDetail('coop')}>
+              <Summary title="공동추진" icon={<Link2 size={14} />} cat="homevisit" count={progCouncils.filter(c => c.minorCategory === '공동추진').length} onMore={() => openDetail('coop')}>
                 <Recent items={progCouncils.filter(c => c.minorCategory === '공동추진').map(c => ({ date: c.date, text: c.topic }))} />
               </Summary>
             </div>

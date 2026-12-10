@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Search } from 'lucide-react';
+import { Search, StickyNote } from 'lucide-react';
 import type { Cat } from '../../components/ui/StatTile';
 import type { BadgeTone } from '../../components/ui/Badge';
 import { fieldInput } from '../../components/ui/FieldRow';
@@ -22,7 +22,7 @@ const fgOf = (t: Tint) => 'cat' in t ? `var(--cat-${t.cat}-fg)` : `var(--tone-${
 
 export const Pill: React.FC<{ tint: Tint; big?: boolean; children: React.ReactNode }> = ({ tint, big, children }) => (
   <span style={{
-    display: 'inline-block', padding: big ? 'var(--sp-3) var(--sp-10)' : 'var(--sp-2) var(--sp-8)', borderRadius: 'var(--r-20)',
+    display: 'inline-block', padding: big ? 'var(--sp-2) var(--sp-9)' : 'var(--sp-2) var(--sp-8)', borderRadius: 'var(--r-20)',
     fontSize: big ? 'var(--fs-10)' : 'var(--fs-9)', fontWeight: 600, whiteSpace: 'nowrap', background: bgOf(tint), color: fgOf(tint),
   }}>{children}</span>
 );
@@ -86,7 +86,7 @@ export const Labeled: React.FC<{ label: string; children: React.ReactNode }> = (
 export const ListDetail: React.FC<{ list: React.ReactNode; detail: React.ReactNode }> = ({ list, detail }) => (
   <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.2fr) minmax(360px, 1fr)', gap: 12, alignItems: 'stretch', marginTop: 12 }}>
     <div style={{ ...card, padding: 12, minWidth: 0 }}>{list}</div>
-    <div style={{ ...card, padding: 'var(--sp-16) var(--sp-18)', minWidth: 0, display: 'flex', flexDirection: 'column' }}>{detail}</div>
+    <div style={{ ...card, padding: 'var(--sp-14)', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>{detail}</div>
   </div>
 );
 
@@ -101,43 +101,63 @@ export const KeyHint: React.FC = () => (
   <span style={{ marginLeft: 'auto', fontSize: 'var(--fs-10)', color: 'var(--text-muted)' }}>↑↓ 키로 이동 · Enter로 열기</span>
 );
 
-// 오른쪽 내용 맨 위: 큰 선 아이콘 + 제목 + 날짜 칩 + 배지 줄 + 오른쪽 버튼 (협의회 화면과 같은 머리)
+// ─── 오른쪽 내용 부품: 학생현황 오른쪽(StudentListBright) 규격 ─────────────────
+// 머리: 큰 아이콘 + 이름 19px + 테두리 칩 + 배지 줄 + 오른쪽 버튼. 아래는 테두리 상자(Section)들을 12px 간격으로
 export const DetailHero: React.FC<{ icon: React.ReactNode; title: string; date?: string; badges?: React.ReactNode; action?: React.ReactNode }> = ({ icon, title, date, badges, action }) => (
-  <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-14)', paddingBottom: 'var(--sp-14)', marginBottom: 'var(--sp-12)', borderBottom: '1px solid var(--border)' }}>
+  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
     <span style={{ display: 'flex', flexShrink: 0 }}>{icon}</span>
-    <div style={{ flex: 1, minWidth: 0 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-10)', minWidth: 0 }}>
-        <span style={{ fontSize: 'var(--fs-18)', fontWeight: 800, color: 'var(--gray-700)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</span>
-        {date && <span style={{ fontSize: 'var(--fs-10)', color: 'var(--text-muted)', padding: 'var(--sp-2) var(--sp-10)', border: '1px solid var(--border)', borderRadius: 'var(--r-20)', whiteSpace: 'nowrap' }}>{date}</span>}
-        {action && <span style={{ marginLeft: 'auto', flexShrink: 0 }}>{action}</span>}
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, minWidth: 0 }}>
+        <span style={{ fontSize: 19, fontWeight: 800, color: 'var(--gray-700)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</span>
+        {date && <span style={{ fontSize: 11, color: 'var(--text-muted)', padding: '1px 8px', border: '1px solid var(--border)', borderRadius: 'var(--r-20)', whiteSpace: 'nowrap' }}>{date}</span>}
       </div>
-      {badges && <div style={{ display: 'flex', gap: 'var(--sp-6)', flexWrap: 'wrap', marginTop: 'var(--sp-8)' }}>{badges}</div>}
+      {badges && <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>{badges}</div>}
     </div>
+    {action && <div style={{ marginLeft: 'auto', flexShrink: 0 }}>{action}</div>}
   </div>
 );
 export const heroIcon = { size: 56, strokeWidth: 1.2, color: 'var(--text-light)' } as const;
 
-export const DetailRow: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
-  <div style={{ display: 'flex', gap: 'var(--sp-10)', fontSize: 'var(--fs-11)', padding: 'var(--sp-8) 0', borderBottom: '1px solid var(--border)', minWidth: 0 }}>
-    <span style={{ width: 72, flexShrink: 0, fontWeight: 700, color: 'var(--gray-700)' }}>{label}</span>
-    <span style={{ color: 'var(--text)', minWidth: 0, wordBreak: 'keep-all', flex: 1 }}>{children || '-'}</span>
+// 상자 제목: 작은 회색 아이콘 + 13px 굵은 제목 (+ 오른쪽 덧붙임)
+export const CardTitle: React.FC<{ icon?: React.ReactNode; title: string; extra?: React.ReactNode }> = ({ icon, title, extra }) => (
+  <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10 }}>
+    {icon && <span style={{ color: 'var(--text-muted)', display: 'flex' }}>{icon}</span>}
+    <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--gray-700)' }}>{title}</span>
+    {extra && <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 6 }}>{extra}</span>}
   </div>
 );
-
-// 내용 상자. tint를 주면 그 색 바탕(예: 회의 결과 초록)
-export const TextBox: React.FC<{ title?: string; tint?: Tint; grow?: boolean; children: React.ReactNode }> = ({ title, tint, grow, children }) => (
+// 테두리 상자. tint를 주면 그 색 바탕(예: 결과 조치 초록), grow면 남은 높이를 채운다
+export const Section: React.FC<{ title?: string; icon?: React.ReactNode; extra?: React.ReactNode; tint?: Tint; grow?: boolean; children: React.ReactNode }> = ({ title, icon, extra, tint, grow, children }) => (
   <div style={{
-    marginTop: 'var(--sp-10)', padding: 'var(--sp-12) var(--sp-14)', borderRadius: 'var(--r-8)', fontSize: 'var(--fs-11)', lineHeight: 1.8,
-    whiteSpace: 'pre-wrap', wordBreak: 'keep-all', color: 'var(--text)', flex: grow ? 1 : undefined, minHeight: grow ? 120 : undefined,
-    background: tint ? bgOf(tint) : 'var(--surface-2)', border: tint ? 'none' : '1px solid var(--border)',
+    border: tint ? 'none' : '1px solid var(--border)', background: tint ? bgOf(tint) : undefined, borderRadius: 'var(--r-8)', padding: 12, minWidth: 0,
+    flex: grow ? 1 : undefined, minHeight: grow ? 120 : undefined, display: 'flex', flexDirection: 'column',
   }}>
-    {title && <div style={{ fontWeight: 700, color: tint ? fgOf(tint) : 'var(--gray-700)', marginBottom: 'var(--sp-4)' }}>{title}</div>}
+    {title && <CardTitle icon={icon} title={title} extra={extra} />}
     {children}
   </div>
 );
+// 상자 안 줄: 왼쪽 84px 회색 굵은 이름 + 값 (12px). 여러 줄은 Rows로 8px 간격
+export const DetailRow: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
+  <div style={{ display: 'flex', gap: 8, fontSize: 12, minWidth: 0 }}>
+    <span style={{ width: 84, flexShrink: 0, color: 'var(--text-muted)', fontWeight: 700, whiteSpace: 'nowrap' }}>{label}</span>
+    <span style={{ color: 'var(--text)', minWidth: 0, wordBreak: 'keep-all', flex: 1 }}>{children || '-'}</span>
+  </div>
+);
+export const Rows: React.FC<{ cols?: 1 | 2; children: React.ReactNode }> = ({ cols = 1, children }) => (
+  <div style={{ display: 'grid', gridTemplateColumns: cols === 2 ? '1fr 1fr' : '1fr', columnGap: 16, rowGap: 8 }}>{children}</div>
+);
+// 긴 글 (12px, 줄바꿈 그대로)
+export const BodyText: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <div style={{ fontSize: 12, lineHeight: 1.8, color: 'var(--text)', whiteSpace: 'pre-wrap', wordBreak: 'keep-all' }}>{children}</div>
+);
+export const Muted: React.FC<{ children: React.ReactNode }> = ({ children }) => <span style={{ color: 'var(--text-muted)' }}>{children}</span>;
+// 예전 이름: 제목 있는 글 상자
+export const TextBox: React.FC<{ title?: string; icon?: React.ReactNode; tint?: Tint; grow?: boolean; children: React.ReactNode }> = ({ title, icon, tint, grow, children }) => (
+  <Section title={title} icon={icon ?? <StickyNote size={14} />} tint={tint} grow={grow}><BodyText>{children}</BodyText></Section>
+);
 
 export const EmptyDetail: React.FC<{ text: string }> = ({ text }) => (
-  <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)', fontSize: 'var(--fs-11)', padding: 40 }}>{text}</div>
+  <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)', fontSize: 12, padding: 40 }}>{text}</div>
 );
 
 // ─── 날짜 ───────────────────────────────────────────────────────

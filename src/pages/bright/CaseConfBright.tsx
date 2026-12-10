@@ -10,7 +10,7 @@ import Select from '../../components/ui/Select';
 import { Table, Th, Td, Tr, EmptyRow, Pager } from '../../components/ui/Table';
 import { AddCaseConfModal } from '../CaseConferencePage';
 import {
-  FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox,
+  FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox, Section, Rows,
   EmptyDetail, Pill, card, GroupTiles, filterSelect, fmtDate, ymdOf, schoolYearOfDate, MONTH_OPTIONS, type Tint, useListKeys,
 } from './common';
 
@@ -144,20 +144,24 @@ export default function CaseConfBright() {
                 {selected.location && <Pill big tint={{ tone: 'neutral' }}>{selected.location}</Pill>}
                 {people > 0 && <Pill big tint={{ cat: 'council' }}>참여 {people}명</Pill>}
               </>} />
-            <DetailRow label={meeting ? '회의명' : '주제'}>{selected.topic}</DetailRow>
-            <DetailRow label="참여">
-              {people > 0 && <span style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-4)' }}>
-                {selected.participantAdults.map(a => <Pill key={a} tint={{ tone: 'neutral' }}>{a}</Pill>)}
-                {selected.participantStudentIds.map(id => studentOf(id)).filter(Boolean).map(s => <Pill key={s!.id} tint={{ tone: 'info' }}>학생 {s!.name}</Pill>)}
-              </span>}
-            </DetailRow>
-            {meeting ? <>
-              <DetailRow label="관련 기관">{selected.extra2}</DetailRow>
-              <DetailRow label="관련 공문">{selected.extra1}</DetailRow>
-            </> : <>
-              <DetailRow label="수퍼바이저">{selected.extra1}</DetailRow>
-              <DetailRow label="진행시간">{selected.extra2}</DetailRow>
-            </>}
+            <Section title="회의 정보" icon={<Users size={14} />}>
+              <Rows>
+              <DetailRow label={meeting ? '회의명' : '주제'}>{selected.topic}</DetailRow>
+              <DetailRow label="참여">
+                {people > 0 && <span style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-4)' }}>
+                  {selected.participantAdults.map(a => <Pill key={a} tint={{ tone: 'neutral' }}>{a}</Pill>)}
+                  {selected.participantStudentIds.map(id => studentOf(id)).filter(Boolean).map(s => <Pill key={s!.id} tint={{ tone: 'info' }}>학생 {s!.name}</Pill>)}
+                </span>}
+              </DetailRow>
+              {meeting ? <>
+                <DetailRow label="관련 기관">{selected.extra2}</DetailRow>
+                <DetailRow label="관련 공문">{selected.extra1}</DetailRow>
+              </> : <>
+                <DetailRow label="수퍼바이저">{selected.extra1}</DetailRow>
+                <DetailRow label="진행시간">{selected.extra2}</DetailRow>
+              </>}
+              </Rows>
+            </Section>
             <TextBox grow title={meeting ? '협의 내용' : '주요 내용'}>{selected.content || <span style={{ color: 'var(--text-muted)' }}>적힌 내용이 없습니다.</span>}</TextBox>
             {selected.result && <TextBox title={meeting ? '회의 결과' : '업무 적용'} tint={{ tone: 'success' }}>{selected.result}</TextBox>}
             {selected.note && <TextBox title="비고">{selected.note}</TextBox>}

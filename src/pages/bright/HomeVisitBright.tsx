@@ -10,7 +10,7 @@ import Select from '../../components/ui/Select';
 import { Table, Th, Td, Tr, EmptyRow, Pager } from '../../components/ui/Table';
 import HomeVisitDetail from '../HomeVisitDetail';
 import {
-  StatTable, StatFilterRow, FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox,
+  StatTable, StatFilterRow, FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox, Section, Rows,
   EmptyDetail, Pill, filterSelect, fmtDate, ymdOf, schoolYearOfDate, MONTH_OPTIONS, type Tint, useListKeys,
 } from './common';
 
@@ -169,10 +169,14 @@ export default function HomeVisitBright({ openRecordId, onOpened }: Props) {
                 {selected.companionCount && <Pill big tint={{ tone: 'neutral' }}>동행 {selected.companionCount.trim().replace(/명$/, "")}명</Pill>}
               </>}
               action={<ActionButton variant="secondary" onClick={() => setModal({ editing: selected })}><Pencil size={12} style={{ marginRight: 4, verticalAlign: -2 }} />기록지 열기</ActionButton>} />
-            <DetailRow label="학생">{selected.studentName ? `${selected.studentName}${selected.grade ? ` (${selected.grade}학년 ${selected.classNum}반${selected.number ? ` ${selected.number}번` : ''})` : ''}` : ''}</DetailRow>
-            <DetailRow label="일시">{[fmtDate(selected.date), timeOf(selected), placeOf(selected), selected.companionNames && `동행 ${selected.companionNames}`].filter(Boolean).join(' · ')}</DetailRow>
-            <DetailRow label="주소">{selected.address}</DetailRow>
-            <DetailRow label="방문 목적">{selected.purpose}</DetailRow>
+            <Section title="방문 정보" icon={<Home size={14} />}>
+              <Rows>
+              <DetailRow label="학생">{selected.studentName ? `${selected.studentName}${selected.grade ? ` (${selected.grade}학년 ${selected.classNum}반${selected.number ? ` ${selected.number}번` : ''})` : ''}` : ''}</DetailRow>
+              <DetailRow label="일시">{[fmtDate(selected.date), timeOf(selected), placeOf(selected), selected.companionNames && `동행 ${selected.companionNames}`].filter(Boolean).join(' · ')}</DetailRow>
+              <DetailRow label="주소">{selected.address}</DetailRow>
+              <DetailRow label="방문 목적">{selected.purpose}</DetailRow>
+              </Rows>
+            </Section>
             <TextBox grow title="면담·소견">{opinion || <span style={{ color: 'var(--text-muted)' }}>적힌 내용이 없습니다. 기록지 열기에서 적어요.</span>}</TextBox>
             {(selected.resultActions?.length || selected.nextVisitDate) ? (
               <TextBox title="결과 조치" tint={{ cat: 'program' }}>
@@ -180,9 +184,11 @@ export default function HomeVisitBright({ openRecordId, onOpened }: Props) {
               </TextBox>
             ) : null}
             {photos.length > 0 && (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 'var(--sp-8)', marginTop: 'var(--sp-10)' }}>
-                {photos.slice(0, 4).map(p => <Photo key={p.id} path={p.storedPath} />)}
-              </div>
+              <Section title="현장 사진">
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 'var(--sp-8)' }}>
+                  {photos.slice(0, 4).map(p => <Photo key={p.id} path={p.storedPath} />)}
+                </div>
+              </Section>
             )}
           </> : <EmptyDetail text="방문 기록을 고르면 내용이 여기에 보여요." />}
         />

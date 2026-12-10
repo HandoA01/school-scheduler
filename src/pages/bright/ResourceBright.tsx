@@ -13,7 +13,7 @@ import Select from '../../components/ui/Select';
 import { Table, Th, Td, Tr, EmptyRow, Pager } from '../../components/ui/Table';
 import ResourceModal from '../../components/resource/ResourceModal';
 import {
-  StatTable, StatFilterRow, FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox,
+  StatTable, StatFilterRow, FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox, Section, Rows,
   EmptyDetail, Pill, filterSelect, fmtDate, schoolYearOfDate, type Tint, useListKeys,
 } from './common';
 
@@ -154,14 +154,18 @@ export default function ResourceBright() {
                 {formatAmount(selected.amount) && <Pill big tint={{ tone: 'warning' }}>{formatAmount(selected.amount)}원</Pill>}
               </>}
               action={<ActionButton variant="secondary" onClick={() => setModal({ record: selected, isNew: false })}><Pencil size={12} style={{ marginRight: 4, verticalAlign: -2 }} />수정</ActionButton>} />
-            <DetailRow label="학생">{selected.name ? `${selected.name}${selected.grade ? ` (${selected.grade}학년 ${selected.cls}반)` : ''}${selected.householdQual ? ` · ${selected.householdQual}` : ''}` : ''}</DetailRow>
-            <DetailRow label="기관">{[selected.orgName, catLabel(selected.categoryId), selected.serviceCategory].filter(Boolean).join(' · ')}</DetailRow>
-            <DetailRow label="서비스">{(selected.serviceItems ?? []).join(', ')}</DetailRow>
-            <DetailRow label="기간">{[
-              selected.appliedDate && `신청 ${fmtDate(selected.appliedDate)}`,
-              selected.announceDate && `발표 ${fmtDate(selected.announceDate)}`,
-              (selected.linkStart || selected.linkEnd) && `연계 ${[fmtDate(selected.linkStart), fmtDate(selected.linkEnd)].filter(Boolean).join(' ~ ')}`,
-            ].filter(Boolean).join(' → ')}</DetailRow>
+            <Section title="연계 정보" icon={<Gift size={14} />}>
+              <Rows>
+              <DetailRow label="학생">{selected.name ? `${selected.name}${selected.grade ? ` (${selected.grade}학년 ${selected.cls}반)` : ''}${selected.householdQual ? ` · ${selected.householdQual}` : ''}` : ''}</DetailRow>
+              <DetailRow label="기관">{[selected.orgName, catLabel(selected.categoryId), selected.serviceCategory].filter(Boolean).join(' · ')}</DetailRow>
+              <DetailRow label="서비스">{(selected.serviceItems ?? []).join(', ')}</DetailRow>
+              <DetailRow label="기간">{[
+                selected.appliedDate && `신청 ${fmtDate(selected.appliedDate)}`,
+                selected.announceDate && `발표 ${fmtDate(selected.announceDate)}`,
+                (selected.linkStart || selected.linkEnd) && `연계 ${[fmtDate(selected.linkStart), fmtDate(selected.linkEnd)].filter(Boolean).join(' ~ ')}`,
+              ].filter(Boolean).join(' → ')}</DetailRow>
+              </Rows>
+            </Section>
             <TextBox grow title="연계 내용">{selected.content || <span style={{ color: 'var(--text-muted)' }}>적힌 내용이 없습니다.</span>}</TextBox>
             {selected.note && <TextBox title="비고">{selected.note}</TextBox>}
           </> : <EmptyDetail text="연계 기록을 고르면 내용이 여기에 보여요." />}

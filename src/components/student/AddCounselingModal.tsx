@@ -1,3 +1,4 @@
+import CounselingFlow, { sessionMap } from './CounselingFlow';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { auth } from '../../firebase';
 import { readData, writeData } from '../../lib/storage';
@@ -463,16 +464,10 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
             </div>
           </div>
 
-          {/* 우측 최근 상담일지 */}
+          {/* 우측 상담 흐름: 이 학생의 누적 요약 + 최근 상담. 누르면 그 상담을 보고, 다시 누르면 쓰던 내용으로 돌아온다 */}
           {(() => {
             const sidebarName = viewingRecord ? (savedForm?.studentName ?? form.studentName) : form.studentName;
-            const studentRecords = allRecords
-              .filter(r => r.studentName === sidebarName && r.id !== currentRecordId)
-              .sort((a, b) => {
-                const dc = b.date.localeCompare(a.date);
-                return dc !== 0 ? dc : (b.timeFrom || '').localeCompare(a.timeFrom || '');
-              })
-              .slice(0, 10);
+            const studentRecords = sidebarName ? allRecords.filter(r => r.studentName === sidebarName) : [];
 
             const handleSelectRecent = (rec: CounselingRecord) => {
               if (viewingRecord?.id === rec.id) {
@@ -493,32 +488,21 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
             };
 
             return (
-              <div style={{ background: 'var(--surface)', borderRadius: 14, padding: '20px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--gray-700)', marginBottom: 4 }}>최근 상담일지</span>
+              <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-14)', padding: '20px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--gray-700)', marginBottom: 4 }}>상담 흐름</span>
                 {viewingRecord && (
-                  <div style={{ fontSize: 10, color: 'var(--program)', background: 'var(--program-tint)', borderRadius: 6, padding: '5px 8px' }}>
+                  <div style={{ fontSize: 10, color: 'var(--program)', background: 'var(--program-tint)', borderRadius: 'var(--r-6)', padding: '5px 8px' }}>
                     보는 중 · 다시 누르면 복귀
                   </div>
                 )}
-                {Array.from({ length: 10 }, (_, i) => {
-                  const rec = studentRecords[i];
-                  const isSelected = !!rec && viewingRecord?.id === rec.id;
-                  return (
-                    <div key={i} onClick={() => rec && handleSelectRecent(rec)}
-                      style={{ display: 'flex', alignItems: 'flex-start', gap: 8, cursor: rec ? 'pointer' : 'default' }}>
-                      <input type="radio" name="recent" checked={isSelected} readOnly
-                        style={{ marginTop: 6, accentColor: 'var(--program)', flexShrink: 0, cursor: 'inherit', pointerEvents: 'none' }} />
-                      <div style={{ flex: 1, border: `1.5px solid ${isSelected ? 'var(--program)' : 'var(--border)'}`, borderRadius: 8, padding: '8px 10px', minHeight: 50, fontSize: 10, lineHeight: 1.5, background: isSelected ? 'var(--program-tint)' : 'var(--surface)', transition: 'background 0.15s' }}>
-                        {rec && (
-                          <>
-                            <div style={{ fontWeight: 700, color: 'var(--dark)', marginBottom: 2 }}>{rec.date}</div>
-                            <div style={{ color: 'var(--text-muted)', overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' as any }}>{rec.content}</div>
-                          </>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
+                {sidebarName
+                  ? <CounselingFlow records={studentRecords} sessions={sessionMap(allRecords)} limit={10}
+                      currentId={viewingRecord?.id ?? currentRecordId ?? undefined}
+                      onPick={rec => {
+                        if (rec.id === currentRecordId) { if (viewingRecord) handleSelectRecent(viewingRecord); }
+                        else handleSelectRecent(rec);
+                      }} />
+                  : <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>학생을 고르면 그 학생의 상담 흐름이 보여요.</div>}
               </div>
             );
           })()}
