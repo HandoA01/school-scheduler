@@ -8,6 +8,7 @@ import { COUNCIL_MAJOR_OPTIONS, COUNCIL_MAJOR_COLORS, COUNCIL_MAJOR_LABELS, COUN
 import type { CouncilRecord, CouncilSubCategory, ProgramFile, AdultParticipant, ProgramRecord } from '../constants/program';
 import { cardS, listTh, listTd, MAJOR_TONE } from './councilPage/common';
 import { thStyle, tdStyle, Pager } from '../components/ui/Table';
+import Select from '../components/ui/Select';
 import NetworkStatusCard from './councilPage/NetworkStatusCard';
 import CouncilFormCard from './councilPage/CouncilFormCard';
 import CouncilParticipantsPanel from './councilPage/CouncilParticipantsPanel';
@@ -288,11 +289,9 @@ const CouncilPage: React.FC = () => {
 
           {/* 필터 행 */}
           <div style={{ display: 'flex', gap: 7, marginBottom: 12, alignItems: 'center' }}>
-            <select value={yearFilter} onChange={e => changeFilter(setYearFilter, e.target.value)}
-              style={{ padding: '6px 10px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 10.5, background: 'var(--surface)', color: 'var(--text)', outline: 'none' }}>
-              <option value="">전체 연도</option>
-              {yearOptions.map(y => <option key={y} value={y}>{y}년</option>)}
-            </select>
+            <Select value={yearFilter} onChange={v => changeFilter(setYearFilter, v)}
+              options={[{ value: '', label: '전체 연도' }, ...yearOptions.map(y => ({ value: String(y), label: `${y}년` }))]}
+              style={{ minWidth: 110, padding: '6px 10px', border: '1px solid var(--border)', borderRadius: 'var(--r-7)', fontSize: 10.5, background: 'var(--surface)', color: 'var(--text)' }} />
             <div style={{ position: 'relative', flex: 1 }}>
               <Search size={11} color="var(--text-muted)" style={{ position: 'absolute', left: 9, top: '50%', transform: 'translateY(-50%)' }} />
               <input value={searchText} onChange={e => changeFilter(setSearchText, e.target.value)}

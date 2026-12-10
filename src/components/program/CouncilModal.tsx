@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { TitleBar } from '../ui/TitleMark';
+import Select from '../ui/Select';
 import { FileText, Upload, Plus } from 'lucide-react';
 import { saveAttachment, openAttachment, readData, writeData } from '../../lib/storage';
 import { printSection } from '../../lib/print';
@@ -231,25 +232,18 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, hideCategoryPicker, onSa
             </div>
             <div style={{ ...gridLabelS, width: 80 }}>대분류</div>
             <div style={{ ...gridCellS, flex: 1, borderRight: '1px solid var(--border)' }}>
-              <select value={form.majorCategory} onChange={e => changeMajor(e.target.value)} style={{ ...selectS, fontWeight: 600, color: 'var(--gray-700)' }}>
-                <option value=""></option>
-                {COUNCIL_MAJOR_OPTIONS.map(o => <option key={o} value={o}>{COUNCIL_MAJOR_LABELS[o]}</option>)}
-              </select>
+              <Select value={form.majorCategory} onChange={changeMajor} style={{ ...selectS, fontWeight: 600, color: 'var(--gray-700)' }}
+                options={[{ value: '', label: '선택' }, ...COUNCIL_MAJOR_OPTIONS.map(o => ({ value: o as string, label: COUNCIL_MAJOR_LABELS[o] }))]} />
             </div>
             <div style={{ ...gridLabelS, width: 80 }}>중분류</div>
             <div style={{ ...gridCellS, flex: 1.3, borderRight: '1px solid var(--border)' }}>
-              <select value={form.minorCategory} onChange={e => changeMiddle(e.target.value)} style={{ ...selectS, fontWeight: 600, color: 'var(--gray-700)' }}>
-                {(COUNCIL_MIDDLE_OPTIONS[form.majorCategory] ?? []).map(o => <option key={o} value={o}>{o}</option>)}
-              </select>
+              <Select value={form.minorCategory} onChange={changeMiddle} style={{ ...selectS, fontWeight: 600, color: 'var(--gray-700)' }}
+                options={(COUNCIL_MIDDLE_OPTIONS[form.majorCategory] ?? []).map(o => ({ value: o as string, label: o }))} />
             </div>
             <div style={{ ...gridLabelS, width: 80 }}>소분류</div>
             <div style={{ ...gridCellS, flex: 1 }}>
-              <select value={form.subCategory} onChange={e => set('subCategory', e.target.value)} style={{ ...selectS, fontWeight: 600, color: 'var(--gray-700)' }}>
-                <option value=""></option>
-                {subCategories.filter(s => s.majorCategory === form.majorCategory && s.middleCategory === form.minorCategory).map(s => (
-                  <option key={s.id} value={s.label}>{s.label}</option>
-                ))}
-              </select>
+              <Select value={form.subCategory} onChange={v => set('subCategory', v)} style={{ ...selectS, fontWeight: 600, color: 'var(--gray-700)' }}
+                options={[{ value: '', label: '선택' }, ...subCategories.filter(s => s.majorCategory === form.majorCategory && s.middleCategory === form.minorCategory).map(s => ({ value: s.label, label: s.label }))]} />
             </div>
           </div>
 
@@ -261,10 +255,8 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, hideCategoryPicker, onSa
             </div>
             <div style={gridLabelS}>회의구분(선택)</div>
             <div style={{ ...gridCellS, flex: 2 }}>
-              <select value={form.meetingType} onChange={e => set('meetingType', e.target.value)} style={{ ...selectS }}>
-                <option value="">회의구분</option>
-                {COUNCIL_MEETING_TYPE_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
-              </select>
+              <Select value={form.meetingType} onChange={v => set('meetingType', v)} style={selectS}
+                options={[{ value: '', label: '회의구분' }, ...COUNCIL_MEETING_TYPE_OPTIONS.map(o => ({ value: o as string, label: o }))]} />
             </div>
           </div>
 
@@ -276,9 +268,8 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, hideCategoryPicker, onSa
             </div>
             <div style={gridLabelS}>회의방식</div>
             <div style={{ ...gridCellS, flex: 2 }}>
-              <select value={form.method} onChange={e => set('method', e.target.value)} style={{ ...selectS }}>
-                {COUNCIL_METHOD_OPTIONS.map(o => <option key={o}>{o}</option>)}
-              </select>
+              <Select value={form.method} onChange={v => set('method', v)} style={selectS}
+                options={COUNCIL_METHOD_OPTIONS.map(o => ({ value: o, label: o }))} />
             </div>
           </div>
 
