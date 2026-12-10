@@ -161,7 +161,7 @@ const CouncilCategoryModal: React.FC<Props> = ({ subCategories, onSelect, onClos
                     onPick={(_, o) => addParticipant(o.name, o.detail)} onEnter={() => addParticipant()}
                     exclude={newParticipants.map(p => `${p.role} ${p.name}`)}
                     placeholder="이름·직책으로 교직원 검색 또는 이름 입력"
-                    style={{ padding: '6px 8px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 11, outline: 'none', fontFamily: 'inherit', background: 'var(--surface)', boxSizing: 'border-box' }} />
+                    style={{ padding: '6px 8px', border: '1px solid var(--border)', borderRadius: 'var(--r-7)', fontSize: 11, outline: 'none', fontFamily: 'inherit', background: 'var(--surface)', boxSizing: 'border-box' }} />
                   <button onClick={() => addParticipant()}
                     style={{ padding: '6px 12px', border: 'none', borderRadius: 7, background: 'var(--primary)', color: 'white', fontSize: 14, cursor: 'pointer', fontWeight: 700 }}>+</button>
                 </div>
