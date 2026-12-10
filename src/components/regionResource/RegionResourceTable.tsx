@@ -220,7 +220,7 @@ const RegionResourceTable: React.FC<Props> = ({
                 {([[row.createdAt, row.createdBy], [row.updatedAt, row.updatedBy]] as const).map(([at, by], k) => (
                   <td key={k} style={td}>
                     <div style={{ height: ROW_H, display: 'flex', flexDirection: 'column', justifyContent: 'center', overflow: 'hidden' }}>
-                      <span style={{ fontSize: fsMain }}>{(at || '').slice(0, 10)}</span>
+                      <span style={{ fontSize: fsMain }}>{(at || '').slice(2, 10)}</span>
                       <span style={{ fontSize: fsSub, color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{by}</span>
                     </div>
                   </td>
