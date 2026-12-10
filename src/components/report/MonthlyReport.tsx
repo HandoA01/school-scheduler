@@ -85,7 +85,8 @@ export const MonthlyReport: React.FC<ReportProps> = (p) => {
   // 데이터는 한 번만 읽어 화면용·PDF용에 같이 넘긴다
   const props = { ...p, stat: useStudentStats(), rd: useReportData(p.dateRange) };
   return (
-  <div style={{ position: 'relative' }}>
+  // 화면 버전도 종이 보고서처럼 폭을 묶어 가운데에 둔다(넓은 화면에서 표 칸이 벌어지지 않게)
+  <div style={{ position: 'relative', maxWidth: 1100, margin: '0 auto' }}>
     <PdfSaveButton />
     {/* 이 화면이 떠 있을 때만 PDF 용지를 A4 세로·여백 없음으로 (여백은 용지 안쪽 padding) */}
     <style>{'@page { size: A4 portrait; margin: 0; }'}</style>
