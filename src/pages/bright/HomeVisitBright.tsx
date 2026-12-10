@@ -9,6 +9,7 @@ import ActionButton from '../../components/ui/ActionButton';
 import Select from '../../components/ui/Select';
 import { Table, Th, Td, Tr, EmptyRow, Pager } from '../../components/ui/Table';
 import HomeVisitDetail from '../HomeVisitDetail';
+import { VisitSections, OtherVisits } from './HomeVisitSections';
 import {
   StatTable, StatFilterRow, FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox, Section, Rows,
   EmptyDetail, Pill, filterSelect, fmtDate, ymdOf, schoolYearOfDate, MONTH_OPTIONS, type Tint, useListKeys,
@@ -113,7 +114,6 @@ export default function HomeVisitBright({ openRecordId, onOpened }: Props) {
   const thisMonth = filtered.filter(r => { const p = ymdOf(r.date); return p?.y === now.getFullYear() && p.m === now.getMonth() + 1; }).length;
 
   const photos = (selected?.sitePhotos ?? []).filter((p): p is NonNullable<typeof p> => !!p);
-  const opinion = selected && (selected.visitorOpinion || selected.consultInterview || selected.familyMood || '');
 
   return (
     <div>
@@ -177,7 +177,7 @@ export default function HomeVisitBright({ openRecordId, onOpened }: Props) {
               <DetailRow label="방문 목적">{selected.purpose}</DetailRow>
               </Rows>
             </Section>
-            <TextBox grow title="면담·소견">{opinion || <span style={{ color: 'var(--text-muted)' }}>적힌 내용이 없습니다. 기록지 열기에서 적어요.</span>}</TextBox>
+            <VisitSections r={selected} />
             {(selected.resultActions?.length || selected.nextVisitDate) ? (
               <TextBox title="결과 조치" tint={{ cat: 'program' }}>
                 {[selected.resultActions?.join(', '), selected.nextVisitDate && `다음 방문 ${fmtDate(selected.nextVisitDate)}`].filter(Boolean).join(' · ')}
@@ -190,6 +190,7 @@ export default function HomeVisitBright({ openRecordId, onOpened }: Props) {
                 </div>
               </Section>
             )}
+            <OtherVisits all={filtered} current={selected} rounds={rounds} typeTint={TYPE_TINT} onPick={setSelectedId} />
           </> : <EmptyDetail text="방문 기록을 고르면 내용이 여기에 보여요." />}
         />
       </div>
