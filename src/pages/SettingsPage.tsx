@@ -372,7 +372,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
       )}
 
       {tab === 'general' && (
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 16, maxWidth: 1500, marginTop: 16, alignItems: 'stretch' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 16, marginTop: 16, alignItems: 'stretch' }}>
 
       <Card icon={<User size={16} />} title="기본정보">
         <FieldRow label="이름"><input style={fieldInput} value={name} onChange={e => { setName(e.target.value); setSaved(false); }} /></FieldRow>
@@ -410,7 +410,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
         </FieldRow>
       </Card>
 
-      <div style={{ alignSelf: 'start' }}><Card icon={<School size={16} />} title="학생 수">
+      <Card icon={<School size={16} />} title="학생 수">
         <FieldRow label="학년도">
           <Select value={statYear} onChange={setStatYear} style={fieldInput}
             options={[nowYear + 1, nowYear, nowYear - 1, nowYear - 2].map(y => ({ value: y, label: String(y) }))} />
@@ -431,7 +431,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
           {statSaved && <span style={{ fontSize: 10, color: 'var(--accent-green)', fontWeight: 600 }}>저장되었습니다</span>}
           <ActionButton variant="primary" onClick={handleSaveSchoolStats} disabled={statSaving}>{statSaving ? '저장 중...' : '저장'}</ActionButton>
         </CardFoot>
-      </Card></div>
+      </Card>
 
       <Card icon={<KeyRound size={16} />} title="비밀번호 변경">
         <FieldRow label="현재 비밀번호">
@@ -479,7 +479,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
         {restoreMsg && <div style={{ fontSize: 9.5, color: 'var(--text-muted)', whiteSpace: 'pre-wrap' }}>{restoreMsg}</div>}
       </Card>
 
-      <div style={{ alignSelf: 'start' }}><Card icon={<ArrowRightLeft size={16} />} title="인수인계">
+      <Card icon={<ArrowRightLeft size={16} />} title="인수인계">
         <CardNote>같은 컴퓨터를 다음 담당자에게 넘길 때, 내가 입력한 데이터를 관리자 승인을 거쳐 이관합니다.</CardNote>
         {handoverLoading ? (
           <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>불러오는 중...</div>
@@ -532,7 +532,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
             <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>같은 학교({profile.school})에서 대기 중인 인수인계가 없습니다.</div>
           )}
         </>)}
-      </Card></div>
+      </Card>
 
       </div>
       )}
