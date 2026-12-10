@@ -31,9 +31,9 @@ export const shortDate = (d: string) => d.replace(/^20/, '').replace(/\./g, '-')
 
 // ─── 컬러 모드 색 ───────────────────────────────────────────────────────────────
 // 대분류마다 다른 색(교내 초록·교외 파랑·공동 분홍). --cat-* 토큰은 컬러 모드에만 있어 기본 모드에서는 쓰지 않는다.
-export const MAJOR_TONE: Record<string, { bg: string; fg: string }> = {
-  '교내': { bg: 'var(--cat-program-bg)', fg: 'var(--cat-program-fg)' },
-  '교외': { bg: 'var(--cat-counsel-bg)', fg: 'var(--cat-counsel-fg)' },
-  '공동': { bg: 'var(--cat-homevisit-bg)', fg: 'var(--cat-homevisit-fg)' },
+export const MAJOR_TONE: Record<string, { bg: string; fg: string; chart: string }> = {
+  '교내': { bg: 'var(--cat-program-bg)', fg: 'var(--cat-program-fg)', chart: 'var(--cat-program-chart)' },
+  '교외': { bg: 'var(--cat-counsel-bg)', fg: 'var(--cat-counsel-fg)', chart: 'var(--cat-counsel-chart)' },
+  '공동': { bg: 'var(--cat-homevisit-bg)', fg: 'var(--cat-homevisit-fg)', chart: 'var(--cat-homevisit-chart)' },
 };
 

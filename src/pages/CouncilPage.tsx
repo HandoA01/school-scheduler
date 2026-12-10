@@ -2,12 +2,15 @@ import React, { useEffect, useMemo, useState } from 'react';
 import TitleMark from '../components/ui/TitleMark';
 import { readData, writeData, saveAttachment, openAttachment } from '../lib/storage';
 import { auth } from '../firebase';
-import type { Student } from '../types';
+import type { Student, DateRange } from '../types';
+import RangePicker from '../components/ui/RangePicker';
+import { schoolYearRange } from '../lib/schoolYear';
 import PageTitle from '../components/ui/PageTitle';
 import { COUNCIL_MAJOR_OPTIONS, COUNCIL_MAJOR_COLORS, COUNCIL_MAJOR_LABELS, COUNCIL_MIDDLE_OPTIONS, COUNCIL_MIDDLE_SHORT, EMPTY_COUNCIL, isWelfare, subDefaultAdults } from '../constants/program';
 import type { CouncilRecord, CouncilSubCategory, ProgramFile, AdultParticipant, ProgramRecord } from '../constants/program';
 import { cardS, listTh, listTd, MAJOR_TONE } from './councilPage/common';
 import { thStyle, tdStyle, Pager } from '../components/ui/Table';
+import { useListKeys, KeyHint } from './bright/common';
 import Select from '../components/ui/Select';
 import NetworkStatusCard from './councilPage/NetworkStatusCard';
 import CouncilFormCard from './councilPage/CouncilFormCard';
@@ -46,6 +49,10 @@ const CouncilPage: React.FC = () => {
   const [listPage, setListPage] = useState(1);
 
   const [showCategoryModal, setShowCategoryModal] = useState(false);
+  // 컬러 모드: 통계 기간·소분류 관리는 제목 줄 버튼으로 (기본 모드는 통계 카드 안에서 따로 관리)
+  const [statRange, setStatRange] = useState<DateRange>(() => schoolYearRange());
+  const [statPickerOpen, setStatPickerOpen] = useState(false);
+  const [showTaxonomy, setShowTaxonomy] = useState(false);
   const [participantView, setParticipantView] = useState<'student' | 'adult'>('student');
   const [adultNameInput, setAdultNameInput] = useState('');
   const [editParticipants, setEditParticipants] = useState(false);
@@ -165,6 +172,10 @@ const CouncilPage: React.FC = () => {
     },
   });
 
+  // 컬러 모드: ↑↓로 줄을 옮기고 Enter로 오른쪽에 띄운다 (다른 컬러 목록과 같다)
+  const cursorId = useListKeys(filtered.map(r => r.id), selected.id, id => { const r = filtered.find(x => x.id === id); if (r) openEdit(r); },
+    { enabled: isBright && !modalCouncil && !showCategoryModal && !confirmAction, pageSize: PAGE_SIZE, onPage: setListPage });
+
   const handleFiles = async (fileList: FileList | null) => {
     if (!fileList) return;
     const added: ProgramFile[] = [];
@@ -251,7 +262,11 @@ const CouncilPage: React.FC = () => {
   return (
     <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
       <PageTitle title="교내·외 협의회 등" breadcrumb={['통계·조회', '교내·외 협의회 등']} actions={
-        <ActionButton variant="primary" onClick={() => openModal(blankCouncil(), true)}><Plus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />회의록 추가</ActionButton>
+        <>
+          {isBright && !showTaxonomy && <RangePicker light ymFirst dateRange={statRange} onChange={setStatRange} open={statPickerOpen} onToggle={() => setStatPickerOpen(o => !o)} />}
+          {isBright && <ActionButton variant="secondary" onClick={() => setShowTaxonomy(v => !v)}>{showTaxonomy ? '통계 보기' : '소분류 관리'}</ActionButton>}
+          <ActionButton variant="primary" onClick={() => openModal(blankCouncil(), true)}><Plus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />회의록 추가</ActionButton>
+        </>
       } />
 
       <NetworkStatusCard
@@ -259,6 +274,7 @@ const CouncilPage: React.FC = () => {
         onSubCategoryAdded={entry => setSubCategories(prev => [...prev, entry])}
         onSubCategoryRemoved={id => setSubCategories(prev => prev.filter(s => s.id !== id))}
         onSubCategoryUpdated={entry => setSubCategories(prev => prev.map(s => s.id === entry.id ? entry : s))}
+        bright={isBright ? { range: statRange, showTaxonomy } : undefined}
       />
 
       <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
@@ -269,6 +285,7 @@ const CouncilPage: React.FC = () => {
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <TitleMark icon={null} />
               <span style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: 'var(--text)' }}>회의 목록</span>
+              {isBright && <KeyHint />}
             </div>
             <div style={{ display: 'flex', gap: 5 }}>
               {(['', ...COUNCIL_MAJOR_OPTIONS] as const).map(m => {
@@ -330,7 +347,8 @@ const CouncilPage: React.FC = () => {
                     const globalNum = filtered.length - ((safePage - 1) * PAGE_SIZE + idx);
                     const majorColor = COUNCIL_MAJOR_COLORS[r.majorCategory];
                     return (
-                      <tr key={r.id} onClick={() => isBright ? openEdit(r) : openModal(r, false)} style={{ cursor: 'pointer', background: isBright && selected.id === r.id ? 'var(--row-selected, var(--primary-tint))' : undefined }}>
+                      <tr key={r.id} data-active={isBright && cursorId === r.id && selected.id !== r.id || undefined} onClick={() => isBright ? openEdit(r) : openModal(r, false)} style={{ cursor: 'pointer', background: isBright && selected.id === r.id ? 'var(--row-selected, var(--primary-tint))' : undefined,
+                        outline: isBright && cursorId === r.id && selected.id !== r.id ? '2px solid var(--primary)' : undefined, outlineOffset: -2 }}>
                         <td style={{ ...tdS, color: 'var(--text-muted)', ...small }}>{globalNum}</td>
                         <td style={{ ...tdS, ...small }}>{listDateFmt(r.date)}</td>
                         <td style={tdS}>

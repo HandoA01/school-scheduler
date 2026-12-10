@@ -21,6 +21,9 @@ import { SERVICE_CATEGORY_OPTIONS } from '../constants/resource';
 import { EMPTY_REGION_RESOURCE, periodIncludesMonth, type RegionResourceRecord } from '../constants/regionResource';
 import { auth } from '../firebase';
 import type { DateRange, UserProfile } from '../types';
+import { useTheme } from '../store/themeStore';
+import Select from '../components/ui/Select';
+import { StatTable, StatFilterRow, FilterBar, FilterBreak, SearchBox, Labeled, filterSelect } from './bright/common';
 
 interface Props {
   profile: UserProfile;
@@ -47,6 +50,10 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
   const [loading, setLoading] = useState(true);
   const [subCategoryOptions, setSubCategoryOptions] = useState<{ label: string; items: string[]; description?: string }[]>([]);
   const [trashOpen, setTrashOpen] = useState(false);
+  const isBright = useTheme(t => t.theme) === 'bright';
+  // 컬러 모드 검색은 체크박스 대신 드롭다운 하나씩 ('' = 전체)
+  const [catPick, setCatPick] = useState('');
+  const [guPick, setGuPick] = useState('');
 
   useEffect(() => {
     if (!province || !region) { setLoading(false); return; }
@@ -105,8 +112,10 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
     // 대분류가 없거나 현행 선택지에 없는 구 카테고리명은 필터와 무관하게 항상 보여준다
     if (r.majorCategory && SERVICE_CATEGORY_OPTIONS.includes(r.majorCategory as never) && !majorCategoryFilter.has(r.majorCategory)) return false;
     if (r.districtGu && excludedDistricts.has(r.districtGu)) return false;
-    if (orgQuery.trim() && !r.orgName.includes(orgQuery.trim())) return false;
-    if (authorQuery.trim() && !r.createdBy.includes(authorQuery.trim())) return false;
+    if (catPick && r.majorCategory !== catPick) return false;
+    if (guPick && r.districtGu !== guPick) return false;
+    if (orgQuery.trim() && !(r.orgName || '').includes(orgQuery.trim())) return false;
+    if (authorQuery.trim() && !(r.createdBy || '').includes(authorQuery.trim())) return false;
     if (dateRange) {
       const d = new Date(r.createdAt);
       const from = new Date(dateRange.startYear, dateRange.startMonth - 1, dateRange.startDay, 0, 0, 0);
@@ -116,7 +125,7 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
     return true;
   // Firestore는 무작위 문서 ID 순으로 돌려줘서 새 행이 중간에 끼었다. 등록일(ISO) 최신순으로 새 행을 맨 위에 둔다
   }).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || '')),
-  [active, majorCategoryFilter, excludedDistricts, orgQuery, authorQuery, dateRange]);
+  [active, majorCategoryFilter, excludedDistricts, catPick, guPick, orgQuery, authorQuery, dateRange]);
 
   // 상단 통계 (연도 기준)
   const now = new Date();
@@ -167,7 +176,7 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
     return next;
   });
   // 기관명·사업명이 둘 다 비어 있으면(사실상 빈 행) 휴지통을 거치지 않고 바로 완전 삭제.
-  const isBlankRow = (r?: RegionResourceRecord) => !!r && !r.orgName.trim() && !r.projectName.trim();
+  const isBlankRow = (r?: RegionResourceRecord) => !!r && !(r.orgName || '').trim() && !(r.projectName || '').trim();
 
   const deleteSelected = async () => {
     await Promise.all([...selectedForDelete].map(id => {
@@ -211,6 +220,29 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
         </ActionButton></span>
       } />
 
+      {isBright ? (
+        <div style={{ marginBottom: 12 }}>
+          <StatFilterRow stats={<StatTable items={[
+            { label: '전체 자원', value: `${active.length}건`, tint: { cat: 'counsel' } },
+            { label: '이번달 신규', value: `${stats.newThisMonth}건`, tint: { cat: 'resource' } },
+            { label: '이번달 이용가능', value: `${stats.availableThisMonth}건`, tint: { cat: 'program' } },
+            { label: '다음달 이용가능', value: `${stats.availableNextMonth}건`, tint: { cat: 'council' } },
+          ]} />}>
+            <FilterBar>
+              <SearchBox value={orgQuery} onChange={setOrgQuery} placeholder="기관명 검색" width={220} />
+              <SearchBox value={authorQuery} onChange={setAuthorQuery} placeholder="입력자" width={140} />
+              <FilterBreak />
+              <Labeled label="구분"><Select value={catPick} onChange={setCatPick} style={filterSelect} options={[{ value: '', label: '전체' }, ...SERVICE_CATEGORY_OPTIONS.map(c => ({ value: c as string, label: c }))]} /></Labeled>
+              <Labeled label="소재지"><Select value={guPick} onChange={setGuPick} style={filterSelect} options={[{ value: '', label: '전체' }, ...districts.map(g => ({ value: g, label: g }))]} /></Labeled>
+              <Labeled label="기록일">
+                <RangePicker light align="left" dateRange={rangeForPicker}
+                  onChange={setDateRange} open={datePickerOpen} onToggle={() => setDatePickerOpen(o => !o)} />
+                {dateRange && <ActionButton variant="secondary" onClick={() => setDateRange(null)}>전체</ActionButton>}
+              </Labeled>
+            </FilterBar>
+          </StatFilterRow>
+        </div>
+      ) : (
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.3fr', gap: 16, marginBottom: 16, alignItems: 'stretch' }}>
         {/* 왼쪽: 연도별 통계 */}
         <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)', padding: '12px 14px 16px' }}>
@@ -275,6 +307,7 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
           </div>
         </SectionCard>
       </div>
+      )}
 
       {loading ? (
         <div style={{ textAlign: 'center', color: 'var(--text-muted)', fontSize: 15, padding: '40px 0' }}>불러오는 중...</div>
@@ -292,6 +325,7 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
           onCancelDeleteMode={cancelDeleteMode}
           onToggleSelectForDelete={toggleSelectForDelete}
           onConfirmDelete={() => setConfirmDeleteOpen(true)}
+          bright={isBright}
         />
       )}
       <ConfirmDialog open={confirmDeleteOpen} title="지역 공유자원"

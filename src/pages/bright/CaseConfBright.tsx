@@ -7,11 +7,11 @@ import type { CaseConferenceRecord, Student } from '../../types';
 import PageTitle from '../../components/ui/PageTitle';
 import ActionButton from '../../components/ui/ActionButton';
 import Select from '../../components/ui/Select';
-import { Table, Th, Td, Tr, EmptyRow, Pager, thStyle, tdStyle } from '../../components/ui/Table';
+import { Table, Th, Td, Tr, EmptyRow, Pager } from '../../components/ui/Table';
 import { AddCaseConfModal } from '../CaseConferencePage';
 import {
-  FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox,
-  EmptyDetail, Pill, card, filterSelect, fmtDate, ymdOf, schoolYearOfDate, MONTH_OPTIONS, type Tint, useListKeys,
+  FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox, Section, Rows,
+  EmptyDetail, Pill, card, GroupTiles, filterSelect, fmtDate, ymdOf, schoolYearOfDate, MONTH_OPTIONS, type Tint, useListKeys,
 } from './common';
 
 // 컬러 디자인 사례 협의회 (#511): 위쪽 학년도 사례회의 현황표 + 왼쪽 회의 목록 + 오른쪽 고른 회의 내용.
@@ -21,7 +21,6 @@ import {
 type Kind = '교내 사례회의' | '통합 사례회의' | '슈퍼비전';
 const KINDS: Kind[] = ['교내 사례회의', '통합 사례회의', '슈퍼비전'];
 const KIND_TINT: Record<Kind, Tint> = { '교내 사례회의': { tone: 'success' }, '통합 사례회의': { tone: 'info' }, '슈퍼비전': { cat: 'caseconf' } };
-const KIND_FG: Record<Kind, string> = { '교내 사례회의': 'var(--tone-success-fg)', '통합 사례회의': 'var(--tone-info-fg)', '슈퍼비전': 'var(--cat-caseconf-fg)' };
 const PAGE_SIZE = 15;
 
 export default function CaseConfBright() {
@@ -91,8 +90,16 @@ export default function CaseConfBright() {
         <PageTitle title="사례 협의회" breadcrumb={['통계·조회', '사례 협의회']}
           actions={<ActionButton variant="primary" onClick={() => setAdding(true)}><Plus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />사례회의 추가</ActionButton>} />
 
-        {/* 조건 + 학년도 현황표 (기존 화면의 현황표를 그대로: 사례회의 교내·통합 / 슈퍼비전) */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(360px, 460px)', gap: 12 }}>
+        {/* 학년도 현황표(기존 화면의 현황표 그대로: 사례회의 교내·통합 / 슈퍼비전, 기간 필터의 학년도 기준) + 조건 */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(360px, 460px) minmax(0, 1fr)', gap: 12 }}>
+          <div style={{ ...card, padding: 'var(--sp-10) var(--sp-12)' }}>
+            <GroupTiles groups={[
+              { title: '사례회의', bg: 'var(--cat-counsel-bg)', fg: 'var(--cat-counsel-fg)', cells: [
+                { label: '교내 사례회의', value: `${count('교내 사례회의')}건` }, { label: '통합 사례회의', value: `${count('통합 사례회의')}건` }] },
+              { title: '슈퍼비전', bg: 'var(--cat-caseconf-bg)', fg: 'var(--cat-caseconf-fg)', cells: [
+                { label: '학생 및 사업운영 자문', value: `${count('슈퍼비전')}건` }] },
+            ]} />
+          </div>
           <FilterBar>
             <SearchBox value={topicQ} onChange={setTopicQ} placeholder="회의명 검색" width={240} />
             <SearchBox value={studentQ} onChange={setStudentQ} placeholder="학생 이름" width={160} />
@@ -100,18 +107,6 @@ export default function CaseConfBright() {
             <Labeled label="분류"><Select value={kind} onChange={v => setKind(v as '' | Kind)} style={filterSelect} options={[{ value: '', label: '전체' }, ...KINDS.map(k => ({ value: k as string, label: k }))]} /></Labeled>
             <Labeled label="월"><Select value={month} onChange={setMonth} style={filterSelect} options={[{ value: '', label: '전체' }, ...MONTH_OPTIONS.map(m => ({ value: String(m), label: `${m}월` }))]} /></Labeled>
           </FilterBar>
-          <div style={{ ...card, padding: 'var(--sp-10) var(--sp-12)' }}>
-            <div style={{ fontSize: 'var(--fs-11)', fontWeight: 700, color: 'var(--gray-700)', marginBottom: 'var(--sp-6)' }}>{year ? `${year}학년도` : '전체'} 사례회의 현황</div>
-            <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
-              <thead>
-                <tr><th style={statTh} colSpan={2}>사례회의</th><th style={statTh}>슈퍼비전</th></tr>
-                <tr>{['교내 사례회의', '통합 사례회의', '학생 및 사업운영 자문'].map(h => <th key={h} style={statTh}>{h}</th>)}</tr>
-              </thead>
-              <tbody>
-                <tr>{KINDS.map(k => <td key={k} style={{ ...tdStyle, border: '1px solid var(--border)', fontSize: 'var(--fs-13)', fontWeight: 700, color: KIND_FG[k] }}>{count(k)}건</td>)}</tr>
-              </tbody>
-            </table>
-          </div>
         </div>
 
         <ListDetail
@@ -149,20 +144,24 @@ export default function CaseConfBright() {
                 {selected.location && <Pill big tint={{ tone: 'neutral' }}>{selected.location}</Pill>}
                 {people > 0 && <Pill big tint={{ cat: 'council' }}>참여 {people}명</Pill>}
               </>} />
-            <DetailRow label={meeting ? '회의명' : '주제'}>{selected.topic}</DetailRow>
-            <DetailRow label="참여">
-              {people > 0 && <span style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-4)' }}>
-                {selected.participantAdults.map(a => <Pill key={a} tint={{ tone: 'neutral' }}>{a}</Pill>)}
-                {selected.participantStudentIds.map(id => studentOf(id)).filter(Boolean).map(s => <Pill key={s!.id} tint={{ tone: 'info' }}>학생 {s!.name}</Pill>)}
-              </span>}
-            </DetailRow>
-            {meeting ? <>
-              <DetailRow label="관련 기관">{selected.extra2}</DetailRow>
-              <DetailRow label="관련 공문">{selected.extra1}</DetailRow>
-            </> : <>
-              <DetailRow label="수퍼바이저">{selected.extra1}</DetailRow>
-              <DetailRow label="진행시간">{selected.extra2}</DetailRow>
-            </>}
+            <Section title="회의 정보" icon={<Users size={14} />}>
+              <Rows>
+              <DetailRow label={meeting ? '회의명' : '주제'}>{selected.topic}</DetailRow>
+              <DetailRow label="참여">
+                {people > 0 && <span style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-4)' }}>
+                  {selected.participantAdults.map(a => <Pill key={a} tint={{ tone: 'neutral' }}>{a}</Pill>)}
+                  {selected.participantStudentIds.map(id => studentOf(id)).filter(Boolean).map(s => <Pill key={s!.id} tint={{ tone: 'info' }}>학생 {s!.name}</Pill>)}
+                </span>}
+              </DetailRow>
+              {meeting ? <>
+                <DetailRow label="관련 기관">{selected.extra2}</DetailRow>
+                <DetailRow label="관련 공문">{selected.extra1}</DetailRow>
+              </> : <>
+                <DetailRow label="수퍼바이저">{selected.extra1}</DetailRow>
+                <DetailRow label="진행시간">{selected.extra2}</DetailRow>
+              </>}
+              </Rows>
+            </Section>
             <TextBox grow title={meeting ? '협의 내용' : '주요 내용'}>{selected.content || <span style={{ color: 'var(--text-muted)' }}>적힌 내용이 없습니다.</span>}</TextBox>
             {selected.result && <TextBox title={meeting ? '회의 결과' : '업무 적용'} tint={{ tone: 'success' }}>{selected.result}</TextBox>}
             {selected.note && <TextBox title="비고">{selected.note}</TextBox>}
@@ -175,4 +174,3 @@ export default function CaseConfBright() {
   );
 }
 
-const statTh: React.CSSProperties = { ...thStyle, padding: 'var(--sp-4) var(--sp-6)', border: '1px solid var(--border)', fontSize: 'var(--fs-10)' };

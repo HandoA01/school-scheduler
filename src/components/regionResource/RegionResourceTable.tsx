@@ -3,12 +3,15 @@ import { TitleBar } from '../ui/TitleMark';
 import ActionButton from '../ui/ActionButton';
 import RegionResourceCategoryModal from './RegionResourceCategoryModal';
 import { isRecentlyChanged, type RegionResourceRecord } from '../../constants/regionResource';
+import { thStyle, tdStyle } from '../ui/Table';
+import Badge from '../ui/Badge';
+import { SERVICE_CATEGORY_CAT } from '../../constants/resource';
 
-const th: React.CSSProperties = {
+const thBase: React.CSSProperties = {
   padding: '6px 8px', background: 'var(--surface-th)', border: '1px solid var(--border)',
   fontSize: 10, color: 'var(--text-muted)', fontWeight: 700, textAlign: 'center', whiteSpace: 'pre-line',
 };
-const td: React.CSSProperties = {
+const tdBase: React.CSSProperties = {
   border: '1px solid var(--border)', fontSize: 10, textAlign: 'center', color: 'var(--text)', padding: '0 6px',
 };
 const ROW_H = 42;
@@ -53,12 +56,17 @@ interface Props {
   onCancelDeleteMode: () => void;
   onToggleSelectForDelete: (id: string) => void;
   onConfirmDelete: () => void;
+  bright?: boolean; // 컬러 모드: 공용 목록 표(ui/Table) 모양, 글자 조금 크게
 }
 
 const RegionResourceTable: React.FC<Props> = ({
   rows, subCategoryOptions, editMode, onToggleEdit, onCellChange, onAddRow,
-  deleteMode, selectedForDelete, onStartDeleteMode, onCancelDeleteMode, onToggleSelectForDelete, onConfirmDelete,
+  deleteMode, selectedForDelete, onStartDeleteMode, onCancelDeleteMode, onToggleSelectForDelete, onConfirmDelete, bright,
 }) => {
+  const th = bright ? { ...thStyle, whiteSpace: 'pre-line' as const } : thBase;
+  const td = bright ? { ...tdStyle, padding: '0 var(--sp-6)' } : tdBase;
+  const fsMain = bright ? 'var(--fs-11)' : 10;
+  const fsSub = bright ? 'var(--fs-10)' : 9;
   const [catModalRow, setCatModalRow] = useState<string | null>(null);
   const modalRow = rows.find(r => r.id === catModalRow);
 
@@ -66,7 +74,9 @@ const RegionResourceTable: React.FC<Props> = ({
     <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)', padding: '12px 14px 16px', overflowX: 'auto' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <TitleBar>대상 학생 및 연계내용</TitleBar>
+          {bright
+            ? <span style={{ fontSize: 'var(--fs-11)', color: 'var(--text)' }}>총 <b style={{ color: 'var(--primary)' }}>{rows.length}</b>건</span>
+            : <TitleBar>대상 학생 및 연계내용</TitleBar>}
         </div>
         <div data-tour="region-pool-actions" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           {editMode ? (
@@ -150,7 +160,7 @@ const RegionResourceTable: React.FC<Props> = ({
                   </td>
                 ) : (
                   <>
-                    <td style={td}><div style={cellBox}>{row.majorCategory}</div></td>
+                    <td style={td}><div style={cellBox}>{bright && row.majorCategory ? <Badge cat={SERVICE_CATEGORY_CAT[row.majorCategory]}>{row.majorCategory}</Badge> : row.majorCategory}</div></td>
                     <td style={td}><div style={cellBox}>{row.subCategory}</div></td>
                   </>
                 )}
@@ -163,8 +173,8 @@ const RegionResourceTable: React.FC<Props> = ({
                     </div>
                   ) : (
                     <div style={{ height: ROW_H, display: 'flex', flexDirection: 'column', justifyContent: 'center', overflow: 'hidden', padding: '0 4px' }}>
-                      <span style={{ fontSize: 9, color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={row.orgName}>{row.orgName}</span>
-                      <span style={{ fontSize: 10, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={row.projectName}>{row.projectName}</span>
+                      <span style={{ fontSize: fsSub, color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={row.orgName}>{row.orgName}</span>
+                      <span style={{ fontSize: fsMain, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={row.projectName}>{row.projectName}</span>
                     </div>
                   )}
                 </td>
@@ -201,8 +211,8 @@ const RegionResourceTable: React.FC<Props> = ({
                     </div>
                   ) : (
                     <div style={{ height: ROW_H, display: 'flex', flexDirection: 'column', justifyContent: 'center', overflow: 'hidden' }}>
-                      <span style={{ fontSize: 9, color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.managerName}</span>
-                      <span style={{ fontSize: 9.5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.managerContact}</span>
+                      <span style={{ fontSize: fsSub, color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.managerName}</span>
+                      <span style={{ fontSize: fsSub, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.managerContact}</span>
                     </div>
                   )}
                 </td>
@@ -210,8 +220,8 @@ const RegionResourceTable: React.FC<Props> = ({
                 {([[row.createdAt, row.createdBy], [row.updatedAt, row.updatedBy]] as const).map(([at, by], k) => (
                   <td key={k} style={td}>
                     <div style={{ height: ROW_H, display: 'flex', flexDirection: 'column', justifyContent: 'center', overflow: 'hidden' }}>
-                      <span style={{ fontSize: 10 }}>{at.slice(0, 10)}</span>
-                      <span style={{ fontSize: 9, color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{by}</span>
+                      <span style={{ fontSize: fsMain }}>{(at || '').slice(2, 10)}</span>
+                      <span style={{ fontSize: fsSub, color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{by}</span>
                     </div>
                   </td>
                 ))}
@@ -219,7 +229,7 @@ const RegionResourceTable: React.FC<Props> = ({
             );
           })}
           {Array.from({ length: Math.max(0, MIN_VISIBLE_ROWS - rows.length) }, (_, i) => (
-            <tr key={`placeholder-${i}`} style={{ height: ROW_H, background: '#FAFBFC' }}>
+            <tr key={`placeholder-${i}`} style={{ height: ROW_H, background: bright ? undefined : 'var(--surface-2)' }}>
               {Array.from({ length: deleteMode ? 12 : 11 }, (_, ci) => <td key={ci} style={td} />)}
             </tr>
           ))}

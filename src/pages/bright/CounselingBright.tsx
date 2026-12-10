@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { FileText, Pencil, Plus } from 'lucide-react';
+import { FileText, Pencil, Plus, User, TrendingUp } from 'lucide-react';
 import { auth } from '../../firebase';
 import { readData } from '../../lib/storage';
 import type { CounselingRecord, Student } from '../../types';
@@ -10,8 +10,9 @@ import ActionButton from '../../components/ui/ActionButton';
 import Select from '../../components/ui/Select';
 import { Table, Th, Td, Tr, EmptyRow, Pager } from '../../components/ui/Table';
 import AddCounselingModal from '../../components/student/AddCounselingModal';
+import CounselingFlow, { sessionMap } from '../../components/student/CounselingFlow';
 import {
-  SummaryChips, FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox,
+  StatTable, StatFilterRow, FilterBar, FilterBreak, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, Section, Rows, BodyText, Muted,
   EmptyDetail, Pill, filterSelect, fmtDate, ymdOf, schoolYearOfDate, MONTH_OPTIONS, type Tint, useListKeys,
 } from './common';
 
@@ -27,19 +28,6 @@ const TYPE_TINT = (t: string): Tint =>
   : t === '정보제공' ? { cat: 'council' } : t === '프로그램 안내' ? { tone: 'neutral' } : { cat: 'program' };
 const typeLabel = (r: CounselingRecord) => r.counselingType.replace('[사례관리]', '사례관리 ');
 const timeOf = (r: CounselingRecord) => r.period || [r.timeFrom, r.timeTo].filter(Boolean).join('~');
-
-// 회기: 학생(본인·보호자) 상담만 같은 학생끼리 날짜순으로 센다.
-// ponytail: 기존 상담일지(CounselingPage)의 동명이인 구분(과거 학년 번호까지 비교)은 빼고 이름+학년+반으로만 묶음. 어긋나면 그쪽 로직을 lib로 옮겨 같이 쓸 것
-const sessionMap = (records: CounselingRecord[]) => {
-  const isStudent = (r: CounselingRecord) => r.relations.length === 0 || r.relations.some(x => x === '학생본인' || x === '보호자');
-  const groups: Record<string, CounselingRecord[]> = {};
-  records.forEach(r => { if (isStudent(r) && r.studentName) (groups[`${r.studentName}|${r.grade}|${r.classNum}`] ??= []).push(r); });
-  const map: Record<string, number> = {};
-  Object.values(groups).forEach(list => [...list]
-    .sort((a, b) => a.date.localeCompare(b.date) || (a.timeFrom || '').localeCompare(b.timeFrom || ''))
-    .forEach((r, i) => { map[r.id] = i + 1; }));
-  return map;
-};
 
 export default function CounselingBright() {
   const [records, setRecords] = useState<CounselingRecord[]>([]);
@@ -99,22 +87,24 @@ export default function CounselingBright() {
     <div>
       <div style={{ padding: '24px 28px' }}>
         <PageTitle title="상담일지" breadcrumb={['학생관리', '상담일지']}
-          extra={<SummaryChips items={[
+          actions={<ActionButton variant="primary" onClick={() => setModal({})}><Plus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />상담 등록</ActionButton>} />
+
+        <StatFilterRow stats={<StatTable items={[
             { label: '총 상담', value: `${filtered.length}건`, tint: { cat: 'counsel' } },
             { label: '상담 인원', value: `${new Set(filtered.map(r => r.studentName).filter(Boolean)).size}명`, tint: { cat: 'program' } },
             { label: '이번 달', value: `${thisMonth}건`, tint: { cat: 'council' } },
             { label: '사례관리 상담', value: `${filtered.filter(r => r.counselingType.startsWith('[사례관리]')).length}건`, tint: { cat: 'caseconf' } },
-          ]} />}
-          actions={<ActionButton variant="primary" onClick={() => setModal({})}><Plus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />상담 등록</ActionButton>} />
-
-        <FilterBar>
-          <SearchBox value={query} onChange={setQuery} placeholder="학생 이름 또는 상담 내용 검색" />
-          <Labeled label="기간"><Select value={year} onChange={setYear} style={filterSelect} options={[{ value: '', label: '전체' }, ...years.map(y => ({ value: String(y), label: `${y}학년도` }))]} /></Labeled>
-          <Labeled label="월"><Select value={month} onChange={setMonth} style={filterSelect} options={[{ value: '', label: '전체' }, ...MONTH_OPTIONS.map(m => ({ value: String(m), label: `${m}월` }))]} /></Labeled>
-          <Labeled label="대상"><Select value={relation} onChange={setRelation} style={filterSelect} options={[{ value: '', label: '전체' }, ...RELATION_OPTIONS.map(o => ({ value: o.key, label: o.key }))]} /></Labeled>
-          <Labeled label="상담유형"><Select value={type} onChange={setType} style={filterSelect} options={[{ value: '', label: '전체' }, ...COUNSELING_TYPE_OPTIONS.map(t => ({ value: t, label: t }))]} /></Labeled>
-          <Labeled label="재학상태"><Select value={enroll} onChange={setEnroll} style={filterSelect} options={[{ value: 'enrolled' as const, label: '재학' }, { value: 'transfer' as const, label: '전학' }, { value: 'all' as const, label: '전체' }]} /></Labeled>
-        </FilterBar>
+          ]} />}>
+          <FilterBar>
+            <SearchBox value={query} onChange={setQuery} placeholder="학생 이름 또는 상담 내용 검색" />
+            <Labeled label="기간"><Select value={year} onChange={setYear} style={filterSelect} options={[{ value: '', label: '전체' }, ...years.map(y => ({ value: String(y), label: `${y}학년도` }))]} /></Labeled>
+            <Labeled label="월"><Select value={month} onChange={setMonth} style={filterSelect} options={[{ value: '', label: '전체' }, ...MONTH_OPTIONS.map(m => ({ value: String(m), label: `${m}월` }))]} /></Labeled>
+            <FilterBreak />
+            <Labeled label="대상"><Select value={relation} onChange={setRelation} style={filterSelect} options={[{ value: '', label: '전체' }, ...RELATION_OPTIONS.map(o => ({ value: o.key, label: o.key }))]} /></Labeled>
+            <Labeled label="상담유형"><Select value={type} onChange={setType} style={filterSelect} options={[{ value: '', label: '전체' }, ...COUNSELING_TYPE_OPTIONS.map(t => ({ value: t, label: t }))]} /></Labeled>
+            <Labeled label="재학상태"><Select value={enroll} onChange={setEnroll} style={filterSelect} options={[{ value: 'enrolled' as const, label: '재학' }, { value: 'transfer' as const, label: '전학' }, { value: 'all' as const, label: '전체' }]} /></Labeled>
+          </FilterBar>
+        </StatFilterRow>
 
         <ListDetail
           list={<>
@@ -140,21 +130,31 @@ export default function CounselingBright() {
           </>}
           detail={selected ? <>
             <DetailHero icon={<FileText {...heroIcon} />}
-              title={`${selected.studentName || '상담'} 상담${sessions[selected.id] ? ` · ${sessions[selected.id]}회기` : ''}`}
+              title={`${selected.studentName || '상담'} 상담`}
               date={fmtDate(selected.date)}
               badges={<>
+                {sessions[selected.id] && <Pill big tint={{ tone: 'neutral' }}>{sessions[selected.id]}회기</Pill>}
                 {selected.relations.map(x => <Pill big key={x} tint={REL_TINT[x] ?? { tone: 'neutral' }}>{x}</Pill>)}
                 {selected.counselingType && <Pill big tint={TYPE_TINT(selected.counselingType)}>{typeLabel(selected)}</Pill>}
-                {selected.method && <Pill big tint={{ tone: 'neutral' }}>{selected.method}</Pill>}
-                {timeOf(selected) && <Pill big tint={{ tone: 'neutral' }}>{timeOf(selected)}</Pill>}
               </>}
               action={<ActionButton variant="secondary" onClick={() => setModal({ editing: selected })}><Pencil size={12} style={{ marginRight: 4, verticalAlign: -2 }} />수정</ActionButton>} />
-            <DetailRow label="학생">{selected.studentName ? `${selected.studentName}${selected.grade ? ` (${selected.grade}학년 ${selected.classNum}반${selected.number ? ` ${selected.number}번` : ''})` : ''}` : ''}</DetailRow>
-            <DetailRow label="일시">{[fmtDate(selected.date), selected.period, [selected.timeFrom, selected.timeTo].filter(Boolean).join('~'), selected.method].filter(Boolean).join(' · ')}</DetailRow>
-            {selected.targetDetail && <DetailRow label="대상 상세">{selected.targetDetail}</DetailRow>}
-            {selected.typeDetail && <DetailRow label="구분 내용">{selected.typeDetail}</DetailRow>}
-            <TextBox grow>{selected.content || <span style={{ color: 'var(--text-muted)' }}>상담 내용이 없습니다.</span>}</TextBox>
-            {selected.note && <TextBox title="비고">{selected.note}</TextBox>}
+            <Section title="상담 정보" icon={<User size={14} />}>
+              <Rows cols={2}>
+                <DetailRow label="학생">{selected.studentName ? `${selected.studentName}${selected.grade ? ` (${selected.grade}학년 ${selected.classNum}반${selected.number ? ` ${selected.number}번` : ''})` : ''}` : ''}</DetailRow>
+                <DetailRow label="일시">{[fmtDate(selected.date), selected.period, [selected.timeFrom, selected.timeTo].filter(Boolean).join('~')].filter(Boolean).join(' · ')}</DetailRow>
+                <DetailRow label="상담방법">{selected.method}</DetailRow>
+                {selected.targetDetail && <DetailRow label="대상 상세">{selected.targetDetail}</DetailRow>}
+                {selected.typeDetail && <DetailRow label="구분 내용">{selected.typeDetail}</DetailRow>}
+              </Rows>
+            </Section>
+            <Section title="상담 내용" icon={<FileText size={14} />} grow>
+              <BodyText>{selected.content || <Muted>상담 내용이 없습니다.</Muted>}</BodyText>
+            </Section>
+            {selected.note && <Section title="비고"><BodyText>{selected.note}</BodyText></Section>}
+            <Section title="상담 흐름" icon={<TrendingUp size={14} />}>
+              <CounselingFlow sessions={sessions} currentId={selected.id} onPick={r => setSelectedId(r.id)}
+                records={records.filter(r => r.studentName === selected.studentName && r.grade === selected.grade && r.classNum === selected.classNum)} />
+            </Section>
           </> : <EmptyDetail text="상담 기록을 고르면 내용이 여기에 보여요." />}
         />
       </div>
