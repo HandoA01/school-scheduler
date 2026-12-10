@@ -3,7 +3,7 @@ import TitleMark from '../../components/ui/TitleMark';
 import { MAJOR_TONE } from './common';
 import Badge from '../../components/ui/Badge';
 import {
-  FileText, Info, MessageSquare, Paperclip, Upload,
+  FileText, MessageSquare, Paperclip, Upload,
   Calendar, MapPin, Users, ChevronDown,
 } from 'lucide-react';
 import CalendarPicker from '../../components/ui/CalendarPicker';
@@ -68,13 +68,8 @@ const CouncilFormCard: React.FC<CouncilFormCardProps> = ({
       {actions && <div style={{ marginLeft: 'auto', display: 'flex', gap: 6, flexShrink: 0 }}>{actions}</div>}
     </div>
 
-    {/* 기본정보 섹션 */}
-    <div style={{ background: '#f7f9ff', border: '1px solid var(--border)', borderRadius: 10, padding: '12px 14px', marginBottom: 12 }}>
-      <div style={sectionHeaderS}>
-        <TitleMark icon={<Info size={14} color="var(--text-muted)" />} />
-        <span style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: 'var(--text)' }}>기본정보</span>
-      </div>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+    {/* 회의일자·회의장소: 따로 상자 없이 바로 위에, 그 아래 회의명 */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 12 }}>
         {/* 회의일자 */}
         <div>
           <label style={labelS}>회의일자 <span style={{ color: 'var(--danger)' }}>*</span></label>
@@ -94,7 +89,6 @@ const CouncilFormCard: React.FC<CouncilFormCardProps> = ({
           </div>
         </div>
       </div>
-    </div>
 
     {/* 회의명 */}
     <div style={{ marginBottom: 12 }}>
