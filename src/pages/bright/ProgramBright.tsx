@@ -231,7 +231,13 @@ export default function ProgramBright() {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>
               <Summary title="예산" icon={<Wallet size={14} />} cat="resource" onMore={() => openDetail('budget')}>
                 {num(selected.budget) ? <>
-                  <Bar pct={execRate(selected)} tint="var(--cat-resource-chart)" />
+                  {/* 상자 폭만큼 긴 막대 + 오른쪽 % */}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <div style={{ flex: 1, height: 6, borderRadius: 'var(--r-20)', background: 'var(--surface)', overflow: 'hidden' }}>
+                      <div style={{ height: '100%', width: `${Math.min(execRate(selected) ?? 0, 100)}%`, background: 'var(--cat-resource-chart)', borderRadius: 'var(--r-20)' }} />
+                    </div>
+                    <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--cat-resource-fg)' }}>{execRate(selected)}%</span>
+                  </div>
                   <div style={lineS}>{spentOf(selected).toLocaleString()}원 집행 <span style={{ color: 'var(--text-muted)' }}>/ {num(selected.budget).toLocaleString()}원</span></div>
                 </> : <div style={{ ...lineS, color: 'var(--text-muted)' }}>예산이 없어요</div>}
               </Summary>
