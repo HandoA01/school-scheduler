@@ -141,7 +141,7 @@ const HomeVisitPage: React.FC<Props> = ({ openRecordId, onOpened }) => {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
 
           {/* 1. 상담내역 */}
-          <SectionCard title="상담내역">
+          <SectionCard title="가정방문 현황">
             <div style={{ display: 'flex', gap: 12 }}>
               <StatCard label="총 가정방문 건수" value={totalCount} unit="건" icon={<BarChart3 size={28} color="#fff" />} />
               <StatCard label="이번달 가정방문 건수" value={monthCount} unit="건" icon={<Users size={28} color="#fff" />} />

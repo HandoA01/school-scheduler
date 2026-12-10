@@ -1,0 +1,585 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { ChevronLeft, ChevronRight, Plus, Trash2, Building2, Search } from 'lucide-react';
+import PageTitle from '../components/ui/PageTitle';
+import ActionButton from '../components/ui/ActionButton';
+import Modal from '../components/ui/Modal';
+import ConfirmDialog from '../components/ui/ConfirmDialog';
+import { readData, writeData } from '../lib/storage';
+import { auth } from '../firebase';
+import type { UserProfile } from '../types';
+import type { ResourceRecord } from '../constants/resource';
+import childCentersRaw from '../data/childCenters.json';
+import youthCentersRaw from '../data/youthCounselingCenters.json';
+
+// ─── Types ───────────────────────────────────────────────────────────────────
+
+interface Institution {
+  id: string;
+  name: string;
+  type: string;
+  sido: string;
+  sigungu: string;
+  address: string;
+  phone: string;
+  homepage?: string;
+  representative?: string;
+  note?: string;
+  source: 'public' | 'personal';
+}
+
+interface PersonalInstitution {
+  id: string; userId: string;
+  name: string; type: string; sido: string; sigungu: string;
+  address: string; phone: string;
+  homepage?: string; representative?: string; note?: string;
+  createdAt: string;
+}
+
+interface InstitutionContact {
+  id: string; userId: string; institutionId: string;
+  name: string; role: string; phone: string;
+  email?: string; note?: string; createdAt: string;
+}
+
+// ─── Static public data ───────────────────────────────────────────────────────
+
+const PUBLIC_INSTITUTIONS: Institution[] = [
+  ...(childCentersRaw as any).records.map((r: any) => ({
+    id: `child:${r['센터명']}`,
+    name: r['센터명'] ?? '', type: '지역아동센터',
+    sido: r['시도명'] ?? '', sigungu: r['시군구명'] ?? '',
+    address: r['소재지도로명주소'] ?? '', phone: r['전화번호'] ?? '',
+    representative: r['대표자명'] || undefined, source: 'public' as const,
+  })),
+  ...(youthCentersRaw as any).records.map((r: any) => ({
+    id: `youth:${r['센터명']}`,
+    name: r['센터명'] ?? '', type: '청소년상담복지센터',
+    sido: r['시도'] ?? '', sigungu: r['시군구'] ?? '',
+    address: `${r['주소1'] ?? ''} ${r['주소2'] ?? ''}`.trim(),
+    phone: r['대표전화번호'] ?? '',
+    homepage: r['홈페이지'] || undefined, source: 'public' as const,
+  })),
+];
+
+const ALL_TYPES = ['지역아동센터', '청소년상담복지센터', '개인추가'];
+const PAGE_SIZE = 15;
+
+// ─── Helpers ─────────────────────────────────────────────────────────────────
+
+const EMPTY_INST    = () => ({ name: '', type: '사회복지관', sido: '', sigungu: '', address: '', phone: '', homepage: '', representative: '', note: '' });
+const EMPTY_CONTACT = () => ({ name: '', role: '', phone: '', email: '', note: '' });
+
+const inp: React.CSSProperties = {
+  padding: '6px 10px', border: '1px solid var(--border)', borderRadius: 6,
+  fontSize: 13, background: 'var(--surface)', color: 'var(--text)', fontFamily: 'inherit', boxSizing: 'border-box' as const, width: '100%',
+};
+const th: React.CSSProperties = {
+  padding: '8px 12px', background: 'var(--surface-th)', border: '1px solid var(--border)',
+  fontSize: 11, color: 'var(--text-muted)', fontWeight: 600, textAlign: 'left', whiteSpace: 'nowrap',
+};
+const td: React.CSSProperties = {
+  padding: '8px 12px', border: '1px solid var(--border)', fontSize: 12, color: 'var(--text)',
+};
+
+const TYPE_STYLE: Record<string, { color: string; bg: string }> = {
+  '지역아동센터':      { color: '#1565c0', bg: '#e3f2fd' },
+  '청소년상담복지센터': { color: '#2e7d32', bg: '#e8f5e9' },
+  '개인추가':          { color: '#795548', bg: '#efebe9' },
+};
+const typeStyle = (t: string) => TYPE_STYLE[t] ?? { color: '#546e7a', bg: '#eceff1' };
+
+const TypeBadge: React.FC<{ type: string }> = ({ type }) => {
+  const s = typeStyle(type);
+  return (
+    <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 10, whiteSpace: 'nowrap', color: s.color, background: s.bg }}>
+      {type}
+    </span>
+  );
+};
+
+const SectionHeader: React.FC<{ icon: React.ReactNode; title: React.ReactNode; action?: React.ReactNode }> = ({ icon, title, action }) => (
+  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+      <span style={{ color: 'var(--primary)' }}>{icon}</span>
+      <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>{title}</span>
+    </div>
+    {action}
+  </div>
+);
+
+// ─── Page ────────────────────────────────────────────────────────────────────
+
+const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
+  const uid = auth.currentUser?.uid ?? '';
+
+  const [personalInsts, setPersonalInsts]   = useState<PersonalInstitution[]>([]);
+  const [contacts, setContacts]             = useState<InstitutionContact[]>([]);
+  const [resources, setResources]           = useState<ResourceRecord[]>([]);
+  const [selectedId, setSelectedId]         = useState<string | null>(null);
+  const [page, setPage]                     = useState(1);
+
+  // filters
+  const [nameQuery, setNameQuery]   = useState('');
+  const [appliedQ, setAppliedQ]     = useState('');   // 실제 필터 적용값 (검색 버튼 누를 때)
+  const [typeFilter, setTypeFilter] = useState('');
+  const [sidoFilter, setSidoFilter] = useState('');
+
+  // modals
+  const [addInstOpen, setAddInstOpen]           = useState(false);
+  const [newInst, setNewInst]                   = useState(EMPTY_INST());
+  const [addContactOpen, setAddContactOpen]     = useState(false);
+  const [newContact, setNewContact]             = useState(EMPTY_CONTACT());
+  const [deleteContactId, setDeleteContactId]   = useState<string | null>(null);
+  const [deleteInstConfirm, setDeleteInstConfirm] = useState(false);
+
+  useEffect(() => {
+    if (!uid) return;
+    Promise.all([
+      readData<PersonalInstitution>('personalInstitutions.json'),
+      readData<InstitutionContact>('institutionContacts.json'),
+      readData<ResourceRecord & { userId: string }>('resources.json'),
+    ]).then(([insts, ctcts, res]) => {
+      setPersonalInsts(insts.filter(i => i.userId === uid));
+      setContacts(ctcts.filter(c => c.userId === uid));
+      setResources(res.filter(r => r.userId === uid || r.userId === ''));
+    });
+  }, [uid]);
+
+  const allInstitutions = useMemo<Institution[]>(() => [
+    ...PUBLIC_INSTITUTIONS,
+    ...personalInsts.map(p => ({
+      id: `personal:${p.id}`, name: p.name, type: p.type,
+      sido: p.sido, sigungu: p.sigungu, address: p.address, phone: p.phone,
+      homepage: p.homepage, representative: p.representative, note: p.note,
+      source: 'personal' as const,
+    })),
+  ], [personalInsts]);
+
+  const sidos = useMemo(
+    () => Array.from(new Set(allInstitutions.map(i => i.sido).filter(Boolean))).sort(),
+    [allInstitutions],
+  );
+
+  const filtered = useMemo(() => allInstitutions.filter(i => {
+    if (typeFilter && i.type !== typeFilter) return false;
+    if (sidoFilter && i.sido !== sidoFilter) return false;
+    if (appliedQ.trim() && !i.name.includes(appliedQ.trim()) && !i.type.includes(appliedQ.trim())) return false;
+    return true;
+  }), [allInstitutions, typeFilter, sidoFilter, appliedQ]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const pageItems  = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const selected   = allInstitutions.find(i => i.id === selectedId);
+
+  const selectedContacts = useMemo(
+    () => contacts.filter(c => c.institutionId === selectedId),
+    [contacts, selectedId],
+  );
+
+  const linkageHistory = useMemo(() => {
+    if (!selected?.name) return [];
+    return resources
+      .filter(r => r.orgName?.includes(selected.name))
+      .sort((a, b) => (b.appliedDate ?? '').localeCompare(a.appliedDate ?? ''))
+      .slice(0, 5);
+  }, [selected, resources]);
+
+  const applySearch = () => { setAppliedQ(nameQuery); setPage(1); setSelectedId(null); };
+  const changeFilter = (fn: () => void) => { fn(); setPage(1); setSelectedId(null); };
+
+  // ── CRUD ──
+
+  const handleAddInst = async () => {
+    if (!newInst.name.trim()) return;
+    const rec: PersonalInstitution = {
+      id: String(Date.now()), userId: uid,
+      name: newInst.name.trim(), type: newInst.type,
+      sido: newInst.sido, sigungu: newInst.sigungu,
+      address: newInst.address, phone: newInst.phone,
+      homepage: newInst.homepage || undefined, representative: newInst.representative || undefined,
+      note: newInst.note || undefined, createdAt: new Date().toISOString(),
+    };
+    const next = [...personalInsts, rec];
+    setPersonalInsts(next);
+    const others = (await readData<PersonalInstitution>('personalInstitutions.json')).filter(i => i.userId !== uid);
+    await writeData('personalInstitutions.json', [...others, ...next]);
+    setAddInstOpen(false); setNewInst(EMPTY_INST());
+    setSelectedId(`personal:${rec.id}`);
+  };
+
+  const handleDeleteInst = async () => {
+    if (!selected || selected.source !== 'personal') return;
+    const rawId = selected.id.replace('personal:', '');
+    const nextInsts    = personalInsts.filter(i => i.id !== rawId);
+    const nextContacts = contacts.filter(c => c.institutionId !== selected.id);
+    setPersonalInsts(nextInsts); setContacts(nextContacts);
+    setSelectedId(null); setDeleteInstConfirm(false);
+    const otherInsts    = (await readData<PersonalInstitution>('personalInstitutions.json')).filter(i => i.userId !== uid);
+    const otherContacts = (await readData<InstitutionContact>('institutionContacts.json')).filter(c => c.userId !== uid);
+    await Promise.all([
+      writeData('personalInstitutions.json', [...otherInsts, ...nextInsts]),
+      writeData('institutionContacts.json', [...otherContacts, ...nextContacts]),
+    ]);
+  };
+
+  const handleAddContact = async () => {
+    if (!selectedId || !newContact.name.trim()) return;
+    const rec: InstitutionContact = {
+      id: String(Date.now()), userId: uid, institutionId: selectedId,
+      name: newContact.name.trim(), role: newContact.role, phone: newContact.phone,
+      email: newContact.email || undefined, note: newContact.note || undefined,
+      createdAt: new Date().toISOString(),
+    };
+    const next = [...contacts, rec];
+    setContacts(next);
+    const others = (await readData<InstitutionContact>('institutionContacts.json')).filter(c => c.userId !== uid);
+    await writeData('institutionContacts.json', [...others, ...next]);
+    setAddContactOpen(false); setNewContact(EMPTY_CONTACT());
+  };
+
+  const handleDeleteContact = async (id: string) => {
+    const next = contacts.filter(c => c.id !== id);
+    setContacts(next);
+    const others = (await readData<InstitutionContact>('institutionContacts.json')).filter(c => c.userId !== uid);
+    await writeData('institutionContacts.json', [...others, ...next]);
+    setDeleteContactId(null);
+  };
+
+  // ─── Render ───────────────────────────────────────────────────────────────
+
+  return (
+    <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%', display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <PageTitle
+        title="기관·담당자 연락처"
+        breadcrumb={['자원관리', '기관·담당자 연락처']}
+        actions={
+          <ActionButton variant="primary" onClick={() => setAddInstOpen(true)}>
+            <Plus size={14} /> 기관 등록
+          </ActionButton>
+        }
+      />
+
+      {/* ── Search bar ── */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ flex: 1, position: 'relative' }}>
+          <Search size={15} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
+          <input
+            style={{ ...inp, paddingLeft: 32 }}
+            placeholder="기관명, 기관유형으로 검색하세요."
+            value={nameQuery}
+            onChange={e => setNameQuery(e.target.value)}
+            onKeyDown={e => e.key === 'Enter' && applySearch()}
+          />
+        </div>
+        <button
+          onClick={applySearch}
+          style={{ padding: '7px 18px', background: 'var(--primary)', color: 'var(--on-primary)', border: 'none', borderRadius: 7, fontSize: 13, fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5, flexShrink: 0 }}>
+          <Search size={14} /> 검색
+        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <span style={{ fontSize: 13, color: 'var(--text-muted)', flexShrink: 0 }}>기관유형</span>
+          <select style={{ ...inp, width: 140 }} value={typeFilter} onChange={e => changeFilter(() => setTypeFilter(e.target.value))}>
+            <option value="">전체</option>
+            {ALL_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+          </select>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <span style={{ fontSize: 13, color: 'var(--text-muted)', flexShrink: 0 }}>지역</span>
+          <select style={{ ...inp, width: 140 }} value={sidoFilter} onChange={e => changeFilter(() => setSidoFilter(e.target.value))}>
+            <option value="">전체</option>
+            {sidos.map(s => <option key={s} value={s}>{s}</option>)}
+          </select>
+        </div>
+      </div>
+
+      {/* ── Two-panel layout ── */}
+      <div style={{ display: 'flex', gap: 16, flex: 1, alignItems: 'flex-start' }}>
+
+        {/* ── Left: Institution table ── */}
+        <div style={{ width: 420, flexShrink: 0, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, boxShadow: 'var(--shadow-card, none)', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+          <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 6 }}>
+            <Building2 size={15} style={{ color: 'var(--primary)' }} />
+            <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>기관 목록</span>
+            <span style={{ fontSize: 13, color: 'var(--text-muted)', marginLeft: 2 }}>(총 {filtered.length}건)</span>
+          </div>
+
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <thead>
+                <tr>
+                  <th style={{ ...th, width: 36, textAlign: 'center' }}>번호</th>
+                  <th style={th}>기관명</th>
+                  <th style={{ ...th, width: 110 }}>기관유형</th>
+                  <th style={{ ...th, width: 110 }}>연락처</th>
+                </tr>
+              </thead>
+              <tbody>
+                {pageItems.length === 0 ? (
+                  <tr><td colSpan={4} style={{ ...td, textAlign: 'center', color: 'var(--text-muted)', padding: '24px 0' }}>검색 결과가 없습니다</td></tr>
+                ) : pageItems.map((inst, i) => {
+                  const isSelected = selectedId === inst.id;
+                  const s = typeStyle(inst.type);
+                  return (
+                    <tr key={inst.id} onClick={() => { setSelectedId(inst.id); setAddContactOpen(false); }}
+                      style={{ cursor: 'pointer', background: isSelected ? 'color-mix(in srgb, var(--primary) 10%, transparent)' : 'transparent' }}>
+                      <td style={{ ...td, textAlign: 'center', color: 'var(--text-muted)', fontWeight: isSelected ? 700 : 400 }}>
+                        {(page - 1) * PAGE_SIZE + i + 1}
+                      </td>
+                      <td style={{ ...td, fontWeight: isSelected ? 700 : 400, color: isSelected ? 'var(--primary)' : 'var(--text)', maxWidth: 140, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {inst.name}
+                      </td>
+                      <td style={td}>
+                        <span style={{ fontSize: 11, fontWeight: 600, color: s.color }}>{inst.type.replace('상담복지센터', '').replace('지역', '').trim() || inst.type}</span>
+                      </td>
+                      <td style={{ ...td, color: isSelected ? 'var(--primary)' : 'var(--text-muted)', fontSize: 11 }}>{inst.phone || '—'}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Pagination */}
+          <div style={{ padding: '10px 16px', borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+            <button style={{ background: 'none', border: '1px solid var(--border)', borderRadius: 4, cursor: 'pointer', color: 'var(--text-muted)', padding: '3px 6px', lineHeight: 1 }}
+              disabled={page === 1} onClick={() => setPage(p => p - 1)}>
+              <ChevronLeft size={14} />
+            </button>
+            {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
+              const p = i + 1;
+              return (
+                <button key={p} onClick={() => setPage(p)}
+                  style={{ background: page === p ? 'var(--primary)' : 'none', color: page === p ? 'var(--on-primary)' : 'var(--text-muted)', border: `1px solid ${page === p ? 'var(--primary)' : 'var(--border)'}`, borderRadius: 4, cursor: 'pointer', padding: '3px 9px', fontSize: 12, fontWeight: page === p ? 700 : 400 }}>
+                  {p}
+                </button>
+              );
+            })}
+            <button style={{ background: 'none', border: '1px solid var(--border)', borderRadius: 4, cursor: 'pointer', color: 'var(--text-muted)', padding: '3px 6px', lineHeight: 1 }}
+              disabled={page === totalPages} onClick={() => setPage(p => p + 1)}>
+              <ChevronRight size={14} />
+            </button>
+          </div>
+        </div>
+
+        {/* ── Right: Detail panel ── */}
+        {selected ? (
+          <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
+
+            {/* Info card */}
+            <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, boxShadow: 'var(--shadow-card, none)', padding: '16px 20px' }}>
+              <SectionHeader
+                icon={<Building2 size={15} />}
+                title="기관 상세정보"
+                action={
+                  selected.source === 'personal' ? (
+                    <button style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 4, fontSize: 12 }}
+                      onClick={() => setDeleteInstConfirm(true)}>
+                      <Trash2 size={13} /> 삭제
+                    </button>
+                  ) : null
+                }
+              />
+
+              <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
+                {/* Building icon */}
+                <div style={{ width: 72, height: 72, borderRadius: 10, background: 'var(--bg)', border: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <Building2 size={32} style={{ color: 'var(--text-muted)' }} />
+                </div>
+
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 6 }}>
+                    <span style={{ fontSize: 17, fontWeight: 700, color: 'var(--text)' }}>{selected.name}</span>
+                    <TypeBadge type={selected.type} />
+                    {selected.source === 'personal' && (
+                      <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 10, color: '#e65100', background: '#fff3e0' }}>개인</span>
+                    )}
+                  </div>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 12 }}>{selected.sido} {selected.sigungu}</div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr auto 1fr', gap: '8px 20px', fontSize: 13 }}>
+                    <span style={{ color: 'var(--text-muted)', fontWeight: 600, whiteSpace: 'nowrap' }}>기관유형</span>
+                    <span style={{ color: 'var(--text)' }}>{selected.type}</span>
+                    {selected.representative ? <>
+                      <span style={{ color: 'var(--text-muted)', fontWeight: 600, whiteSpace: 'nowrap' }}>대표자</span>
+                      <span style={{ color: 'var(--text)' }}>{selected.representative}</span>
+                    </> : <><span /><span /></>}
+
+                    <span style={{ color: 'var(--text-muted)', fontWeight: 600, whiteSpace: 'nowrap' }}>주소</span>
+                    <span style={{ color: 'var(--text)', gridColumn: '2 / 5' }}>{selected.address || '—'}</span>
+
+                    <span style={{ color: 'var(--text-muted)', fontWeight: 600, whiteSpace: 'nowrap' }}>연락처</span>
+                    <span style={{ color: 'var(--primary)', fontWeight: 600 }}>{selected.phone || '—'}</span>
+                    {selected.homepage ? <>
+                      <span style={{ color: 'var(--text-muted)', fontWeight: 600, whiteSpace: 'nowrap' }}>홈페이지</span>
+                      <span style={{ color: 'var(--primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{selected.homepage}</span>
+                    </> : <><span /><span /></>}
+
+                    {selected.note && <>
+                      <span style={{ color: 'var(--text-muted)', fontWeight: 600, whiteSpace: 'nowrap' }}>비고</span>
+                      <span style={{ color: 'var(--text)', gridColumn: '2 / 5' }}>{selected.note}</span>
+                    </>}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Contacts card */}
+            <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, boxShadow: 'var(--shadow-card, none)', padding: '14px 20px' }}>
+              <SectionHeader
+                icon={<span style={{ fontSize: 14 }}>📋</span>}
+                title={`담당자 정보 (총 ${selectedContacts.length}명)`}
+                action={
+                  <ActionButton onClick={() => setAddContactOpen(o => !o)}>
+                    <Plus size={13} /> 담당자 추가
+                  </ActionButton>
+                }
+              />
+
+              {addContactOpen && (
+                <div style={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 8, padding: '12px 14px', marginBottom: 12 }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, marginBottom: 8 }}>
+                    {([
+                      { label: '이름 *', key: 'name',  placeholder: '홍길동' },
+                      { label: '직책/업무', key: 'role', placeholder: '센터장' },
+                      { label: '연락처',  key: 'phone', placeholder: '010-0000-0000' },
+                      { label: '이메일',  key: 'email', placeholder: 'example@email.com' },
+                      { label: '비고',    key: 'note',  placeholder: '주요 업무 등' },
+                    ] as const).map(({ label, key, placeholder }) => (
+                      <div key={key}>
+                        <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 3 }}>{label}</div>
+                        <input style={inp} value={newContact[key]} placeholder={placeholder}
+                          onChange={e => setNewContact(p => ({ ...p, [key]: e.target.value }))} />
+                      </div>
+                    ))}
+                  </div>
+                  <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
+                    <ActionButton onClick={() => { setAddContactOpen(false); setNewContact(EMPTY_CONTACT()); }}>취소</ActionButton>
+                    <ActionButton variant="primary" onClick={handleAddContact} disabled={!newContact.name.trim()}>저장</ActionButton>
+                  </div>
+                </div>
+              )}
+
+              {selectedContacts.length === 0 ? (
+                <div style={{ padding: '16px 0', textAlign: 'center', color: 'var(--text-muted)', fontSize: 13 }}>
+                  등록된 담당자가 없습니다
+                </div>
+              ) : (
+                <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                  <thead>
+                    <tr>
+                      {['번호', '이름', '직책/업무', '연락처', '이메일', '비고', ''].map(h => (
+                        <th key={h} style={{ ...th, ...(h === '번호' ? { width: 40, textAlign: 'center' } : {}) }}>{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {selectedContacts.map((c, i) => (
+                      <tr key={c.id}>
+                        <td style={{ ...td, textAlign: 'center', color: 'var(--text-muted)' }}>{i + 1}</td>
+                        <td style={{ ...td, fontWeight: 500 }}>{c.name}</td>
+                        <td style={td}>{c.role || '—'}</td>
+                        <td style={{ ...td, color: 'var(--primary)' }}>{c.phone || '—'}</td>
+                        <td style={td}>{c.email || '—'}</td>
+                        <td style={td}>{c.note || '—'}</td>
+                        <td style={{ ...td, width: 32, textAlign: 'center' }}>
+                          <button style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: 2 }}
+                            onClick={() => setDeleteContactId(c.id)}><Trash2 size={13} /></button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+
+            {/* Linkage history card */}
+            <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, boxShadow: 'var(--shadow-card, none)', padding: '14px 20px' }}>
+              <SectionHeader
+                icon={<span style={{ fontSize: 14 }}>📄</span>}
+                title="연계 이력 (최근 5건)"
+              />
+              {linkageHistory.length === 0 ? (
+                <div style={{ padding: '12px 0', textAlign: 'center', color: 'var(--text-muted)', fontSize: 13 }}>연계 이력이 없습니다</div>
+              ) : (
+                <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                  <thead>
+                    <tr>{['일자', '학생명', '연계서비스', '내용', '상태'].map(h => <th key={h} style={th}>{h}</th>)}</tr>
+                  </thead>
+                  <tbody>
+                    {linkageHistory.map(r => (
+                      <tr key={r.id}>
+                        <td style={td}>{r.appliedDate || '—'}</td>
+                        <td style={td}>{r.name || '—'}</td>
+                        <td style={td}>{r.serviceCategory || '—'}</td>
+                        <td style={{ ...td, maxWidth: 180, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.content || '—'}</td>
+                        <td style={td}>
+                          {r.linked ? (
+                            <span style={{
+                              fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 10,
+                              color: r.linked === '선정' ? '#1d6f42' : r.linked === '탈락' ? '#c62828' : '#e65100',
+                              background: r.linked === '선정' ? '#e6f4ea' : r.linked === '탈락' ? '#ffebee' : '#fff3e0',
+                            }}>{r.linked}</span>
+                          ) : '—'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          </div>
+
+        ) : (
+          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{ textAlign: 'center', color: 'var(--text-muted)' }}>
+              <Building2 size={40} style={{ opacity: 0.3, marginBottom: 12 }} />
+              <div style={{ fontSize: 14 }}>기관을 선택하면 상세정보가 표시됩니다</div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* ─── Add institution modal ─── */}
+      {addInstOpen && (
+        <Modal title="기관 등록" onClose={() => { setAddInstOpen(false); setNewInst(EMPTY_INST()); }} maxWidth={520} sizing="max">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '4px 0 8px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+              {([
+                { label: '기관명 *',  key: 'name',           placeholder: '○○복지관',    col: '1 / 3' },
+                { label: '기관유형',  key: 'type',           placeholder: '사회복지관'                },
+                { label: '연락처',    key: 'phone',          placeholder: '02-0000-0000'              },
+                { label: '시도',      key: 'sido',           placeholder: '경기도'                    },
+                { label: '시군구',    key: 'sigungu',        placeholder: '성남시'                    },
+                { label: '주소',      key: 'address',        placeholder: '도로명 주소',  col: '1 / 3' },
+                { label: '대표자',    key: 'representative', placeholder: '홍길동'                    },
+                { label: '홈페이지',  key: 'homepage',       placeholder: 'https://...'               },
+                { label: '비고',      key: 'note',           placeholder: '메모',         col: '1 / 3' },
+              ] as { label: string; key: keyof ReturnType<typeof EMPTY_INST>; placeholder: string; col?: string }[]).map(({ label, key, placeholder, col }) => (
+                <div key={key} style={col ? { gridColumn: col } : {}}>
+                  <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 3 }}>{label}</div>
+                  <input style={inp} value={newInst[key]} placeholder={placeholder}
+                    onChange={e => setNewInst(p => ({ ...p, [key]: e.target.value }))} />
+                </div>
+              ))}
+            </div>
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 4 }}>
+              <ActionButton onClick={() => { setAddInstOpen(false); setNewInst(EMPTY_INST()); }}>취소</ActionButton>
+              <ActionButton variant="primary" onClick={handleAddInst} disabled={!newInst.name.trim()}>저장</ActionButton>
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      <ConfirmDialog open={deleteContactId !== null} title="담당자 삭제"
+        message="이 담당자를 삭제하시겠습니까?"
+        onConfirm={() => deleteContactId && handleDeleteContact(deleteContactId)}
+        onCancel={() => setDeleteContactId(null)} />
+      <ConfirmDialog open={deleteInstConfirm} title="기관 삭제" confirmVariant="danger"
+        message={`${selected?.name ?? ''}을(를) 삭제하시겠습니까?\n등록된 담당자도 함께 삭제됩니다.`}
+        onConfirm={handleDeleteInst}
+        onCancel={() => setDeleteInstConfirm(false)} />
+    </div>
+  );
+};
+
+export default ContactsPage;
