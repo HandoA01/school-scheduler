@@ -192,10 +192,10 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
           // 컬러 모드: 대분류마다 파스텔 네모 하나, 안은 진한 같은 색 선으로 중분류를 나눈다. 기간은 제목 줄 달력에 보인다
           <GroupTiles groups={[
             ...COUNCIL_MAJOR_OPTIONS.map(major => ({
-              title: COUNCIL_MAJOR_LABELS[major], bg: MAJOR_TONE[major].bg, fg: MAJOR_TONE[major].fg,
+              title: COUNCIL_MAJOR_LABELS[major], fg: MAJOR_TONE[major].fg,
               cells: COUNCIL_MIDDLE_OPTIONS[major].map(mid => ({ label: mid, value: countFor(major, mid) })),
             })),
-            { title: '합계', bg: 'var(--cat-caseconf-bg)', fg: 'var(--cat-caseconf-fg)', cells: [{ label: '인원수', value: totalParticipants }, { label: '실적수', value: periodRecords.length }] },
+            { title: '합계', fg: 'var(--cat-caseconf-fg)', cells: [{ label: '인원수', value: totalParticipants }, { label: '실적수', value: periodRecords.length }] },
           ]} />
         ) : (
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>

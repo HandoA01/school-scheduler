@@ -94,9 +94,9 @@ export default function CaseConfBright() {
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(360px, 460px) minmax(0, 1fr)', gap: 12 }}>
           <div style={{ ...card, padding: 'var(--sp-10) var(--sp-12)' }}>
             <GroupTiles groups={[
-              { title: '사례회의', bg: 'var(--cat-counsel-bg)', fg: 'var(--cat-counsel-fg)', cells: [
+              { title: '사례회의', fg: 'var(--cat-counsel-fg)', cells: [
                 { label: '교내 사례회의', value: `${count('교내 사례회의')}건` }, { label: '통합 사례회의', value: `${count('통합 사례회의')}건` }] },
-              { title: '슈퍼비전', bg: 'var(--cat-caseconf-bg)', fg: 'var(--cat-caseconf-fg)', cells: [
+              { title: '슈퍼비전', fg: 'var(--cat-caseconf-fg)', cells: [
                 { label: '학생 및 사업운영 자문', value: `${count('슈퍼비전')}건` }] },
             ]} />
           </div>
