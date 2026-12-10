@@ -17,10 +17,11 @@ export const filterSelect: React.CSSProperties = { ...fieldInput, width: 'auto',
 
 // 색: 지원 영역(cat) 또는 상태 톤(tone) 토큰
 export type Tint = { cat: Cat } | { tone: BadgeTone };
-const bgOf = (t: Tint) => 'cat' in t ? `var(--cat-${t.cat}-bg)` : `var(--tone-${t.tone}-bg)`;
-const fgOf = (t: Tint) => 'cat' in t ? `var(--cat-${t.cat}-fg)` : `var(--tone-${t.tone}-fg)`;
+// 색 표에 없는 값(예: 예전 연계여부 'O')이 와도 화면이 죽지 않게 회색으로
+const bgOf = (t?: Tint) => !t ? 'var(--tone-neutral-bg)' : 'cat' in t ? `var(--cat-${t.cat}-bg)` : `var(--tone-${t.tone}-bg)`;
+const fgOf = (t?: Tint) => !t ? 'var(--tone-neutral-fg)' : 'cat' in t ? `var(--cat-${t.cat}-fg)` : `var(--tone-${t.tone}-fg)`;
 
-export const Pill: React.FC<{ tint: Tint; big?: boolean; children: React.ReactNode }> = ({ tint, big, children }) => (
+export const Pill: React.FC<{ tint?: Tint; big?: boolean; children: React.ReactNode }> = ({ tint, big, children }) => (
   <span style={{
     display: 'inline-block', padding: big ? 'var(--sp-2) var(--sp-9)' : 'var(--sp-2) var(--sp-8)', borderRadius: 'var(--r-20)',
     fontSize: big ? 'var(--fs-10)' : 'var(--fs-9)', fontWeight: 600, whiteSpace: 'nowrap', background: bgOf(tint), color: fgOf(tint),
