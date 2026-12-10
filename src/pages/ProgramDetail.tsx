@@ -511,7 +511,8 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
         <CouncilModal
           record={councilModal.record}
           isNew={councilModal.isNew}
-          hideCategoryPicker
+          // 공동추진은 구분이 미리 정해져 있어 선택표를 숨기고, 협의회 탭은 구분이 비어 있으니 선택표를 보여 준다
+          hideCategoryPicker={!!councilModal.record.majorCategory}
           onSave={handleSaveCouncil}
           onDelete={() => handleDeleteCouncil(councilModal.record.id)}
           onClose={() => setCouncilModal(null)}
