@@ -15,7 +15,7 @@ interface Props {
   placeholder?: string;
   style?: React.CSSProperties;
   /** 있으면 고른 사람을 칸에 넣지 않고 바로 넘긴다 (참여자 목록처럼 한 명씩 추가하는 곳) */
-  onPick?: (text: string) => void;
+  onPick?: (text: string, option: StaffOption) => void;
   /** 추천이 없을 때 엔터 (직접 적은 이름 추가) */
   onEnter?: () => void;
   /** 이미 추가된 사람 ('교감 김OO' 형태) — 추천에서 뺀다 */
@@ -51,7 +51,7 @@ const StaffNameInput: React.FC<Props> = ({ value, onChange, placeholder, style, 
   useEffect(() => { setActive(0); }, [token]);
 
   const pick = (o: StaffOption) => {
-    if (onPick) onPick(`${o.detail} ${o.name}`);
+    if (onPick) onPick(`${o.detail} ${o.name}`, o);
     else onChange(`${value.slice(0, cut)}${cut ? ' ' : ''}${o.detail} ${o.name}`);
     setOpen(false);
   };

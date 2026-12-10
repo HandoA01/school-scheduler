@@ -1,7 +1,9 @@
 import React from 'react';
 import TitleMark from '../../components/ui/TitleMark';
+import { MAJOR_TONE } from './common';
+import Badge from '../../components/ui/Badge';
 import {
-  FileText, Info, MessageSquare, Paperclip, Upload,
+  FileText, MessageSquare, Paperclip, Upload,
   Calendar, MapPin, Users, ChevronDown,
 } from 'lucide-react';
 import CalendarPicker from '../../components/ui/CalendarPicker';
@@ -9,7 +11,6 @@ import RichTextEditor from '../../components/ui/RichTextEditor';
 import RemoveButton from '../../components/ui/RemoveButton';
 import { COUNCIL_MAJOR_LABELS } from '../../constants/program';
 import type { CouncilRecord, CouncilSubCategory } from '../../constants/program';
-import StaffNameInput from '../../components/teacher/StaffNameInput';
 
 const labelS: React.CSSProperties = {
   display: 'block', fontSize: 10, fontWeight: 600, color: 'var(--gray-700)', marginBottom: 4,
@@ -36,20 +37,39 @@ interface CouncilFormCardProps {
   removeFile: (id: string) => void;
   onOpenFile: (storedPath: string) => void;
   onOpenCategoryModal: () => void;
+  actions?: React.ReactNode; // 기본정보 줄 오른쪽 버튼(저장·삭제)
 }
 
 const CouncilFormCard: React.FC<CouncilFormCardProps> = ({
   selected, subCategories, set,
-  onFilesAdded, removeFile, onOpenFile, onOpenCategoryModal,
+  onFilesAdded, removeFile, onOpenFile, onOpenCategoryModal, actions,
 }) => (
   <div style={{ flex: 1, minWidth: 0, padding: '16px', overflowY: 'auto' }}>
-    {/* 기본정보 섹션 */}
-    <div style={{ background: '#f7f9ff', border: '1px solid var(--border)', borderRadius: 10, padding: '12px 14px', marginBottom: 12 }}>
-      <div style={sectionHeaderS}>
-        <TitleMark icon={<Info size={13} color="var(--primary)" />} />
-        <span style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: 'var(--text)' }}>기본정보</span>
+    {/* 머리: 학생현황 프로필처럼 큰 문서 아이콘 + 회의명 + 날짜·구분 배지, 오른쪽에 저장·삭제 (이 카드는 컬러 모드에서만 보인다) */}
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
+      <FileText size={56} strokeWidth={1.2} color="var(--text-light)" style={{ flexShrink: 0 }} />
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, minWidth: 0 }}>
+          <span style={{ fontSize: 19, fontWeight: 800, color: selected.topic ? 'var(--gray-700)' : 'var(--text-light)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{selected.topic || '새 회의록'}</span>
+          {selected.date && <span style={{ fontSize: 11, color: 'var(--text-muted)', padding: '1px 8px', border: '1px solid var(--border)', borderRadius: 'var(--r-20)', whiteSpace: 'nowrap' }}>{selected.date.replace(/-/g, '.')}</span>}
+        </div>
+        <div onClick={onOpenCategoryModal} title="눌러서 회의구분 바꾸기" style={{ display: 'flex', gap: 4, flexWrap: 'wrap', cursor: 'pointer' }}>
+          {!selected.majorCategory && <Badge>회의구분 고르기</Badge>}
+          {selected.majorCategory && (
+            <span style={{ padding: '2px 9px', borderRadius: 'var(--r-20)', fontSize: 'var(--fs-9)', fontWeight: 600, background: MAJOR_TONE[selected.majorCategory]?.bg, color: MAJOR_TONE[selected.majorCategory]?.fg }}>
+              {COUNCIL_MAJOR_LABELS[selected.majorCategory] ?? selected.majorCategory}
+            </span>
+          )}
+          {selected.minorCategory && <Badge tone="info">{selected.minorCategory}</Badge>}
+          {selected.subCategory && <Badge cat="caseconf">{selected.subCategory}</Badge>}
+          {selected.location && <Badge>{selected.location}</Badge>}
+        </div>
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+      {actions && <div style={{ marginLeft: 'auto', display: 'flex', gap: 6, flexShrink: 0 }}>{actions}</div>}
+    </div>
+
+    {/* 회의일자·회의장소: 따로 상자 없이 바로 위에, 그 아래 회의명 */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 12 }}>
         {/* 회의일자 */}
         <div>
           <label style={labelS}>회의일자 <span style={{ color: 'var(--danger)' }}>*</span></label>
@@ -58,23 +78,6 @@ const CouncilFormCard: React.FC<CouncilFormCardProps> = ({
             <CalendarPicker singleDate value={selected.date} onChange={v => set('date', v)}
               style={{ flex: 1, border: 'none', outline: 'none', fontSize: 11, background: 'transparent', fontFamily: 'inherit', color: 'var(--text)' }} />
           </div>
-        </div>
-        {/* 회의구분 */}
-        <div>
-          <label style={labelS}>회의구분 <span style={{ color: 'var(--danger)' }}>*</span></label>
-          <button onClick={onOpenCategoryModal}
-            style={{ ...fieldInputS, display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', textAlign: 'left' }}>
-            {selected.majorCategory ? (
-              <span style={{ color: 'var(--text)', fontSize: 11 }}>
-                {COUNCIL_MAJOR_LABELS[selected.majorCategory]}
-                {selected.minorCategory && ` > ${selected.minorCategory}`}
-                {selected.subCategory && ` > ${selected.subCategory}`}
-              </span>
-            ) : (
-              <span style={{ color: 'var(--text-muted)', fontSize: 11 }}>회의구분 선택</span>
-            )}
-            <ChevronDown size={12} color="var(--text-muted)" style={{ flexShrink: 0 }} />
-          </button>
         </div>
         {/* 회의장소 */}
         <div>
@@ -85,17 +88,7 @@ const CouncilFormCard: React.FC<CouncilFormCardProps> = ({
               style={{ flex: 1, border: 'none', outline: 'none', fontSize: 11, background: 'transparent', fontFamily: 'inherit', color: 'var(--text)' }} />
           </div>
         </div>
-        {/* 참석자 */}
-        <div>
-          <label style={labelS}>참석자</label>
-          <div style={iconFieldS}>
-            <Users size={12} color="var(--text-muted)" style={{ flexShrink: 0 }} />
-            <StaffNameInput value={selected.participants} onChange={v => set('participants', v)} placeholder="예: 교감 김OO, 2-3 담임 (이름·직책으로 검색)"
-              style={{ border: 'none', outline: 'none', fontSize: 11, background: 'transparent', fontFamily: 'inherit', color: 'var(--text)' }} />
-          </div>
-        </div>
       </div>
-    </div>
 
     {/* 회의명 */}
     <div style={{ marginBottom: 12 }}>
@@ -108,7 +101,7 @@ const CouncilFormCard: React.FC<CouncilFormCardProps> = ({
     {/* 회의내용 섹션 */}
     <div style={{ marginBottom: 12 }}>
       <div style={sectionHeaderS}>
-        <TitleMark icon={<MessageSquare size={13} color="var(--primary)" />} />
+        <TitleMark icon={<MessageSquare size={14} color="var(--text-muted)" />} />
         <span style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: 'var(--text)' }}>회의내용</span>
       </div>
       <RichTextEditor
@@ -122,7 +115,7 @@ const CouncilFormCard: React.FC<CouncilFormCardProps> = ({
     {/* 첨부파일 섹션 */}
     <div>
       <div style={sectionHeaderS}>
-        <TitleMark icon={<Paperclip size={13} color="var(--primary)" />} />
+        <TitleMark icon={<Paperclip size={14} color="var(--text-muted)" />} />
         <span style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: 'var(--text)' }}>첨부파일</span>
       </div>
       <div

@@ -37,19 +37,17 @@ const CouncilParticipantsPanel: React.FC<CouncilParticipantsPanelProps> = ({
   allStudents, activeStudentIds, addParticipant, removeParticipant, onStudentCreated,
   activeAdults, adultNameInput, onAdultNameInputChange, handleAddAdult, handleRemoveAdult,
 }) => (
-  <div style={{ width: 220, flexShrink: 0, borderLeft: '1px solid var(--border)', display: 'flex', flexDirection: 'column', padding: '16px 14px', minHeight: 0 }}>
+  <div style={{ width: 250, flexShrink: 0, borderLeft: '1px solid var(--border)', display: 'flex', flexDirection: 'column', padding: '16px 14px', minHeight: 0 }}>
       {/* 헤더 */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
         <TitleMark icon={
-          <div style={{ width: 32, height: 32, borderRadius: 'var(--r-8)', background: 'var(--accent-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-            <Users size={15} color="var(--primary)" />
-          </div>} />
+          <Users size={16} color="var(--text-muted)" />} />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: 'var(--text)' }}>참여자 목록</div>
-          <div style={{ fontSize: 9.5, color: 'var(--text-muted)' }}>대상 {welfareCnt}명 · 일반 {regularCnt}명</div>
+          <div style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: 'var(--text)', whiteSpace: 'nowrap' }}>참여자 목록</div>
+          <div style={{ fontSize: 9.5, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>대상 {welfareCnt}명 · 일반 {regularCnt}명</div>
         </div>
         <ActionButton variant="secondary" onClick={onToggleEditParticipants}
-          style={editParticipants ? { background: 'var(--accent-light)', color: 'var(--primary)', border: '1px solid var(--primary)' } : undefined}>
+          style={{ flexShrink: 0, whiteSpace: 'nowrap', ...(editParticipants ? { background: 'var(--accent-light)', color: 'var(--primary)', border: '1px solid var(--primary)' } : {}) }}>
           <User size={12} />수정
         </ActionButton>
       </div>

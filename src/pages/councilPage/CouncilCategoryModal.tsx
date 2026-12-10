@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import StaffNameInput from '../../components/teacher/StaffNameInput';
 import { TitleBar } from '../../components/ui/TitleMark';
 import { Plus, X } from 'lucide-react';
 import { readData, writeData } from '../../lib/storage';
@@ -34,9 +35,10 @@ const CouncilCategoryModal: React.FC<Props> = ({ subCategories, onSelect, onClos
     setNewRoleInput('');
   };
 
-  const addParticipant = () => {
-    const name = newNameInput.replace(/,/g, '').trim();
-    const role = newRoleInput.replace(/,/g, '').trim();
+  // 교직원 명단에서 고르면 이름·직책이 같이 오고, 아니면 입력칸 글자 그대로
+  const addParticipant = (pickedName?: string, pickedRole?: string) => {
+    const name = (pickedName ?? newNameInput).replace(/,/g, '').trim();
+    const role = (pickedRole ?? newRoleInput).replace(/,/g, '').trim();
     if (!name) return;
     setNewParticipants(p => [...p, { name, role }]);
     setNewNameInput('');
@@ -139,9 +141,9 @@ const CouncilCategoryModal: React.FC<Props> = ({ subCategories, onSelect, onClos
                 <ActionButton variant="secondary" onClick={() => setAddTarget(null)}>취소</ActionButton>
               </div>
             </div>
-            <div style={{ display: 'flex', border: '1px solid var(--border)', borderRadius: 10, overflow: 'hidden' }}>
+            <div style={{ display: 'flex', border: '1px solid var(--border)', borderRadius: 'var(--r-10)' }}>{/* overflow를 숨기면 교직원 추천 목록이 잘린다 */}
               {/* 소분류명 */}
-              <div style={{ flex: 1, padding: '10px 14px', borderRight: '1px solid var(--border)', background: 'var(--surface-2)' }}>
+              <div style={{ flex: 1, padding: '10px 14px', borderRight: '1px solid var(--border)', background: 'var(--surface-2)', borderTopLeftRadius: 'var(--r-10)', borderBottomLeftRadius: 'var(--r-10)' }}>
                 <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--gray-700)', marginBottom: 6 }}>소분류 (협의회명)</div>
                 <input value={newLabel} onChange={e => setNewLabel(e.target.value)} placeholder="소분류명 입력"
                   autoFocus
@@ -155,11 +157,12 @@ const CouncilCategoryModal: React.FC<Props> = ({ subCategories, onSelect, onClos
                     onKeyDown={e => { if (e.key === 'Enter') addParticipant(); }}
                     placeholder="직책"
                     style={{ width: 80, flexShrink: 0, padding: '6px 8px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 11, outline: 'none', fontFamily: 'inherit', background: 'var(--surface)' }} />
-                  <input value={newNameInput} onChange={e => setNewNameInput(e.target.value)}
-                    onKeyDown={e => { if (e.key === 'Enter') addParticipant(); }}
-                    placeholder="이름"
-                    style={{ flex: 1, padding: '6px 8px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 11, outline: 'none', fontFamily: 'inherit', background: 'var(--surface)' }} />
-                  <button onClick={addParticipant}
+                  <StaffNameInput value={newNameInput} onChange={setNewNameInput}
+                    onPick={(_, o) => addParticipant(o.name, o.detail)} onEnter={() => addParticipant()}
+                    exclude={newParticipants.map(p => `${p.role} ${p.name}`)}
+                    placeholder="이름·직책으로 교직원 검색 또는 이름 입력"
+                    style={{ padding: '6px 8px', border: '1px solid var(--border)', borderRadius: 'var(--r-7)', fontSize: 11, outline: 'none', fontFamily: 'inherit', background: 'var(--surface)', boxSizing: 'border-box' }} />
+                  <button onClick={() => addParticipant()}
                     style={{ padding: '6px 12px', border: 'none', borderRadius: 7, background: 'var(--primary)', color: 'white', fontSize: 14, cursor: 'pointer', fontWeight: 700 }}>+</button>
                 </div>
                 {newParticipants.length > 0 && (
