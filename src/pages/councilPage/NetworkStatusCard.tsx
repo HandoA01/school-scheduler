@@ -6,6 +6,9 @@ import { auth } from '../../firebase';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import ActionButton from '../../components/ui/ActionButton';
 import StaffNameInput from '../../components/teacher/StaffNameInput';
+import RangePicker from '../../components/ui/RangePicker';
+import { schoolYearRange } from '../../lib/schoolYear';
+import type { DateRange } from '../../types';
 import {
   COUNCIL_MAJOR_OPTIONS, COUNCIL_MAJOR_LABELS, COUNCIL_MIDDLE_OPTIONS,
   SUBCATEGORY_COLORS, SUBCATEGORY_DEFAULT_COLOR,
@@ -32,13 +35,20 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
   const [newSubRoleInput, setNewSubRoleInput] = useState('');
   const [removeTarget, setRemoveTarget] = useState<CouncilSubCategory | null>(null);
 
-  const curYM = `${new Date().getFullYear()}.${String(new Date().getMonth() + 1).padStart(2, '0')}`;
-  const curMonthLabel = `${new Date().getFullYear()}년 ${new Date().getMonth() + 1}월`;
+  // 통계 기간: 기본은 이번 학년도(3월 ~ 다음 해 2월). 달력에서 원하는 기간으로 바꾼다
+  const [range, setRange] = useState<DateRange>(() => schoolYearRange());
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const ymd = (y: number, m: number, d: number) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  const from = ymd(range.startYear, range.startMonth, range.startDay);
+  const to = ymd(range.endYear, range.endMonth, range.endDay);
+  const isSchoolYear = JSON.stringify(range) === JSON.stringify(schoolYearRange(range.startYear));
+  const periodLabel = isSchoolYear ? `${range.startYear}학년도` : `${from.replace(/-/g, '.')} ~ ${to.replace(/-/g, '.')}`;
 
-  const curMonthRecords = records.filter(r => r.date.startsWith(curYM));
+  // 회의일자는 '2026.12.08'·'2026-12-08' 둘 다 있어 '-'로 맞춰 비교한다
+  const periodRecords = records.filter(r => { const d = r.date.replace(/\./g, '-').slice(0, 10); return d >= from && d <= to; });
   const countFor = (major: string, mid: string) =>
-    curMonthRecords.filter(r => r.majorCategory === major && r.minorCategory === mid).length;
-  const totalParticipants = curMonthRecords.reduce(
+    periodRecords.filter(r => r.majorCategory === major && r.minorCategory === mid).length;
+  const totalParticipants = periodRecords.reduce(
     (s, r) => s + r.participantStudentIds.length + r.adultParticipants.length, 0
   );
 
@@ -111,13 +121,16 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
               <BarChart3 size={16} color="var(--text-muted)" />} />
             <div>
               <div style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: 'var(--text)' }}>사업 연도별 회의 통계</div>
-              <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 1 }}>최근 1년간 회의 현황을 확인할 수 있습니다.</div>
+              <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 1 }}>기간을 골라 회의 현황을 봅니다. 처음에는 이번 학년도(3월~다음 해 2월)예요.</div>
             </div>
           </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          {!showTaxonomy && <RangePicker light dateRange={range} onChange={setRange} open={pickerOpen} onToggle={() => setPickerOpen(o => !o)} />}
           <button onClick={() => setShowTaxonomy(v => !v)}
             style={{ fontSize: 10, color: 'var(--text-muted)', background: 'none', border: '1px solid var(--border)', borderRadius: 6, padding: '4px 10px', cursor: 'pointer' }}>
             {showTaxonomy ? '◂ 통계 보기' : '소분류 관리 ▸'}
           </button>
+          </div>
         </div>
 
         {showTaxonomy ? (
@@ -190,12 +203,12 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
             </thead>
             <tbody>
               <tr>
-                <td style={{ ...statTd, fontWeight: 600 }}>{curMonthLabel}</td>
+                <td style={{ ...statTd, fontWeight: 600 }}>{periodLabel}</td>
                 {COUNCIL_MAJOR_OPTIONS.flatMap(major => COUNCIL_MIDDLE_OPTIONS[major].map(mid => (
                   <td key={`${major}-${mid}`} style={statTd}>{countFor(major, mid)}</td>
                 )))}
                 <td style={{ ...statTd, fontWeight: 600, color: 'var(--primary)' }}>{totalParticipants}</td>
-                <td style={{ ...statTd, fontWeight: 600, color: 'var(--primary)' }}>{curMonthRecords.length}</td>
+                <td style={{ ...statTd, fontWeight: 600, color: 'var(--primary)' }}>{periodRecords.length}</td>
               </tr>
             </tbody>
           </table>
