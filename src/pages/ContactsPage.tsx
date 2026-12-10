@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Plus, Trash2, Building2, Search } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, Trash2, Building2, Search, Star } from 'lucide-react';
 import PageTitle from '../components/ui/PageTitle';
 import ActionButton from '../components/ui/ActionButton';
 import Modal from '../components/ui/Modal';
@@ -40,6 +40,10 @@ interface InstitutionContact {
   id: string; userId: string; institutionId: string;
   name: string; role: string; phone: string;
   email?: string; note?: string; createdAt: string;
+}
+
+interface FavoriteRecord {
+  id: string; userId: string; institutionId: string;
 }
 
 // ─── Static public data ───────────────────────────────────────────────────────
@@ -116,6 +120,7 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
   const [personalInsts, setPersonalInsts]   = useState<PersonalInstitution[]>([]);
   const [contacts, setContacts]             = useState<InstitutionContact[]>([]);
   const [resources, setResources]           = useState<ResourceRecord[]>([]);
+  const [favorites, setFavorites]           = useState<Set<string>>(new Set());
   const [selectedId, setSelectedId]         = useState<string | null>(null);
   const [page, setPage]                     = useState(1);
 
@@ -139,10 +144,12 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
       readData<PersonalInstitution>('personalInstitutions.json'),
       readData<InstitutionContact>('institutionContacts.json'),
       readData<ResourceRecord & { userId: string }>('resources.json'),
-    ]).then(([insts, ctcts, res]) => {
+      readData<FavoriteRecord>('institutionFavorites.json'),
+    ]).then(([insts, ctcts, res, favs]) => {
       setPersonalInsts(insts.filter(i => i.userId === uid));
       setContacts(ctcts.filter(c => c.userId === uid));
       setResources(res.filter(r => r.userId === uid || r.userId === ''));
+      setFavorites(new Set(favs.filter(f => f.userId === uid).map(f => f.institutionId)));
     });
   }, [uid]);
 
@@ -168,9 +175,12 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
       if (appliedQ.trim() && !i.name.includes(appliedQ.trim()) && !i.type.includes(appliedQ.trim())) return false;
       return true;
     });
-    if (profile.region) result.sort((a, b) => (b.sigungu === profile.region ? 1 : 0) - (a.sigungu === profile.region ? 1 : 0));
+    result.sort((a, b) => {
+      const score = (i: Institution) => (favorites.has(i.id) ? 2 : 0) + (profile.region && i.sigungu === profile.region ? 1 : 0);
+      return score(b) - score(a);
+    });
     return result;
-  }, [allInstitutions, typeFilter, sidoFilter, appliedQ, profile.region]);
+  }, [allInstitutions, typeFilter, sidoFilter, appliedQ, profile.region, favorites]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const pageItems  = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -188,6 +198,15 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
       .sort((a, b) => (b.appliedDate ?? '').localeCompare(a.appliedDate ?? ''))
       .slice(0, 5);
   }, [selected, resources]);
+
+  const handleToggleFavorite = async (instId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    const next = new Set(favorites);
+    next.has(instId) ? next.delete(instId) : next.add(instId);
+    setFavorites(next);
+    const others = (await readData<FavoriteRecord>('institutionFavorites.json')).filter(f => f.userId !== uid);
+    await writeData('institutionFavorites.json', [...others, ...[...next].map(id => ({ id: `${uid}:${id}`, userId: uid, institutionId: id }))]);
+  };
 
   const applySearch = () => { setAppliedQ(nameQuery); setPage(1); setSelectedId(null); };
   const changeFilter = (fn: () => void) => { fn(); setPage(1); setSelectedId(null); };
@@ -315,6 +334,7 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr>
+                  <th style={{ ...th, width: 28, textAlign: 'center' }}></th>
                   <th style={{ ...th, width: 36, textAlign: 'center' }}>번호</th>
                   <th style={th}>기관명</th>
                   <th style={{ ...th, width: 110 }}>기관유형</th>
@@ -323,13 +343,19 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
               </thead>
               <tbody>
                 {pageItems.length === 0 ? (
-                  <tr><td colSpan={4} style={{ ...td, textAlign: 'center', color: 'var(--text-muted)', padding: '24px 0' }}>검색 결과가 없습니다</td></tr>
+                  <tr><td colSpan={5} style={{ ...td, textAlign: 'center', color: 'var(--text-muted)', padding: '24px 0' }}>검색 결과가 없습니다</td></tr>
                 ) : pageItems.map((inst, i) => {
                   const isSelected = selectedId === inst.id;
                   const s = typeStyle(inst.type);
                   return (
                     <tr key={inst.id} onClick={() => { setSelectedId(inst.id); setAddContactOpen(false); }}
                       style={{ cursor: 'pointer', background: isSelected ? 'color-mix(in srgb, var(--primary) 10%, transparent)' : 'transparent' }}>
+                      <td style={{ ...td, width: 28, textAlign: 'center', padding: '8px 4px' }}>
+                        <button onClick={e => handleToggleFavorite(inst.id, e)}
+                          style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 2, lineHeight: 1, color: favorites.has(inst.id) ? '#f59e0b' : 'var(--text-muted)' }}>
+                          <Star size={13} fill={favorites.has(inst.id) ? '#f59e0b' : 'none'} />
+                        </button>
+                      </td>
                       <td style={{ ...td, textAlign: 'center', color: 'var(--text-muted)', fontWeight: isSelected ? 700 : 400 }}>
                         {(page - 1) * PAGE_SIZE + i + 1}
                       </td>
