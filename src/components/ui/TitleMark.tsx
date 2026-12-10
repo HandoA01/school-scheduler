@@ -53,7 +53,11 @@ export const TitleBar: React.FC<{ children?: React.ReactNode; plain?: boolean }>
   const Icon = theme === 'bright' && !plain ? iconFor(textOf(children)) : null;
   return (
     <>
-      {Icon ? <Icon size={16} color="var(--primary)" style={{ flexShrink: 0 }} /> : bar}
+      {Icon ? (
+        <span style={{ display: 'grid', placeItems: 'center', width: 28, height: 28, borderRadius: 'var(--r-8)', background: 'var(--primary-tint)', flexShrink: 0 }}>
+          <Icon size={17} color="var(--primary)" />
+        </span>
+      ) : bar}
       <span style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: 'var(--text)', whiteSpace: 'nowrap' }}>{children}</span>
     </>
   );
