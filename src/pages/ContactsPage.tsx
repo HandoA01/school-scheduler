@@ -161,12 +161,16 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
     [allInstitutions],
   );
 
-  const filtered = useMemo(() => allInstitutions.filter(i => {
-    if (typeFilter && i.type !== typeFilter) return false;
-    if (sidoFilter && i.sido !== sidoFilter) return false;
-    if (appliedQ.trim() && !i.name.includes(appliedQ.trim()) && !i.type.includes(appliedQ.trim())) return false;
-    return true;
-  }), [allInstitutions, typeFilter, sidoFilter, appliedQ]);
+  const filtered = useMemo(() => {
+    const result = allInstitutions.filter(i => {
+      if (typeFilter && i.type !== typeFilter) return false;
+      if (sidoFilter && i.sido !== sidoFilter) return false;
+      if (appliedQ.trim() && !i.name.includes(appliedQ.trim()) && !i.type.includes(appliedQ.trim())) return false;
+      return true;
+    });
+    if (profile.region) result.sort((a, b) => (b.sigungu === profile.region ? 1 : 0) - (a.sigungu === profile.region ? 1 : 0));
+    return result;
+  }, [allInstitutions, typeFilter, sidoFilter, appliedQ, profile.region]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const pageItems  = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -260,40 +264,47 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
         }
       />
 
-      {/* ── Search bar ── */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <div style={{ flex: 1, position: 'relative' }}>
-          <Search size={15} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
-          <input
-            style={{ ...inp, paddingLeft: 32 }}
-            placeholder="기관명, 기관유형으로 검색하세요."
-            value={nameQuery}
-            onChange={e => setNameQuery(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && applySearch()}
-          />
-        </div>
-        <button
-          onClick={applySearch}
-          style={{ padding: '7px 18px', background: 'var(--primary)', color: 'var(--on-primary)', border: 'none', borderRadius: 7, fontSize: 13, fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5, flexShrink: 0 }}>
-          <Search size={14} /> 검색
-        </button>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span style={{ fontSize: 13, color: 'var(--text-muted)', flexShrink: 0 }}>기관유형</span>
-          <Select style={{ width: 140 }} value={typeFilter} onChange={v => changeFilter(() => setTypeFilter(v))}
-            options={[{ value: '', label: '전체' }, ...ALL_TYPES.map(t => ({ value: t as string, label: t }))]} />
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span style={{ fontSize: 13, color: 'var(--text-muted)', flexShrink: 0 }}>지역</span>
-          <Select style={{ width: 140 }} value={sidoFilter} onChange={v => changeFilter(() => setSidoFilter(v))}
-            options={[{ value: '', label: '전체' }, ...sidos.map(s => ({ value: s, label: s }))]} />
-        </div>
-      </div>
-
       {/* ── Two-panel layout ── */}
       <div style={{ display: 'flex', gap: 16, flex: 1, alignItems: 'flex-start' }}>
 
-        {/* ── Left: Institution table ── */}
-        <div style={{ width: 420, flexShrink: 0, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, boxShadow: 'var(--shadow-card, none)', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+        {/* ── Left column: search + table ── */}
+        <div style={{ width: 420, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
+
+          {/* Search bar */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <div style={{ flex: 1, position: 'relative' }}>
+                <Search size={15} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
+                <input
+                  style={{ ...inp, paddingLeft: 32 }}
+                  placeholder="기관명, 기관유형으로 검색하세요."
+                  value={nameQuery}
+                  onChange={e => setNameQuery(e.target.value)}
+                  onKeyDown={e => e.key === 'Enter' && applySearch()}
+                />
+              </div>
+              <button
+                onClick={applySearch}
+                style={{ padding: '7px 18px', background: 'var(--primary)', color: 'var(--on-primary)', border: 'none', borderRadius: 7, fontSize: 13, fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5, flexShrink: 0 }}>
+                <Search size={14} /> 검색
+              </button>
+            </div>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1 }}>
+                <span style={{ fontSize: 13, color: 'var(--text-muted)', flexShrink: 0 }}>기관유형</span>
+                <Select style={{ flex: 1 }} value={typeFilter} onChange={v => changeFilter(() => setTypeFilter(v))}
+                  options={[{ value: '', label: '전체' }, ...ALL_TYPES.map(t => ({ value: t as string, label: t }))]} />
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1 }}>
+                <span style={{ fontSize: 13, color: 'var(--text-muted)', flexShrink: 0 }}>지역</span>
+                <Select style={{ flex: 1 }} value={sidoFilter} onChange={v => changeFilter(() => setSidoFilter(v))}
+                  options={[{ value: '', label: '전체' }, ...sidos.map(s => ({ value: s, label: s }))]} />
+              </div>
+            </div>
+          </div>
+
+          {/* ── Institution table card ── */}
+          <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, boxShadow: 'var(--shadow-card, none)', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
           <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 6 }}>
             <Building2 size={15} style={{ color: 'var(--primary)' }} />
             <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>기관 목록</span>
@@ -357,6 +368,7 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
             </button>
           </div>
         </div>
+        </div>{/* end left column */}
 
         {/* ── Right: Detail panel ── */}
         {selected ? (
