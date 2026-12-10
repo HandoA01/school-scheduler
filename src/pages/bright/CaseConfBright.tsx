@@ -91,17 +91,9 @@ export default function CaseConfBright() {
         <PageTitle title="사례 협의회" breadcrumb={['통계·조회', '사례 협의회']}
           actions={<ActionButton variant="primary" onClick={() => setAdding(true)}><Plus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />사례회의 추가</ActionButton>} />
 
-        {/* 조건 + 학년도 현황표 (기존 화면의 현황표를 그대로: 사례회의 교내·통합 / 슈퍼비전) */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(360px, 460px)', gap: 12 }}>
-          <FilterBar>
-            <SearchBox value={topicQ} onChange={setTopicQ} placeholder="회의명 검색" width={240} />
-            <SearchBox value={studentQ} onChange={setStudentQ} placeholder="학생 이름" width={160} />
-            <Labeled label="기간"><Select value={year} onChange={setYear} style={filterSelect} options={[{ value: '', label: '전체' }, ...years.map(y => ({ value: String(y), label: `${y}학년도` }))]} /></Labeled>
-            <Labeled label="분류"><Select value={kind} onChange={v => setKind(v as '' | Kind)} style={filterSelect} options={[{ value: '', label: '전체' }, ...KINDS.map(k => ({ value: k as string, label: k }))]} /></Labeled>
-            <Labeled label="월"><Select value={month} onChange={setMonth} style={filterSelect} options={[{ value: '', label: '전체' }, ...MONTH_OPTIONS.map(m => ({ value: String(m), label: `${m}월` }))]} /></Labeled>
-          </FilterBar>
+        {/* 학년도 현황표(기존 화면의 현황표 그대로: 사례회의 교내·통합 / 슈퍼비전, 기간 필터의 학년도 기준) + 조건 */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(360px, 460px) minmax(0, 1fr)', gap: 12 }}>
           <div style={{ ...card, padding: 'var(--sp-10) var(--sp-12)' }}>
-            <div style={{ fontSize: 'var(--fs-11)', fontWeight: 700, color: 'var(--gray-700)', marginBottom: 'var(--sp-6)' }}>{year ? `${year}학년도` : '전체'} 사례회의 현황</div>
             <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
               <thead>
                 <tr><th style={statTh} colSpan={2}>사례회의</th><th style={statTh}>슈퍼비전</th></tr>
@@ -112,6 +104,13 @@ export default function CaseConfBright() {
               </tbody>
             </table>
           </div>
+          <FilterBar>
+            <SearchBox value={topicQ} onChange={setTopicQ} placeholder="회의명 검색" width={240} />
+            <SearchBox value={studentQ} onChange={setStudentQ} placeholder="학생 이름" width={160} />
+            <Labeled label="기간"><Select value={year} onChange={setYear} style={filterSelect} options={[{ value: '', label: '전체' }, ...years.map(y => ({ value: String(y), label: `${y}학년도` }))]} /></Labeled>
+            <Labeled label="분류"><Select value={kind} onChange={v => setKind(v as '' | Kind)} style={filterSelect} options={[{ value: '', label: '전체' }, ...KINDS.map(k => ({ value: k as string, label: k }))]} /></Labeled>
+            <Labeled label="월"><Select value={month} onChange={setMonth} style={filterSelect} options={[{ value: '', label: '전체' }, ...MONTH_OPTIONS.map(m => ({ value: String(m), label: `${m}월` }))]} /></Labeled>
+          </FilterBar>
         </div>
 
         <ListDetail
