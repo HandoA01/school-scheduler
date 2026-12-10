@@ -4,6 +4,7 @@ import { saveAttachment, openAttachment } from '../../lib/storage';
 import { SERVICE_CATEGORY_OPTIONS, serviceCategoriesOf } from '../../constants/resource';
 import type { ResourceRecord } from '../../constants/resource';
 import type { StudentDetailExtra, CaseConferenceRecord, MonitoringRecord, ProcessLogRecord, PlanGoal } from '../../types';
+import Select from '../../components/ui/Select';
 
 const emptyRows = (n: number) => Array.from({ length: n }, (_, i) => i);
 
@@ -168,9 +169,8 @@ export const ProcessLogCard: React.FC<{
             <tr>
               <td style={{ ...tdL, padding: 2 }}><input type="date" value={draft.date} onChange={e => setDraft(d => ({ ...d, date: e.target.value }))} style={{ ...grayBoxS, background: 'var(--surface)', border: 'none', width: '100%', fontSize: 9, padding: '4px 2px', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} /></td>
               <td style={{ ...tdL, padding: 2 }}>
-                <select value={draft.category} onChange={e => setDraft(d => ({ ...d, category: e.target.value }))} style={{ ...grayBoxS, background: 'var(--surface)', border: 'none', width: '100%', fontSize: 9, padding: '4px 2px', outline: 'none', fontFamily: 'inherit', cursor: 'pointer' }}>
-                  {PROCESS_SUMMARY_COLS.map(c => <option key={c} value={c}>{c}</option>)}
-                </select>
+                <Select variant="sm" value={draft.category} onChange={v => setDraft(d => ({ ...d, category: v }))}
+                  options={PROCESS_SUMMARY_COLS.map(c => ({ value: c, label: c }))} />
               </td>
               <td style={{ ...tdL, padding: 2 }}><input placeholder="입력" value={draft.content} onChange={e => setDraft(d => ({ ...d, content: e.target.value }))} style={{ ...grayBoxS, background: 'var(--surface)', border: 'none', width: '100%', fontSize: 9.5, padding: '4px 6px', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} /></td>
               <td style={{ ...tdL, padding: 2 }}><input value={draft.note} onChange={e => setDraft(d => ({ ...d, note: e.target.value }))} style={{ ...grayBoxS, background: 'var(--surface)', border: 'none', width: '100%', fontSize: 9.5, padding: '4px 6px', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} /></td>

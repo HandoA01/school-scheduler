@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { fieldInput } from './FieldRow';
 
 // 공용 드롭다운. 기본 <select>는 펼친 목록의 항목 높이를 CSS로 바꿀 수 없어서 직접 그린다.
-// 닫힌 칸 모양은 style(보통 fieldInput)을 그대로 따르고, 펼친 항목은 넉넉한 높이(약 36px)로 고정한다.
+// 닫힌 칸 모양은 variant로 고르고(모양은 이 파일에서만 정한다), 쓰는 곳 style에는 너비·여백 같은 배치만 준다.
+// 펼친 항목은 넉넉한 높이(약 36px)로 고정한다.
 export interface SelectOption<T> { value: T; label: string }
 
 interface Props<T> {
@@ -11,11 +13,20 @@ interface Props<T> {
   onChange: (value: T) => void;
   style?: React.CSSProperties;
   disabled?: boolean;
+  variant?: 'box' | 'sm' | 'pill'; // box: 흰 입력칸(기본), sm: 좁은 줄용 작은 칸, pill: 연파랑 알약
+  title?: string;
+  className?: string;
 }
+
+const VARIANTS: Record<'box' | 'sm' | 'pill', React.CSSProperties> = {
+  box: fieldInput,
+  sm: { ...fieldInput, padding: 'var(--sp-4) var(--sp-6)', fontSize: 'var(--fs-9)', borderRadius: 'var(--r-6)' },
+  pill: { padding: 'var(--sp-4) var(--sp-10)', fontSize: 'var(--fs-8-5)', fontWeight: 600, border: 'none', borderRadius: 'var(--r-8)', background: 'var(--primary-tint)', color: 'var(--primary)', fontFamily: 'inherit' },
+};
 
 const MAX_LIST = 320; // 펼친 목록 최대 높이 (넘치면 스크롤)
 
-export function Select<T extends string | number>({ value, options, onChange, style, disabled }: Props<T>) {
+export function Select<T extends string | number>({ value, options, onChange, style, disabled, title, className, variant = 'box' }: Props<T>) {
   const [pos, setPos] = useState<{ left: number; top: number; width: number } | null>(null);
   const btn = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -47,9 +58,9 @@ export function Select<T extends string | number>({ value, options, onChange, st
 
   return (
     <>
-      <button ref={btn} type="button" disabled={disabled} onClick={toggle} aria-haspopup="listbox" aria-expanded={!!pos}
+      <button ref={btn} type="button" disabled={disabled} onClick={toggle} title={title} className={className} aria-haspopup="listbox" aria-expanded={!!pos}
         style={{
-          ...style, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--sp-6)', textAlign: 'left',
+          ...VARIANTS[variant], ...style, display: 'inline-flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--sp-6)', textAlign: 'left',
           cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.6 : 1,
         }}>
         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{current?.label ?? ''}</span>

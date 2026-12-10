@@ -4,6 +4,7 @@ import type { Student } from '../../types';
 import type { ColDef } from '../../constants/student';
 import { MANAGE_TYPE_OPTIONS } from '../../constants/student';
 import { computeHouseholdQualLabel } from '../../lib/householdQual';
+import Select from '../ui/Select';
 
 // lib/householdQual.ts의 computeHouseholdQualLabel이 인식하는 키워드와 맞춰뒀다 -
 // 여기서 고른 값 그대로 저장돼야 표시 라벨도 같은 값으로 계산된다.
@@ -93,16 +94,11 @@ function renderCell(
 
   if (editMode && key === 'householdQual') {
     return (
-      <select
-        value={HOUSEHOLD_QUAL_EDIT_OPTIONS.includes(val) ? val : ''}
-        onChange={e => onChange(key, e.target.value)}
-        onClick={e => e.stopPropagation()}
-        style={{ width: '100%', border: 'none', background: 'var(--primary-tint)',
-          textAlign: 'center', fontSize: 10, color: 'var(--text)', padding: '1px 2px', cursor: 'pointer' }}
-      >
-        <option value="">선택</option>
-        {HOUSEHOLD_QUAL_EDIT_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
-      </select>
+      <span onClick={e => e.stopPropagation()} style={{ display: 'block' }}>
+        <Select variant="sm" value={HOUSEHOLD_QUAL_EDIT_OPTIONS.includes(val) ? val : ''} onChange={v => onChange(key, v)}
+          style={{ border: 'none', background: 'var(--primary-tint)' }}
+          options={[{ value: '', label: '선택' }, ...HOUSEHOLD_QUAL_EDIT_OPTIONS.map(o => ({ value: o as string, label: o }))]} />
+      </span>
     );
   }
 

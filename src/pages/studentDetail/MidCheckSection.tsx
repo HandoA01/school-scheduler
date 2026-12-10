@@ -4,6 +4,7 @@ import ActionButton from '../../components/ui/ActionButton';
 import RemoveButton from '../../components/ui/RemoveButton';
 import type { MonitoringRecord } from '../../types';
 import { cardS, CardTitle, thL, tdL, grayBoxS } from './common';
+import Select from '../../components/ui/Select';
 
 const emptyRows = (n: number) => Array.from({ length: n }, (_, i) => i);
 
@@ -119,9 +120,8 @@ export const MidCheckReportCard: React.FC<{
         <div>
           <FieldLabel>점검 방법</FieldLabel>
           <div style={{ display: 'flex', gap: 8 }}>
-            <select disabled={!editMode} value={form.method} onChange={e => setForm(p => ({ ...p, method: e.target.value }))} style={{ ...grayBoxS, flex: 1, background: 'var(--surface)', fontSize: 10, outline: 'none', fontFamily: 'inherit', cursor: editMode ? 'pointer' : 'default' }}>
-              <option>대면</option><option>비대면</option>
-            </select>
+            <Select disabled={!editMode} value={form.method} onChange={v => setForm(p => ({ ...p, method: v }))} style={{ flex: 1 }}
+              options={['대면', '비대면'].map(o => ({ value: o, label: o }))} />
             <input disabled={!editMode} value={form.methodDetail} onChange={e => setForm(p => ({ ...p, methodDetail: e.target.value }))} style={{ ...grayBoxS, flex: 1, background: 'var(--surface)', fontSize: 10, outline: 'none', fontFamily: 'inherit' }} />
           </div>
           <div style={{ fontSize: 9, color: 'var(--text-muted)', textAlign: 'right', marginTop: 2 }}>방법 or 장소</div>

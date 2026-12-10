@@ -297,7 +297,7 @@ const CouncilPage: React.FC = () => {
           <div style={{ display: 'flex', gap: 7, marginBottom: 12, alignItems: 'center' }}>
             <Select value={yearFilter} onChange={v => changeFilter(setYearFilter, v)}
               options={[{ value: '', label: '전체 연도' }, ...yearOptions.map(y => ({ value: String(y), label: `${y}년` }))]}
-              style={{ minWidth: 110, padding: '6px 10px', border: '1px solid var(--border)', borderRadius: 'var(--r-7)', fontSize: 10.5, background: 'var(--surface)', color: 'var(--text)' }} />
+              variant="sm" style={{ width: 'auto', minWidth: 110 }} />
             <div style={{ position: 'relative', flex: 1 }}>
               <Search size={11} color="var(--text-muted)" style={{ position: 'absolute', left: 9, top: '50%', transform: 'translateY(-50%)' }} />
               <input value={searchText} onChange={e => changeFilter(setSearchText, e.target.value)}

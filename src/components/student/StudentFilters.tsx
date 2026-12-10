@@ -2,6 +2,7 @@ import React from 'react';
 import LabelBox from '../ui/LabelBox';
 import { CheckBtn, SearchInput } from '../search/SearchControls';
 import { MANAGE_TYPE_OPTIONS } from '../../constants/student';
+import Select from '../ui/Select';
 
 export interface FilterState {
   grade: string;
@@ -29,10 +30,6 @@ interface Props {
   gradeCount?: number;     // 학년 선택지 수 (초등 6, 중·고 3)
 }
 
-const selectStyle: React.CSSProperties = {
-  padding: '7px 8px', border: '1px solid var(--border)', borderRadius: 7,
-  fontSize: 11, background: 'var(--surface)', color: 'var(--text)',
-};
 
 export default function StudentFilters({ filters, onChange, showAdvanced = true, gradeCount = 3 }: Props) {
   const { grade, cls, name, genderM, genderF, household, manage, scholarship, enrollStatus } = filters;
@@ -45,14 +42,10 @@ export default function StudentFilters({ filters, onChange, showAdvanced = true,
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <LabelBox>학년 / 반</LabelBox>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <select value={grade} onChange={e => onChange({ grade: e.target.value })} style={{ ...selectStyle, width: 130 }}>
-              <option value="">학년 선택</option>
-              {Array.from({ length: gradeCount }, (_, i) => `${i + 1}학년`).map(g => <option key={g}>{g}</option>)}
-            </select>
-            <select value={cls} onChange={e => onChange({ cls: e.target.value })} style={{ ...selectStyle, width: 120 }}>
-              <option value="">반 선택</option>
-              {['1반', '2반', '3반', '4반', '5반'].map(c => <option key={c}>{c}</option>)}
-            </select>
+            <Select value={grade} onChange={v => onChange({ grade: v })} style={{ width: 130 }}
+              options={[{ value: '', label: '학년 선택' }, ...Array.from({ length: gradeCount }, (_, i) => `${i + 1}학년`).map(g => ({ value: g, label: g }))]} />
+            <Select value={cls} onChange={v => onChange({ cls: v })} style={{ width: 120 }}
+              options={[{ value: '', label: '반 선택' }, ...['1반', '2반', '3반', '4반', '5반'].map(c => ({ value: c, label: c }))]} />
             <div style={{ width: 120 }}>
               <SearchInput value={name} onChange={v => onChange({ name: v })} placeholder="이름" />
             </div>

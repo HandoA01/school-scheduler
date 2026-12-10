@@ -261,9 +261,7 @@ const OnboardingModal: React.FC<Props> = ({ onDone, school, province, region }) 
                 <div style={{ display: 'grid', gridTemplateColumns: '120px 130px 130px 140px', gap: 12 }}>
                   <div>
                     <label style={labelS}>학년도</label>
-                    <select value={year} onChange={e => setYear(Number(e.target.value))} style={{ ...inputS, cursor: 'pointer' }}>
-                      {[thisYear + 1, thisYear, thisYear - 1, thisYear - 2].map(y => <option key={y} value={y}>{y}</option>)}
-                    </select>
+                    <Select value={year} onChange={setYear} options={[thisYear + 1, thisYear, thisYear - 1, thisYear - 2].map(y => ({ value: y, label: String(y) }))} />
                   </div>
                   <div>
                     <label style={labelS}>남학생 수</label>

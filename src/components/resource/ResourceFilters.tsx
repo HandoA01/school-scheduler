@@ -6,6 +6,7 @@ import LabelBox from '../ui/LabelBox';
 import { CheckBtn, SearchInput } from '../search/SearchControls';
 import { RESOURCE_CATEGORIES, type ResourceCategoryId } from '../../constants/resource';
 import type { DateRange } from '../../types';
+import Select from '../ui/Select';
 
 const fmtD = (d: Date) =>
   `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
@@ -69,16 +70,10 @@ const ResourceFilters: React.FC<Props> = ({
           {periodRange && (
             <button onClick={() => onPeriodRangeChange('')} style={{ ...inputS, cursor: 'pointer', fontSize: 10 }}>전체</button>
           )}
-          <select value="" onChange={e => { const n = Number(e.target.value); if (n) applyMonths(n); }}
-            style={{ ...inputS, cursor: 'pointer' }}>
-            <option value="">개월</option>
-            {Array.from({ length: 12 }, (_, i) => i + 1).map(m => <option key={m} value={m}>{m}개월</option>)}
-          </select>
-          <select value="" onChange={e => { const y = Number(e.target.value); if (y) onPeriodRangeChange(fmtRange(schoolYearRange(y))); }}
-            style={{ ...inputS, cursor: 'pointer' }}>
-            <option value="">학년도</option>
-            {years.map(y => <option key={y} value={y}>{y}학년도</option>)}
-          </select>
+          <Select value="" onChange={v => { const n = Number(v); if (n) applyMonths(n); }} style={{ width: 'auto' }}
+            options={[{ value: '', label: '개월' }, ...Array.from({ length: 12 }, (_, i) => ({ value: String(i + 1), label: `${i + 1}개월` }))]} />
+          <Select value="" onChange={v => { const y = Number(v); if (y) onPeriodRangeChange(fmtRange(schoolYearRange(y))); }} style={{ width: 'auto' }}
+            options={[{ value: '', label: '학년도' }, ...years.map(y => ({ value: String(y), label: `${y}학년도` }))]} />
         </div>
       </div>
 

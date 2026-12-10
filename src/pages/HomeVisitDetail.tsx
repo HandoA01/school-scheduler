@@ -22,6 +22,7 @@ import {
 import {
   CheckStatusSection, AbsenceReasonSection, LongTermResultSection,
 } from '../components/student/homevisit/LongTermAbsenceSection';
+import Select from '../components/ui/Select';
 
 interface Props {
   onClose: () => void;
@@ -226,9 +227,8 @@ export default function HomeVisitDetail({ onClose, onSaved, students, allRecords
                     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,2fr) minmax(0,5fr)', gap: 10 }}>
                       <div>
                         <label style={lS}>방문구분</label>
-                        <select value={form.visitType} onChange={e => set('visitType', e.target.value as HomeVisitRecord['visitType'])} style={{ ...iS, cursor: 'pointer', background: '#e7edff', color: 'var(--program)', fontWeight: 700 }}>
-                          {VISIT_TYPE_OPTIONS.map(v => <option key={v} value={v}>{v}</option>)}
-                        </select>
+                        <Select value={form.visitType} onChange={v => set('visitType', v)} style={{ background: 'var(--primary-tint)', color: 'var(--program)', fontWeight: 700 }}
+                          options={VISIT_TYPE_OPTIONS.map(v => ({ value: v as HomeVisitRecord['visitType'], label: v }))} />
                       </div>
                       <div>
                         <label style={lS}>방문목적</label>

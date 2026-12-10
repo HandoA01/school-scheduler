@@ -3,6 +3,7 @@ import ActionButton from '../../components/ui/ActionButton';
 import { s } from './adminStyles';
 import { daysLeft, sortBySchoolThenName, type UserRecord } from './adminLogic';
 import { todayDateInput } from '../../lib/date';
+import Select from '../../components/ui/Select';
 
 type PendingSub = 'pending' | 'approved';
 
@@ -116,15 +117,9 @@ const UsersSection: React.FC<Props> = ({
                   <td style={s.td}>{user.school}</td>
                   <td style={s.td}><span style={s.idBadge}>{user.id}</span></td>
                   <td style={s.td}>
-                    <select
-                      value={user.role}
-                      onChange={e => onRoleChange(user.uid, e.target.value)}
-                      disabled={actionLoading === user.uid + '_role'}
-                      style={{ ...s.select, color: user.role === 'admin' ? 'var(--program)' : '#495057' }}
-                    >
-                      <option value="user">user</option>
-                      <option value="admin">admin</option>
-                    </select>
+                    <Select variant="sm" value={user.role} onChange={v => onRoleChange(user.uid, v)} disabled={actionLoading === user.uid + '_role'}
+                      style={{ width: 'auto', color: user.role === 'admin' ? 'var(--program)' : 'var(--text)' }}
+                      options={[{ value: 'user', label: 'user' }, { value: 'admin', label: 'admin' }]} />
                   </td>
                   <td style={s.td}>
                     {user.expiresAt ? (
