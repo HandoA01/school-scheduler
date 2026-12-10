@@ -19,6 +19,7 @@ import type { CouncilRecord, CouncilSubCategory, ProgramFile } from '../../const
 interface Props {
   record: CouncilRecord;
   isNew: boolean;
+  hideCategoryPicker?: boolean; // 프로그램 상세에서 열 때: 구분이 정해져 있어 위쪽 선택표가 필요 없다
   onSave: (record: CouncilRecord) => void;
   onDelete: () => void;
   onClose: () => void;
@@ -36,7 +37,7 @@ const bareInputS: React.CSSProperties = {
   background: 'transparent', fontFamily: 'inherit', padding: '4px 0',
 };
 
-const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClose }) => {
+const CouncilModal: React.FC<Props> = ({ record, isNew, hideCategoryPicker, onSave, onDelete, onClose }) => {
   const [form, setForm] = useState<CouncilRecord>(record);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -123,7 +124,7 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
         <div id="council-modal-print-area" style={{ background: 'var(--surface)', borderRadius: 14, padding: '24px 28px', margin: '0 24px 24px', fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif" }}>
 
         {/* 대분류 → 중분류 → 소분류 관리/선택 (새로 추가할 때만 표시 — 이미 있는 항목은 아래 그리드에 값이 그대로 보임) */}
-        {isNew && (
+        {isNew && !hideCategoryPicker && (
         <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 16, fontSize: 10, tableLayout: 'fixed' }}>
           <colgroup>
             <col style={{ width: 90 }} /><col style={{ width: 160 }} /><col />
@@ -172,7 +173,7 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, onSave, onDelete, onClos
         </table>
         )}
 
-        {isNew && addSubTarget && (
+        {isNew && !hideCategoryPicker && addSubTarget && (
           <div style={{ border: '1px solid var(--border)', borderRadius: 10, padding: 14, marginBottom: 16, background: 'var(--surface)' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10, flexWrap: 'wrap', gap: 8 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>

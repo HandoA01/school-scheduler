@@ -5,7 +5,7 @@ import * as XLSX from 'xlsx';
 import { auth } from '../firebase';
 import type { Student } from '../types';
 import { CATEGORIES, EMPTY_FORM, EMPTY_COUNCIL, isWelfare } from '../constants/program';
-import type { ProgramRecord, ProgramFile, AdultParticipant, CouncilRecord } from '../constants/program';
+import type { ProgramRecord, ProgramFile, AdultParticipant, CouncilRecord, UnitActivity } from '../constants/program';
 import AttendanceModal from '../components/program/AttendanceModal';
 import CouncilModal from '../components/program/CouncilModal';
 import ActionButton from '../components/ui/ActionButton';
@@ -128,6 +128,19 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
   };
   const handleRemoveAdult = (id: string) =>
     set('adultParticipants', (draft?.adultParticipants ?? []).filter(a => a.id !== id));
+
+  // 단위사업 추가: 목록에 넣고, 출석부의 첫 빈 회차에 날짜(MM/DD)를 넣는다. 회차가 다 찼으면 안내만 한다
+  const handleAddUnit = (item: UnitActivity): string | void => {
+    if (!draft) return;
+    const max = Math.max(1, Math.min(60, parseInt(draft.operationSessions || '') || 12)); // AttendanceModal과 같은 회차 수
+    const dates = [...(draft.sessionDates ?? []), ...Array(max).fill('')].slice(0, max);
+    const slot = dates.findIndex(d => !d);
+    if (slot !== -1) dates[slot] = `${item.date.slice(5, 7)}/${item.date.slice(8, 10)}`;
+    setDraft(prev => prev ? { ...prev, unitActivities: [...(prev.unitActivities ?? []), item], ...(slot !== -1 ? { sessionDates: dates } : {}) } : prev);
+    return slot === -1 ? `출석부 ${max}회차가 다 차서 출석부에는 날짜를 넣지 못했어요. 운영회기를 늘리면 넣을 수 있어요.` : `출석부 ${slot + 1}회차에 날짜를 넣었어요. 저장을 눌러야 반영돼요.`;
+  };
+  const handleRemoveUnit = (id: string) =>
+    setDraft(prev => prev ? { ...prev, unitActivities: (prev.unitActivities ?? []).filter(u => u.id !== id) } : prev);
 
   // 공동추진 탭에서 추가하면 대분류 '공동', 중분류 '공동추진'으로 시작
   const handleOpenNewCouncil = (coop: boolean) =>
@@ -460,6 +473,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
                 selectedCouncilIds={selectedCouncilIds} toggleCouncilSelect={toggleCouncilSelect}
                 handleDeleteSelectedCouncils={handleDeleteSelectedCouncils}
                 handleOpenNewCouncil={handleOpenNewCouncil} handleOpenEditCouncil={handleOpenEditCouncil}
+                onAddUnit={handleAddUnit} onRemoveUnit={handleRemoveUnit}
               />
             </div>
 
@@ -492,6 +506,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
         <CouncilModal
           record={councilModal.record}
           isNew={councilModal.isNew}
+          hideCategoryPicker
           onSave={handleSaveCouncil}
           onDelete={() => handleDeleteCouncil(councilModal.record.id)}
           onClose={() => setCouncilModal(null)}

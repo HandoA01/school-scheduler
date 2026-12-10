@@ -5,6 +5,8 @@ import type { Student } from '../../types';
 import type { ProgramRecord, CouncilRecord } from '../../constants/program';
 import ActionButton from '../../components/ui/ActionButton';
 import { thLight, tdLight } from './common';
+import UnitActivities from './UnitActivities';
+import type { UnitActivity } from '../../constants/program';
 
 export type ProgramSubTab = 'budget' | 'council' | 'coop' | 'unit';
 const ellipsis: React.CSSProperties = { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' };
@@ -28,12 +30,14 @@ interface BudgetCouncilCardProps {
   handleDeleteSelectedCouncils: () => void;
   handleOpenNewCouncil: (coop: boolean) => void;
   handleOpenEditCouncil: (record: CouncilRecord) => void;
+  onAddUnit: (item: UnitActivity) => string | void;
+  onRemoveUnit: (id: string) => void;
 }
 
 const BudgetCouncilCard: React.FC<BudgetCouncilCardProps> = ({
   draft, setExp, budgetNum, execRate, balance, curMonth, activeSubTab, setActiveSubTab,
   students, councils, councilSelectMode, onEnterSelectMode, onCancelSelectMode, selectedCouncilIds, toggleCouncilSelect,
-  handleDeleteSelectedCouncils, handleOpenNewCouncil, handleOpenEditCouncil,
+  handleDeleteSelectedCouncils, handleOpenNewCouncil, handleOpenEditCouncil, onAddUnit, onRemoveUnit,
 }) => (
   <div id="program-budget-council-print" style={{ background: 'var(--surface)', borderRadius: 12, padding: 20 }}>
     <div>
@@ -82,9 +86,7 @@ const BudgetCouncilCard: React.FC<BudgetCouncilCardProps> = ({
       )}
 
       {activeSubTab === 'unit' && (
-        <div style={{ padding: '48px 0', textAlign: 'center', color: 'var(--text-muted)', fontSize: 11 }}>
-          단위사업 기능은 준비 중입니다.
-        </div>
+        <UnitActivities items={draft.unitActivities ?? []} onAdd={onAddUnit} onRemove={onRemoveUnit} />
       )}
 
       {/* 협의회와 공동추진은 같은 양식. 공동추진은 중분류가 '공동추진'인 협의회 기록 */}
