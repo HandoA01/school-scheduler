@@ -1,5 +1,4 @@
 import React from 'react';
-import { TitleBar } from '../../components/ui/TitleMark';
 import { CATEGORIES, DIVISION_OPTIONS } from '../../constants/program';
 import type { ProgramRecord } from '../../constants/program';
 import CalendarPicker from '../../components/ui/CalendarPicker';
@@ -23,9 +22,6 @@ const BasicInfoBudgetCard: React.FC<BasicInfoBudgetCardProps> = ({ draft, set, h
     {/* 좁아지면 오른쪽 예산 박스가 아래로 내려간다 (화면 배율 110~125%) */}
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20, alignItems: 'stretch' }}>
       <div style={{ flex: '999 1 360px', minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-          <TitleBar>프로그램 기본 정보</TitleBar>
-        </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, border: '1px solid var(--border)', borderRadius: 12, padding: 16, flex: 1, minHeight: 0 }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
             <div style={{ ...fieldBox(3), minWidth: 140 }}><label style={labelS}>프로그램 명</label><input value={draft.name} onChange={e => set('name', e.target.value)} style={inputS} /></div>
