@@ -10,7 +10,7 @@ import { Table, Th, Td, Tr, EmptyRow, Pager, thStyle, tdStyle } from '../../comp
 import type { Student } from '../../types';
 import ProgramManagePage from '../ProgramManagePage';
 import {
-  card, SummaryChips, FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox,
+  card, FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox,
   EmptyDetail, Pill, filterSelect, fmtDate, ymdOf, type Tint, useListKeys,
 } from './common';
 
@@ -98,9 +98,6 @@ export default function ProgramBright() {
   const cursorId = useListKeys(filtered.map(p => p.id), selected?.id, setSelectedId, { enabled: view === 'card', pageSize: PAGE_SIZE, onPage: setPage });
 
   if (view !== 'card' && selected) return <ProgramManagePage key={`${view}-${selected.id}`} initialView="detail" initialSelectedId={selected.id} openAttendance={view === 'attendance'} onExitDetail={() => setView('card')} />;
-  const budgetSum = filtered.reduce((s, p) => s + num(p.budget), 0);
-  const spentSum = filtered.reduce((s, p) => s + spentOf(p), 0);
-  const rates = filtered.map(avgRate).filter((r): r is number => r !== null);
   // 참여율: 재학생 중 고른 연도 프로그램에 한 번이라도 참여한 학생 비율 (기본 화면 참여율 표와 같은 셈, 연도만 따른다)
   const joined = new Set(programs.filter(p => !year || !p.year || p.year === year).flatMap(p => p.participantStudentIds));
   const enrolled = students.filter(s => s.enrolled !== false);
@@ -114,13 +111,7 @@ export default function ProgramBright() {
   return (
     <div>
       <div style={{ padding: '24px 28px' }}>
-        <PageTitle title="사업 총괄표" breadcrumb={['사업관리', '사업 총괄표']}
-          extra={<SummaryChips items={[
-            { label: '운영 프로그램', value: `${filtered.length}개`, tint: { cat: 'counsel' } },
-            { label: '참여 학생', value: `${new Set(filtered.flatMap(p => p.participantStudentIds)).size}명`, tint: { cat: 'program' } },
-            { label: '예산 집행률', value: budgetSum ? `${Math.round(spentSum / budgetSum * 100)}%` : '-', tint: { cat: 'resource' } },
-            { label: '평균 출석률', value: rates.length ? `${Math.round(rates.reduce((a, b) => a + b, 0) / rates.length)}%` : '-', tint: { cat: 'council' } },
-          ]} />} />
+        <PageTitle title="사업 총괄표" breadcrumb={['사업관리', '사업 총괄표']} />
 
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(280px, 380px) minmax(0, 1fr)', gap: 12 }}>
         <div style={{ ...card, padding: 'var(--sp-10) var(--sp-12)' }}>

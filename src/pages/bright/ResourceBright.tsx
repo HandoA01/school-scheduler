@@ -13,7 +13,7 @@ import Select from '../../components/ui/Select';
 import { Table, Th, Td, Tr, EmptyRow, Pager } from '../../components/ui/Table';
 import ResourceModal from '../../components/resource/ResourceModal';
 import {
-  SummaryChips, FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox,
+  StatTable, StatFilterRow, FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox,
   EmptyDetail, Pill, filterSelect, fmtDate, schoolYearOfDate, type Tint, useListKeys,
 } from './common';
 
@@ -105,20 +105,21 @@ export default function ResourceBright() {
     <div>
       <div style={{ padding: '24px 28px' }}>
         <PageTitle title="자원 연계" breadcrumb={['자원관리', '자원 연계']}
-          extra={<SummaryChips items={[
+          actions={<ActionButton variant="primary" onClick={openNew}><Plus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />연계 추가</ActionButton>} />
+
+        <StatFilterRow stats={<StatTable items={[
             { label: '총 연계', value: `${filtered.length}건`, tint: { cat: 'resource' } },
             { label: '연계 학생', value: `${new Set(filtered.map(r => r.studentId || r.name).filter(Boolean)).size}명`, tint: { cat: 'program' } },
             { label: '지원 금액', value: `${total.toLocaleString()}원`, tint: { cat: 'counsel' } },
             { label: '심사중', value: `${filtered.filter(r => r.linked === '심사중').length}건`, tint: { tone: 'warning' } },
-          ]} />}
-          actions={<ActionButton variant="primary" onClick={openNew}><Plus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />연계 추가</ActionButton>} />
-
-        <FilterBar>
-          <SearchBox value={query} onChange={setQuery} placeholder="학생 이름, 기관, 연계 내용 검색" />
-          <Labeled label="기간"><Select value={year} onChange={setYear} style={filterSelect} options={[{ value: '', label: '전체' }, ...years.map(y => ({ value: String(y), label: `${y}학년도` }))]} /></Labeled>
-          <Labeled label="구분"><Select value={cat} onChange={setCat} style={filterSelect} options={[{ value: '', label: '전체' }, ...RESOURCE_CATEGORIES.map(c => ({ value: c.id as string, label: c.label }))]} /></Labeled>
-          <Labeled label="연계여부"><Select value={status} onChange={setStatus} style={filterSelect} options={[{ value: '', label: '전체' }, ...LINK_STATUS_OPTIONS.map(s => ({ value: s as string, label: s }))]} /></Labeled>
-        </FilterBar>
+          ]} />}>
+          <FilterBar>
+            <SearchBox value={query} onChange={setQuery} placeholder="학생 이름, 기관, 연계 내용 검색" />
+            <Labeled label="기간"><Select value={year} onChange={setYear} style={filterSelect} options={[{ value: '', label: '전체' }, ...years.map(y => ({ value: String(y), label: `${y}학년도` }))]} /></Labeled>
+            <Labeled label="구분"><Select value={cat} onChange={setCat} style={filterSelect} options={[{ value: '', label: '전체' }, ...RESOURCE_CATEGORIES.map(c => ({ value: c.id as string, label: c.label }))]} /></Labeled>
+            <Labeled label="연계여부"><Select value={status} onChange={setStatus} style={filterSelect} options={[{ value: '', label: '전체' }, ...LINK_STATUS_OPTIONS.map(s => ({ value: s as string, label: s }))]} /></Labeled>
+          </FilterBar>
+        </StatFilterRow>
 
         <ListDetail
           list={<>

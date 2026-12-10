@@ -10,7 +10,7 @@ import Select from '../../components/ui/Select';
 import { Table, Th, Td, Tr, EmptyRow, Pager } from '../../components/ui/Table';
 import HomeVisitDetail from '../HomeVisitDetail';
 import {
-  SummaryChips, FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox,
+  StatTable, StatFilterRow, FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox,
   EmptyDetail, Pill, filterSelect, fmtDate, ymdOf, schoolYearOfDate, MONTH_OPTIONS, type Tint, useListKeys,
 } from './common';
 
@@ -119,21 +119,22 @@ export default function HomeVisitBright({ openRecordId, onOpened }: Props) {
     <div>
       <div style={{ padding: '24px 28px' }}>
         <PageTitle title="가정방문" breadcrumb={['학생관리', '가정방문']}
-          extra={<SummaryChips items={[
+          actions={<ActionButton variant="primary" onClick={() => setModal({})}><Plus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />방문 등록</ActionButton>} />
+
+        <StatFilterRow stats={<StatTable items={[
             { label: '총 방문', value: `${filtered.length}건`, tint: { cat: 'counsel' } },
             { label: '방문 학생', value: `${new Set(filtered.map(r => r.studentName).filter(Boolean)).size}명`, tint: { cat: 'program' } },
             { label: '이번 달', value: `${thisMonth}건`, tint: { cat: 'council' } },
             { label: '장기결석 방문', value: `${filtered.filter(r => r.visitType === '장기결석').length}건`, tint: { cat: 'homevisit' } },
-          ]} />}
-          actions={<ActionButton variant="primary" onClick={() => setModal({})}><Plus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />방문 등록</ActionButton>} />
-
-        <FilterBar>
-          <SearchBox value={query} onChange={setQuery} placeholder="학생 이름 또는 방문 목적 검색" />
-          <Labeled label="기간"><Select value={year} onChange={setYear} style={filterSelect} options={[{ value: '', label: '전체' }, ...years.map(y => ({ value: String(y), label: `${y}학년도` }))]} /></Labeled>
-          <Labeled label="월"><Select value={month} onChange={setMonth} style={filterSelect} options={[{ value: '', label: '전체' }, ...MONTH_OPTIONS.map(m => ({ value: String(m), label: `${m}월` }))]} /></Labeled>
-          <Labeled label="방문유형"><Select value={type} onChange={setType} style={filterSelect} options={[{ value: '', label: '전체' }, ...VISIT_TYPES.map(t => ({ value: t as string, label: t }))]} /></Labeled>
-          <Labeled label="재학상태"><Select value={enroll} onChange={setEnroll} style={filterSelect} options={[{ value: 'enrolled' as const, label: '재학' }, { value: 'transfer' as const, label: '전학' }, { value: 'all' as const, label: '전체' }]} /></Labeled>
-        </FilterBar>
+          ]} />}>
+          <FilterBar>
+            <SearchBox value={query} onChange={setQuery} placeholder="학생 이름 또는 방문 목적 검색" />
+            <Labeled label="기간"><Select value={year} onChange={setYear} style={filterSelect} options={[{ value: '', label: '전체' }, ...years.map(y => ({ value: String(y), label: `${y}학년도` }))]} /></Labeled>
+            <Labeled label="월"><Select value={month} onChange={setMonth} style={filterSelect} options={[{ value: '', label: '전체' }, ...MONTH_OPTIONS.map(m => ({ value: String(m), label: `${m}월` }))]} /></Labeled>
+            <Labeled label="방문유형"><Select value={type} onChange={setType} style={filterSelect} options={[{ value: '', label: '전체' }, ...VISIT_TYPES.map(t => ({ value: t as string, label: t }))]} /></Labeled>
+            <Labeled label="재학상태"><Select value={enroll} onChange={setEnroll} style={filterSelect} options={[{ value: 'enrolled' as const, label: '재학' }, { value: 'transfer' as const, label: '전학' }, { value: 'all' as const, label: '전체' }]} /></Labeled>
+          </FilterBar>
+        </StatFilterRow>
 
         <ListDetail
           list={<>

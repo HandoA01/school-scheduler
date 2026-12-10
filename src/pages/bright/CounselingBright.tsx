@@ -11,7 +11,7 @@ import Select from '../../components/ui/Select';
 import { Table, Th, Td, Tr, EmptyRow, Pager } from '../../components/ui/Table';
 import AddCounselingModal from '../../components/student/AddCounselingModal';
 import {
-  SummaryChips, FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox,
+  StatTable, StatFilterRow, FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox,
   EmptyDetail, Pill, filterSelect, fmtDate, ymdOf, schoolYearOfDate, MONTH_OPTIONS, type Tint, useListKeys,
 } from './common';
 
@@ -99,22 +99,23 @@ export default function CounselingBright() {
     <div>
       <div style={{ padding: '24px 28px' }}>
         <PageTitle title="상담일지" breadcrumb={['학생관리', '상담일지']}
-          extra={<SummaryChips items={[
+          actions={<ActionButton variant="primary" onClick={() => setModal({})}><Plus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />상담 등록</ActionButton>} />
+
+        <StatFilterRow stats={<StatTable items={[
             { label: '총 상담', value: `${filtered.length}건`, tint: { cat: 'counsel' } },
             { label: '상담 인원', value: `${new Set(filtered.map(r => r.studentName).filter(Boolean)).size}명`, tint: { cat: 'program' } },
             { label: '이번 달', value: `${thisMonth}건`, tint: { cat: 'council' } },
             { label: '사례관리 상담', value: `${filtered.filter(r => r.counselingType.startsWith('[사례관리]')).length}건`, tint: { cat: 'caseconf' } },
-          ]} />}
-          actions={<ActionButton variant="primary" onClick={() => setModal({})}><Plus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />상담 등록</ActionButton>} />
-
-        <FilterBar>
-          <SearchBox value={query} onChange={setQuery} placeholder="학생 이름 또는 상담 내용 검색" />
-          <Labeled label="기간"><Select value={year} onChange={setYear} style={filterSelect} options={[{ value: '', label: '전체' }, ...years.map(y => ({ value: String(y), label: `${y}학년도` }))]} /></Labeled>
-          <Labeled label="월"><Select value={month} onChange={setMonth} style={filterSelect} options={[{ value: '', label: '전체' }, ...MONTH_OPTIONS.map(m => ({ value: String(m), label: `${m}월` }))]} /></Labeled>
-          <Labeled label="대상"><Select value={relation} onChange={setRelation} style={filterSelect} options={[{ value: '', label: '전체' }, ...RELATION_OPTIONS.map(o => ({ value: o.key, label: o.key }))]} /></Labeled>
-          <Labeled label="상담유형"><Select value={type} onChange={setType} style={filterSelect} options={[{ value: '', label: '전체' }, ...COUNSELING_TYPE_OPTIONS.map(t => ({ value: t, label: t }))]} /></Labeled>
-          <Labeled label="재학상태"><Select value={enroll} onChange={setEnroll} style={filterSelect} options={[{ value: 'enrolled' as const, label: '재학' }, { value: 'transfer' as const, label: '전학' }, { value: 'all' as const, label: '전체' }]} /></Labeled>
-        </FilterBar>
+          ]} />}>
+          <FilterBar>
+            <SearchBox value={query} onChange={setQuery} placeholder="학생 이름 또는 상담 내용 검색" />
+            <Labeled label="기간"><Select value={year} onChange={setYear} style={filterSelect} options={[{ value: '', label: '전체' }, ...years.map(y => ({ value: String(y), label: `${y}학년도` }))]} /></Labeled>
+            <Labeled label="월"><Select value={month} onChange={setMonth} style={filterSelect} options={[{ value: '', label: '전체' }, ...MONTH_OPTIONS.map(m => ({ value: String(m), label: `${m}월` }))]} /></Labeled>
+            <Labeled label="대상"><Select value={relation} onChange={setRelation} style={filterSelect} options={[{ value: '', label: '전체' }, ...RELATION_OPTIONS.map(o => ({ value: o.key, label: o.key }))]} /></Labeled>
+            <Labeled label="상담유형"><Select value={type} onChange={setType} style={filterSelect} options={[{ value: '', label: '전체' }, ...COUNSELING_TYPE_OPTIONS.map(t => ({ value: t, label: t }))]} /></Labeled>
+            <Labeled label="재학상태"><Select value={enroll} onChange={setEnroll} style={filterSelect} options={[{ value: 'enrolled' as const, label: '재학' }, { value: 'transfer' as const, label: '전학' }, { value: 'all' as const, label: '전체' }]} /></Labeled>
+          </FilterBar>
+        </StatFilterRow>
 
         <ListDetail
           list={<>
