@@ -56,8 +56,15 @@ const CouncilPage: React.FC = () => {
     setSubCategories(allSubs.filter(s => s.userId === uid));
     setStudents(allStudents.filter(s => s.userId === uid || s.userId === ''));
     setPrograms(allPrograms.filter(p => p.userId === uid || p.userId === ''));
+    return allCouncils.filter(c => c.userId === uid || c.userId === '');
   };
-  useEffect(() => { load(); }, []);
+  // 처음 들어오면 빈 입력창 대신 목록 맨 위(가장 최근) 협의회를 보여준다. 새로 쓰려면 '초기화'
+  useEffect(() => {
+    load().then(mine => {
+      const latest = [...(mine ?? [])].sort((a, b) => b.date.localeCompare(a.date))[0];
+      if (latest) setSelected(latest);
+    });
+  }, []);
 
   const yearOptions = useMemo(() => {
     const years = new Set(records.map(r => r.date.slice(0, 4)).filter(Boolean));
