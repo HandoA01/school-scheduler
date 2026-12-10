@@ -229,7 +229,7 @@ const RegionResourceTable: React.FC<Props> = ({
             );
           })}
           {Array.from({ length: Math.max(0, MIN_VISIBLE_ROWS - rows.length) }, (_, i) => (
-            <tr key={`placeholder-${i}`} style={{ height: ROW_H, background: bright ? undefined : '#FAFBFC' }}>
+            <tr key={`placeholder-${i}`} style={{ height: ROW_H, background: bright ? undefined : 'var(--surface-2)' }}>
               {Array.from({ length: deleteMode ? 12 : 11 }, (_, ci) => <td key={ci} style={td} />)}
             </tr>
           ))}

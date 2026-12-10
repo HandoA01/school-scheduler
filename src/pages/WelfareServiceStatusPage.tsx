@@ -159,10 +159,10 @@ const WelfareServiceStatusPage: React.FC = () => {
               return (
                 <div key={cat} style={isBright
                   ? { border: '1px solid var(--border)', borderLeft: `4px solid var(--cat-${CAT_OF[i]}-chart)`, borderRadius: 'var(--r-10)', padding: 'var(--sp-12) var(--sp-14)' }
-                  : { border: '1px solid var(--border)', borderRadius: 10, padding: '12px 14px' }}>
+                  : { border: '1px solid var(--border)', borderRadius: 'var(--r-10)', padding: '12px 14px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <span style={{ width: 20, height: 20, borderRadius: '50%', background: isBright ? `var(--cat-${CAT_OF[i]}-chart)` : 'var(--primary)', color: 'var(--on-primary)', fontSize: 13, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{i + 1}</span>
+                      <span style={{ width: 20, height: 20, borderRadius: 'var(--r-10)', background: isBright ? `var(--cat-${CAT_OF[i]}-chart)` : 'var(--primary)', color: 'var(--on-primary)', fontSize: 13, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{i + 1}</span>
                       <span style={{ fontSize: 16, fontWeight: 700, color: isBright ? `var(--cat-${CAT_OF[i]}-fg)` : undefined }}>{cat}</span>
                     </div>
                     <div style={{ display: 'flex', gap: 6 }}>
