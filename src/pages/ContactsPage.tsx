@@ -122,6 +122,7 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
   const [resources, setResources]           = useState<ResourceRecord[]>([]);
   const [favorites, setFavorites]           = useState<Set<string>>(new Set());
   const [favoritesForSort, setFavoritesForSort] = useState<Set<string>>(new Set());
+  const [allFavRecords, setAllFavRecords]   = useState<FavoriteRecord[]>([]);
   const [selectedId, setSelectedId]         = useState<string | null>(null);
   const [page, setPage]                     = useState(1);
 
@@ -153,6 +154,7 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
       const favSet = new Set(favs.filter(f => f.userId === uid).map(f => f.institutionId));
       setFavorites(favSet);
       setFavoritesForSort(favSet);
+      setAllFavRecords(favs);
     });
   }, [uid]);
 
@@ -207,8 +209,12 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
     const next = new Set(favorites);
     next.has(instId) ? next.delete(instId) : next.add(instId);
     setFavorites(next);
-    const others = (await readData<FavoriteRecord>('institutionFavorites.json')).filter(f => f.userId !== uid);
-    await writeData('institutionFavorites.json', [...others, ...[...next].map(id => ({ id: `${uid}:${id}`, userId: uid, institutionId: id }))]);
+    const nextAll = [
+      ...allFavRecords.filter(f => f.userId !== uid),
+      ...[...next].map(id => ({ id: `${uid}:${id}`, userId: uid, institutionId: id })),
+    ];
+    setAllFavRecords(nextAll);
+    await writeData('institutionFavorites.json', nextAll);
   };
 
   const applySearch = () => { setAppliedQ(nameQuery); setPage(1); setSelectedId(null); };
