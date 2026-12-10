@@ -124,7 +124,6 @@ export default function ProgramBright() {
 
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(280px, 380px) minmax(0, 1fr)', gap: 12 }}>
         <div style={{ ...card, padding: 'var(--sp-10) var(--sp-12)' }}>
-          <div style={{ fontSize: 'var(--fs-11)', fontWeight: 700, color: 'var(--gray-700)', marginBottom: 'var(--sp-6)' }}>참여율</div>
           <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
             <tbody>
               {([['전체', enrolled], ['남', enrolled.filter(s => s.gender === '남')], ['여', enrolled.filter(s => s.gender === '여')]] as [string, Student[]][]).map(([label, list]) => (
