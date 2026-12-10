@@ -11,7 +11,7 @@ import { Table, Th, Td, Tr, EmptyRow, Pager } from '../../components/ui/Table';
 import HomeVisitDetail from '../HomeVisitDetail';
 import {
   SummaryChips, FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox,
-  EmptyDetail, Pill, filterSelect, fmtDate, ymdOf, schoolYearOfDate, MONTH_OPTIONS, type Tint,
+  EmptyDetail, Pill, filterSelect, fmtDate, ymdOf, schoolYearOfDate, MONTH_OPTIONS, type Tint, useListKeys,
 } from './common';
 
 // 컬러 디자인 가정방문 (#511): 왼쪽 방문 목록 + 오른쪽 고른 방문 내용. 등록·수정은 기존 방문 기록지(HomeVisitDetail),
@@ -107,6 +107,7 @@ export default function HomeVisitBright({ openRecordId, onOpened }: Props) {
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const rows = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const selected = filtered.find(r => r.id === selectedId) ?? filtered[0] ?? null;
+  const cursorId = useListKeys(filtered.map(r => r.id), selected?.id, setSelectedId, { enabled: !modal, pageSize: PAGE_SIZE, onPage: setPage });
 
   const now = new Date();
   const thisMonth = filtered.filter(r => { const p = ymdOf(r.date); return p?.y === now.getFullYear() && p.m === now.getMonth() + 1; }).length;
@@ -141,7 +142,7 @@ export default function HomeVisitBright({ openRecordId, onOpened }: Props) {
               <thead><tr>{['날짜', '시간', '학생', '방문유형', '면담대상', '장소', '동행'].map(h => <Th key={h}>{h}</Th>)}</tr></thead>
               <tbody>
                 {rows.map(r => (
-                  <Tr key={r.id} selected={selected?.id === r.id} onClick={() => setSelectedId(r.id)}>
+                  <Tr key={r.id} selected={selected?.id === r.id} active={cursorId === r.id} onClick={() => setSelectedId(r.id)}>
                     <Td>{fmtDate(r.date)}</Td>
                     <Td>{timeOf(r) || '-'}</Td>
                     <Td><b>{r.studentName || '-'}</b>{r.grade && <span style={{ marginLeft: 5, fontSize: 'var(--fs-9)', color: 'var(--text-muted)' }}>{[r.grade, r.classNum, r.number].filter(Boolean).join('-')}</span>}</Td>

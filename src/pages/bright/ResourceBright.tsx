@@ -14,7 +14,7 @@ import { Table, Th, Td, Tr, EmptyRow, Pager } from '../../components/ui/Table';
 import ResourceModal from '../../components/resource/ResourceModal';
 import {
   SummaryChips, FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox,
-  EmptyDetail, Pill, filterSelect, fmtDate, schoolYearOfDate, type Tint,
+  EmptyDetail, Pill, filterSelect, fmtDate, schoolYearOfDate, type Tint, useListKeys,
 } from './common';
 
 // 컬러 디자인 자원 연계 (#511): 왼쪽 연계 목록 + 오른쪽 고른 연계 내용. 추가·수정은 기존 자원연계 입력 창(ResourceModal),
@@ -98,6 +98,7 @@ export default function ResourceBright() {
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const rows = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const selected = filtered.find(r => r.id === selectedId) ?? filtered[0] ?? null;
+  const cursorId = useListKeys(filtered.map(r => r.id), selected?.id, setSelectedId, { enabled: !modal, pageSize: PAGE_SIZE, onPage: setPage });
   const total = filtered.filter(r => r.linked !== '탈락').reduce((s, r) => s + amountValue(r.amount), 0);
 
   return (
@@ -126,7 +127,7 @@ export default function ResourceBright() {
               <thead><tr>{['신청일', '학생', '구분', '기관', '연계 내용', '연계', '금액'].map(h => <Th key={h}>{h}</Th>)}</tr></thead>
               <tbody>
                 {rows.map(r => (
-                  <Tr key={r.id} selected={selected?.id === r.id} onClick={() => setSelectedId(r.id)}>
+                  <Tr key={r.id} selected={selected?.id === r.id} active={cursorId === r.id} onClick={() => setSelectedId(r.id)}>
                     <Td>{fmtDate(r.appliedDate) || '-'}</Td>
                     <Td><b>{r.name || '-'}</b>{r.grade && <span style={{ marginLeft: 5, fontSize: 'var(--fs-9)', color: 'var(--text-muted)' }}>{[r.grade, r.cls].filter(Boolean).join('-')}</span>}</Td>
                     <Td>{catLabel(r.categoryId) ? <Pill tint={CAT_TINT[r.categoryId] ?? { tone: 'neutral' }}>{catLabel(r.categoryId)}</Pill> : '-'}</Td>

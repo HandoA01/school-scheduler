@@ -13,6 +13,9 @@ import type { FullStudent } from '../studentDetail/common';
 import StudentDetail from '../StudentDetail';
 import PageTitle from '../../components/ui/PageTitle';
 import { Table, Th, Td, Tr, EmptyRow, Pager } from '../../components/ui/Table';
+import { useListKeys } from './common';
+import * as XLSX from 'xlsx';
+import { buildStudentExportRows } from '../../lib/importStudentExcel';
 import ActionButton from '../../components/ui/ActionButton';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import ImportPreviewModal from '../../components/student/ImportPreviewModal';
@@ -20,7 +23,7 @@ import { useStudentImport } from '../../hooks/useStudentImport';
 
 // 컬러 디자인 전용 학생관리 화면 (레퍼런스 1번: 왼쪽 목록 + 오른쪽 프로필).
 // 데이터는 읽기만 한다. 수정·추가는 기존 학생세부정보 화면(StudentDetail)을 그대로 띄우고,
-// 엑셀 저장·열 설정·실적 체크 열(기존 학생정보 화면 StudentList)은 컬러 화면에 두지 않는다.
+// 열 설정·실적 체크 열(기존 학생정보 화면 StudentList)은 컬러 화면에 두지 않는다.
 // 주의할 점은 docs/todo/redesign-check.md.
 
 interface Props {
@@ -172,6 +175,13 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
   }, [students, counseling]);
 
   const selected = students.find(s => s.id === selectedId) ?? filtered[0] ?? null;
+  // 엑셀 저장: 기존 학생정보 화면과 같은 열, 지금 필터로 걸러진 학생만
+  const exportExcel = () => {
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(buildStudentExportRows(filtered)), '학생명단');
+    XLSX.writeFile(wb, '학생명단.xlsx');
+  };
+  const cursorId = useListKeys(filtered.map(s => s.id), selected?.id, setSelectedId, { enabled: detailId === undefined && !studentImport.preview && alertMsg === null, pageSize: PAGE_SIZE, onPage: setPage });
 
   const activities = useMemo<Activity[]>(() => {
     if (!selected) return [];
@@ -200,6 +210,7 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
       <div style={{ padding: '24px 28px' }}>
       <PageTitle title="학생현황 및 조회" breadcrumb={['학생관리', '학생현황 및 조회']} actions={<>
         <input ref={importFileRef} type="file" style={{ display: 'none' }} onChange={studentImport.onFileChange} />
+        <ActionButton variant="secondary" onClick={exportExcel}>엑셀 저장</ActionButton>
         <span data-tour="student-import" style={{ display: 'inline-flex' }}><ActionButton variant="secondary" onClick={() => importFileRef.current?.click()}>학생 불러오기</ActionButton></span>
         <span data-tour="student-add" style={{ display: 'inline-flex' }}><ActionButton variant="primary" onClick={() => setDetailId(null)}><UserPlus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />학생 추가</ActionButton></span>
       </>} />
@@ -228,7 +239,7 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
             <thead><tr>{['학년', '반', '번호', '이름', '지원구분', '최근 상담일', '사례관리'].map(h => <Th key={h}>{h}</Th>)}</tr></thead>
             <tbody>
               {pageRows.map(s => (
-                <Tr key={s.id} selected={selected?.id === s.id} onClick={() => setSelectedId(s.id)}>
+                <Tr key={s.id} selected={selected?.id === s.id} active={cursorId === s.id} onClick={() => setSelectedId(s.id)}>
                   <Td>{s.grade}</Td>
                   <Td>{s.cls}</Td>
                   <Td>{s.num}</Td>

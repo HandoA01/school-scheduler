@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Search } from 'lucide-react';
 import type { Cat } from '../../components/ui/StatTile';
 import type { BadgeTone } from '../../components/ui/Badge';
@@ -113,3 +113,35 @@ export const fmtDate = (d: string) => { const p = ymdOf(d); return p ? `${p.y}.$
 // 학년도: 3월~다음 해 2월
 export const schoolYearOfDate = (d: string) => { const p = ymdOf(d); return p ? (p.m >= 3 ? p.y : p.y - 1) : null; };
 export const MONTH_OPTIONS = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2];
+
+// ─── 목록 키보드 ───────────────────────────────────────────────
+// ↑↓로 가리키는 줄을 옮기고(쪽도 따라감) Enter로 그 줄을 오른쪽에 띄운다. 돌려주는 id를 Tr의 active로 준다.
+// 입력 칸에 글을 쓰는 중이거나 버튼에 초점이 있으면(Enter), 창이 떠 있으면(enabled=false) 가만히 있는다.
+export function useListKeys(ids: string[], selectedId: string | undefined, onPick: (id: string) => void,
+  { enabled, pageSize, onPage }: { enabled: boolean; pageSize: number; onPage: (p: number) => void }) {
+  const [cursor, setCursor] = useState<string | null>(null);
+  useEffect(() => { setCursor(null); }, [selectedId]);
+  const current = cursor && ids.includes(cursor) ? cursor : selectedId;
+  useEffect(() => {
+    if (!enabled) return;
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (t.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        if (!ids.length) return;
+        e.preventDefault();
+        const i = current ? ids.indexOf(current) : -1;
+        const n = Math.max(0, Math.min(ids.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)));
+        setCursor(ids[n]);
+        onPage(Math.floor(n / pageSize) + 1);
+        requestAnimationFrame(() => document.querySelector('tr[data-active="true"]')?.scrollIntoView({ block: 'nearest' }));
+      } else if (e.key === 'Enter' && cursor && current === cursor && !t.closest?.('button, a')) {
+        e.preventDefault();
+        onPick(cursor);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+  return current;
+}

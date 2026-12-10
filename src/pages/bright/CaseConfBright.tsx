@@ -11,7 +11,7 @@ import { Table, Th, Td, Tr, EmptyRow, Pager, thStyle, tdStyle } from '../../comp
 import { AddCaseConfModal } from '../CaseConferencePage';
 import {
   FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox,
-  EmptyDetail, Pill, card, filterSelect, fmtDate, ymdOf, schoolYearOfDate, MONTH_OPTIONS, type Tint,
+  EmptyDetail, Pill, card, filterSelect, fmtDate, ymdOf, schoolYearOfDate, MONTH_OPTIONS, type Tint, useListKeys,
 } from './common';
 
 // 컬러 디자인 사례 협의회 (#511): 위쪽 학년도 사례회의 현황표 + 왼쪽 회의 목록 + 오른쪽 고른 회의 내용.
@@ -78,6 +78,7 @@ export default function CaseConfBright() {
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const rows = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const selected = filtered.find(r => r.id === selectedId) ?? filtered[0] ?? null;
+  const cursorId = useListKeys(filtered.map(r => r.id), selected?.id, setSelectedId, { enabled: !adding, pageSize: PAGE_SIZE, onPage: setPage });
   const count = (k: Kind) => yearRecords.filter(r => r.kind === k).length;
 
   const st = selected ? studentOf(selected.subjectStudentId) : undefined;
@@ -122,7 +123,7 @@ export default function CaseConfBright() {
                 {rows.map(r => {
                   const s = studentOf(r.subjectStudentId);
                   return (
-                    <Tr key={r.id} selected={selected?.id === r.id} onClick={() => setSelectedId(r.id)}>
+                    <Tr key={r.id} selected={selected?.id === r.id} active={cursorId === r.id} onClick={() => setSelectedId(r.id)}>
                       <Td>{fmtDate(r.date)}</Td>
                       <Td><Pill tint={KIND_TINT[r.kind as Kind]}>{r.kind}</Pill></Td>
                       <Td>{s ? <><b>{s.name}</b><span style={{ marginLeft: 5, fontSize: 'var(--fs-9)', color: 'var(--text-muted)' }}>{s.grade}-{s.cls}</span></> : '-'}</Td>

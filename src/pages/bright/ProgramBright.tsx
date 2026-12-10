@@ -10,7 +10,7 @@ import { Table, Th, Td, Tr, EmptyRow, Pager } from '../../components/ui/Table';
 import ProgramManagePage from '../ProgramManagePage';
 import {
   SummaryChips, FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox,
-  EmptyDetail, Pill, filterSelect, fmtDate, ymdOf, type Tint,
+  EmptyDetail, Pill, filterSelect, fmtDate, ymdOf, type Tint, useListKeys,
 } from './common';
 
 // 컬러 디자인 사업 총괄표 (#511): 왼쪽 프로그램 목록 + 오른쪽 고른 프로그램 요약(기간·강사·참여·예산·회기별 출석).
@@ -91,6 +91,7 @@ export default function ProgramBright() {
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const rows = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const selected = filtered.find(p => p.id === selectedId) ?? filtered[0] ?? null;
+  const cursorId = useListKeys(filtered.map(p => p.id), selected?.id, setSelectedId, { enabled: view === 'card', pageSize: PAGE_SIZE, onPage: setPage });
 
   if (view === 'detail' && selected) return <ProgramManagePage key={`detail-${selected.id}`} initialView="detail" initialSelectedId={selected.id} onExitDetail={() => setView('card')} />;
   const budgetSum = filtered.reduce((s, p) => s + num(p.budget), 0);
@@ -126,7 +127,7 @@ export default function ProgramBright() {
                 {rows.map(p => {
                   const st = getComputedStatus(p.operationPeriod);
                   return (
-                    <Tr key={p.id} selected={selected?.id === p.id} onClick={() => setSelectedId(p.id)}>
+                    <Tr key={p.id} selected={selected?.id === p.id} active={cursorId === p.id} onClick={() => setSelectedId(p.id)}>
                       <Td style={{ textAlign: 'left', maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         <b>{p.name || '(이름 없음)'}</b>{p.instructor && <span style={{ marginLeft: 5, fontSize: 'var(--fs-9)', color: 'var(--text-muted)' }}>{p.instructor}</span>}
                       </Td>
