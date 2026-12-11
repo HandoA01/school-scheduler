@@ -366,8 +366,8 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: v(10, 8) }}>
                 <Donut parts={[[d.budget.spent, plain ? THEMES.blue.main : orange.main]]} total={d.budget.total} track={plain ? THEMES.blue.line : orange.line} size={v(100, 64)}>{pct(d.budget.spent, d.budget.total)}%</Donut>
                 <div style={{ display: 'grid', gap: 6, fontSize: 11 }}>
-                  <div><b style={{ color: orange.main }}>전체 예산</b><br />{won(d.budget.total)}</div>
-                  <div><b style={{ color: orange.main }}>예산 잔액</b><br />{won(d.budget.total - d.budget.spent)}</div>
+                  <div><b>전체 예산</b><br />{won(d.budget.total)}</div>
+                  <div><b>예산 잔액</b><br />{won(d.budget.total - d.budget.spent)}</div>
                 </div>
               </div>
               {/* 우선지원학생 참여율: 가로 막대 */}
@@ -382,7 +382,7 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
                 {([['총 개수', d.programs.length], ['진행중', d.programs.filter(p => p.status === '진행중').length], ['종료', d.programs.filter(p => p.status === '종료').length]] as const).map(([k, n]) => (
                   <div key={k} style={{ textAlign: 'center', background: plain ? C_HEADER : orange.soft, borderRadius: 'var(--r-6)', padding: '4px 0' }}>
                     <div style={{ fontSize: 10, color: MUTED }}>{k}</div>
-                    <div style={{ fontSize: 13, fontWeight: 800, color: orange.main }}>{n}개</div>
+                    <div style={{ fontSize: 13, fontWeight: 800 }}>{n}개</div>
                   </div>
                 ))}
               </div>
