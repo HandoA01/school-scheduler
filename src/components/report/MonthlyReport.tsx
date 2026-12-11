@@ -223,17 +223,10 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
 
         {/* 1. 학교현황: [전체·저소득 도넛 + 저소득가정 학생현황 표(구분 가로)] [관리 대상 학생] */}
         <Section no={1} title="학교현황" slogan="모든 학생이 존중받는 행복한 학교 ♡" t={blue} aside={plain && (
-          // 기본 모드: 실적기간·작성자 두 줄 표. 둘째 줄(작성자)이 "1. 학교현황" 제목 줄에 오도록 한 줄(18px)만큼 위로 올린다
-          <table style={{ marginLeft: 'auto', alignSelf: 'flex-end', marginTop: -18, borderCollapse: 'collapse', fontSize: 10 }}>
-            <tbody>
-              {([['실적기간', periodShort], ['작성자', teacherName ? `${teacherName} 선생님` : '—']] as const).map(([k, val]) => (
-                <tr key={k}>
-                  <td style={{ ...cell, ...lab, padding: '1px 8px', lineHeight: '15px', whiteSpace: 'nowrap' }}>{k}</td>
-                  <td style={{ ...cell, padding: '1px 8px', lineHeight: '15px', whiteSpace: 'nowrap' }}>{val}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          // 기본 모드: 실적기간·작성자는 "1. 학교현황" 제목 줄 오른쪽에 회색 글자로
+          <span style={{ marginLeft: 'auto', fontSize: 10, color: MUTED, whiteSpace: 'nowrap' }}>
+            실적기간 {periodShort} · 작성자 {teacherName ? `${teacherName} 선생님` : '—'}
+          </span>
         )}>
           <div style={{ display: 'grid', gridTemplateColumns: v('1fr 180px', '1fr 130px'), gap: v(12, 8) }}>
             <Card bare style={{ padding: v('8px 12px', '6px 10px') }}>
