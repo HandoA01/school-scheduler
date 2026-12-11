@@ -1,4 +1,4 @@
-import React, { createContext, useContext } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { PdfSaveButton, C_HEADER, C_BORDER, type ReportProps } from './reportUtils';
 import { TitleBar } from '../ui/TitleMark';
 import { useStudentStats } from '../../lib/studentStats';
@@ -52,10 +52,10 @@ const Section: React.FC<{ no: number; title: string; slogan: string; t: Theme; c
   );
 };
 
-const Card: React.FC<{ style?: React.CSSProperties; children: React.ReactNode }> = ({ style, children }) => {
+const Card: React.FC<{ style?: React.CSSProperties; bare?: boolean; children: React.ReactNode }> = ({ style, bare, children }) => {
   const v = useV();
-  // 기본 모드: 각진 회색 테두리 칸. 표만 담은 칸(padding 0)은 표 자체 테두리만
-  if (usePlain()) return <div style={{ ...style, background: 'var(--surface)', border: style?.padding === 0 ? 'none' : `1px solid ${C_BORDER}`, borderRadius: 'initial', padding: style?.padding ?? v(12, 10) }}>{children}</div>;
+  // 기본 모드: 각진 회색 테두리 칸. 표만 담은 칸(padding 0)과 도넛 칸(bare)은 테두리 없이
+  if (usePlain()) return <div style={{ ...style, background: 'var(--surface)', border: bare || style?.padding === 0 ? 'none' : `1px solid ${C_BORDER}`, borderRadius: 'initial', padding: style?.padding ?? v(12, 10) }}>{children}</div>;
   return <div style={{ background: '#fff', border: `1px solid ${LINE}`, borderRadius: v(10, 8), padding: v(12, 10), ...style }}>{children}</div>;
 };
 
@@ -67,7 +67,7 @@ const Donut: React.FC<{ parts: [number, string][]; total: number; track: string;
   const stops = parts.map(([v, c]) => { const a = acc; acc += total ? Math.min(360, v / total * 360) : 0; return `${c} ${a}deg ${acc}deg`; });
   return (
     <div style={{ width: size, height: size, borderRadius: '50%', background: `conic-gradient(${[...stops, `${track} ${acc}deg 360deg`].join(',')})`, display: 'grid', placeItems: 'center' }}>
-      <div style={{ width: size * 0.66, height: size * 0.66, borderRadius: '50%', background: '#fff', display: 'grid', placeItems: 'center', fontWeight: 800, fontSize: v(15, 13), color: INK }}>{children}</div>
+      <div style={{ width: size * 0.66, height: size * 0.66, clipPath: 'circle()', background: 'var(--surface)', display: 'grid', placeItems: 'center', fontWeight: 800, fontSize: size < 70 ? 12 : v(15, 13), whiteSpace: 'nowrap', color: INK }}>{children}</div>
     </div>
   );
 };
@@ -102,20 +102,36 @@ export const MonthlyReport: React.FC<ReportProps> = (p) => (
   <PlainCtx.Provider value={useTheme(t => t.theme) !== 'bright'}><ReportFrame {...p} /></PlainCtx.Provider>
 );
 
+const A4_PX = 794; // 210mm (96dpi)
+
 const ReportFrame: React.FC<ReportProps> = (p) => {
   // 데이터는 한 번만 읽어 화면용·PDF용에 같이 넘긴다
   const props = { ...p, stat: useStudentStats(), rd: useReportData(p.dateRange) };
+  // 화면도 PDF와 같은 A4 용지를 그대로 그리고, 칸 폭에 맞춰 확대해 보여준다
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [zoom, setZoom] = useState(1);
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setZoom(Math.min(1.4, el.clientWidth / A4_PX)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const sheet = (extra?: React.CSSProperties) => (
+    <div style={{ width: '210mm', minHeight: '297mm', boxSizing: 'border-box', padding: '8mm 10mm', background: 'var(--surface)', ...extra }}>
+      <PaperCtx.Provider value={true}><ReportBody {...props} /></PaperCtx.Provider>
+    </div>
+  );
   return (
-  // 화면 버전도 종이 보고서처럼 폭을 묶어 가운데에 둔다(넓은 화면에서 표 칸이 벌어지지 않게)
-  <div style={{ position: 'relative', maxWidth: 1100, margin: '0 auto' }}>
+  <div ref={wrapRef} style={{ position: 'relative', maxWidth: 1100, margin: '0 auto' }}>
     <PdfSaveButton />
     {/* 이 화면이 떠 있을 때만 PDF 용지를 A4 세로·여백 없음으로 (여백은 용지 안쪽 padding) */}
     <style>{'@page { size: A4 portrait; margin: 0; }'}</style>
-    <div className="screen-only" style={{ padding: '44px 0 40px' }}>{/* 위 44px: PDF 버튼 자리 */}<ReportBody {...props} /></div>
-    {/* PDF에만 나오는 A4 세로 용지: 210×297mm 그대로(100%) */}
-    <div className="print-only a4-sheet" style={{ width: '210mm', minHeight: '297mm', boxSizing: 'border-box', padding: '8mm 10mm', background: 'var(--surface)' }}>
-      <PaperCtx.Provider value={true}><ReportBody {...props} /></PaperCtx.Provider>
+    <div className="screen-only" style={{ padding: '44px 0 40px' }}>{/* 위 44px: PDF 버튼 자리 */}
+      {sheet({ zoom, margin: '0 auto', border: '1px solid var(--border)' })}
     </div>
+    {/* PDF에만 나오는 A4 세로 용지: 210×297mm 그대로(100%) */}
+    <div className="print-only a4-sheet">{sheet()}</div>
   </div>
   );
 };
@@ -183,7 +199,7 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
         {/* 1. 학교현황: [전체·저소득 도넛 + 저소득가정 학생현황 표(구분 가로)] [사례관리 대상 학생] */}
         <Section no={1} title="학교현황" slogan="모든 학생이 존중받는 행복한 학교 ♡" t={blue}>
           <div style={{ display: 'grid', gridTemplateColumns: v('1fr 180px', '1fr 130px'), gap: v(12, 8) }}>
-            <Card style={{ padding: v('8px 12px', '6px 10px') }}>
+            <Card bare style={{ padding: v('8px 12px', '6px 10px') }}>
               {/* 화면은 넓어서 표 폭을 묶고 도넛·표를 가운데로 모은다 (PDF는 꽉 채움) */}
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: v('center', 'flex-start'), gap: v(28, 6) }}>
                 {/* 도넛: 남(파랑)·여(빨강) 비율, 아래에 이름과 남·여 인원 */}
@@ -329,7 +345,7 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
                 </tbody>
               </table>
             </Card>
-            <Card>
+            <Card bare>
               <div style={{ fontSize: v(14, 13), fontWeight: 800, color: orange.main, marginBottom: v(10, 6) }}>예산사용 현황</div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: v(10, 8) }}>
                 <Donut parts={[[d.budget.spent, '#3b82f6']]} total={d.budget.total} track="#dbeafe" size={v(100, 64)}>{pct(d.budget.spent, d.budget.total)}%</Donut>
