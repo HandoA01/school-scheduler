@@ -236,8 +236,8 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
                   <div style={{ ...head(blue), border: 'none', gridColumn: '1 / -1' }}>저소득가정 학생현황</div>
                   {/* 구분 이름은 작은 글자로 한 줄에 */}
                   {['수급자', '한부모', '차상위', '60% 이하', '담임추천'].map(h => <div key={h} style={{ ...head(blue), border: 'none', fontWeight: 600, fontSize: v(10, 9), whiteSpace: 'nowrap', padding: '3px 4px' }}>{h}</div>)}
-                  {/* 한부모는 학생현황 화면처럼 전체 한부모급여 수(가구자격 한부모 수) */}
-                  {[stat.기초, stat.한부모, stat.차상위, stat.중위60, stat.학교장].map((n, i) => <div key={i} style={{ ...cell, border: 'none', background: 'var(--surface)', fontWeight: 700 }}>{i === 1 ? <>{stat.hh한부모}<span style={{ fontSize: 9, fontWeight: 400, color: MUTED }}>({n})</span>명</> : `${n}명`}</div>)}
+                  {/* 한부모: 가구자격 한부모 수, 아래 괄호에 전체 한부모급여 수 (학생현황 화면과 반대) */}
+                  {[stat.기초, stat.한부모, stat.차상위, stat.중위60, stat.학교장].map((n, i) => <div key={i} style={{ ...cell, border: 'none', background: 'var(--surface)', fontWeight: 700 }}>{n}명{i === 1 && <><br /><span style={{ fontSize: 9, fontWeight: 400, color: MUTED }}>({stat.hh한부모}명)</span></>}</div>)}
                 </div>
               </div>
             </Card>
