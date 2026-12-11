@@ -126,7 +126,7 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
     <Card style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
       {/* 칸이 좁아도 제목·유형 이름이 한 줄로: 유형은 위아래로 쌓고 이름 왼쪽·숫자 오른쪽 */}
       <div style={{ fontSize: v(13, 11), fontWeight: 700, color: t.main, whiteSpace: 'nowrap' }}>사례관리 대상 학생</div>
-      <div style={{ fontSize: v(30, 22), fontWeight: 900, color: t.main }}>{caseTotal}명</div>
+      <div style={{ fontSize: v(22, 17), fontWeight: 800, color: t.main }}>{caseTotal}명</div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: v(8, 4) }}>
         {([['집중(위기)형', rd.case.복지사 + rd.case.기관연계], ['프로그램연계형', rd.case.프로그램연계]] as const).map(([k, n]) => (
           <div key={k} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 4, background: t.soft, borderRadius: 'var(--r-6)', padding: '3px 8px', fontSize: 10, whiteSpace: 'nowrap' }}>{k}<b style={{ fontSize: 12 }}>{n}명</b></div>
