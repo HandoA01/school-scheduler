@@ -213,13 +213,13 @@ function registerIPC() {
   });
 
   // PDF 저장
-  ipcMain.handle('save-pdf', async (event) => {
+  ipcMain.handle('save-pdf', async (event, fileName) => {
     const win = BrowserWindow.fromWebContents(event.sender);
     if (!win) return { success: false, error: 'window not found' };
 
     const { filePath, canceled } = await dialog.showSaveDialog(win, {
       title: 'PDF로 저장',
-      defaultPath: path.join(app.getPath('documents'), '실적보고서.pdf'),
+      defaultPath: path.join(app.getPath('documents'), `${path.basename(String(fileName || '실적보고서'))}.pdf`),
       filters: [{ name: 'PDF', extensions: ['pdf'] }],
     });
 

@@ -51,6 +51,7 @@ export interface ProgramRun {
   name: string; activity: string; sessions: number;  // 기간 안에 날짜가 입력된 회기 수
   students: number; welfare: number;                  // 기간 안에 한 번이라도 출석한 학생 / 그중 우선지원
   monthSpent: number; rate: number | null;            // 기간 지출 / 누적 사용률(%)
+  status: '진행중' | '종료' | '준비중';                  // 운영기간 기준 상태
 }
 export interface MonthlyDetail {
   councils: Record<(typeof COUNCIL_MAJORS)[number], CouncilCard>;
@@ -188,6 +189,9 @@ export async function loadReportData(dateRange: DateRange, totalRange?: DateRang
   };
 }
 
+const STATUS_LABEL = { 진행중: '진행중', 종료: '종료', 계획중: '준비중' } as const;
+const STATUS_ORDER: ProgramRun['status'][] = ['진행중', '종료', '준비중'];
+
 function monthlyDetail(from: number, to: number, totalFrom: number, monthKeys: Set<string>, r: DateRange, d: {
   confs: CaseConferenceRecord[]; councils: CouncilRecord[]; resources: ResourceRecord[];
   programs: ProgramRecord[]; students: Student[]; enrolled: Student[];
@@ -226,7 +230,7 @@ function monthlyDetail(from: number, to: number, totalFrom: number, monthKeys: S
   });
   out.resource.items = [...items].map(([k, s]) => `${k} ${s.size}명`);
 
-  // 프로그램: 출석부에 기간 안의 회기 날짜가 입력돼 있으면 "진행한 프로그램"으로 본다
+  // 프로그램: 그 학년도 프로그램 전부(상태 포함). 출석부에 기간 안의 회기 날짜가 입력돼 있으면 "진행한" 회기로 센다
   const schoolYear = r.startMonth >= 3 ? r.startYear : r.startYear - 1;
   // ponytail: year 필드가 학년도인지 생성 연도인지 섞여 있어 둘 다 받는다. 학년도 필드가 생기면 그걸로 바꾼다.
   const progs = d.programs.filter(p => p.year === String(schoolYear) || p.year === String(r.startYear));
@@ -237,7 +241,6 @@ function monthlyDetail(from: number, to: number, totalFrom: number, monthKeys: S
       const v = sessionYmd(date, schoolYear);
       return v !== null && v >= from && v <= to ? [i] : [];
     });
-    if (!ran.length) return;
     const attended = (p.participantStudentIds ?? []).filter(id => ran.some(i => att[id]?.[i])).map(id => studentById.get(id)).filter((s): s is Student => !!s);
     const welfare = attended.filter(isWelfare);
     welfare.forEach(s => welfareAttended.add(s.id));
@@ -249,8 +252,11 @@ function monthlyDetail(from: number, to: number, totalFrom: number, monthKeys: S
       sessions: ran.length, students: attended.length, welfare: welfare.length,
       monthSpent: [...monthKeys].reduce((s, k) => s + (parseFloat(p.monthlyExpenses?.[k] || '') || 0), 0),
       rate: budget ? Math.round(spent / budget * 1000) / 10 : null,
+      status: STATUS_LABEL[getComputedStatus(p.operationPeriod)],
     });
   });
+  // 표 순서: 진행중 → 종료 → 준비중 (같은 상태 안에서는 입력 순서)
+  out.programs.sort((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status));
   out.budget = progs.reduce((b, p) => ({
     total: b.total + (parseFloat(p.budget || '') || 0),
     spent: b.spent + Object.values(p.monthlyExpenses ?? {}).reduce((s, v) => s + (parseFloat(v) || 0), 0),

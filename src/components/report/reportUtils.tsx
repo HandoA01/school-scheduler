@@ -53,7 +53,7 @@ export const PrintA4Style: React.FC = () => (
   `}</style>
 );
 
-export const PdfSaveButton: React.FC = () => {
+export const PdfSaveButton: React.FC<{ fileName?: string }> = ({ fileName }) => {
   const [alertMsg, setAlertMsg] = useState<string | null>(null);
 
   const handleSavePDF = async () => {
@@ -61,7 +61,7 @@ export const PdfSaveButton: React.FC = () => {
       setAlertMsg('PDF 저장은 앱에서만 지원됩니다.');
       return;
     }
-    const result = await (window as any).electron.savePDF();
+    const result = await (window as any).electron.savePDF(fileName);
     if (result?.success) setAlertMsg(`PDF 저장 완료!\n${result.filePath}`);
     else if (!result?.canceled) setAlertMsg('PDF 저장 실패: ' + result?.error);
   };

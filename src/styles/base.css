@@ -29,6 +29,8 @@
 
   --bg:            #f0f2f7;
   --surface:       #ffffff;
+  /* 실적표 도넛의 여학생 색(두 모드 공통): 차분한 장미색 */
+  --gender-female: #e3809d;
   --surface-2:     #f9fafb;
   --border:        #E7E7ED;
   --border-focus:  #2A6EF0;

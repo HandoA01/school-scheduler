@@ -8,12 +8,13 @@ export interface StudentStats {
   total: number; 기초: number; 한부모: number; 차상위: number; 중위60: number;
   학교장: number; 잠재적지원대상: number; 일반: number; 계: number;
   남일반: number; 남우선: number; 여일반: number; 여우선: number;
+  hh한부모: number; // 법정 한부모급여(welfare_한부모) 전체 수. 한부모(가구자격 기준)와 같이 "전체(가구자격)"로 적는다
 }
 
 const EMPTY_STATS: StudentStats = {
   total: 0, 기초: 0, 한부모: 0, 차상위: 0, 중위60: 0,
   학교장: 0, 잠재적지원대상: 0, 일반: 0, 계: 0,
-  남일반: 0, 남우선: 0, 여일반: 0, 여우선: 0,
+  남일반: 0, 남우선: 0, 여일반: 0, 여우선: 0, hh한부모: 0,
 };
 
 const hasWelfare = (s: Student) =>
@@ -42,7 +43,8 @@ export function computeStudentStats(students: Student[], onlyEnrolled = true): S
   const 남우선 = en.filter(s => s.gender === '남' && hasWelfare(s)).length;
   const 여일반 = en.filter(s => s.gender === '여' && !hasWelfare(s)).length;
   const 여우선 = en.filter(s => s.gender === '여' && hasWelfare(s)).length;
-  return { total: en.length, 기초, 한부모, 차상위, 중위60, 학교장, 잠재적지원대상, 일반, 계, 남일반, 남우선, 여일반, 여우선 };
+  const hh한부모 = en.filter(s => s.welfare_한부모).length;
+  return { total: en.length, 기초, 한부모, 차상위, 중위60, 학교장, 잠재적지원대상, 일반, 계, 남일반, 남우선, 여일반, 여우선, hh한부모 };
 }
 
 async function loadOwnStudents(): Promise<Student[]> {
