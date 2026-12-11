@@ -157,7 +157,8 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
         <Section no={1} title="학교현황" slogan="모든 학생이 존중받는 행복한 학교 ♡" t={blue}>
           <div style={{ display: 'grid', gridTemplateColumns: v('1fr 180px', '1fr 130px'), gap: v(12, 8) }}>
             <Card style={{ padding: v('8px 12px', '6px 10px') }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: v(8, 6) }}>
+              {/* 화면은 넓어서 표 폭을 묶고 도넛·표를 고르게 벌린다 (PDF는 꽉 채움) */}
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: v('space-evenly', 'flex-start'), gap: v(16, 6) }}>
                 {/* 도넛: 남(파랑)·여(빨강) 비율, 아래에 이름과 남·여 인원 */}
                 {([['전체학생', stat.total, stat.남일반 + stat.남우선, stat.여일반 + stat.여우선], ['저소득학생', stat.계, stat.남우선, stat.여우선]] as const).map(([k, n, m, f]) => (
                   <div key={k} style={{ textAlign: 'center' }}>
@@ -166,7 +167,7 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
                     <div style={{ fontSize: 9, color: MUTED, whiteSpace: 'nowrap' }}><span style={{ color: blue.main }}>남 {m}명</span> · <span style={{ color: 'var(--danger)' }}>여 {f}명</span></div>
                   </div>
                 ))}
-                <table style={{ flex: 1, borderCollapse: 'collapse', border: `1px solid ${LINE}`, tableLayout: 'fixed' }}>
+                <table style={{ flex: 1, maxWidth: v(440, undefined), borderCollapse: 'collapse', border: `1px solid ${LINE}`, tableLayout: 'fixed' }}>
                   <thead>
                     <tr><th colSpan={5} style={head(blue)}>저소득가정 학생현황</th></tr>
                     {/* 구분 이름은 작은 글자로 한 줄에 */}
