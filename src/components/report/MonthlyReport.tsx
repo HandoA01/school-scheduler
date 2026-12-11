@@ -205,12 +205,10 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
       <div style={{ background: '#fff', color: INK, fontFamily: FONT }}>
         {/* 머리글: 기본 모드는 연 실적표처럼 가운데 제목 한 줄 */}
         {plain ? (
-          // 가운데 제목, 오른쪽 위에 실적기간·작성자 작은 표 (컬러 모드 머리글 자리와 같게)
-          <header style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', gap: 12 }}>
-            <span />
+          // 가운데 제목, 그 아래 오른쪽에 실적기간·작성자 한 줄 표
+          <header style={{ display: 'flex', flexDirection: 'column', gap: v(10, 8) }}>
             <h2 style={{ textAlign: 'center', fontSize: 16, fontWeight: 700, margin: 0 }}>{startYear}학년도 {isSameMonth ? `${startMonth}월` : periodShort} {schoolName} 실적보고서</h2>
-            {/* 제목보다 높지 않게 한 줄로 */}
-            <table style={{ justifySelf: 'end', borderCollapse: 'collapse', fontSize: 10 }}>
+            <table style={{ alignSelf: 'flex-end', borderCollapse: 'collapse', fontSize: 10 }}>
               <tbody>
                 <tr>
                   {([['실적기간', periodShort], ['작성자', teacherName ? `${teacherName} 선생님` : '—']] as const).map(([k, val]) => (
