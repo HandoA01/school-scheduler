@@ -281,10 +281,10 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
         {/* 4. 프로그램 진행 — 통계 카드 상단, 표+예산 차트 하단 */}
         <Section no={4} title="프로그램 진행" slogan="함께하는 프로그램, 더 큰 변화로! ♡" t={orange}>
           <div style={{ display: 'flex', gap: v(10, 6), marginBottom: v(12, 8) }}>
-            <Stat label="총 프로그램 갯수" value={`${d.programCount.all}개`} bg="var(--tone-warning-bg)" />
-            <Stat label="진행중 프로그램" value={`${d.programCount.running}개`} bg="var(--tone-success-bg)" />
-            <Stat label="완료된 프로그램" value={`${d.programCount.done}개`} bg="var(--tone-info-bg)" />
-            <Stat label="우선지원학생 참여율" value={d.welfareRate === null ? '—' : `${d.welfareRate}%`} bg="var(--tone-neutral-bg)" />
+            <Stat label="총 프로그램 갯수" value={`${d.programCount.all}개`} bg={orange.line} />
+            <Stat label="진행중 프로그램" value={`${d.programCount.running}개`} bg={green.line} />
+            <Stat label="완료된 프로그램" value={`${d.programCount.done}개`} bg={blue.line} />
+            <Stat label="우선지원학생 참여율" value={d.welfareRate === null ? '—' : `${d.welfareRate}%`} bg={purple.line} />
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: v('1fr 250px', '1fr 160px'), gap: v(12, 8) }}>
             <Card style={{ padding: 0, overflow: 'hidden' }}>

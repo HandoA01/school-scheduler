@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Plus, Trash2, Building2, Search, Star, Users, History } from 'lucide-react';
+import { Plus, Trash2, Building2, Search, Star, Users, History } from 'lucide-react';
 import PageTitle from '../components/ui/PageTitle';
 import ActionButton from '../components/ui/ActionButton';
 import Modal from '../components/ui/Modal';
@@ -11,6 +11,10 @@ import type { ResourceRecord } from '../constants/resource';
 import childCentersRaw from '../data/childCenters.json';
 import youthCentersRaw from '../data/youthCounselingCenters.json';
 import Select from '../components/ui/Select';
+import SectionCard from '../components/ui/SectionCard';
+import LabelBox from '../components/ui/LabelBox';
+import Badge, { type BadgeTone } from '../components/ui/Badge';
+import { fieldInput } from '../components/ui/FieldRow';
 import { useTheme } from '../store/themeStore';
 import { Table, Th, Td, Tr, EmptyRow, Pager } from '../components/ui/Table';
 import {
@@ -80,43 +84,12 @@ const PAGE_SIZE = 15;
 const EMPTY_INST    = () => ({ name: '', type: '사회복지관', sido: '', sigungu: '', address: '', phone: '', homepage: '', representative: '', note: '' });
 const EMPTY_CONTACT = () => ({ name: '', role: '', phone: '', email: '', note: '' });
 
-const inp: React.CSSProperties = {
-  padding: '6px 10px', border: '1px solid var(--border)', borderRadius: 6,
-  fontSize: 13, background: 'var(--surface)', color: 'var(--text)', fontFamily: 'inherit', boxSizing: 'border-box' as const, width: '100%',
-};
-const th: React.CSSProperties = {
-  padding: '8px 12px', background: 'var(--surface-th)', border: '1px solid var(--border)',
-  fontSize: 11, color: 'var(--text-muted)', fontWeight: 600, textAlign: 'left', whiteSpace: 'nowrap',
-};
-const td: React.CSSProperties = {
-  padding: '8px 12px', border: '1px solid var(--border)', fontSize: 12, color: 'var(--text)',
-};
+// 입력칸은 공용 모양 그대로
+const inp = fieldInput;
 
-const TYPE_STYLE: Record<string, { color: string; bg: string }> = {
-  '지역아동센터':      { color: '#1565c0', bg: '#e3f2fd' },
-  '청소년상담복지센터': { color: '#2e7d32', bg: '#e8f5e9' },
-  '개인추가':          { color: '#795548', bg: '#efebe9' },
-};
-const typeStyle = (t: string) => TYPE_STYLE[t] ?? { color: '#546e7a', bg: '#eceff1' };
-
-const TypeBadge: React.FC<{ type: string }> = ({ type }) => {
-  const s = typeStyle(type);
-  return (
-    <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 10, whiteSpace: 'nowrap', color: s.color, background: s.bg }}>
-      {type}
-    </span>
-  );
-};
-
-const SectionHeader: React.FC<{ icon: React.ReactNode; title: React.ReactNode; action?: React.ReactNode }> = ({ icon, title, action }) => (
-  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-      <span style={{ color: 'var(--primary)' }}>{icon}</span>
-      <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>{title}</span>
-    </div>
-    {action}
-  </div>
-);
+// 기본 모드 기관 유형 배지 톤
+const TYPE_TONE: Record<string, BadgeTone> = { 지역아동센터: 'info', 청소년상담복지센터: 'success' };
+const LINK_TONE: Record<string, BadgeTone> = { 선정: 'success', 심사중: 'warning', 탈락: 'danger' };
 
 // ─── Page ────────────────────────────────────────────────────────────────────
 
@@ -475,288 +448,132 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
     );
   }
 
-  // ─── Render ───────────────────────────────────────────────────────────────
+  // ─── Render (기본 모드): 조건검색 → 왼쪽 기관 목록 · 오른쪽 상세정보·담당자·연계 이력 ───
+  const favStar = (id: string) => (
+    <button onClick={e => handleToggleFavorite(id, e)} title="즐겨찾기"
+      style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, lineHeight: 1, color: favorites.has(id) ? 'var(--accent-yellow)' : 'var(--text-light)' }}>
+      <Star size={14} fill={favorites.has(id) ? 'currentColor' : 'none'} />
+    </button>
+  );
+  const emptyText = (t: string) => <div style={{ padding: 'var(--sp-12) 0', textAlign: 'center', color: 'var(--text-muted)', fontSize: 'var(--fs-10)' }}>{t}</div>;
+  const infoRow = (label: string, value?: React.ReactNode) => (
+    <div style={{ display: 'flex', gap: 'var(--sp-12)', fontSize: 'var(--fs-10)' }}>
+      <span style={{ width: 64, flexShrink: 0, color: 'var(--text-muted)', fontWeight: 600 }}>{label}</span>
+      <span style={{ color: 'var(--text)', minWidth: 0, wordBreak: 'break-all' }}>{value || '—'}</span>
+    </div>
+  );
 
   return (
-    <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%', display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <PageTitle
-        title="기관·담당자 연락처"
-        breadcrumb={['자원관리', '기관·담당자 연락처']}
-        actions={
-          <ActionButton variant="primary" onClick={() => setAddInstOpen(true)}>
-            <Plus size={14} /> 기관 등록
-          </ActionButton>
-        }
-      />
+    <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
+      <PageTitle title="기관·담당자 연락처" breadcrumb={['자원관리', '기관·담당자 연락처']}
+        actions={<ActionButton variant="primary" onClick={() => setAddInstOpen(true)}><Plus size={14} /> 기관 등록</ActionButton>} />
+      {/* 제목 아래 간격은 PageTitle이 정한다. 아래 박스들끼리만 16px */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-16)' }}>
 
-      {/* ── Two-panel layout ── */}
-      <div style={{ display: 'flex', gap: 16, flex: 1, alignItems: 'flex-start' }}>
-
-        {/* ── Left column: search + table ── */}
-        <div style={{ width: 420, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
-
-          {/* Search bar */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <div style={{ flex: 1, position: 'relative' }}>
-                <Search size={15} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
-                <input
-                  style={{ ...inp, paddingLeft: 32 }}
-                  placeholder="기관명, 기관유형으로 검색하세요."
-                  value={nameQuery}
-                  onChange={e => setNameQuery(e.target.value)}
-                  onKeyDown={e => e.key === 'Enter' && applySearch()}
-                />
-              </div>
-              <button
-                onClick={applySearch}
-                style={{ padding: '7px 18px', background: 'var(--primary)', color: 'var(--on-primary)', border: 'none', borderRadius: 7, fontSize: 13, fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5, flexShrink: 0 }}>
-                <Search size={14} /> 검색
-              </button>
-            </div>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1 }}>
-                <span style={{ fontSize: 13, color: 'var(--text-muted)', flexShrink: 0 }}>기관유형</span>
-                <Select style={{ flex: 1 }} value={typeFilter} onChange={v => changeFilter(() => setTypeFilter(v))}
-                  options={[{ value: '', label: '전체' }, ...ALL_TYPES.map(t => ({ value: t as string, label: t }))]} />
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1 }}>
-                <span style={{ fontSize: 13, color: 'var(--text-muted)', flexShrink: 0 }}>지역</span>
-                <Select style={{ flex: 1 }} value={sidoFilter} onChange={v => changeFilter(() => { setSidoFilter(v); setSigunguFilter(''); })}
-                  options={[{ value: '', label: '전체' }, ...sidos.map(s => ({ value: s, label: s }))]} />
-                {sigunguSelect({ flex: 1 })}
-              </div>
-            </div>
+      <SectionCard title="조건검색">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-10)', flexWrap: 'wrap' }}>
+          <LabelBox>기관명</LabelBox>
+          <div style={{ position: 'relative', width: 260 }}>
+            <Search size={14} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
+            <input style={{ ...inp, paddingLeft: 30 }} placeholder="기관명, 기관유형으로 검색" value={nameQuery}
+              onChange={e => { setNameQuery(e.target.value); setAppliedQ(e.target.value); setPage(1); setSelectedId(null); }} />
           </div>
-
-          {/* ── Institution table card ── */}
-          <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, boxShadow: 'var(--shadow-card, none)', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-          <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 6 }}>
-            <Building2 size={15} style={{ color: 'var(--primary)' }} />
-            <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>기관 목록</span>
-            <span style={{ fontSize: 13, color: 'var(--text-muted)', marginLeft: 2 }}>(총 {filtered.length}건)</span>
-          </div>
-
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-              <thead>
-                <tr>
-                  <th style={{ ...th, width: 28, textAlign: 'center' }}></th>
-                  <th style={{ ...th, width: 36, textAlign: 'center' }}>번호</th>
-                  <th style={th}>기관명</th>
-                  <th style={{ ...th, width: 110 }}>기관유형</th>
-                  <th style={{ ...th, width: 110 }}>연락처</th>
-                </tr>
-              </thead>
-              <tbody>
-                {pageItems.length === 0 ? (
-                  <tr><td colSpan={5} style={{ ...td, textAlign: 'center', color: 'var(--text-muted)', padding: '24px 0' }}>검색 결과가 없습니다</td></tr>
-                ) : pageItems.map((inst, i) => {
-                  const isSelected = selectedId === inst.id;
-                  const s = typeStyle(inst.type);
-                  return (
-                    <tr key={inst.id} onClick={() => { setSelectedId(inst.id); setAddContactOpen(false); }}
-                      style={{ cursor: 'pointer', background: isSelected ? 'color-mix(in srgb, var(--primary) 10%, transparent)' : 'transparent' }}>
-                      <td style={{ ...td, width: 28, textAlign: 'center', padding: '8px 4px' }}>
-                        <button onClick={e => handleToggleFavorite(inst.id, e)}
-                          style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 2, lineHeight: 1, color: favorites.has(inst.id) ? '#f59e0b' : 'var(--text-muted)' }}>
-                          <Star size={13} fill={favorites.has(inst.id) ? '#f59e0b' : 'none'} />
-                        </button>
-                      </td>
-                      <td style={{ ...td, textAlign: 'center', color: 'var(--text-muted)', fontWeight: isSelected ? 700 : 400 }}>
-                        {(page - 1) * PAGE_SIZE + i + 1}
-                      </td>
-                      <td style={{ ...td, fontWeight: isSelected ? 700 : 400, color: isSelected ? 'var(--primary)' : 'var(--text)', maxWidth: 140, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                        {inst.name}
-                      </td>
-                      <td style={td}>
-                        <span style={{ fontSize: 11, fontWeight: 600, color: s.color }}>{inst.type.replace('상담복지센터', '').replace('지역', '').trim() || inst.type}</span>
-                      </td>
-                      <td style={{ ...td, color: isSelected ? 'var(--primary)' : 'var(--text-muted)', fontSize: 11 }}>{inst.phone || '—'}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Pagination */}
-          <div style={{ padding: '10px 16px', borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
-            <button style={{ background: 'none', border: '1px solid var(--border)', borderRadius: 4, cursor: 'pointer', color: 'var(--text-muted)', padding: '3px 6px', lineHeight: 1 }}
-              disabled={page === 1} onClick={() => setPage(p => p - 1)}>
-              <ChevronLeft size={14} />
-            </button>
-            {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
-              const p = i + 1;
-              return (
-                <button key={p} onClick={() => setPage(p)}
-                  style={{ background: page === p ? 'var(--primary)' : 'none', color: page === p ? 'var(--on-primary)' : 'var(--text-muted)', border: `1px solid ${page === p ? 'var(--primary)' : 'var(--border)'}`, borderRadius: 4, cursor: 'pointer', padding: '3px 9px', fontSize: 12, fontWeight: page === p ? 700 : 400 }}>
-                  {p}
-                </button>
-              );
-            })}
-            <button style={{ background: 'none', border: '1px solid var(--border)', borderRadius: 4, cursor: 'pointer', color: 'var(--text-muted)', padding: '3px 6px', lineHeight: 1 }}
-              disabled={page === totalPages} onClick={() => setPage(p => p + 1)}>
-              <ChevronRight size={14} />
-            </button>
-          </div>
+          <LabelBox>기관유형</LabelBox>
+          <Select style={{ width: 170 }} value={typeFilter} onChange={v => changeFilter(() => setTypeFilter(v))}
+            options={[{ value: '', label: '전체' }, ...ALL_TYPES.map(t => ({ value: t as string, label: t }))]} />
+          <LabelBox>지역</LabelBox>
+          <Select style={{ width: 130 }} value={sidoFilter} onChange={v => changeFilter(() => { setSidoFilter(v); setSigunguFilter(''); })}
+            options={[{ value: '', label: '전체' }, ...sidos.map(x => ({ value: x, label: x }))]} />
+          {sigunguSelect({ width: 140 })}
         </div>
-        </div>{/* end left column */}
+      </SectionCard>
 
-        {/* ── Right: Detail panel ── */}
-        {selected ? (
-          <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div style={{ display: 'flex', gap: 'var(--sp-16)', alignItems: 'flex-start' }}>
+        <div style={{ flex: '1.2 1 0', minWidth: 0 }}>
+          <SectionCard title="기관 목록" action={<span style={{ fontSize: 'var(--fs-10)', color: 'var(--text-muted)' }}>총 {filtered.length.toLocaleString()}곳</span>}>
+            <Table>
+              <thead><tr>{['', '번호', '기관명', '기관유형', '지역', '연락처'].map((h, k) => <Th key={k} style={k === 0 ? { width: 28 } : undefined}>{h}</Th>)}</tr></thead>
+              <tbody>
+                {pageItems.map((inst, i) => (
+                  <Tr key={inst.id} selected={selected?.id === inst.id} onClick={() => { setSelectedId(inst.id); setAddContactOpen(false); }}>
+                    <Td>{favStar(inst.id)}</Td>
+                    <Td style={{ color: 'var(--text-muted)' }}>{(page - 1) * PAGE_SIZE + i + 1}</Td>
+                    <Td style={{ textAlign: 'left', maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}><b>{inst.name}</b></Td>
+                    <Td><Badge tone={TYPE_TONE[inst.type] ?? 'neutral'}>{inst.type}</Badge></Td>
+                    <Td>{[inst.sido, inst.sigungu].filter(Boolean).join(' ') || '—'}</Td>
+                    <Td>{inst.phone || '—'}</Td>
+                  </Tr>
+                ))}
+                {pageItems.length === 0 && <EmptyRow colSpan={6}>검색 결과가 없습니다</EmptyRow>}
+              </tbody>
+            </Table>
+            <Pager page={page} pageCount={totalPages} onChange={setPage} />
+          </SectionCard>
+        </div>
 
-            {/* Info card */}
-            <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, boxShadow: 'var(--shadow-card, none)', padding: '16px 20px' }}>
-              <SectionHeader
-                icon={<Building2 size={15} />}
-                title="기관 상세정보"
-                action={
-                  selected.source === 'personal' ? (
-                    <button style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 4, fontSize: 12 }}
-                      onClick={() => setDeleteInstConfirm(true)}>
-                      <Trash2 size={13} /> 삭제
-                    </button>
-                  ) : null
-                }
-              />
-
-              <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
-                {/* Building icon */}
-                <div style={{ width: 72, height: 72, borderRadius: 10, background: 'var(--bg)', border: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                  <Building2 size={32} style={{ color: 'var(--text-muted)' }} />
-                </div>
-
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 6 }}>
-                    <span style={{ fontSize: 17, fontWeight: 700, color: 'var(--text)' }}>{selected.name}</span>
-                    <TypeBadge type={selected.type} />
-                    {selected.source === 'personal' && (
-                      <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 10, color: '#e65100', background: '#fff3e0' }}>개인</span>
-                    )}
-                  </div>
-                  <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 12 }}>{selected.sido} {selected.sigungu}</div>
-
-                  <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr auto 1fr', gap: '8px 20px', fontSize: 13 }}>
-                    <span style={{ color: 'var(--text-muted)', fontWeight: 600, whiteSpace: 'nowrap' }}>기관유형</span>
-                    <span style={{ color: 'var(--text)' }}>{selected.type}</span>
-                    {selected.representative ? <>
-                      <span style={{ color: 'var(--text-muted)', fontWeight: 600, whiteSpace: 'nowrap' }}>대표자</span>
-                      <span style={{ color: 'var(--text)' }}>{selected.representative}</span>
-                    </> : <><span /><span /></>}
-
-                    <span style={{ color: 'var(--text-muted)', fontWeight: 600, whiteSpace: 'nowrap' }}>주소</span>
-                    <span style={{ color: 'var(--text)', gridColumn: '2 / 5' }}>{selected.address || '—'}</span>
-
-                    <span style={{ color: 'var(--text-muted)', fontWeight: 600, whiteSpace: 'nowrap' }}>연락처</span>
-                    <span style={{ color: 'var(--primary)', fontWeight: 600 }}>{selected.phone || '—'}</span>
-                    {selected.homepage ? <>
-                      <span style={{ color: 'var(--text-muted)', fontWeight: 600, whiteSpace: 'nowrap' }}>홈페이지</span>
-                      <span style={{ color: 'var(--primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{selected.homepage}</span>
-                    </> : <><span /><span /></>}
-
-                    {selected.note && <>
-                      <span style={{ color: 'var(--text-muted)', fontWeight: 600, whiteSpace: 'nowrap' }}>비고</span>
-                      <span style={{ color: 'var(--text)', gridColumn: '2 / 5' }}>{selected.note}</span>
-                    </>}
-                  </div>
-                </div>
+        <div style={{ flex: '1 1 0', minWidth: 360, display: 'flex', flexDirection: 'column', gap: 'var(--sp-16)' }}>
+          {selected ? <>
+            <SectionCard title="기관 상세정보" action={
+              <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-8)' }}>
+                {favStar(selected.id)}
+                {selected.source === 'personal' && <ActionButton onClick={() => setDeleteInstConfirm(true)}><Trash2 size={13} /> 삭제</ActionButton>}
+              </div>}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-8)', flexWrap: 'wrap', marginBottom: 'var(--sp-12)' }}>
+                <span style={{ fontSize: 'var(--fs-13)', fontWeight: 700, color: 'var(--text)' }}>{selected.name}</span>
+                <Badge tone={TYPE_TONE[selected.type] ?? 'neutral'}>{selected.type}</Badge>
+                {selected.source === 'personal' && <Badge tone="warning">직접 등록</Badge>}
               </div>
-            </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}>
+                {infoRow('지역', [selected.sido, selected.sigungu].filter(Boolean).join(' '))}
+                {infoRow('주소', selected.address)}
+                {infoRow('연락처', selected.phone)}
+                {selected.representative && infoRow('대표자', selected.representative)}
+                {selected.homepage && infoRow('홈페이지', selected.homepage)}
+                {selected.note && infoRow('비고', selected.note)}
+              </div>
+            </SectionCard>
 
-            {/* Contacts card */}
-            <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, boxShadow: 'var(--shadow-card, none)', padding: '14px 20px' }}>
-              <SectionHeader
-                icon={<span style={{ fontSize: 14 }}>📋</span>}
-                title={`담당자 정보 (총 ${selectedContacts.length}명)`}
-                action={
-                  <ActionButton onClick={() => setAddContactOpen(o => !o)}>
-                    <Plus size={13} /> 담당자 추가
-                  </ActionButton>
-                }
-              />
-
+            <SectionCard title={`담당자 정보 (${selectedContacts.length}명)`}
+              action={<ActionButton onClick={() => setAddContactOpen(o => !o)}><Plus size={13} /> 담당자 추가</ActionButton>}>
               {addContactOpen && contactForm}
-
-              {selectedContacts.length === 0 ? (
-                <div style={{ padding: '16px 0', textAlign: 'center', color: 'var(--text-muted)', fontSize: 13 }}>
-                  등록된 담당자가 없습니다
-                </div>
-              ) : (
-                <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                  <thead>
-                    <tr>
-                      {['번호', '이름', '직책/업무', '연락처', '이메일', '비고', ''].map(h => (
-                        <th key={h} style={{ ...th, ...(h === '번호' ? { width: 40, textAlign: 'center' } : {}) }}>{h}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {selectedContacts.map((c, i) => (
-                      <tr key={c.id}>
-                        <td style={{ ...td, textAlign: 'center', color: 'var(--text-muted)' }}>{i + 1}</td>
-                        <td style={{ ...td, fontWeight: 500 }}>{c.name}</td>
-                        <td style={td}>{c.role || '—'}</td>
-                        <td style={{ ...td, color: 'var(--primary)' }}>{c.phone || '—'}</td>
-                        <td style={td}>{c.email || '—'}</td>
-                        <td style={td}>{c.note || '—'}</td>
-                        <td style={{ ...td, width: 32, textAlign: 'center' }}>
-                          <button style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: 2 }}
-                            onClick={() => setDeleteContactId(c.id)}><Trash2 size={13} /></button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              {selectedContacts.length === 0 ? emptyText('등록된 담당자가 없습니다') : (
+                <Table>
+                  <thead><tr>{['이름', '직책/업무', '연락처', '이메일', '비고', ''].map((h, k) => <Th key={k}>{h}</Th>)}</tr></thead>
+                  <tbody>{selectedContacts.map(c => (
+                    <Tr key={c.id}>
+                      <Td><b>{c.name}</b></Td><Td>{c.role || '—'}</Td><Td>{c.phone || '—'}</Td><Td>{c.email || '—'}</Td>
+                      <Td style={{ textAlign: 'left' }}>{c.note || '—'}</Td>
+                      <Td style={{ width: 28 }}><button title="삭제" style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: 0 }} onClick={() => setDeleteContactId(c.id)}><Trash2 size={13} /></button></Td>
+                    </Tr>
+                  ))}</tbody>
+                </Table>
               )}
-            </div>
+            </SectionCard>
 
-            {/* Linkage history card */}
-            <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, boxShadow: 'var(--shadow-card, none)', padding: '14px 20px' }}>
-              <SectionHeader
-                icon={<span style={{ fontSize: 14 }}>📄</span>}
-                title="연계 이력 (최근 5건)"
-              />
-              {linkageHistory.length === 0 ? (
-                <div style={{ padding: '12px 0', textAlign: 'center', color: 'var(--text-muted)', fontSize: 13 }}>연계 이력이 없습니다</div>
-              ) : (
-                <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                  <thead>
-                    <tr>{['일자', '학생명', '연계서비스', '내용', '상태'].map(h => <th key={h} style={th}>{h}</th>)}</tr>
-                  </thead>
-                  <tbody>
-                    {linkageHistory.map(r => (
-                      <tr key={r.id}>
-                        <td style={td}>{r.appliedDate || '—'}</td>
-                        <td style={td}>{r.name || '—'}</td>
-                        <td style={td}>{r.serviceCategory || '—'}</td>
-                        <td style={{ ...td, maxWidth: 180, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.content || '—'}</td>
-                        <td style={td}>
-                          {r.linked ? (
-                            <span style={{
-                              fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 10,
-                              color: r.linked === '선정' ? '#1d6f42' : r.linked === '탈락' ? '#c62828' : '#e65100',
-                              background: r.linked === '선정' ? '#e6f4ea' : r.linked === '탈락' ? '#ffebee' : '#fff3e0',
-                            }}>{r.linked}</span>
-                          ) : '—'}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+            <SectionCard title="연계 이력 (최근 5건)">
+              {linkageHistory.length === 0 ? emptyText('연계 이력이 없습니다') : (
+                <Table>
+                  <thead><tr>{['일자', '학생명', '연계서비스', '내용', '상태'].map(h => <Th key={h}>{h}</Th>)}</tr></thead>
+                  <tbody>{linkageHistory.map(r => (
+                    <Tr key={r.id}>
+                      <Td>{r.appliedDate || '—'}</Td><Td>{r.name || '—'}</Td><Td>{r.serviceCategory || '—'}</Td>
+                      <Td style={{ textAlign: 'left', maxWidth: 160, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.content || '—'}</Td>
+                      <Td>{r.linked ? <Badge tone={LINK_TONE[r.linked] ?? 'neutral'}>{r.linked}</Badge> : '—'}</Td>
+                    </Tr>
+                  ))}</tbody>
+                </Table>
               )}
-            </div>
-          </div>
-
-        ) : (
-          <div style={{ flex: 1, alignSelf: 'stretch', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <div style={{ textAlign: 'center', color: 'var(--text-muted)' }}>
-              <Building2 size={40} style={{ opacity: 0.3, marginBottom: 12 }} />
-              <div style={{ fontSize: 14 }}>기관을 선택하면 상세정보가 표시됩니다</div>
-            </div>
-          </div>
-        )}
+            </SectionCard>
+          </> : (
+            <SectionCard title="기관 상세정보">
+              <div style={{ padding: 'var(--sp-24) 0', textAlign: 'center', color: 'var(--text-muted)' }}>
+                <Building2 size={36} style={{ opacity: 0.3, marginBottom: 'var(--sp-8)' }} />
+                <div style={{ fontSize: 'var(--fs-10)' }}>기관을 선택하면 상세정보가 표시됩니다</div>
+              </div>
+            </SectionCard>
+          )}
+        </div>
+      </div>
       </div>
 
       {dialogs}
