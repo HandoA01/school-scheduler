@@ -187,6 +187,8 @@ export function useListKeys(ids: string[], selectedId: string | undefined, onPic
         e.preventDefault();
         const i = current ? ids.indexOf(current) : -1;
         const n = Math.max(0, Math.min(ids.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)));
+        // 메뉴 버튼 등에 포커스가 남아 있으면 Enter가 그 버튼으로 가니, 줄을 옮길 때 풀어 둔다
+        if (t.closest?.('button, a')) (document.activeElement as HTMLElement | null)?.blur();
         setCursor(ids[n]);
         onPage(Math.floor(n / pageSize) + 1);
         requestAnimationFrame(() => document.querySelector('tr[data-active="true"]')?.scrollIntoView({ block: 'nearest' }));
