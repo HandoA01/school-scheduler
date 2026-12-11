@@ -271,9 +271,9 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
                   ))}
                   {/* 자원연계: 횟수 아래에 환산금액(만원)을 같은 칸에 */}
                   <tr>
-                    <td style={{ ...cell, fontWeight: 600 }}>자원연계</td>
-                    <td style={{ ...cell, fontWeight: 700 }}>{rd.month.자원연계건}회<br />{rd.month.자원연계만원}만원</td>
-                    <td style={cell}>{rd.total.자원연계건}회<br />{rd.total.자원연계만원}만원</td>
+                    <td style={{ ...cell, fontWeight: 600 }}>자원연계<br /><span style={{ fontSize: 9, fontWeight: 400, color: MUTED }}>(환산금액)</span></td>
+                    <td style={{ ...cell, fontWeight: 700 }}>{rd.month.자원연계건}회<br /><span style={{ fontSize: 9, fontWeight: 400, color: MUTED }}>({rd.month.자원연계만원}만원)</span></td>
+                    <td style={cell}>{rd.total.자원연계건}회<br /><span style={{ fontSize: 9, color: MUTED }}>({rd.total.자원연계만원}만원)</span></td>
                   </tr>
                 </tbody>
               </table>
