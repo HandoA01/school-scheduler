@@ -140,7 +140,7 @@ const ReportFrame: React.FC<ReportProps> = (p) => {
   );
   return (
   <div ref={wrapRef} style={{ position: 'relative', maxWidth: 1100, margin: '0 auto' }}>
-    <PdfSaveButton />
+    <PdfSaveButton fileName={`${String(p.dateRange.startYear).slice(2)}년_${p.dateRange.startMonth}월_실적보고서`} />
     {/* 이 화면이 떠 있을 때만 PDF 용지를 A4 세로·여백 없음으로 (여백은 용지 안쪽 padding) */}
     <style>{'@page { size: A4 portrait; margin: 0; }'}</style>
     <div className="screen-only" style={{ padding: '44px 0 40px' }}>{/* 위 44px: PDF 버튼 자리 */}
