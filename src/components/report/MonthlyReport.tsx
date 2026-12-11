@@ -187,6 +187,20 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
   // 프로그램 줄은 두 줄짜리라 PDF에선 줄 간격·여백을 줄여 8줄이 한 장에 들어가게
   const pcell: React.CSSProperties = { ...cell, lineHeight: v(1.5, 1.15), padding: v('6px 8px', '2px 4px') };
 
+  // 저소득가정 학생현황 칸 폭: 글자 폭을 재고 남는 폭을 나눈다. 글자 사이 간격은 모두 같고,
+  // 양끝(수급자 왼쪽·학교장 추천 오른쪽)은 그 절반, 60% 이하↔학교장 추천 사이만 0.6배(학교장 추천은 참고용이라 붙여 둠)
+  const lowRef = useRef<HTMLDivElement>(null);
+  const [lowCols, setLowCols] = useState('repeat(5, auto)');
+  useLayoutEffect(() => {
+    const g = lowRef.current;
+    if (!g) return;
+    const w = [0, 1, 2, 3, 4].map(i => Math.max(0, ...[...g.querySelectorAll(`[data-col="${i}"]`)].map(e => e.getBoundingClientRect().width)));
+    const gap = (g.getBoundingClientRect().width - w.reduce((a, b) => a + b, 0)) / 4.6;
+    if (gap <= 0) return;
+    const sides = [[0.5, 0.5], [0.5, 0.5], [0.5, 0.5], [0.5, 0.3], [0.3, 0.5]];
+    setLowCols(w.map((x, i) => `${(x + gap * (sides[i][0] + sides[i][1])).toFixed(2)}fr`).join(' '));
+  }, [stat]);
+
   // 관리 대상 학생 카드: 1번 학교현황 오른쪽
   const caseStudentCard = (t: Theme) => (
     <Card style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
@@ -241,14 +255,17 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
                     </div>
                   ))}
                 </div>
-                {/* 표 대신 grid: 남는 폭을 칸마다 똑같이 나눠 글자 양옆 간격이 모두 같다. 칸 사이 선은 1px 틈으로 */}
-                <div style={{ flex: 1, maxWidth: v(440, undefined), display: 'grid', gridTemplateColumns: 'repeat(5, auto)', rowGap: 1, columnGap: plain ? 1 : 0, background: plain ? C_BORDER : LINE, border: `1px solid ${plain ? C_BORDER : LINE}`, borderRadius: plain ? 'initial' : 'var(--r-6)', overflow: 'hidden' }}>
+                {/* 표 대신 grid: 칸 폭은 글자 폭을 재서 정한다(lowCols). 칸 사이 선은 1px 틈으로 */}
+                <div ref={lowRef} style={{ flex: 1, maxWidth: v(440, undefined), display: 'grid', gridTemplateColumns: lowCols, rowGap: 1, columnGap: plain ? 1 : 0, background: plain ? C_BORDER : LINE, border: `1px solid ${plain ? C_BORDER : LINE}`, borderRadius: plain ? 'initial' : 'var(--r-6)', overflow: 'hidden' }}>
                   <div style={{ ...head(blue), border: 'none', gridColumn: '1 / -1' }}>저소득가정 학생현황</div>
-                  {/* 구분 이름은 작은 글자로 한 줄에 */}
-                  {['수급자', '한부모', '차상위', '60% 이하', '학교장 추천'].map(h => <div key={h} style={{ ...head(blue), border: 'none', fontWeight: 600, fontSize: v(10, 9), whiteSpace: 'nowrap', padding: '3px 4px', ...(h === '학교장 추천' && { color: MUTED, paddingRight: 14 }) }}>{h}</div>)}
-                  {/* 한부모: 가구자격 한부모 수, 아래 괄호에 전체 한부모급여 수 (학생현황 화면과 반대).
-                      학교장 추천은 저소득 수에 들지 않는 참고용이라 회색. 글자가 길어 혼자 떨어져 보이니 오른쪽 여백을 더 줘 왼쪽으로 당긴다 */}
-                  {[stat.기초, stat.한부모, stat.차상위, stat.중위60, stat.학교장].map((n, i) => <div key={i} style={{ ...cell, border: 'none', background: 'var(--surface)', fontWeight: num, ...(i === 4 && { color: MUTED, paddingRight: 14 }) }}>{n}명{i === 1 && <><br /><span style={{ fontSize: 9, fontWeight: 400, color: MUTED }}>({stat.hh한부모}명)</span></>}</div>)}
+                  {/* 구분 이름은 작은 글자로 한 줄에. 학교장 추천은 저소득 수에 들지 않는 참고용이라 회색 */}
+                  {['수급자', '한부모', '차상위', '60% 이하', '학교장 추천'].map((h, i) => <div key={h} style={{ ...head(blue), border: 'none', fontWeight: 600, fontSize: v(10, 9), whiteSpace: 'nowrap', padding: '3px 0', ...(i === 4 && { color: MUTED }) }}><span data-col={i} style={{ display: 'inline-block' }}>{h}</span></div>)}
+                  {/* 한부모: 가구자격 한부모 수, 아래 괄호에 전체 한부모급여 수 (학생현황 화면과 반대) */}
+                  {[stat.기초, stat.한부모, stat.차상위, stat.중위60, stat.학교장].map((n, i) => (
+                    <div key={i} style={{ ...cell, border: 'none', background: 'var(--surface)', fontWeight: num, padding: '3px 0', whiteSpace: 'nowrap', ...(i === 4 && { color: MUTED }) }}>
+                      <span data-col={i} style={{ display: 'inline-block' }}>{n}명{i === 1 && <><br /><span style={{ fontSize: 9, fontWeight: 400, color: MUTED }}>({stat.hh한부모}명)</span></>}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
             </Card>
