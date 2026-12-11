@@ -30,9 +30,27 @@ export const EmptyTd: React.FC<{ h?: number }> = ({ h = 38 }) => (
 );
 
 export const SectionTitle: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '22px 0 8px' }}>
+  <div className="sec-title" style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '22px 0 8px' }}>
     <TitleBar plain>{children}</TitleBar>
   </div>
+);
+
+// 표 형식 실적표(월·연말) PDF: A4 세로 용지, 표 글자 7pt. 줄 높이·제목 간격을 줄여 한 장에 더 들어가게.
+// 보고서 맨 바깥 div에 className="report-a4"를 주고 이 부품을 넣는다
+export const PrintA4Style: React.FC = () => (
+  <style>{`
+    @page { size: A4 portrait; margin: 10mm; }
+    @media print {
+      .report-a4 { padding: 0 !important; }
+      .report-a4 th, .report-a4 td, .report-a4 td *, .report-a4 .note-box *, .report-a4 .author { font-size: 7pt !important; }
+      .report-a4 th, .report-a4 td { padding: 3px 3px !important; height: 24px !important; line-height: 1.3 !important; }
+      .report-a4 h1, .report-a4 h2 { font-size: 14pt !important; margin-bottom: 8px !important; }
+      .report-a4 .note-box { width: 22% !important; }
+      .report-a4 .note-box > div:last-child { padding: 4px !important; }
+      .report-a4 .sec-title { margin: 10px 0 5px !important; }
+      .report-a4 .author { margin-top: 6px !important; }
+    }
+  `}</style>
 );
 
 export const PdfSaveButton: React.FC = () => {
