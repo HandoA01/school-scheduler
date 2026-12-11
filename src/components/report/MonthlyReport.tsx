@@ -219,15 +219,17 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
           <div style={{ display: 'grid', gridTemplateColumns: v('1fr 180px', '1fr 130px'), gap: v(12, 8) }}>
             <Card bare style={{ padding: v('8px 12px', '6px 10px') }}>
               {/* 화면은 넓어서 표 폭을 묶고 도넛·표를 가운데로 모은다 (PDF는 꽉 채움) */}
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: v('center', 'flex-start'), gap: v(28, 6) }}>
-                {/* 도넛: 남(파랑)·여(빨강) 비율, 아래에 이름과 남·여 인원 */}
-                {([['전체학생', stat.total, stat.남일반 + stat.남우선, stat.여일반 + stat.여우선], ['저소득학생', stat.계, stat.남우선, stat.여우선]] as const).map(([k, n, m, f]) => (
-                  <div key={k} style={{ textAlign: 'center' }}>
-                    <Donut parts={[[m, MALE], [f, 'var(--gender-female)']]} total={stat.total} track={blue.line} size={62}>{n}명</Donut>
-                    <div style={{ fontSize: v(11, 10), fontWeight: 600, color: MUTED, marginTop: 4 }}>{k}</div>
-                    <div style={{ fontSize: 9, fontWeight: 700, color: MUTED, whiteSpace: 'nowrap' }}><span style={{ color: MALE }}>남 {m}명</span> · <span style={{ color: 'var(--gender-female)' }}>여 {f}명</span></div>
-                  </div>
-                ))}
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: v('center', 'flex-start'), gap: v(28, 14) }}>
+                {/* 도넛: 남(파랑)·여(빨강) 비율, 아래에 이름과 남·여 인원. 두 도넛 아래 글자가 붙지 않게 사이를 띄운다 */}
+                <div style={{ display: 'flex', gap: v(28, 18), flexShrink: 0 }}>
+                  {([['전체학생', stat.total, stat.남일반 + stat.남우선, stat.여일반 + stat.여우선], ['저소득학생', stat.계, stat.남우선, stat.여우선]] as const).map(([k, n, m, f]) => (
+                    <div key={k} style={{ textAlign: 'center' }}>
+                      <Donut parts={[[m, MALE], [f, 'var(--gender-female)']]} total={stat.total} track={blue.line} size={62}>{n}명</Donut>
+                      <div style={{ fontSize: v(11, 10), fontWeight: 600, color: MUTED, marginTop: 4 }}>{k}</div>
+                      <div style={{ fontSize: 9, color: MUTED, whiteSpace: 'nowrap' }}><span style={{ color: MALE }}>남 <b>{m}</b>명</span> · <span style={{ color: 'var(--gender-female)' }}>여 <b>{f}</b>명</span></div>
+                    </div>
+                  ))}
+                </div>
                 {/* 표 대신 grid: 남는 폭을 칸마다 똑같이 나눠 글자 양옆 간격이 모두 같다. 칸 사이 선은 1px 틈으로 */}
                 <div style={{ flex: 1, maxWidth: v(440, undefined), display: 'grid', gridTemplateColumns: 'repeat(5, auto)', rowGap: 1, columnGap: plain ? 1 : 0, background: plain ? C_BORDER : LINE, border: `1px solid ${plain ? C_BORDER : LINE}`, borderRadius: 'var(--r-6)', overflow: 'hidden' }}>
                   <div style={{ ...head(blue), border: 'none', gridColumn: '1 / -1' }}>저소득가정 학생현황</div>
