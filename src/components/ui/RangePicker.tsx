@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp } from 'lucide-react';
 import type { DateRange } from '../../types';
 
-// 메인화면 "월 실적표"의 날짜선택 버튼. 파란 버튼 + 달력 팝업(연/월 그리드 점프 포함).
+// 통계·조회 > 실적표 "월 실적표"의 날짜선택 버튼. 파란 버튼 + 달력 팝업(연/월 그리드 점프 포함).
 // HomePage에서 쓰던 것을 프로그램 관리 등에서도 재사용하려고 빼냈다.
 
 const now         = new Date();

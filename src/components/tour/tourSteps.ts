@@ -4,8 +4,8 @@
 export interface TourStep { page: string; target: string; title: string; text: string }
 
 export const TOUR_STEPS: TourStep[] = [
-  { page: 'home', target: '[data-tour="nav-home"]', title: '메인화면',
-    text: '달력과 할 일, 월·연간 실적표를 보는 첫 화면이에요.' },
+  { page: 'home', target: '[data-tour="nav-home"]', title: '메인보드',
+    text: '달력과 할 일을 보는 첫 화면이에요.' },
   { page: 'home', target: '.calendar-grid', title: '달력',
     text: '날짜를 누르면 오른쪽에 그날 할 일이 보여요. 상담·협의회·자원연계 기록 수와 학생 생일도 날짜마다 자동으로 표시돼요.' },
   { page: 'home', target: '.calendar-upload-btn', title: '학사일정 넣기',
@@ -14,8 +14,6 @@ export const TOUR_STEPS: TourStep[] = [
     text: '+ 를 눌러 고른 날짜에 할 일을 추가해요. 달력 칸에 보이는 할 일을 누르면 고치거나 지울 수 있어요.' },
   { page: 'home', target: '.home-side', title: '오른쪽 창 옮기기',
     text: '창을 꾹 눌러서 끌면 순서가 바뀌어요. 달력과 창 사이 틈을 끌면 너비가 바뀌고, 틈을 두 번 누르면 원래대로 돌아와요.' },
-  { page: 'home', target: '.home-tabs', title: '실적표',
-    text: '월 실적표·연간 실적표는 이 탭에서 봐요. 상담·프로그램·협의회에 기록한 내용이 자동으로 모여요.' },
 
   { page: 'students-info', target: '[data-tour="nav-students"]', title: '학생관리',
     text: '학생 명단과 세부정보, 상담일지, 가정방문 기록을 관리해요.' },
@@ -49,6 +47,8 @@ export const TOUR_STEPS: TourStep[] = [
     text: '같은 지역 선생님들이 함께 보고 함께 고치는 기관·사업 목록이에요. 여기서 추가·수정·삭제하면 같은 지역 모든 선생님 화면에 바로 반영돼요. 표에는 처음 입력한 사람과 마지막으로 고친 사람 이름이 남아요.' },
   { page: 'resources-region-pool', target: '[data-tour="region-pool-trash"]', title: '지운 자원 되살리기',
     text: '지운 자원은 휴지통에 30일 동안 남아요. 같은 지역 선생님 누구나 휴지통에서 다시 살릴 수 있어요.' },
+  { page: 'stats-report', target: '.home-tabs', title: '실적표',
+    text: '통계·조회 > 실적표에서 월 실적표·연말 실적표를 봐요. 상담·프로그램·협의회에 기록한 내용이 자동으로 모여요.' },
   { page: 'stats-council', target: '[data-tour="council-form"]', title: '협의회',
     text: '여기에 바로 회의록을 입력하고 저장해요. 왼쪽 목록에서 기록을 누르면 불러와서 고칠 수 있어요.' },
 
