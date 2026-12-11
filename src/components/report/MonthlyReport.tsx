@@ -209,14 +209,17 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
           <header style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', gap: 12 }}>
             <span />
             <h2 style={{ textAlign: 'center', fontSize: 16, fontWeight: 700, margin: 0 }}>{startYear}학년도 {isSameMonth ? `${startMonth}월` : periodShort} {schoolName} 실적보고서</h2>
+            {/* 제목보다 높지 않게 한 줄로 */}
             <table style={{ justifySelf: 'end', borderCollapse: 'collapse', fontSize: 10 }}>
               <tbody>
-                {([['실적기간', periodShort], ['작성자', teacherName ? `${teacherName} 선생님` : '—']] as const).map(([k, val]) => (
-                  <tr key={k}>
-                    <td style={{ ...cell, ...lab, padding: '2px 8px' }}>{k}</td>
-                    <td style={{ ...cell, padding: '2px 8px', whiteSpace: 'nowrap' }}>{val}</td>
-                  </tr>
-                ))}
+                <tr>
+                  {([['실적기간', periodShort], ['작성자', teacherName ? `${teacherName} 선생님` : '—']] as const).map(([k, val]) => (
+                    <React.Fragment key={k}>
+                      <td style={{ ...cell, ...lab, padding: '1px 6px', lineHeight: 1.4, whiteSpace: 'nowrap' }}>{k}</td>
+                      <td style={{ ...cell, padding: '1px 6px', lineHeight: 1.4, whiteSpace: 'nowrap' }}>{val}</td>
+                    </React.Fragment>
+                  ))}
+                </tr>
               </tbody>
             </table>
           </header>
