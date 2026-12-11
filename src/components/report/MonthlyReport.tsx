@@ -197,6 +197,7 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
                     ['상담 횟수', rd.month.상담, rd.total.상담],
                     ['가정방문', rd.month.가정방문, rd.total.가정방문],
                     ['기관방문', rd.month.수퍼비전 + rd.month.연수, rd.total.수퍼비전 + rd.total.연수],
+                    ['사례회의', rd.month.교내사례회의 + rd.month.통합사례회의, rd.total.교내사례회의 + rd.total.통합사례회의],
                   ] as [string, number, number][]).map(([k, m, t]) => (
                     <tr key={k}>
                       <td style={{ ...cell, textAlign: 'left', fontWeight: 600 }}>{k}</td>
@@ -225,8 +226,8 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
           </div>
         </Section>
 
-        {/* 3. 네트워크 현황: [소분류 협의회별 횟수] [회의명 목록] */}
-        <Section no={3} title="네트워크 현황" slogan="함께하는 네트워크, 더 넓은 지원!" t={purple}>
+        {/* 3. 네트워크 및 협의회 현황: [소분류 협의회별 횟수] [회의명 목록] */}
+        <Section no={3} title="네트워크 및 협의회 현황" slogan="함께하는 네트워크, 더 넓은 지원!" t={purple}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.4fr', gap: v(12, 8) }}>
             <Card style={{ padding: 0, overflow: 'hidden' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse' }}>
