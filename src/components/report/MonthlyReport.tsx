@@ -255,7 +255,7 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
                 <div style={{ flex: 1, maxWidth: v(440, undefined), display: 'grid', gridTemplateColumns: 'repeat(5, auto)', rowGap: 1, columnGap: plain ? 1 : 0, background: plain ? C_BORDER : LINE, border: `1px solid ${plain ? C_BORDER : LINE}`, borderRadius: plain ? 'initial' : 'var(--r-6)', overflow: 'hidden' }}>
                   <div style={{ ...head(blue), border: 'none', gridColumn: '1 / -1' }}>저소득가정 학생현황</div>
                   {/* 구분 이름은 작은 글자로 한 줄에 */}
-                  {['수급자', '한부모', '차상위', '60% 이하', '담임추천'].map(h => <div key={h} style={{ ...head(blue), border: 'none', fontWeight: 600, fontSize: v(10, 9), whiteSpace: 'nowrap', padding: '3px 4px' }}>{h}</div>)}
+                  {['수급자', '한부모', '차상위', '60% 이하', '학교장 추천'].map(h => <div key={h} style={{ ...head(blue), border: 'none', fontWeight: 600, fontSize: v(10, 9), whiteSpace: 'nowrap', padding: '3px 4px' }}>{h}</div>)}
                   {/* 한부모: 가구자격 한부모 수, 아래 괄호에 전체 한부모급여 수 (학생현황 화면과 반대) */}
                   {[stat.기초, stat.한부모, stat.차상위, stat.중위60, stat.학교장].map((n, i) => <div key={i} style={{ ...cell, border: 'none', background: 'var(--surface)', fontWeight: num }}>{n}명{i === 1 && <><br /><span style={{ fontSize: 9, fontWeight: 400, color: MUTED }}>({stat.hh한부모}명)</span></>}</div>)}
                 </div>
