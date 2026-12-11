@@ -370,14 +370,14 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
                 </div>
               </div>
               {/* 우선지원학생 참여율: 가로 막대 */}
-              <div style={{ fontSize: 11, marginTop: v(18, 12) }}>
+              <div style={{ fontSize: 11, marginTop: v(45, 30) }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}><b>우선지원학생 참여율</b><b>{d.welfareRate === null ? '—' : `${d.welfareRate}%`}</b></div>
-                <div style={{ height: 8, marginTop: 4, background: blue.line, borderRadius: 'var(--r-6)', overflow: 'hidden' }}>
-                  <div style={{ width: `${Math.min(100, d.welfareRate ?? 0)}%`, height: '100%', background: blue.main }} />
+                <div style={{ height: 8, marginTop: 4, background: orange.soft, borderRadius: 'var(--r-6)', overflow: 'hidden' }}>
+                  <div style={{ width: `${Math.min(100, d.welfareRate ?? 0)}%`, height: '100%', background: orange.main }} />
                 </div>
               </div>
               {/* 프로그램 개수: 총·진행중·종료 */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6, marginTop: v(18, 12) }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6, marginTop: v(45, 30) }}>
                 {([['총 개수', d.programs.length], ['진행중', d.programs.filter(p => p.status === '진행중').length], ['종료', d.programs.filter(p => p.status === '종료').length]] as const).map(([k, n]) => (
                   <div key={k} style={{ textAlign: 'center', background: plain ? C_HEADER : orange.soft, borderRadius: 'var(--r-6)', padding: '4px 0' }}>
                     <div style={{ fontSize: 10, color: MUTED }}>{k}</div>
