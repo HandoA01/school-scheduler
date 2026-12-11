@@ -21,7 +21,7 @@ interface CalendarProps {
   uploadedEvents?: SchoolCalendarEvent[];  // 학사일정 파일을 올려 저장한 일정
   onOpenSchoolCalendar?: () => void;
   birthdays?: Birthday[];  // 사례관리 학생 생일
-  birthdayColor?: string;  // 설정에서 고른 생일 형광펜 색
+  birthdayColor: string;  // 설정에서 고른 생일 형광펜 색
   eventStyles?: Record<string, SchoolEventStyle>;  // 학사일정별 형광펜·펜 색 (key → 색)
 }
 
@@ -56,7 +56,7 @@ const categoryColors = {
   donation:   'var(--cat-resource-fg, var(--accent-yellow))',
 };
 
-export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate, autoEvents = [], schoolLink, onOpenTodo, uploadedEvents = [], onOpenSchoolCalendar, birthdays = [], birthdayColor = '#039be5', eventStyles = {}, keyboard = false }) => {
+export const Calendar: React.FC<CalendarProps> = ({ selectedDate, onSelectDate, autoEvents = [], schoolLink, onOpenTodo, uploadedEvents = [], onOpenSchoolCalendar, birthdays = [], birthdayColor, eventStyles = {}, keyboard = false }) => {
   // ✅ 오늘 날짜로 초기화
   const [viewDate, setViewDate] = useState(() => {
     const now = new Date();
