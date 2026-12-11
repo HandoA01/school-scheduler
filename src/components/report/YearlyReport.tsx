@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { C_ALT, thS, tdS, EmptyTd, SectionTitle, PdfSaveButton, type ReportProps } from './reportUtils';
+import { C_ALT, thS, tdS, EmptyTd, SectionTitle, PdfSaveButton, PrintA4Style, type ReportProps } from './reportUtils';
 import { useStudentStats } from '../../lib/studentStats';
 import { useYearlyData, AREA_IDS, type PeriodCounts } from '../../lib/reportData';
 import { CATEGORIES } from '../../constants/program';
@@ -10,7 +10,7 @@ const MemoToggle: React.FC = () => {
   const [memo, setMemo] = useState('');
   return (
     <div style={{ marginTop: 6, marginBottom: 4 }}>
-      <button onClick={() => setOpen(p => !p)}
+      <button className="no-print" onClick={() => setOpen(p => !p)}
         style={{ padding: '3px 12px', background: 'var(--surface)', border: '1px solid var(--gray-300)', borderRadius: 6, fontSize: 10, color: 'var(--text-muted)', cursor: 'pointer', fontFamily: 'inherit' }}>
         {open ? '부가설명 닫기 ▲' : '부가설명 ▼'}
       </button>
@@ -40,8 +40,9 @@ export const YearlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, d
   };
 
   return (
-    <div style={{ padding: '0 0 40px', position: 'relative' }}>
+    <div className="report-a4" style={{ padding: '0 0 40px', position: 'relative' }}>
       <PdfSaveButton />
+      <PrintA4Style />
 
       <div ref={printRef} style={{ background: 'var(--surface)', fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif" }}>
         <h1 style={{ textAlign: 'center', fontSize: 16, fontWeight: 700, margin: '0 0 20px' }}>
@@ -275,7 +276,7 @@ export const YearlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, d
         </table>
         <MemoToggle />
 
-        <div style={{ textAlign:'right', marginTop:20, fontSize: 11, color:'#555' }}>
+        <div className="author" style={{ textAlign:'right', marginTop:20, fontSize: 11, color:'var(--text-muted)' }}>
           작성자: {teacherName} 선생님
         </div>
       </div>
