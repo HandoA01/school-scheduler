@@ -158,10 +158,12 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
           <div style={{ display: 'grid', gridTemplateColumns: v('1fr 180px', '1fr 130px'), gap: v(12, 8) }}>
             <Card style={{ padding: v('8px 12px', '6px 10px') }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: v(8, 6) }}>
-                {([['전체학생', stat.total, blue.main], ['저소득학생', stat.계, blue.main]] as const).map(([k, n, c]) => (
+                {/* 도넛: 남(파랑)·여(빨강) 비율, 아래에 이름과 남·여 인원 */}
+                {([['전체학생', stat.total, stat.남일반 + stat.남우선, stat.여일반 + stat.여우선], ['저소득학생', stat.계, stat.남우선, stat.여우선]] as const).map(([k, n, m, f]) => (
                   <div key={k} style={{ textAlign: 'center' }}>
-                    <Donut parts={[[n, c]]} total={stat.total} track={blue.line} size={v(84, 70)}>{n}명</Donut>
+                    <Donut parts={[[m, blue.main], [f, 'var(--danger)']]} total={stat.total} track={blue.line} size={62}>{n}명</Donut>
                     <div style={{ fontSize: v(11, 10), fontWeight: 600, color: MUTED, marginTop: 4 }}>{k}</div>
+                    <div style={{ fontSize: 9, color: MUTED, whiteSpace: 'nowrap' }}><span style={{ color: blue.main }}>남 {m}명</span> · <span style={{ color: 'var(--danger)' }}>여 {f}명</span></div>
                   </div>
                 ))}
                 <table style={{ flex: 1, borderCollapse: 'collapse', border: `1px solid ${LINE}`, tableLayout: 'fixed' }}>
