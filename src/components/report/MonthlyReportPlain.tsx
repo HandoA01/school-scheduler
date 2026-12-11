@@ -52,12 +52,12 @@ export const MonthlyReportPlain: React.FC<ReportProps> = ({ schoolName, teacherN
   return (
     <div className="monthly-plain" style={{ padding: '0 0 40px', position: 'relative' }}>
       <PdfSaveButton />
-      {/* PDF: A4 세로 용지, 표 글자는 10pt 이상. 줄 높이를 글자에 맞춰 줄이고 비고 칸은 비율 폭으로 */}
+      {/* PDF: A4 세로 용지, 표 글자는 9pt. 줄 높이를 글자에 맞춰 줄이고 비고 칸은 비율 폭으로 */}
       <style>{`
         @page { size: A4 portrait; margin: 10mm; }
         @media print {
           .monthly-plain { padding: 0 !important; }
-          .monthly-plain th, .monthly-plain td, .monthly-plain td *, .monthly-plain .note-box * , .monthly-plain .author { font-size: 10pt !important; }
+          .monthly-plain th, .monthly-plain td, .monthly-plain td *, .monthly-plain .note-box * , .monthly-plain .author { font-size: 9pt !important; }
           .monthly-plain th, .monthly-plain td { padding: 3px 3px !important; height: 24px !important; line-height: 1.3 !important; }
           .monthly-plain h2 { font-size: 14pt !important; margin-bottom: 8px !important; }
           .monthly-plain .note-box { width: 22% !important; }
