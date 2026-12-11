@@ -54,8 +54,9 @@ const Section: React.FC<{ no: number; title: string; slogan: string; t: Theme; c
 
 const Card: React.FC<{ style?: React.CSSProperties; bare?: boolean; children: React.ReactNode }> = ({ style, bare, children }) => {
   const v = useV();
-  // 기본 모드: 살짝 둥근 회색 테두리 칸. 도넛 칸(bare)은 테두리 없이. 표를 담은 칸은 표 바깥 선을 숨기고(borderStyle hidden) 이 테두리를 쓴다
-  if (usePlain()) return <div style={{ ...style, background: 'var(--surface)', border: bare ? 'none' : `1px solid ${C_BORDER}`, borderRadius: 'var(--r-6)', padding: style?.padding ?? v(12, 10) }}>{children}</div>;
+  // 기본 모드: 회색 테두리 칸. 표를 담은 칸(padding 0)은 네모, 내용 칸은 3px 둥글게. 도넛 칸(bare)은 테두리 없이.
+  // 표를 담은 칸은 표 바깥 선을 숨기고(borderStyle hidden) 이 테두리를 쓴다
+  if (usePlain()) return <div style={{ ...style, background: 'var(--surface)', border: bare ? 'none' : `1px solid ${C_BORDER}`, borderRadius: style?.padding === 0 ? 'initial' : 'var(--r-3)', padding: style?.padding ?? v(12, 10) }}>{children}</div>;
   return <div style={{ background: '#fff', border: `1px solid ${LINE}`, borderRadius: v(10, 8), padding: v(12, 10), ...style }}>{children}</div>;
 };
 
@@ -188,7 +189,7 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
       <div style={{ fontSize: v(22, 17), fontWeight: 800, color: t.main }}>{caseTotal}명</div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: v(8, 4) }}>
         {([['집중(위기)형', rd.case.복지사 + rd.case.기관연계], ['프로그램형', rd.case.프로그램연계]] as const).map(([k, n]) => (
-          <div key={k} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 4, background: t.soft, borderRadius: 'var(--r-6)', padding: '3px 8px', fontSize: 10, whiteSpace: 'nowrap' }}>{k}<b style={{ fontSize: 12 }}>{n}명</b></div>
+          <div key={k} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 4, background: t.soft, borderRadius: plain ? 'var(--r-3)' : 'var(--r-6)', padding: '3px 8px', fontSize: 10, whiteSpace: 'nowrap' }}>{k}<b style={{ fontSize: 12 }}>{n}명</b></div>
         ))}
       </div>
     </Card>
@@ -231,7 +232,7 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
                   ))}
                 </div>
                 {/* 표 대신 grid: 남는 폭을 칸마다 똑같이 나눠 글자 양옆 간격이 모두 같다. 칸 사이 선은 1px 틈으로 */}
-                <div style={{ flex: 1, maxWidth: v(440, undefined), display: 'grid', gridTemplateColumns: 'repeat(5, auto)', rowGap: 1, columnGap: plain ? 1 : 0, background: plain ? C_BORDER : LINE, border: `1px solid ${plain ? C_BORDER : LINE}`, borderRadius: 'var(--r-6)', overflow: 'hidden' }}>
+                <div style={{ flex: 1, maxWidth: v(440, undefined), display: 'grid', gridTemplateColumns: 'repeat(5, auto)', rowGap: 1, columnGap: plain ? 1 : 0, background: plain ? C_BORDER : LINE, border: `1px solid ${plain ? C_BORDER : LINE}`, borderRadius: plain ? 'initial' : 'var(--r-6)', overflow: 'hidden' }}>
                   <div style={{ ...head(blue), border: 'none', gridColumn: '1 / -1' }}>저소득가정 학생현황</div>
                   {/* 구분 이름은 작은 글자로 한 줄에 */}
                   {['수급자', '한부모', '차상위', '60% 이하', '담임추천'].map(h => <div key={h} style={{ ...head(blue), border: 'none', fontWeight: 600, fontSize: v(10, 9), whiteSpace: 'nowrap', padding: '3px 4px' }}>{h}</div>)}
@@ -375,12 +376,12 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
               {/* 우선지원학생 참여율: 가로 막대 */}
               <div style={{ fontSize: 11, marginTop: v(29, 19) }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}><b style={{ color: orange.main }}>우선지원학생 참여율</b><b>{d.welfareRate === null ? '—' : `${d.welfareRate}%`}</b></div>
-                <div style={{ height: 8, marginTop: 4, background: plain ? THEMES.blue.line : orange.soft, borderRadius: 'var(--r-6)', overflow: 'hidden' }}>
+                <div style={{ height: 8, marginTop: 4, background: plain ? THEMES.blue.line : orange.soft, borderRadius: plain ? 'var(--r-3)' : 'var(--r-6)', overflow: 'hidden' }}>
                   <div style={{ width: `${Math.min(100, d.welfareRate ?? 0)}%`, height: '100%', background: plain ? THEMES.blue.main : orange.main }} />
                 </div>
               </div>
               {/* 프로그램 개수: 총·진행중·종료 */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: plain ? 0 : 6, marginTop: v(29, 19), ...(plain && { border: `1px solid ${C_BORDER}`, borderRadius: 'var(--r-6)', overflow: 'hidden' }) }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: plain ? 0 : 6, marginTop: v(29, 19), ...(plain && { border: `1px solid ${C_BORDER}`, overflow: 'hidden' }) }}>
                 {([['총 개수', d.programs.length], ['진행중', d.programs.filter(p => p.status === '진행중').length], ['종료', d.programs.filter(p => p.status === '종료').length]] as const).map(([k, n]) => (
                   <div key={k} style={plain ? { textAlign: 'center', borderLeft: k === '총 개수' ? 'none' : `1px solid ${C_BORDER}` } : { textAlign: 'center', background: orange.soft, borderRadius: 'var(--r-6)', padding: '4px 0' }}>
                     <div style={plain ? { fontSize: 10, fontWeight: 600, background: C_HEADER, borderBottom: `1px solid ${C_BORDER}`, padding: '2px 0' } : { fontSize: 10, color: MUTED }}>{k}</div>
