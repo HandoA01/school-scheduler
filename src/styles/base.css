@@ -193,6 +193,8 @@
   /* 그래프(도넛 등)용 밝은 영역색: -fg는 글씨용이라 면으로 칠하면 칙칙하다 (#507) */
   --cat-counsel-chart: #4f8ef7; --cat-program-chart: #34c38f; --cat-resource-chart: #ffa94d;
   --cat-homevisit-chart: #ff6b9a; --cat-caseconf-chart: #9b7bf5; --cat-council-chart: #29c4d9;
+  /* 실적표 도넛의 여학생 색: chart(쨍함)와 fg(어두움) 사이의 차분한 장미색 */
+  --gender-female: #e3809d;
 }
 
 html, body, #root {

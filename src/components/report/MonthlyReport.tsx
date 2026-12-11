@@ -60,9 +60,16 @@ const Donut: React.FC<{ parts: [number, string][]; total: number; track: string;
   );
 };
 
-const cellOf = (a4: boolean): React.CSSProperties => ({ borderBottom: `1px solid ${LINE}`, padding: a4 ? '4px 6px' : '6px 8px', fontSize: 11, textAlign: 'center', verticalAlign: 'middle' });
+const cellOf = (a4: boolean): React.CSSProperties => ({ borderBottom: `1px solid ${LINE}`, padding: a4 ? '3px 6px' : '6px 8px', fontSize: 11, textAlign: 'center', verticalAlign: 'middle' });
 const headOf = (a4: boolean) => (t: Theme): React.CSSProperties => ({ ...cellOf(a4), background: t.soft, color: t.main, fontWeight: 700, whiteSpace: 'pre-line' });
 const useCell = () => { const a4 = useContext(PaperCtx); return { cell: cellOf(a4), head: headOf(a4) }; };
+
+// 긴 프로그램명: 띄어쓰기·_ 뒤·( 앞에서만 줄바꿈해 두 줄까지, 넘치면 …
+const ProgramName: React.FC<{ name: string }> = ({ name }) => (
+  <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>
+    {name.split(/(?=\()|(?<=_)/).map((part, i) => <React.Fragment key={i}>{i > 0 && <wbr />}{part}</React.Fragment>)}
+  </span>
+);
 
 const Bullets: React.FC<{ items: string[]; max?: number }> = ({ items, max = 4 }) => (
   items.length ? (
@@ -72,15 +79,6 @@ const Bullets: React.FC<{ items: string[]; max?: number }> = ({ items, max = 4 }
     </ul>
   ) : <>—</>
 );
-
-const Stat: React.FC<{ label: string; value: React.ReactNode; bg: string }> = ({ label, value, bg }) => {
-  const v = useV();
-  return (
-  <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: v(10, 8), background: bg, borderRadius: v(10, 8), padding: v('10px 12px', '6px 10px') }}>
-    <div><div style={{ fontSize: 11, fontWeight: 700 }}>{label}</div><div style={{ fontSize: v(18, 15), fontWeight: 800 }}>{value}</div></div>
-  </div>
-  );
-};
 
 export const MonthlyReport: React.FC<ReportProps> = (p) =>
   useTheme(t => t.theme) === 'bright' ? <ColorReport {...p} /> : <MonthlyReportPlain {...p} />;
@@ -119,7 +117,14 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
     : `${yy}.${String(startMonth).padStart(2,'0')}.${String(startDay).padStart(2,'0')}~${String(endYear).slice(-2)}.${String(endMonth).padStart(2,'0')}.${String(endDay).padStart(2,'0')}`;
 
   const caseTotal = rd.case.프로그램연계 + rd.case.복지사 + rd.case.기관연계;
-  const programRows = [...d.programs, ...Array(Math.max(0, 3 - d.programs.length)).fill(null)] as (typeof d.programs[number] | null)[];
+  // 프로그램 표는 최대 8줄. 넘치면 준비중부터 빼고, 빠진 프로그램 이름은 예산 칸 아래에 적는다
+  const MAX_PROGRAMS = 8;
+  const shownPrograms = d.programs.length > MAX_PROGRAMS ? d.programs.filter(p => p.status !== '준비중').slice(0, MAX_PROGRAMS) : d.programs;
+  const hiddenPrograms = d.programs.filter(p => !shownPrograms.includes(p));
+  const programRows = [...shownPrograms, ...Array(Math.max(0, 3 - shownPrograms.length)).fill(null)] as (typeof d.programs[number] | null)[];
+  const statusColor = { 진행중: green.main, 종료: MUTED, 준비중: orange.main } as const;
+  // 프로그램 줄은 두 줄짜리라 PDF에선 줄 간격·여백을 줄여 8줄이 한 장에 들어가게
+  const pcell: React.CSSProperties = { ...cell, lineHeight: v(1.5, 1.15), padding: v('6px 8px', '2px 4px') };
 
   // 사례관리 대상 학생 카드: 1번 학교현황 오른쪽
   const caseStudentCard = (t: Theme) => (
@@ -157,14 +162,14 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
         <Section no={1} title="학교현황" slogan="모든 학생이 존중받는 행복한 학교 ♡" t={blue}>
           <div style={{ display: 'grid', gridTemplateColumns: v('1fr 180px', '1fr 130px'), gap: v(12, 8) }}>
             <Card style={{ padding: v('8px 12px', '6px 10px') }}>
-              {/* 화면은 넓어서 표 폭을 묶고 도넛·표를 고르게 벌린다 (PDF는 꽉 채움) */}
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: v('space-evenly', 'flex-start'), gap: v(16, 6) }}>
+              {/* 화면은 넓어서 표 폭을 묶고 도넛·표를 가운데로 모은다 (PDF는 꽉 채움) */}
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: v('center', 'flex-start'), gap: v(28, 6) }}>
                 {/* 도넛: 남(파랑)·여(빨강) 비율, 아래에 이름과 남·여 인원 */}
                 {([['전체학생', stat.total, stat.남일반 + stat.남우선, stat.여일반 + stat.여우선], ['저소득학생', stat.계, stat.남우선, stat.여우선]] as const).map(([k, n, m, f]) => (
                   <div key={k} style={{ textAlign: 'center' }}>
-                    <Donut parts={[[m, blue.main], [f, 'var(--danger)']]} total={stat.total} track={blue.line} size={62}>{n}명</Donut>
+                    <Donut parts={[[m, blue.main], [f, 'var(--gender-female)']]} total={stat.total} track={blue.line} size={62}>{n}명</Donut>
                     <div style={{ fontSize: v(11, 10), fontWeight: 600, color: MUTED, marginTop: 4 }}>{k}</div>
-                    <div style={{ fontSize: 9, color: MUTED, whiteSpace: 'nowrap' }}><span style={{ color: blue.main }}>남 {m}명</span> · <span style={{ color: 'var(--danger)' }}>여 {f}명</span></div>
+                    <div style={{ fontSize: 9, fontWeight: 700, color: MUTED, whiteSpace: 'nowrap' }}><span style={{ color: blue.main }}>남 {m}명</span> · <span style={{ color: 'var(--gender-female)' }}>여 {f}명</span></div>
                   </div>
                 ))}
                 <table style={{ flex: 1, maxWidth: v(440, undefined), borderCollapse: 'collapse', border: `1px solid ${LINE}`, tableLayout: 'fixed' }}>
@@ -278,45 +283,46 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
           </div>
         </Section>
 
-        {/* 4. 프로그램 진행 — 통계 카드 상단, 표+예산 차트 하단 */}
+        {/* 4. 프로그램 진행 — 그해 프로그램 표(상태순) + 예산 도넛 */}
         <Section no={4} title="프로그램 진행" slogan="함께하는 프로그램, 더 큰 변화로! ♡" t={orange}>
-          <div style={{ display: 'flex', gap: v(10, 6), marginBottom: v(12, 8) }}>
-            <Stat label="총 프로그램 갯수" value={`${d.programCount.all}개`} bg={orange.line} />
-            <Stat label="진행중 프로그램" value={`${d.programCount.running}개`} bg={green.line} />
-            <Stat label="완료된 프로그램" value={`${d.programCount.done}개`} bg={blue.line} />
-            <Stat label="우선지원학생 참여율" value={d.welfareRate === null ? '—' : `${d.welfareRate}%`} bg={purple.line} />
-          </div>
           <div style={{ display: 'grid', gridTemplateColumns: v('1fr 250px', '1fr 160px'), gap: v(12, 8) }}>
             <Card style={{ padding: 0, overflow: 'hidden' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
-                <colgroup><col style={{ width: '20%' }} /><col /><col style={{ width: '22%' }} /><col style={{ width: '11%' }} /><col style={{ width: '17%' }} /></colgroup>
+                <colgroup><col style={{ width: '26%' }} /><col /><col style={{ width: '20%' }} /><col style={{ width: '12%' }} /><col style={{ width: '17%' }} /></colgroup>
                 <thead><tr>
                   {['프로그램명', '활동내용', '참여학생 실인원\n(우선지원학생)', '운영횟수', '월집행액\n(사용률)'].map(h => <th key={h} style={head(orange)}>{h}</th>)}
                 </tr></thead>
                 <tbody>
                   {programRows.map((p, i) => p ? (
                     <tr key={i}>
-                      <td style={{ ...cell, fontWeight: 700 }}>{p.name}</td>
-                      <td style={{ ...cell, textAlign: 'left' }}>{dash(p.activity)}</td>
-                      <td style={cell}>{p.students}명 ({p.welfare}명)</td>
-                      <td style={cell}>{p.sessions}회</td>
-                      <td style={cell}>{won(p.monthSpent)}{p.rate !== null && <><br /><span style={{ color: MUTED }}>({p.rate}%)</span></>}</td>
+                      <td style={{ ...pcell, fontWeight: 700, fontSize: v(11, 9.5) }} title={p.name}><ProgramName name={p.name} /></td>
+                      <td style={{ ...pcell, textAlign: 'left' }}>{dash(p.activity)}</td>
+                      <td style={pcell}>{p.students}명 ({p.welfare}명)</td>
+                      <td style={pcell}>{p.sessions}회<br /><span style={{ fontSize: 9, fontWeight: 700, color: statusColor[p.status] }}>{p.status}</span></td>
+                      <td style={pcell}>{won(p.monthSpent)}{p.rate !== null && <><br /><span style={{ color: MUTED }}>({p.rate}%)</span></>}</td>
                     </tr>
                   ) : (
-                    <tr key={i}>{Array.from({ length: 5 }, (_, c) => <td key={c} style={{ ...cell, height: v(30, 24), color: MUTED }}>—</td>)}</tr>
+                    <tr key={i}>{Array.from({ length: 5 }, (_, c) => <td key={c} style={{ ...pcell, height: v(30, 24), color: MUTED }}>—</td>)}</tr>
                   ))}
                 </tbody>
               </table>
             </Card>
             <Card>
               <div style={{ fontSize: v(14, 13), fontWeight: 800, color: orange.main, marginBottom: v(10, 6) }}>예산사용 현황</div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: v(10, 8) }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: v(10, 8) }}>
                 <Donut parts={[[d.budget.spent, '#3b82f6']]} total={d.budget.total} track="#dbeafe" size={v(100, 64)}>{pct(d.budget.spent, d.budget.total)}%</Donut>
                 <div style={{ display: 'grid', gap: 6, fontSize: 11 }}>
                   <div><b>전체 예산</b><br />{won(d.budget.total)}</div>
                   <div><b>예산 잔액</b><br />{won(d.budget.total - d.budget.spent)}</div>
                 </div>
               </div>
+              <div style={{ fontSize: 11, marginTop: v(10, 6) }}><b>우선지원학생 참여율</b> {d.welfareRate === null ? '—' : `${d.welfareRate}%`}</div>
+              {hiddenPrograms.length > 0 && (
+                <div style={{ fontSize: 10, marginTop: v(8, 5), color: MUTED, lineHeight: 1.5 }}>
+                  <b style={{ color: INK }}>그 밖의 프로그램</b>
+                  {hiddenPrograms.map(p => <div key={p.name}>· {p.name} ({p.status})</div>)}
+                </div>
+              )}
             </Card>
           </div>
         </Section>
