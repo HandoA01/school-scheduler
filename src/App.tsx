@@ -8,6 +8,7 @@ import WhatsNewModal, { markWhatsNewSeen } from "./components/WhatsNewModal";
 import { TourOverlay } from "./components/tour/TourOverlay";
 import { Sidebar } from "./components/Sidebar";
 import { HomePage } from "./pages/HomePage";
+import { ReportPage } from "./pages/ReportPage";
 import StudentList from "./pages/StudentList";
 import CounselingPage from "./pages/CounselingPage";
 import HomeVisitPage from "./pages/HomeVisitPage";
@@ -147,6 +148,8 @@ function App() {
         return <WelfareServiceStatusPage />;
 
       // 협의회
+      case 'stats-report':
+        return <ReportPage schoolName={profile.school} teacherName={profile.name} />;
       case 'stats-council':
         return <CouncilPage />;
       case 'stats-case':
