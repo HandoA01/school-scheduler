@@ -142,6 +142,7 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
   const [appliedQ, setAppliedQ]     = useState('');   // 실제 필터 적용값 (검색 버튼 누를 때)
   const [typeFilter, setTypeFilter] = useState('');
   const [sidoFilter, setSidoFilter] = useState('');
+  const [sigunguFilter, setSigunguFilter] = useState('');
 
   // modals
   const [addInstOpen, setAddInstOpen]           = useState(false);
@@ -183,11 +184,21 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
     () => Array.from(new Set(allInstitutions.map(i => i.sido).filter(Boolean))).sort(),
     [allInstitutions],
   );
+  // 시도를 고르면 그 시도의 시군구만 고를 수 있다
+  const sigungus = useMemo(
+    () => sidoFilter ? Array.from(new Set(allInstitutions.filter(i => i.sido === sidoFilter).map(i => i.sigungu).filter(Boolean))).sort() : [],
+    [allInstitutions, sidoFilter],
+  );
+  const sigunguSelect = (style: React.CSSProperties) => (
+    <Select style={style} value={sigunguFilter} disabled={!sidoFilter} onChange={v => changeFilter(() => setSigunguFilter(v))}
+      options={[{ value: '', label: sidoFilter ? '시군구 전체' : '시군구' }, ...sigungus.map(x => ({ value: x, label: x }))]} />
+  );
 
   const filtered = useMemo(() => {
     const result = allInstitutions.filter(i => {
       if (typeFilter && i.type !== typeFilter) return false;
       if (sidoFilter && i.sido !== sidoFilter) return false;
+      if (sigunguFilter && i.sigungu !== sigunguFilter) return false;
       if (appliedQ.trim() && !i.name.includes(appliedQ.trim()) && !i.type.includes(appliedQ.trim())) return false;
       return true;
     });
@@ -196,7 +207,7 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
       return score(b) - score(a);
     });
     return result;
-  }, [allInstitutions, typeFilter, sidoFilter, appliedQ, profile.region, favoritesForSort]);
+  }, [allInstitutions, typeFilter, sidoFilter, sigunguFilter, appliedQ, profile.region, favoritesForSort]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const pageItems  = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -381,8 +392,8 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
             <SearchBox value={nameQuery} onChange={v => { setNameQuery(v); setAppliedQ(v); setPage(1); setSelectedId(null); }} placeholder="기관명, 기관유형 검색" />
             <Labeled label="기관유형"><Select value={typeFilter} onChange={v => changeFilter(() => setTypeFilter(v))} style={filterSelect}
               options={[{ value: '', label: '전체' }, ...ALL_TYPES.map(t => ({ value: t as string, label: t }))]} /></Labeled>
-            <Labeled label="지역"><Select value={sidoFilter} onChange={v => changeFilter(() => setSidoFilter(v))} style={filterSelect}
-              options={[{ value: '', label: '전체' }, ...sidos.map(x => ({ value: x, label: x }))]} /></Labeled>
+            <Labeled label="지역"><Select value={sidoFilter} onChange={v => changeFilter(() => { setSidoFilter(v); setSigunguFilter(''); })} style={filterSelect}
+              options={[{ value: '', label: '전체' }, ...sidos.map(x => ({ value: x, label: x }))]} />{sigunguSelect(filterSelect)}</Labeled>
           </FilterBar>
         </StatFilterRow>
 
@@ -511,8 +522,9 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1 }}>
                 <span style={{ fontSize: 13, color: 'var(--text-muted)', flexShrink: 0 }}>지역</span>
-                <Select style={{ flex: 1 }} value={sidoFilter} onChange={v => changeFilter(() => setSidoFilter(v))}
+                <Select style={{ flex: 1 }} value={sidoFilter} onChange={v => changeFilter(() => { setSidoFilter(v); setSigunguFilter(''); })}
                   options={[{ value: '', label: '전체' }, ...sidos.map(s => ({ value: s, label: s }))]} />
+                {sigunguSelect({ flex: 1 })}
               </div>
             </div>
           </div>
