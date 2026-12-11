@@ -157,11 +157,10 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
         <Section no={1} title="학교현황" slogan="모든 학생이 존중받는 행복한 학교 ♡" t={blue}>
           <div style={{ display: 'grid', gridTemplateColumns: v('1fr 180px', '1fr 130px'), gap: v(12, 8) }}>
             <Card style={{ padding: v('8px 12px', '6px 10px') }}>
-              <div style={{ fontWeight: 700, fontSize: v(13, 12), marginBottom: v(6, 4) }}>전체학생 및 저소득학생 현황</div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: v(12, 8) }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: v(8, 6) }}>
                 {([['전체학생', stat.total, blue.main], ['저소득학생', stat.계, blue.main]] as const).map(([k, n, c]) => (
                   <div key={k} style={{ textAlign: 'center' }}>
-                    <Donut parts={[[n, c]]} total={stat.total} track={blue.line} size={v(64, 54)}>{n}명</Donut>
+                    <Donut parts={[[n, c]]} total={stat.total} track={blue.line} size={v(84, 70)}>{n}명</Donut>
                     <div style={{ fontSize: v(11, 10), fontWeight: 600, color: MUTED, marginTop: 4 }}>{k}</div>
                   </div>
                 ))}
@@ -169,7 +168,7 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
                   <thead>
                     <tr><th colSpan={5} style={head(blue)}>저소득가정 학생현황</th></tr>
                     {/* 구분 이름은 작은 글자로 한 줄에 */}
-                    <tr>{['기초생활수급', '법정 한부모', '법정 차상위', '중위소득 60%이하', '담임추천'].map(h => <th key={h} style={{ ...head(blue), fontWeight: 600, fontSize: v(10, 9), whiteSpace: 'nowrap', padding: '3px 2px' }}>{h}</th>)}</tr>
+                    <tr>{['수급자', '한부모', '차상위', '60% 이하', '담임추천'].map(h => <th key={h} style={{ ...head(blue), fontWeight: 600, fontSize: v(10, 9), whiteSpace: 'nowrap', padding: '3px 2px' }}>{h}</th>)}</tr>
                   </thead>
                   <tbody>
                     <tr>{[stat.기초, stat.한부모, stat.차상위, stat.중위60, stat.학교장].map((n, i) => <td key={i} style={{ ...cell, fontWeight: 700 }}>{n}명</td>)}</tr>
