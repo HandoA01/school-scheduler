@@ -261,14 +261,14 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
                     ['사례회의', rd.month.교내사례회의 + rd.month.통합사례회의, rd.total.교내사례회의 + rd.total.통합사례회의],
                   ] as [string, number, number][]).map(([k, m, t]) => (
                     <tr key={k}>
-                      <td style={{ ...cell, textAlign: 'left', fontWeight: 600 }}>{k}</td>
+                      <td style={{ ...cell, fontWeight: 600 }}>{k}</td>
                       <td style={{ ...cell, fontWeight: 700 }}>{m}회</td>
                       <td style={cell}>{t}회</td>
                     </tr>
                   ))}
                   {/* 자원연계: 횟수 아래에 환산금액(만원)을 같은 칸에 */}
                   <tr>
-                    <td style={{ ...cell, textAlign: 'left', fontWeight: 600 }}>자원연계</td>
+                    <td style={{ ...cell, fontWeight: 600 }}>자원연계</td>
                     <td style={{ ...cell, fontWeight: 700 }}>{rd.month.자원연계건}회<br />{rd.month.자원연계만원}만원</td>
                     <td style={cell}>{rd.total.자원연계건}회<br />{rd.total.자원연계만원}만원</td>
                   </tr>
@@ -364,15 +364,15 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
             <Card bare>
               <div style={{ fontSize: v(14, 13), fontWeight: 800, color: orange.main, marginBottom: v(10, 6) }}>예산사용 현황</div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: v(10, 8) }}>
-                <Donut parts={[[d.budget.spent, '#3b82f6']]} total={d.budget.total} track="#dbeafe" size={v(100, 64)}>{pct(d.budget.spent, d.budget.total)}%</Donut>
+                <Donut parts={[[d.budget.spent, plain ? THEMES.blue.main : orange.main]]} total={d.budget.total} track={plain ? THEMES.blue.line : orange.line} size={v(100, 64)}>{pct(d.budget.spent, d.budget.total)}%</Donut>
                 <div style={{ display: 'grid', gap: 6, fontSize: 11 }}>
-                  <div><b>전체 예산</b><br />{won(d.budget.total)}</div>
-                  <div><b>예산 잔액</b><br />{won(d.budget.total - d.budget.spent)}</div>
+                  <div><b style={{ color: orange.main }}>전체 예산</b><br />{won(d.budget.total)}</div>
+                  <div><b style={{ color: orange.main }}>예산 잔액</b><br />{won(d.budget.total - d.budget.spent)}</div>
                 </div>
               </div>
               {/* 우선지원학생 참여율: 가로 막대 */}
               <div style={{ fontSize: 11, marginTop: v(36, 24) }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}><b>우선지원학생 참여율</b><b>{d.welfareRate === null ? '—' : `${d.welfareRate}%`}</b></div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}><b style={{ color: orange.main }}>우선지원학생 참여율</b><b>{d.welfareRate === null ? '—' : `${d.welfareRate}%`}</b></div>
                 <div style={{ height: 8, marginTop: 4, background: orange.soft, borderRadius: 'var(--r-6)', overflow: 'hidden' }}>
                   <div style={{ width: `${Math.min(100, d.welfareRate ?? 0)}%`, height: '100%', background: orange.main }} />
                 </div>
@@ -382,7 +382,7 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
                 {([['총 개수', d.programs.length], ['진행중', d.programs.filter(p => p.status === '진행중').length], ['종료', d.programs.filter(p => p.status === '종료').length]] as const).map(([k, n]) => (
                   <div key={k} style={{ textAlign: 'center', background: plain ? C_HEADER : orange.soft, borderRadius: 'var(--r-6)', padding: '4px 0' }}>
                     <div style={{ fontSize: 10, color: MUTED }}>{k}</div>
-                    <div style={{ fontSize: 13, fontWeight: 800 }}>{n}개</div>
+                    <div style={{ fontSize: 13, fontWeight: 800, color: orange.main }}>{n}개</div>
                   </div>
                 ))}
               </div>
