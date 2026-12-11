@@ -23,7 +23,7 @@ interface MenuItem {
 }
 
 const menuItems: MenuItem[] = [
-  { id: 'home', label: '메인화면', icon: Home },
+  { id: 'home', label: '메인보드', icon: Home },
   {
     id: 'students',
     label: '학생관리',
@@ -71,6 +71,7 @@ const menuItems: MenuItem[] = [
     label: '통계·조회',
     icon: Radio,
     children: [
+      { id: 'stats-report', label: '실적표' },
       { id: 'stats-council',label: '교내·외 협의회 등' },
       { id: 'stats-case',   label: '사례 협의회' },
     ],
