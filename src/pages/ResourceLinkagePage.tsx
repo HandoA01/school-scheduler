@@ -178,6 +178,7 @@ const ResourceLinkagePage: React.FC = () => {
 
       <ResourceTable
         rows={filtered}
+        keysEnabled={!modalState && !confirmDeleteOpen}
         onRowClick={handleRowClick}
         onTogglePerformance={togglePerformance}
         onAddClick={handleOpenNew}

@@ -5,6 +5,7 @@ import type { ColDef } from '../../constants/student';
 import { MANAGE_TYPE_OPTIONS } from '../../constants/student';
 import { computeHouseholdQualLabel } from '../../lib/householdQual';
 import Select from '../ui/Select';
+import { useListKeys } from '../../pages/bright/common';
 
 // lib/householdQual.ts의 computeHouseholdQualLabel이 인식하는 키워드와 맞춰뒀다 -
 // 여기서 고른 값 그대로 저장돼야 표시 라벨도 같은 값으로 계산된다.
@@ -27,6 +28,7 @@ interface Props {
   sortKey: SortKey | null;
   sortDir: 'asc' | 'desc';
   onSort: (key: SortKey) => void;
+  keysEnabled?: boolean; // ↑↓·Enter (창이 열려 있으면 끈다)
 }
 
 const thBase: React.CSSProperties = {
@@ -150,7 +152,10 @@ function renderCell(
   return val ?? '';
 }
 
-export default function StudentTable({ displayData, activeCols, editMode, onCellChange, deleteMode, selectedForDelete, onToggleSelectForDelete, onRowClick, sortKey, sortDir, onSort }: Props) {
+export default function StudentTable({ displayData, activeCols, editMode, onCellChange, deleteMode, selectedForDelete, onToggleSelectForDelete, onRowClick, sortKey, sortDir, onSort, keysEnabled = true }: Props) {
+  // ↑↓로 줄을 옮기고 Enter로 그 학생을 연다 (컬러 모드와 같은 키)
+  const cursorId = useListKeys(displayData.map(s => s.id), undefined, id => { const s = displayData.find(x => x.id === id); if (s) onRowClick(s); },
+    { enabled: keysEnabled && !editMode && !deleteMode, pageSize: Math.max(1, displayData.length), onPage: () => {} });
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   // sticky thead는 rowSpan 헤더와 조합될 때 스크롤 중 잔상이 남는 크로미움
@@ -259,9 +264,10 @@ export default function StudentTable({ displayData, activeCols, editMode, onCell
             </tr>
           ) : (
             displayData.map((s, idx) => (
-              <tr key={s.id}
+              <tr key={s.id} data-active={cursorId === s.id || undefined}
                 onClick={deleteMode ? () => onToggleSelectForDelete(s.id) : undefined}
-                style={{ background: deleteMode && selectedForDelete.has(s.id) ? 'var(--accent-light)' : 'var(--surface)', cursor: deleteMode ? 'pointer' : undefined }}>
+                style={{ background: deleteMode && selectedForDelete.has(s.id) ? 'var(--accent-light)' : 'var(--surface)', cursor: deleteMode ? 'pointer' : undefined,
+                  outline: cursorId === s.id ? '2px solid var(--primary)' : undefined, outlineOffset: -2 }}>
                 {deleteMode && (
                   <td style={tdBase}>
                     <input type="checkbox" checked={selectedForDelete.has(s.id)} onChange={() => onToggleSelectForDelete(s.id)}

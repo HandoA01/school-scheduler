@@ -172,9 +172,9 @@ const CouncilPage: React.FC = () => {
     },
   });
 
-  // 컬러 모드: ↑↓로 줄을 옮기고 Enter로 오른쪽에 띄운다 (다른 컬러 목록과 같다)
-  const cursorId = useListKeys(filtered.map(r => r.id), selected.id, id => { const r = filtered.find(x => x.id === id); if (r) openEdit(r); },
-    { enabled: isBright && !modalCouncil && !showCategoryModal && !confirmAction, pageSize: PAGE_SIZE, onPage: setListPage });
+  // ↑↓로 줄을 옮기고 Enter로 연다: 컬러 모드는 오른쪽에 띄우고, 기본 모드는 회의록 창을 연다
+  const cursorId = useListKeys(filtered.map(r => r.id), isBright ? selected.id : undefined, id => { const r = filtered.find(x => x.id === id); if (r) { if (isBright) openEdit(r); else openModal(r, false); } },
+    { enabled: !modalCouncil && !showCategoryModal && !confirmAction, pageSize: PAGE_SIZE, onPage: setListPage });
 
   const handleFiles = async (fileList: FileList | null) => {
     if (!fileList) return;
@@ -285,7 +285,7 @@ const CouncilPage: React.FC = () => {
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <TitleMark icon={null} />
               <span style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: 'var(--text)' }}>회의 목록</span>
-              {isBright && <KeyHint />}
+              <KeyHint />
             </div>
             <div style={{ display: 'flex', gap: 5 }}>
               {(['', ...COUNCIL_MAJOR_OPTIONS] as const).map(m => {
@@ -347,8 +347,8 @@ const CouncilPage: React.FC = () => {
                     const globalNum = filtered.length - ((safePage - 1) * PAGE_SIZE + idx);
                     const majorColor = COUNCIL_MAJOR_COLORS[r.majorCategory];
                     return (
-                      <tr key={r.id} data-active={isBright && cursorId === r.id && selected.id !== r.id || undefined} onClick={() => isBright ? openEdit(r) : openModal(r, false)} style={{ cursor: 'pointer', background: isBright && selected.id === r.id ? 'var(--row-selected, var(--primary-tint))' : undefined,
-                        outline: isBright && cursorId === r.id && selected.id !== r.id ? '2px solid var(--primary)' : undefined, outlineOffset: -2 }}>
+                      <tr key={r.id} data-active={cursorId === r.id && (!isBright || selected.id !== r.id) || undefined} onClick={() => isBright ? openEdit(r) : openModal(r, false)} style={{ cursor: 'pointer', background: isBright && selected.id === r.id ? 'var(--row-selected, var(--primary-tint))' : undefined,
+                        outline: cursorId === r.id && (!isBright || selected.id !== r.id) ? '2px solid var(--primary)' : undefined, outlineOffset: -2 }}>
                         <td style={{ ...tdS, color: 'var(--text-muted)', ...small }}>{globalNum}</td>
                         <td style={{ ...tdS, ...small }}>{listDateFmt(r.date)}</td>
                         <td style={tdS}>

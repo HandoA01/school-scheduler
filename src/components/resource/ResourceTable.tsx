@@ -2,6 +2,7 @@ import React from 'react';
 import { TitleBar } from '../ui/TitleMark';
 import { RESOURCE_CATEGORIES, formatAmount, serviceCategoriesOf, type ResourceRecord } from '../../constants/resource';
 import { Tooltip } from '../../pages/studentDetail/common';
+import { useListKeys } from '../../pages/bright/common';
 import ToggleSwitch from '../ui/ToggleSwitch';
 import ActionButton from '../ui/ActionButton';
 
@@ -36,12 +37,16 @@ interface Props {
   onStartSelectMode: () => void;
   onCancelSelectMode: () => void;
   onConfirmDelete: () => void;
+  keysEnabled?: boolean; // ↑↓·Enter (창이 열려 있으면 끈다)
 }
 
 const ResourceTable: React.FC<Props> = ({
   rows, onRowClick, onTogglePerformance, onAddClick,
-  selectMode, selectedIds, onToggleSelect, onStartSelectMode, onCancelSelectMode, onConfirmDelete,
+  selectMode, selectedIds, onToggleSelect, onStartSelectMode, onCancelSelectMode, onConfirmDelete, keysEnabled = true,
 }) => {
+  // ↑↓로 줄을 옮기고 Enter로 그 연계를 연다 (컬러 모드와 같은 키)
+  const cursorId = useListKeys(rows.map(r => r.id), undefined, id => { const r = rows.find(x => x.id === id); if (r) onRowClick(r); },
+    { enabled: keysEnabled && !selectMode, pageSize: Math.max(1, rows.length), onPage: () => {} });
   const catLabel = (id: string) => RESOURCE_CATEGORIES.find(c => c.id === id)?.label ?? id;
 
   return (
@@ -103,7 +108,7 @@ const ResourceTable: React.FC<Props> = ({
             rows.map(row => {
               const statusStyle = LINK_STATUS_STYLE[row.linked];
               return (
-                <tr key={row.id} onClick={() => selectMode ? onToggleSelect(row.id) : onRowClick(row)} style={{ height: ROW_H, cursor: 'pointer' }}>
+                <tr key={row.id} data-active={cursorId === row.id || undefined} onClick={() => selectMode ? onToggleSelect(row.id) : onRowClick(row)} style={{ height: ROW_H, cursor: 'pointer', outline: cursorId === row.id ? '2px solid var(--primary)' : undefined, outlineOffset: -2 }}>
                   {selectMode && (
                     <td style={td} onClick={e => e.stopPropagation()}>
                       <div style={cellBox(ROW_H)}>

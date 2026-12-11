@@ -464,6 +464,7 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit, school = '' }) =>
           selectedForDelete={selectedForDelete}
           onToggleSelectForDelete={toggleSelectForDelete}
           onRowClick={s => setSelectedStudentId(s.id)}
+          keysEnabled={!showCreateModal && !confirmDeleteOpen && !colPanelOpen && !alertMsg}
           sortKey={sortKey}
           sortDir={sortDir}
           onSort={handleSort}
