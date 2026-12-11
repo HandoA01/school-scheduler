@@ -170,12 +170,11 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
 
   const caseTotal = rd.case.프로그램연계 + rd.case.복지사 + rd.case.기관연계;
   // 프로그램 표는 최대 8줄. 8개가 넘거나 A4 한 장을 넘으면(extraDrop) 준비중 → 종료 순으로 표에서 빼고,
-  // 빠진 프로그램 이름은 예산 칸 아래에 적는다. 진행중은 빼지 않는다 (목록은 진행중·종료·준비중 순)
+  // 빠진 프로그램은 보이지 않는다(총 개수에는 셈). 진행중은 빼지 않는다 (목록은 진행중·종료·준비중 순)
   const MAX_PROGRAMS = 8;
   const removable = d.programs.filter(p => p.status !== '진행중').length;
   const drop = Math.min(removable, Math.max(0, d.programs.length - MAX_PROGRAMS) + extraDrop);
   const shownPrograms = d.programs.slice(0, d.programs.length - drop).slice(0, MAX_PROGRAMS);
-  const hiddenPrograms = d.programs.filter(p => !shownPrograms.includes(p));
   const programRows = [...shownPrograms, ...Array(Math.max(0, 3 - shownPrograms.length)).fill(null)] as (typeof d.programs[number] | null)[];
   const statusColor = { 진행중: THEMES.green.main, 종료: MUTED, 준비중: THEMES.orange.main } as const;
   // 프로그램 줄은 두 줄짜리라 PDF에선 줄 간격·여백을 줄여 8줄이 한 장에 들어가게
@@ -371,9 +370,15 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
                   <div><b>예산 잔액</b><br />{won(d.budget.total - d.budget.spent)}</div>
                 </div>
               </div>
-              <div style={{ fontSize: 11, marginTop: v(10, 6) }}><b>우선지원학생 참여율</b> {d.welfareRate === null ? '—' : `${d.welfareRate}%`}</div>
+              {/* 우선지원학생 참여율: 가로 막대 */}
+              <div style={{ fontSize: 11, marginTop: v(18, 12) }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}><b>우선지원학생 참여율</b><b>{d.welfareRate === null ? '—' : `${d.welfareRate}%`}</b></div>
+                <div style={{ height: 8, marginTop: 4, background: blue.line, borderRadius: 'var(--r-6)', overflow: 'hidden' }}>
+                  <div style={{ width: `${Math.min(100, d.welfareRate ?? 0)}%`, height: '100%', background: blue.main }} />
+                </div>
+              </div>
               {/* 프로그램 개수: 총·진행중·종료 */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6, marginTop: v(10, 6) }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6, marginTop: v(18, 12) }}>
                 {([['총 개수', d.programs.length], ['진행중', d.programs.filter(p => p.status === '진행중').length], ['종료', d.programs.filter(p => p.status === '종료').length]] as const).map(([k, n]) => (
                   <div key={k} style={{ textAlign: 'center', background: plain ? C_HEADER : orange.soft, borderRadius: 'var(--r-6)', padding: '4px 0' }}>
                     <div style={{ fontSize: 10, color: MUTED }}>{k}</div>
@@ -381,13 +386,6 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
                   </div>
                 ))}
               </div>
-              {hiddenPrograms.length > 0 && (
-                <div style={{ fontSize: 10, marginTop: v(8, 5), color: MUTED, lineHeight: 1.5 }}>
-                  <b style={{ color: INK }}>그 밖의 프로그램</b>
-                  {/* 한 줄씩(넘치면 …): 이 목록 때문에 칸이 길어지면 안 되니까 */}
-                  {hiddenPrograms.map(p => <div key={p.name} title={p.name} style={{ fontSize: 9, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>· {p.name} ({p.status})</div>)}
-                </div>
-              )}
             </Card>
           </div>
         </Section>
