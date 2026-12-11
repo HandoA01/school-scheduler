@@ -161,8 +161,8 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
               <div style={{ display: 'flex', alignItems: 'center', gap: v(12, 8) }}>
                 {([['전체학생', stat.total, blue.main], ['저소득학생', stat.계, blue.main]] as const).map(([k, n, c]) => (
                   <div key={k} style={{ textAlign: 'center' }}>
-                    <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 4 }}>{k}</div>
                     <Donut parts={[[n, c]]} total={stat.total} track={blue.line} size={v(64, 54)}>{n}명</Donut>
+                    <div style={{ fontSize: v(11, 10), fontWeight: 600, color: MUTED, marginTop: 4 }}>{k}</div>
                   </div>
                 ))}
                 <table style={{ flex: 1, borderCollapse: 'collapse', border: `1px solid ${LINE}`, tableLayout: 'fixed' }}>
