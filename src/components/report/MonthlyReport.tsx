@@ -1,5 +1,7 @@
 import React, { createContext, useContext } from 'react';
-import { PdfSaveButton, type ReportProps } from './reportUtils';
+import { PdfSaveButton, C_HEADER, C_BORDER, type ReportProps } from './reportUtils';
+import { TitleBar } from '../ui/TitleMark';
+import { useTheme } from '../../store/themeStore';
 import { useStudentStats } from '../../lib/studentStats';
 import { useReportData } from '../../lib/reportData';
 
@@ -17,6 +19,10 @@ const THEMES = {
   orange: { main: '#ea580c', soft: '#fff7ed', line: '#fed7aa' },
 };
 type Theme = (typeof THEMES)[keyof typeof THEMES];
+// 기본 모드는 연 실적보고서처럼 공문서 모양: 색 상자 없이 연 실적표 표 머리색·테두리만 쓴다 (컬러 모드는 위 THEMES)
+const PLAIN: Theme = { main: 'var(--text)', soft: C_HEADER, line: C_BORDER };
+const PlainCtx = createContext(false);
+const usePlain = () => useContext(PlainCtx);
 
 // 같은 보고서를 화면용(넓게)과 PDF용(A4 세로 용지)으로 두 번 그린다. v(화면값, A4값)으로 크기를 고른다
 const PaperCtx = createContext(false);
@@ -28,6 +34,12 @@ const dash = (v: React.ReactNode) => (v === '' || v === null || v === undefined 
 
 const Section: React.FC<{ no: number; title: string; slogan: string; t: Theme; children: React.ReactNode }> = ({ no, title, slogan, t, children }) => {
   const v = useV();
+  if (usePlain()) return (
+    <section style={{ marginTop: v(16, 8) }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: v(8, 5) }}><TitleBar plain>{`${no}. ${title}`}</TitleBar></div>
+      {children}
+    </section>
+  );
   return (
   <section style={{ border: `1.5px solid ${t.line}`, borderRadius: v(14, 12), background: t.soft, padding: v('14px 16px 16px', '10px 12px 12px'), marginTop: v(14, 7) }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: v(10, 8), marginBottom: v(12, 8) }}>
@@ -42,12 +54,16 @@ const Section: React.FC<{ no: number; title: string; slogan: string; t: Theme; c
 
 const Card: React.FC<{ style?: React.CSSProperties; children: React.ReactNode }> = ({ style, children }) => {
   const v = useV();
+  const plain = usePlain();
+  // 기본 모드: 각진 회색 테두리 흰 칸. 표만 담은 칸(padding 0)은 표 테두리만 쓴다
+  if (plain) return <div style={{ ...style, background: 'var(--surface)', border: style?.padding === 0 ? 'none' : `1px solid ${C_BORDER}`, borderRadius: 'initial', padding: style?.padding ?? v(12, 8) }}>{children}</div>;
   return <div style={{ background: '#fff', border: `1px solid ${LINE}`, borderRadius: v(10, 8), padding: v(12, 10), ...style }}>{children}</div>;
 };
 
 // conic-gradient 도넛: parts는 [값, 색] 목록, 남는 부분은 track 색
 const Donut: React.FC<{ parts: [number, string][]; total: number; track: string; size?: number; children: React.ReactNode }> = ({ parts, total, track, size, children }) => {
   const v = useV();
+  if (usePlain()) { parts = parts.map(([n], i) => [n, i ? 'var(--gray-300)' : 'var(--gray-700)']); track = C_HEADER; }
   size ??= v(96, 76);
   let acc = 0;
   const stops = parts.map(([v, c]) => { const a = acc; acc += total ? Math.min(360, v / total * 360) : 0; return `${c} ${a}deg ${acc}deg`; });
@@ -60,7 +76,13 @@ const Donut: React.FC<{ parts: [number, string][]; total: number; track: string;
 
 const cellOf = (a4: boolean): React.CSSProperties => ({ borderBottom: `1px solid ${LINE}`, padding: a4 ? '4px 6px' : '6px 8px', fontSize: 11, textAlign: 'center', verticalAlign: 'middle' });
 const headOf = (a4: boolean) => (t: Theme): React.CSSProperties => ({ ...cellOf(a4), background: t.soft, color: t.main, fontWeight: 700, whiteSpace: 'pre-line' });
-const useCell = () => { const a4 = useContext(PaperCtx); return { cell: cellOf(a4), head: headOf(a4) }; };
+// 기본 모드 표 칸: 연 실적표(reportUtils thS/tdS)처럼 사방 테두리 + 머리 칸 회청색
+const plainCellOf = (a4: boolean): React.CSSProperties => ({ border: `1px solid ${C_BORDER}`, padding: a4 ? '3px 5px' : '5px 7px', fontSize: 10, textAlign: 'center', verticalAlign: 'middle' });
+const useCell = () => {
+  const a4 = useContext(PaperCtx);
+  if (usePlain()) return { cell: plainCellOf(a4), head: (_t: Theme): React.CSSProperties => ({ ...plainCellOf(a4), background: C_HEADER, fontWeight: 600, whiteSpace: 'pre-line' }) };
+  return { cell: cellOf(a4), head: headOf(a4) };
+};
 
 const Bullets: React.FC<{ items: string[]; max?: number }> = ({ items, max = 4 }) => (
   items.length ? (
@@ -73,8 +95,9 @@ const Bullets: React.FC<{ items: string[]; max?: number }> = ({ items, max = 4 }
 
 const Stat: React.FC<{ label: string; value: React.ReactNode; bg: string }> = ({ label, value, bg }) => {
   const v = useV();
+  const plain = usePlain();
   return (
-  <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: v(10, 8), background: bg, borderRadius: v(10, 8), padding: v('10px 12px', '6px 10px') }}>
+  <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: v(10, 8), background: plain ? 'var(--surface)' : bg, border: plain ? `1px solid ${C_BORDER}` : undefined, borderRadius: plain ? 'initial' : v(10, 8), padding: v('10px 12px', '6px 10px') }}>
     <div><div style={{ fontSize: 11, fontWeight: 700 }}>{label}</div><div style={{ fontSize: v(18, 15), fontWeight: 800 }}>{value}</div></div>
   </div>
   );
@@ -83,8 +106,10 @@ const Stat: React.FC<{ label: string; value: React.ReactNode; bg: string }> = ({
 export const MonthlyReport: React.FC<ReportProps> = (p) => {
   // 데이터는 한 번만 읽어 화면용·PDF용에 같이 넘긴다
   const props = { ...p, stat: useStudentStats(), rd: useReportData(p.dateRange) };
-  return (
+  const plain = useTheme(t => t.theme) !== 'bright';
   // 화면 버전도 종이 보고서처럼 폭을 묶어 가운데에 둔다(넓은 화면에서 표 칸이 벌어지지 않게)
+  return (
+  <PlainCtx.Provider value={plain}>
   <div style={{ position: 'relative', maxWidth: 1100, margin: '0 auto' }}>
     <PdfSaveButton />
     {/* 이 화면이 떠 있을 때만 PDF 용지를 A4 세로·여백 없음으로 (여백은 용지 안쪽 padding) */}
@@ -95,6 +120,7 @@ export const MonthlyReport: React.FC<ReportProps> = (p) => {
       <PaperCtx.Provider value={true}><ReportBody {...props} /></PaperCtx.Provider>
     </div>
   </div>
+  </PlainCtx.Provider>
   );
 };
 
@@ -104,7 +130,8 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
   const { cell, head } = useCell();
   const { startYear, startMonth, startDay, endYear, endMonth, endDay } = dateRange;
   const d = rd.detail;
-  const { blue, green, purple, orange } = THEMES;
+  const plain = usePlain();
+  const { blue, green, purple, orange } = plain ? { blue: PLAIN, green: PLAIN, purple: PLAIN, orange: PLAIN } : THEMES;
 
   const isSameMonth = startMonth === endMonth && startYear === endYear;
   const reportTitle = isSameMonth ? `${startMonth}월 실적 보고서` : '월 실적 보고서';
@@ -132,7 +159,9 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
   );
 
   return (
-      <div style={{ background: '#fff', color: INK, fontFamily: FONT }}>
+      <div className={plain ? 'report-plain' : undefined} style={{ background: 'var(--surface)', color: INK, fontFamily: FONT }}>
+        {/* 기본 모드는 글자를 모두 검정 계열로 (색 글자 없는 공문서 모양) */}
+        {plain && <style>{'.report-plain, .report-plain * { color: var(--text) !important; }'}</style>}
         {/* 머리글 */}
         <header style={{ display: 'flex', alignItems: 'center', gap: v(20, 12) }}>
           <div style={{ flex: 1 }}>
@@ -321,7 +350,7 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
           </div>
         </Section>
 
-        <footer style={{ marginTop: v(14, 7), padding: v('10px 0', '6px 0'), textAlign: 'center', fontSize: 12, color: MUTED, background: orange.soft, borderRadius: 'var(--r-10)' }}>
+        <footer style={{ marginTop: v(14, 7), padding: v('10px 0', '6px 0'), textAlign: 'center', fontSize: 12, color: MUTED, background: plain ? 'none' : orange.soft, borderRadius: 'var(--r-10)' }}>
           교육복지실은 앞으로도 학생들의 꿈과 성장을 위해 최선을 다하겠습니다.
         </footer>
       </div>
