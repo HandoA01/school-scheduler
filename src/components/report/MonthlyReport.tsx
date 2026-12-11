@@ -1,11 +1,11 @@
 import React, { createContext, useContext } from 'react';
-import { PdfSaveButton, type ReportProps } from './reportUtils';
+import { PdfSaveButton, C_HEADER, C_BORDER, type ReportProps } from './reportUtils';
+import { TitleBar } from '../ui/TitleMark';
 import { useStudentStats } from '../../lib/studentStats';
 import { useReportData } from '../../lib/reportData';
 import { useTheme } from '../../store/themeStore';
-import { MonthlyReportPlain } from './MonthlyReportPlain';
 
-// 기본 모드는 표 형식 월 실적표(MonthlyReportPlain), 컬러 모드는 아래 카드형 디자인.
+// 컬러 모드와 기본 모드가 같은 구성을 쓴다. 기본 모드(plain)는 색 상자 없이 연 실적표 같은 표 모양(회청색 머리 칸·회색 테두리·번호 제목).
 // 인쇄물이라 테마와 상관없이 밝은 바탕에 고정 색을 쓴다.
 const FONT = "'Malgun Gothic','Apple SD Gothic Neo',sans-serif";
 const INK = '#1f2937';
@@ -19,6 +19,10 @@ const THEMES = {
   orange: { main: '#ea580c', soft: '#fff7ed', line: '#fed7aa' },
 };
 type Theme = (typeof THEMES)[keyof typeof THEMES];
+const PLAIN: Theme = { main: 'var(--text)', soft: C_HEADER, line: C_BORDER };
+const MALE = THEMES.blue.main; // 도넛 남학생 색은 두 모드 같게
+const PlainCtx = createContext(false);
+const usePlain = () => useContext(PlainCtx);
 
 // 같은 보고서를 화면용(넓게)과 PDF용(A4 세로 용지)으로 두 번 그린다. v(화면값, A4값)으로 크기를 고른다
 const PaperCtx = createContext(false);
@@ -30,6 +34,12 @@ const dash = (v: React.ReactNode) => (v === '' || v === null || v === undefined 
 
 const Section: React.FC<{ no: number; title: string; slogan: string; t: Theme; children: React.ReactNode }> = ({ no, title, slogan, t, children }) => {
   const v = useV();
+  if (usePlain()) return (
+    <section style={{ marginTop: v(14, 8) }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: v(8, 5) }}><TitleBar plain>{`${no}. ${title}`}</TitleBar></div>
+      {children}
+    </section>
+  );
   return (
   <section style={{ border: `1.5px solid ${t.line}`, borderRadius: v(14, 12), background: t.soft, padding: v('14px 16px 16px', '10px 12px 12px'), marginTop: v(14, 7) }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: v(10, 8), marginBottom: v(12, 8) }}>
@@ -44,6 +54,8 @@ const Section: React.FC<{ no: number; title: string; slogan: string; t: Theme; c
 
 const Card: React.FC<{ style?: React.CSSProperties; children: React.ReactNode }> = ({ style, children }) => {
   const v = useV();
+  // 기본 모드: 각진 회색 테두리 칸. 표만 담은 칸(padding 0)은 표 자체 테두리만
+  if (usePlain()) return <div style={{ ...style, background: 'var(--surface)', border: style?.padding === 0 ? 'none' : `1px solid ${C_BORDER}`, borderRadius: 'initial', padding: style?.padding ?? v(12, 10) }}>{children}</div>;
   return <div style={{ background: '#fff', border: `1px solid ${LINE}`, borderRadius: v(10, 8), padding: v(12, 10), ...style }}>{children}</div>;
 };
 
@@ -62,7 +74,13 @@ const Donut: React.FC<{ parts: [number, string][]; total: number; track: string;
 
 const cellOf = (a4: boolean): React.CSSProperties => ({ borderBottom: `1px solid ${LINE}`, padding: a4 ? '3px 6px' : '6px 8px', fontSize: 11, textAlign: 'center', verticalAlign: 'middle' });
 const headOf = (a4: boolean) => (t: Theme): React.CSSProperties => ({ ...cellOf(a4), background: t.soft, color: t.main, fontWeight: 700, whiteSpace: 'pre-line' });
-const useCell = () => { const a4 = useContext(PaperCtx); return { cell: cellOf(a4), head: headOf(a4) }; };
+// 기본 모드 표 칸: 연 실적표처럼 사방 테두리 + 회청색 머리 칸
+const plainCellOf = (a4: boolean): React.CSSProperties => ({ ...cellOf(a4), border: `1px solid ${C_BORDER}` });
+const useCell = () => {
+  const a4 = useContext(PaperCtx);
+  if (usePlain()) return { cell: plainCellOf(a4), head: (_t: Theme): React.CSSProperties => ({ ...plainCellOf(a4), background: C_HEADER, fontWeight: 600, whiteSpace: 'pre-line' }) };
+  return { cell: cellOf(a4), head: headOf(a4) };
+};
 
 // 긴 프로그램명: 띄어쓰기·_ 뒤·( 앞에서만 줄바꿈해 두 줄까지, 넘치면 …
 const ProgramName: React.FC<{ name: string }> = ({ name }) => (
@@ -80,10 +98,11 @@ const Bullets: React.FC<{ items: string[]; max?: number }> = ({ items, max = 4 }
   ) : <>—</>
 );
 
-export const MonthlyReport: React.FC<ReportProps> = (p) =>
-  useTheme(t => t.theme) === 'bright' ? <ColorReport {...p} /> : <MonthlyReportPlain {...p} />;
+export const MonthlyReport: React.FC<ReportProps> = (p) => (
+  <PlainCtx.Provider value={useTheme(t => t.theme) !== 'bright'}><ReportFrame {...p} /></PlainCtx.Provider>
+);
 
-const ColorReport: React.FC<ReportProps> = (p) => {
+const ReportFrame: React.FC<ReportProps> = (p) => {
   // 데이터는 한 번만 읽어 화면용·PDF용에 같이 넘긴다
   const props = { ...p, stat: useStudentStats(), rd: useReportData(p.dateRange) };
   return (
@@ -107,7 +126,8 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
   const { cell, head } = useCell();
   const { startYear, startMonth, startDay, endYear, endMonth, endDay } = dateRange;
   const d = rd.detail;
-  const { blue, green, purple, orange } = THEMES;
+  const plain = usePlain();
+  const { blue, green, purple, orange } = plain ? { blue: PLAIN, green: PLAIN, purple: PLAIN, orange: PLAIN } : THEMES;
 
   const isSameMonth = startMonth === endMonth && startYear === endYear;
   const reportTitle = isSameMonth ? `${startMonth}월 실적 보고서` : '월 실적 보고서';
@@ -122,7 +142,7 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
   const shownPrograms = d.programs.length > MAX_PROGRAMS ? d.programs.filter(p => p.status !== '준비중').slice(0, MAX_PROGRAMS) : d.programs;
   const hiddenPrograms = d.programs.filter(p => !shownPrograms.includes(p));
   const programRows = [...shownPrograms, ...Array(Math.max(0, 3 - shownPrograms.length)).fill(null)] as (typeof d.programs[number] | null)[];
-  const statusColor = { 진행중: green.main, 종료: MUTED, 준비중: orange.main } as const;
+  const statusColor = { 진행중: THEMES.green.main, 종료: MUTED, 준비중: THEMES.orange.main } as const;
   // 프로그램 줄은 두 줄짜리라 PDF에선 줄 간격·여백을 줄여 8줄이 한 장에 들어가게
   const pcell: React.CSSProperties = { ...cell, lineHeight: v(1.5, 1.15), padding: v('6px 8px', '2px 4px') };
 
@@ -142,8 +162,10 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
 
   return (
       <div style={{ background: '#fff', color: INK, fontFamily: FONT }}>
-        {/* 머리글 */}
-        <header style={{ display: 'flex', alignItems: 'center', gap: v(20, 12) }}>
+        {/* 머리글: 기본 모드는 연 실적표처럼 가운데 제목 한 줄 */}
+        {plain ? (
+          <h2 style={{ textAlign: 'center', fontSize: v(18, 16), fontWeight: 700, margin: 0 }}>{startYear}학년도 {isSameMonth ? `${startMonth}월` : periodShort} {schoolName} 실적보고서</h2>
+        ) : <header style={{ display: 'flex', alignItems: 'center', gap: v(20, 12) }}>
           <div style={{ flex: 1 }}>
             <div style={{ fontSize: v(14, 12), fontWeight: 700, color: blue.main }}>교육복지우선지원사업</div>
             <div style={{ fontSize: v(34, 28), fontWeight: 900, color: '#1e3a8a', letterSpacing: -1 }}>{reportTitle}</div>
@@ -156,7 +178,7 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
               </div>
             ))}
           </Card>
-        </header>
+        </header>}
 
         {/* 1. 학교현황: [전체·저소득 도넛 + 저소득가정 학생현황 표(구분 가로)] [사례관리 대상 학생] */}
         <Section no={1} title="학교현황" slogan="모든 학생이 존중받는 행복한 학교 ♡" t={blue}>
@@ -167,9 +189,9 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
                 {/* 도넛: 남(파랑)·여(빨강) 비율, 아래에 이름과 남·여 인원 */}
                 {([['전체학생', stat.total, stat.남일반 + stat.남우선, stat.여일반 + stat.여우선], ['저소득학생', stat.계, stat.남우선, stat.여우선]] as const).map(([k, n, m, f]) => (
                   <div key={k} style={{ textAlign: 'center' }}>
-                    <Donut parts={[[m, blue.main], [f, 'var(--gender-female)']]} total={stat.total} track={blue.line} size={62}>{n}명</Donut>
+                    <Donut parts={[[m, MALE], [f, 'var(--gender-female)']]} total={stat.total} track={blue.line} size={62}>{n}명</Donut>
                     <div style={{ fontSize: v(11, 10), fontWeight: 600, color: MUTED, marginTop: 4 }}>{k}</div>
-                    <div style={{ fontSize: 9, fontWeight: 700, color: MUTED, whiteSpace: 'nowrap' }}><span style={{ color: blue.main }}>남 {m}명</span> · <span style={{ color: 'var(--gender-female)' }}>여 {f}명</span></div>
+                    <div style={{ fontSize: 9, fontWeight: 700, color: MUTED, whiteSpace: 'nowrap' }}><span style={{ color: MALE }}>남 {m}명</span> · <span style={{ color: 'var(--gender-female)' }}>여 {f}명</span></div>
                   </div>
                 ))}
                 <table style={{ flex: 1, maxWidth: v(440, undefined), borderCollapse: 'collapse', border: `1px solid ${LINE}`, tableLayout: 'fixed' }}>
@@ -226,7 +248,7 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, marginBottom: v(8, 6) }}>
                 <span style={{ fontSize: v(16, 14), fontWeight: 800, color: green.main }}>자원연계 <span style={{ fontSize: 12 }}>내용</span></span>
               </div>
-              <div style={{ fontSize: 11, marginBottom: 6, color: '#14532d' }}>
+              <div style={{ fontSize: 11, marginBottom: 6, color: plain ? INK : '#14532d' }}>
                 {d.resource.byCat.length ? d.resource.byCat.map(([k, n]) => `${k} ${n}건`).join(' / ') : '연계 실적 없음'}
               </div>
               <Bullets items={d.resource.items} />
@@ -327,9 +349,13 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
           </div>
         </Section>
 
-        <footer style={{ marginTop: v(14, 7), padding: v('10px 0', '6px 0'), textAlign: 'center', fontSize: 12, color: MUTED, background: orange.soft, borderRadius: 'var(--r-10)' }}>
-          교육복지실은 앞으로도 학생들의 꿈과 성장을 위해 최선을 다하겠습니다.
-        </footer>
+        {plain ? (
+          <div style={{ textAlign: 'right', marginTop: v(12, 6), fontSize: 11, color: MUTED }}>작성자: {teacherName} 선생님</div>
+        ) : (
+          <footer style={{ marginTop: v(14, 7), padding: v('10px 0', '6px 0'), textAlign: 'center', fontSize: 12, color: MUTED, background: orange.soft, borderRadius: 'var(--r-10)' }}>
+            교육복지실은 앞으로도 학생들의 꿈과 성장을 위해 최선을 다하겠습니다.
+          </footer>
+        )}
       </div>
   );
 };
