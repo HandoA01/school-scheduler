@@ -2,8 +2,10 @@ import React, { createContext, useContext } from 'react';
 import { PdfSaveButton, type ReportProps } from './reportUtils';
 import { useStudentStats } from '../../lib/studentStats';
 import { useReportData } from '../../lib/reportData';
+import { useTheme } from '../../store/themeStore';
+import { MonthlyReportPlain } from './MonthlyReportPlain';
 
-// 이전 표 형식 월 실적표는 MonthlyReport.legacy.tsx에 주석으로 보관한다.
+// 기본 모드는 표 형식 월 실적표(MonthlyReportPlain), 컬러 모드는 아래 카드형 디자인.
 // 인쇄물이라 테마와 상관없이 밝은 바탕에 고정 색을 쓴다.
 const FONT = "'Malgun Gothic','Apple SD Gothic Neo',sans-serif";
 const INK = '#1f2937';
@@ -80,7 +82,10 @@ const Stat: React.FC<{ label: string; value: React.ReactNode; bg: string }> = ({
   );
 };
 
-export const MonthlyReport: React.FC<ReportProps> = (p) => {
+export const MonthlyReport: React.FC<ReportProps> = (p) =>
+  useTheme(t => t.theme) === 'bright' ? <ColorReport {...p} /> : <MonthlyReportPlain {...p} />;
+
+const ColorReport: React.FC<ReportProps> = (p) => {
   // 데이터는 한 번만 읽어 화면용·PDF용에 같이 넘긴다
   const props = { ...p, stat: useStudentStats(), rd: useReportData(p.dateRange) };
   return (
@@ -119,7 +124,7 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
 
   // 사례관리 대상 학생 카드: 섹션 2(초록)·3(보라)에서 그 섹션 색으로
   const caseStudentCard = (t: Theme) => (
-    <Card style={{ textAlign: 'center' }}>
+    <Card style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
       {/* 칸이 좁아도 제목·유형 이름이 한 줄로: 유형은 위아래로 쌓고 이름 왼쪽·숫자 오른쪽 */}
       <div style={{ fontSize: v(13, 11), fontWeight: 700, color: t.main, whiteSpace: 'nowrap' }}>사례관리 대상 학생</div>
       <div style={{ fontSize: v(30, 22), fontWeight: 900, color: t.main }}>{caseTotal}명</div>
