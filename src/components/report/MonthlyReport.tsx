@@ -35,7 +35,7 @@ const dash = (v: React.ReactNode) => (v === '' || v === null || v === undefined 
 const Section: React.FC<{ no: number; title: string; slogan: string; t: Theme; children: React.ReactNode }> = ({ no, title, slogan, t, children }) => {
   const v = useV();
   if (usePlain()) return (
-    <section style={{ marginTop: v(24, 16) }}>
+    <section style={{ marginTop: v(48, 32) }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: v(8, 5) }}><TitleBar plain>{`${no}. ${title}`}</TitleBar></div>
       {children}
     </section>
