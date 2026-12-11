@@ -146,7 +146,7 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
 
   // 사례관리 대상 학생 카드: 섹션 2(초록)·3(보라)에서 그 섹션 색으로
   const caseStudentCard = (t: Theme) => (
-    <Card style={{ textAlign: 'center' }}>
+    <Card style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
       {/* 칸이 좁아도 제목·유형 이름이 한 줄로: 유형은 위아래로 쌓고 이름 왼쪽·숫자 오른쪽 */}
       <div style={{ fontSize: v(13, 11), fontWeight: 700, color: t.main, whiteSpace: 'nowrap' }}>사례관리 대상 학생</div>
       <div style={{ fontSize: v(30, 22), fontWeight: 900, color: t.main }}>{caseTotal}명</div>
