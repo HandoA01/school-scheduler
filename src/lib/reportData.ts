@@ -287,12 +287,13 @@ export interface YearlyData {
   s1: PeriodCounts; s2: PeriodCounts; total: PeriodCounts;
   case: { 프로그램연계: number; 복지사: number; 기관연계: number };
   priorityTotal: number;                       // 총 우선지원 학생 수(재학생 중 대상)
+  welfareParticipants: number;                 // 영역 상관없이 프로그램에 참여한 재학 우선지원 학생(중복 없이, 분모와 같은 명단)
   areas: Record<(typeof AREA_IDS)[number], AreaStat>;
 }
 
 export const EMPTY_YEARLY = (): YearlyData => ({
   s1: EMPTY_PERIOD(), s2: EMPTY_PERIOD(), total: EMPTY_PERIOD(),
-  case: { 프로그램연계: 0, 복지사: 0, 기관연계: 0 }, priorityTotal: 0,
+  case: { 프로그램연계: 0, 복지사: 0, 기관연계: 0 }, priorityTotal: 0, welfareParticipants: 0,
   areas: Object.fromEntries(AREA_IDS.map(id => [id, { programs: 0, welfare: 0, general: 0, adults: 0 }])) as YearlyData['areas'],
 });
 
@@ -343,6 +344,7 @@ export async function loadYearlyData(schoolYear: number): Promise<YearlyData> {
     s1, s2, total,
     case: { 프로그램연계: countType('pm'), 복지사: countType('wer'), 기관연계: countType('agt') },
     priorityTotal: en.filter(isWelfare).length,
+    welfareParticipants: en.filter(s => isWelfare(s) && yearProgs.some(p => p.participantStudentIds?.includes(s.id))).length,
     areas,
   };
 }

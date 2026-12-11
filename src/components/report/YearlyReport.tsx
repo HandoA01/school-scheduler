@@ -120,15 +120,16 @@ export const YearlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, d
                 </tr>
               </thead>
               <tbody>
-                {AREA_IDS.map((id, i) => {
-                  const a = yd.areas[id], part = a.welfare, total = yd.priorityTotal;
+                {/* 영역(프로그램·사례관리·네트워크·운영지원)을 합쳐 한 줄: 한 학생이 여러 영역에 참여해도 1명 */}
+                {(() => {
+                  const part = yd.welfareParticipants, total = yd.priorityTotal;
                   return (
-                    <tr key={id}>
-                      {lbl(CATEGORIES[i].label)}
+                    <tr>
+                      {lbl('프로그램')}
                       {[total, part, Math.max(total - part, 0), total ? `${(part / total * 100).toFixed(1)}%` : '-'].map((n, j) => nTd(n, j))}
                     </tr>
                   );
-                })}
+                })()}
               </tbody>
             </table>
             <MemoToggle />
