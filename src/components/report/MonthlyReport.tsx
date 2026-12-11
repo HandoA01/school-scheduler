@@ -248,7 +248,7 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, marginBottom: v(8, 6) }}>
                 <span style={{ fontSize: v(16, 14), fontWeight: 800, color: green.main }}>자원연계 <span style={{ fontSize: 12 }}>내용</span></span>
               </div>
-              <div style={{ fontSize: 11, marginBottom: 6, color: plain ? INK : '#14532d' }}>
+              <div style={{ fontSize: 11, marginBottom: 6, color: plain ? INK : 'var(--cat-program-fg)' }}>
                 {d.resource.byCat.length ? d.resource.byCat.map(([k, n]) => `${k} ${n}건`).join(' / ') : '연계 실적 없음'}
               </div>
               <Bullets items={d.resource.items} />
