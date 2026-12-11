@@ -168,7 +168,8 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
                 <table style={{ flex: 1, borderCollapse: 'collapse', border: `1px solid ${LINE}`, tableLayout: 'fixed' }}>
                   <thead>
                     <tr><th colSpan={5} style={head(blue)}>저소득가정 학생현황</th></tr>
-                    <tr>{['기초\n생활수급', '법정\n한부모', '법정\n차상위', '중위소득\n60%이하', '담임추천'].map(h => <th key={h} style={{ ...head(blue), fontWeight: 600 }}>{h}</th>)}</tr>
+                    {/* 구분 이름은 작은 글자로 한 줄에 */}
+                    <tr>{['기초생활수급', '법정 한부모', '법정 차상위', '중위소득 60%이하', '담임추천'].map(h => <th key={h} style={{ ...head(blue), fontWeight: 600, fontSize: v(10, 9), whiteSpace: 'nowrap', padding: '3px 2px' }}>{h}</th>)}</tr>
                   </thead>
                   <tbody>
                     <tr>{[stat.기초, stat.한부모, stat.차상위, stat.중위60, stat.학교장].map((n, i) => <td key={i} style={{ ...cell, fontWeight: 700 }}>{n}명</td>)}</tr>
