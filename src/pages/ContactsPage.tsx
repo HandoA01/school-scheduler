@@ -464,9 +464,11 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
   );
 
   return (
-    <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%', display: 'flex', flexDirection: 'column', gap: 'var(--sp-16)' }}>
+    <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
       <PageTitle title="기관·담당자 연락처" breadcrumb={['자원관리', '기관·담당자 연락처']}
         actions={<ActionButton variant="primary" onClick={() => setAddInstOpen(true)}><Plus size={14} /> 기관 등록</ActionButton>} />
+      {/* 제목 아래 간격은 PageTitle이 정한다. 아래 박스들끼리만 16px */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-16)' }}>
 
       <SectionCard title="조건검색">
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-10)', flexWrap: 'wrap' }}>
@@ -571,6 +573,7 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
             </SectionCard>
           )}
         </div>
+      </div>
       </div>
 
       {dialogs}
