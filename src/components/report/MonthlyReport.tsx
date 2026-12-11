@@ -236,7 +236,8 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
                   <div style={{ ...head(blue), border: 'none', gridColumn: '1 / -1' }}>저소득가정 학생현황</div>
                   {/* 구분 이름은 작은 글자로 한 줄에 */}
                   {['수급자', '한부모', '차상위', '60% 이하', '담임추천'].map(h => <div key={h} style={{ ...head(blue), border: 'none', fontWeight: 600, fontSize: v(10, 9), whiteSpace: 'nowrap', padding: '3px 4px' }}>{h}</div>)}
-                  {[stat.기초, stat.한부모, stat.차상위, stat.중위60, stat.학교장].map((n, i) => <div key={i} style={{ ...cell, border: 'none', background: 'var(--surface)', fontWeight: 700 }}>{n}명</div>)}
+                  {/* 한부모는 학생현황 화면처럼 전체 한부모급여 수(가구자격 한부모 수) */}
+                  {[stat.기초, stat.한부모, stat.차상위, stat.중위60, stat.학교장].map((n, i) => <div key={i} style={{ ...cell, border: 'none', background: 'var(--surface)', fontWeight: 700 }}>{i === 1 ? <>{stat.hh한부모}<span style={{ fontSize: 9, fontWeight: 400, color: MUTED }}>({n})</span>명</> : `${n}명`}</div>)}
                 </div>
               </div>
             </Card>
@@ -354,7 +355,7 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
                     <tr key={i}>
                       <td style={{ ...pcell, fontWeight: 700, fontSize: v(11, 9.5) }} title={p.name}><ProgramName name={p.name} /></td>
                       <td style={{ ...pcell, textAlign: 'left' }}>{dash(p.activity)}</td>
-                      <td style={pcell}>{p.students}명 ({p.welfare}명){p.adults > 0 && <><br /><span style={{ fontSize: 9, color: MUTED }}>부모 {p.adults}({p.adultVisits})명</span></>}</td>
+                      <td style={pcell}>{p.students}명 ({p.welfare}명)</td>
                       <td style={pcell}>{p.sessions}회<br /><span style={{ fontSize: 9, fontWeight: 700, color: statusColor[p.status] }}>{p.status}</span></td>
                       <td style={pcell}>{won(p.monthSpent)}{p.rate !== null && <><br /><span style={{ color: MUTED }}>({p.rate}%)</span></>}</td>
                     </tr>
