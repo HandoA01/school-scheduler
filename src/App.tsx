@@ -161,7 +161,8 @@ function App() {
       case 'program-manage':
         return <ProgramManagePage key="program-manage" initialView="overview" />;
       case 'program-detail':
-        return <ProgramManagePage key="program-detail" initialView="detail" />;
+        // 닫으면 컬러 모드처럼 사업 총괄표 메뉴로 넘어간다
+        return <ProgramManagePage key="program-detail" initialView="detail" onExitDetail={() => navigate('program-manage')} />;
 
       // 어드민
       case 'admin':
