@@ -81,6 +81,7 @@ export const HomePage: React.FC<{ userId: string; schoolName: string; teacherNam
       <div className="calendar-section">
           <div className="calendar-card">
             <Calendar selectedDate={selectedDate} onSelectDate={setSelectedDate} autoEvents={autoEvents}
+              keyboard={!editingTodo && !calendarUploadOpen && !styleTarget}
               schoolLink={school.link} onOpenTodo={setEditingTodo}
               uploadedEvents={uploaded} onOpenSchoolCalendar={() => setCalendarUploadOpen(true)} birthdays={birthdays} birthdayColor={birthdaySetting.color} eventStyles={eventStyles} />
           </div>
