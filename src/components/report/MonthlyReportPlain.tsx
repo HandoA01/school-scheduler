@@ -9,7 +9,7 @@ const numTd = (n: number | string, extra?: React.CSSProperties) => <td style={td
 
 // 비고 칸: 기록에서 자동으로 채운 줄들
 const NoteBox: React.FC<{ width: number; lines: React.ReactNode[] }> = ({ width, lines }) => (
-  <div style={{ width, flexShrink: 0, display: 'flex', flexDirection: 'column', alignSelf: 'stretch' }}>
+  <div className="note-box" style={{ width, flexShrink: 0, display: 'flex', flexDirection: 'column', alignSelf: 'stretch' }}>
     <div style={thS({ display: 'block', borderLeft: `1px solid ${C_BORDER}` })}>비고</div>
     <div style={{ border: `1px solid ${C_BORDER}`, borderTop: 'none', flex: 1, padding: 6, fontSize: 10, lineHeight: 1.6 }}>
       {lines.length ? lines.map((l, i) => <div key={i}>{l}</div>) : '—'}
@@ -50,8 +50,22 @@ export const MonthlyReportPlain: React.FC<ReportProps> = ({ schoolName, teacherN
   const programNotes: React.ReactNode[] = d.programs.filter(p => p.activity).map(p => <><b>{p.name}</b>: {p.activity}</>);
 
   return (
-    <div style={{ padding: '0 0 40px', position: 'relative' }}>
+    <div className="monthly-plain" style={{ padding: '0 0 40px', position: 'relative' }}>
       <PdfSaveButton />
+      {/* PDF: A4 세로 용지, 표 글자는 10pt 이상. 줄 높이를 글자에 맞춰 줄이고 비고 칸은 비율 폭으로 */}
+      <style>{`
+        @page { size: A4 portrait; margin: 10mm; }
+        @media print {
+          .monthly-plain { padding: 0 !important; }
+          .monthly-plain th, .monthly-plain td, .monthly-plain td *, .monthly-plain .note-box * , .monthly-plain .author { font-size: 10pt !important; }
+          .monthly-plain th, .monthly-plain td { padding: 3px 3px !important; height: 24px !important; line-height: 1.3 !important; }
+          .monthly-plain h2 { font-size: 14pt !important; margin-bottom: 8px !important; }
+          .monthly-plain .note-box { width: 22% !important; }
+          .monthly-plain .sec > div { margin: 10px 0 5px !important; }
+          .monthly-plain .author { margin-top: 6px !important; }
+          .monthly-plain .note-box > div:last-child { padding: 4px !important; }
+        }
+      `}</style>
 
       <div style={{ background: 'var(--surface)', fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif" }}>
         <h2 style={{ textAlign: 'center', fontSize: 16, fontWeight: 700, margin: '0 0 20px' }}>
@@ -59,7 +73,7 @@ export const MonthlyReportPlain: React.FC<ReportProps> = ({ schoolName, teacherN
         </h2>
 
         {/* 1. 학생 현황 */}
-        <SectionTitle>1. 학생 현황</SectionTitle>
+        <div className="sec"><SectionTitle>1. 학생 현황</SectionTitle></div>
         <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed' }}>
           <colgroup>
             <col style={{ width: 52 }} /><col /><col /><col /><col />
@@ -110,7 +124,7 @@ export const MonthlyReportPlain: React.FC<ReportProps> = ({ schoolName, teacherN
         </table>
 
         {/* 2. 사례관리 운영현황 */}
-        <SectionTitle>2. 사례관리 운영현황</SectionTitle>
+        <div className="sec"><SectionTitle>2. 사례관리 운영현황</SectionTitle></div>
         <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed' }}>
           <colgroup>
             <col style={{ width: 48 }} /><col style={{ width: 62 }} />
@@ -152,7 +166,7 @@ export const MonthlyReportPlain: React.FC<ReportProps> = ({ schoolName, teacherN
         </table>
 
         {/* 3. 네트워크 현황 */}
-        <SectionTitle>3. 네트워크 현황</SectionTitle>
+        <div className="sec"><SectionTitle>3. 네트워크 현황</SectionTitle></div>
         <div style={{ display: 'flex', alignItems: 'stretch' }}>
           <table style={{ borderCollapse: 'collapse', flex: 1, tableLayout: 'fixed' }}>
             <colgroup>
@@ -188,7 +202,7 @@ export const MonthlyReportPlain: React.FC<ReportProps> = ({ schoolName, teacherN
         </div>
 
         {/* 4. 프로그램 및 예산사용 현황 */}
-        <SectionTitle>4. 프로그램 및 예산사용 현황</SectionTitle>
+        <div className="sec"><SectionTitle>4. 프로그램 및 예산사용 현황</SectionTitle></div>
         <div style={{ display: 'flex', alignItems: 'stretch' }}>
           <table style={{ borderCollapse: 'collapse', flex: 1, tableLayout: 'fixed' }}>
             <colgroup>
@@ -234,7 +248,7 @@ export const MonthlyReportPlain: React.FC<ReportProps> = ({ schoolName, teacherN
           <NoteBox width={260} lines={programNotes} />
         </div>
 
-        <div style={{ textAlign: 'right', marginTop: 20, fontSize: 11, color: 'var(--text-muted)' }}>
+        <div className="author" style={{ textAlign: 'right', marginTop: 20, fontSize: 11, color: 'var(--text-muted)' }}>
           작성자: {teacherName} 선생님
         </div>
       </div>
