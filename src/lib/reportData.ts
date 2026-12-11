@@ -50,6 +50,7 @@ export interface CouncilCard { count: number; middles: [string, number][]; subs:
 export interface ProgramRun {
   name: string; activity: string; sessions: number;  // 기간 안에 날짜가 입력된 회기 수
   students: number; welfare: number;                  // 기간 안에 한 번이라도 출석한 학생 / 그중 우선지원
+  adults: number; adultVisits: number;                // 기간 안에 출석한 부모(성인) 실인원 / 연인원(출석 횟수 합)
   monthSpent: number; rate: number | null;            // 기간 지출 / 누적 사용률(%)
   status: '진행중' | '종료' | '준비중';                  // 운영기간 기준 상태
 }
@@ -243,6 +244,7 @@ function monthlyDetail(from: number, to: number, totalFrom: number, monthKeys: S
     });
     const attended = (p.participantStudentIds ?? []).filter(id => ran.some(i => att[id]?.[i])).map(id => studentById.get(id)).filter((s): s is Student => !!s);
     const welfare = attended.filter(isWelfare);
+    const adultVisits = (p.adultParticipants ?? []).map(a => ran.filter(i => att[a.id]?.[i]).length);
     welfare.forEach(s => welfareAttended.add(s.id));
     const budget = parseFloat(p.budget || '') || 0;
     const spent = Object.values(p.monthlyExpenses ?? {}).reduce((s, v) => s + (parseFloat(v) || 0), 0);
@@ -250,6 +252,7 @@ function monthlyDetail(from: number, to: number, totalFrom: number, monthKeys: S
       name: p.name,
       activity: uniq((p.instructorLog ?? []).filter(l => { const v = sessionYmd(l.date, schoolYear); return v !== null && v >= from && v <= to; }).map(l => l.content)).join(', '),
       sessions: ran.length, students: attended.length, welfare: welfare.length,
+      adults: adultVisits.filter(n => n > 0).length, adultVisits: adultVisits.reduce((s, n) => s + n, 0),
       monthSpent: [...monthKeys].reduce((s, k) => s + (parseFloat(p.monthlyExpenses?.[k] || '') || 0), 0),
       rate: budget ? Math.round(spent / budget * 1000) / 10 : null,
       status: STATUS_LABEL[getComputedStatus(p.operationPeriod)],

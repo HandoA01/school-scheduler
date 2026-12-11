@@ -181,14 +181,14 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
   // 프로그램 줄은 두 줄짜리라 PDF에선 줄 간격·여백을 줄여 8줄이 한 장에 들어가게
   const pcell: React.CSSProperties = { ...cell, lineHeight: v(1.5, 1.15), padding: v('6px 8px', '2px 4px') };
 
-  // 사례관리 대상 학생 카드: 1번 학교현황 오른쪽
+  // 관리 대상 학생 카드: 1번 학교현황 오른쪽
   const caseStudentCard = (t: Theme) => (
     <Card style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
       {/* 칸이 좁아도 제목·유형 이름이 한 줄로: 유형은 위아래로 쌓고 이름 왼쪽·숫자 오른쪽 */}
-      <div style={{ fontSize: v(13, 11), fontWeight: 700, color: t.main, whiteSpace: 'nowrap' }}>사례관리 대상 학생</div>
+      <div style={{ fontSize: v(13, 11), fontWeight: 700, color: t.main, whiteSpace: 'nowrap' }}>관리 대상 학생</div>
       <div style={{ fontSize: v(22, 17), fontWeight: 800, color: t.main }}>{caseTotal}명</div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: v(8, 4) }}>
-        {([['집중(위기)형', rd.case.복지사 + rd.case.기관연계], ['프로그램연계형', rd.case.프로그램연계]] as const).map(([k, n]) => (
+        {([['집중(위기)형', rd.case.복지사 + rd.case.기관연계], [rd.case.프로그램연계 >= 10 ? '프로그램형' : '프로그램연계형', rd.case.프로그램연계]] as const).map(([k, n]) => (
           <div key={k} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 4, background: t.soft, borderRadius: 'var(--r-6)', padding: '3px 8px', fontSize: 10, whiteSpace: 'nowrap' }}>{k}<b style={{ fontSize: 12 }}>{n}명</b></div>
         ))}
       </div>
@@ -215,7 +215,7 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
           </Card>
         </header>}
 
-        {/* 1. 학교현황: [전체·저소득 도넛 + 저소득가정 학생현황 표(구분 가로)] [사례관리 대상 학생] */}
+        {/* 1. 학교현황: [전체·저소득 도넛 + 저소득가정 학생현황 표(구분 가로)] [관리 대상 학생] */}
         <Section no={1} title="학교현황" slogan="모든 학생이 존중받는 행복한 학교 ♡" t={blue}>
           <div style={{ display: 'grid', gridTemplateColumns: v('1fr 180px', '1fr 130px'), gap: v(12, 8) }}>
             <Card bare style={{ padding: v('8px 12px', '6px 10px') }}>
@@ -352,7 +352,7 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
                     <tr key={i}>
                       <td style={{ ...pcell, fontWeight: 700, fontSize: v(11, 9.5) }} title={p.name}><ProgramName name={p.name} /></td>
                       <td style={{ ...pcell, textAlign: 'left' }}>{dash(p.activity)}</td>
-                      <td style={pcell}>{p.students}명 ({p.welfare}명)</td>
+                      <td style={pcell}>{p.students}명 ({p.welfare}명){p.adults > 0 && <><br /><span style={{ fontSize: 9, color: MUTED }}>부모 {p.adults}({p.adultVisits})명</span></>}</td>
                       <td style={pcell}>{p.sessions}회<br /><span style={{ fontSize: 9, fontWeight: 700, color: statusColor[p.status] }}>{p.status}</span></td>
                       <td style={pcell}>{won(p.monthSpent)}{p.rate !== null && <><br /><span style={{ color: MUTED }}>({p.rate}%)</span></>}</td>
                     </tr>
