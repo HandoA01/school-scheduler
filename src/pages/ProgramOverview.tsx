@@ -9,6 +9,7 @@ import ActionButton from '../components/ui/ActionButton';
 import RangePicker from '../components/ui/RangePicker';
 import { CheckBtn } from '../components/search/SearchControls';
 import LabelBox from '../components/ui/LabelBox';
+import { useListKeys } from './bright/common';
 
 interface Props {
   programs: ProgramRecord[];
@@ -153,6 +154,10 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram,
       return true;
     }), [programs, filterCats, filterStatus, periodRange]);
 
+  // ↑↓로 줄을 옮기고 Enter로 그 프로그램 상세를 연다 (표에 보이는 순서: 구분별)
+  const rowIds = CATEGORIES.flatMap(cat => filteredProgs.filter(p => p.categoryId === cat.id).map(p => p.id));
+  const cursorId = useListKeys(rowIds, undefined, onSelectProgram, { enabled: !pickerOpen, pageSize: Math.max(1, rowIds.length), onPage: () => {} });
+
   return (
     <div style={{ flex: 1, overflowY: 'auto', padding: '24px 28px' }}>
       <PageTitle title="사업 총괄표" breadcrumb={['사업관리', '사업 총괄표']}
@@ -275,7 +280,7 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram,
                 const curExp = prog.monthlyExpenses[ovMonth] || '';
                 const curExpFmt = curExp ? Number(curExp).toLocaleString() : '';
                 return (
-                  <tr key={prog.id} onClick={() => onSelectProgram(prog.id)} style={{ cursor: 'pointer' }}>
+                  <tr key={prog.id} data-active={cursorId === prog.id || undefined} onClick={() => onSelectProgram(prog.id)} style={{ cursor: 'pointer', outline: cursorId === prog.id ? '2px solid var(--primary)' : undefined, outlineOffset: -2 }}>
                     {pi === 0 && (
                       <td rowSpan={progs.length} style={{ ...ovTd, textAlign: 'center', verticalAlign: 'middle' }}>
                         <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 10, fontSize: 10, fontWeight: 600, background: cat.bg, color: cat.color }}>{cat.label}</span>

@@ -19,7 +19,7 @@ import { useTheme } from '../store/themeStore';
 import { Table, Th, Td, Tr, EmptyRow, Pager } from '../components/ui/Table';
 import {
   StatTable, StatFilterRow, FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, Section, Rows,
-  EmptyDetail, Muted, Pill, filterSelect, fmtDate, type Tint, useListKeys,
+  EmptyDetail, Muted, Pill, filterSelect, fmtDate, type Tint, useListKeys, KeyHint,
 } from './bright/common';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -186,7 +186,7 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
   const pageItems  = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const selected   = allInstitutions.find(i => i.id === selectedId) ?? (isBright ? filtered[0] : undefined);
   const cursorId   = useListKeys(filtered.map(i => i.id), selected?.id, setSelectedId,
-    { enabled: isBright && !addInstOpen && !addContactOpen, pageSize: PAGE_SIZE, onPage: setPage });
+    { enabled: !addInstOpen && !addContactOpen && !deleteInstConfirm && !deleteContactId, pageSize: PAGE_SIZE, onPage: setPage });
 
   const selectedContacts = useMemo(
     () => contacts.filter(c => c.institutionId === selected?.id),
@@ -490,12 +490,12 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
 
       <div style={{ display: 'flex', gap: 'var(--sp-16)', alignItems: 'flex-start' }}>
         <div style={{ flex: '1.2 1 0', minWidth: 0 }}>
-          <SectionCard title="기관 목록" action={<span style={{ fontSize: 'var(--fs-10)', color: 'var(--text-muted)' }}>총 {filtered.length.toLocaleString()}곳</span>}>
+          <SectionCard title="기관 목록" action={<div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-10)' }}><KeyHint /><span style={{ fontSize: 'var(--fs-10)', color: 'var(--text-muted)' }}>총 {filtered.length.toLocaleString()}곳</span></div>}>
             <Table>
               <thead><tr>{['', '번호', '기관명', '기관유형', '지역', '연락처'].map((h, k) => <Th key={k} style={k === 0 ? { width: 28 } : undefined}>{h}</Th>)}</tr></thead>
               <tbody>
                 {pageItems.map((inst, i) => (
-                  <Tr key={inst.id} selected={selected?.id === inst.id} onClick={() => { setSelectedId(inst.id); setAddContactOpen(false); }}>
+                  <Tr key={inst.id} selected={selected?.id === inst.id} active={cursorId === inst.id} onClick={() => { setSelectedId(inst.id); setAddContactOpen(false); }}>
                     <Td>{favStar(inst.id)}</Td>
                     <Td style={{ color: 'var(--text-muted)' }}>{(page - 1) * PAGE_SIZE + i + 1}</Td>
                     <Td style={{ textAlign: 'left', maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}><b>{inst.name}</b></Td>

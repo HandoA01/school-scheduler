@@ -5,6 +5,7 @@ import PageTitle from '../components/ui/PageTitle';
 import LabelBox from '../components/ui/LabelBox';
 import ActionButton from '../components/ui/ActionButton';
 import SectionCard from '../components/ui/SectionCard';
+import { useListKeys } from './bright/common';
 import { CheckBtn, SearchInput } from '../components/search/SearchControls';
 import { auth } from '../firebase';
 import { readData, writeData } from '../lib/storage';
@@ -130,6 +131,10 @@ const HomeVisitPage: React.FC<Props> = ({ openRecordId, onOpened }) => {
     cancelSelectMode();
     await loadData();
   };
+
+  // ↑↓로 줄을 옮기고 Enter로 그 기록을 연다 (컬러 모드와 같은 키)
+  const cursorId = useListKeys(filtered.map(r => r.id), undefined, id => { const r = filtered.find(x => x.id === id); if (r) setEditingRecord(r); },
+    { enabled: !showModal && !editingRecord && !selectMode && !confirmDelete, pageSize: Math.max(1, filtered.length), onPage: () => {} });
 
   return (
     <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
@@ -275,8 +280,8 @@ const HomeVisitPage: React.FC<Props> = ({ openRecordId, onOpened }) => {
               ) : (
                 <>
                   {filtered.map(r => (
-                    <tr key={r.id}
-                      style={{ cursor: 'pointer' }}
+                    <tr key={r.id} data-active={cursorId === r.id || undefined}
+                      style={{ cursor: 'pointer', outline: cursorId === r.id ? '2px solid var(--primary)' : undefined, outlineOffset: -2 }}
                       onClick={() => selectMode ? toggleSelect(r.id) : setEditingRecord(r)}
                       onMouseEnter={e => (e.currentTarget.style.background = '#f8f9ff')}
                       onMouseLeave={e => (e.currentTarget.style.background = '')}>
