@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
+import React, { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { PdfSaveButton, C_HEADER, C_BORDER, type ReportProps } from './reportUtils';
 import { TitleBar } from '../ui/TitleMark';
 import { useStudentStats } from '../../lib/studentStats';
@@ -102,7 +102,8 @@ export const MonthlyReport: React.FC<ReportProps> = (p) => (
   <PlainCtx.Provider value={useTheme(t => t.theme) !== 'bright'}><ReportFrame {...p} /></PlainCtx.Provider>
 );
 
-const A4_PX = 794; // 210mm (96dpi)
+const A4_PX = 794;       // 210mm (96dpi)
+const A4_BODY_PX = 1062; // 297mm - 위아래 여백 8mm×2
 
 const ReportFrame: React.FC<ReportProps> = (p) => {
   // 데이터는 한 번만 읽어 화면용·PDF용에 같이 넘긴다
@@ -117,9 +118,24 @@ const ReportFrame: React.FC<ReportProps> = (p) => {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const sheet = (extra?: React.CSSProperties) => (
-    <div style={{ width: '210mm', minHeight: '297mm', boxSizing: 'border-box', padding: '8mm 10mm', background: 'var(--surface)', ...extra }}>
-      <PaperCtx.Provider value={true}><ReportBody {...props} /></PaperCtx.Provider>
+  // A4 한 장(내용 281mm)을 넘으면 프로그램을 한 줄씩 표에서 빼 본다. 화면 용지로 재고(확대 비율과 무관하게 폭 대비 높이) PDF에도 같이 쓴다
+  const [extraDrop, setExtraDrop] = useState(0);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  useEffect(() => setExtraDrop(0), [props.rd]);
+  useLayoutEffect(() => {
+    const sheetEl = sheetRef.current, body = sheetEl?.firstElementChild;
+    if (!sheetEl || !body) return;
+    const w = sheetEl.getBoundingClientRect().width;
+    if (!w) return;
+    const h = body.getBoundingClientRect().height / w * A4_PX;
+    const d = props.rd.detail.programs;
+    const removable = d.filter(x => x.status !== '진행중').length;
+    const used = Math.max(0, d.length - 8) + extraDrop;
+    if (h > A4_BODY_PX && used < removable) setExtraDrop(x => x + 1);
+  });
+  const sheet = (ref?: React.Ref<HTMLDivElement>, extra?: React.CSSProperties) => (
+    <div ref={ref} style={{ width: '210mm', minHeight: '297mm', boxSizing: 'border-box', padding: '8mm 10mm', background: 'var(--surface)', ...extra }}>
+      <PaperCtx.Provider value={true}><ReportBody {...props} extraDrop={extraDrop} /></PaperCtx.Provider>
     </div>
   );
   return (
@@ -128,7 +144,7 @@ const ReportFrame: React.FC<ReportProps> = (p) => {
     {/* 이 화면이 떠 있을 때만 PDF 용지를 A4 세로·여백 없음으로 (여백은 용지 안쪽 padding) */}
     <style>{'@page { size: A4 portrait; margin: 0; }'}</style>
     <div className="screen-only" style={{ padding: '44px 0 40px' }}>{/* 위 44px: PDF 버튼 자리 */}
-      {sheet({ zoom, margin: '0 auto', border: '1px solid var(--border)' })}
+      {sheet(sheetRef, { zoom, margin: '0 auto', border: '1px solid var(--border)' })}
     </div>
     {/* PDF에만 나오는 A4 세로 용지: 210×297mm 그대로(100%) */}
     <div className="print-only a4-sheet">{sheet()}</div>
@@ -136,8 +152,8 @@ const ReportFrame: React.FC<ReportProps> = (p) => {
   );
 };
 
-type BodyProps = ReportProps & { stat: ReturnType<typeof useStudentStats>; rd: ReturnType<typeof useReportData> };
-const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, stat, rd }) => {
+type BodyProps = ReportProps & { stat: ReturnType<typeof useStudentStats>; rd: ReturnType<typeof useReportData>; extraDrop: number };
+const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, stat, rd, extraDrop }) => {
   const v = useV();
   const { cell, head } = useCell();
   const { startYear, startMonth, startDay, endYear, endMonth, endDay } = dateRange;
@@ -153,9 +169,12 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
     : `${yy}.${String(startMonth).padStart(2,'0')}.${String(startDay).padStart(2,'0')}~${String(endYear).slice(-2)}.${String(endMonth).padStart(2,'0')}.${String(endDay).padStart(2,'0')}`;
 
   const caseTotal = rd.case.프로그램연계 + rd.case.복지사 + rd.case.기관연계;
-  // 프로그램 표는 최대 8줄. 넘치면 준비중부터 빼고, 빠진 프로그램 이름은 예산 칸 아래에 적는다
+  // 프로그램 표는 최대 8줄. 8개가 넘거나 A4 한 장을 넘으면(extraDrop) 준비중 → 종료 순으로 표에서 빼고,
+  // 빠진 프로그램 이름은 예산 칸 아래에 적는다. 진행중은 빼지 않는다 (목록은 진행중·종료·준비중 순)
   const MAX_PROGRAMS = 8;
-  const shownPrograms = d.programs.length > MAX_PROGRAMS ? d.programs.filter(p => p.status !== '준비중').slice(0, MAX_PROGRAMS) : d.programs;
+  const removable = d.programs.filter(p => p.status !== '진행중').length;
+  const drop = Math.min(removable, Math.max(0, d.programs.length - MAX_PROGRAMS) + extraDrop);
+  const shownPrograms = d.programs.slice(0, d.programs.length - drop).slice(0, MAX_PROGRAMS);
   const hiddenPrograms = d.programs.filter(p => !shownPrograms.includes(p));
   const programRows = [...shownPrograms, ...Array(Math.max(0, 3 - shownPrograms.length)).fill(null)] as (typeof d.programs[number] | null)[];
   const statusColor = { 진행중: THEMES.green.main, 종료: MUTED, 준비중: THEMES.orange.main } as const;
@@ -164,7 +183,7 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
 
   // 사례관리 대상 학생 카드: 1번 학교현황 오른쪽
   const caseStudentCard = (t: Theme) => (
-    <Card style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+    <Card bare style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
       {/* 칸이 좁아도 제목·유형 이름이 한 줄로: 유형은 위아래로 쌓고 이름 왼쪽·숫자 오른쪽 */}
       <div style={{ fontSize: v(13, 11), fontWeight: 700, color: t.main, whiteSpace: 'nowrap' }}>사례관리 대상 학생</div>
       <div style={{ fontSize: v(22, 17), fontWeight: 800, color: t.main }}>{caseTotal}명</div>
@@ -358,7 +377,8 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
               {hiddenPrograms.length > 0 && (
                 <div style={{ fontSize: 10, marginTop: v(8, 5), color: MUTED, lineHeight: 1.5 }}>
                   <b style={{ color: INK }}>그 밖의 프로그램</b>
-                  {hiddenPrograms.map(p => <div key={p.name}>· {p.name} ({p.status})</div>)}
+                  {/* 한 줄씩(넘치면 …): 이 목록 때문에 칸이 길어지면 안 되니까 */}
+                  {hiddenPrograms.map(p => <div key={p.name} title={p.name} style={{ fontSize: 9, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>· {p.name} ({p.status})</div>)}
                 </div>
               )}
             </Card>
