@@ -205,19 +205,17 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
       <div style={{ background: '#fff', color: INK, fontFamily: FONT }}>
         {/* 머리글: 기본 모드는 연 실적표처럼 가운데 제목 한 줄 */}
         {plain ? (
-          // 가운데 제목, 그 아래 오른쪽에 실적기간·작성자 한 줄 표
+          // 가운데 제목, 그 아래 오른쪽에 실적기간·작성자 두 줄 표
           <header style={{ display: 'flex', flexDirection: 'column', gap: v(10, 8) }}>
             <h2 style={{ textAlign: 'center', fontSize: 16, fontWeight: 700, margin: 0 }}>{startYear}학년도 {isSameMonth ? `${startMonth}월` : periodShort} {schoolName} 실적보고서</h2>
             <table style={{ alignSelf: 'flex-end', borderCollapse: 'collapse', fontSize: 10 }}>
               <tbody>
-                <tr>
-                  {([['실적기간', periodShort], ['작성자', teacherName ? `${teacherName} 선생님` : '—']] as const).map(([k, val]) => (
-                    <React.Fragment key={k}>
-                      <td style={{ ...cell, ...lab, padding: '1px 6px', lineHeight: 1.4, whiteSpace: 'nowrap' }}>{k}</td>
-                      <td style={{ ...cell, padding: '1px 6px', lineHeight: 1.4, whiteSpace: 'nowrap' }}>{val}</td>
-                    </React.Fragment>
-                  ))}
-                </tr>
+                {([['실적기간', periodShort], ['작성자', teacherName ? `${teacherName} 선생님` : '—']] as const).map(([k, val]) => (
+                  <tr key={k}>
+                    <td style={{ ...cell, ...lab, padding: '1px 8px', lineHeight: 1.4, whiteSpace: 'nowrap' }}>{k}</td>
+                    <td style={{ ...cell, padding: '1px 8px', lineHeight: 1.4, whiteSpace: 'nowrap' }}>{val}</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </header>
