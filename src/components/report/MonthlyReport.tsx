@@ -245,8 +245,8 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
           </div>
         </Section>
 
-        {/* 2. 사례관리 운영현황: [구분·실적·누계 표] [자원연계 내용] */}
-        <Section no={2} title="사례관리 운영현황" slogan="학생 한 명 한 명의 이야기에 귀 기울입니다." t={green}>
+        {/* 2. 사례관리 현황: [구분·실적·누계 표] [자원연계 내용] */}
+        <Section no={2} title="사례관리 현황" slogan="학생 한 명 한 명의 이야기에 귀 기울입니다." t={green}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.4fr', gap: v(12, 8) }}>
             <Card style={{ padding: 0, overflow: 'hidden' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', borderStyle: 'hidden' }}>
