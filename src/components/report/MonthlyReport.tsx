@@ -340,7 +340,8 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
         <Section no={4} title="프로그램 진행" slogan="함께하는 프로그램, 더 큰 변화로! ♡" t={orange}>
           <div style={{ display: 'grid', gridTemplateColumns: v('1fr 250px', '1fr 160px'), gap: v(12, 8) }}>
             <Card style={{ padding: 0, overflow: 'hidden' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
+              {/* 옆 예산 칸이 더 길면 표 아래가 비지 않게 줄 높이를 늘려 칸을 채운다 */}
+              <table style={{ width: '100%', height: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
                 <colgroup><col style={{ width: '26%' }} /><col /><col style={{ width: '20%' }} /><col style={{ width: '12%' }} /><col style={{ width: '17%' }} /></colgroup>
                 <thead><tr>
                   {['프로그램명', '활동내용', '참여학생 실인원\n(우선지원학생)', '운영횟수', '월집행액\n(사용률)'].map(h => <th key={h} style={head(orange)}>{h}</th>)}
