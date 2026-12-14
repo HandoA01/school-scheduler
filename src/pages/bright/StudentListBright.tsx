@@ -4,12 +4,12 @@ import { Search, Pencil, UserPlus, UserCircle2, Users, ClipboardList, CalendarCh
 import type { CounselingRecord, HomeVisitRecord, CaseConferenceRecord } from '../../types';
 import type { ProgramRecord } from '../../constants/program';
 import { isScholarshipReceived, type ResourceRecord } from '../../constants/resource';
-import { readData, readAttachmentBytes } from '../../lib/storage';
+import { readData, writeData, readAttachmentBytes } from '../../lib/storage';
 import { computeHouseholdQualLabel, isQualified60 } from '../../lib/householdQual';
-import { afterSchoolSummary, ALL_COLS, isCaseManaged } from '../../constants/student';
+import { afterSchoolSummary, ALL_COLS, isCaseManaged, EMPTY_DETAIL, EMPTY_GRADE_INFO } from '../../constants/student';
 import { byGradeClsNumName } from '../../lib/sortOrder';
 import { auth } from '../../firebase';
-import type { FullStudent } from '../studentDetail/common';
+import { formatPhone, inputS, type FullStudent } from '../studentDetail/common';
 import StudentDetail from '../StudentDetail';
 import PageTitle from '../../components/ui/PageTitle';
 import { Table, Th, Td, Tr, EmptyRow, Pager } from '../../components/ui/Table';
@@ -54,6 +54,10 @@ const pill = (cat: string, text: string, key?: React.Key) => (
 const selW: React.CSSProperties = { width: 'auto', minWidth: 90 }; // 필터 드롭다운 너비 (모양은 ui/Select)
 
 const fmtDate = (d: string) => (d || '').slice(0, 10).replace(/-/g, '.');
+const formatBirth = (v: string) => {
+  const d = v.replace(/\D/g, '').slice(0, 8);
+  return d.length <= 4 ? d : d.length <= 6 ? `${d.slice(0, 4)}-${d.slice(4)}` : `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}`;
+};
 const curGradeOf = (s: FullStudent) => s.currentGrade ?? (Number(s.grade) || 1);
 const gradeInfoOf = (s: FullStudent) => s.gradeData?.[curGradeOf(s)];
 const statusOf = (s: FullStudent) => s.enrollStatus ?? (s.enrolled === false ? '전학' : '재학');
@@ -256,7 +260,7 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
 
         {/* 프로필 패널 */}
         {selected ? <ProfilePanel s={selected} students={students} activities={activities} counts={counts}
-          scholarships={resources.filter(r => r.studentId === selected.id && isScholarshipReceived(r)).length} tab={tab} setTab={setTab} onEdit={() => setDetailId(selected.id)} />
+          scholarships={resources.filter(r => r.studentId === selected.id && isScholarshipReceived(r)).length} tab={tab} setTab={setTab} onEdit={() => setDetailId(selected.id)} onSaved={load} />
           : <div style={{ ...card, padding: 40, textAlign: 'center', color: 'var(--text-muted)', fontSize: 12 }}>학생을 선택하세요.</div>}
       </div>
 
@@ -280,8 +284,8 @@ const Labeled: React.FC<{ label: string; children: React.ReactNode }> = ({ label
 
 const ProfilePanel: React.FC<{
   s: FullStudent; students: FullStudent[]; activities: Activity[]; counts: Record<Kind, number>; scholarships: number;
-  tab: '전체' | Kind; setTab: (t: '전체' | Kind) => void; onEdit: () => void;
-}> = ({ s, students, activities, counts, scholarships, tab, setTab, onEdit }) => {
+  tab: '전체' | Kind; setTab: (t: '전체' | Kind) => void; onEdit: () => void; onSaved: () => void;
+}> = ({ s, students, activities, counts, scholarships, tab, setTab, onEdit, onSaved }) => {
   const gi = gradeInfoOf(s);
   const status = statusOf(s);
   const qual = computeHouseholdQualLabel(s);
@@ -298,6 +302,55 @@ const ProfilePanel: React.FC<{
   const guardian = members.find(m => m.isPrimary) ?? members[0];
   const guardianPhone = guardian?.contact || gi?.guardianPhone || s.contact || '';
   const afterSchool = afterSchoolSummary(s.detail);
+
+  // 기본정보 바로 수정: 연락처·생년월일·성별·보호자·주소만. 학생 상세와 같은 자리(현재 학년 gradeData·가족관계 주양육자)에 저장한다
+  type Form = { studentPhone: string; birthDate: string; gender: string; gName: string; gRelation: string; gPhone: string; address: string };
+  const formOf = (): Form => ({
+    studentPhone: gi?.studentPhone || s.studentPhone || '', birthDate: s.birthDate ?? '', gender: s.gender ?? '',
+    gName: guardian?.name ?? '', gRelation: guardian?.relation ?? '', gPhone: guardianPhone, address: gi?.address ?? '',
+  });
+  const [form, setForm] = useState<Form | null>(null);
+  const [saving, setSaving] = useState(false);
+  useEffect(() => { setForm(null); }, [s.id]);
+  const set = (k: keyof Form) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    const v = e.target.value;
+    setForm(f => f && ({ ...f, [k]: k === 'studentPhone' || k === 'gPhone' ? formatPhone(v) : k === 'birthDate' ? formatBirth(v) : v }));
+  };
+  const save = async () => {
+    if (!form) return;
+    setSaving(true);
+    try {
+      const all = await readData<FullStudent>('students.json');
+      const cur = curGradeOf(s);
+      const next = all.map(x => {
+        if (x.id !== s.id) return x;
+        const g = { ...EMPTY_GRADE_INFO, ...x.gradeData?.[cur], studentPhone: form.studentPhone, guardianPhone: form.gPhone, address: form.address };
+        const fam = x.detail?.familyMembers ?? [];
+        const target = fam.find(m => m.isPrimary) ?? fam[0];
+        // 가족관계 표가 비어 있으면 이름이나 관계를 적었을 때만 주양육자를 새로 만든다 (전화만 있으면 학년 정보에만)
+        const hasGuardian = form.gName || form.gRelation;
+        const familyMembers = target
+          ? fam.map(m => m.id === target.id ? { ...m, name: form.gName, relation: form.gRelation, contact: form.gPhone } : m)
+          : hasGuardian ? [{ id: `fam-${Date.now()}`, name: form.gName, relation: form.gRelation, age: '', job: '', cohabiting: true, contact: form.gPhone, note: '', isPrimary: true }] : fam;
+        const familyChanged = JSON.stringify(familyMembers) !== JSON.stringify(fam);
+        return {
+          ...x, birthDate: form.birthDate, gender: (form.gender || x.gender) as FullStudent['gender'],
+          // 목록 표의 연락처 열은 현재 학년 값을 그대로 비춘다 (학생 상세 저장과 같게)
+          studentPhone: form.studentPhone, contact: form.gPhone,
+          gradeData: { ...x.gradeData, [cur]: g },
+          detail: { ...EMPTY_DETAIL(), ...x.detail, familyMembers, familyUpdatedAt: familyChanged ? new Date().toISOString().slice(0, 10) : (x.detail?.familyUpdatedAt ?? '') },
+        };
+      });
+      await writeData('students.json', next);
+      setForm(null);
+      onSaved();
+    } finally {
+      setSaving(false);
+    }
+  };
+  const inp = (k: keyof Form, placeholder: string, width?: number) => (
+    <input value={form?.[k] ?? ''} onChange={set(k)} placeholder={placeholder} style={{ ...inputS, width: width ?? '100%', minWidth: 0 }} />
+  );
   const siblings = (s.detail?.siblingRefs ?? [])
     .map(r => { const sib = students.find(x => x.id === r.studentId); return sib ? `${sib.name} (${sib.grade}-${sib.cls})` : ''; })
     .filter(Boolean);
@@ -352,7 +405,33 @@ const ProfilePanel: React.FC<{
       <div style={{ display: 'grid', gridTemplateColumns: '3fr 2fr', gap: 12 }}>
         {/* 기본정보 */}
         <div style={{ border: '1px solid var(--border)', borderRadius: 8, padding: 12, minWidth: 0 }}>
-          <CardTitle icon={<User size={14} />} title="기본정보" />
+          <CardTitle icon={<User size={14} />} title="기본정보" extra={form ? (
+            <span style={{ display: 'flex', gap: 6 }}>
+              <ActionButton variant="secondary" onClick={() => setForm(null)} disabled={saving}>취소</ActionButton>
+              <ActionButton variant="primary" onClick={save} disabled={saving}>{saving ? '저장 중…' : '저장'}</ActionButton>
+            </span>
+          ) : (
+            <button onClick={() => setForm(formOf())} title="기본정보 바로 수정" aria-label="기본정보 수정"
+              style={{ display: 'flex', padding: 4, border: 'none', background: 'transparent', color: 'var(--text-muted)', cursor: 'pointer' }}>
+              <Pencil size={14} />
+            </button>
+          )} />
+          {form ? (
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', columnGap: 16, rowGap: 8 }}>
+            {row('성명', s.name)}
+            {row('학년/반', <>{s.grade}학년 {s.cls}반{s.num ? ` ${s.num}번` : ''}</>)}
+            {row('연락처', inp('studentPhone', '010-0000-0000'))}
+            {row('생년월일/성별', <span style={{ display: 'flex', gap: 4 }}>
+              {inp('birthDate', '0000-00-00', 96)}
+              <Select variant="sm" value={form.gender} onChange={v => setForm(f => f && ({ ...f, gender: v }))} style={{ width: 52 }}
+                options={[{ value: '', label: '-' }, { value: '남', label: '남' }, { value: '여', label: '여' }]} />
+            </span>)}
+            {row('보호자', <span style={{ display: 'flex', gap: 4 }}>{inp('gName', '이름')}{inp('gRelation', '관계', 56)}</span>)}
+            {row('보호자 전화', inp('gPhone', '010-0000-0000'))}
+            <div style={{ gridColumn: '1 / -1' }}>{row('주소', inp('address', '주소'))}</div>
+            <div style={{ gridColumn: '1 / -1', fontSize: 11, color: 'var(--text-muted)' }}>가구자격·가정유형·형제/자매·방과후 활동은 '상세·수정'에서 고쳐요.</div>
+          </div>
+          ) : (
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', columnGap: 16, rowGap: 8 }}>
             {row('성명', s.name)}
             {row('학년/반', <>{s.grade}학년 {s.cls}반{s.num ? ` ${s.num}번` : ''}{gi?.teacher && ` (${gi.teacher}t)`}</>)}
@@ -378,6 +457,7 @@ const ProfilePanel: React.FC<{
             {row('가정유형', familyTypes.length ? <span style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>{familyTypes.map(tag)}</span> : '-')}
             {row('방과후 활동', afterSchool ? list(afterSchool.split(', ')) : '-')}
           </div>
+          )}
         </div>
         {/* 지원현황 요약 */}
         <div style={{ border: '1px solid var(--border)', borderRadius: 8, padding: 12 }}>
