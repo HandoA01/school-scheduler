@@ -327,13 +327,14 @@ const ProfilePanel: React.FC<{
         const g = { ...EMPTY_GRADE_INFO, ...x.gradeData?.[cur], studentPhone: form.studentPhone, guardianPhone: form.gPhone, address: form.address };
         const fam = x.detail?.familyMembers ?? [];
         const target = fam.find(m => m.isPrimary) ?? fam[0];
-        const hasGuardian = form.gName || form.gRelation || form.gPhone;
+        // 가족관계 표가 비어 있으면 이름이나 관계를 적었을 때만 주양육자를 새로 만든다 (전화만 있으면 학년 정보에만)
+        const hasGuardian = form.gName || form.gRelation;
         const familyMembers = target
           ? fam.map(m => m.id === target.id ? { ...m, name: form.gName, relation: form.gRelation, contact: form.gPhone } : m)
           : hasGuardian ? [{ id: `fam-${Date.now()}`, name: form.gName, relation: form.gRelation, age: '', job: '', cohabiting: true, contact: form.gPhone, note: '', isPrimary: true }] : fam;
         const familyChanged = JSON.stringify(familyMembers) !== JSON.stringify(fam);
         return {
-          ...x, birthDate: form.birthDate, gender: form.gender as FullStudent['gender'],
+          ...x, birthDate: form.birthDate, gender: (form.gender || x.gender) as FullStudent['gender'],
           // 목록 표의 연락처 열은 현재 학년 값을 그대로 비춘다 (학생 상세 저장과 같게)
           studentPhone: form.studentPhone, contact: form.gPhone,
           gradeData: { ...x.gradeData, [cur]: g },
