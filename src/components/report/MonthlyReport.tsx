@@ -188,7 +188,7 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
   const pcell: React.CSSProperties = { ...cell, lineHeight: v(1.5, 1.15), padding: v('6px 8px', '2px 4px') };
 
   // 저소득가정 학생현황 칸 폭: 글자 폭을 재고 남는 폭을 나눈다. 글자 사이 간격은 모두 같고,
-  // 양끝(수급자 왼쪽·학교장 추천 오른쪽)은 그 절반, 60% 이하↔학교장 추천 사이만 0.6배(학교장 추천은 참고용이라 붙여 둠)
+  // 양끝(수급자 왼쪽·학교장 오른쪽)은 그 절반, 60% 이하↔학교장 사이만 0.6배(학교장 추천은 참고용이라 붙여 둠)
   const lowRef = useRef<HTMLDivElement>(null);
   const [lowCols, setLowCols] = useState('repeat(5, auto)');
   useLayoutEffect(() => {
@@ -257,9 +257,9 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
                 </div>
                 {/* 표 대신 grid: 칸 폭은 글자 폭을 재서 정한다(lowCols). 칸 사이 선은 1px 틈으로 */}
                 <div ref={lowRef} style={{ flex: 1, maxWidth: v(440, undefined), display: 'grid', gridTemplateColumns: lowCols, rowGap: 1, columnGap: plain ? 1 : 0, background: plain ? C_BORDER : LINE, border: `1px solid ${plain ? C_BORDER : LINE}`, borderRadius: plain ? 'initial' : 'var(--r-6)', overflow: 'hidden' }}>
-                  <div style={{ ...head(blue), border: 'none', gridColumn: '1 / -1' }}>저소득가정 학생현황</div>
-                  {/* 구분 이름은 작은 글자로 한 줄에. 학교장 추천은 저소득 수에 들지 않는 참고용이라 회색 */}
-                  {['수급자', '한부모', '차상위', '60% 이하', '학교장 추천'].map((h, i) => <div key={h} style={{ ...head(blue), border: 'none', fontWeight: 600, fontSize: v(10, 9), whiteSpace: 'nowrap', padding: '3px 0', ...(i === 4 && { color: MUTED }) }}><span data-col={i} style={{ display: 'inline-block' }}>{h}</span></div>)}
+                  <div style={{ ...head(blue), border: 'none', gridColumn: '1 / -1' }}>저소득가정 학생현황 <span style={{ fontWeight: 400 }}>({pct(stat.계, stat.total)}%)</span></div>
+                  {/* 구분 이름은 작은 글자로 한 줄에. 제목 옆 괄호는 저소득 비율(저소득 ÷ 전체). 학교장 추천은 저소득 수에 들지 않는 참고용이라 회색 */}
+                  {['수급자', '한부모', '차상위', '60% 이하', '학교장'].map((h, i) => <div key={h} style={{ ...head(blue), border: 'none', fontWeight: 600, fontSize: v(10, 9), whiteSpace: 'nowrap', padding: '3px 0', ...(i === 4 && { color: MUTED }) }}><span data-col={i} style={{ display: 'inline-block' }}>{h}</span></div>)}
                   {/* 한부모: 가구자격 한부모 수, 아래 괄호에 전체 한부모급여 수 (학생현황 화면과 반대) */}
                   {[stat.기초, stat.한부모, stat.차상위, stat.중위60, stat.학교장].map((n, i) => (
                     <div key={i} style={{ ...cell, border: 'none', background: 'var(--surface)', fontWeight: num, padding: '3px 0', whiteSpace: 'nowrap', ...(i === 4 && { color: MUTED }) }}>
