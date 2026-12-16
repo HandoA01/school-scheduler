@@ -305,6 +305,7 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
   const handleContactKeyDown = (e: React.KeyboardEvent, c: InstitutionContact) => {
     if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
     e.preventDefault();
+    e.stopPropagation();
     const sel = contacts.filter(x => x.institutionId === selected?.id);
     const idx = sel.findIndex(x => x.id === c.id);
     if (e.key === 'ArrowUp'   && idx > 0)              reorderContacts(c.id, sel[idx - 1].id);
