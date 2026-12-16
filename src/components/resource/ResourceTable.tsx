@@ -1,9 +1,7 @@
 import React from 'react';
 import { TitleBar } from '../ui/TitleMark';
 import { RESOURCE_CATEGORIES, formatAmount, serviceCategoriesOf, type ResourceRecord } from '../../constants/resource';
-import { Tooltip } from '../../pages/studentDetail/common';
 import { useListKeys } from '../../pages/bright/common';
-import ToggleSwitch from '../ui/ToggleSwitch';
 import ActionButton from '../ui/ActionButton';
 
 const ROW_H = 40;
@@ -29,7 +27,6 @@ const LINK_STATUS_STYLE: Record<string, { bg: string; color: string }> = {
 interface Props {
   rows: ResourceRecord[];
   onRowClick: (row: ResourceRecord) => void;
-  onTogglePerformance: (id: string, next: boolean) => void;
   onAddClick: () => void;
   selectMode: boolean;
   selectedIds: Set<string>;
@@ -41,7 +38,7 @@ interface Props {
 }
 
 const ResourceTable: React.FC<Props> = ({
-  rows, onRowClick, onTogglePerformance, onAddClick,
+  rows, onRowClick, onAddClick,
   selectMode, selectedIds, onToggleSelect, onStartSelectMode, onCancelSelectMode, onConfirmDelete, keysEnabled = true,
 }) => {
   // ↑↓로 줄을 옮기고 Enter로 그 연계를 연다 (컬러 모드와 같은 키)
@@ -78,7 +75,6 @@ const ResourceTable: React.FC<Props> = ({
           <col style={{ width: 50 }} /><col style={{ width: 90 }} />
           <col style={{ width: 160 }} />
           <col style={{ width: 60 }} /><col style={{ width: 100 }} /><col style={{ width: 110 }} />
-          <col style={{ width: 90 }} />
         </colgroup>
         <thead style={{ position: 'sticky', top: 0, zIndex: 5 }}>
           <tr>
@@ -89,12 +85,6 @@ const ResourceTable: React.FC<Props> = ({
             <th rowSpan={2} style={th}>서비스구분</th>
             <th rowSpan={2} style={th}>{'기관명\n연계내용'}</th>
             <th colSpan={3} style={th}>지원내용</th>
-            <th rowSpan={2} style={th}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                실적적용
-                <Tooltip placement="top-left" text="한 개 사업에 여러명이 신청하여 선정되었을 때 사용. 5명 선정되더라도 실적은 1로 카운팅. 그래서 1명은 실적적용 '예', 4명은 '아니요'로 표시" />
-              </span>
-            </th>
           </tr>
           <tr>
             <th style={th}>학년</th><th style={th}>반</th><th style={th}>이름</th><th style={th}>가구자격</th>
@@ -103,7 +93,7 @@ const ResourceTable: React.FC<Props> = ({
         </thead>
         <tbody>
           {rows.length === 0 ? (
-            <tr><td colSpan={12 + (selectMode ? 1 : 0)} style={{ ...td, padding: '20px 0', color: 'var(--text-muted)' }}>등록된 자원연계가 없습니다.</td></tr>
+            <tr><td colSpan={11 + (selectMode ? 1 : 0)} style={{ ...td, padding: '20px 0', color: 'var(--text-muted)' }}>등록된 자원연계가 없습니다.</td></tr>
           ) : (
             rows.map(row => {
               const statusStyle = LINK_STATUS_STYLE[row.linked];
@@ -140,11 +130,6 @@ const ResourceTable: React.FC<Props> = ({
                   </td>
                   <td style={td}><div style={cellBox(ROW_H)}>{row.categoryId === 'cat-network' ? '-' : formatAmount(row.amount)}</div></td>
                   <td style={td}><div style={cellBox(ROW_H)}>{row.note}</div></td>
-                  <td style={td} onClick={e => e.stopPropagation()}>
-                    <div style={cellBox(ROW_H)}>
-                      <ToggleSwitch checked={row.countsForPerformance} onChange={v => onTogglePerformance(row.id, v)} />
-                    </div>
-                  </td>
                 </tr>
               );
             })

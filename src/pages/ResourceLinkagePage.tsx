@@ -95,12 +95,6 @@ const ResourceLinkagePage: React.FC = () => {
     await loadAll();
   };
 
-  const togglePerformance = async (id: string, next: boolean) => {
-    setRecords(prev => prev.map(r => (r.id === id ? { ...r, countsForPerformance: next } : r)));
-    const all = await readData<ResourceRecord & { userId: string }>('resources.json');
-    await writeData('resources.json', all.map(r => (r.id === id ? { ...r, countsForPerformance: next } : r)));
-  };
-
   const toggleCat = (id: ResourceCategoryId) => setCatFilter(prev => ({ ...prev, [id]: !prev[id] }));
 
   const startSelectMode  = () => { setSelectedIds(new Set()); setSelectMode(true); };
@@ -180,7 +174,6 @@ const ResourceLinkagePage: React.FC = () => {
         rows={filtered}
         keysEnabled={!modalState && !confirmDeleteOpen}
         onRowClick={handleRowClick}
-        onTogglePerformance={togglePerformance}
         onAddClick={handleOpenNew}
         selectMode={selectMode}
         selectedIds={selectedIds}
