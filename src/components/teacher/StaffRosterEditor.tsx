@@ -26,6 +26,8 @@ const StaffRosterEditor: React.FC<Props> = ({ roster, onSave, defaultYear, fontS
   const [rows, setRows] = useState<Row[]>([]);
   const [fromYear, setFromYear] = useState<number | null>(null);
   const [dirty, setDirty] = useState(false);
+  const [dragIdx, setDragIdx] = useState<number | null>(null);
+  const [focusedIdx, setFocusedIdx] = useState<number | null>(null);
 
   useEffect(() => {
     const found = staffForYear(roster, year);
@@ -35,6 +37,14 @@ const StaffRosterEditor: React.FC<Props> = ({ roster, onSave, defaultYear, fontS
   }, [year]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const years = Array.from(new Set([defaultYear + 1, defaultYear, defaultYear - 1, defaultYear - 2, ...roster.map(e => e.year)])).sort((a, b) => b - a);
+
+  const reorder = (fromI: number, toI: number) => {
+    if (fromI === toI) return;
+    const next = [...rows];
+    next.splice(toI, 0, next.splice(fromI, 1)[0]);
+    setRows(next);
+    save(next);
+  };
 
   const save = async (next: Row[]) => {
     setDirty(false);
@@ -65,7 +75,18 @@ const StaffRosterEditor: React.FC<Props> = ({ roster, onSave, defaultYear, fontS
         </thead>
         <tbody>
           {rows.map((r, i) => (
-            <tr key={i}>
+            <tr key={i} draggable tabIndex={0}
+              onClick={() => setFocusedIdx(i)}
+              onKeyDown={e => {
+                if ((e.target as HTMLElement).tagName === 'INPUT') return;
+                if (e.key === 'ArrowUp')   { e.preventDefault(); reorder(i, i - 1); setFocusedIdx(i - 1); }
+                if (e.key === 'ArrowDown') { e.preventDefault(); reorder(i, i + 1); setFocusedIdx(i + 1); }
+              }}
+              onDragStart={e => { setDragIdx(i); e.dataTransfer.effectAllowed = 'move'; }}
+              onDragEnd={() => setDragIdx(null)}
+              onDragOver={e => e.preventDefault()}
+              onDrop={() => { if (dragIdx !== null) reorder(dragIdx, i); setDragIdx(null); }}
+              style={{ opacity: dragIdx === i ? 0.4 : 1, cursor: 'grab', outline: focusedIdx === i ? '2px solid var(--primary)' : 'none', outlineOffset: -2 }}>
               <td style={cellS}>
                 <input value={r.role} onChange={e => change(i, 'role', e.target.value)} onBlur={onBlur} placeholder="직책"
                   style={{ ...inputS(fontSize), width: 110, fontWeight: 600 }} />
