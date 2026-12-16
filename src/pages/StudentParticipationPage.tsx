@@ -144,6 +144,8 @@ const StudentParticipationPage: React.FC = () => {
     background: bg,
   });
 
+  const useVertical = allProgs.length > 6;
+
   if (loading) return (
     <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)', fontSize: 13 }}>
       불러오는 중...
@@ -154,7 +156,7 @@ const StudentParticipationPage: React.FC = () => {
     <div style={{ flex: 1, overflowY: 'auto', padding: '24px 28px' }}>
       <PageTitle title="학생별 참여현황" breadcrumb={['사업관리', '학생별 참여현황']} />
 
-      {/* 상단 통계 — 전체 한눈에 */}
+      {/* 상단 통계 */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 16, marginBottom: 16, alignItems: 'stretch' }}>
         <div style={cardS}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}><TitleBar>참여율</TitleBar></div>
@@ -219,10 +221,10 @@ const StudentParticipationPage: React.FC = () => {
                 <col style={{ width: 48 }} />
               </colgroup>
               <thead>
-                {/* 행1: 고정 열 (rowspan 4) + 카테고리 그룹 + 전체 참여 수 열 */}
+                {/* 행1: 고정 열 (rowspan 2) + 카테고리 그룹 + 전체 참여 수 열 */}
                 <tr>
                   {LEFT_COLS.map((col, i) => (
-                    <th key={col.label} rowSpan={4} style={{ ...stickyTh(i), verticalAlign: 'middle', width: LEFT_COLS[i].w }}>
+                    <th key={col.label} rowSpan={2} style={{ ...stickyTh(i), verticalAlign: 'middle', width: LEFT_COLS[i].w }}>
                       {col.label}
                     </th>
                   ))}
@@ -236,60 +238,43 @@ const StudentParticipationPage: React.FC = () => {
                       {cat.label}
                     </th>
                   ))}
-                  <th rowSpan={4} style={{ ...thBase, verticalAlign: 'middle', borderLeft: '2px solid var(--border)' }}>
+                  <th rowSpan={2} style={{ ...thBase, verticalAlign: 'middle', borderLeft: '2px solid var(--border)' }}>
                     전체<br />참여 수
                   </th>
                 </tr>
 
-                {/* 행2: 대상(학생) 수 */}
-                <tr>
-                  {catGroups.flatMap(({ cat, progs }) =>
-                    progs.map(prog => {
-                      const ids = new Set(prog.participantStudentIds);
-                      const w = enrolled.filter(s => ids.has(s.id) && isWelfare(s)).length;
-                      const r = enrolled.filter(s => ids.has(s.id) && !isWelfare(s)).length;
-                      return (
-                        <th key={prog.id} style={{ ...thBase, fontSize: 9 }}>
-                          {ids.size > 0
-                            ? <><span style={{ color: cat.color, fontWeight: 700 }}>대상 {w}</span> / 일반 {r}</>
-                            : <span style={{ color: 'var(--border)' }}>-</span>}
-                        </th>
-                      );
-                    })
-                  )}
-                </tr>
-
-                {/* 행3: 성인 수 */}
-                <tr>
-                  {catGroups.flatMap(({ progs }) =>
-                    progs.map(prog => {
-                      const n = prog.adultParticipants?.length ?? 0;
-                      return (
-                        <th key={prog.id} style={{ ...thBase, fontSize: 9 }}>
-                          {n > 0 ? `성인 ${n}` : <span style={{ color: 'var(--border)' }}>-</span>}
-                        </th>
-                      );
-                    })
-                  )}
-                </tr>
-
-                {/* 행4: 프로그램명 세로 */}
+                {/* 행2: 프로그램명 세로/가로 */}
                 <tr>
                   {catGroups.flatMap(({ progs }) =>
                     progs.map(prog => (
-                      <th key={prog.id} style={{
+                      <th key={prog.id} title={prog.name} style={{
                         ...thBase,
                         padding: '4px 2px',
                         verticalAlign: 'bottom',
                       }}>
-                        <div style={{
-                          writingMode: 'vertical-lr',
-                          fontSize: 9,
-                          whiteSpace: 'nowrap',
-                          margin: '0 auto',
-                        }}>
-                          {prog.name}
-                        </div>
+                        {useVertical ? (
+                          <div style={{
+                            writingMode: 'vertical-lr',
+                            fontSize: 9,
+                            whiteSpace: 'nowrap',
+                            maxHeight: 72,
+                            overflow: 'hidden',
+                            margin: '0 auto',
+                          }}>
+                            {prog.name}
+                          </div>
+                        ) : (
+                          <div style={{
+                            fontSize: 9,
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            maxWidth: '100%',
+                            textAlign: 'center',
+                          }}>
+                            {prog.name}
+                          </div>
+                        )}
                       </th>
                     ))
                   )}
