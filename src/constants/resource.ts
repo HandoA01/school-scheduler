@@ -1,17 +1,4 @@
 import type { Cat } from '../components/ui/StatTile';
-// id는 저장값이라 바꾸지 않는다 (예전 '현금'/'현물' 기록이 그대로 금전지원/물품지원으로 보이도록)
-export const RESOURCE_CATEGORIES = [
-  { id: 'cat-cash',    label: '금전지원',     color: '#1d6f42', bg: '#e6f4ea' },
-  { id: 'cat-goods',   label: '물품지원',     color: '#b45309', bg: '#fef3c7' },
-  { id: 'cat-invest',  label: '대응투자',     color: '#7b1fa2', bg: '#f3e5f5' },
-  { id: 'cat-network', label: '기관연계',     color: 'var(--gray-700)', bg: 'var(--border)' },
-  { id: 'cat-human',   label: '인적지원',     color: '#1565c0', bg: '#e3f2fd' },
-  { id: 'cat-program', label: '프로그램 지원', color: '#00838f', bg: '#e0f7fa' },
-  { id: 'cat-etc',     label: '기타',         color: 'var(--gray-700)', bg: 'var(--border)' },
-] as const;
-
-export type ResourceCategoryId = (typeof RESOURCE_CATEGORIES)[number]['id'];
-
 // 연계 여부: 한 사업에 여러 명이 신청해 일부만 선정되는 경우가 있어 O/X 2단계로는 부족해서 3단계로 관리한다.
 export const LINK_STATUS_OPTIONS = ['심사중', '선정', '탈락'] as const;
 export type LinkStatus = (typeof LINK_STATUS_OPTIONS)[number] | '';
@@ -40,8 +27,8 @@ export interface ResourceRecord {
   cls: string;
   name: string;
   householdQual: string;
-  // 구분 + 서비스 구분 + 기관명/연계내용
-  categoryId: ResourceCategoryId;
+  // 예전 '구분'(cat-cash 등 7종). 이제 입력하지 않고, 서비스 구분이 없는 예전 기록의 구분으로만 쓴다
+  categoryId?: string;
   serviceCategory: ServiceCategory;
   // 체크 창에서 고른 세부 서비스와 그 항목들이 속한 분류 (예전 드롭다운 기록에는 없음)
   serviceItems?: string[];
@@ -56,13 +43,14 @@ export interface ResourceRecord {
   linkEnd: string;
   amount: string;
   note: string;
-  // 실적적용
-  countsForPerformance: boolean;
 }
 
 // 서비스 지원 횟수 집계 기준 분류: 체크 창 기록은 고른 항목의 분류 전부, 예전 드롭다운 기록은 그 한 개
+const LEGACY_CAT: Record<string, string> = { 'cat-cash': '금전지원', 'cat-goods': '물품지원', 'cat-human': '인적지원', 'cat-program': '프로그램 지원' };
 export const serviceCategoriesOf = (r: ResourceRecord): string[] =>
-  r.serviceCategories?.length ? r.serviceCategories : r.serviceCategory ? [r.serviceCategory] : [];
+  r.serviceCategories?.length ? r.serviceCategories : r.serviceCategory ? [r.serviceCategory] : [LEGACY_CAT[r.categoryId ?? ''] ?? '기타 지원'];
+// 금액·건수를 한 구분에만 넣을 때 쓰는 대표 구분 (여러 개면 첫 번째)
+export const mainCategoryOf = (r: ResourceRecord) => serviceCategoriesOf(r)[0];
 
 // 장학금을 받은 기록: 서비스 항목에 금전지원 '장학금'(예전 이름 포함)이 있고, 연계 여부가 심사중·탈락이 아닌 것 (빈칸인 예전 기록은 받은 것으로)
 const SCHOLARSHIP_ITEMS = ['장학금', '장학금 및 후원금 지원', '장학금(후원금) 지원'];
@@ -75,8 +63,7 @@ export const formatAmount = (s?: string) => { const n = amountValue(s); return n
 
 export const EMPTY_RESOURCE_FORM =(): Omit<ResourceRecord, 'id' | 'userId'> => ({
   studentId: '', grade: '', cls: '', name: '', householdQual: '',
-  categoryId: 'cat-network', serviceCategory: '',
+  serviceCategory: '',
   orgName: '', content: '',
-  appliedDate: '', announceDate: '', linked: '', linkStart: '', linkEnd: '', amount: '', note: '',
-  countsForPerformance: true,
+  appliedDate: '', announceDate: '', linked: '심사중', linkStart: '', linkEnd: '', amount: '', note: '',
 });

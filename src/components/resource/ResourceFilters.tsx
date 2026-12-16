@@ -4,7 +4,7 @@ import { currentSchoolYear, schoolYearRange } from '../../lib/schoolYear';
 import RangePicker from '../ui/RangePicker';
 import LabelBox from '../ui/LabelBox';
 import { CheckBtn, SearchInput } from '../search/SearchControls';
-import { RESOURCE_CATEGORIES, type ResourceCategoryId } from '../../constants/resource';
+import { SERVICE_CATEGORY_OPTIONS } from '../../constants/resource';
 import type { DateRange } from '../../types';
 import Select from '../ui/Select';
 
@@ -26,8 +26,8 @@ const parseRange = (s: string): DateRange | null => {
 interface Props {
   periodRange: string;
   onPeriodRangeChange: (v: string) => void;
-  catFilter: Record<ResourceCategoryId, boolean>;
-  onToggleCat: (id: ResourceCategoryId) => void;
+  catFilter: Record<string, boolean>;
+  onToggleCat: (cat: string) => void;
   orgSearch: string;
   onOrgSearchChange: (v: string) => void;
   nameSearch: string;
@@ -80,8 +80,8 @@ const ResourceFilters: React.FC<Props> = ({
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 10 }}>
         <LabelBox>구분</LabelBox>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-          {RESOURCE_CATEGORIES.map(c => (
-            <CheckBtn key={c.id} active={catFilter[c.id]} onClick={() => onToggleCat(c.id)}>{c.label}</CheckBtn>
+          {SERVICE_CATEGORY_OPTIONS.map(c => (
+            <CheckBtn key={c} active={catFilter[c]} onClick={() => onToggleCat(c)}>{c}</CheckBtn>
           ))}
         </div>
       </div>

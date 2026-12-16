@@ -3,7 +3,7 @@ import { TitleBar } from '../components/ui/TitleMark';
 import { readData, writeData } from '../lib/storage';
 import { auth } from '../firebase';
 import type { Student } from '../types';
-import { EMPTY_RESOURCE_FORM, RESOURCE_CATEGORIES, SERVICE_CATEGORY_OPTIONS, type ResourceRecord, type ResourceCategoryId } from '../constants/resource';
+import { EMPTY_RESOURCE_FORM, SERVICE_CATEGORY_OPTIONS, serviceCategoriesOf, type ResourceRecord } from '../constants/resource';
 import { computeResourceStats, computeServiceCategoryCounts } from '../lib/resourceStats';
 import { byGradeClsNumName } from '../lib/sortOrder';
 import { loadWelfareServiceItems, groupByCategory } from '../lib/welfareServiceItems';
@@ -31,8 +31,8 @@ const ResourceLinkagePage: React.FC = () => {
   const [modalState, setModalState] = useState<{ record: ResourceRecord; isNew: boolean } | null>(null);
 
   const [periodRange, setPeriodRange] = useState('');
-  const [catFilter, setCatFilter] = useState<Record<ResourceCategoryId, boolean>>(
-    () => Object.fromEntries(RESOURCE_CATEGORIES.map(c => [c.id, true])) as Record<ResourceCategoryId, boolean>,
+  const [catFilter, setCatFilter] = useState<Record<string, boolean>>(
+    () => Object.fromEntries(SERVICE_CATEGORY_OPTIONS.map(c => [c, true])),
   );
   const [orgSearch, setOrgSearch] = useState('');
   const [nameSearch, setNameSearch] = useState('');
@@ -60,7 +60,7 @@ const ResourceLinkagePage: React.FC = () => {
   const serviceCounts = useMemo(() => computeServiceCategoryCounts(records), [records]);
 
   const filtered = useMemo(() => records.filter(r => {
-    if (!catFilter[r.categoryId]) return false;
+    if (!serviceCategoriesOf(r).some(c => catFilter[c] ?? true)) return false;
     if (orgSearch.trim() && !r.orgName.includes(orgSearch.trim())) return false;
     if (nameSearch.trim() && !r.name.includes(nameSearch.trim())) return false;
     return true;
@@ -95,7 +95,7 @@ const ResourceLinkagePage: React.FC = () => {
     await loadAll();
   };
 
-  const toggleCat = (id: ResourceCategoryId) => setCatFilter(prev => ({ ...prev, [id]: !prev[id] }));
+  const toggleCat = (c: string) => setCatFilter(prev => ({ ...prev, [c]: !prev[c] }));
 
   const startSelectMode  = () => { setSelectedIds(new Set()); setSelectMode(true); };
   const cancelSelectMode = () => { setSelectedIds(new Set()); setSelectMode(false); };
@@ -124,21 +124,17 @@ const ResourceLinkagePage: React.FC = () => {
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
               <tr>
-                <th style={statTh}>금전지원</th><th style={statTh}>물품지원</th><th style={statTh}>대응투자</th>
-                <th style={statTh}>기관연계</th>
+                {SERVICE_CATEGORY_OPTIONS.map(c => <th key={c} style={statTh}>{c}</th>)}
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td style={statTd}>{stat.cash.toLocaleString()}</td>
-                <td style={statTd}>{stat.goods.toLocaleString()}</td>
-                <td style={statTd}>{stat.invest.toLocaleString()}</td>
-                <td style={statTd}>{stat.networkCount}건</td>
+                {SERVICE_CATEGORY_OPTIONS.map(c => <td key={c} style={statTd}>{stat.amountByCat[c].toLocaleString()}</td>)}
               </tr>
               <tr>
                 <td style={{ ...statTd, fontWeight: 500, background: 'var(--surface-2)' }}>총 합계</td>
                 <td style={statTd} colSpan={2}>{stat.grandTotal.toLocaleString()} 원</td>
-                <td style={{ ...statTd, fontWeight: 500 }}>총인원 {stat.totalHeadcount}명</td>
+                <td style={{ ...statTd, fontWeight: 500 }} colSpan={2}>총인원 {stat.totalHeadcount}명</td>
               </tr>
             </tbody>
           </table>
