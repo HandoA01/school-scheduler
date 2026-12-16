@@ -249,9 +249,10 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
                 <div style={{ display: 'flex', gap: v(28, 18), flexShrink: 0 }}>
                   {([['전체학생', stat.total, stat.남일반 + stat.남우선, stat.여일반 + stat.여우선], ['저소득학생', stat.계, stat.남우선, stat.여우선]] as const).map(([k, n, m, f]) => (
                     <div key={k} style={{ textAlign: 'center' }}>
+                      {/* 이름은 도넛 위, 남·여 인원은 아래 */}
+                      <div style={{ fontSize: v(11, 10), fontWeight: 600, color: MUTED, marginBottom: 4 }}>{k}</div>
                       <Donut parts={[[m, MALE], [f, 'var(--gender-female)']]} total={stat.total} track={blue.line} size={62}>{n}명</Donut>
-                      <div style={{ fontSize: v(11, 10), fontWeight: 600, color: MUTED, marginTop: 4 }}>{k}</div>
-                      <div style={{ fontSize: 9, color: MUTED, whiteSpace: 'nowrap' }}><span style={{ color: plain ? INK : MALE }}>남 <b>{m}</b>명</span> · <span style={{ color: plain ? INK : 'var(--gender-female)' }}>여 <b>{f}</b>명</span></div>
+                      <div style={{ marginTop: 4, fontSize: 9, color: MUTED, whiteSpace: 'nowrap' }}><span style={{ color: plain ? INK : MALE }}>남 <b>{m}</b>명</span> · <span style={{ color: plain ? INK : 'var(--gender-female)' }}>여 <b>{f}</b>명</span></div>
                     </div>
                   ))}
                 </div>
