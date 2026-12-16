@@ -402,7 +402,7 @@ const CouncilPage: React.FC = () => {
         </div>
 
         {/* 폼 + 참여자 영역 (컬러 모드만) */}
-        {isBright && <div data-tour="council-form" style={{ flex: 2, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
+        {isBright && <div data-tour="council-form" style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
           {/* 외부 컨테이너: 폼 + 참여자 */}
           <div style={{ display: 'flex', border: '1.5px solid var(--border)', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', flex: 1 }}>
             <CouncilFormCard
