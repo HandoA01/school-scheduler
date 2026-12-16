@@ -5,7 +5,7 @@ import { MANAGE_TYPE_OPTIONS } from '../constants/student';
 import type { CounselingRecord, HomeVisitRecord, CaseConferenceRecord, DateRange, Student } from '../types';
 import { isWelfare, getComputedStatus } from '../constants/program';
 import type { CouncilRecord, ProgramRecord } from '../constants/program';
-import { RESOURCE_CATEGORIES, type ResourceRecord } from '../constants/resource';
+import { SERVICE_CATEGORY_OPTIONS, mainCategoryOf, type ResourceRecord } from '../constants/resource';
 
 // 월/연말 실적표의 칸을 상담일지·가정방문·사례회의·협의회·자원연계·프로그램 기록에서 자동으로 채운다.
 // 기록의 날짜는 "YYYY.MM.DD"(날짜 선택기) 또는 "YYYY-MM-DD"라서 yyyymmdd 숫자로 바꿔 비교한다.
@@ -100,8 +100,8 @@ export const EMPTY_REPORT = (): ReportData => ({
 
 const mine = <T extends { userId?: string }>(all: T[], uid: string) => all.filter(r => r.userId === uid || r.userId === '');
 const moneyMan = (s: string | undefined) => (parseFloat((s ?? '').replace(/[^\d.]/g, '')) || 0) / 10000;
-// 자원연계 건수: 한 사업에 여러 명이 선정돼도 1건. 기관·내용·신청일이 같으면 같은 사업으로 본다
-const resKey = (r: ResourceRecord) => [r.orgName, r.content, r.appliedDate].map(t => (t ?? '').trim()).join('|');
+// 자원연계 건수: 한 사업에 여러 명이 선정돼도 1건. 사업명(연계 내용)이 같으면 같은 사업으로 본다 (사업명이 없는 예전 기록은 각각 1건)
+const resKey = (r: ResourceRecord) => (r.content ?? '').trim() || r.id;
 const resCount = (rs: ResourceRecord[]) => new Set(rs.map(resKey)).size;
 // 선정·심사중·탈락 모두 건수·학생 수에 들어가고, 탈락은 금액만 뺀다
 const resMan = (r: ResourceRecord) => (r.linked === '탈락' ? 0 : moneyMan(r.amount));
@@ -225,7 +225,7 @@ function monthlyDetail(from: number, to: number, totalFrom: number, monthKeys: S
 
   // 자원연계: 같은 사업은 1건, 같은 기관·내용은 한 줄로 묶어 학생 수를 센다
   const res = d.resources.filter(x => inP(x.appliedDate));
-  out.resource.byCat = RESOURCE_CATEGORIES.map(c => [c.label, resCount(res.filter(x => x.categoryId === c.id))] as [string, number]).filter(([, n]) => n > 0);
+  out.resource.byCat = SERVICE_CATEGORY_OPTIONS.map(c => [c, resCount(res.filter(x => mainCategoryOf(x) === c))] as [string, number]).filter(([, n]) => n > 0);
   out.resource.won = Math.round(res.reduce((s, x) => s + resMan(x), 0) * 10000);
   const items = new Map<string, Set<string>>();
   res.forEach(x => {

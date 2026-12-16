@@ -394,30 +394,37 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
                 </tbody>
               </table>
             </Card>
-            <Card bare>
-              <div style={{ ...(plain ? cardTitle('') : { fontSize: v(14, 13), fontWeight: 800, color: orange.main }), marginBottom: v(10, 6) }}>예산사용 현황</div>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: v(10, 8) }}>
-                <Donut parts={[[d.budget.spent, plain ? THEMES.blue.main : orange.main]]} total={d.budget.total} track={plain ? THEMES.blue.line : orange.line} size={v(100, 64)}>{pct(d.budget.spent, d.budget.total)}%</Donut>
-                <div style={{ display: 'grid', gap: 6, fontSize: txt }}>
-                  <div><b>전체 예산</b><br />{won(d.budget.total)}</div>
-                  <div><b>예산 잔액</b><br />{won(d.budget.total - d.budget.spent)}</div>
-                </div>
+            {/* 프로그램 운영현황(개수) → 우선지원학생 참여율 → 예산사용 현황 순. 개수가 더 중요해 위로.
+                옆 프로그램 표가 길어지면 세 묶음 사이 간격이 벌어지고(space-between), 짧으면 최소 간격(gap)을 지킨다 */}
+            <Card bare style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: v(18, 12) }}>
+              <div>
+              <div style={{ ...(plain ? cardTitle('') : { fontSize: v(14, 13), fontWeight: 800, color: orange.main }), marginBottom: v(8, 5) }}>프로그램 운영현황</div>
+              <div style={{ display: 'grid', gap: plain ? 0 : 5, ...(plain && { border: `1px solid ${C_BORDER}` }) }}>
+                {([['총 개수', d.programs.length], ['진행중', d.programs.filter(p => p.status === '진행중').length], ['종료', d.programs.filter(p => p.status === '종료').length]] as const).map(([k, n], i) => (
+                  <div key={k} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: txt,
+                    ...(plain ? { borderTop: i ? `1px solid ${C_BORDER}` : 'none' } : { background: orange.soft, borderRadius: 'var(--r-6)', padding: '3px 10px' }) }}>
+                    <span style={plain ? { fontWeight: 600, background: C_HEADER, borderRight: `1px solid ${C_BORDER}`, padding: '3px 10px', minWidth: '45%' } : { color: MUTED }}>{k}</span>
+                    <b style={{ fontSize: plain ? txt : 13, fontWeight: plain ? 400 : 800, padding: plain ? '3px 10px' : 0 }}>{n}개</b>
+                  </div>
+                ))}
+              </div>
               </div>
               {/* 우선지원학생 참여율: 가로 막대 */}
-              <div style={{ fontSize: txt, marginTop: v(29, 19) }}>
+              <div style={{ fontSize: txt }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}><b style={{ color: orange.main }}>우선지원학생 참여율</b><b>{d.welfareRate === null ? '—' : `${d.welfareRate}%`}</b></div>
                 <div style={{ height: 8, marginTop: 4, background: plain ? THEMES.blue.line : orange.soft, borderRadius: plain ? 'var(--r-3)' : 'var(--r-6)', overflow: 'hidden' }}>
                   <div style={{ width: `${Math.min(100, d.welfareRate ?? 0)}%`, height: '100%', background: plain ? THEMES.blue.main : orange.main }} />
                 </div>
               </div>
-              {/* 프로그램 개수: 총·진행중·종료 */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: plain ? 0 : 6, marginTop: v(29, 19), ...(plain && { border: `1px solid ${C_BORDER}`, overflow: 'hidden' }) }}>
-                {([['총 개수', d.programs.length], ['진행중', d.programs.filter(p => p.status === '진행중').length], ['종료', d.programs.filter(p => p.status === '종료').length]] as const).map(([k, n]) => (
-                  <div key={k} style={plain ? { textAlign: 'center', borderLeft: k === '총 개수' ? 'none' : `1px solid ${C_BORDER}` } : { textAlign: 'center', background: orange.soft, borderRadius: 'var(--r-6)', padding: '4px 0' }}>
-                    <div style={plain ? { fontSize: 10, fontWeight: 600, background: C_HEADER, borderBottom: `1px solid ${C_BORDER}`, padding: '2px 0' } : { fontSize: 10, color: MUTED }}>{k}</div>
-                    <div style={plain ? { fontSize: 10, padding: '3px 0' } : { fontSize: 13, fontWeight: 800 }}>{n}개</div>
-                  </div>
-                ))}
+              <div>
+              <div style={{ ...(plain ? cardTitle('') : { fontSize: v(14, 13), fontWeight: 800, color: orange.main }), marginBottom: v(8, 5) }}>예산사용 현황</div>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: v(10, 8) }}>
+                <Donut parts={[[d.budget.spent, plain ? THEMES.blue.main : orange.main]]} total={d.budget.total} track={plain ? THEMES.blue.line : orange.line} size={v(84, 60)}>{pct(d.budget.spent, d.budget.total)}%</Donut>
+                <div style={{ display: 'grid', gap: 6, fontSize: txt }}>
+                  <div><b>전체 예산</b><br />{won(d.budget.total)}</div>
+                  <div><b>예산 잔액</b><br />{won(d.budget.total - d.budget.spent)}</div>
+                </div>
+              </div>
               </div>
             </Card>
           </div>
