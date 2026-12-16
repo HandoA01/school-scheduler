@@ -184,15 +184,15 @@ export const getComputedStatus = (operationPeriod: string): ProgramStatus => {
   return '진행중';
 };
 
-// 운영기간 종료월이 지나면(달이 바뀌면) 목록에서 숨김 — 종료 당월까지는 계속 노출
+// 지난 학년도에 끝난 프로그램만 목록에서 숨김. 이번 학년도(3월~다음 해 2월) 안에 끝난 것은 출석·실적 정리 때문에 계속 노출
+// (예전엔 종료월이 지나면 바로 숨겨서, 11월에 끝난 프로그램이 12월에 프로그램 상세 목록에서 사라졌다)
 export const isExpiredFromList = (operationPeriod: string): boolean => {
   const parts = (operationPeriod || '').split('~').map(s => s.trim());
   const end = parseOperationDate(parts[1] || parts[0] || '');
   if (!end) return false;
   const now = new Date();
-  const endYM = end.getFullYear() * 12 + end.getMonth();
-  const nowYM = now.getFullYear() * 12 + now.getMonth();
-  return nowYM > endYM;
+  const schoolYearStart = new Date(now.getMonth() >= 2 ? now.getFullYear() : now.getFullYear() - 1, 2, 1);
+  return end < schoolYearStart;
 };
 
 // 대상(법정/중위60 이하 + 학교장 추천) vs 일반(잠재적 등 비법정) — 학생자격 체크박스 기준
