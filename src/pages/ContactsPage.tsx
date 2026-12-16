@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Plus, Trash2, Building2, Search, Star, Users, History } from 'lucide-react';
+import { Plus, Trash2, Building2, Search, Star, Users, History, ChevronUp, ChevronDown } from 'lucide-react';
 import PageTitle from '../components/ui/PageTitle';
 import ActionButton from '../components/ui/ActionButton';
 import Modal from '../components/ui/Modal';
@@ -48,7 +48,7 @@ interface PersonalInstitution {
 
 interface InstitutionContact {
   id: string; userId: string; institutionId: string;
-  name: string; role: string; phone: string;
+  name: string; role: string; phone: string; directPhone?: string;
   email?: string; note?: string; createdAt: string;
 }
 
@@ -82,7 +82,7 @@ const PAGE_SIZE = 15;
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
 const EMPTY_INST    = () => ({ name: '', type: '사회복지관', sido: '', sigungu: '', address: '', phone: '', homepage: '', representative: '', note: '' });
-const EMPTY_CONTACT = () => ({ name: '', role: '', phone: '', email: '', note: '' });
+const EMPTY_CONTACT = () => ({ name: '', role: '', phone: '', directPhone: '', email: '', note: '' });
 
 // 입력칸은 공용 모양 그대로
 const inp = fieldInput;
@@ -118,6 +118,7 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
   const [sigunguFilter, setSigunguFilter] = useState('');
 
   // modals
+  const [favOnly, setFavOnly]                   = useState(false);
   const [addInstOpen, setAddInstOpen]           = useState(false);
   const [newInst, setNewInst]                   = useState(EMPTY_INST());
   const [addContactOpen, setAddContactOpen]     = useState(false);
@@ -169,6 +170,7 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
 
   const filtered = useMemo(() => {
     const result = allInstitutions.filter(i => {
+      if (favOnly && !favorites.has(i.id)) return false;
       if (typeFilter && i.type !== typeFilter) return false;
       if (sidoFilter && i.sido !== sidoFilter) return false;
       if (sigunguFilter && i.sigungu !== sigunguFilter) return false;
@@ -180,7 +182,7 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
       return score(b) - score(a);
     });
     return result;
-  }, [allInstitutions, typeFilter, sidoFilter, sigunguFilter, appliedQ, profile.region, favoritesForSort]);
+  }, [allInstitutions, typeFilter, sidoFilter, sigunguFilter, appliedQ, profile.region, favoritesForSort, favOnly, favorites]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const pageItems  = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -257,6 +259,7 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
     const rec: InstitutionContact = {
       id: String(Date.now()), userId: uid, institutionId: selected.id,
       name: newContact.name.trim(), role: newContact.role, phone: newContact.phone,
+      directPhone: newContact.directPhone || undefined,
       email: newContact.email || undefined, note: newContact.note || undefined,
       createdAt: new Date().toISOString(),
     };
@@ -275,16 +278,30 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
     setDeleteContactId(null);
   };
 
+  const handleMoveContact = async (id: string, dir: 'up' | 'down') => {
+    if (!selected) return;
+    const sel = contacts.filter(c => c.institutionId === selected.id);
+    const idx = sel.findIndex(c => c.id === id);
+    const swapIdx = dir === 'up' ? idx - 1 : idx + 1;
+    if (swapIdx < 0 || swapIdx >= sel.length) return;
+    [sel[idx], sel[swapIdx]] = [sel[swapIdx], sel[idx]];
+    const next = [...contacts.filter(c => c.institutionId !== selected.id), ...sel];
+    setContacts(next);
+    const others = (await readData<InstitutionContact>('institutionContacts.json')).filter(c => c.userId !== uid);
+    await writeData('institutionContacts.json', [...others, ...next]);
+  };
+
   // 담당자 입력칸·모달은 두 모드가 같이 쓴다
   const contactForm = (
                 <div style={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 'var(--r-8)', padding: '12px 14px', marginBottom: 12 }}>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, marginBottom: 8 }}>
                     {([
-                      { label: '이름 *', key: 'name',  placeholder: '홍길동' },
-                      { label: '직책/업무', key: 'role', placeholder: '센터장' },
-                      { label: '연락처',  key: 'phone', placeholder: '010-0000-0000' },
-                      { label: '이메일',  key: 'email', placeholder: 'example@email.com' },
-                      { label: '비고',    key: 'note',  placeholder: '주요 업무 등' },
+                      { label: '이름 *',   key: 'name',        placeholder: '홍길동' },
+                      { label: '직책/업무', key: 'role',        placeholder: '센터장' },
+                      { label: '연락처',   key: 'phone',        placeholder: '010-0000-0000' },
+                      { label: '직통번호', key: 'directPhone',  placeholder: '010-0000-0000' },
+                      { label: '이메일',   key: 'email',        placeholder: 'example@email.com' },
+                      { label: '비고',     key: 'note',         placeholder: '주요 업무 등' },
                     ] as const).map(({ label, key, placeholder }) => (
                       <div key={key}>
                         <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 3 }}>{label}</div>
@@ -372,7 +389,21 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
 
         <ListDetail
           list={<>
-            <ListCount n={filtered.length} unit="곳" />
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
+              <ListCount n={filtered.length} unit="곳" />
+              <div style={{ display: 'flex', gap: 4 }}>
+                {([{ label: '전체', fav: false }, { label: '즐겨찾기', fav: true }] as const).map(tab => (
+                  <button key={tab.label} onClick={() => { setFavOnly(tab.fav); setPage(1); setSelectedId(null); }}
+                    style={{ fontSize: 11, fontWeight: 600, padding: '3px 10px', borderRadius: 12, cursor: 'pointer',
+                      border: `1px solid ${favOnly === tab.fav ? 'var(--primary)' : 'var(--border)'}`,
+                      background: favOnly === tab.fav ? 'var(--primary)' : 'transparent',
+                      color: favOnly === tab.fav ? 'var(--on-primary)' : 'var(--text-muted)',
+                      display: 'flex', alignItems: 'center', gap: 3 }}>
+                    {tab.fav && <Star size={10} fill={favOnly ? 'currentColor' : 'none'} />}{tab.label}
+                  </button>
+                ))}
+              </div>
+            </div>
             <Table>
               <thead><tr>{['', '기관명', '유형', '지역', '연락처'].map((h, k) => <Th key={k} style={k === 0 ? { width: 28 } : undefined}>{h}</Th>)}</tr></thead>
               <tbody>
@@ -416,10 +447,21 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
               {addContactOpen && contactForm}
               {selectedContacts.length === 0 ? <Muted>등록된 담당자가 없습니다.</Muted> : (
                 <Table>
-                  <thead><tr>{['이름', '직책/업무', '연락처', '이메일', '비고', ''].map((h, k) => <Th key={k}>{h}</Th>)}</tr></thead>
-                  <tbody>{selectedContacts.map(c => (
+                  <thead><tr>{['', '이름', '직책/업무', '연락처', '이메일', '비고', ''].map((h, k) => <Th key={k}>{h}</Th>)}</tr></thead>
+                  <tbody>{selectedContacts.map((c, i) => (
                     <Tr key={c.id}>
-                      <Td><b>{c.name}</b></Td><Td>{c.role || '-'}</Td><Td>{c.phone || '-'}</Td><Td>{c.email || '-'}</Td>
+                      <Td style={{ width: 28, padding: '2px 4px' }}>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                          <button disabled={i === 0} title="위로" style={{ background: 'none', border: 'none', cursor: i === 0 ? 'default' : 'pointer', color: i === 0 ? 'var(--border)' : 'var(--text-muted)', padding: 0, lineHeight: 1 }} onClick={() => handleMoveContact(c.id, 'up')}><ChevronUp size={12} /></button>
+                          <button disabled={i === selectedContacts.length - 1} title="아래로" style={{ background: 'none', border: 'none', cursor: i === selectedContacts.length - 1 ? 'default' : 'pointer', color: i === selectedContacts.length - 1 ? 'var(--border)' : 'var(--text-muted)', padding: 0, lineHeight: 1 }} onClick={() => handleMoveContact(c.id, 'down')}><ChevronDown size={12} /></button>
+                        </div>
+                      </Td>
+                      <Td><b>{c.name}</b></Td><Td>{c.role || '-'}</Td>
+                      <Td>
+                        <div>{c.phone || '-'}</div>
+                        {c.directPhone && <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 1 }}>{c.directPhone}</div>}
+                      </Td>
+                      <Td>{c.email || '-'}</Td>
                       <Td style={{ textAlign: 'left' }}>{c.note || '-'}</Td>
                       <Td style={{ width: 28 }}><button title="삭제" style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: 0 }} onClick={() => setDeleteContactId(c.id)}><Trash2 size={13} /></button></Td>
                     </Tr>
@@ -490,7 +532,19 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
 
       <div style={{ display: 'flex', gap: 'var(--sp-16)', alignItems: 'flex-start' }}>
         <div style={{ flex: '1.2 1 0', minWidth: 0 }}>
-          <SectionCard title="기관 목록" action={<div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-10)' }}><KeyHint /><span style={{ fontSize: 'var(--fs-10)', color: 'var(--text-muted)' }}>총 {filtered.length.toLocaleString()}곳</span></div>}>
+          <SectionCard title="기관 목록" action={<div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-10)' }}>
+              <KeyHint /><span style={{ fontSize: 'var(--fs-10)', color: 'var(--text-muted)' }}>총 {filtered.length.toLocaleString()}곳</span>
+              {([{ label: '전체', fav: false }, { label: '즐겨찾기', fav: true }] as const).map(tab => (
+                <button key={tab.label} onClick={() => { setFavOnly(tab.fav); setPage(1); setSelectedId(null); }}
+                  style={{ fontSize: 11, fontWeight: 600, padding: '3px 10px', borderRadius: 12, cursor: 'pointer',
+                    border: `1px solid ${favOnly === tab.fav ? 'var(--primary)' : 'var(--border)'}`,
+                    background: favOnly === tab.fav ? 'var(--primary)' : 'transparent',
+                    color: favOnly === tab.fav ? 'var(--on-primary)' : 'var(--text-muted)',
+                    display: 'flex', alignItems: 'center', gap: 3 }}>
+                  {tab.fav && <Star size={10} fill={favOnly ? 'currentColor' : 'none'} />}{tab.label}
+                </button>
+              ))}
+            </div>}>
             <Table>
               <thead><tr>{['', '번호', '기관명', '기관유형', '지역', '연락처'].map((h, k) => <Th key={k} style={k === 0 ? { width: 28 } : undefined}>{h}</Th>)}</tr></thead>
               <tbody>
@@ -538,10 +592,21 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
               {addContactOpen && contactForm}
               {selectedContacts.length === 0 ? emptyText('등록된 담당자가 없습니다') : (
                 <Table>
-                  <thead><tr>{['이름', '직책/업무', '연락처', '이메일', '비고', ''].map((h, k) => <Th key={k}>{h}</Th>)}</tr></thead>
-                  <tbody>{selectedContacts.map(c => (
+                  <thead><tr>{['', '이름', '직책/업무', '연락처', '이메일', '비고', ''].map((h, k) => <Th key={k}>{h}</Th>)}</tr></thead>
+                  <tbody>{selectedContacts.map((c, i) => (
                     <Tr key={c.id}>
-                      <Td><b>{c.name}</b></Td><Td>{c.role || '—'}</Td><Td>{c.phone || '—'}</Td><Td>{c.email || '—'}</Td>
+                      <Td style={{ width: 28, padding: '2px 4px' }}>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                          <button disabled={i === 0} title="위로" style={{ background: 'none', border: 'none', cursor: i === 0 ? 'default' : 'pointer', color: i === 0 ? 'var(--border)' : 'var(--text-muted)', padding: 0, lineHeight: 1 }} onClick={() => handleMoveContact(c.id, 'up')}><ChevronUp size={12} /></button>
+                          <button disabled={i === selectedContacts.length - 1} title="아래로" style={{ background: 'none', border: 'none', cursor: i === selectedContacts.length - 1 ? 'default' : 'pointer', color: i === selectedContacts.length - 1 ? 'var(--border)' : 'var(--text-muted)', padding: 0, lineHeight: 1 }} onClick={() => handleMoveContact(c.id, 'down')}><ChevronDown size={12} /></button>
+                        </div>
+                      </Td>
+                      <Td><b>{c.name}</b></Td><Td>{c.role || '—'}</Td>
+                      <Td>
+                        <div>{c.phone || '—'}</div>
+                        {c.directPhone && <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 1 }}>{c.directPhone}</div>}
+                      </Td>
+                      <Td>{c.email || '—'}</Td>
                       <Td style={{ textAlign: 'left' }}>{c.note || '—'}</Td>
                       <Td style={{ width: 28 }}><button title="삭제" style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: 0 }} onClick={() => setDeleteContactId(c.id)}><Trash2 size={13} /></button></Td>
                     </Tr>
