@@ -103,6 +103,8 @@ const moneyMan = (s: string | undefined) => (parseFloat((s ?? '').replace(/[^\d.
 // 자원연계 건수: 한 사업에 여러 명이 선정돼도 1건. 기관·내용·신청일이 같으면 같은 사업으로 본다
 const resKey = (r: ResourceRecord) => [r.orgName, r.content, r.appliedDate].map(t => (t ?? '').trim()).join('|');
 const resCount = (rs: ResourceRecord[]) => new Set(rs.map(resKey)).size;
+// 선정·심사중·탈락 모두 건수·학생 수에 들어가고, 탈락은 금액만 뺀다
+const resMan = (r: ResourceRecord) => (r.linked === '탈락' ? 0 : moneyMan(r.amount));
 
 function countPeriod(from: number, to: number, d: {
   counseling: CounselingRecord[]; visits: HomeVisitRecord[]; confs: CaseConferenceRecord[];
@@ -124,7 +126,7 @@ function countPeriod(from: number, to: number, d: {
   const res = d.resources.filter(r => inP(r.appliedDate));
   out.자원연계건 = resCount(res);
   out.자원연계명 = new Set(res.map(r => r.studentId || r.name)).size;
-  out.자원연계만원 = Math.round(res.reduce((s, r) => s + moneyMan(r.amount), 0) * 10) / 10;
+  out.자원연계만원 = Math.round(res.reduce((s, r) => s + resMan(r), 0) * 10) / 10;
   return out;
 }
 
@@ -224,7 +226,7 @@ function monthlyDetail(from: number, to: number, totalFrom: number, monthKeys: S
   // 자원연계: 같은 사업은 1건, 같은 기관·내용은 한 줄로 묶어 학생 수를 센다
   const res = d.resources.filter(x => inP(x.appliedDate));
   out.resource.byCat = RESOURCE_CATEGORIES.map(c => [c.label, resCount(res.filter(x => x.categoryId === c.id))] as [string, number]).filter(([, n]) => n > 0);
-  out.resource.won = Math.round(res.reduce((s, x) => s + moneyMan(x.amount), 0) * 10000);
+  out.resource.won = Math.round(res.reduce((s, x) => s + resMan(x), 0) * 10000);
   const items = new Map<string, Set<string>>();
   res.forEach(x => {
     const key = [x.orgName, x.content].map(t => (t ?? '').trim()).filter(Boolean).join(' ');
