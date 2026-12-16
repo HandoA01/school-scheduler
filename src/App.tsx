@@ -21,6 +21,7 @@ import CaseConferencePage from './pages/CaseConferencePage';
 import RegionResourcePage from "./pages/RegionResourcePage";
 import ContactsPage from "./pages/ContactsPage";
 import WelfareServiceStatusPage from "./pages/WelfareServiceStatusPage";
+import StudentParticipationPage from "./pages/StudentParticipationPage";
 import { useScheduleStore } from "./store/scheduleStore";
 import { useNavGuard, isNavBlocked } from "./store/navGuardStore";
 import ConfirmDialog from "./components/ui/ConfirmDialog";
@@ -36,7 +37,6 @@ import type { UserProfile } from "./types";
 
 const placeholderPages: Record<string, string> = {
   'students-focus':       '집중지원 학생',
-  'program-participation':'학생별 참여현황',
   'program-budget':       '예산관리',
   'professional-training':'연수·워크샵',
   'duty-personal':        '개별 복무',
@@ -166,6 +166,8 @@ function App() {
       case 'program-detail':
         // 닫으면 컬러 모드처럼 사업 총괄표 메뉴로 넘어간다
         return <ProgramManagePage key="program-detail" initialView="detail" onExitDetail={() => navigate('program-manage')} />;
+      case 'program-participation':
+        return <StudentParticipationPage />;
 
       // 어드민
       case 'admin':
