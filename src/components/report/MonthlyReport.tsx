@@ -316,7 +316,13 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
               <div style={{ fontSize: plain ? 9 : 10, marginBottom: 6, color: plain ? INK : 'var(--cat-program-fg)' }}>
                 {d.resource.byCat.length ? d.resource.byCat.map(([k, n]) => `${k} ${n}건`).join(' / ') : '연계 실적 없음'}
               </div>
-              <Bullets items={d.resource.items} fontSize={plain ? 8 : 9} />
+              {d.resource.items.length ? (
+                <ul style={{ margin: 0, paddingLeft: 14, fontSize: plain ? 9 : 10, lineHeight: 1.6, textAlign: 'left' }}>
+                  {d.resource.items.map((x, i) => (
+                    <li key={i}>{x.label}{x.wonStr && <span style={{ fontSize: plain ? 7.5 : 8.5, color: MUTED }}> {x.wonStr}</span>}</li>
+                  ))}
+                </ul>
+              ) : <>—</>}
             </Card>
           </div>
         </Section>
