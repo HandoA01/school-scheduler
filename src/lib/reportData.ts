@@ -58,7 +58,7 @@ export interface MonthlyDetail {
   totalCouncils: Record<(typeof COUNCIL_MAJORS)[number], number>;  // 학년도 누계 대분류별 횟수
   trainings: { count: number; topics: string[]; contents: string[]; places: string[] };
   conferences: string[];   // "통합 사례회의 (1학년 김**)"
-  resource: { byCat: [string, number][]; won: number; items: string[] };
+  resource: { byCat: [string, number][]; won: number; items: { label: string; wonStr: string }[] };
   programs: ProgramRun[];
   budget: { total: number; spent: number };
   programCount: { all: number; running: number; done: number };
@@ -242,10 +242,10 @@ function monthlyDetail(from: number, to: number, totalFrom: number, monthKeys: S
     cur.won += resMan(x) * 10000;
     items.set(key, cur);
   });
-  out.resource.items = [...items].map(([k, { students, won }]) => {
-    const wonStr = won > 0 ? ` (${Math.round(won).toLocaleString()}원)` : '';
-    return `${k} ${students.size}명${wonStr}`;
-  });
+  out.resource.items = [...items].map(([k, { students, won }]) => ({
+    label: `${k} ${students.size}명`,
+    wonStr: won > 0 ? `(${Math.round(won).toLocaleString()}원)` : '',
+  }));
 
   // 프로그램: 그 학년도 프로그램 전부(상태 포함). 출석부에 기간 안의 회기 날짜가 입력돼 있으면 "진행한" 회기로 센다
   const schoolYear = r.startMonth >= 3 ? r.startYear : r.startYear - 1;
