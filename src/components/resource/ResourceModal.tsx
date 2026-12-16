@@ -162,14 +162,14 @@ const ResourceModal: React.FC<Props> = ({ record, isNew, students, serviceGroups
               <label style={reqS}>* 신청일</label>
               <CalendarPicker singleDate value={form.appliedDate} onChange={v => set('appliedDate', v)} style={iS} />
             </div>
-            <div style={{ border: '1px solid var(--border)', borderRadius: 10, padding: '10px 14px' }}>
+            <div style={{ border: '1px solid var(--border)', borderRadius: 'var(--r-10)', padding: '10px 14px' }}>
               <label style={lS}>연계 여부</label>
               <div style={{ display: 'flex', gap: 6 }}>
                 {LINK_STATUS_OPTIONS.map(opt => {
                   const active = form.linked === opt;
                   return (
                     <button key={opt} onClick={() => set('linked', opt as LinkStatus)}
-                      style={{ padding: '5px 10px', borderRadius: 14, fontSize: 10, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', border: `1.5px solid ${active ? 'var(--program)' : 'var(--border)'}`, background: active ? '#e7edff' : 'var(--surface)', color: active ? 'var(--program)' : 'var(--text-light)' }}>
+                      style={{ padding: '5px 10px', borderRadius: 'var(--r-14)', fontSize: 10, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', border: `1.5px solid ${active ? 'var(--program)' : 'var(--border)'}`, background: active ? 'var(--program-tint)' : 'var(--surface)', color: active ? 'var(--program)' : 'var(--text-light)' }}>
                       {opt}
                     </button>
                   );
