@@ -280,20 +280,35 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
     setDeleteContactId(null);
   };
 
-  const [dragContactId, setDragContactId] = useState<string | null>(null);
+  const [dragContactId, setDragContactId]       = useState<string | null>(null);
+  const [focusedContactId, setFocusedContactId] = useState<string | null>(null);
 
-  const handleContactDrop = async (targetId: string) => {
-    if (!selected || !dragContactId || dragContactId === targetId) return;
+  const reorderContacts = async (fromId: string, toId: string) => {
+    if (!selected || fromId === toId) return;
     const sel = contacts.filter(c => c.institutionId === selected.id);
-    const from = sel.findIndex(c => c.id === dragContactId);
-    const to   = sel.findIndex(c => c.id === targetId);
+    const from = sel.findIndex(c => c.id === fromId);
+    const to   = sel.findIndex(c => c.id === toId);
     if (from < 0 || to < 0) return;
     sel.splice(to, 0, sel.splice(from, 1)[0]);
     const next = [...contacts.filter(c => c.institutionId !== selected.id), ...sel];
     setContacts(next);
-    setDragContactId(null);
     const others = (await readData<InstitutionContact>('institutionContacts.json')).filter(c => c.userId !== uid);
     await writeData('institutionContacts.json', [...others, ...next]);
+  };
+
+  const handleContactDrop = (targetId: string) => {
+    if (!dragContactId) return;
+    reorderContacts(dragContactId, targetId);
+    setDragContactId(null);
+  };
+
+  const handleContactKeyDown = (e: React.KeyboardEvent, c: InstitutionContact) => {
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    const sel = contacts.filter(x => x.institutionId === selected?.id);
+    const idx = sel.findIndex(x => x.id === c.id);
+    if (e.key === 'ArrowUp'   && idx > 0)              reorderContacts(c.id, sel[idx - 1].id);
+    if (e.key === 'ArrowDown' && idx < sel.length - 1) reorderContacts(c.id, sel[idx + 1].id);
   };
 
   // 담당자 입력칸·모달은 두 모드가 같이 쓴다
@@ -456,12 +471,14 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
                 <Table>
                   <thead><tr>{['이름', '직책/업무', '연락처', '이메일', '비고', ''].map((h, k) => <Th key={k}>{h}</Th>)}</tr></thead>
                   <tbody>{selectedContacts.map(c => (
-                    <Tr key={c.id} draggable
+                    <Tr key={c.id} draggable tabIndex={0}
+                      onClick={() => setFocusedContactId(c.id)}
+                      onKeyDown={e => handleContactKeyDown(e, c)}
                       onDragStart={e => { setDragContactId(c.id); e.dataTransfer.effectAllowed = 'move'; }}
                       onDragEnd={() => setDragContactId(null)}
                       onDragOver={e => e.preventDefault()}
                       onDrop={() => handleContactDrop(c.id)}
-                      style={{ opacity: dragContactId === c.id ? 0.4 : 1, cursor: 'grab' }}>
+                      style={{ opacity: dragContactId === c.id ? 0.4 : 1, cursor: 'grab', outline: focusedContactId === c.id ? '2px solid var(--primary)' : 'none' }}>
                       <Td><b>{c.name}</b></Td><Td>{c.role || '-'}</Td>
                       <Td>
                         <div>{c.phone || '-'}</div>
@@ -600,12 +617,14 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
                 <Table>
                   <thead><tr>{['이름', '직책/업무', '연락처', '이메일', '비고', ''].map((h, k) => <Th key={k}>{h}</Th>)}</tr></thead>
                   <tbody>{selectedContacts.map(c => (
-                    <Tr key={c.id} draggable
+                    <Tr key={c.id} draggable tabIndex={0}
+                      onClick={() => setFocusedContactId(c.id)}
+                      onKeyDown={e => handleContactKeyDown(e, c)}
                       onDragStart={e => { setDragContactId(c.id); e.dataTransfer.effectAllowed = 'move'; }}
                       onDragEnd={() => setDragContactId(null)}
                       onDragOver={e => e.preventDefault()}
                       onDrop={() => handleContactDrop(c.id)}
-                      style={{ opacity: dragContactId === c.id ? 0.4 : 1, cursor: 'grab' }}>
+                      style={{ opacity: dragContactId === c.id ? 0.4 : 1, cursor: 'grab', outline: focusedContactId === c.id ? '2px solid var(--primary)' : 'none' }}>
                       <Td><b>{c.name}</b></Td><Td>{c.role || '—'}</Td>
                       <Td>
                         <div>{c.phone || '—'}</div>
