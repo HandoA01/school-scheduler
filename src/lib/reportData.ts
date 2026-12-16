@@ -233,17 +233,18 @@ function monthlyDetail(from: number, to: number, totalFrom: number, monthKeys: S
   const res = d.resources.filter(x => inP(x.appliedDate));
   out.resource.byCat = SERVICE_CATEGORY_OPTIONS.map(c => [c, resCount(res.filter(x => mainCategoryOf(x) === c))] as [string, number]).filter(([, n]) => n > 0);
   out.resource.won = Math.round(res.reduce((s, x) => s + resMan(x), 0) * 10000);
-  const resGrouped = new Map<string, { day: string; name: string; won: number }>();
+  const resGrouped = new Map<string, { day: string; name: string; won: number; students: Set<string> }>();
   [...res].sort((a, b) => (ymd(a.appliedDate) ?? 0) - (ymd(b.appliedDate) ?? 0)).forEach(x => {
     const dateKey = x.appliedDate.replace(/\./g, '-').slice(0, 10);
     const name = [x.orgName, x.content].map(t => (t ?? '').trim()).filter(Boolean).join(' ') || '—';
     const key = `${dateKey}|${name}`;
-    const cur = resGrouped.get(key) ?? { day: String(Number(dateKey.slice(8, 10) || '0')), name, won: 0 };
+    const cur = resGrouped.get(key) ?? { day: String(Number(dateKey.slice(8, 10) || '0')), name, won: 0, students: new Set<string>() };
     cur.won += resMan(x) * 10000;
+    cur.students.add(x.studentId || x.name);
     resGrouped.set(key, cur);
   });
-  out.resource.items = [...resGrouped.values()].map(({ day, name, won }) => ({
-    label: `${day}일 ${name}`,
+  out.resource.items = [...resGrouped.values()].map(({ day, name, won, students }) => ({
+    label: `${day}일 ${name} ${students.size}명`,
     wonStr: won > 0 ? `(${Math.round(won).toLocaleString()}원)` : '',
   }));
 
