@@ -46,7 +46,7 @@ export interface ReportData {
 
 // ─── 월 실적표(새 디자인) 상세 — 모두 선택한 기간 기준 ─────────────────────────
 export const COUNCIL_MAJORS = ['교내', '교외', '공동'] as const;
-export interface CouncilCard { count: number; middles: [string, number][]; subs: string[]; topics: string[] }
+export interface CouncilCard { count: number; middles: [string, number][]; subs: string[]; topics: string[]; items: { day: string; name: string; topic: string }[] }
 export interface ProgramRun {
   name: string; activity: string; sessions: number;  // 기간 안에 날짜가 입력된 회기 수
   students: number; welfare: number;                  // 기간 안에 한 번이라도 출석한 학생 / 그중 우선지원
@@ -65,7 +65,7 @@ export interface MonthlyDetail {
   welfareRate: number | null;  // 기간 안에 출석한 우선지원 학생 / 재학 우선지원 학생 (%)
 }
 
-const EMPTY_CARD = (): CouncilCard => ({ count: 0, middles: [], subs: [], topics: [] });
+const EMPTY_CARD = (): CouncilCard => ({ count: 0, middles: [], subs: [], topics: [], items: [] });
 const EMPTY_DETAIL = (): MonthlyDetail => ({
   councils: { 교내: EMPTY_CARD(), 교외: EMPTY_CARD(), 공동: EMPTY_CARD() },
   totalCouncils: { 교내: 0, 교외: 0, 공동: 0 },
@@ -211,7 +211,13 @@ function monthlyDetail(from: number, to: number, totalFrom: number, monthKeys: S
     const cs = councils.filter(c => c.majorCategory === major);
     const mids = new Map<string, number>();
     cs.forEach(c => c.minorCategory && mids.set(c.minorCategory, (mids.get(c.minorCategory) ?? 0) + 1));
-    out.councils[major] = { count: cs.length, middles: [...mids], subs: uniq(cs.map(c => c.subCategory)), topics: uniq(cs.map(c => c.topic)) };
+    const sorted = [...cs].sort((a, b) => (ymd(a.date) ?? 0) - (ymd(b.date) ?? 0));
+    const items = sorted.map(c => ({
+      day: String(Number(c.date.replace(/\./g, '-').slice(8, 10) || '0')),
+      name: (c.subCategory || c.minorCategory).trim(),
+      topic: (c.topic || '').trim(),
+    }));
+    out.councils[major] = { count: cs.length, middles: [...mids], subs: uniq(cs.map(c => c.subCategory)), topics: uniq(cs.map(c => c.topic)), items };
     out.totalCouncils[major] = d.councils.filter(c => c.majorCategory === major && inTotal(c.date)).length;
   });
 
@@ -227,12 +233,19 @@ function monthlyDetail(from: number, to: number, totalFrom: number, monthKeys: S
   const res = d.resources.filter(x => inP(x.appliedDate));
   out.resource.byCat = SERVICE_CATEGORY_OPTIONS.map(c => [c, resCount(res.filter(x => mainCategoryOf(x) === c))] as [string, number]).filter(([, n]) => n > 0);
   out.resource.won = Math.round(res.reduce((s, x) => s + resMan(x), 0) * 10000);
-  const items = new Map<string, Set<string>>();
+  const items = new Map<string, { students: Set<string>; won: number }>();
   res.forEach(x => {
     const key = [x.orgName, x.content].map(t => (t ?? '').trim()).filter(Boolean).join(' ');
-    if (key) items.set(key, (items.get(key) ?? new Set()).add(x.studentId || x.name));
+    if (!key) return;
+    const cur = items.get(key) ?? { students: new Set<string>(), won: 0 };
+    cur.students.add(x.studentId || x.name);
+    cur.won += resMan(x) * 10000;
+    items.set(key, cur);
   });
-  out.resource.items = [...items].map(([k, s]) => `${k} ${s.size}명`);
+  out.resource.items = [...items].map(([k, { students, won }]) => {
+    const wonStr = won > 0 ? ` (${Math.round(won).toLocaleString()}원)` : '';
+    return `${k} ${students.size}명${wonStr}`;
+  });
 
   // 프로그램: 그 학년도 프로그램 전부(상태 포함). 출석부에 기간 안의 회기 날짜가 입력돼 있으면 "진행한" 회기로 센다
   const schoolYear = r.startMonth >= 3 ? r.startYear : r.startYear - 1;

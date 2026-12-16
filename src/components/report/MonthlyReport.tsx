@@ -90,10 +90,11 @@ const ProgramName: React.FC<{ name: string }> = ({ name }) => (
   </span>
 );
 
-const Bullets: React.FC<{ items: string[]; max?: number }> = ({ items, max = 4 }) => {
+const Bullets: React.FC<{ items: string[]; max?: number; fontSize?: number }> = ({ items, max = 4, fontSize }) => {
   const plain = usePlain();
+  const fs = fontSize ?? (plain ? 10 : 11);
   return items.length ? (
-    <ul style={{ margin: 0, paddingLeft: 14, fontSize: plain ? 10 : 11, lineHeight: 1.6, textAlign: 'left' }}>
+    <ul style={{ margin: 0, paddingLeft: 14, fontSize: fs, lineHeight: 1.6, textAlign: 'left' }}>
       {items.slice(0, max).map((x, i) => <li key={i}>{x}</li>)}
       {items.length > max && <li style={{ color: MUTED, listStyle: 'none' }}>외 {items.length - max}건</li>}
     </ul>
@@ -258,7 +259,7 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
                 </div>
                 {/* 표 대신 grid: 칸 폭은 글자 폭을 재서 정한다(lowCols). 칸 사이 선은 1px 틈으로 */}
                 <div ref={lowRef} style={{ flex: 1, maxWidth: v(440, undefined), display: 'grid', gridTemplateColumns: lowCols, rowGap: 1, columnGap: plain ? 1 : 0, background: plain ? C_BORDER : LINE, border: `1px solid ${plain ? C_BORDER : LINE}`, borderRadius: plain ? 'initial' : 'var(--r-6)', overflow: 'hidden' }}>
-                  <div style={{ ...head(blue), border: 'none', gridColumn: '1 / -1' }}>저소득가정 학생현황 <span style={{ fontWeight: 400 }}>({pct(stat.계, stat.total)}%)</span></div>
+                  <div style={{ ...head(blue), border: 'none', gridColumn: '1 / -1' }}>저소득가정 학생현황 <span style={{ fontWeight: 400, fontSize: '0.82em' }}>({pct(stat.계, stat.total)}%)</span></div>
                   {/* 구분 이름은 작은 글자로 한 줄에. 제목 옆 괄호는 저소득 비율(저소득 ÷ 전체). 학교장 추천은 저소득 수에 들지 않는 참고용이라 회색 */}
                   {['수급자', '한부모', '차상위', '60% 이하', '학교장'].map((h, i) => <div key={h} style={{ ...head(blue), border: 'none', fontWeight: 600, fontSize: v(10, 9), whiteSpace: 'nowrap', padding: '3px 0', ...(i === 4 && { color: MUTED }) }}><span data-col={i} style={{ display: 'inline-block' }}>{h}</span></div>)}
                   {/* 한부모: 가구자격 한부모 수, 아래 괄호에 전체 한부모급여 수 (학생현황 화면과 반대) */}
@@ -312,10 +313,10 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, marginBottom: v(8, 6) }}>
                 <span style={cardTitle(green.main)}>자원연계 내용</span>
               </div>
-              <div style={{ fontSize: txt, marginBottom: 6, color: plain ? INK : 'var(--cat-program-fg)' }}>
+              <div style={{ fontSize: plain ? 9 : 10, marginBottom: 6, color: plain ? INK : 'var(--cat-program-fg)' }}>
                 {d.resource.byCat.length ? d.resource.byCat.map(([k, n]) => `${k} ${n}건`).join(' / ') : '연계 실적 없음'}
               </div>
-              <Bullets items={d.resource.items} />
+              <Bullets items={d.resource.items} fontSize={plain ? 9 : 10} />
             </Card>
           </div>
         </Section>
@@ -349,22 +350,38 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
                 </tbody>
               </table>
             </Card>
-            <Card>
-              <div style={{ ...cardTitle(purple.main), marginBottom: v(8, 6) }}>회의명</div>
-              <div style={{ fontSize: txt, lineHeight: 1.9 }}>
-                {(['교내', '교외', '공동'] as const).map(major => {
-                  const c = d.councils[major];
-                  if (!c.count) return null;
-                  const names = c.middles.map(([m, n]) => n > 1 ? `${m} ${n}회` : m).join(', ');
-                  return (
-                    <div key={major}>
-                      <span style={{ color: purple.main, fontWeight: 700 }}>({major})</span>{' '}
-                      {names}{c.topics.length > 0 && <span style={{ color: MUTED }}>, {c.topics.slice(0, 2).join(', ')}</span>}
-                    </div>
-                  );
-                })}
-                {!d.councils.교내.count && !d.councils.교외.count && !d.councils.공동.count && '—'}
-              </div>
+            <Card style={{ padding: v('4px 10px 10px', '3px 8px 8px') }}>
+              <div style={{ ...cardTitle(purple.main), marginBottom: v(5, 3) }}>회의명</div>
+              {(() => {
+                const LABELS: Record<string, string> = { 교내: '교내협의회', 교외: '교외협의회', 공동: '공동사업' };
+                const active = (['교내', '교외', '공동'] as const).filter(m => d.councils[m].count > 0);
+                if (!active.length) return <span style={{ fontSize: txt, color: MUTED }}>—</span>;
+                const totalItems = active.reduce((s, m) => s + d.councils[m].items.length, 0);
+                const itemFs = totalItems > 17 ? 7 : totalItems > 13 ? 7.5 : totalItems > 9 ? 8 : totalItems > 5 ? 9 : (plain ? 9 : 10);
+                const groupFs = Math.min(txt, itemFs + 1);
+                return (
+                  <ol style={{ margin: 0, padding: 0, listStyle: 'none' }}>
+                    {active.map((major, idx) => {
+                      const c = d.councils[major];
+                      return (
+                        <li key={major} style={{ marginTop: idx ? v(5, 3) : 0 }}>
+                          <div style={{ fontSize: groupFs, fontWeight: 700, color: plain ? INK : purple.main }}>
+                            {idx + 1}. [{LABELS[major]}] {c.count}건
+                          </div>
+                          <ul style={{ margin: '1px 0 0', padding: 0, listStyle: 'none' }}>
+                            {c.items.map((item, i) => (
+                              <li key={i} style={{ fontSize: itemFs, lineHeight: 1.5, paddingLeft: v(10, 8), position: 'relative' }}>
+                                <span style={{ position: 'absolute', left: 0 }}>•</span>
+                                {item.day}일 {item.name}{item.topic ? `(${item.topic})` : ''}
+                              </li>
+                            ))}
+                          </ul>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                );
+              })()}
             </Card>
           </div>
         </Section>
