@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Select from '../ui/Select';
 import { DEFAULT_STAFF_ROLES, staffForYear } from '../../lib/staffRoster';
 import type { StaffEntry } from '../../types';
@@ -28,6 +28,11 @@ const StaffRosterEditor: React.FC<Props> = ({ roster, onSave, defaultYear, fontS
   const [dirty, setDirty] = useState(false);
   const [dragIdx, setDragIdx] = useState<number | null>(null);
   const [focusedIdx, setFocusedIdx] = useState<number | null>(null);
+  const handleRefs = useRef<(HTMLTableCellElement | null)[]>([]);
+
+  useEffect(() => {
+    if (focusedIdx !== null) handleRefs.current[focusedIdx]?.focus();
+  }, [focusedIdx]);
 
   useEffect(() => {
     const found = staffForYear(roster, year);
@@ -81,7 +86,8 @@ const StaffRosterEditor: React.FC<Props> = ({ roster, onSave, defaultYear, fontS
               onDrop={() => { if (dragIdx !== null) reorder(dragIdx, i); setDragIdx(null); }}
               style={{ opacity: dragIdx === i ? 0.4 : 1 }}>
               {/* 핸들: 이걸 클릭하면 행 선택, ↑↓ 키로 이동 */}
-              <td style={{ ...cellS, textAlign: 'center', cursor: 'grab', color: focusedIdx === i ? 'var(--primary)' : 'var(--text-muted)', userSelect: 'none', width: 20 }}
+              <td ref={el => { handleRefs.current[i] = el; }}
+                style={{ ...cellS, textAlign: 'center', cursor: 'grab', color: focusedIdx === i ? 'var(--primary)' : 'var(--text-muted)', userSelect: 'none', width: 20 }}
                 tabIndex={0}
                 draggable
                 onDragStart={e => { setDragIdx(i); e.dataTransfer.effectAllowed = 'move'; }}
