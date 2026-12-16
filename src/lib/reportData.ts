@@ -237,7 +237,8 @@ function monthlyDetail(from: number, to: number, totalFrom: number, monthKeys: S
   // 프로그램: 그 학년도 프로그램 전부(상태 포함). 출석부에 기간 안의 회기 날짜가 입력돼 있으면 "진행한" 회기로 센다
   const schoolYear = r.startMonth >= 3 ? r.startYear : r.startYear - 1;
   // ponytail: year 필드가 학년도인지 생성 연도인지 섞여 있어 둘 다 받는다. 학년도 필드가 생기면 그걸로 바꾼다.
-  const progs = d.programs.filter(p => p.year === String(schoolYear) || p.year === String(r.startYear));
+  // 4. 프로그램 진행은 '프로그램' 분류만 (사례관리·네트워크·운영지원은 빼고, 예산·참여율·개수도 같은 기준)
+  const progs = d.programs.filter(p => p.categoryId === 'cat-program' && (p.year === String(schoolYear) || p.year === String(r.startYear)));
   const welfareAttended = new Set<string>();
   progs.forEach(p => {
     const att = p.attendance ?? {};
