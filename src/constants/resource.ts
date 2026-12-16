@@ -78,5 +78,5 @@ export const EMPTY_RESOURCE_FORM =(): Omit<ResourceRecord, 'id' | 'userId'> => (
   categoryId: 'cat-network', serviceCategory: '',
   orgName: '', content: '',
   appliedDate: '', announceDate: '', linked: '', linkStart: '', linkEnd: '', amount: '', note: '',
-  countsForPerformance: false,
+  countsForPerformance: true,
 });
