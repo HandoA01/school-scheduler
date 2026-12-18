@@ -153,7 +153,8 @@ const StudentParticipationPage: React.FC = () => {
   );
 
   return (
-    <div style={{ flex: 1, overflowY: 'auto', padding: '24px 28px' }}>
+    // 참여 현황 칸이 화면 아래 끝까지 차고, 학생 줄은 그 안에서만 스크롤 (페이지와 표가 같이 스크롤되지 않게)
+    <div style={{ flex: 1, overflowY: 'auto', padding: '24px 28px', display: 'flex', flexDirection: 'column' }}>
       <PageTitle title="학생별 참여현황" breadcrumb={['사업관리', '학생별 참여현황']} />
 
       {/* 상단: 참여율 + 조건 검색 */}
@@ -179,12 +180,12 @@ const StudentParticipationPage: React.FC = () => {
       </div>
 
       {/* 매트릭스 카드 */}
-      <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 12px)', boxShadow: 'var(--shadow-card, none)' }}>
+      <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 12px)', boxShadow: 'var(--shadow-card, none)', flex: 1, minHeight: 320, display: 'flex', flexDirection: 'column' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '12px 14px' }}>
           <TitleBar>참여 현황</TitleBar>
         </div>
 
-        <div style={{ padding: '0 14px 14px' }}>
+        <div style={{ padding: '0 14px 14px', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
           {!allProgs.length ? (
             <div style={{ padding: 32, textAlign: 'center', color: 'var(--text-muted)', fontSize: 12 }}>
               등록된 프로그램이 없습니다.
@@ -261,7 +262,7 @@ const StudentParticipationPage: React.FC = () => {
               </table>
               </div>
 
-              <div ref={bodyScrollRef} style={{ overflow: 'auto', maxHeight: '70vh' }}>
+              <div ref={bodyScrollRef} style={{ overflow: 'auto', flex: 1, minHeight: 0 }}>
               <table style={tableS}>
               <colgroup>
                 {LEFT_COLS.map((col, i) => <col key={i} style={{ width: col.w }} />)}
