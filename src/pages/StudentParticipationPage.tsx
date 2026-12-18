@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { auth } from '../firebase';
 import { readData } from '../lib/storage';
 import { CATEGORIES, isWelfare } from '../constants/program';
@@ -9,24 +9,17 @@ import { TitleBar } from '../components/ui/TitleMark';
 import Select from '../components/ui/Select';
 import { StatTable, StatFilterRow, FilterBar, FilterBreak, SearchBox, Labeled, filterSelect } from './bright/common';
 
+// 표 모양은 기본 모드 학생현황 표(StudentTable)와 같게
 const thBase: React.CSSProperties = {
-  padding: '6px 8px',
-  background: 'var(--surface-th)',
-  border: '1px solid var(--border)',
-  fontSize: 10,
-  color: 'var(--text-muted)',
-  fontWeight: 600,
-  textAlign: 'center',
-  whiteSpace: 'nowrap',
+  padding: '5px 4px', background: 'var(--surface-th)', color: 'var(--text-muted)',
+  border: '1px solid var(--border)', textAlign: 'center', fontWeight: 500,
+  fontSize: 10, whiteSpace: 'nowrap', verticalAlign: 'middle',
 };
 const tdBase: React.CSSProperties = {
-  padding: '5px 6px',
-  border: '1px solid var(--border)',
-  fontSize: 10,
-  textAlign: 'center',
-  color: 'var(--text)',
-  background: 'var(--surface)',
+  padding: '4px 3px', border: '1px solid var(--border)',
+  textAlign: 'center', fontSize: 10, color: 'var(--text)', verticalAlign: 'middle', background: 'var(--surface)',
 };
+const tableS: React.CSSProperties = { borderCollapse: 'separate', borderSpacing: 0, tableLayout: 'fixed', width: '100%', background: 'var(--surface)' };
 
 const LEFT_COLS = [
   { label: '순번', w: 36 },
@@ -44,8 +37,6 @@ const CAT_COLOR: Record<string, string> = {
   'cat-support': '#7b1fa2',
 };
 
-// 참여 현황 표 머리 첫 줄 높이: 둘째 줄(프로그램명)이 이 아래에 붙어 같이 고정된다
-const HEAD1_H = 28;
 const ALL = [{ value: '', label: '전체' }];
 
 const StudentParticipationPage: React.FC = () => {
@@ -139,29 +130,13 @@ const StudentParticipationPage: React.FC = () => {
     return { total, part, maleT, maleP, femT, femP };
   }, [rows, participatingIds]);
 
-  // sticky left 위치
-  const stickyLefts = LEFT_COLS.reduce<number[]>((acc, _, i) => {
-    acc.push(i === 0 ? 0 : acc[i - 1] + LEFT_COLS[i - 1].w);
-    return acc;
-  }, []);
-
-  const stickyTh = (i: number): React.CSSProperties => ({
-    ...thBase,
-    position: 'sticky',
-    left: stickyLefts[i],
-    top: 0,
-    zIndex: 4,
-    minWidth: LEFT_COLS[i].w,
-    maxWidth: LEFT_COLS[i].w,
-  });
-  const stickyTd = (i: number, bg: string): React.CSSProperties => ({
-    ...tdBase,
-    position: 'sticky',
-    left: stickyLefts[i],
-    zIndex: 2,
-    minWidth: LEFT_COLS[i].w,
-    maxWidth: LEFT_COLS[i].w,
-    background: bg,
+  // 표 머리를 고정: 학생현황 표처럼 머리 표와 본문 표를 나누고 본문만 스크롤한다 (sticky thead + rowSpan은 크로미움에서 잔상이 남음).
+  // 두 표의 열 너비를 맞추려고 본문 세로 스크롤바 폭만큼 머리 쪽 오른쪽을 비운다
+  const bodyScrollRef = useRef<HTMLDivElement>(null);
+  const [scrollbarW, setScrollbarW] = useState(0);
+  useLayoutEffect(() => {
+    const el = bodyScrollRef.current;
+    if (el) setScrollbarW(el.offsetWidth - el.clientWidth);
   });
 
   const useVertical = allProgs.length > 6;
@@ -173,9 +148,8 @@ const StudentParticipationPage: React.FC = () => {
   );
 
   return (
-    // 위 여백은 안쪽 칸으로: 스크롤 칸에 위 padding이 있으면 고정된 표 머리 위로 행이 비쳐 보인다
-    <div style={{ flex: 1, overflowY: 'auto', padding: '0 28px 24px' }}>
-      <div style={{ paddingTop: 24 }}><PageTitle title="학생별 참여현황" breadcrumb={['사업관리', '학생별 참여현황']} /></div>
+    <div style={{ flex: 1, overflowY: 'auto', padding: '24px 28px' }}>
+      <PageTitle title="학생별 참여현황" breadcrumb={['사업관리', '학생별 참여현황']} />
 
       {/* 상단: 참여율 + 조건 검색 */}
       <div style={{ marginBottom: 12 }}>
@@ -205,14 +179,15 @@ const StudentParticipationPage: React.FC = () => {
           <TitleBar>참여 현황</TitleBar>
         </div>
 
-        {/* 페이지가 스크롤돼도 표 머리(분류·프로그램명)가 위에 붙어 있게: 이 칸에는 overflow를 두지 않는다 */}
         <div style={{ padding: '0 14px 14px' }}>
           {!allProgs.length ? (
             <div style={{ padding: 32, textAlign: 'center', color: 'var(--text-muted)', fontSize: 12 }}>
               등록된 프로그램이 없습니다.
             </div>
           ) : (
-            <table style={{ borderCollapse: 'collapse', background: 'var(--surface)', width: '100%', tableLayout: 'fixed' }}>
+            <>
+              <div style={{ overflow: 'hidden', paddingRight: scrollbarW }}>
+              <table style={tableS}>
               <colgroup>
                 {LEFT_COLS.map((col, i) => <col key={i} style={{ width: col.w }} />)}
                 {allProgs.map(p => <col key={p.id} />)}
@@ -222,13 +197,13 @@ const StudentParticipationPage: React.FC = () => {
                 {/* 행1: 고정 열 (rowspan 2) + 카테고리 그룹 + 전체 참여 수 열 */}
                 <tr>
                   {LEFT_COLS.map((col, i) => (
-                    <th key={col.label} rowSpan={2} style={{ ...stickyTh(i), verticalAlign: 'middle', width: LEFT_COLS[i].w }}>
+                    <th key={col.label} rowSpan={2} style={thBase}>
                       {col.label}
                     </th>
                   ))}
                   {catGroups.map(({ cat, progs }) => (
                     <th key={cat.id} colSpan={progs.length} style={{
-                      ...thBase, position: 'sticky', top: 0, zIndex: 3, height: HEAD1_H, boxSizing: 'border-box',
+                      ...thBase,
                       background: cat.bg,
                       color: cat.color,
                       fontWeight: 700,
@@ -236,7 +211,7 @@ const StudentParticipationPage: React.FC = () => {
                       {cat.label}
                     </th>
                   ))}
-                  <th rowSpan={2} style={{ ...thBase, position: 'sticky', top: 0, zIndex: 3, verticalAlign: 'middle', borderLeft: '2px solid var(--border)' }}>
+                  <th rowSpan={2} style={{ ...thBase, borderLeft: '2px solid var(--border)' }}>
                     전체<br />참여 수
                   </th>
                 </tr>
@@ -246,7 +221,7 @@ const StudentParticipationPage: React.FC = () => {
                   {catGroups.flatMap(({ progs }) =>
                     progs.map(prog => (
                       <th key={prog.id} title={prog.name} style={{
-                        ...thBase, position: 'sticky', top: HEAD1_H, zIndex: 3,
+                        ...thBase,
                         padding: '4px 2px',
                         verticalAlign: 'bottom',
                       }}>
@@ -278,22 +253,31 @@ const StudentParticipationPage: React.FC = () => {
                   )}
                 </tr>
               </thead>
+              </table>
+              </div>
 
+              <div ref={bodyScrollRef} style={{ overflow: 'auto', maxHeight: '70vh' }}>
+              <table style={tableS}>
+              <colgroup>
+                {LEFT_COLS.map((col, i) => <col key={i} style={{ width: col.w }} />)}
+                {allProgs.map(p => <col key={p.id} />)}
+                <col style={{ width: 48 }} />
+              </colgroup>
               <tbody>
                 {rows.map((s, idx) => {
                   const target     = isWelfare(s) ? '대상' : '일반';
-                  const bg         = idx % 2 === 0 ? 'var(--surface)' : 'var(--surface-th)';
+                  const bg         = 'var(--surface)';
                   const totalCount = totalCountMap.get(s.id) ?? 0;
 
                   return (
                     <tr key={s.id}>
-                      <td style={stickyTd(0, bg)}>{idx + 1}</td>
-                      <td style={stickyTd(1, bg)}>{s.grade}</td>
-                      <td style={stickyTd(2, bg)}>{s.cls}</td>
-                      <td style={{ ...stickyTd(3, bg), textAlign: 'left', paddingLeft: 8, fontWeight: 500 }}>{s.name}</td>
-                      <td style={{ ...stickyTd(4, bg), color: 'var(--text-muted)' }}>{s.gender}</td>
+                      <td style={{ ...tdBase, background: 'var(--surface-th)', fontWeight: 700 }}>{idx + 1}</td>
+                      <td style={tdBase}>{s.grade}</td>
+                      <td style={tdBase}>{s.cls}</td>
+                      <td style={{ ...tdBase, fontWeight: 500 }}>{s.name}</td>
+                      <td style={{ ...tdBase, color: 'var(--text-muted)' }}>{s.gender}</td>
                       <td style={{
-                        ...stickyTd(5, bg),
+                        ...tdBase,
                         fontWeight: target === '대상' ? 600 : 400,
                         color: target === '대상' ? CAT_COLOR['cat-program'] : 'var(--text-muted)',
                       }}>
@@ -331,7 +315,9 @@ const StudentParticipationPage: React.FC = () => {
                   );
                 })}
               </tbody>
-            </table>
+              </table>
+              </div>
+            </>
           )}
         </div>
       </div>
