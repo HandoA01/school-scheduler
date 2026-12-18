@@ -277,9 +277,10 @@ const CouncilPage: React.FC = () => {
         bright={isBright ? { range: statRange, showTaxonomy } : undefined}
       />
 
-      <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
+      {/* 화면 배율을 키우면(120%↑) 가로가 좁아진다: 목록·상세가 최소 폭 아래로 줄면 상세를 아래 줄로 내린다 */}
+      <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start', flexWrap: 'wrap' }}>
         {/* 회의 목록 카드 */}
-        <div style={{ ...cardS, flex: 1, minWidth: 0 }}>
+        <div style={{ ...cardS, flex: '1 1 0', minWidth: 520 }}>
           {/* 헤더 + 탭 */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -402,7 +403,7 @@ const CouncilPage: React.FC = () => {
         </div>
 
         {/* 폼 + 참여자 영역 (컬러 모드만) */}
-        {isBright && <div data-tour="council-form" style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
+        {isBright && <div data-tour="council-form" style={{ flex: '1 1 0', minWidth: 760, display: 'flex', flexDirection: 'column', gap: 10 }}>
           {/* 외부 컨테이너: 폼 + 참여자 */}
           <div style={{ display: 'flex', border: '1.5px solid var(--border)', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', flex: 1 }}>
             <CouncilFormCard

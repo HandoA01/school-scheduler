@@ -48,10 +48,10 @@ const CouncilFormCard: React.FC<CouncilFormCardProps> = ({
     {/* 머리: 학생현황 프로필처럼 큰 문서 아이콘 + 회의명 + 날짜·구분 배지, 오른쪽에 저장·삭제 (이 카드는 컬러 모드에서만 보인다) */}
     <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
       <FileText size={56} strokeWidth={1.2} color="var(--text-light)" style={{ flexShrink: 0 }} />
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0, flex: 1 }}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, minWidth: 0 }}>
-          <span style={{ fontSize: 19, fontWeight: 800, color: selected.topic ? 'var(--gray-700)' : 'var(--text-light)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{selected.topic || '새 회의록'}</span>
-          {selected.date && <span style={{ fontSize: 11, color: 'var(--text-muted)', padding: '1px 8px', border: '1px solid var(--border)', borderRadius: 'var(--r-20)', whiteSpace: 'nowrap' }}>{selected.date.replace(/-/g, '.')}</span>}
+          <span title={selected.topic} style={{ fontSize: 19, fontWeight: 800, minWidth: 0, color: selected.topic ? 'var(--gray-700)' : 'var(--text-light)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{selected.topic || '새 회의록'}</span>
+          {selected.date && <span style={{ fontSize: 11, color: 'var(--text-muted)', padding: '1px 8px', border: '1px solid var(--border)', borderRadius: 'var(--r-20)', whiteSpace: 'nowrap', flexShrink: 0 }}>{selected.date.replace(/-/g, '.')}</span>}
         </div>
         <div onClick={onOpenCategoryModal} title="눌러서 회의구분 바꾸기" style={{ display: 'flex', gap: 4, flexWrap: 'wrap', cursor: 'pointer' }}>
           {!selected.majorCategory && <Badge>회의구분 고르기</Badge>}
