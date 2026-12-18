@@ -17,10 +17,11 @@ export const filterSelect: React.CSSProperties = { ...fieldInput, width: 'auto',
 
 // 색: 지원 영역(cat) 또는 상태 톤(tone) 토큰
 export type Tint = { cat: Cat } | { tone: BadgeTone };
-const bgOf = (t: Tint) => 'cat' in t ? `var(--cat-${t.cat}-bg)` : `var(--tone-${t.tone}-bg)`;
-const fgOf = (t: Tint) => 'cat' in t ? `var(--cat-${t.cat}-fg)` : `var(--tone-${t.tone}-fg)`;
+// 색 표에 없는 값(예: 예전 연계여부 'O')이 와도 화면이 죽지 않게 회색으로
+const bgOf = (t?: Tint) => !t ? 'var(--tone-neutral-bg)' : 'cat' in t ? `var(--cat-${t.cat}-bg)` : `var(--tone-${t.tone}-bg)`;
+const fgOf = (t?: Tint) => !t ? 'var(--tone-neutral-fg)' : 'cat' in t ? `var(--cat-${t.cat}-fg)` : `var(--tone-${t.tone}-fg)`;
 
-export const Pill: React.FC<{ tint: Tint; big?: boolean; children: React.ReactNode }> = ({ tint, big, children }) => (
+export const Pill: React.FC<{ tint?: Tint; big?: boolean; children: React.ReactNode }> = ({ tint, big, children }) => (
   <span style={{
     display: 'inline-block', padding: big ? 'var(--sp-2) var(--sp-9)' : 'var(--sp-2) var(--sp-8)', borderRadius: 'var(--r-20)',
     fontSize: big ? 'var(--fs-10)' : 'var(--fs-9)', fontWeight: 600, whiteSpace: 'nowrap', background: bgOf(tint), color: fgOf(tint),
@@ -106,10 +107,10 @@ export const KeyHint: React.FC = () => (
 export const DetailHero: React.FC<{ icon: React.ReactNode; title: string; date?: string; badges?: React.ReactNode; action?: React.ReactNode }> = ({ icon, title, date, badges, action }) => (
   <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
     <span style={{ display: 'flex', flexShrink: 0 }}>{icon}</span>
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0, flex: 1 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, minWidth: 0 }}>
-        <span style={{ fontSize: 19, fontWeight: 800, color: 'var(--gray-700)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</span>
-        {date && <span style={{ fontSize: 11, color: 'var(--text-muted)', padding: '1px 8px', border: '1px solid var(--border)', borderRadius: 'var(--r-20)', whiteSpace: 'nowrap' }}>{date}</span>}
+        <span title={title} style={{ minWidth: 0, fontSize: 19, fontWeight: 800, color: 'var(--gray-700)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</span>
+        {date && <span style={{ fontSize: 11, color: 'var(--text-muted)', padding: '1px 8px', border: '1px solid var(--border)', borderRadius: 'var(--r-20)', whiteSpace: 'nowrap', flexShrink: 0 }}>{date}</span>}
       </div>
       {badges && <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>{badges}</div>}
     </div>
@@ -186,6 +187,8 @@ export function useListKeys(ids: string[], selectedId: string | undefined, onPic
         e.preventDefault();
         const i = current ? ids.indexOf(current) : -1;
         const n = Math.max(0, Math.min(ids.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)));
+        // 메뉴 버튼 등에 포커스가 남아 있으면 Enter가 그 버튼으로 가니, 줄을 옮길 때 풀어 둔다
+        if (t.closest?.('button, a')) (document.activeElement as HTMLElement | null)?.blur();
         setCursor(ids[n]);
         onPage(Math.floor(n / pageSize) + 1);
         requestAnimationFrame(() => document.querySelector('tr[data-active="true"]')?.scrollIntoView({ block: 'nearest' }));

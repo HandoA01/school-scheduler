@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Select from '../ui/Select';
 import { DEFAULT_STAFF_ROLES, staffForYear } from '../../lib/staffRoster';
 import type { StaffEntry } from '../../types';
@@ -26,6 +26,13 @@ const StaffRosterEditor: React.FC<Props> = ({ roster, onSave, defaultYear, fontS
   const [rows, setRows] = useState<Row[]>([]);
   const [fromYear, setFromYear] = useState<number | null>(null);
   const [dirty, setDirty] = useState(false);
+  const [dragIdx, setDragIdx] = useState<number | null>(null);
+  const [focusedIdx, setFocusedIdx] = useState<number | null>(null);
+  const handleRefs = useRef<(HTMLTableCellElement | null)[]>([]);
+
+  useEffect(() => {
+    if (focusedIdx !== null) handleRefs.current[focusedIdx]?.focus();
+  }, [focusedIdx]);
 
   useEffect(() => {
     const found = staffForYear(roster, year);
@@ -35,6 +42,28 @@ const StaffRosterEditor: React.FC<Props> = ({ roster, onSave, defaultYear, fontS
   }, [year]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const years = Array.from(new Set([defaultYear + 1, defaultYear, defaultYear - 1, defaultYear - 2, ...roster.map(e => e.year)])).sort((a, b) => b - a);
+
+  const reorder = (fromI: number, toI: number) => {
+    if (fromI === toI) return;
+    const next = [...rows];
+    next.splice(toI, 0, next.splice(fromI, 1)[0]);
+    setRows(next);
+    save(next);
+  };
+
+  // 끌고 있는 동안 흐린 줄이 마우스가 올라간 자리로 바로 옮겨가 들어갈 위치가 보인다. 놓으면 그 순서로 저장
+  const dragMoved = useRef(false);
+  const dragOver = (toI: number) => {
+    if (dragIdx === null || dragIdx === toI) return;
+    setRows(p => { const n = [...p]; n.splice(toI, 0, n.splice(dragIdx, 1)[0]); return n; });
+    setDragIdx(toI);
+    dragMoved.current = true;
+  };
+  const dragEnd = () => {
+    if (dragMoved.current) save(rows);
+    dragMoved.current = false;
+    setDragIdx(null);
+  };
 
   const save = async (next: Row[]) => {
     setDirty(false);
@@ -58,6 +87,7 @@ const StaffRosterEditor: React.FC<Props> = ({ roster, onSave, defaultYear, fontS
       <table style={{ borderCollapse: 'collapse', fontSize }}>
         <thead>
           <tr>
+            <th style={{ ...cellS, background: 'var(--surface-th)', width: 20 }} />
             <th style={{ ...cellS, background: 'var(--surface-th)', fontWeight: 600 }}>직책</th>
             <th style={{ ...cellS, background: 'var(--surface-th)', fontWeight: 600 }}>성함</th>
             <th style={{ ...cellS, background: 'var(--surface-th)' }} />
@@ -65,7 +95,24 @@ const StaffRosterEditor: React.FC<Props> = ({ roster, onSave, defaultYear, fontS
         </thead>
         <tbody>
           {rows.map((r, i) => (
-            <tr key={i}>
+            <tr key={i}
+              onDragOver={e => { e.preventDefault(); dragOver(i); }}
+              onDrop={e => e.preventDefault()}
+              style={{ opacity: dragIdx === i ? 0.4 : 1 }}>
+              {/* 핸들: 이걸 클릭하면 행 선택, ↑↓ 키로 이동 */}
+              <td ref={el => { handleRefs.current[i] = el; }}
+                style={{ ...cellS, textAlign: 'center', cursor: 'grab', color: focusedIdx === i ? 'var(--primary)' : 'var(--text-muted)', userSelect: 'none', width: 20 }}
+                tabIndex={0}
+                draggable
+                onDragStart={e => { setDragIdx(i); e.dataTransfer.effectAllowed = 'move'; }}
+                onDragEnd={dragEnd}
+                onClick={() => setFocusedIdx(i)}
+                onKeyDown={e => {
+                  if (e.key === 'ArrowUp'   && i > 0)             { e.preventDefault(); reorder(i, i - 1); setFocusedIdx(i - 1); }
+                  if (e.key === 'ArrowDown' && i < rows.length - 1) { e.preventDefault(); reorder(i, i + 1); setFocusedIdx(i + 1); }
+                }}>
+                ⠿
+              </td>
               <td style={cellS}>
                 <input value={r.role} onChange={e => change(i, 'role', e.target.value)} onBlur={onBlur} placeholder="직책"
                   style={{ ...inputS(fontSize), width: 110, fontWeight: 600 }} />
@@ -81,7 +128,7 @@ const StaffRosterEditor: React.FC<Props> = ({ roster, onSave, defaultYear, fontS
             </tr>
           ))}
           <tr>
-            <td style={cellS} colSpan={3}>
+            <td style={cellS} colSpan={4}>
               <button type="button" onClick={() => setRows(p => [...p, { role: '', name: '' }])}
                 style={{ width: '100%', padding: '4px 10px', cursor: 'pointer', border: '1px dashed var(--border)', borderRadius: 6, background: 'var(--surface)', color: 'var(--text-muted)', fontFamily: 'inherit', fontSize: fontSize - 1 }}>
                 + 직책 추가

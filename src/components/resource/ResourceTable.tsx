@@ -1,8 +1,7 @@
 import React from 'react';
 import { TitleBar } from '../ui/TitleMark';
-import { RESOURCE_CATEGORIES, formatAmount, serviceCategoriesOf, type ResourceRecord } from '../../constants/resource';
-import { Tooltip } from '../../pages/studentDetail/common';
-import ToggleSwitch from '../ui/ToggleSwitch';
+import { formatAmount, serviceCategoriesOf, type ResourceRecord } from '../../constants/resource';
+import { useListKeys } from '../../pages/bright/common';
 import ActionButton from '../ui/ActionButton';
 
 const ROW_H = 40;
@@ -28,7 +27,6 @@ const LINK_STATUS_STYLE: Record<string, { bg: string; color: string }> = {
 interface Props {
   rows: ResourceRecord[];
   onRowClick: (row: ResourceRecord) => void;
-  onTogglePerformance: (id: string, next: boolean) => void;
   onAddClick: () => void;
   selectMode: boolean;
   selectedIds: Set<string>;
@@ -36,13 +34,16 @@ interface Props {
   onStartSelectMode: () => void;
   onCancelSelectMode: () => void;
   onConfirmDelete: () => void;
+  keysEnabled?: boolean; // ↑↓·Enter (창이 열려 있으면 끈다)
 }
 
 const ResourceTable: React.FC<Props> = ({
-  rows, onRowClick, onTogglePerformance, onAddClick,
-  selectMode, selectedIds, onToggleSelect, onStartSelectMode, onCancelSelectMode, onConfirmDelete,
+  rows, onRowClick, onAddClick,
+  selectMode, selectedIds, onToggleSelect, onStartSelectMode, onCancelSelectMode, onConfirmDelete, keysEnabled = true,
 }) => {
-  const catLabel = (id: string) => RESOURCE_CATEGORIES.find(c => c.id === id)?.label ?? id;
+  // ↑↓로 줄을 옮기고 Enter로 그 연계를 연다 (컬러 모드와 같은 키)
+  const cursorId = useListKeys(rows.map(r => r.id), undefined, id => { const r = rows.find(x => x.id === id); if (r) onRowClick(r); },
+    { enabled: keysEnabled && !selectMode, pageSize: Math.max(1, rows.length), onPage: () => {} });
 
   return (
     <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 10px)', boxShadow: 'var(--shadow-card, none)', padding: '12px 14px 16px' }}>
@@ -70,10 +71,9 @@ const ResourceTable: React.FC<Props> = ({
           {selectMode && <col style={{ width: 32 }} />}
           <col style={{ width: 84 }} />
           <col style={{ width: 40 }} /><col style={{ width: 36 }} /><col style={{ width: 60 }} /><col style={{ width: 70 }} />
-          <col style={{ width: 50 }} /><col style={{ width: 90 }} />
+          <col style={{ width: 90 }} />
           <col style={{ width: 160 }} />
           <col style={{ width: 60 }} /><col style={{ width: 100 }} /><col style={{ width: 110 }} />
-          <col style={{ width: 90 }} />
         </colgroup>
         <thead style={{ position: 'sticky', top: 0, zIndex: 5 }}>
           <tr>
@@ -81,15 +81,8 @@ const ResourceTable: React.FC<Props> = ({
             <th rowSpan={2} style={th}>신청일</th>
             <th colSpan={4} style={th}>학생정보</th>
             <th rowSpan={2} style={th}>구분</th>
-            <th rowSpan={2} style={th}>서비스구분</th>
             <th rowSpan={2} style={th}>{'기관명\n연계내용'}</th>
             <th colSpan={3} style={th}>지원내용</th>
-            <th rowSpan={2} style={th}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                실적적용
-                <Tooltip placement="top-left" text="한 개 사업에 여러명이 신청하여 선정되었을 때 사용. 5명 선정되더라도 실적은 1로 카운팅. 그래서 1명은 실적적용 '예', 4명은 '아니요'로 표시" />
-              </span>
-            </th>
           </tr>
           <tr>
             <th style={th}>학년</th><th style={th}>반</th><th style={th}>이름</th><th style={th}>가구자격</th>
@@ -98,12 +91,12 @@ const ResourceTable: React.FC<Props> = ({
         </thead>
         <tbody>
           {rows.length === 0 ? (
-            <tr><td colSpan={12 + (selectMode ? 1 : 0)} style={{ ...td, padding: '20px 0', color: 'var(--text-muted)' }}>등록된 자원연계가 없습니다.</td></tr>
+            <tr><td colSpan={10 + (selectMode ? 1 : 0)} style={{ ...td, padding: '20px 0', color: 'var(--text-muted)' }}>등록된 자원연계가 없습니다.</td></tr>
           ) : (
             rows.map(row => {
               const statusStyle = LINK_STATUS_STYLE[row.linked];
               return (
-                <tr key={row.id} onClick={() => selectMode ? onToggleSelect(row.id) : onRowClick(row)} style={{ height: ROW_H, cursor: 'pointer' }}>
+                <tr key={row.id} data-active={cursorId === row.id || undefined} onClick={() => selectMode ? onToggleSelect(row.id) : onRowClick(row)} style={{ height: ROW_H, cursor: 'pointer', outline: cursorId === row.id ? '2px solid var(--primary)' : undefined, outlineOffset: -2 }}>
                   {selectMode && (
                     <td style={td} onClick={e => e.stopPropagation()}>
                       <div style={cellBox(ROW_H)}>
@@ -116,7 +109,6 @@ const ResourceTable: React.FC<Props> = ({
                   <td style={td}><div style={cellBox(ROW_H)}>{row.cls}</div></td>
                   <td style={td}><div style={cellBox(ROW_H)}>{row.name}</div></td>
                   <td style={td}><div style={cellBox(ROW_H)}>{row.householdQual}</div></td>
-                  <td style={td}><div style={cellBox(ROW_H)}>{catLabel(row.categoryId)}</div></td>
                   <td style={td}><div style={cellBox(ROW_H)}>{serviceCategoriesOf(row).join(', ')}</div></td>
                   <td style={{ ...td, textAlign: 'left' }}>
                     <div style={{ height: ROW_H, display: 'flex', flexDirection: 'column', justifyContent: 'center', overflow: 'hidden', padding: '2px 4px 2px 10px' }}>
@@ -133,13 +125,8 @@ const ResourceTable: React.FC<Props> = ({
                       )}
                     </div>
                   </td>
-                  <td style={td}><div style={cellBox(ROW_H)}>{row.categoryId === 'cat-network' ? '-' : formatAmount(row.amount)}</div></td>
+                  <td style={td}><div style={cellBox(ROW_H)}>{formatAmount(row.amount)}</div></td>
                   <td style={td}><div style={cellBox(ROW_H)}>{row.note}</div></td>
-                  <td style={td} onClick={e => e.stopPropagation()}>
-                    <div style={cellBox(ROW_H)}>
-                      <ToggleSwitch checked={row.countsForPerformance} onChange={v => onTogglePerformance(row.id, v)} />
-                    </div>
-                  </td>
                 </tr>
               );
             })

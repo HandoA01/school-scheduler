@@ -5,7 +5,7 @@ import { MANAGE_TYPE_OPTIONS } from '../constants/student';
 import type { CounselingRecord, HomeVisitRecord, CaseConferenceRecord, DateRange, Student } from '../types';
 import { isWelfare, getComputedStatus } from '../constants/program';
 import type { CouncilRecord, ProgramRecord } from '../constants/program';
-import { RESOURCE_CATEGORIES, type ResourceRecord } from '../constants/resource';
+import type { ResourceRecord } from '../constants/resource';
 
 // 월/연말 실적표의 칸을 상담일지·가정방문·사례회의·협의회·자원연계·프로그램 기록에서 자동으로 채운다.
 // 기록의 날짜는 "YYYY.MM.DD"(날짜 선택기) 또는 "YYYY-MM-DD"라서 yyyymmdd 숫자로 바꿔 비교한다.
@@ -46,30 +46,31 @@ export interface ReportData {
 
 // ─── 월 실적표(새 디자인) 상세 — 모두 선택한 기간 기준 ─────────────────────────
 export const COUNCIL_MAJORS = ['교내', '교외', '공동'] as const;
-export interface CouncilCard { count: number; middles: [string, number][]; subs: string[]; topics: string[] }
+export interface CouncilCard { count: number; middles: [string, number][]; subs: string[]; topics: string[]; items: { day: string; name: string; topic: string }[] }
 export interface ProgramRun {
   name: string; activity: string; sessions: number;  // 기간 안에 날짜가 입력된 회기 수
   students: number; welfare: number;                  // 기간 안에 한 번이라도 출석한 학생 / 그중 우선지원
   monthSpent: number; rate: number | null;            // 기간 지출 / 누적 사용률(%)
+  status: '진행중' | '종료' | '준비중';                  // 운영기간 기준 상태
 }
 export interface MonthlyDetail {
   councils: Record<(typeof COUNCIL_MAJORS)[number], CouncilCard>;
   totalCouncils: Record<(typeof COUNCIL_MAJORS)[number], number>;  // 학년도 누계 대분류별 횟수
   trainings: { count: number; topics: string[]; contents: string[]; places: string[] };
   conferences: string[];   // "통합 사례회의 (1학년 김**)"
-  resource: { byCat: [string, number][]; won: number; items: string[] };
+  resource: { won: number; items: { label: string; wonStr: string }[] };
   programs: ProgramRun[];
   budget: { total: number; spent: number };
   programCount: { all: number; running: number; done: number };
   welfareRate: number | null;  // 기간 안에 출석한 우선지원 학생 / 재학 우선지원 학생 (%)
 }
 
-const EMPTY_CARD = (): CouncilCard => ({ count: 0, middles: [], subs: [], topics: [] });
+const EMPTY_CARD = (): CouncilCard => ({ count: 0, middles: [], subs: [], topics: [], items: [] });
 const EMPTY_DETAIL = (): MonthlyDetail => ({
   councils: { 교내: EMPTY_CARD(), 교외: EMPTY_CARD(), 공동: EMPTY_CARD() },
   totalCouncils: { 교내: 0, 교외: 0, 공동: 0 },
   trainings: { count: 0, topics: [], contents: [], places: [] }, conferences: [],
-  resource: { byCat: [], won: 0, items: [] }, programs: [], budget: { total: 0, spent: 0 },
+  resource: { won: 0, items: [] }, programs: [], budget: { total: 0, spent: 0 },
   programCount: { all: 0, running: 0, done: 0 }, welfareRate: null,
 });
 
@@ -99,6 +100,11 @@ export const EMPTY_REPORT = (): ReportData => ({
 
 const mine = <T extends { userId?: string }>(all: T[], uid: string) => all.filter(r => r.userId === uid || r.userId === '');
 const moneyMan = (s: string | undefined) => (parseFloat((s ?? '').replace(/[^\d.]/g, '')) || 0) / 10000;
+// 자원연계 건수: 한 사업에 여러 명이 선정돼도 1건. 사업명(연계 내용)이 같으면 같은 사업으로 본다 (사업명이 없는 예전 기록은 각각 1건)
+const resKey = (r: ResourceRecord) => (r.content ?? '').trim() || r.id;
+const resCount = (rs: ResourceRecord[]) => new Set(rs.map(resKey)).size;
+// 선정·심사중·탈락 모두 건수·학생 수에 들어가고, 탈락은 금액만 뺀다
+const resMan = (r: ResourceRecord) => (r.linked === '탈락' ? 0 : moneyMan(r.amount));
 
 function countPeriod(from: number, to: number, d: {
   counseling: CounselingRecord[]; visits: HomeVisitRecord[]; confs: CaseConferenceRecord[];
@@ -117,11 +123,10 @@ function countPeriod(from: number, to: number, d: {
   d.councils.filter(r => inP(r.date)).forEach(r => {
     if ((COUNCIL_MIDDLES as readonly string[]).includes(r.minorCategory)) out.협의회[r.minorCategory as CouncilMiddle]++;
   });
-  // 자원연계는 "실적적용"을 체크한 기록만 센다
-  const res = d.resources.filter(r => r.countsForPerformance && inP(r.appliedDate));
-  out.자원연계건 = res.length;
+  const res = d.resources.filter(r => inP(r.appliedDate));
+  out.자원연계건 = resCount(res);
   out.자원연계명 = new Set(res.map(r => r.studentId || r.name)).size;
-  out.자원연계만원 = Math.round(res.reduce((s, r) => s + moneyMan(r.amount), 0) * 10) / 10;
+  out.자원연계만원 = Math.round(res.reduce((s, r) => s + resMan(r), 0) * 10) / 10;
   return out;
 }
 
@@ -188,6 +193,9 @@ export async function loadReportData(dateRange: DateRange, totalRange?: DateRang
   };
 }
 
+const STATUS_LABEL = { 진행중: '진행중', 종료: '종료', 계획중: '준비중' } as const;
+const STATUS_ORDER: ProgramRun['status'][] = ['진행중', '종료', '준비중'];
+
 function monthlyDetail(from: number, to: number, totalFrom: number, monthKeys: Set<string>, r: DateRange, d: {
   confs: CaseConferenceRecord[]; councils: CouncilRecord[]; resources: ResourceRecord[];
   programs: ProgramRecord[]; students: Student[]; enrolled: Student[];
@@ -203,7 +211,13 @@ function monthlyDetail(from: number, to: number, totalFrom: number, monthKeys: S
     const cs = councils.filter(c => c.majorCategory === major);
     const mids = new Map<string, number>();
     cs.forEach(c => c.minorCategory && mids.set(c.minorCategory, (mids.get(c.minorCategory) ?? 0) + 1));
-    out.councils[major] = { count: cs.length, middles: [...mids], subs: uniq(cs.map(c => c.subCategory)), topics: uniq(cs.map(c => c.topic)) };
+    const sorted = [...cs].sort((a, b) => (ymd(a.date) ?? 0) - (ymd(b.date) ?? 0));
+    const items = sorted.map(c => ({
+      day: String(Number(c.date.replace(/\./g, '-').slice(8, 10) || '0')),
+      name: (c.subCategory || c.minorCategory).trim(),
+      topic: (c.topic || '').trim(),
+    }));
+    out.councils[major] = { count: cs.length, middles: [...mids], subs: uniq(cs.map(c => c.subCategory)), topics: uniq(cs.map(c => c.topic)), items };
     out.totalCouncils[major] = d.councils.filter(c => c.majorCategory === major && inTotal(c.date)).length;
   });
 
@@ -215,21 +229,29 @@ function monthlyDetail(from: number, to: number, totalFrom: number, monthKeys: S
     return s ? `${c.kind} (${s.grade}학년 ${maskName(s.name)})` : [c.kind, c.topic].filter(Boolean).join(' - ');
   });
 
-  // 자원연계: "실적적용"을 체크한 기록만, 같은 기관·내용은 한 줄로 묶어 학생 수를 센다
-  const res = d.resources.filter(x => x.countsForPerformance && inP(x.appliedDate));
-  out.resource.byCat = RESOURCE_CATEGORIES.map(c => [c.label, res.filter(x => x.categoryId === c.id).length] as [string, number]).filter(([, n]) => n > 0);
-  out.resource.won = Math.round(res.reduce((s, x) => s + moneyMan(x.amount), 0) * 10000);
-  const items = new Map<string, Set<string>>();
-  res.forEach(x => {
-    const key = [x.orgName, x.content].map(t => t.trim()).filter(Boolean).join(' ');
-    if (key) items.set(key, (items.get(key) ?? new Set()).add(x.studentId || x.name));
+  // 자원연계: 같은 사업은 1건, 같은 기관·내용은 한 줄로 묶어 학생 수를 센다
+  const res = d.resources.filter(x => inP(x.appliedDate));
+  out.resource.won = Math.round(res.reduce((s, x) => s + resMan(x), 0) * 10000);
+  const resGrouped = new Map<string, { day: string; name: string; won: number; students: Set<string> }>();
+  [...res].sort((a, b) => (ymd(a.appliedDate) ?? 0) - (ymd(b.appliedDate) ?? 0)).forEach(x => {
+    const dateKey = x.appliedDate.replace(/\./g, '-').slice(0, 10);
+    const name = [x.orgName, x.content].map(t => (t ?? '').trim()).filter(Boolean).join(' ') || '—';
+    const key = `${dateKey}|${name}`;
+    const cur = resGrouped.get(key) ?? { day: String(Number(dateKey.slice(8, 10) || '0')), name, won: 0, students: new Set<string>() };
+    cur.won += resMan(x) * 10000;
+    cur.students.add(x.studentId || x.name);
+    resGrouped.set(key, cur);
   });
-  out.resource.items = [...items].map(([k, s]) => `${k} ${s.size}명`);
+  out.resource.items = [...resGrouped.values()].map(({ day, name, won, students }) => ({
+    label: `${day}일 ${name} ${students.size}명`,
+    wonStr: won > 0 ? `(${Math.round(won).toLocaleString()}원)` : '',
+  }));
 
-  // 프로그램: 출석부에 기간 안의 회기 날짜가 입력돼 있으면 "진행한 프로그램"으로 본다
+  // 프로그램: 그 학년도 프로그램 전부(상태 포함). 출석부에 기간 안의 회기 날짜가 입력돼 있으면 "진행한" 회기로 센다
   const schoolYear = r.startMonth >= 3 ? r.startYear : r.startYear - 1;
   // ponytail: year 필드가 학년도인지 생성 연도인지 섞여 있어 둘 다 받는다. 학년도 필드가 생기면 그걸로 바꾼다.
-  const progs = d.programs.filter(p => p.year === String(schoolYear) || p.year === String(r.startYear));
+  // 4. 프로그램 진행은 '프로그램' 분류만 (사례관리·네트워크·운영지원은 빼고, 예산·참여율·개수도 같은 기준)
+  const progs = d.programs.filter(p => p.categoryId === 'cat-program' && (p.year === String(schoolYear) || p.year === String(r.startYear)));
   const welfareAttended = new Set<string>();
   progs.forEach(p => {
     const att = p.attendance ?? {};
@@ -237,7 +259,6 @@ function monthlyDetail(from: number, to: number, totalFrom: number, monthKeys: S
       const v = sessionYmd(date, schoolYear);
       return v !== null && v >= from && v <= to ? [i] : [];
     });
-    if (!ran.length) return;
     const attended = (p.participantStudentIds ?? []).filter(id => ran.some(i => att[id]?.[i])).map(id => studentById.get(id)).filter((s): s is Student => !!s);
     const welfare = attended.filter(isWelfare);
     welfare.forEach(s => welfareAttended.add(s.id));
@@ -249,8 +270,11 @@ function monthlyDetail(from: number, to: number, totalFrom: number, monthKeys: S
       sessions: ran.length, students: attended.length, welfare: welfare.length,
       monthSpent: [...monthKeys].reduce((s, k) => s + (parseFloat(p.monthlyExpenses?.[k] || '') || 0), 0),
       rate: budget ? Math.round(spent / budget * 1000) / 10 : null,
+      status: STATUS_LABEL[getComputedStatus(p.operationPeriod)],
     });
   });
+  // 표 순서: 진행중 → 종료 → 준비중 (같은 상태 안에서는 입력 순서)
+  out.programs.sort((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status));
   out.budget = progs.reduce((b, p) => ({
     total: b.total + (parseFloat(p.budget || '') || 0),
     spent: b.spent + Object.values(p.monthlyExpenses ?? {}).reduce((s, v) => s + (parseFloat(v) || 0), 0),
@@ -287,12 +311,13 @@ export interface YearlyData {
   s1: PeriodCounts; s2: PeriodCounts; total: PeriodCounts;
   case: { 프로그램연계: number; 복지사: number; 기관연계: number };
   priorityTotal: number;                       // 총 우선지원 학생 수(재학생 중 대상)
+  welfareParticipants: number;                 // 영역 상관없이 프로그램에 참여한 재학 우선지원 학생(중복 없이, 분모와 같은 명단)
   areas: Record<(typeof AREA_IDS)[number], AreaStat>;
 }
 
 export const EMPTY_YEARLY = (): YearlyData => ({
   s1: EMPTY_PERIOD(), s2: EMPTY_PERIOD(), total: EMPTY_PERIOD(),
-  case: { 프로그램연계: 0, 복지사: 0, 기관연계: 0 }, priorityTotal: 0,
+  case: { 프로그램연계: 0, 복지사: 0, 기관연계: 0 }, priorityTotal: 0, welfareParticipants: 0,
   areas: Object.fromEntries(AREA_IDS.map(id => [id, { programs: 0, welfare: 0, general: 0, adults: 0 }])) as YearlyData['areas'],
 });
 
@@ -343,6 +368,7 @@ export async function loadYearlyData(schoolYear: number): Promise<YearlyData> {
     s1, s2, total,
     case: { 프로그램연계: countType('pm'), 복지사: countType('wer'), 기관연계: countType('agt') },
     priorityTotal: en.filter(isWelfare).length,
+    welfareParticipants: en.filter(s => isWelfare(s) && yearProgs.some(p => p.participantStudentIds?.includes(s.id))).length,
     areas,
   };
 }

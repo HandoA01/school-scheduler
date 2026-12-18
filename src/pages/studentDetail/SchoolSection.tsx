@@ -1,7 +1,7 @@
 import React from 'react';
 import type { StudentDetailExtra, CounselingRecord } from '../../types';
 import type { ProgramRecord } from '../../constants/program';
-import { RESOURCE_CATEGORIES, formatAmount, type ResourceRecord } from '../../constants/resource';
+import { serviceCategoriesOf, formatAmount, type ResourceRecord } from '../../constants/resource';
 import { RELATION_OPTIONS } from '../../constants/counseling';
 import {
   WEEKDAYS,
@@ -130,7 +130,7 @@ export const SchoolRegionServiceCard: React.FC<SchoolRegionServiceCardProps> = (
                 {resources.slice().sort((a, b) => b.appliedDate.localeCompare(a.appliedDate)).map(r => (
                   <tr key={r.id}>
                     <td style={tdL}>{r.appliedDate || '—'}</td>
-                    <td style={tdL}>{RESOURCE_CATEGORIES.find(c => c.id === r.categoryId)?.label || '—'}</td>
+                    <td style={tdL}>{serviceCategoriesOf(r).join(', ')}</td>
                     <td style={{ ...tdL, textAlign: 'left', padding: '4px 6px 4px 10px' }}>
                       {r.orgName && <div style={{ fontSize: 9, color: 'var(--text-muted)' }}>{r.orgName}</div>}
                       <div>{r.content || '—'}</div>

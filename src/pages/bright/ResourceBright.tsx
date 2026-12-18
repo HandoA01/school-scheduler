@@ -3,7 +3,7 @@ import { Gift, Pencil, Plus } from 'lucide-react';
 import { auth } from '../../firebase';
 import { readData, writeData } from '../../lib/storage';
 import type { Student } from '../../types';
-import { EMPTY_RESOURCE_FORM, RESOURCE_CATEGORIES, LINK_STATUS_OPTIONS, amountValue, formatAmount, type ResourceRecord } from '../../constants/resource';
+import { EMPTY_RESOURCE_FORM, SERVICE_CATEGORY_OPTIONS, SERVICE_CATEGORY_CAT, serviceCategoriesOf, mainCategoryOf, LINK_STATUS_OPTIONS, amountValue, formatAmount, type ResourceRecord } from '../../constants/resource';
 import { loadWelfareServiceItems, groupByCategory } from '../../lib/welfareServiceItems';
 import type { WelfareServiceCategoryGroup } from '../studentDetail/common';
 import { currentSchoolYear } from '../../lib/schoolYear';
@@ -21,12 +21,8 @@ import {
 // 지원금·서비스 횟수 표, 실적 체크, 여러 건 삭제(기존 ResourceLinkagePage)는 컬러 화면에 두지 않는다.
 
 const PAGE_SIZE = 15;
-const CAT_TINT: Record<string, Tint> = {
-  'cat-cash': { cat: 'program' }, 'cat-goods': { cat: 'resource' }, 'cat-invest': { cat: 'caseconf' }, 'cat-network': { tone: 'neutral' },
-  'cat-human': { cat: 'counsel' }, 'cat-program': { cat: 'council' }, 'cat-etc': { tone: 'neutral' },
-};
+const catTint = (c: string): Tint => (SERVICE_CATEGORY_CAT[c] ? { cat: SERVICE_CATEGORY_CAT[c] } : { tone: 'neutral' });
 const STATUS_TINT: Record<string, Tint> = { 선정: { tone: 'success' }, 심사중: { tone: 'warning' }, 탈락: { tone: 'danger' } };
-const catLabel = (id: string) => RESOURCE_CATEGORIES.find(c => c.id === id)?.label ?? '';
 
 export default function ResourceBright() {
   const [records, setRecords] = useState<ResourceRecord[]>([]);
@@ -87,7 +83,7 @@ export default function ResourceBright() {
   const filtered = useMemo(() => records.filter(r => {
     // 신청일이 없는 기록은 기간으로 거르지 않는다
     if (year && r.appliedDate && String(schoolYearOfDate(r.appliedDate)) !== year) return false;
-    if (cat && r.categoryId !== cat) return false;
+    if (cat && !serviceCategoriesOf(r).includes(cat)) return false;
     if (status && r.linked !== status) return false;
     const q = query.trim();
     if (q && !`${r.name} ${r.orgName} ${r.content}`.includes(q)) return false;
@@ -116,7 +112,7 @@ export default function ResourceBright() {
           <FilterBar>
             <SearchBox value={query} onChange={setQuery} placeholder="학생 이름, 기관, 연계 내용 검색" />
             <Labeled label="기간"><Select value={year} onChange={setYear} style={filterSelect} options={[{ value: '', label: '전체' }, ...years.map(y => ({ value: String(y), label: `${y}학년도` }))]} /></Labeled>
-            <Labeled label="구분"><Select value={cat} onChange={setCat} style={filterSelect} options={[{ value: '', label: '전체' }, ...RESOURCE_CATEGORIES.map(c => ({ value: c.id as string, label: c.label }))]} /></Labeled>
+            <Labeled label="구분"><Select value={cat} onChange={setCat} style={filterSelect} options={[{ value: '', label: '전체' }, ...SERVICE_CATEGORY_OPTIONS.map(c => ({ value: c as string, label: c }))]} /></Labeled>
             <Labeled label="연계여부"><Select value={status} onChange={setStatus} style={filterSelect} options={[{ value: '', label: '전체' }, ...LINK_STATUS_OPTIONS.map(s => ({ value: s as string, label: s }))]} /></Labeled>
           </FilterBar>
         </StatFilterRow>
@@ -131,7 +127,7 @@ export default function ResourceBright() {
                   <Tr key={r.id} selected={selected?.id === r.id} active={cursorId === r.id} onClick={() => setSelectedId(r.id)}>
                     <Td>{fmtDate(r.appliedDate) || '-'}</Td>
                     <Td><b>{r.name || '-'}</b>{r.grade && <span style={{ marginLeft: 5, fontSize: 'var(--fs-9)', color: 'var(--text-muted)' }}>{[r.grade, r.cls].filter(Boolean).join('-')}</span>}</Td>
-                    <Td>{catLabel(r.categoryId) ? <Pill tint={CAT_TINT[r.categoryId] ?? { tone: 'neutral' }}>{catLabel(r.categoryId)}</Pill> : '-'}</Td>
+                    <Td><Pill tint={catTint(mainCategoryOf(r))}>{mainCategoryOf(r)}</Pill></Td>
                     <Td style={{ maxWidth: 140, overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.orgName || '-'}</Td>
                     <Td style={{ textAlign: 'left', maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.content || '-'}</Td>
                     <Td>{r.linked ? <Pill tint={STATUS_TINT[r.linked]}>{r.linked}</Pill> : '-'}</Td>
@@ -148,7 +144,7 @@ export default function ResourceBright() {
               title={[selected.name, selected.orgName].filter(Boolean).join(' · ') || '자원 연계'}
               date={fmtDate(selected.appliedDate)}
               badges={<>
-                {catLabel(selected.categoryId) && <Pill big tint={CAT_TINT[selected.categoryId] ?? { tone: 'neutral' }}>{catLabel(selected.categoryId)}</Pill>}
+                {serviceCategoriesOf(selected).map(c => <Pill key={c} big tint={catTint(c)}>{c}</Pill>)}
                 {selected.linked && <Pill big tint={STATUS_TINT[selected.linked]}>{selected.linked}</Pill>}
                 {selected.householdQual && <Pill big tint={{ cat: 'homevisit' }}>{selected.householdQual}</Pill>}
                 {formatAmount(selected.amount) && <Pill big tint={{ tone: 'warning' }}>{formatAmount(selected.amount)}원</Pill>}
@@ -157,7 +153,7 @@ export default function ResourceBright() {
             <Section title="연계 정보" icon={<Gift size={14} />}>
               <Rows>
               <DetailRow label="학생">{selected.name ? `${selected.name}${selected.grade ? ` (${selected.grade}학년 ${selected.cls}반)` : ''}${selected.householdQual ? ` · ${selected.householdQual}` : ''}` : ''}</DetailRow>
-              <DetailRow label="기관">{[selected.orgName, catLabel(selected.categoryId), selected.serviceCategory].filter(Boolean).join(' · ')}</DetailRow>
+              <DetailRow label="기관">{selected.orgName}</DetailRow>
               <DetailRow label="서비스">{(selected.serviceItems ?? []).join(', ')}</DetailRow>
               <DetailRow label="기간">{[
                 selected.appliedDate && `신청 ${fmtDate(selected.appliedDate)}`,
