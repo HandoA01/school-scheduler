@@ -6,6 +6,8 @@ import type { ProgramRecord } from '../constants/program';
 import type { Student } from '../types';
 import PageTitle from '../components/ui/PageTitle';
 import { TitleBar } from '../components/ui/TitleMark';
+import Select from '../components/ui/Select';
+import { StatTable, StatFilterRow, FilterBar, FilterBreak, SearchBox, Labeled, filterSelect } from './bright/common';
 
 const thBase: React.CSSProperties = {
   padding: '6px 8px',
@@ -25,13 +27,6 @@ const tdBase: React.CSSProperties = {
   color: 'var(--text)',
   background: 'var(--surface)',
 };
-const cardS: React.CSSProperties = {
-  background: 'var(--surface)',
-  border: '1px solid var(--border)',
-  borderRadius: 'var(--radius-card, 10px)',
-  boxShadow: 'var(--shadow-card, none)',
-  padding: '12px 14px',
-};
 
 const LEFT_COLS = [
   { label: '순번', w: 36 },
@@ -49,12 +44,9 @@ const CAT_COLOR: Record<string, string> = {
   'cat-support': '#7b1fa2',
 };
 
-const StatRow: React.FC<{ label: string; value: string }> = ({ label, value }) => (
-  <tr>
-    <td style={{ ...thBase, width: '45%' }}>{label}</td>
-    <td style={tdBase}>{value}</td>
-  </tr>
-);
+// 참여 현황 표 머리 첫 줄 높이: 둘째 줄(프로그램명)이 이 아래에 붙어 같이 고정된다
+const HEAD1_H = 28;
+const ALL = [{ value: '', label: '전체' }];
 
 const StudentParticipationPage: React.FC = () => {
   const [programs, setPrograms] = useState<ProgramRecord[]>([]);
@@ -84,41 +76,68 @@ const StudentParticipationPage: React.FC = () => {
     [students],
   );
 
+  // 조건 검색: 프로그램은 학년도·분류로, 학생은 이름·학년·반·성별·구분·참여 여부로 거른다
+  const [query, setQuery] = useState('');
+  const [year, setYear] = useState('');
+  const [catId, setCatId] = useState('');
+  const [grade, setGrade] = useState('');
+  const [cls, setCls] = useState('');
+  const [gender, setGender] = useState('');
+  const [target, setTarget] = useState('');
+  const [part, setPart] = useState('');
+  const years = useMemo(() => [...new Set(programs.map(p => p.year).filter(Boolean))].sort().reverse(), [programs]);
+  const grades = useMemo(() => [...new Set(enrolled.map(s => String(s.grade ?? '')).filter(Boolean))], [enrolled]);
+  const classes = useMemo(() => [...new Set(enrolled.filter(s => !grade || String(s.grade) === grade).map(s => String(s.cls ?? '')).filter(Boolean))]
+    .sort((a, b) => Number(a) - Number(b)), [enrolled, grade]);
+  const shownProgs = useMemo(() => programs.filter(p => (!year || p.year === year) && (!catId || p.categoryId === catId)), [programs, year, catId]);
+
   // 프로그램이 있는 카테고리 그룹
   const catGroups = useMemo(
     () => CATEGORIES
-      .map(cat => ({ cat, progs: programs.filter(p => p.categoryId === cat.id) }))
+      .map(cat => ({ cat, progs: shownProgs.filter(p => p.categoryId === cat.id) }))
       .filter(g => g.progs.length > 0),
-    [programs],
+    [shownProgs],
   );
   const allProgs = useMemo(() => catGroups.flatMap(g => g.progs), [catGroups]);
 
-  // 전체 참여 수 (모든 카테고리)
+  // 전체 참여 수 (보이는 프로그램 기준)
   const totalCountMap = useMemo(() => {
     const map = new Map<string, number>();
-    for (const prog of programs) {
+    for (const prog of allProgs) {
       for (const sid of prog.participantStudentIds) {
         map.set(sid, (map.get(sid) ?? 0) + 1);
       }
     }
     return map;
-  }, [programs]);
+  }, [allProgs]);
 
   const participatingIds = useMemo(
     () => new Set(allProgs.flatMap(p => p.participantStudentIds)),
     [allProgs],
   );
 
-  const pct = (n: number, d: number) => d > 0 ? `${(n / d * 100).toFixed(1)}% (${n}/${d})` : '-';
+  const rows = useMemo(() => enrolled.filter(s => {
+    const q = query.trim();
+    if (q && !s.name?.includes(q)) return false;
+    if (grade && String(s.grade) !== grade) return false;
+    if (cls && String(s.cls) !== cls) return false;
+    if (gender && s.gender !== gender) return false;
+    if (target && (isWelfare(s) ? '대상' : '일반') !== target) return false;
+    if (part && (participatingIds.has(s.id) ? '참여' : '미참여') !== part) return false;
+    return true;
+  }), [enrolled, query, grade, cls, gender, target, part, participatingIds]);
+
+  // 참여율은 조건에 맞는 학생 기준
+  const pct = (n: number, d: number) => d > 0 ? `${(n / d * 100).toFixed(1)}%` : '-';
   const stats = useMemo(() => {
-    const total = enrolled.length;
-    const part  = enrolled.filter(s => participatingIds.has(s.id)).length;
-    const maleT = enrolled.filter(s => s.gender === '남').length;
-    const maleP = enrolled.filter(s => s.gender === '남' && participatingIds.has(s.id)).length;
-    const femT  = enrolled.filter(s => s.gender === '여').length;
-    const femP  = enrolled.filter(s => s.gender === '여' && participatingIds.has(s.id)).length;
+    const total = rows.length;
+    const part  = rows.filter(s => participatingIds.has(s.id)).length;
+    const maleT = rows.filter(s => s.gender === '남').length;
+    const maleP = rows.filter(s => s.gender === '남' && participatingIds.has(s.id)).length;
+    const femT  = rows.filter(s => s.gender === '여').length;
+    const femP  = rows.filter(s => s.gender === '여' && participatingIds.has(s.id)).length;
     return { total, part, maleT, maleP, femT, femP };
-  }, [enrolled, participatingIds]);
+  }, [rows, participatingIds]);
 
   // sticky left 위치
   const stickyLefts = LEFT_COLS.reduce<number[]>((acc, _, i) => {
@@ -130,7 +149,8 @@ const StudentParticipationPage: React.FC = () => {
     ...thBase,
     position: 'sticky',
     left: stickyLefts[i],
-    zIndex: 3,
+    top: 0,
+    zIndex: 4,
     minWidth: LEFT_COLS[i].w,
     maxWidth: LEFT_COLS[i].w,
   });
@@ -153,53 +173,30 @@ const StudentParticipationPage: React.FC = () => {
   );
 
   return (
-    <div style={{ flex: 1, overflowY: 'auto', padding: '24px 28px' }}>
-      <PageTitle title="학생별 참여현황" breadcrumb={['사업관리', '학생별 참여현황']} />
+    // 위 여백은 안쪽 칸으로: 스크롤 칸에 위 padding이 있으면 고정된 표 머리 위로 행이 비쳐 보인다
+    <div style={{ flex: 1, overflowY: 'auto', padding: '0 28px 24px' }}>
+      <div style={{ paddingTop: 24 }}><PageTitle title="학생별 참여현황" breadcrumb={['사업관리', '학생별 참여현황']} /></div>
 
-      {/* 상단 통계 */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 16, marginBottom: 16, alignItems: 'stretch' }}>
-        <div style={cardS}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}><TitleBar>참여율</TitleBar></div>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <tbody>
-              <StatRow label="참여율(전체)" value={pct(stats.part, stats.total)} />
-              <StatRow label="참여율(남)"   value={pct(stats.maleP, stats.maleT)} />
-              <StatRow label="참여율(여)"   value={pct(stats.femP,  stats.femT)} />
-            </tbody>
-          </table>
-        </div>
-        <div style={cardS}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}><TitleBar>구분별 현황</TitleBar></div>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <thead>
-              <tr>
-                <th style={thBase}>구분</th>
-                {CATEGORIES.map(c => <th key={c.id} style={thBase}>{c.label}</th>)}
-              </tr>
-            </thead>
-            <tbody>
-              {([
-                ['P/G 개수', CATEGORIES.map(c => programs.filter(p => p.categoryId === c.id).length || '')],
-                ['대상/일반', CATEGORIES.map(c => {
-                  const ids = new Set(programs.filter(p => p.categoryId === c.id).flatMap(p => p.participantStudentIds));
-                  if (!ids.size) return '';
-                  const w = enrolled.filter(s => ids.has(s.id) && isWelfare(s)).length;
-                  const r = enrolled.filter(s => ids.has(s.id) && !isWelfare(s)).length;
-                  return `${w}/${r}`;
-                })],
-                ['성인', CATEGORIES.map(c =>
-                  programs.filter(p => p.categoryId === c.id)
-                    .reduce((s, p) => s + (p.adultParticipants?.length || 0), 0) || ''
-                )],
-              ] as [string, (string | number)[]][]).map(([label, vals]) => (
-                <tr key={label}>
-                  <td style={thBase}>{label}</td>
-                  {vals.map((v, i) => <td key={i} style={tdBase}>{v}</td>)}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      {/* 상단: 참여율 + 조건 검색 */}
+      <div style={{ marginBottom: 12 }}>
+        <StatFilterRow stats={<StatTable items={[
+            { label: '참여 학생', value: `${stats.part}/${stats.total}명`, tint: { cat: 'program' } },
+            { label: '참여율(전체)', value: pct(stats.part, stats.total), tint: { cat: 'counsel' } },
+            { label: '참여율(남)', value: pct(stats.maleP, stats.maleT), tint: { cat: 'resource' } },
+            { label: '참여율(여)', value: pct(stats.femP, stats.femT), tint: { cat: 'homevisit' } },
+          ]} />}>
+          <FilterBar>
+            <SearchBox value={query} onChange={setQuery} placeholder="학생 이름 검색" width={220} />
+            <Labeled label="학년도"><Select value={year} onChange={setYear} style={filterSelect} options={[...ALL, ...years.map(y => ({ value: y, label: `${y}학년도` }))]} /></Labeled>
+            <Labeled label="사업 분류"><Select value={catId} onChange={setCatId} style={filterSelect} options={[...ALL, ...CATEGORIES.map(c => ({ value: c.id, label: c.label }))]} /></Labeled>
+            <FilterBreak />
+            <Labeled label="학년"><Select value={grade} onChange={v => { setGrade(v); setCls(''); }} style={filterSelect} options={[...ALL, ...grades.map(g => ({ value: g, label: `${g}학년` }))]} /></Labeled>
+            <Labeled label="반"><Select value={cls} onChange={setCls} style={filterSelect} options={[...ALL, ...classes.map(c => ({ value: c, label: `${c}반` }))]} /></Labeled>
+            <Labeled label="성별"><Select value={gender} onChange={setGender} style={filterSelect} options={[...ALL, { value: '남', label: '남' }, { value: '여', label: '여' }]} /></Labeled>
+            <Labeled label="구분"><Select value={target} onChange={setTarget} style={filterSelect} options={[...ALL, { value: '대상', label: '대상' }, { value: '일반', label: '일반' }]} /></Labeled>
+            <Labeled label="참여"><Select value={part} onChange={setPart} style={filterSelect} options={[...ALL, { value: '참여', label: '참여' }, { value: '미참여', label: '미참여' }]} /></Labeled>
+          </FilterBar>
+        </StatFilterRow>
       </div>
 
       {/* 매트릭스 카드 */}
@@ -208,7 +205,8 @@ const StudentParticipationPage: React.FC = () => {
           <TitleBar>참여 현황</TitleBar>
         </div>
 
-        <div style={{ overflowX: 'auto', padding: '0 14px 14px' }}>
+        {/* 페이지가 스크롤돼도 표 머리(분류·프로그램명)가 위에 붙어 있게: 이 칸에는 overflow를 두지 않는다 */}
+        <div style={{ padding: '0 14px 14px' }}>
           {!allProgs.length ? (
             <div style={{ padding: 32, textAlign: 'center', color: 'var(--text-muted)', fontSize: 12 }}>
               등록된 프로그램이 없습니다.
@@ -230,7 +228,7 @@ const StudentParticipationPage: React.FC = () => {
                   ))}
                   {catGroups.map(({ cat, progs }) => (
                     <th key={cat.id} colSpan={progs.length} style={{
-                      ...thBase,
+                      ...thBase, position: 'sticky', top: 0, zIndex: 3, height: HEAD1_H, boxSizing: 'border-box',
                       background: cat.bg,
                       color: cat.color,
                       fontWeight: 700,
@@ -238,7 +236,7 @@ const StudentParticipationPage: React.FC = () => {
                       {cat.label}
                     </th>
                   ))}
-                  <th rowSpan={2} style={{ ...thBase, verticalAlign: 'middle', borderLeft: '2px solid var(--border)' }}>
+                  <th rowSpan={2} style={{ ...thBase, position: 'sticky', top: 0, zIndex: 3, verticalAlign: 'middle', borderLeft: '2px solid var(--border)' }}>
                     전체<br />참여 수
                   </th>
                 </tr>
@@ -248,7 +246,7 @@ const StudentParticipationPage: React.FC = () => {
                   {catGroups.flatMap(({ progs }) =>
                     progs.map(prog => (
                       <th key={prog.id} title={prog.name} style={{
-                        ...thBase,
+                        ...thBase, position: 'sticky', top: HEAD1_H, zIndex: 3,
                         padding: '4px 2px',
                         verticalAlign: 'bottom',
                       }}>
@@ -282,7 +280,7 @@ const StudentParticipationPage: React.FC = () => {
               </thead>
 
               <tbody>
-                {enrolled.map((s, idx) => {
+                {rows.map((s, idx) => {
                   const target     = isWelfare(s) ? '대상' : '일반';
                   const bg         = idx % 2 === 0 ? 'var(--surface)' : 'var(--surface-th)';
                   const totalCount = totalCountMap.get(s.id) ?? 0;
