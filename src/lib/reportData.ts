@@ -5,7 +5,7 @@ import { MANAGE_TYPE_OPTIONS } from '../constants/student';
 import type { CounselingRecord, HomeVisitRecord, CaseConferenceRecord, DateRange, Student } from '../types';
 import { isWelfare, getComputedStatus } from '../constants/program';
 import type { CouncilRecord, ProgramRecord } from '../constants/program';
-import { SERVICE_CATEGORY_OPTIONS, mainCategoryOf, type ResourceRecord } from '../constants/resource';
+import type { ResourceRecord } from '../constants/resource';
 
 // 월/연말 실적표의 칸을 상담일지·가정방문·사례회의·협의회·자원연계·프로그램 기록에서 자동으로 채운다.
 // 기록의 날짜는 "YYYY.MM.DD"(날짜 선택기) 또는 "YYYY-MM-DD"라서 yyyymmdd 숫자로 바꿔 비교한다.
@@ -58,7 +58,7 @@ export interface MonthlyDetail {
   totalCouncils: Record<(typeof COUNCIL_MAJORS)[number], number>;  // 학년도 누계 대분류별 횟수
   trainings: { count: number; topics: string[]; contents: string[]; places: string[] };
   conferences: string[];   // "통합 사례회의 (1학년 김**)"
-  resource: { byCat: [string, number][]; won: number; items: { label: string; wonStr: string }[] };
+  resource: { won: number; items: { label: string; wonStr: string }[] };
   programs: ProgramRun[];
   budget: { total: number; spent: number };
   programCount: { all: number; running: number; done: number };
@@ -70,7 +70,7 @@ const EMPTY_DETAIL = (): MonthlyDetail => ({
   councils: { 교내: EMPTY_CARD(), 교외: EMPTY_CARD(), 공동: EMPTY_CARD() },
   totalCouncils: { 교내: 0, 교외: 0, 공동: 0 },
   trainings: { count: 0, topics: [], contents: [], places: [] }, conferences: [],
-  resource: { byCat: [], won: 0, items: [] }, programs: [], budget: { total: 0, spent: 0 },
+  resource: { won: 0, items: [] }, programs: [], budget: { total: 0, spent: 0 },
   programCount: { all: 0, running: 0, done: 0 }, welfareRate: null,
 });
 
@@ -231,7 +231,6 @@ function monthlyDetail(from: number, to: number, totalFrom: number, monthKeys: S
 
   // 자원연계: 같은 사업은 1건, 같은 기관·내용은 한 줄로 묶어 학생 수를 센다
   const res = d.resources.filter(x => inP(x.appliedDate));
-  out.resource.byCat = SERVICE_CATEGORY_OPTIONS.map(c => [c, resCount(res.filter(x => mainCategoryOf(x) === c))] as [string, number]).filter(([, n]) => n > 0);
   out.resource.won = Math.round(res.reduce((s, x) => s + resMan(x), 0) * 10000);
   const resGrouped = new Map<string, { day: string; name: string; won: number; students: Set<string> }>();
   [...res].sort((a, b) => (ymd(a.appliedDate) ?? 0) - (ymd(b.appliedDate) ?? 0)).forEach(x => {
