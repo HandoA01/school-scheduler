@@ -1,8 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { TitleBar } from '../ui/TitleMark';
 import Select from '../ui/Select';
-import { FileText, Upload, Plus } from 'lucide-react';
-import { saveAttachment, openAttachment, readData, writeData } from '../../lib/storage';
+import { FileText, Upload } from 'lucide-react';
+import { saveAttachment, openAttachment, readData } from '../../lib/storage';
 import { printSection } from '../../lib/print';
 import { auth } from '../../firebase';
 import CalendarPicker from '../ui/CalendarPicker';
@@ -11,10 +10,10 @@ import Modal from '../ui/Modal';
 import RichTextEditor from '../ui/RichTextEditor';
 import RemoveButton from '../ui/RemoveButton';
 import ConfirmDialog from '../ui/ConfirmDialog';
+import CouncilCategoryModal from '../../pages/councilPage/CouncilCategoryModal';
 import {
   COUNCIL_MAJOR_OPTIONS, COUNCIL_MAJOR_LABELS, COUNCIL_MIDDLE_OPTIONS,
-  SUBCATEGORY_COLORS, SUBCATEGORY_DEFAULT_COLOR, COUNCIL_METHOD_OPTIONS,
-  COUNCIL_MEETING_TYPE_OPTIONS, COUNCIL_RESULT_OPTIONS, subDefaultAdults,
+  COUNCIL_METHOD_OPTIONS, COUNCIL_MEETING_TYPE_OPTIONS, COUNCIL_RESULT_OPTIONS, subDefaultAdults,
 } from '../../constants/program';
 import type { CouncilRecord, CouncilSubCategory, ProgramFile } from '../../constants/program';
 
@@ -49,9 +48,7 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, hideCategoryPicker, onSa
   const inputRef = useRef<HTMLInputElement>(null);
 
   const [subCategories, setSubCategories] = useState<CouncilSubCategory[]>([]);
-  const [addSubTarget, setAddSubTarget] = useState<{ major: string; mid: string } | null>(null);
-  const [newSubLabel, setNewSubLabel] = useState('');
-  const [newSubColor, setNewSubColor] = useState('');
+  const [showCatModal, setShowCatModal] = useState(false);
 
   useEffect(() => {
     const uid = auth.currentUser?.uid;
@@ -81,26 +78,6 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, hideCategoryPicker, onSa
     setForm(prev => ({ ...prev, majorCategory: major, minorCategory: mid, subCategory: '' }));
   };
   const changeMiddle = (mid: string) => setForm(prev => ({ ...prev, minorCategory: mid, subCategory: '' }));
-
-  const openAddSub = (major: string, mid: string) => {
-    setAddSubTarget({ major, mid });
-    setNewSubLabel('');
-    setNewSubColor('');
-  };
-
-  const saveNewSub = async () => {
-    const uid = auth.currentUser?.uid;
-    if (!uid || !addSubTarget || !newSubLabel.trim()) return;
-    const entry: CouncilSubCategory = {
-      id: `sub-${Date.now()}`, userId: uid,
-      majorCategory: addSubTarget.major, middleCategory: addSubTarget.mid,
-      label: newSubLabel.trim(), color: newSubColor || SUBCATEGORY_DEFAULT_COLOR,
-    };
-    const all = await readData<CouncilSubCategory>('councilSubCategories.json');
-    await writeData('councilSubCategories.json', [...all, entry]);
-    setSubCategories(prev => [...prev, entry]);
-    setAddSubTarget(null);
-  };
 
   const handleFiles = async (fileList: FileList | null) => {
     if (!fileList) return;
@@ -137,92 +114,6 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, hideCategoryPicker, onSa
         <div style={{ display: 'flex', alignItems: 'stretch' }}>
         <div id="council-modal-print-area" style={{ flex: 1, minWidth: 0, background: 'var(--surface)', borderRadius: 'var(--r-14)', padding: '24px 28px', margin: '0 24px 24px', fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif" }}>
 
-        {/* 대분류 → 중분류 → 소분류 관리/선택 (새로 추가할 때만 표시 — 이미 있는 항목은 아래 그리드에 값이 그대로 보임) */}
-        {isNew && !hideCategoryPicker && (
-        <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 16, fontSize: 10, tableLayout: 'fixed' }}>
-          <colgroup>
-            <col style={{ width: 90 }} /><col style={{ width: 160 }} /><col />
-          </colgroup>
-          <tbody>
-            {COUNCIL_MAJOR_OPTIONS.flatMap(major => {
-              const mids = COUNCIL_MIDDLE_OPTIONS[major];
-              return mids.map((mid, mi) => {
-                const tags = subCategories.filter(s => s.majorCategory === major && s.middleCategory === mid);
-                return (
-                  <tr key={`${major}-${mid}`}>
-                    {mi === 0 && (
-                      <td rowSpan={mids.length} style={{ width: 90, padding: '10px 8px', border: '1px solid var(--border)', background: 'var(--surface-2)', fontSize: 10, fontWeight: 600, color: 'var(--gray-700)', textAlign: 'center', verticalAlign: 'middle' }}>
-                        {COUNCIL_MAJOR_LABELS[major]}
-                      </td>
-                    )}
-                    <td style={{ padding: '8px 10px', border: '1px solid var(--border)', background: 'var(--surface-2)', width: 160, position: 'relative' }}>
-                      <div style={{ textAlign: 'center' }}>{mid}</div>
-                      <button onClick={() => openAddSub(major, mid)} title="소분류 추가"
-                        style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid var(--border)', borderRadius: 4, background: 'var(--surface)', cursor: 'pointer', color: 'var(--text-muted)' }}>
-                        <Plus size={11} />
-                      </button>
-                    </td>
-                    <td style={{ padding: '8px 10px', border: '1px solid var(--border)' }}>
-                      {tags.length === 0 ? (
-                        <span style={{ color: 'var(--text-muted)', fontSize: 9.5 }}>—</span>
-                      ) : (
-                        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                          {tags.map(t => {
-                            const selected = form.majorCategory === major && form.minorCategory === mid && form.subCategory === t.label;
-                            return (
-                              <button key={t.id} onClick={() => selectSub(t)}
-                                style={{ padding: '3px 10px', borderRadius: 10, fontSize: 9, fontWeight: selected ? 700 : 500, cursor: 'pointer', fontFamily: 'inherit', border: 'none', background: t.color, color: 'var(--on-primary)', opacity: selected ? 1 : 0.85 }}>
-                                {t.label}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </td>
-                  </tr>
-                );
-              });
-            })}
-          </tbody>
-        </table>
-        )}
-
-        {isNew && !hideCategoryPicker && addSubTarget && (
-          <div style={{ border: '1px solid var(--border)', borderRadius: 10, padding: 14, marginBottom: 16, background: 'var(--surface)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10, flexWrap: 'wrap', gap: 8 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <TitleBar>소분류 추가</TitleBar>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>색상선택</span>
-                {SUBCATEGORY_COLORS.map(c => (
-                  <button key={c} onClick={() => setNewSubColor(c)}
-                    style={{ width: 20, height: 20, borderRadius: '50%', background: c, border: newSubColor === c ? '2px solid var(--dark)' : '2px solid transparent', cursor: 'pointer', padding: 0 }} />
-                ))}
-                <button key="default" onClick={() => setNewSubColor('')}
-                  style={{ width: 20, height: 20, borderRadius: '50%', background: SUBCATEGORY_DEFAULT_COLOR, border: newSubColor === '' ? '2px solid var(--dark)' : '2px solid transparent', cursor: 'pointer', padding: 0 }} />
-                <ActionButton variant="primary" onClick={saveNewSub} disabled={!newSubLabel.trim()}>저장</ActionButton>
-                <ActionButton variant="secondary" onClick={() => setAddSubTarget(null)}>취소</ActionButton>
-              </div>
-            </div>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 10 }}>
-              <tbody>
-                <tr>
-                  <td style={{ padding: '10px 12px', border: '1px solid var(--border)', background: 'var(--surface-th)', fontWeight: 600, color: 'var(--gray-700)', textAlign: 'center', width: 70 }}>대분류</td>
-                  <td style={{ padding: '10px 12px', border: '1px solid var(--border)', background: 'var(--surface)', textAlign: 'center', width: 90 }}>{COUNCIL_MAJOR_LABELS[addSubTarget.major]}</td>
-                  <td style={{ padding: '10px 12px', border: '1px solid var(--border)', background: 'var(--surface-th)', fontWeight: 600, color: 'var(--gray-700)', textAlign: 'center', width: 70 }}>중분류</td>
-                  <td style={{ padding: '10px 12px', border: '1px solid var(--border)', background: 'var(--surface)', textAlign: 'center', width: 140 }}>{addSubTarget.mid}</td>
-                  <td style={{ padding: '10px 12px', border: '1px solid var(--border)', background: 'var(--surface-th)', fontWeight: 600, color: 'var(--gray-700)', textAlign: 'center', width: 150, whiteSpace: 'nowrap' }}>소분류 (협의회명)</td>
-                  <td style={{ padding: '4px 12px', border: '1px solid var(--border)', background: 'var(--surface)', width: 220 }}>
-                    <input value={newSubLabel} onChange={e => setNewSubLabel(e.target.value)} placeholder="입력"
-                      style={{ width: '100%', padding: '6px 0', border: 'none', outline: 'none', fontSize: 10, fontFamily: 'inherit', background: 'transparent', textAlign: 'center' }} />
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        )}
-
         <div style={{ border: '1px solid var(--border)', borderRadius: 12, overflow: 'hidden' }}>
           {/* 일자 / 대분류 / 중분류 / 소분류 */}
           <div style={gridRowS}>
@@ -242,8 +133,10 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, hideCategoryPicker, onSa
             </div>
             <div style={{ ...gridLabelS, width: 80 }}>소분류</div>
             <div style={{ ...gridCellS, flex: 1 }}>
-              <Select value={form.subCategory} onChange={v => set('subCategory', v)} style={{ ...selectS, fontWeight: 600, color: 'var(--gray-700)' }}
-                options={[{ value: '', label: '선택' }, ...subCategories.filter(s => s.majorCategory === form.majorCategory && s.middleCategory === form.minorCategory).map(s => ({ value: s.label, label: s.label }))]} />
+              <button onClick={() => setShowCatModal(true)}
+                style={{ ...selectS, background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left', width: '100%', color: form.subCategory ? 'var(--gray-700)' : 'var(--text-muted)' }}>
+                {form.subCategory || '선택'}
+              </button>
             </div>
           </div>
 
@@ -356,6 +249,14 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, hideCategoryPicker, onSa
         </div>
         {aside && <div style={{ display: 'flex', marginRight: 24, marginBottom: 24 }}>{aside}</div>}
         </div>
+      {showCatModal && (
+        <CouncilCategoryModal
+          subCategories={subCategories}
+          onSelect={sub => { selectSub(sub); setShowCatModal(false); }}
+          onClose={() => setShowCatModal(false)}
+          onSubCategoryAdded={entry => setSubCategories(prev => [...prev, entry])}
+        />
+      )}
       <ConfirmDialog open={showCloseWarn} title="네트워크 정보" barColor="var(--program)" confirmVariant="primary"
         message={'저장하지 않은 변경사항이 있습니다.\n닫으시겠습니까?'}
         onConfirm={() => { setShowCloseWarn(false); onClose(); }}
