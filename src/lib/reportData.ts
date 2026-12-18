@@ -103,8 +103,8 @@ const moneyMan = (s: string | undefined) => (parseFloat((s ?? '').replace(/[^\d.
 // 자원연계 건수: 한 사업에 여러 명이 선정돼도 1건. 사업명(연계 내용)이 같으면 같은 사업으로 본다 (사업명이 없는 예전 기록은 각각 1건)
 const resKey = (r: ResourceRecord) => (r.content ?? '').trim() || r.id;
 const resCount = (rs: ResourceRecord[]) => new Set(rs.map(resKey)).size;
-// 선정·심사중·탈락 모두 건수·학생 수에 들어가고, 탈락은 금액만 뺀다
-const resMan = (r: ResourceRecord) => (r.linked === '탈락' ? 0 : moneyMan(r.amount));
+// 선정·심사중·탈락 모두 건수·학생 수에 들어가고, 심사중·탈락은 금액만 뺀다
+const resMan = (r: ResourceRecord) => (r.linked === '탈락' || r.linked === '심사중' ? 0 : moneyMan(r.amount));
 
 function countPeriod(from: number, to: number, d: {
   counseling: CounselingRecord[]; visits: HomeVisitRecord[]; confs: CaseConferenceRecord[];
