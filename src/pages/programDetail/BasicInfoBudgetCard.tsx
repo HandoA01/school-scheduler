@@ -19,7 +19,7 @@ interface BasicInfoBudgetCardProps {
 
 const BasicInfoBudgetCard: React.FC<BasicInfoBudgetCardProps> = ({ draft, set, handleDivisionChange, welfareCnt, regularCnt, budgetNum, execRate, totalExp, balance }) => (
   // 위 정보 칸 : 아래 탭 칸 = 2 : 3 (ProgramDetail). 칸이 커지면 메모 칸이 늘어난다
-  <div id="program-basic-print" style={{ background: 'var(--surface)', borderRadius: 12, padding: 20, flex: '2 1 0', display: 'flex', flexDirection: 'column' }}>
+  <div id="program-basic-print" style={{ background: 'var(--surface)', borderRadius: 'var(--r-12)', padding: 20, flex: '2 1 0', display: 'flex', flexDirection: 'column' }}>
     {/* 좁아지면 오른쪽 예산 박스가 아래로 내려간다 (화면 배율 110~125%) */}
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20, alignItems: 'stretch', flex: 1 }}>
       <div style={{ flex: '999 1 360px', minWidth: 0, display: 'flex', flexDirection: 'column' }}>
