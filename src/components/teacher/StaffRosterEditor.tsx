@@ -51,6 +51,20 @@ const StaffRosterEditor: React.FC<Props> = ({ roster, onSave, defaultYear, fontS
     save(next);
   };
 
+  // 끌고 있는 동안 흐린 줄이 마우스가 올라간 자리로 바로 옮겨가 들어갈 위치가 보인다. 놓으면 그 순서로 저장
+  const dragMoved = useRef(false);
+  const dragOver = (toI: number) => {
+    if (dragIdx === null || dragIdx === toI) return;
+    setRows(p => { const n = [...p]; n.splice(toI, 0, n.splice(dragIdx, 1)[0]); return n; });
+    setDragIdx(toI);
+    dragMoved.current = true;
+  };
+  const dragEnd = () => {
+    if (dragMoved.current) save(rows);
+    dragMoved.current = false;
+    setDragIdx(null);
+  };
+
   const save = async (next: Row[]) => {
     setDirty(false);
     await onSave(year, next.filter(r => r.role.trim() || r.name.trim()));
@@ -82,8 +96,8 @@ const StaffRosterEditor: React.FC<Props> = ({ roster, onSave, defaultYear, fontS
         <tbody>
           {rows.map((r, i) => (
             <tr key={i}
-              onDragOver={e => e.preventDefault()}
-              onDrop={() => { if (dragIdx !== null) reorder(dragIdx, i); setDragIdx(null); }}
+              onDragOver={e => { e.preventDefault(); dragOver(i); }}
+              onDrop={e => e.preventDefault()}
               style={{ opacity: dragIdx === i ? 0.4 : 1 }}>
               {/* 핸들: 이걸 클릭하면 행 선택, ↑↓ 키로 이동 */}
               <td ref={el => { handleRefs.current[i] = el; }}
@@ -91,7 +105,7 @@ const StaffRosterEditor: React.FC<Props> = ({ roster, onSave, defaultYear, fontS
                 tabIndex={0}
                 draggable
                 onDragStart={e => { setDragIdx(i); e.dataTransfer.effectAllowed = 'move'; }}
-                onDragEnd={() => setDragIdx(null)}
+                onDragEnd={dragEnd}
                 onClick={() => setFocusedIdx(i)}
                 onKeyDown={e => {
                   if (e.key === 'ArrowUp'   && i > 0)             { e.preventDefault(); reorder(i, i - 1); setFocusedIdx(i - 1); }

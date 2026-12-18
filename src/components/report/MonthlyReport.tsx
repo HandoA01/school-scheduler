@@ -7,6 +7,7 @@ import { loadSchoolStats, findSchoolStats } from '../../lib/schoolStats';
 import { auth } from '../../firebase';
 import { useTheme } from '../../store/themeStore';
 import type { SchoolStats } from '../../types';
+import { readData, writeData } from '../../lib/storage';
 
 // 컬러 모드와 기본 모드가 같은 구성을 쓴다. 기본 모드(plain)는 색 상자 없이 연 실적표 같은 표 모양(회청색 머리 칸·회색 테두리·번호 제목).
 // 인쇄물이라 테마와 상관없이 밝은 바탕에 고정 색을 쓴다.
@@ -61,6 +62,41 @@ const Card: React.FC<{ style?: React.CSSProperties; bare?: boolean; children: Re
   // 표를 담은 칸은 표 바깥 선을 숨기고(borderStyle hidden) 이 테두리를 쓴다
   if (usePlain()) return <div style={{ ...style, background: 'var(--surface)', border: bare ? 'none' : `1px solid ${C_BORDER}`, borderRadius: style?.padding === 0 ? 'initial' : 'var(--r-3)', padding: style?.padding ?? v(12, 10) }}>{children}</div>;
   return <div style={{ background: '#fff', border: `1px solid ${LINE}`, borderRadius: v(10, 8), padding: v(12, 10), ...style }}>{children}</div>;
+};
+
+// 보고서에 직접 적는 항목(쉼표로 구분): 기록이 없는 활동도 실적표에 넣을 수 있게. 기간마다 reportNotes.json에 저장하고,
+// 입력칸은 인쇄·PDF에서 숨긴다(no-print). 적은 항목은 목록 아래에 같은 모양으로 붙는다
+type NoteKey = 'resource' | 'council';
+type ReportNote = { id: string; userId: string } & Record<NoteKey, string>;
+const splitNotes = (s: string) => s.split(',').map(t => t.trim()).filter(Boolean);
+function useReportNotes(r: ReportProps['dateRange']) {
+  const uid = auth.currentUser?.uid ?? '';
+  const id = `${uid}|${r.startYear}.${r.startMonth}.${r.startDay}-${r.endYear}.${r.endMonth}.${r.endDay}`;
+  const [note, setNote] = useState<Record<NoteKey, string>>({ resource: '', council: '' });
+  useEffect(() => {
+    let off = false;
+    readData<ReportNote>('reportNotes.json').then(all => {
+      const n = all.find(x => x.id === id);
+      if (!off) setNote({ resource: n?.resource ?? '', council: n?.council ?? '' });
+    }).catch(() => {});
+    return () => { off = true; };
+  }, [id]);
+  const save = async (k: NoteKey, text: string) => {
+    setNote(p => ({ ...p, [k]: text }));
+    const all = await readData<ReportNote>('reportNotes.json');
+    const cur = all.find(x => x.id === id) ?? { id, userId: uid, resource: '', council: '' };
+    await writeData('reportNotes.json', [...all.filter(x => x.id !== id), { ...cur, [k]: text }]);
+  };
+  return { note, save };
+}
+const NoteInput: React.FC<{ value: string; onSave: (t: string) => void }> = ({ value, onSave }) => {
+  const [t, setT] = useState(value);
+  useEffect(() => setT(value), [value]);
+  return (
+    <input className="no-print" value={t} onChange={e => setT(e.target.value)} onBlur={() => { if (t !== value) onSave(t); }}
+      onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }} placeholder="직접 입력 (쉼표로 구분)"
+      style={{ width: '100%', marginTop: 6, padding: '4px 8px', border: '1px solid var(--border)', borderRadius: 'var(--r-6)', fontSize: 10, fontFamily: 'inherit', outline: 'none', background: 'var(--surface)', boxSizing: 'border-box' }} />
+  );
 };
 
 // conic-gradient 도넛: parts는 [값, 색] 목록, 남는 부분은 track 색
@@ -124,7 +160,7 @@ const A4_BODY_PX = 1062; // 297mm - 위아래 여백 8mm×2
 const ReportFrame: React.FC<ReportProps> = (p) => {
   // 데이터는 한 번만 읽어 화면용·PDF용에 같이 넘긴다
   const schoolYear = p.dateRange.startMonth >= 3 ? p.dateRange.startYear : p.dateRange.startYear - 1;
-  const props = { ...p, stat: useStudentStats(), rd: useReportData(p.dateRange), ss: useSchoolStats(schoolYear) };
+  const props = { ...p, stat: useStudentStats(), rd: useReportData(p.dateRange), ss: useSchoolStats(schoolYear), notes: useReportNotes(p.dateRange) };
   // 화면도 PDF와 같은 A4 용지를 그대로 그리고, 칸 폭에 맞춰 확대해 보여준다
   const wrapRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
@@ -169,12 +205,15 @@ const ReportFrame: React.FC<ReportProps> = (p) => {
   );
 };
 
-type BodyProps = ReportProps & { stat: ReturnType<typeof useStudentStats>; rd: ReturnType<typeof useReportData>; ss: SchoolStats | null; extraDrop: number };
-const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, stat, rd, ss, extraDrop }) => {
+type BodyProps = ReportProps & { stat: ReturnType<typeof useStudentStats>; rd: ReturnType<typeof useReportData>; ss: SchoolStats | null; notes: ReturnType<typeof useReportNotes>; extraDrop: number };
+const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, stat, rd, ss, notes, extraDrop }) => {
   const v = useV();
   const { cell, head } = useCell();
   const { startYear, startMonth, startDay, endYear, endMonth, endDay } = dateRange;
   const d = rd.detail;
+  const { note, save: saveNote } = notes;
+  const resourceNotes = splitNotes(note.resource);
+  const councilNotes = splitNotes(note.council);
   const plain = usePlain();
   const { blue, green, purple, orange } = plain ? { blue: PLAIN, green: PLAIN, purple: PLAIN, orange: PLAIN } : THEMES;
   // 기본 모드는 연 실적표 규격: 글자 10px, 숫자는 보통 굵기, 구분 칸은 연한 파랑 바탕 굵게, 색 글자 없이
@@ -332,16 +371,15 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, marginBottom: v(8, 6) }}>
                 <span style={cardTitle(green.main)}>자원연계 내용</span>
               </div>
-              <div style={{ fontSize: plain ? 9 : 10, marginBottom: 6, color: plain ? INK : 'var(--cat-program-fg)' }}>
-                {d.resource.byCat.length ? d.resource.byCat.map(([k, n]) => `${k} ${n}건`).join(' / ') : '연계 실적 없음'}
-              </div>
-              {d.resource.items.length ? (
+              {d.resource.items.length || resourceNotes.length ? (
                 <ul style={{ margin: 0, paddingLeft: 14, fontSize: plain ? 9 : 10, lineHeight: 1.6, textAlign: 'left' }}>
                   {d.resource.items.map((x, i) => (
                     <li key={i}>{x.label}{x.wonStr && <span style={{ fontSize: plain ? 7.5 : 8.5, color: MUTED }}> {x.wonStr}</span>}</li>
                   ))}
+                  {resourceNotes.map((x, i) => <li key={`n${i}`}>{x}</li>)}
                 </ul>
               ) : <>—</>}
+              <NoteInput value={note.resource} onSave={t => saveNote('resource', t)} />
             </Card>
           </div>
         </Section>
@@ -380,8 +418,8 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
               {(() => {
                 const LABELS: Record<string, string> = { 교내: '교내협의회', 교외: '교외협의회', 공동: '공동사업' };
                 const active = (['교내', '교외', '공동'] as const).filter(m => d.councils[m].count > 0);
-                if (!active.length) return <span style={{ fontSize: txt, color: MUTED }}>—</span>;
-                const totalItems = active.reduce((s, m) => s + d.councils[m].items.length, 0);
+                if (!active.length && !councilNotes.length) return <span style={{ fontSize: txt, color: MUTED }}>—</span>;
+                const totalItems = active.reduce((s, m) => s + d.councils[m].items.length, 0) + councilNotes.length;
                 const itemFs = totalItems > 17 ? 7 : totalItems > 13 ? 7.5 : totalItems > 9 ? 8 : totalItems > 5 ? 9 : (plain ? 9 : 10);
                 const groupFs = Math.min(txt, itemFs + 1);
                 return (
@@ -404,9 +442,21 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
                         </li>
                       );
                     })}
+                    {councilNotes.length > 0 && (
+                      <li style={{ marginTop: active.length ? v(5, 3) : 0 }}>
+                        <ul style={{ margin: 0, paddingLeft: v(16, 12), listStyle: 'none' }}>
+                          {councilNotes.map((x, i) => (
+                            <li key={i} style={{ fontSize: itemFs, lineHeight: 1.5, paddingLeft: v(10, 8), position: 'relative' }}>
+                              <span style={{ position: 'absolute', left: 0 }}>•</span>{x}
+                            </li>
+                          ))}
+                        </ul>
+                      </li>
+                    )}
                   </ol>
                 );
               })()}
+              <NoteInput value={note.council} onSave={t => saveNote('council', t)} />
             </Card>
           </div>
         </Section>

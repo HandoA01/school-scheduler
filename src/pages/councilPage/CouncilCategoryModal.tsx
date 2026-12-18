@@ -63,7 +63,7 @@ const CouncilCategoryModal: React.FC<Props> = ({ subCategories, onSelect, onClos
   return (
     <>
       {/* 협의회 선택창 */}
-      <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.35)', zIndex: 500, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+      <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.35)', zIndex: 2100, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
         onClick={onClose}>
         <div onClick={e => e.stopPropagation()} style={{ background: 'var(--surface)', borderRadius: 14, padding: 24, width: '100%', maxWidth: 680, boxShadow: '0 12px 40px rgba(0,0,0,.18)' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
@@ -119,7 +119,7 @@ const CouncilCategoryModal: React.FC<Props> = ({ subCategories, onSelect, onClos
 
       {/* 소분류 추가 서브 팝업 */}
       {addTarget && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 600, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 2200, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
           onClick={() => setAddTarget(null)}>
           <div onClick={e => e.stopPropagation()} style={{ background: 'var(--surface)', borderRadius: 14, padding: 28, width: '100%', maxWidth: 760, boxShadow: '0 12px 40px rgba(0,0,0,.18)' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20, flexWrap: 'wrap', gap: 10 }}>

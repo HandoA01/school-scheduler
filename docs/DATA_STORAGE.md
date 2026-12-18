@@ -29,6 +29,7 @@ const mine = all.filter(r => r.userId === uid || r.userId === '');
 | `programs.json` | 프로그램 + 참여자 + 출결 | `ProgramRecord` | `ProgramManagePage`, `ProgramDetail` |
 | `schedules.json` | 일정 | `Schedule` | `scheduleStore`, `HomePage` |
 | `councils.json` | 협의회 | `CouncilRecord` | `CouncilPage` |
+| `reportNotes.json` | 월 실적표 직접 입력 항목 (기간별 자원연계·회의명 추가 내용, 쉼표로 구분) | `ReportNote` | `MonthlyReport` |
 | `councilSubCategories.json` | 협의회 세부분류 | — | `CouncilPage` |
 | `homeVisit.json` | 가정방문 | `HomeVisitRecord` | `HomeVisitPage`, `HomeVisitDetail` |
 | `caseconference.json` | 사례회의 | `CaseConferenceRecord` | `StudentDetail` (사례회의 탭) |
