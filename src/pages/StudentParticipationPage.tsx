@@ -154,7 +154,7 @@ const StudentParticipationPage: React.FC = () => {
 
   return (
     // 참여 현황 칸이 화면 아래 끝까지 차고, 학생 줄은 그 안에서만 스크롤 (페이지와 표가 같이 스크롤되지 않게)
-    <div style={{ flex: 1, overflowY: 'auto', padding: '24px 28px', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ height: '100%', boxSizing: 'border-box', overflowY: 'auto', padding: '24px 28px', display: 'flex', flexDirection: 'column' }}>
       <PageTitle title="학생별 참여현황" breadcrumb={['사업관리', '학생별 참여현황']} />
 
       {/* 상단: 참여율 + 조건 검색 */}
