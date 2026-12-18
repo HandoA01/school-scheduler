@@ -3,7 +3,10 @@ import { PdfSaveButton, C_HEADER, C_BORDER, C_ALT, type ReportProps } from './re
 import { TitleBar } from '../ui/TitleMark';
 import { useStudentStats } from '../../lib/studentStats';
 import { useReportData } from '../../lib/reportData';
+import { loadSchoolStats, findSchoolStats } from '../../lib/schoolStats';
+import { auth } from '../../firebase';
 import { useTheme } from '../../store/themeStore';
+import type { SchoolStats } from '../../types';
 
 // 컬러 모드와 기본 모드가 같은 구성을 쓴다. 기본 모드(plain)는 색 상자 없이 연 실적표 같은 표 모양(회청색 머리 칸·회색 테두리·번호 제목).
 // 인쇄물이라 테마와 상관없이 밝은 바탕에 고정 색을 쓴다.
@@ -101,6 +104,16 @@ const Bullets: React.FC<{ items: string[]; max?: number; fontSize?: number }> = 
   ) : <>—</>;
 };
 
+function useSchoolStats(year: number): SchoolStats | null {
+  const [ss, setSs] = useState<SchoolStats | null>(null);
+  useEffect(() => {
+    const uid = auth.currentUser?.uid;
+    if (!uid) return;
+    loadSchoolStats(uid).then(list => setSs(findSchoolStats(list, year)));
+  }, [year]);
+  return ss;
+}
+
 export const MonthlyReport: React.FC<ReportProps> = (p) => (
   <PlainCtx.Provider value={useTheme(t => t.theme) !== 'bright'}><ReportFrame {...p} /></PlainCtx.Provider>
 );
@@ -110,7 +123,8 @@ const A4_BODY_PX = 1062; // 297mm - 위아래 여백 8mm×2
 
 const ReportFrame: React.FC<ReportProps> = (p) => {
   // 데이터는 한 번만 읽어 화면용·PDF용에 같이 넘긴다
-  const props = { ...p, stat: useStudentStats(), rd: useReportData(p.dateRange) };
+  const schoolYear = p.dateRange.startMonth >= 3 ? p.dateRange.startYear : p.dateRange.startYear - 1;
+  const props = { ...p, stat: useStudentStats(), rd: useReportData(p.dateRange), ss: useSchoolStats(schoolYear) };
   // 화면도 PDF와 같은 A4 용지를 그대로 그리고, 칸 폭에 맞춰 확대해 보여준다
   const wrapRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
@@ -155,8 +169,8 @@ const ReportFrame: React.FC<ReportProps> = (p) => {
   );
 };
 
-type BodyProps = ReportProps & { stat: ReturnType<typeof useStudentStats>; rd: ReturnType<typeof useReportData>; extraDrop: number };
-const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, stat, rd, extraDrop }) => {
+type BodyProps = ReportProps & { stat: ReturnType<typeof useStudentStats>; rd: ReturnType<typeof useReportData>; ss: SchoolStats | null; extraDrop: number };
+const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, stat, rd, ss, extraDrop }) => {
   const v = useV();
   const { cell, head } = useCell();
   const { startYear, startMonth, startDay, endYear, endMonth, endDay } = dateRange;
@@ -168,6 +182,11 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
   const lab: React.CSSProperties = plain ? { background: C_ALT, fontWeight: 700 } : { fontWeight: 600 };
   const txt = plain ? 10 : 11;
   const cardTitle = (color: string): React.CSSProperties => plain ? { fontSize: 11, fontWeight: 700 } : { fontSize: 12, fontWeight: 800, color };
+
+  // 설정 → 학생 수에 입력한 값이 있으면 우선, 없으면 학생 DB 집계로 대체
+  const schoolTotal = ss?.total || stat.total;
+  const schoolMale  = ss?.male   || (stat.남일반 + stat.남우선);
+  const schoolFemale = ss?.female || (stat.여일반 + stat.여우선);
 
   const isSameMonth = startMonth === endMonth && startYear === endYear;
   const reportTitle = isSameMonth ? `${startMonth}월 실적 보고서` : '월 실적 보고서';
@@ -248,18 +267,18 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: v('center', 'flex-start'), gap: v(28, 14) }}>
                 {/* 도넛: 남(파랑)·여(빨강) 비율, 아래에 이름과 남·여 인원. 두 도넛 아래 글자가 붙지 않게 사이를 띄운다 */}
                 <div style={{ display: 'flex', gap: v(28, 18), flexShrink: 0 }}>
-                  {([['전체학생', stat.total, stat.남일반 + stat.남우선, stat.여일반 + stat.여우선], ['저소득학생', stat.계, stat.남우선, stat.여우선]] as const).map(([k, n, m, f]) => (
+                  {([['전체학생', schoolTotal, schoolMale, schoolFemale], ['저소득학생', stat.계, stat.남우선, stat.여우선]] as const).map(([k, n, m, f]) => (
                     <div key={k} style={{ textAlign: 'center' }}>
                       {/* 이름은 도넛 위, 남·여 인원은 아래 */}
                       <div style={{ fontSize: v(11, 10), fontWeight: 600, color: MUTED, marginBottom: 4 }}>{k}</div>
-                      <Donut parts={[[m, MALE], [f, 'var(--gender-female)']]} total={stat.total} track={blue.line} size={62}>{n}명</Donut>
+                      <Donut parts={[[m, MALE], [f, 'var(--gender-female)']]} total={schoolTotal} track={blue.line} size={62}>{n}명</Donut>
                       <div style={{ marginTop: 4, fontSize: 9, color: MUTED, whiteSpace: 'nowrap' }}><span style={{ color: plain ? INK : MALE }}>남 <b>{m}</b>명</span> · <span style={{ color: plain ? INK : 'var(--gender-female)' }}>여 <b>{f}</b>명</span></div>
                     </div>
                   ))}
                 </div>
                 {/* 표 대신 grid: 칸 폭은 글자 폭을 재서 정한다(lowCols). 칸 사이 선은 1px 틈으로 */}
                 <div ref={lowRef} style={{ flex: 1, maxWidth: v(440, undefined), display: 'grid', gridTemplateColumns: lowCols, rowGap: 1, columnGap: plain ? 1 : 0, background: plain ? C_BORDER : LINE, border: `1px solid ${plain ? C_BORDER : LINE}`, borderRadius: plain ? 'initial' : 'var(--r-6)', overflow: 'hidden' }}>
-                  <div style={{ ...head(blue), border: 'none', gridColumn: '1 / -1' }}>저소득가정 학생현황 <span style={{ fontWeight: 400, fontSize: '0.82em' }}>({pct(stat.계, stat.total)}%)</span></div>
+                  <div style={{ ...head(blue), border: 'none', gridColumn: '1 / -1' }}>저소득가정 학생현황 <span style={{ fontWeight: 400, fontSize: '0.82em' }}>({pct(stat.계, schoolTotal)}%)</span></div>
                   {/* 구분 이름은 작은 글자로 한 줄에. 제목 옆 괄호는 저소득 비율(저소득 ÷ 전체). 학교장 추천은 저소득 수에 들지 않는 참고용이라 회색 */}
                   {['수급자', '한부모', '차상위', '60% 이하', '학교장'].map((h, i) => <div key={h} style={{ ...head(blue), border: 'none', fontWeight: 600, fontSize: v(10, 9), whiteSpace: 'nowrap', padding: '3px 0', ...(i === 4 && { color: MUTED }) }}><span data-col={i} style={{ display: 'inline-block' }}>{h}</span></div>)}
                   {/* 한부모: 가구자격 한부모 수, 아래 괄호에 전체 한부모급여 수 (학생현황 화면과 반대) */}
