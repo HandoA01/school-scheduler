@@ -5,7 +5,7 @@ import { Search, User } from 'lucide-react';
 
 export const CheckBtn: React.FC<{ active: boolean; onClick: () => void; children: React.ReactNode }> = ({ active, onClick, children }) => (
   <button onClick={onClick} style={{
-    display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 10px',
+    display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 10px', whiteSpace: 'nowrap', flexShrink: 0,
     borderRadius: 6, fontSize: 11, cursor: 'pointer', fontFamily: 'inherit',
     border: `1.5px solid ${active ? 'var(--primary)' : 'rgba(17,17,17,0.14)'}`,
     background: 'var(--surface)', color: 'var(--text)',

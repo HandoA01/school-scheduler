@@ -402,9 +402,10 @@ const ProfilePanel: React.FC<{
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '3fr 2fr', gap: 12 }}>
+      {/* 기본정보 3 : 요약 2, 화면 배율을 키워 좁아지면 요약을 아래 줄로 */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
         {/* 기본정보 */}
-        <div style={{ border: '1px solid var(--border)', borderRadius: 8, padding: 12, minWidth: 0 }}>
+        <div style={{ border: '1px solid var(--border)', borderRadius: 'var(--r-8)', padding: 12, flex: '3 1 0', minWidth: 420 }}>
           <CardTitle icon={<User size={14} />} title="기본정보" extra={form ? (
             <span style={{ display: 'flex', gap: 6 }}>
               <ActionButton variant="secondary" onClick={() => setForm(null)} disabled={saving}>취소</ActionButton>
@@ -460,7 +461,7 @@ const ProfilePanel: React.FC<{
           )}
         </div>
         {/* 지원현황 요약 */}
-        <div style={{ border: '1px solid var(--border)', borderRadius: 8, padding: 12 }}>
+        <div style={{ border: '1px solid var(--border)', borderRadius: 'var(--r-8)', padding: 12, flex: '2 1 0', minWidth: 240 }}>
           <CardTitle icon={<Users size={14} />} title="지원현황 요약" />
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
             {tiles.map(t => <StatTile key={t.label} {...t} />)}
