@@ -7,15 +7,17 @@ import type { Student } from '../types';
 import PageTitle from '../components/ui/PageTitle';
 import { TitleBar } from '../components/ui/TitleMark';
 import Select from '../components/ui/Select';
+import { thStyle, tdStyle } from '../components/ui/Table';
+import { useTheme } from '../store/themeStore';
 import { StatTable, StatFilterRow, FilterBar, FilterBreak, SearchBox, Labeled, filterSelect } from './bright/common';
 
-// 표 모양은 기본 모드 학생현황 표(StudentTable)와 같게
-const thBase: React.CSSProperties = {
+// 표 모양: 기본 모드는 학생현황 표(StudentTable)와 같게, 컬러 모드는 ui/Table 규격(가로줄만)
+const plainTh: React.CSSProperties = {
   padding: '5px 4px', background: 'var(--surface-th)', color: 'var(--text-muted)',
   border: '1px solid var(--border)', textAlign: 'center', fontWeight: 500,
   fontSize: 10, whiteSpace: 'nowrap', verticalAlign: 'middle',
 };
-const tdBase: React.CSSProperties = {
+const plainTd: React.CSSProperties = {
   padding: '4px 3px', border: '1px solid var(--border)',
   textAlign: 'center', fontSize: 10, color: 'var(--text)', verticalAlign: 'middle', background: 'var(--surface)',
 };
@@ -43,6 +45,9 @@ const StudentParticipationPage: React.FC = () => {
   const [programs, setPrograms] = useState<ProgramRecord[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
   const [loading, setLoading] = useState(true);
+  const bright = useTheme(t => t.theme) === 'bright';
+  const thBase: React.CSSProperties = bright ? { ...thStyle, padding: 'var(--sp-6) var(--sp-4)', verticalAlign: 'middle' } : plainTh;
+  const tdBase: React.CSSProperties = bright ? { ...tdStyle, padding: 'var(--sp-6) var(--sp-4)', background: 'var(--surface)' } : plainTd;
   useEffect(() => {
     const uid = auth.currentUser?.uid;
     if (!uid) return;
@@ -271,7 +276,7 @@ const StudentParticipationPage: React.FC = () => {
 
                   return (
                     <tr key={s.id}>
-                      <td style={{ ...tdBase, background: 'var(--surface-th)', fontWeight: 700 }}>{idx + 1}</td>
+                      <td style={bright ? tdBase : { ...tdBase, background: 'var(--surface-th)', fontWeight: 700 }}>{idx + 1}</td>
                       <td style={tdBase}>{s.grade}</td>
                       <td style={tdBase}>{s.cls}</td>
                       <td style={{ ...tdBase, fontWeight: 500 }}>{s.name}</td>
