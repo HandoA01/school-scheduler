@@ -120,7 +120,7 @@ export const ParticipantPanel: React.FC<{
   editMode: boolean;
   onStudentCreated?: (s: FullStudent) => void;
 }> = ({ studentDirectory, studentIds, onChangeStudentIds, adults, onChangeAdults, editMode, onStudentCreated }) => {
-  const [tab, setTab] = useState<'학생' | '성인'>('학생');
+  const [tab, setTab] = useState<'전체' | '학생' | '성인'>('학생');
   const [adultInput, setAdultInput] = useState('');
 
   const selected = studentIds.map(id => studentDirectory.find(s => s.id === id)).filter((s): s is ParticipantStudentRef => !!s);
@@ -140,20 +140,22 @@ export const ParticipantPanel: React.FC<{
         <div style={{ fontSize: 9, color: 'var(--text-muted)', marginTop: 2 }}>대상 {studentIds.length}명 · 일반 {adults.length}명</div>
       </div>
 
-      <div style={{ display: 'flex', background: 'var(--surface-th)', borderRadius: 8, padding: 3 }}>
-        {(['학생', '성인'] as const).map(t => (
+      <div style={{ display: 'flex', background: 'var(--surface-th)', borderRadius: 'var(--r-8)', padding: 3 }}>
+        {(['전체', '학생', '성인'] as const).map(t => (
           <button key={t} onClick={() => setTab(t)}
-            style={{ flex: 1, padding: '7px 0', borderRadius: 6, border: 'none', cursor: 'pointer', fontFamily: 'inherit',
+            style={{ flex: 1, padding: '7px 0', borderRadius: 'var(--r-6)', border: 'none', cursor: 'pointer', fontFamily: 'inherit',
               fontSize: 10, fontWeight: 700, background: tab === t ? 'var(--surface)' : 'transparent', color: tab === t ? 'var(--text)' : 'var(--text-muted)' }}>
             {t}
           </button>
         ))}
       </div>
 
-      {tab === '학생' ? (
+      {/* 전체: 학생과 성인을 같이 보기만 (추가 입력은 학생·성인 탭에서) */}
+      {tab !== '성인' && (
         <>
-          <StudentSearchAdd students={studentDirectory} excludeIds={studentIds}
-            onPick={s => addStudent(s.id)} onCreated={onStudentCreated} disabled={!editMode} placeholder="이름 검색..." />
+          {tab === '학생' && <StudentSearchAdd students={studentDirectory} excludeIds={studentIds}
+            onPick={s => addStudent(s.id)} onCreated={onStudentCreated} disabled={!editMode} placeholder="이름 검색..." />}
+          {tab === '전체' && <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--text-muted)' }}>학생 {selected.length}명</div>}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             {selected.length === 0 ? (
               <div style={{ fontSize: 10, color: 'var(--text-muted)', textAlign: 'center', padding: '20px 0' }}>참여 학생을 검색해서 추가하세요.</div>
@@ -165,15 +167,17 @@ export const ParticipantPanel: React.FC<{
             ))}
           </div>
         </>
-      ) : (
+      )}
+      {tab !== '학생' && (
         <>
-          <div style={{ display: 'flex', gap: 6 }}>
+          {tab === '성인' && <div style={{ display: 'flex', gap: 6 }}>
             <input value={adultInput} onChange={e => setAdultInput(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter') addAdult(); }}
               disabled={!editMode} placeholder="이름 입력 후 추가"
               style={{ ...inputS, background: 'var(--surface-th)', border: '1px solid var(--surface-th)', fontSize: 11, flex: 1 }} />
             <ActionButton variant="primary" onClick={addAdult}>추가</ActionButton>
-          </div>
+          </div>}
+          {tab === '전체' && <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--text-muted)' }}>성인 {adults.length}명</div>}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             {adults.length === 0 ? (
               <div style={{ fontSize: 10, color: 'var(--text-muted)', textAlign: 'center', padding: '20px 0' }}>참여 성인을 입력해서 추가하세요.</div>

@@ -14,6 +14,9 @@ export interface AdultParticipant {
   role?: string;
 }
 
+// 참여자 목록 보기: 전체(학생+성인 보기만) / 학생 / 성인
+export type ParticipantView = 'all' | 'student' | 'adult';
+
 export interface CouncilRecord {
   id: string;
   date: string;

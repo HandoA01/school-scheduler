@@ -1,7 +1,7 @@
 import React from 'react';
 import { User } from 'lucide-react';
 import type { Student } from '../../types';
-import type { ProgramRecord } from '../../constants/program';
+import type { ProgramRecord, ParticipantView } from '../../constants/program';
 import { isWelfare } from '../../constants/program';
 import ActionButton from '../../components/ui/ActionButton';
 import RemoveButton from '../../components/ui/RemoveButton';
@@ -19,8 +19,8 @@ interface ParticipantsPanelProps {
   participants: Student[];
   editParticipants: boolean;
   onToggleEditParticipants: () => void;
-  participantView: 'student' | 'adult';
-  onToggleParticipantView: () => void;
+  participantView: ParticipantView;
+  onChangeParticipantView: (v: ParticipantView) => void;
   allStudents: Student[];
   addParticipant: (id: string) => void;
   removeParticipant: (id: string) => void;
@@ -38,7 +38,7 @@ interface ParticipantsPanelProps {
 
 const ParticipantsPanel: React.FC<ParticipantsPanelProps> = ({
   draft, savedMsg, onSave, onClose, welfareCnt, regularCnt, participants,
-  editParticipants, onToggleEditParticipants, participantView, onToggleParticipantView,
+  editParticipants, onToggleEditParticipants, participantView, onChangeParticipantView,
   allStudents, addParticipant, removeParticipant, onStudentCreated, onOpenStudent,
   studentTel, guardianTel, adultNameInput, onAdultNameInputChange, handleAddAdult, handleRemoveAdult,
   onShowAttendance, onDeleteProgram,
@@ -62,23 +62,26 @@ const ParticipantsPanel: React.FC<ParticipantsPanelProps> = ({
       </div>
       <div style={{ fontSize: 9.5, color: 'var(--text-muted)', marginBottom: 10 }}>대상 {welfareCnt}명 · 일반 {regularCnt}명</div>
 
-      <div onClick={onToggleParticipantView}
-        style={{ display: 'flex', background: 'var(--surface-th)', borderRadius: 8, padding: 2, marginBottom: 10, cursor: 'pointer' }}>
-        {([['student', '학생'], ['adult', '성인']] as const).map(([v, lbl]) => (
-          <div key={v}
-            style={{ flex: 1, padding: '5px 0', fontSize: 11, fontWeight: participantView === v ? 700 : 400, borderRadius: 6, textAlign: 'center', fontFamily: 'inherit', background: participantView === v ? 'var(--surface)' : 'transparent', color: participantView === v ? 'var(--primary)' : 'var(--text)' }}>
+      <div style={{ display: 'flex', background: 'var(--surface-th)', borderRadius: 'var(--r-8)', padding: 2, marginBottom: 10  }}>
+        {([['all', '전체'], ['student', '학생'], ['adult', '성인']] as const).map(([v, lbl]) => (
+          <div key={v} onClick={() => onChangeParticipantView(v)}
+            style={{ flex: 1, padding: '5px 0', fontSize: 11, fontWeight: participantView === v ? 700 : 400, borderRadius: 'var(--r-6)', textAlign: 'center', fontFamily: 'inherit', cursor: 'pointer', background: participantView === v ? 'var(--surface)' : 'transparent', color: participantView === v ? 'var(--primary)' : 'var(--text)' }}>
             {lbl}
           </div>
         ))}
       </div>
 
-      {participantView === 'student' ? (
+      {/* 전체: 학생과 성인을 같이 보기만 (추가 입력은 학생·성인 탭에서) */}
+      {participantView !== 'adult' && (
         <>
+          {participantView === 'student' && <>
           <div style={{ marginBottom: 10 }}>
             <StudentSearchAdd students={allStudents} excludeIds={draft.participantStudentIds}
               onPick={s => addParticipant(s.id)} onCreated={onStudentCreated} placeholder="이름 검색..." />
           </div>
-          <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
+          </>}
+          {participantView === 'all' && <div style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--text-muted)', padding: '2px 2px 4px' }}>학생 {participants.length}명</div>}
+          <div style={{ flex: participantView === 'all' ? undefined : 1, minHeight: 0, overflowY: 'auto' }}>
             {participants.length === 0 ? (
               <div style={{ fontSize: 11, color: 'var(--text-muted)', textAlign: 'center', padding: '16px 0' }}>참여 학생 없음</div>
             ) : (
@@ -117,15 +120,19 @@ const ParticipantsPanel: React.FC<ParticipantsPanelProps> = ({
             )}
           </div>
         </>
-      ) : (
+      )}
+      {participantView !== 'student' && (
         <>
+          {participantView === 'adult' && <>
           <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
             <input value={adultNameInput} onChange={e => onAdultNameInputChange(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter') handleAddAdult(); }}
               placeholder="이름 입력 후 추가" style={{ ...inputS, background: 'var(--surface-th)', border: '1px solid var(--surface-th)', fontSize: 11, flex: 1 }} />
             <ActionButton variant="primary" onClick={handleAddAdult}>추가</ActionButton>
           </div>
-          <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
+          </>}
+          {participantView === 'all' && <div style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--text-muted)', padding: '2px 2px 4px' }}>성인 {draft.adultParticipants.length}명</div>}
+          <div style={{ flex: participantView === 'all' ? undefined : 1, minHeight: 0, overflowY: 'auto' }}>
             {draft.adultParticipants.length === 0 ? (
               <div style={{ fontSize: 11, color: 'var(--text-muted)', textAlign: 'center', padding: '16px 0' }}>참여 성인 없음</div>
             ) : (

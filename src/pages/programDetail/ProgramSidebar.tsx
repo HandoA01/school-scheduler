@@ -36,6 +36,7 @@ const ProgramSidebar: React.FC<ProgramSidebarProps> = ({
   // 컬러 모드: 분류마다 색 점·개수 배지, 프로그램은 둥근 줄, 고른 줄은 분류 색 바탕 + 왼쪽 색 선. '사업 분류' 줄은 없앰
   const bright = useTheme(t => t.theme) === 'bright';
   const cc = (catId: string) => PROGRAM_CAT_COLOR[catId] ?? 'counsel';
+  const draggedCat = programs.find(p => p.id === draggedId)?.categoryId;
 
   return (
     <aside data-tour="program-list" style={{ width: 240, minWidth: 240, background: bright ? 'var(--surface)' : 'var(--surface-th)', borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
@@ -53,7 +54,7 @@ const ProgramSidebar: React.FC<ProgramSidebarProps> = ({
         {CATEGORIES.map(cat => (
           <div key={cat.id}>
             <div
-              onDragOver={e => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; }}
+              onDragOver={e => { e.preventDefault(); e.dataTransfer.dropEffect = draggedCat && draggedCat !== cat.id ? 'none' : 'move'; }}
               onDrop={onDropOnCategory(cat.id)}
               style={{ display: 'flex', alignItems: 'center', padding: bright ? '10px 12px 4px 16px' : '5px 12px 5px 20px', gap: 4 }}>
               <button onClick={() => onToggleExpand(cat.id)}
@@ -71,7 +72,7 @@ const ProgramSidebar: React.FC<ProgramSidebarProps> = ({
             </div>
             {expandedIds.has(cat.id) && (
               <div
-                onDragOver={e => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; }}
+                onDragOver={e => { e.preventDefault(); e.dataTransfer.dropEffect = draggedCat && draggedCat !== cat.id ? 'none' : 'move'; }}
                 onDrop={onDropOnCategory(cat.id)}
                 style={{ minHeight: 4 }}>
                 {catPrograms(cat.id).map(prog => (
@@ -85,6 +86,8 @@ const ProgramSidebar: React.FC<ProgramSidebarProps> = ({
                     onDragEnd={onDragEnd}
                     onDragOver={e => {
                       e.preventDefault(); e.stopPropagation();
+                      // 다른 분류로는 못 옮긴다 (금지 표시, 줄 강조 안 함)
+                      if (draggedCat && draggedCat !== cat.id) { e.dataTransfer.dropEffect = 'none'; return; }
                       e.dataTransfer.dropEffect = 'move';
                       if (dragOverId !== prog.id) onDragOverProgram(prog.id);
                     }}

@@ -4,8 +4,8 @@ import { printSections } from '../lib/print';
 import * as XLSX from 'xlsx';
 import { auth } from '../firebase';
 import type { Student } from '../types';
-import { CATEGORIES, EMPTY_FORM, EMPTY_COUNCIL, isWelfare } from '../constants/program';
-import type { ProgramRecord, ProgramFile, AdultParticipant, CouncilRecord, UnitActivity } from '../constants/program';
+import { CATEGORIES, EMPTY_FORM, EMPTY_COUNCIL, isWelfare, CASE_SEED_KEY, CASE_SEED_NAME } from '../constants/program';
+import type { ProgramRecord, ProgramFile, AdultParticipant, CouncilRecord, UnitActivity, ParticipantView } from '../constants/program';
 import AttendanceModal from '../components/program/AttendanceModal';
 import CouncilModal from '../components/program/CouncilModal';
 import ActionButton from '../components/ui/ActionButton';
@@ -18,6 +18,8 @@ import StudentDetail from './StudentDetail';
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 import type { FullStudent } from './studentDetail/common';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
+import FocusStudentBright from './bright/FocusStudentBright';
+import CouncilPage from './CouncilPage';
 
 interface Props {
   programs: ProgramRecord[];
@@ -72,7 +74,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
   const [editParticipants, setEditParticipants] = useState(false);
   const [showAttendance, setShowAttendance] = useState(!!openAttendance);
   const [activeSubTab, setActiveSubTab] = useState<ProgramSubTab>(initialSubTab ?? 'budget');
-  const [participantView, setParticipantView] = useState<'student' | 'adult'>('student');
+  const [participantView, setParticipantView] = useState<ParticipantView>('student');
   const [adultNameInput, setAdultNameInput] = useState('');
   const [councilModal, setCouncilModal] = useState<{ record: CouncilRecord; isNew: boolean } | null>(null);
   const [councils, setCouncils] = useState<CouncilRecord[]>([]);
@@ -319,10 +321,11 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
     const srcId = getDraggedProgramId(e);
     if (!srcId || srcId === target.id) { handleDragEnd(); return; }
     const dragged = programs.find(p => p.id === srcId);
-    if (!dragged) { handleDragEnd(); return; }
+    // 분류마다 상세 화면이 달라서(사례관리·네트워크) 다른 분류로는 못 옮긴다. 같은 분류 안 순서만 바꾼다
+    if (!dragged || dragged.categoryId !== target.categoryId) { handleDragEnd(); return; }
     const without = programs.filter(p => p.id !== srcId);
     const idx = without.findIndex(p => p.id === target.id);
-    const moved: ProgramRecord = { ...dragged, categoryId: target.categoryId };
+    const moved: ProgramRecord = dragged;
     persistProgramOrder([...without.slice(0, idx), moved, ...without.slice(idx)]);
     handleDragEnd();
   };
@@ -332,9 +335,9 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
     const srcId = getDraggedProgramId(e);
     if (!srcId) return;
     const dragged = programs.find(p => p.id === srcId);
-    if (!dragged) { handleDragEnd(); return; }
+    if (!dragged || dragged.categoryId !== catId) { handleDragEnd(); return; }
     const without = programs.filter(p => p.id !== srcId);
-    const moved: ProgramRecord = { ...dragged, categoryId: catId };
+    const moved: ProgramRecord = dragged;
     persistProgramOrder([...without, moved]);
     handleDragEnd();
   };
@@ -404,6 +407,12 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
   const execRate  = budgetNum > 0 ? Math.round((totalExp / budgetNum) * 100) : 0;
   const balance   = budgetNum - totalExp;
   const curMonth  = (new Date().getMonth() + 1).toString();
+  // 분류에 따라 아래 화면이 다르다: 맞춤형 통합사례관리(계정마다 자동으로 생기는 사례관리 항목) = 집중지원 학생,
+  // 네트워크 = 이 프로그램에 연결된 협의회. 위의 기본정보·예산은 그대로 둔다
+  const isCaseHub = !!draft && draft.categoryId === 'cat-case'
+    && (draft.id.startsWith(`prog-seed-${CASE_SEED_KEY}`) || draft.name.trim() === CASE_SEED_NAME);
+  const isNetwork = draft?.categoryId === 'cat-network';
+  const special = isCaseHub || isNetwork;
 
   return (
     <>
@@ -452,8 +461,8 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
         </div>
 
         {/* 폼 본문 */}
-        <div style={{ flex: 1, overflowY: 'auto', padding: 24, display: 'flex' }}>
-          <div style={{ display: 'flex', gap: 20, alignItems: 'stretch', flex: 1 }}>
+        <div style={{ flex: 1, overflowY: 'auto', padding: 24, display: 'flex', flexDirection: 'column', gap: 20 }}>
+          <div style={{ display: 'flex', gap: 20, alignItems: 'stretch', flex: special ? undefined : 1 }}>
 
             {/* 왼쪽 */}
             {/* 이보다 좁아지면 글자가 찌그러지는 대신 가로 스크롤이 생긴다 */}
@@ -471,7 +480,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
 
               <BudgetCouncilCard
                 draft={draft} setExp={setExp} budgetNum={budgetNum} execRate={execRate} balance={balance} curMonth={curMonth}
-                activeSubTab={activeSubTab} setActiveSubTab={setActiveSubTab}
+                activeSubTab={special ? 'budget' : activeSubTab} setActiveSubTab={setActiveSubTab} budgetOnly={special}
                 students={students} councils={councils} councilSelectMode={councilSelectMode}
                 onEnterSelectMode={() => setCouncilSelectMode(true)}
                 onCancelSelectMode={() => { setCouncilSelectMode(false); setSelectedCouncilIds([]); }}
@@ -482,11 +491,24 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
               />
             </div>
 
-            <ParticipantsPanel
+            {special ? (
+              // 아래 화면에 참여자가 따로 있어(집중지원 학생 목록 / 협의회 참여자 = 이 프로그램 참여자) 여기는 저장·삭제만
+              <div style={{ width: 340, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <ActionButton variant="primary" onClick={handleSave} style={{ flex: 1, fontSize: 12 }}>{savedMsg ? '저장됨 ✓' : '저장'}</ActionButton>
+                  <ActionButton variant="secondary" onClick={handleClose} style={{ flex: 1, fontSize: 12 }}>닫기</ActionButton>
+                </div>
+                <div style={{ fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.6 }}>{isCaseHub
+                  ? '아래에 사례관리 학생(학년 정보에 사례관리 역할이 있는 학생)이 보여요. 학생을 고르면 사례정보·지원계획 등을 그 자리에서 고쳐요.'
+                  : '아래에 이 네트워크에 연결된 협의회만 보여요. 회의록을 추가하면 이 네트워크에 연결되고, 협의회 참여자가 곧 이 네트워크 참여자예요.'}</div>
+                <span style={{ flex: 1 }} />
+                <ActionButton variant="danger" onClick={() => handleDeleteProgram(draft.id)} style={{ width: '100%' }}>프로그램 삭제</ActionButton>
+              </div>
+            ) : <ParticipantsPanel
               draft={draft} savedMsg={savedMsg} onSave={handleSave} onClose={handleClose}
               welfareCnt={welfareCnt} regularCnt={regularCnt} participants={participants}
               editParticipants={editParticipants} onToggleEditParticipants={() => setEditParticipants(p => !p)}
-              participantView={participantView} onToggleParticipantView={() => setParticipantView(v => v === 'adult' ? 'student' : 'adult')}
+              participantView={participantView} onChangeParticipantView={setParticipantView}
               allStudents={students} addParticipant={addParticipant} removeParticipant={removeParticipant}
               onStudentCreated={s => onStudentsChange(students.some(x => x.id === s.id) ? students : [...students, s])}
               onOpenStudent={handleOpenStudent}
@@ -494,8 +516,15 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
               adultNameInput={adultNameInput} onAdultNameInputChange={setAdultNameInput}
               handleAddAdult={handleAddAdult} handleRemoveAdult={handleRemoveAdult}
               onShowAttendance={() => setShowAttendance(true)} onDeleteProgram={() => handleDeleteProgram(draft.id)}
-            />
+            />}
           </div>
+          {/* ponytail: 집중지원 학생 안 '가정방문 기록 보기'는 프로그램 상세에서 페이지를 못 옮겨 아무 일도 안 한다. 필요하면 ProgramManagePage로 navigate를 내려준다 */}
+          {isCaseHub && <FocusStudentBright key={draft.id} embedded onNavigateToHomeVisit={() => {}} />}
+          {isNetwork && <CouncilPage key={draft.id} programId={draft.id} onProgramParticipantsChange={patch => {
+            // 협의회에서 바꾼 참여자는 이미 파일에 저장됐다: 상세의 저장본·입력값을 같이 맞춰 저장 안 한 변경으로 보이지 않게
+            setDraft(d => d ? { ...d, ...patch } : d);
+            onProgramsChange(programs.map(p => p.id === draft.id ? { ...p, ...patch } : p));
+          }} />}
         </div>
       </div>
 

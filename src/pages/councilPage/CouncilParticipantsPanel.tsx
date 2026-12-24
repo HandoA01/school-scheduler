@@ -2,7 +2,7 @@ import React from 'react';
 import TitleMark from '../../components/ui/TitleMark';
 import { User, Users } from 'lucide-react';
 import type { Student } from '../../types';
-import type { AdultParticipant } from '../../constants/program';
+import type { AdultParticipant, ParticipantView } from '../../constants/program';
 import { isWelfare } from '../../constants/program';
 import ActionButton from '../../components/ui/ActionButton';
 import RemoveButton from '../../components/ui/RemoveButton';
@@ -17,8 +17,8 @@ interface CouncilParticipantsPanelProps {
   participants: Student[];
   editParticipants: boolean;
   onToggleEditParticipants: () => void;
-  participantView: 'student' | 'adult';
-  onToggleParticipantView: () => void;
+  participantView: ParticipantView;
+  onChangeParticipantView: (v: ParticipantView) => void;
   allStudents: Student[];
   activeStudentIds: string[];
   addParticipant: (id: string) => void;
@@ -33,7 +33,7 @@ interface CouncilParticipantsPanelProps {
 
 const CouncilParticipantsPanel: React.FC<CouncilParticipantsPanelProps> = ({
   welfareCnt, regularCnt, participants,
-  editParticipants, onToggleEditParticipants, participantView, onToggleParticipantView,
+  editParticipants, onToggleEditParticipants, participantView, onChangeParticipantView,
   allStudents, activeStudentIds, addParticipant, removeParticipant, onStudentCreated,
   activeAdults, adultNameInput, onAdultNameInputChange, handleAddAdult, handleRemoveAdult,
 }) => (
@@ -53,22 +53,25 @@ const CouncilParticipantsPanel: React.FC<CouncilParticipantsPanelProps> = ({
       </div>
 
       {/* 학생 / 성인 토글 */}
-      <div onClick={onToggleParticipantView}
-        style={{ display: 'flex', background: 'var(--surface-th)', borderRadius: 8, padding: 2, marginBottom: 10, cursor: 'pointer', marginTop: 8 }}>
-        {([['adult', '성인'], ['student', '학생']] as const).map(([v, lbl]) => (
-          <div key={v}
-            style={{ flex: 1, padding: '5px 0', fontSize: 11, fontWeight: participantView === v ? 700 : 400, borderRadius: 6, textAlign: 'center', fontFamily: 'inherit', background: participantView === v ? 'var(--surface)' : 'transparent', color: participantView === v ? 'var(--primary)' : 'var(--text)' }}>
+      <div style={{ display: 'flex', background: 'var(--surface-th)', borderRadius: 'var(--r-8)', padding: 2, marginBottom: 10, marginTop: 8 }}>
+        {([['all', '전체'], ['adult', '성인'], ['student', '학생']] as const).map(([v, lbl]) => (
+          <div key={v} onClick={() => onChangeParticipantView(v)}
+            style={{ flex: 1, padding: '5px 0', fontSize: 11, fontWeight: participantView === v ? 700 : 400, borderRadius: 'var(--r-6)', textAlign: 'center', fontFamily: 'inherit', cursor: 'pointer', background: participantView === v ? 'var(--surface)' : 'transparent', color: participantView === v ? 'var(--primary)' : 'var(--text)' }}>
             {lbl}
           </div>
         ))}
       </div>
 
-      {participantView === 'student' ? (
+      {/* 전체: 학생과 성인을 같이 보기만 (추가 입력은 학생·성인 탭에서) */}
+      {participantView !== 'adult' && (
         <>
+          {participantView === 'student' && <>
           <div style={{ marginBottom: 10 }}>
             <StudentSearchAdd students={allStudents} excludeIds={activeStudentIds}
               onPick={s => addParticipant(s.id)} onCreated={onStudentCreated} placeholder="이름 검색..." />
           </div>
+          </>}
+          {participantView === 'all' && <div style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--text-muted)', padding: '2px 2px 4px' }}>학생 {participants.length}명</div>}
           <div style={{ overflowY: 'auto' }}>
             {participants.length === 0 ? (
               <div style={{ fontSize: 11, color: 'var(--text-muted)', textAlign: 'center', padding: '16px 0' }}>참여 학생 없음</div>
@@ -91,8 +94,10 @@ const CouncilParticipantsPanel: React.FC<CouncilParticipantsPanelProps> = ({
             )}
           </div>
         </>
-      ) : (
+      )}
+      {participantView !== 'student' && (
         <>
+          {participantView === 'adult' && <>
           <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
             {/* 이름·직책으로 교직원 명단에서 찾아 바로 추가. 명단에 없는 사람은 적고 추가 */}
             <StaffNameInput value={adultNameInput} onChange={onAdultNameInputChange}
@@ -100,6 +105,8 @@ const CouncilParticipantsPanel: React.FC<CouncilParticipantsPanelProps> = ({
               placeholder="이름·직책 검색 또는 입력" style={{ ...inputS, background: 'var(--surface-th)', border: '1px solid var(--surface-th)', fontSize: 11 }} />
             <ActionButton variant="primary" onClick={() => handleAddAdult()}>추가</ActionButton>
           </div>
+          </>}
+          {participantView === 'all' && <div style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--text-muted)', padding: '2px 2px 4px' }}>성인 {activeAdults.length}명</div>}
           <div style={{ overflowY: 'auto' }}>
             {activeAdults.length === 0 ? (
               <div style={{ fontSize: 11, color: 'var(--text-muted)', textAlign: 'center', padding: '16px 0' }}>참여 성인 없음</div>
