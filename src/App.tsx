@@ -6,6 +6,7 @@ import AuthPage from "./AuthPage";
 import OnboardingModal from "./components/OnboardingModal";
 import WhatsNewModal, { markWhatsNewSeen } from "./components/WhatsNewModal";
 import { TourOverlay } from "./components/tour/TourOverlay";
+import { OFFICE_TOUR_STEPS } from "./components/tour/tourSteps";
 import { Sidebar } from "./components/Sidebar";
 import { HomePage } from "./pages/HomePage";
 import { ReportPage } from "./pages/ReportPage";
@@ -13,7 +14,7 @@ import StudentList from "./pages/StudentList";
 import CounselingPage from "./pages/CounselingPage";
 import HomeVisitPage from "./pages/HomeVisitPage";
 import AdminPage from "./pages/AdminPage";
-import OfficePage from "./pages/OfficePage";
+import OfficePage, { OFFICE_PAGES, type OfficePageId } from "./pages/OfficePage";
 import ProgramManagePage from "./pages/ProgramManagePage";
 import ResourceLinkagePage from "./pages/ResourceLinkagePage";
 import SettingsPage from "./pages/SettingsPage";
@@ -119,10 +120,12 @@ function App() {
       </div>
     );
   }
-  // 교육청 계정은 사이드바·온보딩 없이 실적관리 화면만
-  if (profile.orgType === 'office') return <OfficePage profile={profile} onLogout={handleLogout} />;
+  // 교육청 계정은 실적관리 메뉴 3개만 (학교용 온보딩·새로워진 점 없이 첫 접속에 말풍선 안내)
+  const isOffice = profile.orgType === 'office';
+  const page = isOffice && !(activePage in OFFICE_PAGES) ? 'office-act' : activePage;
 
   const renderPage = () => {
+    if (isOffice) return <OfficePage profile={profile} page={page as OfficePageId} onFirstVisit={finishOnboarding} />;
     // 컬러 디자인 전용 페이지가 있으면 그걸 쓴다 (pages/bright/index.tsx)
     const brightPage = theme === 'bright' ? BRIGHT_PAGES[activePage] : undefined;
     if (brightPage) return brightPage({ profile, navigate, goToHomeVisit, homeVisitOpenId, clearHomeVisitOpenId: () => setHomeVisitOpenId(null) });
@@ -196,21 +199,22 @@ function App() {
   const layout = (
     <div className="app-layout">
       <Sidebar
-        activePage={activePage}
+        activePage={page}
         onNavigate={navigate}
         teacherName={profile.name}
         schoolName={profile.school}
         onLogout={handleLogout}
         isAdmin={profile.role === 'admin'}
+        office={isOffice}
       />
       <div className="app-content">{renderPage()}</div>
       <ConfirmDialog open={pendingPage !== null} title="알림" confirmVariant="primary"
         message={'저장하지 않은 내용이 있습니다.\n이동하시겠습니까?'}
         onConfirm={() => { useNavGuard.getState().clearAll(); if (pendingPage) setActivePage(pendingPage); setPendingPage(null); }}
         onCancel={() => setPendingPage(null)} />
-      <TourOverlay navigate={navigate} />
-      {profile.onboardedAt && <WhatsNewModal />}
-      {!profile.onboardedAt && <OnboardingModal onDone={finishOnboarding} school={profile.school} province={profile.province} region={profile.region} />}
+      <TourOverlay navigate={navigate} steps={isOffice ? OFFICE_TOUR_STEPS : undefined} />
+      {profile.onboardedAt && !isOffice && <WhatsNewModal />}
+      {!profile.onboardedAt && !isOffice && <OnboardingModal onDone={finishOnboarding} school={profile.school} province={profile.province} region={profile.region} />}
     </div>
   );
 
@@ -218,7 +222,7 @@ function App() {
   // 테마를 바꿔도 화면 구조(감싸는 div)는 그대로 두어야 열려 있던 온보딩·입력 중인 화면이 처음으로 돌아가지 않는다
   return (
     <div className="app-shell">
-      {theme === 'bright' && <TopHeader schoolName={profile.school} teacherName={profile.name} onOpenSettings={() => navigate('settings')} />}
+      {theme === 'bright' && <TopHeader schoolName={profile.school} teacherName={profile.name} onOpenSettings={isOffice ? undefined : () => navigate('settings')} />}
       {layout}
     </div>
   );

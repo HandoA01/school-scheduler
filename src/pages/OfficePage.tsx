@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import * as XLSX from 'xlsx';
 import PageTitle from '../components/ui/PageTitle';
-import Tabs from '../components/ui/Tabs';
 import SectionCard from '../components/ui/SectionCard';
 import ActionButton from '../components/ui/ActionButton';
 import Select from '../components/ui/Select';
@@ -14,13 +13,15 @@ import {
   OFFICE_TYPES, HAS_ORGS, SUPPORT_ROWS, SUPPORT_COLS, defaultSettings, nameKey, splitNames, uniqueNames, summarize,
   type OfficeActivity, type OfficeSettings, type OfficeType,
 } from '../lib/officeReport';
+import { useTour } from '../components/tour/TourOverlay';
 import type { UserProfile } from '../types';
 
-// 교육청 계정 전용 화면: 활동 실적 / 집계 결과 / 직접 입력 항목 (App에서 사이드바 없이 이것만 띄운다)
+// 교육청 계정 전용 화면: 활동 실적 / 집계 결과 / 직접 입력 항목. 사이드바 메뉴(office-*)가 page로 들어온다.
+// 세 메뉴가 같은 컴포넌트라 메뉴를 옮겨도 입력 중인 내용이 남는다. 직접 입력 항목은 자동 저장
 const ACT_FILE = 'officeActivities.json';
 const SET_FILE = 'officeSettings.json';
-type Tab = 'act' | 'sum' | 'man';
-const TABS = [['act', '활동 실적'], ['sum', '집계 결과'], ['man', '직접 입력 항목']] as const;
+export const OFFICE_PAGES = { 'office-act': '활동 실적', 'office-sum': '집계 결과', 'office-man': '직접 입력 항목' } as const;
+export type OfficePageId = keyof typeof OFFICE_PAGES;
 const TYPE_OPTIONS = (Object.keys(OFFICE_TYPES) as OfficeType[]).map(k => ({ value: k, label: OFFICE_TYPES[k] }));
 const HINT: Record<OfficeType, string> = {
   consult: '학교 수(중복 제거)와 지원 횟수(합산)가 반영돼요. 참여 기관은 양식에 칸이 없어 집계되지 않아요.',
@@ -43,9 +44,9 @@ async function writeMine<T extends { userId: string }>(file: string, uid: string
   await writeData(file, [...all.filter(r => r.userId !== uid), ...mine]);
 }
 
-const OfficePage: React.FC<{ profile: UserProfile; onLogout: () => void }> = ({ profile, onLogout }) => {
+const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId; onFirstVisit: () => void }> = ({ profile, page, onFirstVisit }) => {
   const uid = profile.uid;
-  const [tab, setTab] = useState<Tab>('act');
+  const tab = page.slice(7) as 'act' | 'sum' | 'man';
   const [list, setList] = useState<OfficeActivity[]>([]);
   const [saved, setSaved] = useState<OfficeSettings>(() => defaultSettings(uid, profile.school));
   const [draft, setDraft] = useState<OfficeSettings>(saved);
@@ -55,6 +56,15 @@ const OfficePage: React.FC<{ profile: UserProfile; onLogout: () => void }> = ({ 
   const [filter, setFilter] = useState({ type: '' as OfficeType | '', start: '', end: '', q: '' });
   const [msg, setMsg] = useState<{ text: string; bad?: boolean } | null>(null);
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
+  // ponytail: 마지막 입력 후 0.6초 안에 로그아웃하면 그 입력만 빠진다. 문제되면 언마운트 때 한 번 더 저장
+  useEffect(() => {
+    if (!dirty) return;
+    const t = window.setTimeout(() => { writeMine(SET_FILE, uid, [draft]).then(() => setSaved(draft)); }, 600);
+    return () => window.clearTimeout(t);
+  }, [draft]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // 승인 후 첫 접속이면 말풍선 안내를 바로 시작
+  useEffect(() => { if (!profile.onboardedAt) { onFirstVisit(); useTour.getState().start(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     (async () => {
@@ -68,10 +78,9 @@ const OfficePage: React.FC<{ profile: UserProfile; onLogout: () => void }> = ({ 
   const sorted = useMemo(() => [...list].sort((a, b) => b.date.localeCompare(a.date)), [list]);
   const shown = sorted.filter(a => (!filter.type || a.type === filter.type) && (!filter.start || a.date >= filter.start)
     && (!filter.end || a.date <= filter.end) && (!filter.q || nameKey([a.name, ...a.schools, ...a.orgs].join('')).includes(nameKey(filter.q))));
-  const sum = useMemo(() => summarize(list, saved.start, saved.end), [list, saved.start, saved.end]);
+  const sum = useMemo(() => summarize(list, draft.start, draft.end), [list, draft.start, draft.end]);
 
   const saveList = async (next: OfficeActivity[]) => { setList(next); await writeMine(ACT_FILE, uid, next); };
-  const saveSettings = async (next: OfficeSettings) => { await writeMine(SET_FILE, uid, [next]); setSaved(next); };
 
   const submit = async () => {
     const name = form.name.trim();
@@ -91,16 +100,14 @@ const OfficePage: React.FC<{ profile: UserProfile; onLogout: () => void }> = ({ 
     setEditing(a.id);
     setForm({ date: a.date, type: a.type, name: a.name, schools: a.schools.join(', '), orgs: a.orgs.join(', '), count: String(a.count) });
   };
-  const setPeriod = async (k: 'start' | 'end', v: string) => {
-    const next = { ...saved, [k]: v };
+  const setPeriod = (k: 'start' | 'end', v: string) => {
+    const next = { ...draft, [k]: v };
     if (next.start && next.end && next.start > next.end) return say('시작일이 종료일보다 늦어요.', true);
-    await saveSettings(next); setDraft(d => ({ ...d, [k]: v }));
+    setDraft(next);
   };
-  const saveManual = async () => { await saveSettings({ ...draft, start: saved.start, end: saved.end }); say('저장했어요.'); };
 
   const exportExcel = () => {
-    if (dirty) return say('직접 입력 항목을 먼저 저장해 주세요.', true);
-    const t = sum.byType, s = saved;
+    const t = sum.byType, s = draft;
     const runSchools = num(s.schoolsBiz) + num(s.schoolsLinked) + num(s.schoolsHope);
     const summary: (string | number)[][] = [
       ['기관명', s.orgName], ['보고 기간', `${s.start} ~ ${s.end}`], [],
@@ -130,20 +137,15 @@ const OfficePage: React.FC<{ profile: UserProfile; onLogout: () => void }> = ({ 
   const row: React.CSSProperties = { display: 'flex', gap: 'var(--sp-12)', alignItems: 'center', flexWrap: 'wrap' };
 
   return (
-    <div className="app-shell">
-      <div className="app-content">
-        <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%', boxSizing: 'border-box' }}>
-          <PageTitle title="교육복지우선지원사업 실적관리" breadcrumb={[profile.school]} actions={<>
-            <ActionButton variant="primary" onClick={exportExcel}>엑셀 보고서 내려받기</ActionButton>
-            <ActionButton onClick={() => dirty ? say('직접 입력 항목을 먼저 저장해 주세요.', true) : onLogout()}>로그아웃</ActionButton>
-          </>} />
-          <div style={{ ...row, justifyContent: 'space-between', marginBottom: 'var(--sp-12)' }}>
-            <Tabs tabs={TABS} value={tab} onChange={setTab} />
+    <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%', boxSizing: 'border-box' }}>
+          <PageTitle title={OFFICE_PAGES[page]} breadcrumb={['교육복지 실적관리', OFFICE_PAGES[page]]} actions={<>
             {msg && <span style={{ fontSize: 'var(--fs-10)', fontWeight: 600, color: msg.bad ? 'var(--danger)' : 'var(--primary)' }}>{msg.text}</span>}
-          </div>
+            <ActionButton onClick={() => useTour.getState().start()}>사용법 보기</ActionButton>
+            <span data-tour="office-export"><ActionButton variant="primary" onClick={exportExcel}>엑셀 보고서 내려받기</ActionButton></span>
+          </>} />
 
           {tab === 'act' && <div style={box}>
-            <SectionCard title={editing ? '활동 수정' : '활동 추가'} action={<div style={row}>
+            <div data-tour="office-form"><SectionCard title={editing ? '활동 수정' : '활동 추가'} action={<div style={row}>
               <ActionButton variant="primary" onClick={submit}>저장</ActionButton>
               <ActionButton onClick={() => { setForm(emptyForm()); setEditing(null); }}>입력 초기화</ActionButton>
             </div>}>
@@ -155,8 +157,8 @@ const OfficePage: React.FC<{ profile: UserProfile; onLogout: () => void }> = ({ 
                 {HAS_ORGS[form.type] && <FieldRow label="참여 기관" hint="쉼표로 나눠 적어요. 예: 가나복지관, 다라센터">{input(form.orgs, v => setForm(f => ({ ...f, orgs: v })))}</FieldRow>}
                 <FieldRow label={form.type === 'consult' ? '지원 횟수' : '운영 횟수'}><div style={{ width: 120 }}>{input(form.count, v => setForm(f => ({ ...f, count: digits(v) })), { inputMode: 'numeric' })}</div></FieldRow>
               </div>
-            </SectionCard>
-            <SectionCard title={`활동 내역 (${shown.length}건)`}>
+            </SectionCard></div>
+            <div data-tour="office-list"><SectionCard title={`활동 내역 (${shown.length}건)`}>
               <div style={{ ...row, marginBottom: 'var(--sp-12)' }}>
                 <Select value={filter.type} options={[{ value: '' as OfficeType | '', label: '전체 유형' }, ...TYPE_OPTIONS]} onChange={v => setFilter(f => ({ ...f, type: v }))} style={{ width: 240 }} />
                 <div style={{ width: 160 }}><CalendarPicker singleDate placeholder="시작일" value={filter.start} onChange={v => setFilter(f => ({ ...f, start: v }))} style={fieldInput} /></div>
@@ -180,18 +182,18 @@ const OfficePage: React.FC<{ profile: UserProfile; onLogout: () => void }> = ({ 
                   {shown.length === 0 && <EmptyRow colSpan={7}>표시할 활동이 없어요.</EmptyRow>}
                 </tbody>
               </Table>
-            </SectionCard>
+            </SectionCard></div>
           </div>}
 
           {tab === 'sum' && <div style={box}>
-            <SectionCard title="보고 기간">
+            <div data-tour="office-period"><SectionCard title="보고 기간">
               <div style={row}>
-                <div style={{ width: 160 }}><CalendarPicker singleDate value={saved.start} onChange={v => setPeriod('start', v)} style={fieldInput} /></div>~
-                <div style={{ width: 160 }}><CalendarPicker singleDate value={saved.end} onChange={v => setPeriod('end', v)} style={fieldInput} /></div>
+                <div style={{ width: 160 }}><CalendarPicker singleDate value={draft.start} onChange={v => setPeriod('start', v)} style={fieldInput} /></div>~
+                <div style={{ width: 160 }}><CalendarPicker singleDate value={draft.end} onChange={v => setPeriod('end', v)} style={fieldInput} /></div>
                 <span style={{ fontSize: 'var(--fs-9)', color: 'var(--text-muted)' }}>기간 안 활동 {sum.included}건 반영 · 기간 밖 {sum.excluded}건 제외 (활동 내역 검색 필터는 보고서에 영향을 주지 않아요)</span>
               </div>
-            </SectionCard>
-            <SectionCard title="학교 현황 및 지원 실적">
+            </SectionCard></div>
+            <div data-tour="office-report" style={box}><SectionCard title="학교 현황 및 지원 실적">
               <Table>
                 <thead>
                   <tr><Th colSpan={4}>운영학교</Th><Th colSpan={2}>❶ 컨설팅</Th><Th colSpan={2}>❷ 담당자 연수</Th><Th colSpan={3}>❸ 사례회의</Th><Th>계</Th></tr>
@@ -210,8 +212,8 @@ const OfficePage: React.FC<{ profile: UserProfile; onLogout: () => void }> = ({ 
                 </thead>
                 <tbody><tr>{(['joint', 'meeting', 'workshop'] as const).flatMap(k => [t[k].schools.length, t[k].orgs.length, t[k].count]).map((v, i) => <Td key={i}>{v}</Td>)}</tr></tbody>
               </Table>
-            </SectionCard>
-            <SectionCard title="중복 제거 후 집계에 들어간 이름">
+            </SectionCard></div>
+            <div data-tour="office-names"><SectionCard title="중복 제거 후 집계에 들어간 이름">
               <Table>
                 <thead><tr><Th>유형</Th><Th>학교</Th><Th>기관</Th><Th>공동사업명</Th></tr></thead>
                 <tbody>{(Object.keys(OFFICE_TYPES) as OfficeType[]).map(k => (
@@ -219,14 +221,12 @@ const OfficePage: React.FC<{ profile: UserProfile; onLogout: () => void }> = ({ 
                 ))}</tbody>
               </Table>
               <div style={{ fontSize: 'var(--fs-9)', color: 'var(--text-muted)', marginTop: 'var(--sp-8)' }}>같은 곳이 다른 이름(약칭 등)으로 두 번 보이면 활동 내역에서 이름을 통일해 주세요.</div>
-            </SectionCard>
+            </SectionCard></div>
           </div>}
 
           {tab === 'man' && <div style={box}>
-            <SectionCard title="기관명 · 사업 운영학교(단위: 교)" action={<div style={row}>
-              {dirty && <span style={{ fontSize: 'var(--fs-9)', color: 'var(--warning)' }}>저장하지 않은 변경이 있어요.</span>}
-              <ActionButton variant="primary" onClick={saveManual} disabled={!dirty}>직접 입력 항목 저장</ActionButton>
-            </div>}>
+            <div data-tour="office-manual"><SectionCard title="기관명 · 사업 운영학교(단위: 교)" action={
+              <span style={{ fontSize: 'var(--fs-9)', color: 'var(--text-muted)' }}>{dirty ? '저장하는 중…' : '입력하면 자동으로 저장돼요'}</span>}>
               <div style={box}>
                 <FieldRow label="기관명">{input(draft.orgName, v => setD({ orgName: v }))}</FieldRow>
                 <div style={row}>
@@ -235,7 +235,7 @@ const OfficePage: React.FC<{ profile: UserProfile; onLogout: () => void }> = ({ 
                   ))}
                 </div>
               </div>
-            </SectionCard>
+            </SectionCard></div>
             <SectionCard title="교육지원청 운영 지원체계">
               <Table>
                 <thead><tr><Th>구분</Th><Th>구성여부</Th>{SUPPORT_COLS.map(c => <Th key={c}>{c}</Th>)}<Th>비고</Th></tr></thead>
@@ -267,8 +267,6 @@ const OfficePage: React.FC<{ profile: UserProfile; onLogout: () => void }> = ({ 
               </div>
             </SectionCard>
           </div>}
-        </div>
-      </div>
       <ConfirmDialog open={delId !== null} title="삭제" message="이 활동을 삭제할까요?"
         onConfirm={async () => { await saveList(list.filter(a => a.id !== delId)); if (editing === delId) { setEditing(null); setForm(emptyForm()); } setDelId(null); say('삭제했어요.'); }}
         onCancel={() => setDelId(null)} />
