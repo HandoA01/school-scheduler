@@ -403,19 +403,24 @@ const CasePanel: React.FC<{
             </Section>
   </>;
   const top = <>
-      {/* 머리: 사진 + 이름 + 기본 정보를 한 줄로 (아래 칸이 위로 올라오게) */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-        <Avatar path={saved.photoPath} size={36} />
-        <span style={{ fontSize: 17, fontWeight: 800, color: 'var(--gray-700)' }}>{s.name}</span>
-        <span style={{ fontSize: 11, color: 'var(--text-muted)', padding: '1px 8px', border: '1px solid var(--border)', borderRadius: 'var(--r-20)', whiteSpace: 'nowrap' }}>{s.grade}학년 {s.cls}반 {s.num}번</span>
-        <Pill tint={STATE_TINT[caseStateOf(stage)]}>{caseStateOf(stage)}</Pill><Pill tint={{ cat: 'caseconf' }}>{stage}</Pill>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 12, color: 'var(--text)', marginLeft: 6 }}>
+      {/* 머리: 사진 + 이름 + 상태 + 상세·수정 / 아래 줄에 기본 정보 */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <Avatar path={saved.photoPath} size={36} />
+          <span style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <span style={{ fontSize: 17, fontWeight: 800, color: 'var(--gray-700)' }}>{s.name}</span>
+            <span style={{ fontSize: 11, color: 'var(--text-muted)', padding: '1px 8px', border: '1px solid var(--border)', borderRadius: 'var(--r-20)', whiteSpace: 'nowrap' }}>{s.grade}학년 {s.cls}반 {s.num}번</span>
+            <Pill tint={STATE_TINT[caseStateOf(stage)]}>{caseStateOf(stage)}</Pill><Pill tint={{ cat: 'caseconf' }}>{stage}</Pill>
+          </span>
+          <span style={{ flexShrink: 0 }}><ActionButton variant="secondary" onClick={() => onEdit('basic')}><Pencil size={12} style={{ marginRight: 4, verticalAlign: -2 }} />상세·수정</ActionButton></span>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 12, color: 'var(--text)', paddingLeft: 46 }}>
           {[s.gender, s.birthDate ? `${fmtDate(s.birthDate)}${age !== null ? ` (만 ${age}세)` : ''}` : '',
             guardian ? `보호자 ${guardian.name}${guardian.relation ? `(${guardian.relation})` : ''}` : '',
             guardian?.contact || gi?.guardianPhone || s.contact || ''].filter(Boolean).map((t, i) => (
             <React.Fragment key={i}>{i > 0 && <span style={{ color: 'var(--border)' }}>|</span>}<span style={{ whiteSpace: 'nowrap' }}>{t}</span></React.Fragment>
           ))}
-        </span>
+        </div>
       </div>
 
       {/* 탭: 학생세부정보 탭을 줄여 보기 */}
@@ -426,7 +431,6 @@ const CasePanel: React.FC<{
             background: tab === t ? 'var(--primary)' : 'var(--surface-2)', color: tab === t ? 'var(--on-primary)' : 'var(--text)',
           }}>{t}</button>
         ))}
-        <span style={{ marginLeft: 'auto' }}><ActionButton variant="secondary" onClick={() => onEdit('basic')}><Pencil size={12} style={{ marginRight: 4, verticalAlign: -2 }} />상세·수정</ActionButton></span>
       </div>
 
   </>;
