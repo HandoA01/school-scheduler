@@ -29,6 +29,6 @@ export function daysLeft(expiresAt: string): number {
 
 // 계정 표 정렬: 지역(시도 → 시군구) → 이름. 지역이 비면 맨 뒤
 export function sortByRegionThenName(users: UserRecord[]): UserRecord[] {
-  const region = (u: UserRecord) => [u.province, u.region].filter(Boolean).join(' ') || '￿';
+  const region = (u: UserRecord) => [u.province, u.region].filter(Boolean).join(' ') || '\uffff';
   return [...users].sort((a, b) => region(a).localeCompare(region(b), 'ko') || (a.name ?? '').localeCompare(b.name ?? '', 'ko'));
 }
