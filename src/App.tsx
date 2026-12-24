@@ -10,6 +10,7 @@ import { Sidebar } from "./components/Sidebar";
 import { HomePage } from "./pages/HomePage";
 import { ReportPage } from "./pages/ReportPage";
 import StudentList from "./pages/StudentList";
+import FocusStudentBright from "./pages/bright/FocusStudentBright";
 import CounselingPage from "./pages/CounselingPage";
 import HomeVisitPage from "./pages/HomeVisitPage";
 import AdminPage from "./pages/AdminPage";
@@ -36,7 +37,6 @@ import { migrateWelfareServiceData } from "./lib/welfareServiceItems";
 import type { UserProfile } from "./types";
 
 const placeholderPages: Record<string, string> = {
-  'students-focus':       '집중지원 학생',
   'program-budget':       '예산관리',
   'professional-training':'연수·워크샵',
   'duty-personal':        '개별 복무',
@@ -140,6 +140,9 @@ function App() {
       case 'students':
       case 'students-info':
         return <StudentList onNavigateToHomeVisit={goToHomeVisit} school={profile.school} />;
+      case 'students-focus':
+        // 기본 디자인도 컬러와 같은 화면을 쓴다 (상자 제목만 기본 규격 세로바)
+        return <FocusStudentBright onNavigateToHomeVisit={goToHomeVisit} />;
       case 'students-counsel':
         return <CounselingPage />;
       case 'resources-link':

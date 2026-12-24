@@ -15,6 +15,7 @@ import { CaseProgressCard, CloseReportCard } from '../studentDetail/EvalSection'
 import { CaseConfListCard, CaseConfFormCard, ParticipantPanel } from '../studentDetail/CaseConfSection';
 import StudentDetail, { type PageTab } from '../StudentDetail';
 import PageTitle from '../../components/ui/PageTitle';
+import TitleMark from '../../components/ui/TitleMark';
 import ActionButton from '../../components/ui/ActionButton';
 import Select from '../../components/ui/Select';
 import { Table, Th, Td, Tr, EmptyRow, Pager } from '../../components/ui/Table';
@@ -253,7 +254,7 @@ const CasePanel: React.FC<{
     editing === key ? (
       <div style={{ border: '2px solid var(--primary)', borderRadius: 'var(--r-8)', padding: 12, display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span style={{ color: 'var(--primary)', display: 'flex' }}>{icon}</span>
+          <TitleMark icon={<span style={{ color: 'var(--primary)', display: 'flex' }}>{icon}</span>} />
           <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--gray-700)' }}>{title} 고치기</span>
           <span style={{ marginLeft: 'auto', display: 'flex', gap: 6 }}>
             {opt.records
