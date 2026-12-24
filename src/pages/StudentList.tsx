@@ -348,7 +348,7 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit, school = '' }) =>
       {/* 1. 학생현황 */}
       <div id="student-status-print">
       <Section title="2026학년도 학생현황">
-        <div style={{ display: 'flex', gap: 6, alignItems: 'stretch', justifyContent: 'flex-start', overflowX: 'auto', overflowY: 'hidden' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'stretch', justifyContent: 'flex-start' }}>
           {/* 우선지원학생수 */}
           <div style={{ background: 'var(--primary)', borderRadius: 14, padding: '14px 22px', flex: '1 1 0%', minWidth: 100, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: 'var(--on-primary)', gap: 6 }}>
             <span style={{ fontSize: 14, fontWeight: 500, textAlign: 'center', lineHeight: 1.3, whiteSpace: 'nowrap' }}>우선지원학생수</span>
