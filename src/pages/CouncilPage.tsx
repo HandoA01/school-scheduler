@@ -7,7 +7,7 @@ import RangePicker from '../components/ui/RangePicker';
 import { schoolYearRange } from '../lib/schoolYear';
 import PageTitle from '../components/ui/PageTitle';
 import { COUNCIL_MAJOR_OPTIONS, COUNCIL_MAJOR_COLORS, COUNCIL_MAJOR_LABELS, COUNCIL_MIDDLE_OPTIONS, COUNCIL_MIDDLE_SHORT, EMPTY_COUNCIL, isWelfare, subDefaultAdults } from '../constants/program';
-import type { CouncilRecord, CouncilSubCategory, ProgramFile, AdultParticipant, ProgramRecord } from '../constants/program';
+import type { CouncilRecord, CouncilSubCategory, ProgramFile, AdultParticipant, ProgramRecord, ParticipantView } from '../constants/program';
 import { cardS, listTh, listTd, MAJOR_TONE } from './councilPage/common';
 import { thStyle, tdStyle, Pager } from '../components/ui/Table';
 import { useListKeys, KeyHint } from './bright/common';
@@ -53,7 +53,7 @@ const CouncilPage: React.FC = () => {
   const [statRange, setStatRange] = useState<DateRange>(() => schoolYearRange());
   const [statPickerOpen, setStatPickerOpen] = useState(false);
   const [showTaxonomy, setShowTaxonomy] = useState(false);
-  const [participantView, setParticipantView] = useState<'student' | 'adult'>('student');
+  const [participantView, setParticipantView] = useState<ParticipantView>('student');
   const [adultNameInput, setAdultNameInput] = useState('');
   const [editParticipants, setEditParticipants] = useState(false);
 
@@ -248,7 +248,7 @@ const CouncilPage: React.FC = () => {
     <CouncilParticipantsPanel
       welfareCnt={welfareCnt} regularCnt={regularCnt} participants={participants}
       editParticipants={editParticipants} onToggleEditParticipants={() => setEditParticipants(p => !p)}
-      participantView={participantView} onToggleParticipantView={() => setParticipantView(v => v === 'adult' ? 'student' : 'adult')}
+      participantView={participantView} onChangeParticipantView={setParticipantView}
       allStudents={students} activeStudentIds={activeStudentIds}
       addParticipant={addParticipant} removeParticipant={removeParticipant}
       onStudentCreated={s => setStudents(p => [...p, s])}

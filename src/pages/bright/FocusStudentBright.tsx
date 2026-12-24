@@ -27,7 +27,8 @@ import { CASE_STAGES, caseStageOf, caseStateOf, autoCaseStage, type CaseStage, t
 // 학생세부정보에서 사례회의~평가·종결 탭이 보이는 학생과 같은 기준이다.
 // 탭은 학생세부정보 탭 내용을 줄여 보여주고, 칸의 '수정'은 그 자리에서 학생세부정보와 같은 입력 카드로 고친다.
 
-interface Props { onNavigateToHomeVisit: (recordId: string) => void }
+// embedded: 프로그램 상세(맞춤형 통합사례관리) 안에 넣을 때 페이지 제목·여백 없이
+interface Props { onNavigateToHomeVisit: (recordId: string) => void; embedded?: boolean }
 
 const PAGE_SIZE = 12;
 const curGradeOf = (s: FullStudent) => s.currentGrade ?? (Number(s.grade) || 1);
@@ -43,7 +44,7 @@ const ageOf = (birth?: string) => {
   return now.getFullYear() - b.getFullYear() - (now < new Date(now.getFullYear(), b.getMonth(), b.getDate()) ? 1 : 0);
 };
 
-export default function FocusStudentBright({ onNavigateToHomeVisit }: Props) {
+export default function FocusStudentBright({ onNavigateToHomeVisit, embedded }: Props) {
   const [students, setStudents] = useState<FullStudent[]>([]);
   const [counseling, setCounseling] = useState<CounselingRecord[]>([]);
   const [programs, setPrograms] = useState<ProgramRecord[]>([]);
@@ -135,8 +136,8 @@ export default function FocusStudentBright({ onNavigateToHomeVisit }: Props) {
   };
 
   return (
-    <div style={{ padding: '24px 28px' }}>
-      <PageTitle title="집중지원 학생" breadcrumb={['학생관리', '집중지원 학생']} />
+    <div style={embedded ? undefined : { padding: '24px 28px' }}>
+      {!embedded && <PageTitle title="집중지원 학생" breadcrumb={['학생관리', '집중지원 학생']} />}
       <FilterBar>
         <SearchBox value={query} onChange={setQuery} placeholder="학생 이름을 입력하세요." />
         <Labeled label="학년"><Select value={grade} onChange={v => { setGrade(v); setCls(''); }} style={filterSelect} options={[{ value: '', label: '전체' }, ...grades.map(g => ({ value: String(g), label: `${g}학년` }))]} /></Labeled>
@@ -145,21 +146,21 @@ export default function FocusStudentBright({ onNavigateToHomeVisit }: Props) {
       </FilterBar>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-start', marginTop: 12 }}>
-        <div style={{ ...card, padding: 12, flex: '1 1 0', minWidth: 300, maxWidth: 420 }}>
+        <div style={{ ...card, padding: 12, ...(embedded ? { flex: '0 0 230px' } : { flex: '1 1 0', minWidth: 300, maxWidth: 420 }) }}>
           <ListCount n={filtered.length} unit="명" />
           <Table>
-            <thead><tr>{['학년/반', '번호', '학생명', '사례상태'].map(h => <Th key={h}>{h}</Th>)}</tr></thead>
+            <thead><tr>{(embedded ? ['학년/반', '학생명', '사례상태'] : ['학년/반', '번호', '학생명', '사례상태']).map(h => <Th key={h}>{h}</Th>)}</tr></thead>
             <tbody>
               {pageRows.map(s => {
                 const st = caseStateOf(stageMap[s.id]);
                 return (
                   <Tr key={s.id} selected={selected?.id === s.id} active={cursorId === s.id} onClick={() => setSelectedId(s.id)}>
-                    <Td>{s.grade}-{s.cls}</Td><Td>{s.num}</Td><Td style={{ fontWeight: 600 }}>{s.name}</Td>
+                    <Td>{s.grade}-{s.cls}</Td>{!embedded && <Td>{s.num}</Td>}<Td style={{ fontWeight: 600 }}>{s.name}</Td>
                     <Td><Pill tint={STATE_TINT[st]}>{st}</Pill></Td>
                   </Tr>
                 );
               })}
-              {pageRows.length === 0 && <EmptyRow colSpan={4}>{students.length ? '조건에 맞는 학생이 없습니다.' : '학생현황에서 사례관리 역할(교육복지사·기관연계·프로그램 관리)을 정한 학생이 여기에 모여요.'}</EmptyRow>}
+              {pageRows.length === 0 && <EmptyRow colSpan={embedded ? 3 : 4}>{students.length ? '조건에 맞는 학생이 없습니다.' : '학생현황에서 사례관리 역할(교육복지사·기관연계·프로그램 관리)을 정한 학생이 여기에 모여요.'}</EmptyRow>}
             </tbody>
           </Table>
           <Pager page={page} pageCount={pageCount} onChange={setPage} />

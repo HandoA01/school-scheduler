@@ -4,8 +4,8 @@ import { printSections } from '../lib/print';
 import * as XLSX from 'xlsx';
 import { auth } from '../firebase';
 import type { Student } from '../types';
-import { CATEGORIES, EMPTY_FORM, EMPTY_COUNCIL, isWelfare } from '../constants/program';
-import type { ProgramRecord, ProgramFile, AdultParticipant, CouncilRecord, UnitActivity } from '../constants/program';
+import { CATEGORIES, EMPTY_FORM, EMPTY_COUNCIL, isWelfare, CASE_SEED_KEY, CASE_SEED_NAME } from '../constants/program';
+import type { ProgramRecord, ProgramFile, AdultParticipant, CouncilRecord, UnitActivity, ParticipantView } from '../constants/program';
 import AttendanceModal from '../components/program/AttendanceModal';
 import CouncilModal from '../components/program/CouncilModal';
 import ActionButton from '../components/ui/ActionButton';
@@ -18,6 +18,7 @@ import StudentDetail from './StudentDetail';
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 import type { FullStudent } from './studentDetail/common';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
+import FocusStudentBright from './bright/FocusStudentBright';
 
 interface Props {
   programs: ProgramRecord[];
@@ -72,7 +73,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
   const [editParticipants, setEditParticipants] = useState(false);
   const [showAttendance, setShowAttendance] = useState(!!openAttendance);
   const [activeSubTab, setActiveSubTab] = useState<ProgramSubTab>(initialSubTab ?? 'budget');
-  const [participantView, setParticipantView] = useState<'student' | 'adult'>('student');
+  const [participantView, setParticipantView] = useState<ParticipantView>('student');
   const [adultNameInput, setAdultNameInput] = useState('');
   const [councilModal, setCouncilModal] = useState<{ record: CouncilRecord; isNew: boolean } | null>(null);
   const [councils, setCouncils] = useState<CouncilRecord[]>([]);
@@ -319,10 +320,11 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
     const srcId = getDraggedProgramId(e);
     if (!srcId || srcId === target.id) { handleDragEnd(); return; }
     const dragged = programs.find(p => p.id === srcId);
-    if (!dragged) { handleDragEnd(); return; }
+    // 분류마다 상세 화면이 다를 수 있어(맞춤형 통합사례관리) 다른 분류로는 못 옮긴다. 같은 분류 안 순서만 바꾼다
+    if (!dragged || dragged.categoryId !== target.categoryId) { handleDragEnd(); return; }
     const without = programs.filter(p => p.id !== srcId);
     const idx = without.findIndex(p => p.id === target.id);
-    const moved: ProgramRecord = { ...dragged, categoryId: target.categoryId };
+    const moved: ProgramRecord = dragged;
     persistProgramOrder([...without.slice(0, idx), moved, ...without.slice(idx)]);
     handleDragEnd();
   };
@@ -332,9 +334,9 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
     const srcId = getDraggedProgramId(e);
     if (!srcId) return;
     const dragged = programs.find(p => p.id === srcId);
-    if (!dragged) { handleDragEnd(); return; }
+    if (!dragged || dragged.categoryId !== catId) { handleDragEnd(); return; }
     const without = programs.filter(p => p.id !== srcId);
-    const moved: ProgramRecord = { ...dragged, categoryId: catId };
+    const moved: ProgramRecord = dragged;
     persistProgramOrder([...without, moved]);
     handleDragEnd();
   };
@@ -404,6 +406,9 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
   const execRate  = budgetNum > 0 ? Math.round((totalExp / budgetNum) * 100) : 0;
   const balance   = budgetNum - totalExp;
   const curMonth  = (new Date().getMonth() + 1).toString();
+  // 맞춤형 통합사례관리(계정마다 자동으로 생기는 사례관리 항목)는 프로그램 양식 대신 집중지원 학생 화면을 띄운다
+  const isCaseHub = !!draft && draft.categoryId === 'cat-case'
+    && (draft.id.startsWith(`prog-seed-${CASE_SEED_KEY}`) || draft.name.trim() === CASE_SEED_NAME);
 
   return (
     <>
@@ -452,8 +457,11 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
         </div>
 
         {/* 폼 본문 */}
-        <div style={{ flex: 1, overflowY: 'auto', padding: 24, display: 'flex' }}>
-          <div style={{ display: 'flex', gap: 20, alignItems: 'stretch', flex: 1 }}>
+        <div style={{ flex: 1, overflowY: 'auto', padding: 24, display: 'flex', flexDirection: 'column', gap: 20 }}>
+          {/* ponytail: 집중지원 학생 안 '가정방문 기록 보기'는 프로그램 상세에서 페이지를 못 옮겨 아무 일도 안 한다. 필요하면 ProgramManagePage로 navigate를 내려준다 */}
+          {isCaseHub && <FocusStudentBright key={draft.id} embedded onNavigateToHomeVisit={() => {}} />}
+          {/* 맞춤형 통합사례관리는 집중지원 학생 화면만 (프로그램 양식 없음) */}
+          {!isCaseHub && <div style={{ display: 'flex', gap: 20, alignItems: 'stretch', flex: 1 }}>
 
             {/* 왼쪽 */}
             {/* 이보다 좁아지면 글자가 찌그러지는 대신 가로 스크롤이 생긴다 */}
@@ -486,7 +494,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
               draft={draft} savedMsg={savedMsg} onSave={handleSave} onClose={handleClose}
               welfareCnt={welfareCnt} regularCnt={regularCnt} participants={participants}
               editParticipants={editParticipants} onToggleEditParticipants={() => setEditParticipants(p => !p)}
-              participantView={participantView} onToggleParticipantView={() => setParticipantView(v => v === 'adult' ? 'student' : 'adult')}
+              participantView={participantView} onChangeParticipantView={setParticipantView}
               allStudents={students} addParticipant={addParticipant} removeParticipant={removeParticipant}
               onStudentCreated={s => onStudentsChange(students.some(x => x.id === s.id) ? students : [...students, s])}
               onOpenStudent={handleOpenStudent}
@@ -495,7 +503,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
               handleAddAdult={handleAddAdult} handleRemoveAdult={handleRemoveAdult}
               onShowAttendance={() => setShowAttendance(true)} onDeleteProgram={() => handleDeleteProgram(draft.id)}
             />
-          </div>
+          </div>}
         </div>
       </div>
 
