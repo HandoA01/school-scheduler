@@ -1,8 +1,11 @@
 // 학교명 비교/매칭(인수인계 등)이 깨지지 않도록, 저장 시점에 공백 차이를 무시하고
 // "학교"가 빠진 채로 입력된 경우(예: "클로드" → "클로드학교") 자동으로 붙여준다.
+// 가입 시 학교명 칸에 'OO교육지원청'·'OO교육청'을 적으면 교육청 계정 (어드민이 승인 때 확인)
+export const isOfficeName = (name: string) => /교육(지원)?청$/.test(name.replace(/\s+/g, ''));
+
 export function normalizeSchool(school: string): string {
   const noSpaces = school.replace(/\s+/g, '');
-  if (!noSpaces || noSpaces.endsWith('학교')) return noSpaces;
+  if (!noSpaces || noSpaces.endsWith('학교') || isOfficeName(noSpaces)) return noSpaces;
   return `${noSpaces}학교`;
 }
 

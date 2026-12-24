@@ -1,0 +1,23 @@
+// 교육청 실적 집계 점검: npx esbuild src/lib/officeReport.check.ts --bundle --platform=node | node
+import assert from 'node:assert';
+import { summarize, type OfficeActivity } from './officeReport';
+import { isOfficeName } from './normalize';
+
+const a = (date: string, type: OfficeActivity['type'], name: string, schools: string[], orgs: string[], count: number): OfficeActivity =>
+  ({ id: date + name, userId: 'u', date, type, name, schools, orgs, count });
+
+const r = summarize([
+  a('2026.03.02', 'case', '사례회의', ['가나초', '가나 초등학교'], ['다라센터'], 2),
+  a('2026.04.01', 'case', '사례회의2', ['마바중학교'], ['다라 센터', '사아복지관'], 1),
+  a('2026.04.02', 'joint', '여름캠프', ['가나초'], [], 1),
+  a('2026.05.02', 'joint', '여름 캠프', ['마바중'], [], 3),
+  a('2025.12.31', 'case', '작년', ['자차초'], [], 5),
+], '2026.01.01', '2026.12.31');
+
+assert.equal(r.byType.case.schools.length, 2);  // 가나초=가나 초등학교, 마바중학교
+assert.equal(r.byType.case.orgs.length, 2);     // 다라센터=다라 센터
+assert.equal(r.byType.case.count, 3);           // 횟수 합산, 기간 밖 제외
+assert.equal(r.byType.joint.count, 1);          // 공동사업은 활동명 기준 건수
+assert.equal(r.excluded, 1);
+assert.ok(isOfficeName('성남교육지원청') && isOfficeName('경기도 교육청') && !isOfficeName('가나초'));
+console.log('officeReport 점검 통과');

@@ -56,7 +56,7 @@ const UsersSection: React.FC<Props> = ({
                       </div>
                     </td>
                     <td style={s.td}>{formatRegion(user)}</td>
-                    <td style={s.td}>{user.school}</td>
+                    <td style={s.td}>{user.school}{user.orgType === 'office' && <span style={{ ...s.badgeGreen, marginLeft: 'var(--sp-6)' }}>교육청</span>}</td>
                     <td style={s.td}><span style={s.idBadge}>{user.id}</span></td>
                     <td style={s.td}>
                       <span style={isNew ? s.badgeBlue : s.badgeOrange}>{isNew ? '신규가입' : '권한만료'}</span>
@@ -114,7 +114,7 @@ const UsersSection: React.FC<Props> = ({
                     </div>
                   </td>
                   <td style={s.td}>{formatRegion(user)}</td>
-                  <td style={s.td}>{user.school}</td>
+                  <td style={s.td}>{user.school}{user.orgType === 'office' && <span style={{ ...s.badgeGreen, marginLeft: 'var(--sp-6)' }}>교육청</span>}</td>
                   <td style={s.td}><span style={s.idBadge}>{user.id}</span></td>
                   <td style={s.td}>
                     <Select variant="sm" value={user.role} onChange={v => onRoleChange(user.uid, v)} disabled={actionLoading === user.uid + '_role'}
