@@ -36,7 +36,8 @@ export interface OfficeSettings {
 export const defaultSettings = (userId: string, orgName = ''): OfficeSettings => {
   const y = new Date().getFullYear();
   return {
-    id: userId, userId, start: `${y}.01.01`, end: `${y}.12.31`, orgName,
+    // 보고서 작성대상기간 기본값 (양식: 1. 1.~12. 1.)
+    id: userId, userId, start: `${y}.01.01`, end: `${y}.12.01`, orgName,
     schoolsBiz: '', schoolsLinked: '', schoolsHope: '',
     support: SUPPORT_ROWS.map(() => ({ formed: '', counts: SUPPORT_COLS.map(() => ''), note: '' })),
     notes: { joint: '', meeting: '', workshop: '' }, achievements: '', suggestions: '',

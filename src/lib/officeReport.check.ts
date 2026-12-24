@@ -19,5 +19,9 @@ assert.equal(r.byType.case.orgs.length, 2);     // 다라센터=다라 센터
 assert.equal(r.byType.case.count, 3);           // 횟수 합산, 기간 밖 제외
 assert.equal(r.byType.joint.count, 1);          // 공동사업은 활동명 기준 건수
 assert.equal(r.excluded, 1);
+// 기간 경계: 시작일·종료일 당일은 포함, 하루 밖은 제외
+const edge = summarize([a('2026.01.01', 'meeting', 'm1', ['가'], ['나'], 1), a('2026.12.01', 'meeting', 'm2', [], [], 2), a('2026.12.02', 'meeting', 'm3', [], [], 4)], '2026.01.01', '2026.12.01');
+assert.equal(edge.byType.meeting.count, 3);
+assert.equal(edge.excluded, 1);
 assert.ok(isOfficeName('성남교육지원청') && isOfficeName('경기도 교육청') && !isOfficeName('가나초'));
 console.log('officeReport 점검 통과');
