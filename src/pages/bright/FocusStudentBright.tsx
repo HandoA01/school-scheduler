@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Pencil, ClipboardList, Target, ListChecks, Users, Activity, MessageSquare, CalendarCheck } from 'lucide-react';
 import type { CounselingRecord, CaseConferenceRecord, ProcessLogRecord, MonitoringRecord, StudentDetailExtra } from '../../types';
 import type { ProgramRecord } from '../../constants/program';
@@ -208,23 +208,6 @@ const cut: React.CSSProperties = { textAlign: 'left', overflow: 'hidden', textOv
 const cutC: React.CSSProperties = { ...cut, textAlign: 'center' }; // 좁은 칸: 넘치면 말줄임 (표에 가로 스크롤 안 생기게)
 const wrapL: React.CSSProperties = { textAlign: 'left', whiteSpace: 'pre-wrap', wordBreak: 'keep-all' };
 
-// 두 줄만 보이고 나머지는 스크롤 (머리칸은 위에 고정). 높이는 실제 줄 높이를 재서 정한다(배율·글꼴이 달라도 딱 두 줄)
-const TwoRowTable: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const ref = useRef<HTMLDivElement>(null);
-  const [h, setH] = useState<number>();
-  useLayoutEffect(() => {
-    const t = ref.current?.querySelector('table');
-    if (!t) return;
-    const rows = [...t.querySelectorAll('tbody tr')] as HTMLElement[];
-    setH(rows.length > 2 ? (t.querySelector('thead') as HTMLElement).offsetHeight + rows[0].offsetHeight + rows[1].offsetHeight : undefined);
-  });
-  return (
-    <div ref={ref} style={{ maxHeight: h, overflowY: 'auto' }}>
-      <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>{children}</table>
-    </div>
-  );
-};
-const stickyTh: React.CSSProperties = { position: 'sticky', top: 0, zIndex: 1 };
 const Pair: React.FC<{ children: React.ReactNode }> = ({ children }) => <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>{children}</div>;
 // 고치는 중인 칸은 한 줄을 다 쓴다 (입력 카드가 넓어서)
 const Half: React.FC<{ w?: number; min?: number; wide?: boolean; children: React.ReactNode }> = ({ w = 1, min = 300, wide, children }) => (
@@ -402,26 +385,26 @@ const CasePanel: React.FC<{
           <Half w={2} min={280}>
             {stageBox}
             <Section title="최근 상담일지" icon={<MessageSquare size={14} />}>
-              <TwoRowTable>
-                <thead><tr><Th style={{ ...stickyTh, width: 84 }}>일자</Th><Th style={stickyTh}>상담내용</Th><Th style={{ ...stickyTh, width: 88 }}>방법</Th></tr></thead>
+              <Table fixed>
+                <thead><tr><Th style={{ width: 84 }}>일자</Th><Th>상담내용</Th><Th style={{ width: 88 }}>방법</Th></tr></thead>
                 <tbody>
-                  {[...counseling].sort(desc).map(c => (
+                  {[...counseling].sort(desc).slice(0, 4).map(c => (
                     <tr key={c.id}><Td>{fmtDate(c.date)}</Td><Td style={cut}>{c.content || c.counselingType || '-'}</Td><Td style={cutC} title={c.method}>{c.method || '-'}</Td></tr>
                   ))}
                   {counseling.length === 0 && <EmptyRow colSpan={3}>상담 기록이 없습니다.</EmptyRow>}
                 </tbody>
-              </TwoRowTable>
+              </Table>
             </Section>
             <Section title="관련 프로그램" icon={<CalendarCheck size={14} />}>
-              <TwoRowTable>
-                <thead><tr><Th style={stickyTh}>프로그램명</Th><Th style={{ ...stickyTh, width: 150 }}>기간</Th></tr></thead>
+              <Table fixed>
+                <thead><tr><Th>프로그램명</Th><Th style={{ width: 150 }}>기간</Th></tr></thead>
                 <tbody>
-                  {programs.map(p => (
+                  {programs.slice(0, 4).map(p => (
                     <tr key={p.id}><Td style={cut}>{p.name}</Td><Td style={cutC}>{p.operationPeriod || '-'}</Td></tr>
                   ))}
                   {programs.length === 0 && <EmptyRow colSpan={2}>참여한 프로그램이 없습니다.</EmptyRow>}
                 </tbody>
-              </TwoRowTable>
+              </Table>
             </Section>
           </Half>
         </Pair>
@@ -602,24 +585,19 @@ const CasePanel: React.FC<{
 
   return (
     <div style={{ ...card, padding: 'var(--sp-14)', display: 'flex', flexDirection: 'column', gap: 12 }}>
-      {/* 머리: 사진 + 이름 + 기본 정보 */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
-        <Avatar path={saved.photoPath} size={56} />
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-            <span style={{ fontSize: 19, fontWeight: 800, color: 'var(--gray-700)' }}>{s.name}</span>
-            <span style={{ fontSize: 11, color: 'var(--text-muted)', padding: '1px 8px', border: '1px solid var(--border)', borderRadius: 'var(--r-20)', whiteSpace: 'nowrap' }}>{s.grade}학년 {s.cls}반 {s.num}번</span>
-          </div>
-          <div style={{ display: 'flex', gap: 4 }}><Pill tint={STATE_TINT[caseStateOf(stage)]}>{caseStateOf(stage)}</Pill><Pill tint={{ cat: 'caseconf' }}>{stage}</Pill></div>
-        </div>
-        <div style={{ flex: '1 1 300px', minWidth: 0, maxWidth: 560 }}>
-          <Rows cols={2}>
-            <DetailRow label="성별">{s.gender}</DetailRow>
-            <DetailRow label="생년월일">{s.birthDate ? `${fmtDate(s.birthDate)}${age !== null ? ` (만 ${age}세)` : ''}` : ''}</DetailRow>
-            <DetailRow label="보호자">{guardian ? `${guardian.name}${guardian.relation ? ` (${guardian.relation})` : ''}` : ''}</DetailRow>
-            <DetailRow label="연락처">{guardian?.contact || gi?.guardianPhone || s.contact || ''}</DetailRow>
-          </Rows>
-        </div>
+      {/* 머리: 사진 + 이름 + 기본 정보를 한 줄로 (아래 칸이 위로 올라오게) */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+        <Avatar path={saved.photoPath} size={36} />
+        <span style={{ fontSize: 17, fontWeight: 800, color: 'var(--gray-700)' }}>{s.name}</span>
+        <span style={{ fontSize: 11, color: 'var(--text-muted)', padding: '1px 8px', border: '1px solid var(--border)', borderRadius: 'var(--r-20)', whiteSpace: 'nowrap' }}>{s.grade}학년 {s.cls}반 {s.num}번</span>
+        <Pill tint={STATE_TINT[caseStateOf(stage)]}>{caseStateOf(stage)}</Pill><Pill tint={{ cat: 'caseconf' }}>{stage}</Pill>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 12, color: 'var(--text)', marginLeft: 6 }}>
+          {[s.gender, s.birthDate ? `${fmtDate(s.birthDate)}${age !== null ? ` (만 ${age}세)` : ''}` : '',
+            guardian ? `보호자 ${guardian.name}${guardian.relation ? `(${guardian.relation})` : ''}` : '',
+            guardian?.contact || gi?.guardianPhone || s.contact || ''].filter(Boolean).map((t, i) => (
+            <React.Fragment key={i}>{i > 0 && <span style={{ color: 'var(--border)' }}>|</span>}<span style={{ whiteSpace: 'nowrap' }}>{t}</span></React.Fragment>
+          ))}
+        </span>
         <span style={{ marginLeft: 'auto' }}><ActionButton variant="secondary" onClick={() => onEdit('basic')}><Pencil size={12} style={{ marginRight: 4, verticalAlign: -2 }} />상세·수정</ActionButton></span>
       </div>
 
