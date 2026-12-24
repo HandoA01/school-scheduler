@@ -3,12 +3,12 @@ import { doc, updateDoc } from 'firebase/firestore';
 import { db } from '../firebase';
 import { OnboardingFrame } from './OnboardingModal';
 import RegionSelect from './RegionSelect';
-import CalendarPicker from './ui/CalendarPicker';
+import MonthDaySelect from './MonthDaySelect';
 import ActionButton from './ui/ActionButton';
 import { fieldInput } from './ui/FieldRow';
 import { useTour } from './tour/TourOverlay';
 import { isOfficeName, normalizeSchool } from '../lib/normalize';
-import { SET_FILE, writeMine, loadOfficeSettings } from '../lib/officeReport';
+import { SET_FILE, writeMine, loadOfficeSettings, resolvePeriod } from '../lib/officeReport';
 import type { UserProfile } from '../types';
 
 // 교육청 계정 처음 설정: 교육청 확인 → 보고 기간 → 시작하기(말풍선 안내)
@@ -23,18 +23,16 @@ const OfficeOnboardingModal: React.FC<Props> = ({ profile, onProfileUpdate, onDo
   const [name, setName] = useState(profile.school);
   const [province, setProvince] = useState(profile.province ?? '');
   const [region, setRegion] = useState(profile.region ?? '');
-  const [period, setPeriod] = useState({ start: '', end: '' });
+  const [period, setPeriod] = useState({ start: '01.01', end: '12.01' });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => { loadOfficeSettings(profile.uid, profile.school).then(s => setPeriod({ start: s.start, end: s.end })); }, [profile.uid]);
 
   const nameOk = isOfficeName(name) && !!province && !!region;
-  const periodOk = !!period.start && !!period.end && period.start <= period.end;
-  const canNext = step === 0 ? nameOk : step === 1 ? periodOk : true;
-  const hint = step === 0
-    ? (isOfficeName(name) ? '지역을 골라야 다음으로 넘어갈 수 있어요.' : "이름이 'OO교육지원청'이나 'OO교육청'으로 끝나야 해요.")
-    : '시작일이 종료일보다 늦지 않게 골라 주세요.';
+  const canNext = step === 0 ? nameOk : true;
+  const hint = isOfficeName(name) ? '지역을 골라야 다음으로 넘어갈 수 있어요.' : "이름이 'OO교육지원청'이나 'OO교육청'으로 끝나야 해요.";
+  const now = resolvePeriod(period.start, period.end);
 
   const next = async () => {
     if (!canNext) return;
@@ -90,11 +88,12 @@ const OfficeOnboardingModal: React.FC<Props> = ({ profile, onProfileUpdate, onDo
       </>}
 
       {step === 1 && <>
-        {title('보고 기간을 정해주세요', <>이 기간 안의 활동만 집계 결과와 엑셀 보고서에 들어가요.<br />양식의 작성대상기간(1월 1일~12월 1일)으로 미리 채워 뒀어요. 나중에 집계 결과에서도 바꿀 수 있어요.</>)}
+        {title('보고 기간을 정해주세요', <>월·일만 정하면 해마다 그 해 날짜로 바뀌어요. 이 기간 안의 활동만 집계와 엑셀 보고서에 들어가요.<br />3월 1일~2월 말일처럼 해를 넘겨도 되고, 2월 말일은 윤년이면 29일로 알아서 바뀌어요.</>)}
         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 'var(--sp-10)' }}>
-          <div style={{ width: 170 }}><CalendarPicker singleDate value={period.start} onChange={v => setPeriod(p => ({ ...p, start: v }))} style={fieldInput} /></div>~
-          <div style={{ width: 170 }}><CalendarPicker singleDate value={period.end} onChange={v => setPeriod(p => ({ ...p, end: v }))} style={fieldInput} /></div>
+          <MonthDaySelect value={period.start} onChange={v => setPeriod(p => ({ ...p, start: v }))} />~
+          <MonthDaySelect value={period.end} onChange={v => setPeriod(p => ({ ...p, end: v }))} />
         </div>
+        <p style={{ fontSize: 11, color: 'var(--text-muted)', textAlign: 'center' }}>올해 적용: <b style={{ color: 'var(--text)' }}>{now.start} ~ {now.end}</b></p>
         {error && <p style={{ fontSize: 11, color: 'var(--danger)', textAlign: 'center' }}>{error}</p>}
       </>}
 

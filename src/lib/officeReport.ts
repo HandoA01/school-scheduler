@@ -1,5 +1,6 @@
 // 교육청 모드 실적 집계 (officeActivities.json, officeSettings.json)
-// 날짜는 CalendarPicker 형식 'YYYY.MM.DD' 문자열이라 문자열 비교로 기간을 거른다.
+// 활동 날짜는 CalendarPicker 형식 'YYYY.MM.DD' 문자열이라 문자열 비교로 기간을 거른다.
+// 보고 기간은 연도 없이 'MM.DD'로 저장하고, 쓸 때 resolvePeriod로 그 해 날짜를 만든다.
 import { readData, writeData } from './storage';
 
 export const ACT_FILE = 'officeActivities.json';
@@ -35,7 +36,7 @@ export interface SupportRow { formed: '' | 'O' | 'X'; counts: string[]; note: ''
 
 export interface OfficeSettings {
   id: string; userId: string;
-  start: string; end: string;
+  start: string; end: string; // 'MM.DD' (끝이 시작보다 앞이면 다음 해까지. 02.29는 2월 말일)
   orgName: string;
   schoolsBiz: string; schoolsLinked: string; schoolsHope: string; // 사업학교·연계학교·희망교실 (단위: 교)
   support: SupportRow[];
@@ -44,10 +45,9 @@ export interface OfficeSettings {
 }
 
 export const defaultSettings = (userId: string, orgName = ''): OfficeSettings => {
-  const y = new Date().getFullYear();
   return {
     // 보고서 작성대상기간 기본값 (양식: 1. 1.~12. 1.)
-    id: userId, userId, start: `${y}.01.01`, end: `${y}.12.01`, orgName,
+    id: userId, userId, start: '01.01', end: '12.01', orgName,
     schoolsBiz: '', schoolsLinked: '', schoolsHope: '',
     support: SUPPORT_ROWS.map(() => ({ formed: '', counts: SUPPORT_COLS.map(() => ''), note: '' })),
     notes: { joint: '', meeting: '', workshop: '' }, achievements: '', suggestions: '',
@@ -56,7 +56,26 @@ export const defaultSettings = (userId: string, orgName = ''): OfficeSettings =>
 
 export async function loadOfficeSettings(uid: string, orgName: string): Promise<OfficeSettings> {
   const mine = (await readData<OfficeSettings>(SET_FILE)).find(s => s.userId === uid);
-  return { ...defaultSettings(uid, orgName), ...mine };
+  const s = { ...defaultSettings(uid, orgName), ...mine };
+  // 예전에 'YYYY.MM.DD'로 저장한 기간은 월·일만 남긴다
+  return { ...s, start: s.start.slice(-5), end: s.end.slice(-5) };
+}
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const lastDay = (y: number, m: number) => new Date(y, m, 0).getDate();
+// 'MM.DD' + 연도 → 'YYYY.MM.DD'. 그 달에 없는 날(평년 2.29 등)은 말일로
+// 2월 28·29일은 모두 '2월 말일'로 본다 (예전에 2.28로 저장했어도 윤년엔 29일까지)
+const onYear = (md: string, y: number) => {
+  const [m, d0] = md.split('.').map(Number);
+  const d = m === 2 && d0 >= 28 ? 29 : d0;
+  return `${y}.${pad(m)}.${pad(Math.min(d, lastDay(y, m)))}`;
+};
+
+// 오늘이 들어 있는 기간(없으면 가장 최근에 시작한 기간)의 실제 날짜
+export function resolvePeriod(start: string, end: string, today = new Date()) {
+  const t = `${today.getFullYear()}.${pad(today.getMonth() + 1)}.${pad(today.getDate())}`;
+  const sy = t >= onYear(start, today.getFullYear()) ? today.getFullYear() : today.getFullYear() - 1;
+  return { start: onYear(start, sy), end: onYear(end, end < start ? sy + 1 : sy) };
 }
 
 // 중복 판정용 이름: 띄어쓰기·대소문자·전각 차이 무시, 학교는 '초등학교'='초'

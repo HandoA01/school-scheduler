@@ -1,6 +1,6 @@
 // 교육청 실적 집계 점검: npx esbuild src/lib/officeReport.check.ts --bundle --platform=node | node
 import assert from 'node:assert';
-import { summarize, type OfficeActivity } from './officeReport';
+import { summarize, resolvePeriod, type OfficeActivity } from './officeReport';
 import { isOfficeName } from './normalize';
 
 const a = (date: string, type: OfficeActivity['type'], name: string, schools: string[], orgs: string[], count: number): OfficeActivity =>
@@ -23,5 +23,15 @@ assert.equal(r.excluded, 1);
 const edge = summarize([a('2026.01.01', 'meeting', 'm1', ['가'], ['나'], 1), a('2026.12.01', 'meeting', 'm2', [], [], 2), a('2026.12.02', 'meeting', 'm3', [], [], 4)], '2026.01.01', '2026.12.01');
 assert.equal(edge.byType.meeting.count, 3);
 assert.equal(edge.excluded, 1);
+// 보고 기간: 월·일만 저장, 해마다 그 해 날짜로. 2월 말일은 윤년 알아서
+const d = (s: string) => new Date(s);
+assert.deepEqual(resolvePeriod('01.01', '12.31', d('2026-12-24')), { start: '2026.01.01', end: '2026.12.31' });
+assert.deepEqual(resolvePeriod('01.01', '12.01', d('2026-12-24')), { start: '2026.01.01', end: '2026.12.01' }); // 지난 기간이면 올해 것
+assert.deepEqual(resolvePeriod('03.01', '02.29', d('2026-12-24')), { start: '2026.03.01', end: '2027.02.28' }); // 평년
+assert.deepEqual(resolvePeriod('03.01', '02.29', d('2027-04-01')), { start: '2027.03.01', end: '2028.02.29' }); // 윤년
+assert.deepEqual(resolvePeriod('03.01', '02.29', d('2028-02-29')), { start: '2027.03.01', end: '2028.02.29' }); // 해 넘긴 기간 안
+assert.deepEqual(resolvePeriod('03.01', '02.29', d('2028-03-01')), { start: '2028.03.01', end: '2029.02.28' });
+assert.deepEqual(resolvePeriod('03.01', '02.28', d('2027-04-01')), { start: '2027.03.01', end: '2028.02.29' }); // 예전 2.28 저장도 말일로
+assert.deepEqual(resolvePeriod('01.01', '12.31', d('2028-02-29')), { start: '2028.01.01', end: '2028.12.31' });
 assert.ok(isOfficeName('성남교육지원청') && isOfficeName('경기도 교육청') && !isOfficeName('가나초'));
 console.log('officeReport 점검 통과');

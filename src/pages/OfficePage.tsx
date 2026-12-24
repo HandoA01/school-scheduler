@@ -6,11 +6,12 @@ import ActionButton from '../components/ui/ActionButton';
 import Select from '../components/ui/Select';
 import CalendarPicker from '../components/ui/CalendarPicker';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
+import MonthDaySelect from '../components/MonthDaySelect';
 import { FieldRow, fieldInput } from '../components/ui/FieldRow';
 import { Table, Th, Td, Tr, EmptyRow } from '../components/ui/Table';
 import { readData } from '../lib/storage';
 import {
-  OFFICE_TYPES, HAS_ORGS, SUPPORT_ROWS, SUPPORT_COLS, ACT_FILE, SET_FILE, writeMine, loadOfficeSettings, defaultSettings, nameKey, splitNames, uniqueNames, summarize,
+  OFFICE_TYPES, HAS_ORGS, SUPPORT_ROWS, SUPPORT_COLS, ACT_FILE, SET_FILE, writeMine, loadOfficeSettings, resolvePeriod, defaultSettings, nameKey, splitNames, uniqueNames, summarize,
   type OfficeActivity, type OfficeSettings, type OfficeType,
 } from '../lib/officeReport';
 import { useTour } from '../components/tour/TourOverlay';
@@ -67,7 +68,8 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId; onOpenSet
   const sorted = useMemo(() => [...list].sort((a, b) => b.date.localeCompare(a.date)), [list]);
   const shown = sorted.filter(a => (!filter.type || a.type === filter.type) && (!filter.start || a.date >= filter.start)
     && (!filter.end || a.date <= filter.end) && (!filter.q || nameKey([a.name, ...a.schools, ...a.orgs].join('')).includes(nameKey(filter.q))));
-  const sum = useMemo(() => summarize(list, draft.start, draft.end), [list, draft.start, draft.end]);
+  const period = resolvePeriod(draft.start, draft.end); // 올해(또는 오늘이 든) 보고 기간
+  const sum = useMemo(() => summarize(list, period.start, period.end), [list, period.start, period.end]);
 
   const saveList = async (next: OfficeActivity[]) => { setList(next); await writeMine(ACT_FILE, uid, next); };
 
@@ -89,17 +91,13 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId; onOpenSet
     setEditing(a.id);
     setForm({ date: a.date, type: a.type, name: a.name, schools: a.schools.join(', '), orgs: a.orgs.join(', '), count: String(a.count) });
   };
-  const setPeriod = (k: 'start' | 'end', v: string) => {
-    const next = { ...draft, [k]: v };
-    if (next.start && next.end && next.start > next.end) return say('시작일이 종료일보다 늦어요.', true);
-    setDraft(next);
-  };
+  const setPeriod = (k: 'start' | 'end', v: string) => setDraft(d => ({ ...d, [k]: v }));
 
   const exportExcel = () => {
     const t = sum.byType, s = draft;
     const runSchools = num(s.schoolsBiz) + num(s.schoolsLinked) + num(s.schoolsHope);
     const summary: (string | number)[][] = [
-      ['기관명', s.orgName], ['보고 기간', `${s.start} ~ ${s.end}`], [],
+      ['기관명', s.orgName], ['보고 기간', `${period.start} ~ ${period.end}`], [],
       ['운영학교(교)', '사업학교', num(s.schoolsBiz), '연계학교', num(s.schoolsLinked), '희망교실', num(s.schoolsHope), '계', runSchools], [],
       ['유형', '참여학교', '참여기관', '횟수·건수', '비고'],
       ...(Object.keys(OFFICE_TYPES) as OfficeType[]).map(k => [OFFICE_TYPES[k], t[k].schools.length, HAS_ORGS[k] ? t[k].orgs.length : '-', t[k].count,
@@ -178,9 +176,10 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId; onOpenSet
           {tab === 'sum' && <div style={box}>
             <div data-tour="office-period"><SectionCard title="보고 기간">
               <div style={row}>
-                <div style={{ width: 160 }}><CalendarPicker singleDate value={draft.start} onChange={v => setPeriod('start', v)} style={fieldInput} /></div>~
-                <div style={{ width: 160 }}><CalendarPicker singleDate value={draft.end} onChange={v => setPeriod('end', v)} style={fieldInput} /></div>
-                <span style={{ fontSize: 'var(--fs-9)', color: 'var(--text-muted)' }}>기간 안 활동 {sum.included}건 반영 · 기간 밖 {sum.excluded}건 제외 (활동 내역 검색 필터는 보고서에 영향을 주지 않아요)</span>
+                <MonthDaySelect value={draft.start} onChange={v => setPeriod('start', v)} />~
+                <MonthDaySelect value={draft.end} onChange={v => setPeriod('end', v)} />
+                <span style={{ fontSize: 'var(--fs-10)', fontWeight: 600, color: 'var(--text)' }}>지금 적용: {period.start} ~ {period.end}</span>
+                <span style={{ fontSize: 'var(--fs-9)', color: 'var(--text-muted)' }}>해마다 같은 월·일로 바뀌어요 · 기간 안 활동 {sum.included}건 반영 · 기간 밖 {sum.excluded}건 제외 (활동 내역 검색 필터는 보고서에 영향을 주지 않아요)</span>
               </div>
             </SectionCard></div>
             <div data-tour="office-report" style={box}><SectionCard title="학교 현황 및 지원 실적">
