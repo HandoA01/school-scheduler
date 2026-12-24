@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Search, StickyNote } from 'lucide-react';
 import type { Cat } from '../../components/ui/StatTile';
-import type { BadgeTone } from '../../components/ui/Badge';
+import { FALLBACK, type BadgeTone } from '../../components/ui/Badge';
 import { fieldInput } from '../../components/ui/FieldRow';
+import { TitleBar } from '../../components/ui/TitleMark';
+import { useTheme } from '../../store/themeStore';
 
 // 컬러 디자인 "목록 + 오른쪽 내용" 화면들(상담일지·가정방문·자원연계·프로그램)이 같이 쓰는 부품 (#511).
 // 시안: 문서/복실이_컬러시안. 학생현황(StudentListBright)과 같은 틀이다.
@@ -18,8 +20,9 @@ export const filterSelect: React.CSSProperties = { ...fieldInput, width: 'auto',
 // 색: 지원 영역(cat) 또는 상태 톤(tone) 토큰
 export type Tint = { cat: Cat } | { tone: BadgeTone };
 // 색 표에 없는 값(예: 예전 연계여부 'O')이 와도 화면이 죽지 않게 회색으로
-const bgOf = (t?: Tint) => !t ? 'var(--tone-neutral-bg)' : 'cat' in t ? `var(--cat-${t.cat}-bg)` : `var(--tone-${t.tone}-bg)`;
-const fgOf = (t?: Tint) => !t ? 'var(--tone-neutral-fg)' : 'cat' in t ? `var(--cat-${t.cat}-fg)` : `var(--tone-${t.tone}-fg)`;
+// 톤·영역 토큰은 컬러 디자인에만 있어서, 기본 디자인에서 쓰일 때(집중지원 학생)는 Badge와 같은 대체색
+const bgOf = (t?: Tint) => { const tone = !t ? 'neutral' : 'tone' in t ? t.tone : null; return tone ? `var(--tone-${tone}-bg, ${FALLBACK[tone]?.[0] ?? "transparent"})` : `var(--cat-${(t as { cat: Cat }).cat}-bg, var(--surface-2))`; };
+const fgOf = (t?: Tint) => { const tone = !t ? 'neutral' : 'tone' in t ? t.tone : null; return tone ? `var(--tone-${tone}-fg, ${FALLBACK[tone]?.[1] ?? "inherit"})` : `var(--cat-${(t as { cat: Cat }).cat}-fg, var(--text-muted))`; };
 
 export const Pill: React.FC<{ tint?: Tint; big?: boolean; children: React.ReactNode }> = ({ tint, big, children }) => (
   <span style={{
@@ -119,14 +122,20 @@ export const DetailHero: React.FC<{ icon: React.ReactNode; title: string; date?:
 );
 export const heroIcon = { size: 56, strokeWidth: 1.2, color: 'var(--text-light)' } as const;
 
-// 상자 제목: 작은 회색 아이콘 + 13px 굵은 제목 (+ 오른쪽 덧붙임)
-export const CardTitle: React.FC<{ icon?: React.ReactNode; title: string; extra?: React.ReactNode }> = ({ icon, title, extra }) => (
-  <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10 }}>
-    {icon && <span style={{ color: 'var(--text-muted)', display: 'flex' }}>{icon}</span>}
-    <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--gray-700)' }}>{title}</span>
-    {extra && <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 6 }}>{extra}</span>}
-  </div>
-);
+// 상자 제목: 작은 회색 아이콘 + 13px 굵은 제목 (+ 오른쪽 덧붙임).
+// 기본 디자인에서 쓰일 때(집중지원 학생)는 기본 규격대로 파란 세로바 제목(TitleBar)
+export const CardTitle: React.FC<{ icon?: React.ReactNode; title: string; extra?: React.ReactNode }> = ({ icon, title, extra }) => {
+  const bright = useTheme(s => s.theme) === 'bright';
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: bright ? 6 : 8, marginBottom: 10 }}>
+      {bright ? <>
+        {icon && <span style={{ color: 'var(--text-muted)', display: 'flex' }}>{icon}</span>}
+        <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--gray-700)' }}>{title}</span>
+      </> : <TitleBar plain>{title}</TitleBar>}
+      {extra && <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 6 }}>{extra}</span>}
+    </div>
+  );
+};
 // 테두리 상자. tint를 주면 그 색 바탕(예: 결과 조치 초록), grow면 남은 높이를 채운다
 export const Section: React.FC<{ title?: string; icon?: React.ReactNode; extra?: React.ReactNode; tint?: Tint; grow?: boolean; children: React.ReactNode }> = ({ title, icon, extra, tint, grow, children }) => (
   <div style={{

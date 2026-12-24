@@ -15,6 +15,7 @@ import { CaseProgressCard, CloseReportCard } from '../studentDetail/EvalSection'
 import { CaseConfListCard, CaseConfFormCard, ParticipantPanel } from '../studentDetail/CaseConfSection';
 import StudentDetail, { type PageTab } from '../StudentDetail';
 import PageTitle from '../../components/ui/PageTitle';
+import TitleMark from '../../components/ui/TitleMark';
 import ActionButton from '../../components/ui/ActionButton';
 import Select from '../../components/ui/Select';
 import { Table, Th, Td, Tr, EmptyRow, Pager } from '../../components/ui/Table';
@@ -205,6 +206,7 @@ interface CaseOps {
 const desc = (a: { date: string }, b: { date: string }) => (b.date || '').localeCompare(a.date || '');
 const join = (list?: string[], other?: string) => [...(list ?? []).filter(v => v !== '기타'), other].filter(t => t?.trim()).join(', ');
 const cut: React.CSSProperties = { textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
+const cutC: React.CSSProperties = { ...cut, textAlign: 'center' }; // 좁은 칸: 넘치면 말줄임 (표에 가로 스크롤 안 생기게)
 const wrapL: React.CSSProperties = { textAlign: 'left', whiteSpace: 'pre-wrap', wordBreak: 'keep-all' };
 
 const Pair: React.FC<{ children: React.ReactNode }> = ({ children }) => <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>{children}</div>;
@@ -252,7 +254,7 @@ const CasePanel: React.FC<{
     editing === key ? (
       <div style={{ border: '2px solid var(--primary)', borderRadius: 'var(--r-8)', padding: 12, display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span style={{ color: 'var(--primary)', display: 'flex' }}>{icon}</span>
+          <TitleMark icon={<span style={{ color: 'var(--primary)', display: 'flex' }}>{icon}</span>} />
           <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--gray-700)' }}>{title} 고치기</span>
           <span style={{ marginLeft: 'auto', display: 'flex', gap: 6 }}>
             {opt.records
@@ -298,7 +300,7 @@ const CasePanel: React.FC<{
       <thead><tr><Th style={{ width: 84 }}>일자</Th><Th style={{ width: 96 }}>영역</Th><Th>지원 내용</Th>{withNote && <Th style={{ width: '24%' }}>비고</Th>}</tr></thead>
       <tbody>
         {rows.map(l => (
-          <tr key={l.id}><Td>{fmtDate(l.date)}</Td><Td>{l.category || '-'}</Td><Td style={withNote ? wrapL : cut}>{l.content || '-'}</Td>{withNote && <Td style={wrapL}>{l.note || '-'}</Td>}</tr>
+          <tr key={l.id}><Td>{fmtDate(l.date)}</Td><Td style={cutC}>{l.category || '-'}</Td><Td style={withNote ? wrapL : cut}>{l.content || '-'}</Td>{withNote && <Td style={wrapL}>{l.note || '-'}</Td>}</tr>
         ))}
         {rows.length === 0 && <EmptyRow colSpan={withNote ? 4 : 3}>{empty}</EmptyRow>}
       </tbody>
@@ -310,7 +312,7 @@ const CasePanel: React.FC<{
       <tbody>
         {rows.map(c => (
           <tr key={c.id}>
-            <Td>{fmtDate(c.date)}</Td><Td>{c.kind}</Td>
+            <Td>{fmtDate(c.date)}</Td><Td style={cutC}>{c.kind}</Td>
             <Td style={full ? wrapL : cut}>{(c.participantAdults ?? []).join(', ') || '-'}</Td>
             <Td style={full ? wrapL : cut}>{c.topic || '-'}</Td>
             {full && <Td style={wrapL}>{c.content || '-'}</Td>}
@@ -326,7 +328,7 @@ const CasePanel: React.FC<{
       <thead><tr><Th style={{ width: 44 }}>목표</Th><Th>단기 목표</Th><Th>실천계획·서비스</Th><Th style={{ width: 120 }}>연계기관·담당</Th><Th style={{ width: 64 }}>주기</Th></tr></thead>
       <tbody>
         {goals.map(g => (
-          <tr key={g.i}><Td>{g.i + 1}</Td><Td style={wrapL}>{g.shortGoal || '-'}</Td><Td style={wrapL}>{g.actionPlan || '-'}</Td><Td style={wrapL}>{g.agency || '-'}</Td><Td>{g.cycle || '-'}</Td></tr>
+          <tr key={g.i}><Td>{g.i + 1}</Td><Td style={wrapL}>{g.shortGoal || '-'}</Td><Td style={wrapL}>{g.actionPlan || '-'}</Td><Td style={wrapL}>{g.agency || '-'}</Td><Td style={cutC}>{g.cycle || '-'}</Td></tr>
         ))}
         {goals.length === 0 && <EmptyRow colSpan={5}>단기 목표가 아직 없어요.</EmptyRow>}
       </tbody>
@@ -374,21 +376,16 @@ const CasePanel: React.FC<{
     </div>
   </>;
 
-  const body = (() => {
-    switch (tab) {
-      case '사례정보': return <>
-        <Pair>
-          <Half w={3} min={320} wide={wide('caseinfo')}>
-            {box('caseinfo', '사례정보', <ClipboardList size={14} />, caseInfoView, caseInfoEditor, { grow: true })}
-          </Half>
-          <Half w={2} min={280}>
+  // 사례정보 탭: 오른쪽 칸(진행 현황·상담일지·프로그램)은 머리·탭 옆까지 올려 붙인다
+  const caseInfoBox = box('caseinfo', '사례정보', <ClipboardList size={14} />, caseInfoView, caseInfoEditor, { grow: true });
+  const sideCol = <>
             {stageBox}
             <Section title="최근 상담일지" icon={<MessageSquare size={14} />}>
               <Table fixed>
-                <thead><tr><Th style={{ width: 84 }}>일자</Th><Th>상담내용</Th><Th style={{ width: 64 }}>방법</Th></tr></thead>
+                <thead><tr><Th style={{ width: 84 }}>일자</Th><Th>상담내용</Th><Th style={{ width: 88 }}>방법</Th></tr></thead>
                 <tbody>
                   {[...counseling].sort(desc).slice(0, 4).map(c => (
-                    <tr key={c.id}><Td>{fmtDate(c.date)}</Td><Td style={cut}>{c.content || c.counselingType || '-'}</Td><Td>{c.method || '-'}</Td></tr>
+                    <tr key={c.id}><Td>{fmtDate(c.date)}</Td><Td style={cut}>{c.content || c.counselingType || '-'}</Td><Td style={cutC} title={c.method}>{c.method || '-'}</Td></tr>
                   ))}
                   {counseling.length === 0 && <EmptyRow colSpan={3}>상담 기록이 없습니다.</EmptyRow>}
                 </tbody>
@@ -399,14 +396,48 @@ const CasePanel: React.FC<{
                 <thead><tr><Th>프로그램명</Th><Th style={{ width: 150 }}>기간</Th></tr></thead>
                 <tbody>
                   {programs.slice(0, 4).map(p => (
-                    <tr key={p.id}><Td style={cut}>{p.name}</Td><Td style={{ whiteSpace: 'nowrap' }}>{p.operationPeriod || '-'}</Td></tr>
+                    <tr key={p.id}><Td style={cut}>{p.name}</Td><Td style={cutC}>{p.operationPeriod || '-'}</Td></tr>
                   ))}
                   {programs.length === 0 && <EmptyRow colSpan={2}>참여한 프로그램이 없습니다.</EmptyRow>}
                 </tbody>
               </Table>
             </Section>
-          </Half>
-        </Pair>
+  </>;
+  const top = <>
+      {/* 머리: 사진 + 이름 + 상태 + 상세·수정 / 아래 줄에 기본 정보 */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <Avatar path={saved.photoPath} size={36} />
+          <span style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <span style={{ fontSize: 17, fontWeight: 800, color: 'var(--gray-700)' }}>{s.name}</span>
+            <span style={{ fontSize: 11, color: 'var(--text-muted)', padding: '1px 8px', border: '1px solid var(--border)', borderRadius: 'var(--r-20)', whiteSpace: 'nowrap' }}>{s.grade}학년 {s.cls}반 {s.num}번</span>
+            <Pill tint={STATE_TINT[caseStateOf(stage)]}>{caseStateOf(stage)}</Pill><Pill tint={{ cat: 'caseconf' }}>{stage}</Pill>
+          </span>
+          <span style={{ flexShrink: 0 }}><ActionButton variant="secondary" onClick={() => onEdit('basic')}><Pencil size={12} style={{ marginRight: 4, verticalAlign: -2 }} />상세·수정</ActionButton></span>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 12, color: 'var(--text)', paddingLeft: 46 }}>
+          {[s.gender, s.birthDate ? `${fmtDate(s.birthDate)}${age !== null ? ` (만 ${age}세)` : ''}` : '',
+            guardian ? `보호자 ${guardian.name}${guardian.relation ? `(${guardian.relation})` : ''}` : '',
+            guardian?.contact || gi?.guardianPhone || s.contact || ''].filter(Boolean).map((t, i) => (
+            <React.Fragment key={i}>{i > 0 && <span style={{ color: 'var(--border)' }}>|</span>}<span style={{ whiteSpace: 'nowrap' }}>{t}</span></React.Fragment>
+          ))}
+        </div>
+      </div>
+
+      {/* 탭: 학생세부정보 탭을 줄여 보기 */}
+      <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', borderBottom: '1px solid var(--border)', paddingBottom: 8, alignItems: 'center' }}>
+        {FOCUS_TABS.map(t => (
+          <button key={t} onClick={() => setTab(t)} style={{
+            padding: '6px 14px', borderRadius: 'var(--r-6)', fontSize: 12, fontWeight: 600, border: 'none', cursor: 'pointer',
+            background: tab === t ? 'var(--primary)' : 'var(--surface-2)', color: tab === t ? 'var(--on-primary)' : 'var(--text)',
+          }}>{t}</button>
+        ))}
+      </div>
+
+  </>;
+  const body = (() => {
+    switch (tab) {
+      case '사례정보': return <>
         <Pair>
           <Half wide={wide('plan')}>
             {box('plan', '지원목표', <Target size={14} />, <Rows>
@@ -524,7 +555,7 @@ const CasePanel: React.FC<{
               <Table fixed>
                 <thead><tr><Th>프로그램명</Th><Th style={{ width: 150 }}>기간</Th></tr></thead>
                 <tbody>
-                  {programs.map(p => <tr key={p.id}><Td style={cut}>{p.name}</Td><Td style={{ whiteSpace: 'nowrap' }}>{p.operationPeriod || '-'}</Td></tr>)}
+                  {programs.map(p => <tr key={p.id}><Td style={cut}>{p.name}</Td><Td style={cutC}>{p.operationPeriod || '-'}</Td></tr>)}
                   {programs.length === 0 && <EmptyRow colSpan={2}>참여한 프로그램이 없습니다.</EmptyRow>}
                 </tbody>
               </Table>
@@ -541,7 +572,7 @@ const CasePanel: React.FC<{
           <tbody>
             {sortedMons.map(m => (
               <tr key={m.id}>
-                <Td>{m.round}회</Td><Td>{fmtDate(m.date)}</Td><Td>{[m.method, m.methodDetail].filter(Boolean).join(' · ') || '-'}</Td>
+                <Td>{m.round}회</Td><Td>{fmtDate(m.date)}</Td><Td style={cutC}>{[m.method, m.methodDetail].filter(Boolean).join(' · ') || '-'}</Td>
                 <Td style={wrapL}>{(m.serviceChecks ?? []).filter(c => c.service).map(c => `${c.service}: ${c.useState}`).join('\n') || '-'}</Td>
                 <Td style={wrapL}>{m.evaluation || '-'}</Td><Td>{fmtDate(m.nextCheckDate) || '-'}</Td>
               </tr>
@@ -572,7 +603,7 @@ const CasePanel: React.FC<{
             <thead><tr><Th style={{ width: 44 }}>목표</Th><Th>단기 목표</Th><Th style={{ width: 120 }}>달성도</Th><Th>비고</Th></tr></thead>
             <tbody>
               {goals.map(g => (
-                <tr key={g.i}><Td>{g.i + 1}</Td><Td style={wrapL}>{g.shortGoal || '-'}</Td><Td>{d.closeGoalAchievements?.[g.i]?.achievement || '-'}</Td><Td style={wrapL}>{d.closeGoalAchievements?.[g.i]?.note || '-'}</Td></tr>
+                <tr key={g.i}><Td>{g.i + 1}</Td><Td style={wrapL}>{g.shortGoal || '-'}</Td><Td style={cutC}>{d.closeGoalAchievements?.[g.i]?.achievement || '-'}</Td><Td style={wrapL}>{d.closeGoalAchievements?.[g.i]?.note || '-'}</Td></tr>
               ))}
               {goals.length === 0 && <EmptyRow colSpan={4}>지원계획의 단기 목표가 있어야 달성도를 적을 수 있어요.</EmptyRow>}
             </tbody>
@@ -584,38 +615,16 @@ const CasePanel: React.FC<{
 
   return (
     <div style={{ ...card, padding: 'var(--sp-14)', display: 'flex', flexDirection: 'column', gap: 12 }}>
-      {/* 머리: 사진 + 이름 + 기본 정보 */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
-        <Avatar path={saved.photoPath} size={56} />
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-            <span style={{ fontSize: 19, fontWeight: 800, color: 'var(--gray-700)' }}>{s.name}</span>
-            <span style={{ fontSize: 11, color: 'var(--text-muted)', padding: '1px 8px', border: '1px solid var(--border)', borderRadius: 'var(--r-20)', whiteSpace: 'nowrap' }}>{s.grade}학년 {s.cls}반 {s.num}번</span>
+      {tab === '사례정보' ? <>
+        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'stretch' }}>
+          <div style={{ flex: '3 1 0', minWidth: 320, display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {top}
+            {caseInfoBox}
           </div>
-          <div style={{ display: 'flex', gap: 4 }}><Pill tint={STATE_TINT[caseStateOf(stage)]}>{caseStateOf(stage)}</Pill><Pill tint={{ cat: 'caseconf' }}>{stage}</Pill></div>
+          {editing !== 'caseinfo' && <div style={{ flex: '2 1 0', minWidth: 280, display: 'flex', flexDirection: 'column', gap: 12 }}>{sideCol}</div>}
         </div>
-        <div style={{ flex: '1 1 300px', minWidth: 0, maxWidth: 560 }}>
-          <Rows cols={2}>
-            <DetailRow label="성별">{s.gender}</DetailRow>
-            <DetailRow label="생년월일">{s.birthDate ? `${fmtDate(s.birthDate)}${age !== null ? ` (만 ${age}세)` : ''}` : ''}</DetailRow>
-            <DetailRow label="보호자">{guardian ? `${guardian.name}${guardian.relation ? ` (${guardian.relation})` : ''}` : ''}</DetailRow>
-            <DetailRow label="연락처">{guardian?.contact || gi?.guardianPhone || s.contact || ''}</DetailRow>
-          </Rows>
-        </div>
-        <span style={{ marginLeft: 'auto' }}><ActionButton variant="secondary" onClick={() => onEdit('basic')}><Pencil size={12} style={{ marginRight: 4, verticalAlign: -2 }} />상세·수정</ActionButton></span>
-      </div>
-
-      {/* 탭: 학생세부정보 탭을 줄여 보기 */}
-      <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', borderBottom: '1px solid var(--border)', paddingBottom: 8 }}>
-        {FOCUS_TABS.map(t => (
-          <button key={t} onClick={() => setTab(t)} style={{
-            padding: '6px 14px', borderRadius: 'var(--r-6)', fontSize: 12, fontWeight: 600, border: 'none', cursor: 'pointer',
-            background: tab === t ? 'var(--primary)' : 'var(--surface-2)', color: tab === t ? 'var(--on-primary)' : 'var(--text)',
-          }}>{t}</button>
-        ))}
-      </div>
-
-      {body}
+        {body}
+      </> : <>{top}{body}</>}
     </div>
   );
 };
