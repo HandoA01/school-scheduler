@@ -331,6 +331,8 @@ export interface StudentDetailExtra {
   closeReasonDetail: string;
   closeGoalAchievements: { achievement: string; note: string }[]; // planGoals와 같은 순서(목표1~3)
   closeSummary: string;
+  // 집중지원 학생 '사례진행 현황'에서 선생님이 직접 고른 단계 (없으면 기록으로 자동, lib/caseStage)
+  caseStageOverride?: string;
 }
 
 export interface PlanGoal {

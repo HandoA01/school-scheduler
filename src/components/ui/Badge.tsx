@@ -3,7 +3,7 @@ import type { Cat } from './StatTile';
 
 export type BadgeTone = 'success' | 'info' | 'neutral' | 'warning' | 'danger';
 // 톤 토큰은 컬러 디자인에서만 정의돼 있어 기본 디자인용 대체색을 둔다
-const FALLBACK: Record<BadgeTone, [string, string]> = {
+export const FALLBACK: Record<BadgeTone, [string, string]> = {
   success: ['#dcfce7', '#15803d'], info: ['#dbeafe', '#1d4ed8'], neutral: ['#f1f5f9', '#475569'],
   warning: ['#fef3c7', '#b45309'], danger: ['#fee2e2', '#b91c1c'],
 };

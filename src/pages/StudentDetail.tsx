@@ -27,7 +27,7 @@ import { loadWelfareServiceItems, groupByCategory } from '../lib/welfareServiceI
 import { computeHouseholdQualLabel } from '../lib/householdQual';
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 
-type PageTab = 'basic' | 'assessment' | 'caseconf' | 'plan' | 'midcheck' | 'eval';
+export type PageTab = 'basic' | 'assessment' | 'caseconf' | 'plan' | 'midcheck' | 'eval';
 
 interface Props {
   studentId: string | null; // null이면 신규 학생 입력 모드
@@ -35,6 +35,7 @@ interface Props {
   onUpdated: (saved?: FullStudent) => void;
   initialName?: string; // 신규 학생 입력 모드에서 이름을 미리 채워둘 때 사용
   onNavigateToHomeVisit?: (recordId: string) => void; // 가정방문 기록지 '이동' 버튼 - 가정방문 페이지로 이동해 해당 기록을 연다
+  initialTab?: PageTab; // 처음 열 탭 (집중지원 학생의 칸별 수정 버튼)
 }
 
 export const EMPTY_NEW_STUDENT = (): FullStudent => ({
@@ -69,7 +70,7 @@ const ROLE_PAGE_TABS: Array<{ key: PageTab; label: string }> = [
 
 // ─── 메인 컴포넌트 ───────────────────────────────────────────────────────────────
 
-export default function StudentDetail({ studentId, onBack, onUpdated, initialName, onNavigateToHomeVisit }: Props) {
+export default function StudentDetail({ studentId, onBack, onUpdated, initialName, onNavigateToHomeVisit, initialTab }: Props) {
   const isNew = studentId === null;
   const [record, setRecord]   = useState<FullStudent | null>(null);
   const [draft, setDraft]     = useState<FullStudent | null>(null);
@@ -97,7 +98,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
 
   const [activeGrade, setActiveGrade]     = useState(1);
   const [familyTab, setFamilyTab]         = useState('가족관계');
-  const [pageTab, setPageTab]             = useState<PageTab>('basic');
+  const [pageTab, setPageTab]             = useState<PageTab>(initialTab ?? 'basic');
 
   const load = async () => {
     const uid = auth.currentUser?.uid;
@@ -250,7 +251,8 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
   useEffect(() => {
     const source = editMode ? draft : record;
     const gd = (source?.gradeData ?? {})[activeGrade];
-    if (!gd?.role && ROLE_PAGE_TABS.some(t => t.key === pageTab)) setPageTab('basic');
+    // 불러오기 전(source 없음)에는 그대로 둔다: 처음 열 탭(initialTab)이 사례 탭이어도 지워지지 않게
+    if (source && !gd?.role && ROLE_PAGE_TABS.some(t => t.key === pageTab)) setPageTab('basic');
   }, [record, draft, editMode, activeGrade, pageTab]);
 
   const startEdit = () => { setDraft(record ? JSON.parse(JSON.stringify(record)) : null); setEditMode(true); };

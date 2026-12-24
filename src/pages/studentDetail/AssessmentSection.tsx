@@ -427,7 +427,7 @@ interface ComprehensiveAssessmentSectionProps extends AssessmentSectionProps {
 }
 
 // 판정 — 가형/나형 공용
-const VerdictBlock: React.FC<AssessmentSectionProps & { welfareCategories: WelfareServiceCategoryGroup[] }> = ({ detail, editMode, setDetail, welfareCategories }) => {
+export const VerdictBlock: React.FC<AssessmentSectionProps & { welfareCategories: WelfareServiceCategoryGroup[] }> = ({ detail, editMode, setDetail, welfareCategories }) => {
   return (
     <div style={{ background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 10, marginTop: 4, padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>

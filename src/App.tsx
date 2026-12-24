@@ -12,6 +12,7 @@ import { Sidebar } from "./components/Sidebar";
 import { HomePage } from "./pages/HomePage";
 import { ReportPage } from "./pages/ReportPage";
 import StudentList from "./pages/StudentList";
+import FocusStudentBright from "./pages/bright/FocusStudentBright";
 import CounselingPage from "./pages/CounselingPage";
 import HomeVisitPage from "./pages/HomeVisitPage";
 import AdminPage from "./pages/AdminPage";
@@ -39,7 +40,6 @@ import { migrateWelfareServiceData } from "./lib/welfareServiceItems";
 import type { UserProfile } from "./types";
 
 const placeholderPages: Record<string, string> = {
-  'students-focus':       '집중지원 학생',
   'program-budget':       '예산관리',
   'professional-training':'연수·워크샵',
   'duty-personal':        '개별 복무',
@@ -83,6 +83,8 @@ function App() {
               setProfile({ ...data, approved: false });
             } else {
               setProfile(data);
+              // 어드민에서 볼 마지막 접속 시각 (자동로그인이면 앱을 켤 때마다 갱신)
+              updateDoc(doc(db, 'users', u.uid), { lastLoginAt: new Date().toISOString() }).catch(() => { /* 기록 실패해도 로그인은 그대로 */ });
               loadSchedules(u.uid);
               completeApprovedHandovers(u.uid);
               activateDueHandovers(u.uid);
@@ -153,6 +155,9 @@ function App() {
       case 'students':
       case 'students-info':
         return <StudentList onNavigateToHomeVisit={goToHomeVisit} school={profile.school} />;
+      case 'students-focus':
+        // 기본 디자인도 컬러와 같은 화면을 쓴다 (상자 제목만 기본 규격 세로바)
+        return <FocusStudentBright onNavigateToHomeVisit={goToHomeVisit} />;
       case 'students-counsel':
         return <CounselingPage />;
       case 'resources-link':
