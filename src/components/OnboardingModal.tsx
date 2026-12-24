@@ -343,7 +343,7 @@ export const OnboardingFrame: React.FC<{
                 {i > 0 && <div style={{ width: 28, height: 1.5, background: i <= step ? 'var(--primary)' : 'var(--border)' }} />}
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <span style={{
-                    width: 22, height: 22, borderRadius: '50%', fontSize: 9, fontWeight: 700,
+                    width: 22, height: 22, borderRadius: 'var(--r-12)', fontSize: 9, fontWeight: 700, // 22px 칸이라 12px면 원
                     display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                     background: i <= step ? 'var(--primary)' : 'var(--gray-100)', color: i <= step ? 'var(--surface)' : 'var(--text-faint)',
                   }}>{i + 1}</span>
