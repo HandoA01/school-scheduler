@@ -146,21 +146,21 @@ export default function FocusStudentBright({ onNavigateToHomeVisit, embedded }: 
       </FilterBar>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-start', marginTop: 12 }}>
-        <div style={{ ...card, padding: 12, flex: '1 1 0', minWidth: 300, maxWidth: 420 }}>
+        <div style={{ ...card, padding: 12, flex: '1 1 0', minWidth: embedded ? 240 : 300, maxWidth: embedded ? 320 : 420 }}>
           <ListCount n={filtered.length} unit="명" />
           <Table>
-            <thead><tr>{['학년/반', '번호', '학생명', '사례상태'].map(h => <Th key={h}>{h}</Th>)}</tr></thead>
+            <thead><tr>{(embedded ? ['학년/반', '학생명', '사례상태'] : ['학년/반', '번호', '학생명', '사례상태']).map(h => <Th key={h}>{h}</Th>)}</tr></thead>
             <tbody>
               {pageRows.map(s => {
                 const st = caseStateOf(stageMap[s.id]);
                 return (
                   <Tr key={s.id} selected={selected?.id === s.id} active={cursorId === s.id} onClick={() => setSelectedId(s.id)}>
-                    <Td>{s.grade}-{s.cls}</Td><Td>{s.num}</Td><Td style={{ fontWeight: 600 }}>{s.name}</Td>
+                    <Td>{s.grade}-{s.cls}</Td>{!embedded && <Td>{s.num}</Td>}<Td style={{ fontWeight: 600 }}>{s.name}</Td>
                     <Td><Pill tint={STATE_TINT[st]}>{st}</Pill></Td>
                   </Tr>
                 );
               })}
-              {pageRows.length === 0 && <EmptyRow colSpan={4}>{students.length ? '조건에 맞는 학생이 없습니다.' : '학생현황에서 사례관리 역할(교육복지사·기관연계·프로그램 관리)을 정한 학생이 여기에 모여요.'}</EmptyRow>}
+              {pageRows.length === 0 && <EmptyRow colSpan={embedded ? 3 : 4}>{students.length ? '조건에 맞는 학생이 없습니다.' : '학생현황에서 사례관리 역할(교육복지사·기관연계·프로그램 관리)을 정한 학생이 여기에 모여요.'}</EmptyRow>}
             </tbody>
           </Table>
           <Pager page={page} pageCount={pageCount} onChange={setPage} />
