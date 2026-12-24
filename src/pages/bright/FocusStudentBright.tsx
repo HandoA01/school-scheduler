@@ -146,7 +146,7 @@ export default function FocusStudentBright({ onNavigateToHomeVisit, embedded }: 
       </FilterBar>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-start', marginTop: 12 }}>
-        <div style={{ ...card, padding: 12, flex: '1 1 0', minWidth: embedded ? 240 : 300, maxWidth: embedded ? 320 : 420 }}>
+        <div style={{ ...card, padding: 12, ...(embedded ? { flex: '0 0 230px' } : { flex: '1 1 0', minWidth: 300, maxWidth: 420 }) }}>
           <ListCount n={filtered.length} unit="명" />
           <Table>
             <thead><tr>{(embedded ? ['학년/반', '학생명', '사례상태'] : ['학년/반', '번호', '학생명', '사례상태']).map(h => <Th key={h}>{h}</Th>)}</tr></thead>
