@@ -34,18 +34,14 @@ const listDateFmt = (d: string) => {
 
 const blankCouncil = (): CouncilRecord => ({ id: `council-${Date.now()}`, ...EMPTY_COUNCIL() });
 
-// programId: 프로그램 상세(네트워크) 안에 넣을 때. 그 프로그램에 연결된 협의회만 보이고, 새 회의록도 그 프로그램에 연결된다.
-// 연결된 협의회의 참여자는 곧 프로그램 참여자라, 바꾸면 onProgramParticipantsChange로 프로그램 상세에도 알린다
-type ParticipantPatch = Partial<Pick<ProgramRecord, 'participantStudentIds' | 'adultParticipants'>>;
-const CouncilPage: React.FC<{ programId?: string; onProgramParticipantsChange?: (patch: ParticipantPatch) => void }> = ({ programId, onProgramParticipantsChange }) => {
-  const blank = (): CouncilRecord => ({ ...blankCouncil(), programId: programId ?? '' });
+const CouncilPage: React.FC = () => {
   // 기본 모드는 상담 페이지처럼 목록 → 누르면 팝업, 컬러 모드는 목록 옆에서 바로 보고 고친다
   const isBright = useTheme(s => s.theme) === 'bright';
   const [records, setRecords] = useState<CouncilRecord[]>([]);
   const [subCategories, setSubCategories] = useState<CouncilSubCategory[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
   const [programs, setPrograms] = useState<ProgramRecord[]>([]);
-  const [selected, setSelected] = useState<CouncilRecord>(blank);
+  const [selected, setSelected] = useState<CouncilRecord>(blankCouncil);
 
   const [tabFilter, setTabFilter] = useState('');
   const [yearFilter, setYearFilter] = useState('');
@@ -70,12 +66,11 @@ const CouncilPage: React.FC<{ programId?: string; onProgramParticipantsChange?: 
       readData<Student & { userId: string }>('students.json'),
       readData<ProgramRecord & { userId: string }>('programs.json'),
     ]);
-    const mine = allCouncils.filter(c => (c.userId === uid || c.userId === '') && (!programId || c.programId === programId));
-    setRecords(mine);
+    setRecords(allCouncils.filter(c => c.userId === uid || c.userId === ''));
     setSubCategories(allSubs.filter(s => s.userId === uid));
     setStudents(allStudents.filter(s => s.userId === uid || s.userId === ''));
     setPrograms(allPrograms.filter(p => p.userId === uid || p.userId === ''));
-    return mine;
+    return allCouncils.filter(c => c.userId === uid || c.userId === '');
   };
   // 컬러 모드: 처음 들어오면 빈 입력창 대신 목록 맨 위(가장 최근) 협의회를 보여준다
   useEffect(() => {
@@ -173,7 +168,7 @@ const CouncilPage: React.FC<{ programId?: string; onProgramParticipantsChange?: 
       const all = await readData<CouncilRecord & { userId: string }>('councils.json');
       await writeData('councils.json', all.filter(r => r.id !== selected.id));
       const mine = await load();
-      setSelected([...(mine ?? [])].sort((a, b) => b.date.localeCompare(a.date))[0] ?? blank());
+      setSelected([...(mine ?? [])].sort((a, b) => b.date.localeCompare(a.date))[0] ?? blankCouncil());
     },
   });
 
@@ -205,7 +200,6 @@ const CouncilPage: React.FC<{ programId?: string; onProgramParticipantsChange?: 
     const all = await readData<ProgramRecord & { userId: string }>('programs.json');
     const updated = all.map(p => p.id === linkedProgram.id ? { ...p, ...patch } : p);
     await writeData('programs.json', updated);
-    if (linkedProgram.id === programId) onProgramParticipantsChange?.(patch);
     setPrograms(prev => prev.map(p => p.id === linkedProgram.id ? { ...p, ...patch } : p));
   };
 
@@ -265,29 +259,23 @@ const CouncilPage: React.FC<{ programId?: string; onProgramParticipantsChange?: 
   const sameParticipants = (a: CouncilRecord, b: CouncilRecord) =>
     JSON.stringify([a.participantStudentIds, a.adultParticipants]) === JSON.stringify([b.participantStudentIds, b.adultParticipants]);
 
-  // 제목 줄 버튼
-  const titleActions = (
-    <>
-      {isBright && !showTaxonomy && <RangePicker light ymFirst dateRange={statRange} onChange={setStatRange} open={statPickerOpen} onToggle={() => setStatPickerOpen(o => !o)} />}
-      {isBright && <ActionButton variant="secondary" onClick={() => setShowTaxonomy(v => !v)}>{showTaxonomy ? '통계 보기' : '소분류 관리'}</ActionButton>}
-      <ActionButton variant="primary" onClick={() => openModal(blank(), true)}><Plus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />회의록 추가</ActionButton>
-    </>
-  );
   return (
-    <div style={programId ? undefined : { padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
-      {/* 네트워크 안에서는 통계 카드·기간·소분류 관리 없이 회의록 추가만 */}
-      {programId ? <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginBottom: 12 }}>
-        <ActionButton variant="primary" onClick={() => openModal(blank(), true)}><Plus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />회의록 추가</ActionButton>
-      </div>
-        : <PageTitle title="교내·외 협의회 등" breadcrumb={['통계·조회', '교내·외 협의회 등']} actions={titleActions} />}
+    <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
+      <PageTitle title="교내·외 협의회 등" breadcrumb={['통계·조회', '교내·외 협의회 등']} actions={
+        <>
+          {isBright && !showTaxonomy && <RangePicker light ymFirst dateRange={statRange} onChange={setStatRange} open={statPickerOpen} onToggle={() => setStatPickerOpen(o => !o)} />}
+          {isBright && <ActionButton variant="secondary" onClick={() => setShowTaxonomy(v => !v)}>{showTaxonomy ? '통계 보기' : '소분류 관리'}</ActionButton>}
+          <ActionButton variant="primary" onClick={() => openModal(blankCouncil(), true)}><Plus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />회의록 추가</ActionButton>
+        </>
+      } />
 
-      {!programId && <NetworkStatusCard
+      <NetworkStatusCard
         records={records} subCategories={subCategories}
         onSubCategoryAdded={entry => setSubCategories(prev => [...prev, entry])}
         onSubCategoryRemoved={id => setSubCategories(prev => prev.filter(s => s.id !== id))}
         onSubCategoryUpdated={entry => setSubCategories(prev => prev.map(s => s.id === entry.id ? entry : s))}
         bright={isBright ? { range: statRange, showTaxonomy } : undefined}
-      />}
+      />
 
       {/* 화면 배율을 키우면(120%↑) 가로가 좁아진다: 목록·상세가 최소 폭 아래로 줄면 상세를 아래 줄로 내린다 */}
       <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start', flexWrap: 'wrap' }}>

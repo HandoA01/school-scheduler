@@ -32,19 +32,17 @@ interface BudgetCouncilCardProps {
   handleOpenEditCouncil: (record: CouncilRecord) => void;
   onAddUnit: (item: UnitActivity) => string | void;
   onRemoveUnit: (id: string) => void;
-  /** 맞춤형 통합사례관리·네트워크: 협의회·공동추진·단위사업은 아래 전용 화면에서 하므로 예산 탭만 */
-  budgetOnly?: boolean;
 }
 
 const BudgetCouncilCard: React.FC<BudgetCouncilCardProps> = ({
   draft, setExp, budgetNum, execRate, balance, curMonth, activeSubTab, setActiveSubTab,
   students, councils, councilSelectMode, onEnterSelectMode, onCancelSelectMode, selectedCouncilIds, toggleCouncilSelect,
-  handleDeleteSelectedCouncils, handleOpenNewCouncil, handleOpenEditCouncil, onAddUnit, onRemoveUnit, budgetOnly,
+  handleDeleteSelectedCouncils, handleOpenNewCouncil, handleOpenEditCouncil, onAddUnit, onRemoveUnit,
 }) => (
   <div id="program-budget-council-print" style={{ background: 'var(--surface)', borderRadius: 'var(--r-12)', padding: 20, flex: '3 1 0' }}>
     <div>
       <div data-tour="program-tabs" style={{ display: 'flex', gap: 4, borderBottom: '1px solid var(--border)', marginBottom: 16 }}>
-        {([['budget', '예산'], ['council', '협의회'], ['coop', '공동추진'], ['unit', '단위사업']] as const).filter(([tab]) => !budgetOnly || tab === 'budget').map(([tab, label]) => {
+        {([['budget', '예산'], ['council', '협의회'], ['coop', '공동추진'], ['unit', '단위사업']] as const).map(([tab, label]) => {
           const active = activeSubTab === tab;
           return (
             <button key={tab} onClick={() => setActiveSubTab(tab)}
