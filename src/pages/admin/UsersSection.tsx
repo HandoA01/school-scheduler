@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import ActionButton from '../../components/ui/ActionButton';
 import { s } from './adminStyles';
-import { daysLeft, sortBySchoolThenName, type UserRecord } from './adminLogic';
+import { daysLeft, sortByRegionThenName, type UserRecord } from './adminLogic';
 import { todayDateInput } from '../../lib/date';
 import Select from '../../components/ui/Select';
 
@@ -45,7 +45,7 @@ const UsersSection: React.FC<Props> = ({
               </tr>
             </thead>
             <tbody>
-              {pendingRows.map(user => {
+              {sortByRegionThenName(pendingRows).map(user => {
                 const isNew = !user.expiresAt;
                 return (
                   <tr key={user.uid} style={s.tr}>
@@ -83,7 +83,7 @@ const UsersSection: React.FC<Props> = ({
     );
   }
 
-  const sorted = sortBySchoolThenName(approvedRows);
+  const sorted = sortByRegionThenName(approvedRows);
   return (
     <div style={s.tableWrap}>
       {sorted.length === 0 ? (
