@@ -43,6 +43,8 @@ const mine = all.filter(r => r.userId === uid || r.userId === '');
 | `schoolEventStyles.json` | 학사일정별 형광펜·펜 색 (나이스 일정 포함, '날짜\|행사 이름'으로) | `SchoolEventStyle` | `HomePage`, `SchoolEventStyleModal` |
 | `schoolLink.json` | 사용자별 나이스 학교 연결 + 찾은 게시판(가정통신문, 공지사항)의 RSS 주소와 마지막으로 본 글 시각 | `SchoolLink` | `lib/schoolFeed.ts`, `hooks/useSchoolLink.ts` |
 | `schoolStats.json` | **연도별 학교 규모** (전교생/남/여) | `SchoolStats` | `src/lib/schoolStats.ts` |
+| `officeActivities.json` | 교육청 계정 활동 실적 (날짜 'YYYY.MM.DD', 유형, 활동명, 참여 학교·기관, 횟수) | `OfficeActivity` | `OfficePage`, `lib/officeReport.ts` |
+| `officeSettings.json` | 교육청 계정 직접 입력 항목 + 보고 기간 (계정당 1개) | `OfficeSettings` | `OfficePage` |
 
 첨부파일 원본은 `문서/boksil-data/attachments/`에 복사되고, 레코드에는 상대 경로만 저장됩니다.
 

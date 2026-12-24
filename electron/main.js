@@ -161,7 +161,7 @@ function registerIPC() {
   ipcMain.handle('restore-data', async (_, sourceDir) => {
     try {
       if (!fs.existsSync(sourceDir)) return { success: false, error: '선택한 폴더를 찾을 수 없습니다.' };
-      const looksValid = ['students.json', 'counseling.json', 'schedules.json'].some(f => fs.existsSync(path.join(sourceDir, f)));
+      const looksValid = ['students.json', 'counseling.json', 'schedules.json', 'officeActivities.json', 'officeSettings.json'].some(f => fs.existsSync(path.join(sourceDir, f)));
       if (!looksValid) return { success: false, error: '올바른 백업 폴더가 아닙니다. (students.json 등의 파일을 찾을 수 없어요)' };
       fs.cpSync(sourceDir, dataDir, { recursive: true, force: true });
       return { success: true };

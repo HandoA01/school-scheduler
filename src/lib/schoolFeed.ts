@@ -146,3 +146,24 @@ export async function loadMeals(link: SchoolLink, date: string): Promise<Meal[]>
     kcal: r.CAL_INFO ?? '',
   }));
 }
+
+// 교육청 계정: 시·도 학교 전체(관할 교육지원청 포함). 경기도 2,600여 개라 1000개씩 나눠 받고, 앱을 켜 둔 동안은 다시 받지 않는다
+export interface NeisSchool { name: string; office: string; address: string }
+const provinceCache = new Map<string, Promise<NeisSchool[]>>();
+export function loadProvinceSchools(province: string): Promise<NeisSchool[]> {
+  if (!provinceCache.has(province)) {
+    const p = (async () => {
+      const out: NeisSchool[] = [];
+      for (let i = 1; i <= 10; i++) {
+        const rows = await neis('schoolInfo', { LCTN_SC_NM: province, pIndex: String(i), pSize: '1000' });
+        out.push(...rows.map(r => ({ name: r.SCHUL_NM as string, office: (r.JU_ORG_NM ?? '') as string, address: (r.ORG_RDNMA ?? '') as string })));
+        if (rows.length < 1000) break;
+      }
+      if (!out.length) throw new Error('empty');
+      return out;
+    })();
+    p.catch(() => provinceCache.delete(province)); // 실패하면 다음에 다시 받는다
+    provinceCache.set(province, p);
+  }
+  return provinceCache.get(province)!;
+}

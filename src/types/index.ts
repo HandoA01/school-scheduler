@@ -20,6 +20,8 @@ export interface UserProfile {
   expiresAt?: string;
   /** 승인 후 첫 접속 온보딩을 마친 시각. 있으면 다시 띄우지 않는다 */
   onboardedAt?: string;
+  /** 'office'면 교육청 계정: 실적관리 화면(OfficePage)만 보인다 */
+  orgType?: 'office';
 }
 
 export interface Schedule {

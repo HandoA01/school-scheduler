@@ -55,3 +55,25 @@ export const TOUR_STEPS: TourStep[] = [
   { page: 'settings', target: '[data-tour="nav-settings"]', title: '설정',
     text: '학교 정보, 담임교사 명단, 화면 크기·디자인, 백업은 설정에서 바꿔요. 이 안내는 설정 > 일반에서 언제든 다시 볼 수 있어요.' },
 ];
+
+// 교육청 계정 안내 (App이 orgType: 'office'면 이 목록으로 띄운다)
+export const OFFICE_TOUR_STEPS: TourStep[] = [
+  { page: 'office-act', target: '[data-tour="nav-office-act"]', title: '교육청 실적관리',
+    text: '왼쪽 메뉴에서 활동 실적·집계 결과·직접 입력 항목을 오가요. 메뉴를 옮겨도 입력하던 내용은 남아 있어요.' },
+  { page: 'office-act', target: '[data-tour="office-form"]', title: '활동 추가',
+    text: '컨설팅·연수·사례회의·공동사업·회의·워크숍을 한 건씩 적어요. 참여 학교와 기관은 쉼표로 나눠 적으면 돼요.' },
+  { page: 'office-act', target: '[data-tour="office-list"]', title: '활동 내역',
+    text: '적은 활동이 최신순으로 쌓여요. 유형·기간·검색어로 찾고, 수정·삭제할 수 있어요.' },
+  { page: 'office-sum', target: '[data-tour="office-period"]', title: '보고 기간',
+    text: '이 기간 안의 활동만 집계돼요. 기간을 바꾸면 아래 표가 바로 다시 계산돼요.' },
+  { page: 'office-sum', target: '[data-tour="office-report"]', title: '집계 결과',
+    text: '유형별 참여학교·기관 수는 중복을 빼고 세고, 횟수는 더해요. 공동사업은 활동명이 같으면 1건이에요.' },
+  { page: 'office-sum', target: '[data-tour="office-names"]', title: '이름 확인',
+    text: '집계에 들어간 학교·기관 이름이에요. 같은 곳이 두 번 보이면 활동 내역에서 이름을 통일해 주세요.' },
+  { page: 'office-man', target: '[data-tour="office-manual"]', title: '직접 입력 항목',
+    text: '운영학교 수, 운영 지원체계, 주요 성과처럼 활동으로 셀 수 없는 내용을 적어요. 입력하면 자동으로 저장돼요.' },
+  { page: 'office-man', target: '[data-tour="office-export"]', title: '엑셀 보고서',
+    text: '집계 결과와 직접 입력 항목, 활동 내역을 엑셀 파일 하나로 내려받아요.' },
+  { page: 'settings', target: '[data-tour="nav-settings"]', title: '설정',
+    text: '교육청 정보, 보고 기간, 화면 크기·디자인, 백업은 설정에서 바꿔요. 이 안내와 처음 설정도 설정 > 화면·실행 환경에서 다시 볼 수 있어요.' },
+];

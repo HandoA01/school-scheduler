@@ -1,0 +1,49 @@
+// 교육청 실적 집계 점검: npx esbuild src/lib/officeReport.check.ts --bundle --platform=node | node
+import assert from 'node:assert';
+import { summarize, resolvePeriod, suggestSchools, officialName, type OfficeActivity } from './officeReport';
+import { isOfficeName } from './normalize';
+
+const a = (date: string, type: OfficeActivity['type'], name: string, schools: string[], orgs: string[], count: number): OfficeActivity =>
+  ({ id: date + name, userId: 'u', date, type, name, schools, orgs, count });
+
+const r = summarize([
+  a('2026.03.02', 'case', '사례회의', ['가나초', '가나 초등학교'], ['다라센터'], 2),
+  a('2026.04.01', 'case', '사례회의2', ['마바중학교'], ['다라 센터', '사아복지관'], 1),
+  a('2026.04.02', 'joint', '여름캠프', ['가나초'], [], 1),
+  a('2026.05.02', 'joint', '여름 캠프', ['마바중'], [], 3),
+  a('2025.12.31', 'case', '작년', ['자차초'], [], 5),
+], '2026.01.01', '2026.12.31');
+
+assert.equal(r.byType.case.schools.length, 2);  // 가나초=가나 초등학교, 마바중학교
+assert.equal(r.byType.case.orgs.length, 2);     // 다라센터=다라 센터
+assert.equal(r.byType.case.count, 3);           // 횟수 합산, 기간 밖 제외
+assert.equal(r.byType.joint.count, 1);          // 공동사업은 활동명 기준 건수
+assert.equal(r.excluded, 1);
+// 기간 경계: 시작일·종료일 당일은 포함, 하루 밖은 제외
+const edge = summarize([a('2026.01.01', 'meeting', 'm1', ['가'], ['나'], 1), a('2026.12.01', 'meeting', 'm2', [], [], 2), a('2026.12.02', 'meeting', 'm3', [], [], 4)], '2026.01.01', '2026.12.01');
+assert.equal(edge.byType.meeting.count, 3);
+assert.equal(edge.excluded, 1);
+// 보고 기간: 월·일만 저장, 해마다 그 해 날짜로. 2월 말일은 윤년 알아서
+const d = (s: string) => new Date(s);
+assert.deepEqual(resolvePeriod('01.01', '12.31', d('2026-12-24')), { start: '2026.01.01', end: '2026.12.31' });
+assert.deepEqual(resolvePeriod('01.01', '12.01', d('2026-12-24')), { start: '2026.01.01', end: '2026.12.01' }); // 지난 기간이면 올해 것
+assert.deepEqual(resolvePeriod('03.01', '02.29', d('2026-12-24')), { start: '2026.03.01', end: '2027.02.28' }); // 평년
+assert.deepEqual(resolvePeriod('03.01', '02.29', d('2027-04-01')), { start: '2027.03.01', end: '2028.02.29' }); // 윤년
+assert.deepEqual(resolvePeriod('03.01', '02.29', d('2028-02-29')), { start: '2027.03.01', end: '2028.02.29' }); // 해 넘긴 기간 안
+assert.deepEqual(resolvePeriod('03.01', '02.29', d('2028-03-01')), { start: '2028.03.01', end: '2029.02.28' });
+assert.deepEqual(resolvePeriod('03.01', '02.28', d('2027-04-01')), { start: '2027.03.01', end: '2028.02.29' }); // 예전 2.28 저장도 말일로
+assert.deepEqual(resolvePeriod('01.01', '12.31', d('2028-02-29')), { start: '2028.01.01', end: '2028.12.31' });
+// 관할 학교: 성남교육지원청 관할 + 성남시 고등학교(도교육청 직할) 먼저, 줄인 이름은 정식 이름으로
+const pool = [
+  { name: '가나초등학교', office: '경기도성남교육지원청', address: '경기도 성남시 분당구 1' },
+  { name: '가나초등학교', office: '경기도수원교육지원청', address: '경기도 수원시 2' },
+  { name: '가나고등학교', office: '경기도교육청', address: '경기도 성남시 중원구 3' },
+  { name: '다라중학교', office: '경기도수원교육지원청', address: '경기도 수원시 4' },
+];
+assert.deepEqual(suggestSchools(pool, '가나', '성남교육지원청', '성남시').map(s => [s.address.slice(4, 7), s.mine]), [['성남시', true], ['성남시', true], ['수원시', false]]);
+assert.equal(officialName('가나초', pool, '성남교육지원청', '성남시'), '가나초등학교');
+assert.equal(officialName('가나 고', pool, '성남교육지원청', '성남시'), '가나고등학교');
+assert.equal(officialName('다라중', pool, '성남교육지원청', '성남시'), '다라중학교'); // 관할 밖이지만 도에 하나뿐
+assert.equal(officialName('없는초', pool, '성남교육지원청', '성남시'), '없는초');
+assert.ok(isOfficeName('성남교육지원청') && isOfficeName('경기도 교육청') && !isOfficeName('가나초'));
+console.log('officeReport 점검 통과');

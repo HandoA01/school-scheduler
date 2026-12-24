@@ -6,6 +6,7 @@ export interface UserRecord {
   region?: string;
   id: string;
   role: string;
+  orgType?: 'office';
   approved: boolean;
   expiresAt?: string;
   deleted?: boolean;

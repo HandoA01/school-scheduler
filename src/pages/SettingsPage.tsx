@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import Select from '../components/ui/Select';
-import { User, Monitor, School, KeyRound, Database, RotateCcw, ArrowRightLeft } from 'lucide-react';
+import { User, Monitor, School, KeyRound, Database, RotateCcw, ArrowRightLeft, CalendarRange } from 'lucide-react';
 import { getAutoLaunch, setAutoLaunch, selectFolder, backupData, restoreData, openFolder } from '../lib/storage';
 import { getAutoLogin, setAutoLogin, applyAutoLoginPersistence } from '../lib/autoLogin';
 import { auth, db } from '../firebase';
@@ -10,7 +10,9 @@ import {
   startHandover, cancelHandover, getMyPendingHandover,
   listClaimableHandovers, claimHandover, type HandoverRecord, type HandoverReason,
 } from '../lib/handover';
-import { normalizeSchool, gradeCountOf } from '../lib/normalize';
+import { normalizeSchool, gradeCountOf, isOfficeName } from '../lib/normalize';
+import { SET_FILE, writeMine, loadOfficeSettings, resolvePeriod } from '../lib/officeReport';
+import MonthDaySelect from '../components/MonthDaySelect';
 import { toDateInput, todayDateInput } from '../lib/date';
 import { loadTeacherRoster, upsertTeacherRosterEntry, deleteTeacherRosterEntry } from '../lib/teacherRoster';
 import { loadSchoolStats, upsertSchoolStats, findSchoolStats } from '../lib/schoolStats';
@@ -38,6 +40,8 @@ import type { UserProfile, TeacherRosterEntry, SchoolStats, StaffEntry } from '.
 interface Props {
   profile: UserProfile;
   onProfileUpdate: (profile: UserProfile) => void;
+  /** 교육청 계정: 처음 설정 창 다시 열기 */
+  onOpenOfficeSetup?: () => void;
 }
 
 
@@ -47,7 +51,18 @@ const formatKoreanDate = (iso: string) => {
   return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`;
 };
 
-const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
+const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate, onOpenOfficeSetup }) => {
+  // 교육청 계정은 학교용 항목(교직원 탭·학생 수·생일)을 빼고 보고 기간을 둔다
+  const office = profile.orgType === 'office';
+  const [period, setPeriod] = useState<{ start: string; end: string } | null>(null);
+  useEffect(() => { if (office) loadOfficeSettings(profile.uid, profile.school).then(s => setPeriod({ start: s.start, end: s.end })); }, [office, profile.uid]); // eslint-disable-line react-hooks/exhaustive-deps
+  const changePeriod = async (k: 'start' | 'end', v: string) => {
+    if (!period) return;
+    const next = { ...period, [k]: v };
+    setPeriod(next);
+    const s = await loadOfficeSettings(profile.uid, profile.school);
+    await writeMine(SET_FILE, profile.uid, [{ ...s, ...next }]);
+  };
   const [autoLaunch, setAutoLaunchState] = useState(false);
   const [loading, setLoading] = useState(true);
   const [autoLogin, setAutoLoginState] = useState(getAutoLogin);
@@ -61,6 +76,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
   const [email, setEmail]   = useState(profile.email ?? '');
   const [saving, setSaving] = useState(false);
   const [saved, setSaved]   = useState(false);
+  const [profileError, setProfileError] = useState('');
 
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword]         = useState('');
@@ -98,7 +114,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
   const [tab, setTab] = useState<'general' | 'staff'>('general');
   const [staffRoster, setStaffRoster] = useState<StaffEntry[] | null>(null); // 불러오기 전엔 null (표는 불러온 뒤 그린다)
   const [staffSaved, setStaffSaved] = useState(false);
-  const schoolLink = useSchoolLink(auth.currentUser?.uid ?? '', profile.school ?? '', profile.province, profile.region);
+  const schoolLink = useSchoolLink(auth.currentUser?.uid ?? '', office ? '' : profile.school ?? '', profile.province, profile.region); // 교육청은 나이스 학교가 아니라 찾지 않음
 
   // 연도별 학생 수 - 실적 보고서 비율 계산에 쓰는 참고값
   const nowYear = new Date().getFullYear();
@@ -256,6 +272,8 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
   const handleSaveProfile = async () => {
     const uid = auth.currentUser?.uid;
     if (!uid) return;
+    if (office && !isOfficeName(school)) { setProfileError("교육청명은 'OO교육지원청'이나 'OO교육청'으로 끝나야 해요."); return; }
+    setProfileError('');
     setSaving(true);
     setSaved(false);
     const updates = { name, province, region, school: normalizeSchool(school), email };
@@ -333,7 +351,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
       <PageTitle title="설정" breadcrumb={['설정']} />
 
       <div>
-        <Tabs tabs={[['general', '일반'], ['staff', '교직원']] as const} value={tab} onChange={setTab} />
+        {!office && <Tabs tabs={[['general', '일반'], ['staff', '교직원']] as const} value={tab} onChange={setTab} />}
       </div>
 
       {tab === 'staff' && (
@@ -379,8 +397,9 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
         <FieldRow label="지역">
           <RegionSelect province={province} city={region} onChange={(p, c) => { setProvince(p); setRegion(c); setSaved(false); }} selectStyle={fieldInput} />
         </FieldRow>
-        <FieldRow label="학교명"><input style={fieldInput} value={school} onChange={e => { setSchool(e.target.value); setSaved(false); }} /></FieldRow>
+        <FieldRow label={office ? '교육청명' : '학교명'}><input style={fieldInput} value={school} onChange={e => { setSchool(e.target.value); setSaved(false); }} /></FieldRow>
         <FieldRow label="이메일"><input style={fieldInput} type="email" value={email} onChange={e => { setEmail(e.target.value); setSaved(false); }} /></FieldRow>
+        {profileError && <div style={{ fontSize: 10, color: 'var(--danger)' }}>{profileError}</div>}
         <CardFoot>
           {saved && <span style={{ fontSize: 10, color: 'var(--accent-green)', fontWeight: 600 }}>저장되었습니다</span>}
           <ActionButton variant="primary" onClick={handleSaveProfile} disabled={saving}>{saving ? '저장 중...' : '저장'}</ActionButton>
@@ -402,14 +421,27 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
         <FieldRow label="자동로그인" hint="끄면 프로그램을 닫을 때 로그인이 풀립니다.">
           <ToggleSwitch showState checked={autoLogin} onChange={toggleAutoLogin} />
         </FieldRow>
-        <FieldRow label="생일 표시" hint="지원 대상(일반 외)·사례관리 학생의 생일을 달력과 할 일 창에 보여 줍니다.">
+        {!office && <FieldRow label="생일 표시" hint="지원 대상(일반 외)·사례관리 학생의 생일을 달력과 할 일 창에 보여 줍니다.">
           <BirthdaySettingRow bare />
-        </FieldRow>
+        </FieldRow>}
         <FieldRow label="사용법 안내" hint="화면을 돌아다니며 어디서 무엇을 하는지 말풍선으로 다시 알려 줍니다.">
           <ActionButton variant="secondary" onClick={() => useTour.getState().start()}>다시 보기</ActionButton>
         </FieldRow>
+        {office && onOpenOfficeSetup && <FieldRow label="처음 설정" hint="교육청 확인과 보고 기간을 처음 설정 창에서 다시 정합니다.">
+          <ActionButton variant="secondary" onClick={onOpenOfficeSetup}>다시 보기</ActionButton>
+        </FieldRow>}
       </Card>
 
+      {office && period && (
+      <Card icon={<CalendarRange size={16} />} title="보고 기간">
+        <FieldRow label="시작"><MonthDaySelect value={period.start} onChange={v => changePeriod('start', v)} /></FieldRow>
+        <FieldRow label="끝"><MonthDaySelect value={period.end} onChange={v => changePeriod('end', v)} /></FieldRow>
+        <CardNote>월·일만 정하면 해마다 그 해 날짜로 바뀌어요. 끝이 시작보다 앞이면(3월 1일~2월 말일 등) 다음 해까지예요. 2월 말일은 윤년이면 29일로 알아서 바뀌어요. 바꾸면 바로 저장돼요.<br />
+          지금 적용: <b>{resolvePeriod(period.start, period.end).start} ~ {resolvePeriod(period.start, period.end).end}</b></CardNote>
+      </Card>
+      )}
+
+      {!office && (
       <Card icon={<School size={16} />} title="학생 수">
         <FieldRow label="학년도">
           <Select value={statYear} onChange={setStatYear} style={fieldInput}
@@ -432,6 +464,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
           <ActionButton variant="primary" onClick={handleSaveSchoolStats} disabled={statSaving}>{statSaving ? '저장 중...' : '저장'}</ActionButton>
         </CardFoot>
       </Card>
+      )}
 
       <Card icon={<KeyRound size={16} />} title="비밀번호 변경">
         <FieldRow label="현재 비밀번호">
@@ -529,7 +562,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate }) => {
                 : <ActionButton variant="primary" onClick={() => handleClaim(h)} disabled={handoverBusy}>인수인계 받기</ActionButton>}
             </div>
           )) : (
-            <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>같은 학교({profile.school})에서 대기 중인 인수인계가 없습니다.</div>
+            <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>같은 {office ? '기관' : '학교'}({profile.school})에서 대기 중인 인수인계가 없습니다.</div>
           )}
         </>)}
       </Card>

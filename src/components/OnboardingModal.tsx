@@ -140,33 +140,7 @@ const OnboardingModal: React.FC<Props> = ({ onDone, school, province, region }) 
 
   return (
     <>
-    <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.5)', zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-      <div style={{
-        background: 'var(--surface)', borderRadius: 18, width: '100%', maxWidth: 860, maxHeight: '88vh',
-        boxShadow: '0 24px 70px rgba(0,0,0,0.28)', display: 'flex', flexDirection: 'column', overflow: 'hidden',
-      }}>
-        {/* 머리말 + 단계 */}
-        <div style={{ padding: '26px 32px 18px', borderBottom: '1px solid #F1F2F6', textAlign: 'center' }}>
-          <div style={{ fontSize: 9.5, fontWeight: 700, color: 'var(--primary)', letterSpacing: 1 }}>처음 설정</div>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 12 }}>
-            {STEPS.map((s, i) => (
-              <React.Fragment key={s}>
-                {i > 0 && <div style={{ width: 28, height: 1.5, background: i <= step ? 'var(--primary)' : 'var(--border)' }} />}
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span style={{
-                    width: 22, height: 22, borderRadius: '50%', fontSize: 9, fontWeight: 700,
-                    display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                    background: i <= step ? 'var(--primary)' : '#EDEFF3', color: i <= step ? 'var(--surface)' : '#9aa3b2',
-                  }}>{i + 1}</span>
-                  <span style={{ fontSize: 9.5, fontWeight: i === step ? 700 : 500, color: i <= step ? 'var(--text)' : 'var(--text-muted)' }}>{s}</span>
-                </div>
-              </React.Fragment>
-            ))}
-          </div>
-        </div>
-
-        {/* 본문 - 담임교사 명단이 길어져도 여기만 스크롤된다 */}
-        <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '24px 32px 26px' }}>
+    <OnboardingFrame steps={STEPS} step={step} canNext={canNext} hint={hint} saving={saving} onPrev={() => setStep(s => s - 1)} onNext={next}>
           {step === S_SCHOOL && (
             <>
               <div style={{ textAlign: 'center', marginBottom: 22 }}>
@@ -340,6 +314,49 @@ const OnboardingModal: React.FC<Props> = ({ onDone, school, province, region }) 
               </div>
             </>
           )}
+    </OnboardingFrame>
+    {studentImport.preview && (
+      <ImportPreviewModal data={studentImport.preview} onConfirm={studentImport.confirm} onCancel={studentImport.cancel} confirming={studentImport.importing} />
+    )}
+    <ConfirmDialog open={importMsg !== null} title="학생 명단" hideCancel confirmVariant="primary"
+      message={importMsg ?? ''} onConfirm={() => setImportMsg(null)} />
+    </>
+  );
+};
+
+// 처음 설정 창 틀(단계 표시 + 본문 + 이전/다음). 학교용·교육청용(OfficeOnboardingModal)이 같이 쓴다
+export const OnboardingFrame: React.FC<{
+  steps: string[]; step: number; canNext: boolean; hint: string; saving?: boolean;
+  onPrev: () => void; onNext: () => void; children: React.ReactNode;
+}> = ({ steps: STEPS, step, canNext, hint, saving, onPrev, onNext: next, children }) => (
+  <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.5)', zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+      <div style={{
+        background: 'var(--surface)', borderRadius: 'var(--r-18)', width: '100%', maxWidth: 860, maxHeight: '88vh',
+        boxShadow: '0 24px 70px rgba(0,0,0,0.28)', display: 'flex', flexDirection: 'column', overflow: 'hidden',
+      }}>
+        {/* 머리말 + 단계 */}
+        <div style={{ padding: '26px 32px 18px', borderBottom: '1px solid #F1F2F6', textAlign: 'center' }}>
+          <div style={{ fontSize: 9.5, fontWeight: 700, color: 'var(--primary)', letterSpacing: 1 }}>처음 설정</div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 12 }}>
+            {STEPS.map((s, i) => (
+              <React.Fragment key={s}>
+                {i > 0 && <div style={{ width: 28, height: 1.5, background: i <= step ? 'var(--primary)' : 'var(--border)' }} />}
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <span style={{
+                    width: 22, height: 22, borderRadius: 'var(--r-12)', fontSize: 9, fontWeight: 700, // 22px 칸이라 12px면 원
+                    display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                    background: i <= step ? 'var(--primary)' : 'var(--gray-100)', color: i <= step ? 'var(--surface)' : 'var(--text-faint)',
+                  }}>{i + 1}</span>
+                  <span style={{ fontSize: 9.5, fontWeight: i === step ? 700 : 500, color: i <= step ? 'var(--text)' : 'var(--text-muted)' }}>{s}</span>
+                </div>
+              </React.Fragment>
+            ))}
+          </div>
+        </div>
+
+        {/* 본문 - 담임교사 명단이 길어져도 여기만 스크롤된다 */}
+        <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '24px 32px 26px' }}>
+          {children}
         </div>
 
         {/* 아래 버튼 */}
@@ -349,7 +366,7 @@ const OnboardingModal: React.FC<Props> = ({ onDone, school, province, region }) 
           )}
           <div style={{ display: 'flex', gap: 8, marginLeft: canNext ? 'auto' : 0, marginRight: 'auto' }}>
             {step > 0 && (
-              <ActionButton variant="secondary" onClick={() => setStep(s => s - 1)}>이전</ActionButton>
+              <ActionButton variant="secondary" onClick={onPrev}>이전</ActionButton>
             )}
             <ActionButton variant="primary" onClick={next} disabled={!canNext || saving}>
               {step === STEPS.length - 1 ? '시작하기' : saving ? '저장 중...' : '다음'}
@@ -358,13 +375,6 @@ const OnboardingModal: React.FC<Props> = ({ onDone, school, province, region }) 
         </div>
       </div>
     </div>
-    {studentImport.preview && (
-      <ImportPreviewModal data={studentImport.preview} onConfirm={studentImport.confirm} onCancel={studentImport.cancel} confirming={studentImport.importing} />
-    )}
-    <ConfirmDialog open={importMsg !== null} title="학생 명단" hideCancel confirmVariant="primary"
-      message={importMsg ?? ''} onConfirm={() => setImportMsg(null)} />
-    </>
-  );
-};
+);
 
 export default OnboardingModal;

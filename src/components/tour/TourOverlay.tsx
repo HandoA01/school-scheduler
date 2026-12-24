@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { create } from 'zustand';
-import { TOUR_STEPS } from './tourSteps';
+import { TOUR_STEPS, type TourStep } from './tourSteps';
 
 // 사용법 안내(말풍선 투어). 처음 설정이 끝나면, 또는 설정에서 "사용법 다시 보기"를 누르면 시작한다.
 interface TourState { index: number | null; dir: 1 | -1; start: () => void; stop: () => void; go: (i: number) => void }
@@ -14,10 +14,10 @@ export const useTour = create<TourState>(set => ({
 const BUBBLE_W = 500; // 가장 긴 안내 문장(약 450px)이 한 줄에 들어가게
 const PAD = 6; // 비추는 칸이 대상보다 살짝 크게
 
-export const TourOverlay: React.FC<{ navigate: (page: string) => void }> = ({ navigate }) => {
+export const TourOverlay: React.FC<{ navigate: (page: string) => void; steps?: TourStep[] }> = ({ navigate, steps = TOUR_STEPS }) => {
   const { index, dir, stop, go } = useTour();
   const [rect, setRect] = useState<DOMRect | null>(null);
-  const step = index == null ? null : TOUR_STEPS[index];
+  const step = index == null ? null : steps[index];
 
   const shownPage = useRef<string | null>(null);
 
@@ -39,7 +39,7 @@ export const TourOverlay: React.FC<{ navigate: (page: string) => void }> = ({ na
       } else if (++tries > maxTries) {
         window.clearInterval(timer);
         const next = index + dir;
-        if (next < 0 || next >= TOUR_STEPS.length) stop(); else go(next);
+        if (next < 0 || next >= steps.length) stop(); else go(next);
       }
     }, 100);
     return () => window.clearInterval(timer);
@@ -54,7 +54,7 @@ export const TourOverlay: React.FC<{ navigate: (page: string) => void }> = ({ na
       const { index: i } = useTour.getState();
       if (i == null) return;
       if (e.key === 'Escape') stop();
-      else if (e.key === 'ArrowRight' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (i >= TOUR_STEPS.length - 1) stop(); else go(i + 1); }
+      else if (e.key === 'ArrowRight' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (i >= steps.length - 1) stop(); else go(i + 1); }
       else if (e.key === 'ArrowLeft' && i > 0) go(i - 1);
     };
     window.addEventListener('resize', remeasure);
@@ -63,7 +63,7 @@ export const TourOverlay: React.FC<{ navigate: (page: string) => void }> = ({ na
   }, [step, stop, go]);
 
   if (index == null || !step) return null;
-  const last = index === TOUR_STEPS.length - 1;
+  const last = index === steps.length - 1;
   const next = () => (last ? stop() : go(index + 1));
 
   // 설명 창은 비추는 칸 바로 옆에 둔다(눈이 멀리 오가지 않게). 아래에 자리가 없으면 위에,
@@ -92,7 +92,7 @@ export const TourOverlay: React.FC<{ navigate: (page: string) => void }> = ({ na
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
           <b style={{ fontSize: 14, color: 'var(--text)' }}>{step.title}</b>
-          <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{index + 1} / {TOUR_STEPS.length}</span>
+          <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{index + 1} / {steps.length}</span>
           <span style={{ flex: 1 }} />
           <button type="button" onClick={stop} style={linkBtn}>안내 끝내기</button>
         </div>

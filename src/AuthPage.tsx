@@ -7,7 +7,7 @@ import {
   updateEmail,
 } from "firebase/auth";
 import { doc, setDoc, getDoc } from "firebase/firestore";
-import { normalizeSchool } from "./lib/normalize";
+import { normalizeSchool, isOfficeName } from "./lib/normalize";
 import { getAutoLogin, setAutoLogin, applyAutoLoginPersistence } from "./lib/autoLogin";
 import boksilLogo from "./assets/boksil_logo.svg";
 import ConfirmDialog from "./components/ui/ConfirmDialog";
@@ -47,7 +47,7 @@ async function firebaseLogin(id: string, password: string) {
 async function firebaseSignup(form: SignupForm, uid: string) {
   await setDoc(doc(db, "users", uid), {
     uid, name: form.name, province: form.province, region: form.city, school: normalizeSchool(form.school), id: form.id,
-    email: form.email, role: "user", approved: false,
+    email: form.email, role: "user", approved: false, ...(isOfficeName(form.school) && { orgType: "office" }),
     createdAt: new Date().toISOString(),
   });
   await setDoc(doc(db, "usernames", form.id), { email: form.email });
@@ -242,7 +242,7 @@ function SignupPanel({ onGoLogin }: { onGoLogin: () => void }) {
             </div>
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <InputField label="학교명" placeholder="OOO학교" value={form.school} onChange={set("school")} />
+            <InputField label="학교명 (교육청은 OO교육지원청)" placeholder="OOO학교"value={form.school} onChange={set("school")} />
           </div>
         </div>
         <InputField label="아이디" placeholder="Example1234" value={form.id} onChange={set("id")} />

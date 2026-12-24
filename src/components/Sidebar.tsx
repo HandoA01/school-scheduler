@@ -13,6 +13,8 @@ interface SidebarProps {
   onLogout: () => void;
   /** 관리자만 어드민 메뉴를 볼 수 있다 */
   isAdmin?: boolean;
+  /** 교육청 계정이면 실적관리 메뉴만 */
+  office?: boolean;
 }
 
 interface MenuItem {
@@ -88,6 +90,13 @@ const menuItems: MenuItem[] = [
   { id: 'admin',   label: '어드민', icon: Shield },
 ];
 
+const officeMenuItems: MenuItem[] = [
+  { id: 'office-act', label: '활동 실적',      icon: Newspaper },
+  { id: 'office-sum', label: '집계 결과',      icon: Calendar },
+  { id: 'office-man', label: '직접 입력 항목', icon: UserCircle },
+  { id: 'settings',   label: '설정',           icon: Settings },
+];
+
 // 사이드바에 노출되는 모든 페이지 id → 라벨 (최근 방문 목록 표시용)
 const pageLabels: Record<string, string> = {};
 menuItems.forEach(item => {
@@ -120,10 +129,10 @@ function saveRecentVisits(ids: string[]) {
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
-  activePage, onNavigate, teacherName, schoolName, onLogout, isAdmin = false
+  activePage, onNavigate, teacherName, schoolName, onLogout, isAdmin = false, office = false
 }) => {
   // 관리자가 아니면 어드민 메뉴는 아예 내보내지 않는다 (눌러도 빈 화면만 떴었음)
-  const visibleMenuItems = menuItems.filter(item => item.id !== 'admin' || isAdmin);
+  const visibleMenuItems = office ? officeMenuItems : menuItems.filter(item => item.id !== 'admin' || isAdmin);
   const getDefaultOpen = () => {
     for (const item of menuItems) {
       if (item.children?.some(c => c.id === activePage)) return item.id;
@@ -213,7 +222,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         })}
       </nav>
 
-      {recentVisits.length > 0 && (
+      {!office && recentVisits.length > 0 && (
         <div className="recent-visits">
           <div className="recent-visits-title">최근 방문</div>
           {recentVisits.filter(id => id !== 'admin' || isAdmin).map(id => (
