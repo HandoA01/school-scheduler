@@ -205,6 +205,7 @@ interface CaseOps {
 const desc = (a: { date: string }, b: { date: string }) => (b.date || '').localeCompare(a.date || '');
 const join = (list?: string[], other?: string) => [...(list ?? []).filter(v => v !== '기타'), other].filter(t => t?.trim()).join(', ');
 const cut: React.CSSProperties = { textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
+const cutC: React.CSSProperties = { ...cut, textAlign: 'center' }; // 좁은 칸: 넘치면 말줄임 (표에 가로 스크롤 안 생기게)
 const wrapL: React.CSSProperties = { textAlign: 'left', whiteSpace: 'pre-wrap', wordBreak: 'keep-all' };
 
 const Pair: React.FC<{ children: React.ReactNode }> = ({ children }) => <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>{children}</div>;
@@ -298,7 +299,7 @@ const CasePanel: React.FC<{
       <thead><tr><Th style={{ width: 84 }}>일자</Th><Th style={{ width: 96 }}>영역</Th><Th>지원 내용</Th>{withNote && <Th style={{ width: '24%' }}>비고</Th>}</tr></thead>
       <tbody>
         {rows.map(l => (
-          <tr key={l.id}><Td>{fmtDate(l.date)}</Td><Td>{l.category || '-'}</Td><Td style={withNote ? wrapL : cut}>{l.content || '-'}</Td>{withNote && <Td style={wrapL}>{l.note || '-'}</Td>}</tr>
+          <tr key={l.id}><Td>{fmtDate(l.date)}</Td><Td style={cutC}>{l.category || '-'}</Td><Td style={withNote ? wrapL : cut}>{l.content || '-'}</Td>{withNote && <Td style={wrapL}>{l.note || '-'}</Td>}</tr>
         ))}
         {rows.length === 0 && <EmptyRow colSpan={withNote ? 4 : 3}>{empty}</EmptyRow>}
       </tbody>
@@ -310,7 +311,7 @@ const CasePanel: React.FC<{
       <tbody>
         {rows.map(c => (
           <tr key={c.id}>
-            <Td>{fmtDate(c.date)}</Td><Td>{c.kind}</Td>
+            <Td>{fmtDate(c.date)}</Td><Td style={cutC}>{c.kind}</Td>
             <Td style={full ? wrapL : cut}>{(c.participantAdults ?? []).join(', ') || '-'}</Td>
             <Td style={full ? wrapL : cut}>{c.topic || '-'}</Td>
             {full && <Td style={wrapL}>{c.content || '-'}</Td>}
@@ -326,7 +327,7 @@ const CasePanel: React.FC<{
       <thead><tr><Th style={{ width: 44 }}>목표</Th><Th>단기 목표</Th><Th>실천계획·서비스</Th><Th style={{ width: 120 }}>연계기관·담당</Th><Th style={{ width: 64 }}>주기</Th></tr></thead>
       <tbody>
         {goals.map(g => (
-          <tr key={g.i}><Td>{g.i + 1}</Td><Td style={wrapL}>{g.shortGoal || '-'}</Td><Td style={wrapL}>{g.actionPlan || '-'}</Td><Td style={wrapL}>{g.agency || '-'}</Td><Td>{g.cycle || '-'}</Td></tr>
+          <tr key={g.i}><Td>{g.i + 1}</Td><Td style={wrapL}>{g.shortGoal || '-'}</Td><Td style={wrapL}>{g.actionPlan || '-'}</Td><Td style={wrapL}>{g.agency || '-'}</Td><Td style={cutC}>{g.cycle || '-'}</Td></tr>
         ))}
         {goals.length === 0 && <EmptyRow colSpan={5}>단기 목표가 아직 없어요.</EmptyRow>}
       </tbody>
@@ -385,10 +386,10 @@ const CasePanel: React.FC<{
             {stageBox}
             <Section title="최근 상담일지" icon={<MessageSquare size={14} />}>
               <Table fixed>
-                <thead><tr><Th style={{ width: 84 }}>일자</Th><Th>상담내용</Th><Th style={{ width: 64 }}>방법</Th></tr></thead>
+                <thead><tr><Th style={{ width: 84 }}>일자</Th><Th>상담내용</Th><Th style={{ width: 88 }}>방법</Th></tr></thead>
                 <tbody>
                   {[...counseling].sort(desc).slice(0, 4).map(c => (
-                    <tr key={c.id}><Td>{fmtDate(c.date)}</Td><Td style={cut}>{c.content || c.counselingType || '-'}</Td><Td>{c.method || '-'}</Td></tr>
+                    <tr key={c.id}><Td>{fmtDate(c.date)}</Td><Td style={cut}>{c.content || c.counselingType || '-'}</Td><Td style={cutC} title={c.method}>{c.method || '-'}</Td></tr>
                   ))}
                   {counseling.length === 0 && <EmptyRow colSpan={3}>상담 기록이 없습니다.</EmptyRow>}
                 </tbody>
@@ -399,7 +400,7 @@ const CasePanel: React.FC<{
                 <thead><tr><Th>프로그램명</Th><Th style={{ width: 150 }}>기간</Th></tr></thead>
                 <tbody>
                   {programs.slice(0, 4).map(p => (
-                    <tr key={p.id}><Td style={cut}>{p.name}</Td><Td style={{ whiteSpace: 'nowrap' }}>{p.operationPeriod || '-'}</Td></tr>
+                    <tr key={p.id}><Td style={cut}>{p.name}</Td><Td style={cutC}>{p.operationPeriod || '-'}</Td></tr>
                   ))}
                   {programs.length === 0 && <EmptyRow colSpan={2}>참여한 프로그램이 없습니다.</EmptyRow>}
                 </tbody>
@@ -524,7 +525,7 @@ const CasePanel: React.FC<{
               <Table fixed>
                 <thead><tr><Th>프로그램명</Th><Th style={{ width: 150 }}>기간</Th></tr></thead>
                 <tbody>
-                  {programs.map(p => <tr key={p.id}><Td style={cut}>{p.name}</Td><Td style={{ whiteSpace: 'nowrap' }}>{p.operationPeriod || '-'}</Td></tr>)}
+                  {programs.map(p => <tr key={p.id}><Td style={cut}>{p.name}</Td><Td style={cutC}>{p.operationPeriod || '-'}</Td></tr>)}
                   {programs.length === 0 && <EmptyRow colSpan={2}>참여한 프로그램이 없습니다.</EmptyRow>}
                 </tbody>
               </Table>
@@ -541,7 +542,7 @@ const CasePanel: React.FC<{
           <tbody>
             {sortedMons.map(m => (
               <tr key={m.id}>
-                <Td>{m.round}회</Td><Td>{fmtDate(m.date)}</Td><Td>{[m.method, m.methodDetail].filter(Boolean).join(' · ') || '-'}</Td>
+                <Td>{m.round}회</Td><Td>{fmtDate(m.date)}</Td><Td style={cutC}>{[m.method, m.methodDetail].filter(Boolean).join(' · ') || '-'}</Td>
                 <Td style={wrapL}>{(m.serviceChecks ?? []).filter(c => c.service).map(c => `${c.service}: ${c.useState}`).join('\n') || '-'}</Td>
                 <Td style={wrapL}>{m.evaluation || '-'}</Td><Td>{fmtDate(m.nextCheckDate) || '-'}</Td>
               </tr>
@@ -572,7 +573,7 @@ const CasePanel: React.FC<{
             <thead><tr><Th style={{ width: 44 }}>목표</Th><Th>단기 목표</Th><Th style={{ width: 120 }}>달성도</Th><Th>비고</Th></tr></thead>
             <tbody>
               {goals.map(g => (
-                <tr key={g.i}><Td>{g.i + 1}</Td><Td style={wrapL}>{g.shortGoal || '-'}</Td><Td>{d.closeGoalAchievements?.[g.i]?.achievement || '-'}</Td><Td style={wrapL}>{d.closeGoalAchievements?.[g.i]?.note || '-'}</Td></tr>
+                <tr key={g.i}><Td>{g.i + 1}</Td><Td style={wrapL}>{g.shortGoal || '-'}</Td><Td style={cutC}>{d.closeGoalAchievements?.[g.i]?.achievement || '-'}</Td><Td style={wrapL}>{d.closeGoalAchievements?.[g.i]?.note || '-'}</Td></tr>
               ))}
               {goals.length === 0 && <EmptyRow colSpan={4}>지원계획의 단기 목표가 있어야 달성도를 적을 수 있어요.</EmptyRow>}
             </tbody>
