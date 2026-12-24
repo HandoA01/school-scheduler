@@ -67,7 +67,7 @@ const isPriority = (s: FullStudent) => computeHouseholdQualLabel(s) !== '일반'
 const sameStudent = (s: FullStudent, name: string, grade?: string, cls?: string) =>
   name === s.name && (!grade || grade === s.grade) && (!cls || cls === s.cls);
 
-const Avatar: React.FC<{ path?: string; size: number }> = ({ path, size }) => {
+export const Avatar: React.FC<{ path?: string; size: number }> = ({ path, size }) => {
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => {
     let revoke: string | null = null;

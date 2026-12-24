@@ -6,6 +6,7 @@ import HomeVisitBright from './HomeVisitBright';
 import ResourceBright from './ResourceBright';
 import ProgramBright from './ProgramBright';
 import CaseConfBright from './CaseConfBright';
+import FocusStudentBright from './FocusStudentBright';
 import ProgramManagePage from '../ProgramManagePage';
 
 // 컬러 디자인(bright) 전용 페이지 목록. 여기에 있는 메뉴만 컬러일 때 새 화면으로 바뀌고,
@@ -29,4 +30,5 @@ export const BRIGHT_PAGES: Record<string, (ctx: BrightPageContext) => React.Reac
   // 메뉴 '프로그램 상세'는 기존 상세 화면 그대로, 닫으면 컬러 사업 총괄표로 간다
   'program-detail':   ctx => <ProgramManagePage key="program-detail" initialView="detail" onExitDetail={() => ctx.navigate('program-manage')} />,
   'stats-case':       () => <CaseConfBright />,
+  'students-focus':   ctx => <FocusStudentBright onNavigateToHomeVisit={ctx.goToHomeVisit} />,
 };
