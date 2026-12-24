@@ -110,3 +110,29 @@ export function summarize(list: OfficeActivity[], start: string, end: string) {
   }
   return { byType, included: rows.length, excluded: list.length - rows.length };
 }
+
+// ── 관할 학교 (나이스 schoolInfo, lib/schoolFeed.loadProvinceSchools) ──
+export interface PoolSchool { name: string; office: string; address: string }
+const flat = (s: string) => s.replace(/\s+/g, '');
+// 교육지원청이면 관할(JU_ORG_NM) 학교 + 같은 시군구 학교(고등학교는 도교육청 직할이라 관할명이 다름). 도교육청이면 전부
+export const inJurisdiction = (s: PoolSchool, officeName: string, city: string) =>
+  !/지원청$/.test(flat(officeName)) || flat(s.office).includes(flat(officeName)) || (!!city && s.address.includes(` ${city}`));
+
+// 입력한 글자로 학교 찾기: 관할 먼저, 이름이 그 글자로 시작하는 것 먼저
+export function suggestSchools(pool: PoolSchool[], query: string, officeName: string, city: string, limit = 8) {
+  const q = nameKey(query, true);
+  if (!q) return [];
+  return pool
+    .filter(s => nameKey(s.name).includes(q) || nameKey(s.name, true).includes(q))
+    .map(s => ({ s, rank: (inJurisdiction(s, officeName, city) ? 0 : 2) + (nameKey(s.name, true).startsWith(q) ? 0 : 1) }))
+    .sort((a, b) => a.rank - b.rank || a.s.name.localeCompare(b.s.name, 'ko'))
+    .slice(0, limit).map(x => ({ ...x.s, mine: x.rank < 2 }));
+}
+
+// 줄여 적은 이름('가나초')을 정식 이름으로. 관할 안에서 하나로 정해지면 그것, 아니면 도 전체에서 하나일 때만, 그 밖엔 적은 그대로
+export function officialName(typed: string, pool: PoolSchool[], officeName: string, city: string) {
+  const k = nameKey(typed, true);
+  const same = pool.filter(s => nameKey(s.name, true) === k);
+  const mine = same.filter(s => inJurisdiction(s, officeName, city));
+  return mine.length === 1 ? mine[0].name : same.length === 1 ? same[0].name : typed;
+}

@@ -1,6 +1,6 @@
 // 교육청 실적 집계 점검: npx esbuild src/lib/officeReport.check.ts --bundle --platform=node | node
 import assert from 'node:assert';
-import { summarize, resolvePeriod, type OfficeActivity } from './officeReport';
+import { summarize, resolvePeriod, suggestSchools, officialName, type OfficeActivity } from './officeReport';
 import { isOfficeName } from './normalize';
 
 const a = (date: string, type: OfficeActivity['type'], name: string, schools: string[], orgs: string[], count: number): OfficeActivity =>
@@ -33,5 +33,17 @@ assert.deepEqual(resolvePeriod('03.01', '02.29', d('2028-02-29')), { start: '202
 assert.deepEqual(resolvePeriod('03.01', '02.29', d('2028-03-01')), { start: '2028.03.01', end: '2029.02.28' });
 assert.deepEqual(resolvePeriod('03.01', '02.28', d('2027-04-01')), { start: '2027.03.01', end: '2028.02.29' }); // 예전 2.28 저장도 말일로
 assert.deepEqual(resolvePeriod('01.01', '12.31', d('2028-02-29')), { start: '2028.01.01', end: '2028.12.31' });
+// 관할 학교: 성남교육지원청 관할 + 성남시 고등학교(도교육청 직할) 먼저, 줄인 이름은 정식 이름으로
+const pool = [
+  { name: '가나초등학교', office: '경기도성남교육지원청', address: '경기도 성남시 분당구 1' },
+  { name: '가나초등학교', office: '경기도수원교육지원청', address: '경기도 수원시 2' },
+  { name: '가나고등학교', office: '경기도교육청', address: '경기도 성남시 중원구 3' },
+  { name: '다라중학교', office: '경기도수원교육지원청', address: '경기도 수원시 4' },
+];
+assert.deepEqual(suggestSchools(pool, '가나', '성남교육지원청', '성남시').map(s => [s.address.slice(4, 7), s.mine]), [['성남시', true], ['성남시', true], ['수원시', false]]);
+assert.equal(officialName('가나초', pool, '성남교육지원청', '성남시'), '가나초등학교');
+assert.equal(officialName('가나 고', pool, '성남교육지원청', '성남시'), '가나고등학교');
+assert.equal(officialName('다라중', pool, '성남교육지원청', '성남시'), '다라중학교'); // 관할 밖이지만 도에 하나뿐
+assert.equal(officialName('없는초', pool, '성남교육지원청', '성남시'), '없는초');
 assert.ok(isOfficeName('성남교육지원청') && isOfficeName('경기도 교육청') && !isOfficeName('가나초'));
 console.log('officeReport 점검 통과');

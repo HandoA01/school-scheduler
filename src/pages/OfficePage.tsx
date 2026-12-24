@@ -7,11 +7,13 @@ import Select from '../components/ui/Select';
 import CalendarPicker from '../components/ui/CalendarPicker';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
 import MonthDaySelect from '../components/MonthDaySelect';
+import SchoolNamesInput from '../components/SchoolNamesInput';
+import { loadProvinceSchools } from '../lib/schoolFeed';
 import { FieldRow, fieldInput } from '../components/ui/FieldRow';
 import { Table, Th, Td, Tr, EmptyRow } from '../components/ui/Table';
 import { readData } from '../lib/storage';
 import {
-  OFFICE_TYPES, HAS_ORGS, SUPPORT_ROWS, SUPPORT_COLS, ACT_FILE, SET_FILE, writeMine, loadOfficeSettings, resolvePeriod, defaultSettings, nameKey, splitNames, uniqueNames, summarize,
+  OFFICE_TYPES, HAS_ORGS, SUPPORT_ROWS, SUPPORT_COLS, ACT_FILE, SET_FILE, writeMine, loadOfficeSettings, resolvePeriod, officialName, defaultSettings, type PoolSchool, nameKey, splitNames, uniqueNames, summarize,
   type OfficeActivity, type OfficeSettings, type OfficeType,
 } from '../lib/officeReport';
 import type { UserProfile } from '../types';
@@ -47,6 +49,14 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
   const [delId, setDelId] = useState<string | null>(null);
   const [filter, setFilter] = useState({ type: '' as OfficeType | '', start: '', end: '', q: '' });
   const [msg, setMsg] = useState<{ text: string; bad?: boolean } | null>(null);
+  // 관할 학교 목록(나이스). 못 받으면 직접 적는다
+  const [pool, setPool] = useState<PoolSchool[] | 'loading' | 'error'>('loading');
+  useEffect(() => {
+    if (!profile.province) { setPool('error'); return; }
+    loadProvinceSchools(profile.province).then(setPool, () => setPool('error'));
+  }, [profile.province]);
+  const schoolPool = Array.isArray(pool) ? pool : [];
+  const city = profile.region ?? '';
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
   // ponytail: 마지막 입력 후 0.6초 안에 로그아웃하면 그 입력만 빠진다. 문제되면 언마운트 때 한 번 더 저장
   useEffect(() => {
@@ -77,9 +87,10 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
     if (!form.date) return say('활동일을 골라 주세요.', true);
     if (!name) return say('활동명을 적어 주세요.', true);
     if (num(form.count) < 1) return say('횟수는 1 이상으로 적어 주세요.', true);
+    // 줄여 적은 학교 이름은 관할 학교 정식 이름으로 바꿔 저장
     const rec: OfficeActivity = {
       id: editing ?? crypto.randomUUID(), userId: uid, date: form.date, type: form.type, name,
-      schools: uniqueNames(splitNames(form.schools), true), orgs: HAS_ORGS[form.type] ? uniqueNames(splitNames(form.orgs), false) : [],
+      schools: uniqueNames(splitNames(form.schools).map(n => officialName(n, schoolPool, profile.school, city)), true), orgs: HAS_ORGS[form.type] ? uniqueNames(splitNames(form.orgs), false) : [],
       count: num(form.count),
     };
     await saveList(editing ? list.map(a => a.id === editing ? rec : a) : [...list, rec]);
@@ -138,7 +149,11 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
                 <FieldRow label="활동일"><div style={{ width: 200 }}><CalendarPicker singleDate defaultToday value={form.date} onChange={v => setForm(f => ({ ...f, date: v }))} style={fieldInput} /></div></FieldRow>
                 <FieldRow label="실적 유형" hint={HINT[form.type]}><Select value={form.type} options={TYPE_OPTIONS} onChange={v => setForm(f => ({ ...f, type: v }))} style={{ width: 280 }} /></FieldRow>
                 <FieldRow label="활동명">{input(form.name, v => setForm(f => ({ ...f, name: v })))}</FieldRow>
-                <FieldRow label="참여 학교" hint="쉼표로 나눠 적어요. 예: 가나초, 다라중">{input(form.schools, v => setForm(f => ({ ...f, schools: v })))}</FieldRow>
+                <FieldRow label="참여 학교" hint={pool === 'loading' ? '나이스에서 관할 학교 목록을 불러오는 중이에요. 그동안은 쉼표로 나눠 직접 적어요.'
+                  : pool === 'error' ? '나이스에서 학교 목록을 못 불러왔어요. 쉼표로 나눠 직접 적어 주세요. 예: 가나초, 다라중'
+                  : '학교 이름을 치면 관할 학교가 먼저 나와요. 쉼표로 여러 곳을 적고, 줄여 적어도(가나초) 저장할 때 정식 이름으로 바뀌어요.'}>
+                  <SchoolNamesInput value={form.schools} onChange={v => setForm(f => ({ ...f, schools: v }))} pool={schoolPool} officeName={profile.school} city={city} placeholder="예: 가나초, 다라중" />
+                </FieldRow>
                 {HAS_ORGS[form.type] && <FieldRow label="참여 기관" hint="쉼표로 나눠 적어요. 예: 가나복지관, 다라센터">{input(form.orgs, v => setForm(f => ({ ...f, orgs: v })))}</FieldRow>}
                 <FieldRow label={form.type === 'consult' ? '지원 횟수' : '운영 횟수'}><div style={{ width: 120 }}>{input(form.count, v => setForm(f => ({ ...f, count: digits(v) })), { inputMode: 'numeric' })}</div></FieldRow>
               </div>
