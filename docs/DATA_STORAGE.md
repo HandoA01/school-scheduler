@@ -78,7 +78,7 @@ await upsertSchoolStats(uid, 2026, 500, 260, 240); // 저장 (연도별 하나)
 
 | 컬렉션 | 문서 | 내용 |
 |---|---|---|
-| `users` | `{uid}` | 이름·학교·지역·이메일·아이디·`role`·`approved`·`expiresAt`·`onboardedAt` |
+| `users` | `{uid}` | 이름·학교·지역·이메일·아이디·`role`·`approved`·`expiresAt`·`onboardedAt`·`lastLoginAt`(마지막 접속, 앱을 켤 때 갱신) |
 | `usernames` | `{아이디}` | 아이디 → 실제 이메일 매핑 (로그인용) |
 
 `onboardedAt`은 승인 후 첫 접속 온보딩을 마친 시각입니다. 값이 있으면 온보딩을 다시 띄우지 않습니다 (`src/App.tsx`).

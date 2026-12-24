@@ -78,6 +78,8 @@ function App() {
               setProfile({ ...data, approved: false });
             } else {
               setProfile(data);
+              // 어드민에서 볼 마지막 접속 시각 (자동로그인이면 앱을 켤 때마다 갱신)
+              updateDoc(doc(db, 'users', u.uid), { lastLoginAt: new Date().toISOString() }).catch(() => { /* 기록 실패해도 로그인은 그대로 */ });
               loadSchedules(u.uid);
               completeApprovedHandovers(u.uid);
               activateDueHandovers(u.uid);
