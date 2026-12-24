@@ -8,9 +8,9 @@ import CalendarPicker from '../components/ui/CalendarPicker';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
 import { FieldRow, fieldInput } from '../components/ui/FieldRow';
 import { Table, Th, Td, Tr, EmptyRow } from '../components/ui/Table';
-import { readData, writeData } from '../lib/storage';
+import { readData } from '../lib/storage';
 import {
-  OFFICE_TYPES, HAS_ORGS, SUPPORT_ROWS, SUPPORT_COLS, defaultSettings, nameKey, splitNames, uniqueNames, summarize,
+  OFFICE_TYPES, HAS_ORGS, SUPPORT_ROWS, SUPPORT_COLS, ACT_FILE, SET_FILE, writeMine, loadOfficeSettings, defaultSettings, nameKey, splitNames, uniqueNames, summarize,
   type OfficeActivity, type OfficeSettings, type OfficeType,
 } from '../lib/officeReport';
 import { useTour } from '../components/tour/TourOverlay';
@@ -18,8 +18,6 @@ import type { UserProfile } from '../types';
 
 // 교육청 계정 전용 화면: 활동 실적 / 집계 결과 / 직접 입력 항목. 사이드바 메뉴(office-*)가 page로 들어온다.
 // 세 메뉴가 같은 컴포넌트라 메뉴를 옮겨도 입력 중인 내용이 남는다. 직접 입력 항목은 자동 저장
-const ACT_FILE = 'officeActivities.json';
-const SET_FILE = 'officeSettings.json';
 export const OFFICE_PAGES = { 'office-act': '활동 실적', 'office-sum': '집계 결과', 'office-man': '직접 입력 항목' } as const;
 export type OfficePageId = keyof typeof OFFICE_PAGES;
 const TYPE_OPTIONS = (Object.keys(OFFICE_TYPES) as OfficeType[]).map(k => ({ value: k, label: OFFICE_TYPES[k] }));
@@ -38,13 +36,7 @@ const lines = (v: string) => v.split('\n').map(l => l.trim().replace(/^[-·○]\
 interface Form { date: string; type: OfficeType; name: string; schools: string; orgs: string; count: string }
 const emptyForm = (): Form => ({ date: '', type: 'consult', name: '', schools: '', orgs: '', count: '1' });
 
-// 다른 계정 레코드는 그대로 두고 내 것만 바꿔 쓴다
-async function writeMine<T extends { userId: string }>(file: string, uid: string, mine: T[]) {
-  const all = await readData<T>(file);
-  await writeData(file, [...all.filter(r => r.userId !== uid), ...mine]);
-}
-
-const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId; onFirstVisit: () => void }> = ({ profile, page, onFirstVisit }) => {
+const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ profile, page }) => {
   const uid = profile.uid;
   const tab = page.slice(7) as 'act' | 'sum' | 'man';
   const [list, setList] = useState<OfficeActivity[]>([]);
@@ -63,14 +55,11 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId; onFirstVi
     return () => window.clearTimeout(t);
   }, [draft]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // 승인 후 첫 접속이면 말풍선 안내를 바로 시작
-  useEffect(() => { if (!profile.onboardedAt) { onFirstVisit(); useTour.getState().start(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
   useEffect(() => {
     (async () => {
       setList((await readData<OfficeActivity>(ACT_FILE)).filter(a => a.userId === uid));
-      const mine = (await readData<OfficeSettings>(SET_FILE)).find(s => s.userId === uid);
-      if (mine) { const s = { ...defaultSettings(uid, profile.school), ...mine }; setSaved(s); setDraft(s); }
+      const s = await loadOfficeSettings(uid, profile.school);
+      setSaved(s); setDraft(s);
     })();
   }, [uid]);
 

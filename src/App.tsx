@@ -4,6 +4,7 @@ import { onAuthStateChanged, User, signOut } from "firebase/auth";
 import { doc, getDoc, updateDoc } from "firebase/firestore";
 import AuthPage from "./AuthPage";
 import OnboardingModal from "./components/OnboardingModal";
+import OfficeOnboardingModal from "./components/OfficeOnboardingModal";
 import WhatsNewModal, { markWhatsNewSeen } from "./components/WhatsNewModal";
 import { TourOverlay } from "./components/tour/TourOverlay";
 import { OFFICE_TOUR_STEPS } from "./components/tour/tourSteps";
@@ -125,7 +126,8 @@ function App() {
   const page = isOffice && !(activePage in OFFICE_PAGES) ? 'office-act' : activePage;
 
   const renderPage = () => {
-    if (isOffice) return <OfficePage profile={profile} page={page as OfficePageId} onFirstVisit={finishOnboarding} />;
+    // 처음 설정(보고 기간 저장)이 끝난 뒤에 띄워야 저장한 값을 읽는다
+    if (isOffice) return profile.onboardedAt ? <OfficePage profile={profile} page={page as OfficePageId} /> : null;
     // 컬러 디자인 전용 페이지가 있으면 그걸 쓴다 (pages/bright/index.tsx)
     const brightPage = theme === 'bright' ? BRIGHT_PAGES[activePage] : undefined;
     if (brightPage) return brightPage({ profile, navigate, goToHomeVisit, homeVisitOpenId, clearHomeVisitOpenId: () => setHomeVisitOpenId(null) });
@@ -214,6 +216,7 @@ function App() {
         onCancel={() => setPendingPage(null)} />
       <TourOverlay navigate={navigate} steps={isOffice ? OFFICE_TOUR_STEPS : undefined} />
       {profile.onboardedAt && !isOffice && <WhatsNewModal />}
+      {!profile.onboardedAt && isOffice && <OfficeOnboardingModal profile={profile} onProfileUpdate={setProfile} onDone={finishOnboarding} />}
       {!profile.onboardedAt && !isOffice && <OnboardingModal onDone={finishOnboarding} school={profile.school} province={profile.province} region={profile.region} />}
     </div>
   );

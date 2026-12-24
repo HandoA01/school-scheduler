@@ -1,5 +1,15 @@
 // 교육청 모드 실적 집계 (officeActivities.json, officeSettings.json)
 // 날짜는 CalendarPicker 형식 'YYYY.MM.DD' 문자열이라 문자열 비교로 기간을 거른다.
+import { readData, writeData } from './storage';
+
+export const ACT_FILE = 'officeActivities.json';
+export const SET_FILE = 'officeSettings.json';
+
+// 다른 계정 레코드는 그대로 두고 내 것만 바꿔 쓴다
+export async function writeMine<T extends { userId: string }>(file: string, uid: string, mine: T[]) {
+  const all = await readData<T>(file);
+  await writeData(file, [...all.filter(r => r.userId !== uid), ...mine]);
+}
 
 export const OFFICE_TYPES = {
   consult: '현장방문 등 컨설팅',
@@ -43,6 +53,11 @@ export const defaultSettings = (userId: string, orgName = ''): OfficeSettings =>
     notes: { joint: '', meeting: '', workshop: '' }, achievements: '', suggestions: '',
   };
 };
+
+export async function loadOfficeSettings(uid: string, orgName: string): Promise<OfficeSettings> {
+  const mine = (await readData<OfficeSettings>(SET_FILE)).find(s => s.userId === uid);
+  return { ...defaultSettings(uid, orgName), ...mine };
+}
 
 // 중복 판정용 이름: 띄어쓰기·대소문자·전각 차이 무시, 학교는 '초등학교'='초'
 export function nameKey(s: string, school = false): string {
