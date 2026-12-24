@@ -21,7 +21,14 @@
       "electron/**/*"
     ],
     "win": {
-      "target": "nsis",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "executableName": "boksil",
       "icon": "src/assets/boksil-icon.png"
     },
@@ -29,10 +36,18 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "artifactName": "${productName} v${version}.${ext}"
-    }
+      "artifactName": "boksil-setup-${version}.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "HandoA01",
+        "repo": "school-scheduler"
+      }
+    ]
   },
   "dependencies": {
+    "electron-updater": "^6.1.8",
     "firebase": "^12.10.0",
     "lucide-react": "^0.263.1",
     "mammoth": "^1.12.0",

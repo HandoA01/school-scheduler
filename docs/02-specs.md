@@ -6,7 +6,9 @@
 - 인증/계정: Firebase Auth, Firestore
 - 스타일: 인라인 style, `src/styles/*.css`의 CSS 변수. 아이콘은 lucide-react
 - 기타: xlsx(엑셀 가져오기, 학사일정 파일의 zip/OLE 읽기에도 씀), mammoth(학사일정 워드 파일), pdfjs-dist 3.x(학사일정 PDF. 4.x는 Electron 25의 Chromium에서 안 돎), tesseract.js 5(사진·스캔 PDF 글자 인식. 처음 한 번 인식 자료를 CDN에서 내려받음). 모두 PC 안에서 처리하고 비용이 없다
-- 빌드: `npm run build`(tsc → vite build → electron-builder), Windows NSIS 인스톨러
+- 빌드: `npm run build`(tsc → vite build → electron-builder), Windows NSIS 인스톨러(x64 고정, 파일 이름 `boksil-setup-버전.exe` — 한글·띄어쓰기는 GitHub 업로드 때 바뀌어 업데이트 주소가 깨짐)
+- 배포: `package.json` 버전을 올려 main에 머지하면 `.github/workflows/release.yml`이 그 버전 Release(`v버전` 태그, 설치 파일·`latest.yml`)를 만든다. 이미 있는 버전이면 건너뜀. 빌드용 `.env` 값은 레포 Settings > Secrets and variables > Actions의 Repository secrets(이름은 `.env`와 같음)
+- 자동 업데이트: 설치된 앱이 켜질 때 `electron-updater`로 GitHub Releases를 확인해 뒤에서 내려받고, 다 받으면 지금 다시 시작할지 묻는다(나중에 → 끌 때 설치). 개발 모드에서는 확인하지 않음
 - 개발 실행: `npm run dev`
 
 ## 데이터 저장
