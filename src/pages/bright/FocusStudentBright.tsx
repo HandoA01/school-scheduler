@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Pencil, ClipboardList, Target, ListChecks, Users, Activity, MessageSquare, CalendarCheck } from 'lucide-react';
 import type { CounselingRecord, CaseConferenceRecord, ProcessLogRecord, MonitoringRecord, StudentDetailExtra } from '../../types';
 import type { ProgramRecord } from '../../constants/program';
@@ -208,6 +208,23 @@ const cut: React.CSSProperties = { textAlign: 'left', overflow: 'hidden', textOv
 const cutC: React.CSSProperties = { ...cut, textAlign: 'center' }; // 좁은 칸: 넘치면 말줄임 (표에 가로 스크롤 안 생기게)
 const wrapL: React.CSSProperties = { textAlign: 'left', whiteSpace: 'pre-wrap', wordBreak: 'keep-all' };
 
+// 두 줄만 보이고 나머지는 스크롤 (머리칸은 위에 고정). 높이는 실제 줄 높이를 재서 정한다(배율·글꼴이 달라도 딱 두 줄)
+const TwoRowTable: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [h, setH] = useState<number>();
+  useLayoutEffect(() => {
+    const t = ref.current?.querySelector('table');
+    if (!t) return;
+    const rows = [...t.querySelectorAll('tbody tr')] as HTMLElement[];
+    setH(rows.length > 2 ? (t.querySelector('thead') as HTMLElement).offsetHeight + rows[0].offsetHeight + rows[1].offsetHeight : undefined);
+  });
+  return (
+    <div ref={ref} style={{ maxHeight: h, overflowY: 'auto' }}>
+      <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>{children}</table>
+    </div>
+  );
+};
+const stickyTh: React.CSSProperties = { position: 'sticky', top: 0, zIndex: 1 };
 const Pair: React.FC<{ children: React.ReactNode }> = ({ children }) => <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>{children}</div>;
 // 고치는 중인 칸은 한 줄을 다 쓴다 (입력 카드가 넓어서)
 const Half: React.FC<{ w?: number; min?: number; wide?: boolean; children: React.ReactNode }> = ({ w = 1, min = 300, wide, children }) => (
@@ -385,26 +402,26 @@ const CasePanel: React.FC<{
           <Half w={2} min={280}>
             {stageBox}
             <Section title="최근 상담일지" icon={<MessageSquare size={14} />}>
-              <Table fixed>
-                <thead><tr><Th style={{ width: 84 }}>일자</Th><Th>상담내용</Th><Th style={{ width: 88 }}>방법</Th></tr></thead>
+              <TwoRowTable>
+                <thead><tr><Th style={{ ...stickyTh, width: 84 }}>일자</Th><Th style={stickyTh}>상담내용</Th><Th style={{ ...stickyTh, width: 88 }}>방법</Th></tr></thead>
                 <tbody>
-                  {[...counseling].sort(desc).slice(0, 4).map(c => (
+                  {[...counseling].sort(desc).map(c => (
                     <tr key={c.id}><Td>{fmtDate(c.date)}</Td><Td style={cut}>{c.content || c.counselingType || '-'}</Td><Td style={cutC} title={c.method}>{c.method || '-'}</Td></tr>
                   ))}
                   {counseling.length === 0 && <EmptyRow colSpan={3}>상담 기록이 없습니다.</EmptyRow>}
                 </tbody>
-              </Table>
+              </TwoRowTable>
             </Section>
             <Section title="관련 프로그램" icon={<CalendarCheck size={14} />}>
-              <Table fixed>
-                <thead><tr><Th>프로그램명</Th><Th style={{ width: 150 }}>기간</Th></tr></thead>
+              <TwoRowTable>
+                <thead><tr><Th style={stickyTh}>프로그램명</Th><Th style={{ ...stickyTh, width: 150 }}>기간</Th></tr></thead>
                 <tbody>
-                  {programs.slice(0, 4).map(p => (
+                  {programs.map(p => (
                     <tr key={p.id}><Td style={cut}>{p.name}</Td><Td style={cutC}>{p.operationPeriod || '-'}</Td></tr>
                   ))}
                   {programs.length === 0 && <EmptyRow colSpan={2}>참여한 프로그램이 없습니다.</EmptyRow>}
                 </tbody>
-              </Table>
+              </TwoRowTable>
             </Section>
           </Half>
         </Pair>
