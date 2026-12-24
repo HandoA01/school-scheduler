@@ -58,6 +58,8 @@ function App() {
 
   // 저장 안 한 편집이 있는 화면(학생세부정보·프로그램 상세 등)에서 사이드바로 이동하면 확인 팝업
   const [pendingPage, setPendingPage] = useState<string | null>(null);
+  // 교육청 계정은 설정 화면이 없어서 처음 설정 창을 다시 열어 교육청·보고 기간을 고친다
+  const [officeSetup, setOfficeSetup] = useState(false);
   const navigate = (page: string) => {
     if (page === activePage) return;
     if (isNavBlocked()) { setPendingPage(page); return; }
@@ -127,7 +129,7 @@ function App() {
 
   const renderPage = () => {
     // 처음 설정(보고 기간 저장)이 끝난 뒤에 띄워야 저장한 값을 읽는다
-    if (isOffice) return profile.onboardedAt ? <OfficePage profile={profile} page={page as OfficePageId} /> : null;
+    if (isOffice) return profile.onboardedAt && !officeSetup ? <OfficePage profile={profile} page={page as OfficePageId} onOpenSetup={() => setOfficeSetup(true)} /> : null;
     // 컬러 디자인 전용 페이지가 있으면 그걸 쓴다 (pages/bright/index.tsx)
     const brightPage = theme === 'bright' ? BRIGHT_PAGES[activePage] : undefined;
     if (brightPage) return brightPage({ profile, navigate, goToHomeVisit, homeVisitOpenId, clearHomeVisitOpenId: () => setHomeVisitOpenId(null) });
@@ -216,7 +218,7 @@ function App() {
         onCancel={() => setPendingPage(null)} />
       <TourOverlay navigate={navigate} steps={isOffice ? OFFICE_TOUR_STEPS : undefined} />
       {profile.onboardedAt && !isOffice && <WhatsNewModal />}
-      {!profile.onboardedAt && isOffice && <OfficeOnboardingModal profile={profile} onProfileUpdate={setProfile} onDone={finishOnboarding} />}
+      {(!profile.onboardedAt || officeSetup) && isOffice && <OfficeOnboardingModal profile={profile} onProfileUpdate={setProfile} onDone={() => { setOfficeSetup(false); finishOnboarding(); }} />}
       {!profile.onboardedAt && !isOffice && <OnboardingModal onDone={finishOnboarding} school={profile.school} province={profile.province} region={profile.region} />}
     </div>
   );
