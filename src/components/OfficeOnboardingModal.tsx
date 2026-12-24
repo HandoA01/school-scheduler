@@ -88,7 +88,7 @@ const OfficeOnboardingModal: React.FC<Props> = ({ profile, onProfileUpdate, onDo
       </>}
 
       {step === 1 && <>
-        {title('보고 기간을 정해주세요', <>월·일만 정하면 해마다 그 해 날짜로 바뀌어요. 이 기간 안의 활동만 집계와 엑셀 보고서에 들어가요.<br />3월 1일~2월 말일처럼 해를 넘겨도 되고, 2월 말일은 윤년이면 29일로 알아서 바뀌어요.</>)}
+        {title('보고 기간을 정해주세요', <>월·일만 정하면 해마다 그 해 날짜로 바뀌어요. 이 기간 안의 활동만 집계와 엑셀 보고서에 들어가요.<br />3월 1일~2월 말일처럼 해를 넘겨도 되고, 2월 말일은 윤년이면 29일로 알아서 바뀌어요. 나중에 설정에서 바꿀 수 있어요.</>)}
         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 'var(--sp-10)' }}>
           <MonthDaySelect value={period.start} onChange={v => setPeriod(p => ({ ...p, start: v }))} />~
           <MonthDaySelect value={period.end} onChange={v => setPeriod(p => ({ ...p, end: v }))} />
@@ -103,7 +103,7 @@ const OfficeOnboardingModal: React.FC<Props> = ({ profile, onProfileUpdate, onDo
           <p style={{ fontSize: 12, color: 'var(--text)', lineHeight: 1.9, margin: 0 }}>
             시작하기를 누르면 화면을 하나씩 돌아다니며<br />어디서 무엇을 하는지 말풍선으로 알려드릴게요.
           </p>
-          <p style={{ fontSize: 10.5, color: 'var(--text-muted)', marginTop: 12 }}>안내는 언제든 끝낼 수 있고, 화면 위 사용법 보기로 다시 볼 수 있어요.</p>
+          <p style={{ fontSize: 10.5, color: 'var(--text-muted)', marginTop: 12 }}>안내는 언제든 끝낼 수 있고, 설정에서 다시 볼 수 있어요.</p>
         </div>
       )}
     </OnboardingFrame>

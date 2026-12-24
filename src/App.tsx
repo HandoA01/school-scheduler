@@ -125,11 +125,15 @@ function App() {
   }
   // 교육청 계정은 실적관리 메뉴 3개만 (학교용 온보딩·새로워진 점 없이 첫 접속에 말풍선 안내)
   const isOffice = profile.orgType === 'office';
-  const page = isOffice && !(activePage in OFFICE_PAGES) ? 'office-act' : activePage;
+  const page = isOffice && !(activePage in OFFICE_PAGES) && activePage !== 'settings' ? 'office-act' : activePage;
 
   const renderPage = () => {
     // 처음 설정(보고 기간 저장)이 끝난 뒤에 띄워야 저장한 값을 읽는다
-    if (isOffice) return profile.onboardedAt && !officeSetup ? <OfficePage profile={profile} page={page as OfficePageId} onOpenSetup={() => setOfficeSetup(true)} /> : null;
+    if (isOffice) {
+      if (!profile.onboardedAt || officeSetup) return null;
+      if (page === 'settings') return <SettingsPage profile={profile} onProfileUpdate={setProfile} onOpenOfficeSetup={() => setOfficeSetup(true)} />;
+      return <OfficePage profile={profile} page={page as OfficePageId} />;
+    }
     // 컬러 디자인 전용 페이지가 있으면 그걸 쓴다 (pages/bright/index.tsx)
     const brightPage = theme === 'bright' ? BRIGHT_PAGES[activePage] : undefined;
     if (brightPage) return brightPage({ profile, navigate, goToHomeVisit, homeVisitOpenId, clearHomeVisitOpenId: () => setHomeVisitOpenId(null) });
@@ -227,7 +231,7 @@ function App() {
   // 테마를 바꿔도 화면 구조(감싸는 div)는 그대로 두어야 열려 있던 온보딩·입력 중인 화면이 처음으로 돌아가지 않는다
   return (
     <div className="app-shell">
-      {theme === 'bright' && <TopHeader schoolName={profile.school} teacherName={profile.name} onOpenSettings={isOffice ? undefined : () => navigate('settings')} />}
+      {theme === 'bright' && <TopHeader schoolName={profile.school} teacherName={profile.name} onOpenSettings={() => navigate('settings')} />}
       {layout}
     </div>
   );

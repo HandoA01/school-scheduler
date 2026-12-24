@@ -8,6 +8,7 @@ import { readData, writeData } from './storage';
 const HANDOVER_FILES = [
   'students.json', 'programs.json', 'councils.json',
   'resources.json', 'counseling.json', 'schedules.json',
+  'officeActivities.json', 'officeSettings.json', // 교육청 계정
 ];
 
 export type HandoverStatus = 'scheduled' | 'pending_claim' | 'pending_approval' | 'approved' | 'completed' | 'cancelled';

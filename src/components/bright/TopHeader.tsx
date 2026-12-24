@@ -8,7 +8,7 @@ import boksilLogo from '../../assets/boksil_logo.svg';
 interface Props {
   schoolName: string;
   teacherName: string;
-  onOpenSettings?: () => void; // 없으면(교육청 계정) 설정 버튼을 숨긴다
+  onOpenSettings: () => void;
 }
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
@@ -44,9 +44,9 @@ const TopHeader: React.FC<Props> = ({ schoolName, teacherName, onOpenSettings })
         <UserCircle2 size={22} color="var(--text-muted)" />
         <span style={{ fontWeight: 600, color: 'var(--gray-700)' }}>{teacherName ? `${teacherName} 선생님` : '선생님'}</span>
       </span>
-      {onOpenSettings && <button onClick={onOpenSettings} title="설정" style={{ display: 'flex', padding: 'var(--sp-4)', borderRadius: 'var(--r-6)', color: 'var(--text-muted)' }}>
+      <button onClick={onOpenSettings} title="설정" style={{ display: 'flex', padding: 'var(--sp-4)', borderRadius: 'var(--r-6)', color: 'var(--text-muted)' }}>
         <Settings size={17} />
-      </button>}
+      </button>
     </div>
   </header>
 );

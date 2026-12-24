@@ -93,7 +93,8 @@ const menuItems: MenuItem[] = [
 const officeMenuItems: MenuItem[] = [
   { id: 'office-act', label: '활동 실적',      icon: Newspaper },
   { id: 'office-sum', label: '집계 결과',      icon: Calendar },
-  { id: 'office-man', label: '직접 입력 항목', icon: Settings },
+  { id: 'office-man', label: '직접 입력 항목', icon: UserCircle },
+  { id: 'settings',   label: '설정',           icon: Settings },
 ];
 
 // 사이드바에 노출되는 모든 페이지 id → 라벨 (최근 방문 목록 표시용)

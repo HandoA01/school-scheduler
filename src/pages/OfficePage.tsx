@@ -14,7 +14,6 @@ import {
   OFFICE_TYPES, HAS_ORGS, SUPPORT_ROWS, SUPPORT_COLS, ACT_FILE, SET_FILE, writeMine, loadOfficeSettings, resolvePeriod, defaultSettings, nameKey, splitNames, uniqueNames, summarize,
   type OfficeActivity, type OfficeSettings, type OfficeType,
 } from '../lib/officeReport';
-import { useTour } from '../components/tour/TourOverlay';
 import type { UserProfile } from '../types';
 
 // 교육청 계정 전용 화면: 활동 실적 / 집계 결과 / 직접 입력 항목. 사이드바 메뉴(office-*)가 page로 들어온다.
@@ -37,7 +36,7 @@ const lines = (v: string) => v.split('\n').map(l => l.trim().replace(/^[-·○]\
 interface Form { date: string; type: OfficeType; name: string; schools: string; orgs: string; count: string }
 const emptyForm = (): Form => ({ date: '', type: 'consult', name: '', schools: '', orgs: '', count: '1' });
 
-const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId; onOpenSetup: () => void }> = ({ profile, page, onOpenSetup }) => {
+const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ profile, page }) => {
   const uid = profile.uid;
   const tab = page.slice(7) as 'act' | 'sum' | 'man';
   const [list, setList] = useState<OfficeActivity[]>([]);
@@ -127,8 +126,6 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId; onOpenSet
     <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%', boxSizing: 'border-box' }}>
           <PageTitle title={OFFICE_PAGES[page]} breadcrumb={['교육복지 실적관리', OFFICE_PAGES[page]]} actions={<>
             {msg && <span style={{ fontSize: 'var(--fs-10)', fontWeight: 600, color: msg.bad ? 'var(--danger)' : 'var(--primary)' }}>{msg.text}</span>}
-            <ActionButton onClick={onOpenSetup}>처음 설정 다시 보기</ActionButton>
-            <ActionButton onClick={() => useTour.getState().start()}>사용법 보기</ActionButton>
             <span data-tour="office-export"><ActionButton variant="primary" onClick={exportExcel}>엑셀 보고서 내려받기</ActionButton></span>
           </>} />
 
