@@ -265,6 +265,23 @@ function createWindow() {
   win.once('ready-to-show', () => win.show());
 }
 
+// 켤 때 GitHub Releases에서 새 버전을 확인해 뒤에서 내려받는다. 다 받으면 지금 다시 시작할지 묻고,
+// '나중에'를 고르면 앱을 끌 때 설치된다(autoInstallOnAppQuit 기본값). 인터넷이 없거나 실패해도 앱은 그대로 쓴다.
+function checkForUpdates() {
+  const { autoUpdater } = require('electron-updater');
+  autoUpdater.on('update-downloaded', async (info) => {
+    const win = BrowserWindow.getAllWindows()[0];
+    const { response } = await dialog.showMessageBox(win, {
+      type: 'info', buttons: ['지금 다시 시작', '나중에'], defaultId: 0, cancelId: 1,
+      title: '복실이 업데이트', message: `새 버전(${info.version})이 준비됐어요.`,
+      detail: '지금 다시 시작하면 바로 새 버전으로 바뀌어요. 나중에를 누르면 복실이를 끌 때 바뀌어요.',
+    });
+    if (response === 0) autoUpdater.quitAndInstall(true, true);
+  });
+  autoUpdater.on('error', (err) => console.error('[update]', err?.message ?? err));
+  autoUpdater.checkForUpdates().catch(() => { /* 오프라인 등: 다음 실행 때 다시 확인 */ });
+}
+
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
   app.quit();
@@ -273,7 +290,7 @@ if (!gotLock) {
     const win = BrowserWindow.getAllWindows()[0];
     if (win) { if (win.isMinimized()) win.restore(); win.focus(); }
   });
-  app.whenReady().then(() => { registerIPC(); createWindow(); });
+  app.whenReady().then(() => { registerIPC(); createWindow(); if (!isDev) checkForUpdates(); });
   app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 }
