@@ -19,7 +19,8 @@ export type SchoolCandidate = Omit<SchoolLink, 'userId' | 'query'>;
 export const searchSchools = async (name: string): Promise<SchoolCandidate[]> =>
   (await neis('schoolInfo', { SCHUL_NM: name })).map(r => ({
     atptCode: r.ATPT_OFCDC_SC_CODE, schoolCode: r.SD_SCHUL_CODE, schoolName: r.SCHUL_NM,
-    region: r.ATPT_OFCDC_SC_NM, province: r.LCTN_SC_NM ?? '', address: r.ORG_RDNMA ?? '', homepage: r.HMPG_ADRES ?? '',
+    region: r.ATPT_OFCDC_SC_NM, province: r.LCTN_SC_NM ?? '', address: r.ORG_RDNMA ?? '',
+    homepage: r.HMPG_ADRES ? (r.HMPG_ADRES.startsWith('http') ? r.HMPG_ADRES : `https://${r.HMPG_ADRES}`) : '',
   }));
 
 // 설정의 학교명·시도·시군구로 후보를 좁힌다. 조건마다 남는 게 없으면 그 조건은 건너뛴다
@@ -109,7 +110,8 @@ export function findBoardsInHtml(html: string, pageUrl: string): SchoolBoard[] {
 
 // 첫 화면이 location.href로 학교 메인(/학교/main.do)으로 넘기는 경우가 있어 한 번 따라간다
 export async function findBoards(homepage: string): Promise<SchoolBoard[]> {
-  const first = await fetchText(homepage);
+  const url = homepage.startsWith('http') ? homepage : `https://${homepage}`;
+  const first = await fetchText(url);
   const found = findBoardsInHtml(first.text, first.url);
   const next = first.text.match(/location\.href\s*=\s*["']([^"']+)["']/)?.[1];
   if (found.length || !next) return found;
