@@ -1,12 +1,18 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pencil, ClipboardList, Target, ListChecks, Users, Activity, MessageSquare, CalendarCheck } from 'lucide-react';
-import type { CounselingRecord, CaseConferenceRecord, ProcessLogRecord, MonitoringRecord } from '../../types';
+import type { CounselingRecord, CaseConferenceRecord, ProcessLogRecord, MonitoringRecord, StudentDetailExtra } from '../../types';
 import type { ProgramRecord } from '../../constants/program';
 import { readData, writeData } from '../../lib/storage';
 import { EMPTY_DETAIL } from '../../constants/student';
 import { byGradeClsNumName } from '../../lib/sortOrder';
 import { auth } from '../../firebase';
-import type { FullStudent } from '../studentDetail/common';
+import type { FullStudent, WelfareServiceCategoryGroup } from '../studentDetail/common';
+import { loadWelfareServiceItems, groupByCategory } from '../../lib/welfareServiceItems';
+import { ReferralSection, VerdictBlock, ComprehensiveAssessmentSection } from '../studentDetail/AssessmentSection';
+import { ConsentCard, PlanAttachmentCard, InterventionPlanCard, ProcessLogCard } from '../studentDetail/PlanSection';
+import { MonitoringRoundCard, MidCheckReportCard } from '../studentDetail/MidCheckSection';
+import { CaseProgressCard, CloseReportCard } from '../studentDetail/EvalSection';
+import { CaseConfListCard, CaseConfFormCard, ParticipantPanel } from '../studentDetail/CaseConfSection';
 import StudentDetail, { type PageTab } from '../StudentDetail';
 import PageTitle from '../../components/ui/PageTitle';
 import ActionButton from '../../components/ui/ActionButton';
@@ -17,7 +23,8 @@ import { Avatar } from './StudentListBright';
 import { CASE_STAGES, caseStageOf, caseStateOf, autoCaseStage, type CaseStage, type CaseState } from '../../lib/caseStage';
 
 // 학생관리 > 집중지원 학생 (컬러 모드). 학생현황에서 사례관리 역할(W'er·Agt·PM)이 있는 학생만 모은다.
-// 학생세부정보에서 사례회의~평가·종결 탭이 보이는 학생과 같은 기준이다. 지금은 '사례정보' 한 화면만 (탭은 나중에).
+// 학생세부정보에서 사례회의~평가·종결 탭이 보이는 학생과 같은 기준이다.
+// 탭은 학생세부정보 탭 내용을 줄여 보여주고, 칸의 '수정'은 그 자리에서 학생세부정보와 같은 입력 카드로 고친다.
 
 interface Props { onNavigateToHomeVisit: (recordId: string) => void }
 
@@ -42,6 +49,8 @@ export default function FocusStudentBright({ onNavigateToHomeVisit }: Props) {
   const [confs, setConfs] = useState<CaseConferenceRecord[]>([]);
   const [logs, setLogs] = useState<ProcessLogRecord[]>([]);
   const [mons, setMons] = useState<MonitoringRecord[]>([]);
+  const [directory, setDirectory] = useState<FullStudent[]>([]); // 사례회의 참여 학생 고르기용 (모든 학생)
+  const [welfareCategories, setWelfareCategories] = useState<WelfareServiceCategoryGroup[]>([]);
   const [query, setQuery] = useState('');
   const [grade, setGrade] = useState('');
   const [cls, setCls] = useState('');
@@ -56,12 +65,15 @@ export default function FocusStudentBright({ onNavigateToHomeVisit }: Props) {
     const uid = auth.currentUser?.uid;
     if (!uid) return;
     const mine = <T extends { userId?: string }>(l: T[]) => l.filter(r => r.userId === uid || r.userId === '');
-    const [all, couns, progs, cc, pl, mo] = await Promise.all([
+    const [all, couns, progs, cc, pl, mo, welfare] = await Promise.all([
       readData<FullStudent>('students.json'), readData<CounselingRecord>('counseling.json'), readData<ProgramRecord>('programs.json'),
       readData<CaseConferenceRecord>('caseconference.json'), readData<ProcessLogRecord>('processlog.json'), readData<MonitoringRecord>('monitoring.json'),
+      loadWelfareServiceItems(uid),
     ]);
+    setWelfareCategories(groupByCategory(welfare));
     const dedup = new Map<string, FullStudent>();
     for (const s of mine(all)) if (!dedup.has(s.id) || s.userId === uid) dedup.set(s.id, s);
+    setDirectory([...dedup.values()]);
     setStudents([...dedup.values()].filter(isFocus));
     setCounseling(mine(couns)); setPrograms(mine(progs)); setConfs(mine(cc)); setLogs(mine(pl)); setMons(mine(mo));
   };
@@ -90,6 +102,35 @@ export default function FocusStudentBright({ onNavigateToHomeVisit }: Props) {
     const all = await readData<FullStudent>('students.json');
     await writeData('students.json', all.map(x => x.id !== s.id ? x : { ...x, detail: { ...EMPTY_DETAIL(), ...x.detail, caseStageOverride: st === auto ? undefined : st } }));
     load();
+  };
+
+  // 그 자리 고치기: 학생세부정보 핸들러와 같은 파일에 같은 모양으로 저장한다
+  const uidOf = () => auth.currentUser?.uid ?? '';
+  const ops: CaseOps = {
+    saveDetail: async (id, detail) => {
+      const all = await readData<FullStudent>('students.json');
+      await writeData('students.json', all.map(x => x.id !== id ? x : { ...x, detail: { ...EMPTY_DETAIL(), ...x.detail, ...detail } }));
+      await load();
+    },
+    addLog: async (studentId, rec) => {
+      const all = await readData<ProcessLogRecord>('processlog.json');
+      await writeData('processlog.json', [...all, { ...rec, id: `pl${Date.now()}`, userId: uidOf(), studentId }]);
+      await load();
+    },
+    delLog: async id => { const all = await readData<ProcessLogRecord>('processlog.json'); await writeData('processlog.json', all.filter(r => r.id !== id)); await load(); },
+    addMon: async (studentId, rec) => {
+      const all = await readData<MonitoringRecord>('monitoring.json');
+      const round = all.filter(r => r.studentId === studentId).length + 1;
+      await writeData('monitoring.json', [...all, { ...rec, id: `mo${Date.now()}`, userId: uidOf(), studentId, round }]);
+      await load();
+    },
+    delMon: async id => { const all = await readData<MonitoringRecord>('monitoring.json'); await writeData('monitoring.json', all.filter(r => r.id !== id)); await load(); },
+    addConf: async rec => {
+      const all = await readData<CaseConferenceRecord>('caseconference.json');
+      await writeData('caseconference.json', [...all, { ...rec, id: `cc${Date.now()}`, userId: uidOf() }]);
+      await load();
+    },
+    delConf: async id => { const all = await readData<CaseConferenceRecord>('caseconference.json'); await writeData('caseconference.json', all.filter(r => r.id !== id)); await load(); },
   };
 
   return (
@@ -130,7 +171,7 @@ export default function FocusStudentBright({ onNavigateToHomeVisit }: Props) {
                 confs={confs.filter(c => c.subjectStudentId === selected.id)}
                 logs={logs.filter(l => l.studentId === selected.id)}
                 mons={mons.filter(m => m.studentId === selected.id)}
-                tab={tab} setTab={setTab}
+                tab={tab} setTab={setTab} ops={ops} welfareCategories={welfareCategories} directory={directory}
                 onEdit={t => { setDetailTab(t); setDetailId(selected.id); }} />
             : <div style={{ ...card, padding: 40, textAlign: 'center', color: 'var(--text-muted)', fontSize: 12 }}>학생을 선택하세요.</div>}
         </div>
@@ -145,21 +186,32 @@ export default function FocusStudentBright({ onNavigateToHomeVisit }: Props) {
 
 
 // ─── 오른쪽 사례 화면 ────────────────────────────────────────────
-// 탭마다 학생세부정보의 탭 내용을 줄여 보여주고, 칸의 '수정'은 그 탭을 팝업으로 연다
+// 탭마다 학생세부정보의 탭 내용을 줄여 보여준다. 칸의 '수정'을 누르면 그 칸이 학생세부정보와 같은 입력 카드로 바뀌어
+// 그 자리에서 고친다 (글은 '저장'을 눌러야 저장, 과정기록·중간점검·사례회의 추가/삭제는 누르는 즉시 저장)
 const FOCUS_TABS = ['사례정보', '욕구사정', '지원계획', '지원내역', '사례회의', '모니터링', '종결'] as const;
 type FocusTab = typeof FOCUS_TABS[number];
+type EditKey = 'caseinfo' | 'referral' | 'verdict' | 'assess' | 'plan' | 'consent' | 'logs' | 'conf' | 'mon' | 'progress' | 'close';
+
+interface CaseOps {
+  saveDetail: (studentId: string, detail: StudentDetailExtra) => Promise<void>;
+  addLog: (studentId: string, rec: Omit<ProcessLogRecord, 'id' | 'userId' | 'studentId'>) => Promise<void>;
+  delLog: (id: string) => Promise<void>;
+  addMon: (studentId: string, rec: Omit<MonitoringRecord, 'id' | 'userId' | 'studentId' | 'round'>) => Promise<void>;
+  delMon: (id: string) => Promise<void>;
+  addConf: (rec: Omit<CaseConferenceRecord, 'id' | 'userId'>) => Promise<void>;
+  delConf: (id: string) => Promise<void>;
+}
 
 const desc = (a: { date: string }, b: { date: string }) => (b.date || '').localeCompare(a.date || '');
 const join = (list?: string[], other?: string) => [...(list ?? []).filter(v => v !== '기타'), other].filter(t => t?.trim()).join(', ');
 const cut: React.CSSProperties = { textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
 const wrapL: React.CSSProperties = { textAlign: 'left', whiteSpace: 'pre-wrap', wordBreak: 'keep-all' };
 
-const EditBtn: React.FC<{ onClick: () => void }> = ({ onClick }) => (
-  <ActionButton variant="secondary" onClick={onClick}><Pencil size={11} style={{ marginRight: 3, verticalAlign: -1 }} />수정</ActionButton>
-);
 const Pair: React.FC<{ children: React.ReactNode }> = ({ children }) => <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>{children}</div>;
-const Half: React.FC<{ w?: number; min?: number; children: React.ReactNode }> = ({ w = 1, min = 300, children }) => <div style={{ flex: `${w} 1 0`, minWidth: min, display: 'flex', flexDirection: 'column', gap: 12 }}>{children}</div>;
-// 긴 글 한 칸: 제목 + 내용 (없으면 흐린 안내)
+// 고치는 중인 칸은 한 줄을 다 쓴다 (입력 카드가 넓어서)
+const Half: React.FC<{ w?: number; min?: number; wide?: boolean; children: React.ReactNode }> = ({ w = 1, min = 300, wide, children }) => (
+  <div style={{ flex: wide ? '1 1 100%' : `${w} 1 0`, minWidth: min, display: 'flex', flexDirection: 'column', gap: 12 }}>{children}</div>
+);
 const Para: React.FC<{ label: string; text?: string }> = ({ label, text }) => (
   <div>
     <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', marginBottom: 2 }}>{label}</div>
@@ -171,15 +223,53 @@ const CasePanel: React.FC<{
   s: FullStudent; stage: CaseStage; autoStage: CaseStage; onStage: (st: CaseStage) => void;
   counseling: CounselingRecord[]; programs: ProgramRecord[]; confs: CaseConferenceRecord[]; logs: ProcessLogRecord[]; mons: MonitoringRecord[];
   tab: FocusTab; setTab: (t: FocusTab) => void; onEdit: (t: PageTab) => void;
-}> = ({ s, stage, autoStage, onStage, counseling, programs, confs, logs, mons, tab, setTab, onEdit }) => {
-  const d = { ...EMPTY_DETAIL(), ...s.detail };
+  ops: CaseOps; welfareCategories: WelfareServiceCategoryGroup[]; directory: FullStudent[];
+}> = ({ s, stage, autoStage, onStage, counseling, programs, confs, logs, mons, tab, setTab, onEdit, ops, welfareCategories, directory }) => {
+  const saved = { ...EMPTY_DETAIL(), ...s.detail };
+  const [editing, setEditing] = useState<EditKey | null>(null);
+  const [draft, setDraft] = useState<StudentDetailExtra>(saved);
+  const [busy, setBusy] = useState(false);
+  const [confStudents, setConfStudents] = useState<string[]>([]);
+  const [confAdults, setConfAdults] = useState<string[]>([]);
+  useEffect(() => { setEditing(null); }, [s.id, tab]);
+  // 보기는 저장된 값, 고치는 칸은 draft
+  const d = editing ? draft : saved;
+  const setD = <K extends keyof StudentDetailExtra>(k: K, v: StudentDetailExtra[K]) => setDraft(p => ({ ...p, [k]: v }));
+  const start = (k: EditKey) => { setDraft(saved); setConfStudents([]); setConfAdults([]); setEditing(k); };
+  const save = async () => { setBusy(true); try { await ops.saveDetail(s.id, draft); setEditing(null); } finally { setBusy(false); } };
+  const studentLabel = `${s.grade}학년 ${s.cls}반 ${s.name}`;
+
   const gi = gradeInfoOf(s);
   const age = ageOf(s.birthDate);
-  const guardian = (d.familyMembers ?? []).find(m => m.isPrimary) ?? d.familyMembers?.[0];
-  const goals = (d.planGoals ?? []).map((g, i) => ({ ...g, i })).filter(g => g.shortGoal?.trim() || g.actionPlan?.trim());
+  const guardian = (saved.familyMembers ?? []).find(m => m.isPrimary) ?? saved.familyMembers?.[0];
+  const goals = (saved.planGoals ?? []).map((g, i) => ({ ...g, i })).filter(g => g.shortGoal?.trim() || g.actionPlan?.trim());
   const stageIdx = CASE_STAGES.indexOf(stage);
-  const edit = (t: PageTab) => <EditBtn onClick={() => onEdit(t)} />;
   const sortedLogs = [...logs].sort(desc), sortedConfs = [...confs].sort(desc), sortedMons = [...mons].sort(desc);
+  const isA = saved.assessmentType !== '나형'; // 학생세부정보와 같게: 비어 있으면 가형
+
+  // 칸 하나: 보기(제목 + 수정 버튼) ↔ 고치기(같은 입력 카드 + 저장·취소). records면 추가·삭제가 즉시 저장이라 '닫기'만
+  const box = (key: EditKey, title: string, icon: React.ReactNode, view: React.ReactNode, editor: () => React.ReactNode, opt: { grow?: boolean; records?: boolean } = {}) =>
+    editing === key ? (
+      <div style={{ border: '2px solid var(--primary)', borderRadius: 'var(--r-8)', padding: 12, display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <span style={{ color: 'var(--primary)', display: 'flex' }}>{icon}</span>
+          <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--gray-700)' }}>{title} 고치기</span>
+          <span style={{ marginLeft: 'auto', display: 'flex', gap: 6 }}>
+            {opt.records
+              ? <ActionButton variant="primary" onClick={() => setEditing(null)}>닫기</ActionButton>
+              : <>
+                <ActionButton variant="secondary" onClick={() => setEditing(null)} disabled={busy}>취소</ActionButton>
+                <ActionButton variant="primary" onClick={save} disabled={busy}>{busy ? '저장 중…' : '저장'}</ActionButton>
+              </>}
+          </span>
+        </div>
+        {opt.records && <div style={{ fontSize: 10.5, color: 'var(--text-muted)' }}>추가·삭제는 누르는 즉시 저장돼요.</div>}
+        {editor()}
+      </div>
+    ) : (
+      <Section title={title} icon={icon} grow={opt.grow} extra={<ActionButton variant="secondary" onClick={() => start(key)} disabled={!!editing}><Pencil size={11} style={{ marginRight: 3, verticalAlign: -1 }} />수정</ActionButton>}>{view}</Section>
+    );
+  const wide = (...keys: EditKey[]) => !!editing && keys.includes(editing);
 
   const stageBox = (
     <Section title="사례진행 현황" icon={<Activity size={14} />} extra={stage !== autoStage && <button onClick={() => onStage(autoStage)} style={{ fontSize: 10, color: 'var(--text-muted)', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline' }}>기록대로 ({autoStage})</button>}>
@@ -238,28 +328,58 @@ const CasePanel: React.FC<{
         {goals.map(g => (
           <tr key={g.i}><Td>{g.i + 1}</Td><Td style={wrapL}>{g.shortGoal || '-'}</Td><Td style={wrapL}>{g.actionPlan || '-'}</Td><Td style={wrapL}>{g.agency || '-'}</Td><Td>{g.cycle || '-'}</Td></tr>
         ))}
-        {goals.length === 0 && <EmptyRow colSpan={5}>계획·과정기록 탭의 개입 계획이 여기에 보여요.</EmptyRow>}
+        {goals.length === 0 && <EmptyRow colSpan={5}>단기 목표가 아직 없어요.</EmptyRow>}
       </tbody>
     </Table>
   );
+
+  // ─── 입력 카드 (학생세부정보와 같은 부품) ───
+  const ed = { detail: draft, editMode: true, setDetail: setD };
+  const summaryKey: keyof StudentDetailExtra = draft.assessmentType === '나형' ? 'assessSummary' : 'assessASummary';
+  const caseInfoEditor = () => <>
+    <ReferralSection {...ed} />
+    <VerdictBlock {...ed} welfareCategories={welfareCategories} />
+    <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 11, fontWeight: 700, color: 'var(--text-muted)' }}>
+      사정 종합의견 ({draft.assessmentType || '가형'})
+      <textarea value={String(draft[summaryKey] ?? '')} onChange={e => setD(summaryKey, e.target.value as never)} rows={4}
+        style={{ padding: 8, border: '1px solid var(--border)', borderRadius: 'var(--r-6)', fontSize: 12, fontFamily: 'inherit', resize: 'vertical', color: 'var(--text)', background: 'var(--surface)' }} />
+    </label>
+  </>;
+  const logEditor = () => <ProcessLogCard {...ed} records={logs} onAdd={rec => ops.addLog(s.id, rec)} onDelete={ops.delLog} />;
+  const confEditor = () => <>
+    <CaseConfListCard records={sortedConfs} studentDirectory={directory} onDelete={ops.delConf} editMode />
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 300px', gap: 12, alignItems: 'start' }}>
+      <CaseConfFormCard editMode subjectStudent={{ id: s.id, name: s.name, grade: s.grade, cls: s.cls }} participantStudentIds={confStudents} participantAdults={confAdults}
+        onSave={ops.addConf} onAfterSave={() => { setConfStudents([]); setConfAdults([]); }} />
+      <ParticipantPanel editMode studentDirectory={directory} studentIds={confStudents} onChangeStudentIds={setConfStudents} adults={confAdults} onChangeAdults={setConfAdults} />
+    </div>
+  </>;
+  const monEditor = () => (
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 12, alignItems: 'start' }}>
+      <MonitoringRoundCard records={sortedMons} onDelete={ops.delMon} editMode />
+      <MidCheckReportCard editMode studentLabel={studentLabel} nextRound={mons.length + 1} onSave={rec => ops.addMon(s.id, rec)} />
+    </div>
+  );
+
+  const caseInfoView = <>
+    <Rows>
+      <DetailRow label="의뢰 경로">{join(d.assessReferralPath, d.assessReferralPathOther)}</DetailRow>
+      <DetailRow label="주 호소 문제">{d.assessChiefComplaint}</DetailRow>
+      <DetailRow label="필요한 지원">{join(d.assessNeededSupport, d.assessNeededSupportOther)}</DetailRow>
+      <DetailRow label="향후 조치">{d.assessFutureAction}</DetailRow>
+    </Rows>
+    <div style={{ marginTop: 10, padding: 10, border: '1px solid var(--border)', borderRadius: 'var(--r-8)', flex: 1 }}>
+      <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', marginBottom: 4 }}>사정 종합의견 <span style={{ fontWeight: 400 }}>· 기초조사·사정 탭 종합 사정의 마지막 칸</span></div>
+      {(isA ? d.assessASummary : d.assessSummary) ? <BodyText>{isA ? d.assessASummary : d.assessSummary}</BodyText> : <Muted>아직 적지 않았어요.</Muted>}
+    </div>
+  </>;
 
   const body = (() => {
     switch (tab) {
       case '사례정보': return <>
         <Pair>
-          <Half w={3} min={320}>
-            <Section title="사례정보" icon={<ClipboardList size={14} />} extra={edit('assessment')} grow>
-              <Rows>
-                <DetailRow label="의뢰 경로">{join(d.assessReferralPath, d.assessReferralPathOther)}</DetailRow>
-                <DetailRow label="주 호소 문제">{d.assessChiefComplaint}</DetailRow>
-                <DetailRow label="필요한 지원">{join(d.assessNeededSupport, d.assessNeededSupportOther)}</DetailRow>
-                <DetailRow label="향후 조치">{d.assessFutureAction}</DetailRow>
-              </Rows>
-              <div style={{ marginTop: 10, padding: 10, border: '1px solid var(--border)', borderRadius: 'var(--r-8)', flex: 1 }}>
-                <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', marginBottom: 4 }}>사정 종합의견 <span style={{ fontWeight: 400 }}>· 기초조사·사정 탭 종합 사정의 마지막 칸</span></div>
-                {(d.assessSummary || d.assessASummary) ? <BodyText>{d.assessmentType === '가형' ? d.assessASummary : d.assessSummary || d.assessASummary}</BodyText> : <Muted>아직 적지 않았어요.</Muted>}
-              </div>
-            </Section>
+          <Half w={3} min={320} wide={wide('caseinfo')}>
+            {box('caseinfo', '사례정보', <ClipboardList size={14} />, caseInfoView, caseInfoEditor, { grow: true })}
           </Half>
           <Half w={2} min={280}>
             {stageBox}
@@ -288,22 +408,18 @@ const CasePanel: React.FC<{
           </Half>
         </Pair>
         <Pair>
-          <Half>
-            <Section title="지원목표" icon={<Target size={14} />} extra={edit('plan')} grow>
-              <Rows>
-                <DetailRow label="장기목표">{d.planLongTermGoal}</DetailRow>
-                {goals.length ? goals.map(g => <DetailRow key={g.i} label={`단기목표 ${g.i + 1}`}>{g.shortGoal}</DetailRow>) : <DetailRow label="단기목표">{''}</DetailRow>}
-                <DetailRow label="기간">{d.planPeriod}</DetailRow>
-              </Rows>
-            </Section>
+          <Half wide={wide('plan')}>
+            {box('plan', '지원목표', <Target size={14} />, <Rows>
+              <DetailRow label="장기목표">{d.planLongTermGoal}</DetailRow>
+              {goals.length ? goals.map(g => <DetailRow key={g.i} label={`단기목표 ${g.i + 1}`}>{g.shortGoal}</DetailRow>) : <DetailRow label="단기목표">{''}</DetailRow>}
+              <DetailRow label="기간">{d.planPeriod}</DetailRow>
+            </Rows>, () => <InterventionPlanCard {...ed} />, { grow: true })}
           </Half>
-          <Half>
-            <Section title="최근 지원 내용" icon={<ListChecks size={14} />} extra={edit('plan')} grow>
-              {logTable(sortedLogs.slice(0, 5), '계획·과정기록 탭의 과정기록이 여기에 보여요.')}
-            </Section>
+          <Half wide={wide('logs')}>
+            {box('logs', '최근 지원 내용', <ListChecks size={14} />, logTable(sortedLogs.slice(0, 5), '과정기록이 아직 없어요.'), logEditor, { grow: true, records: true })}
           </Half>
         </Pair>
-        <Section title="사례회의 이력" icon={<Users size={14} />} extra={edit('caseconf')}>{confTable(sortedConfs.slice(0, 5))}</Section>
+        {box('conf', '사례회의 이력', <Users size={14} />, confTable(sortedConfs.slice(0, 5)), confEditor, { records: true })}
       </>;
 
       case '욕구사정': {
@@ -313,95 +429,82 @@ const CasePanel: React.FC<{
           d.assessPriorSupportSpecialistTreatment && `전문기관 치료${d.assessPriorSupportSpecialistTreatmentDetail ? `(${d.assessPriorSupportSpecialistTreatmentDetail})` : ''}`,
           d.assessPriorSupportEmergencyWelfare && `긴급 복지지원${d.assessPriorSupportEmergencyWelfareDetail ? `(${d.assessPriorSupportEmergencyWelfareDetail})` : ''}`,
         ].filter(Boolean).join(', ');
-        const isA = d.assessmentType === '가형';
         return <>
           <Pair>
-            <Half>
-              <Section title="의뢰 및 접수" icon={<ClipboardList size={14} />} extra={edit('assessment')} grow>
-                <Rows>
-                  <DetailRow label="의뢰 경로">{join(d.assessReferralPath, d.assessReferralPathOther)}</DetailRow>
-                  <DetailRow label="주 호소 문제">{d.assessChiefComplaint}</DetailRow>
-                  <DetailRow label="이전 지원">{d.assessPriorSupportStatus === '무' ? '없음' : prior || d.assessPriorSupportStatus}</DetailRow>
-                </Rows>
-              </Section>
+            <Half wide={wide('referral')}>
+              {box('referral', '의뢰 및 접수', <ClipboardList size={14} />, <Rows>
+                <DetailRow label="의뢰 경로">{join(d.assessReferralPath, d.assessReferralPathOther)}</DetailRow>
+                <DetailRow label="주 호소 문제">{d.assessChiefComplaint}</DetailRow>
+                <DetailRow label="이전 지원">{d.assessPriorSupportStatus === '무' ? '없음' : prior || d.assessPriorSupportStatus}</DetailRow>
+              </Rows>, () => <ReferralSection {...ed} />, { grow: true })}
             </Half>
-            <Half>
-              <Section title="판정" icon={<Target size={14} />} extra={edit('assessment')} grow>
-                <Rows>
-                  <DetailRow label="필요한 지원">{join(d.assessNeededSupport, d.assessNeededSupportOther)}</DetailRow>
-                  <DetailRow label="향후 조치">{d.assessFutureAction}</DetailRow>
-                  <DetailRow label="작성일">{fmtDate(d.assessDate)}</DetailRow>
-                  <DetailRow label="작성자">{d.assessAuthor}</DetailRow>
-                </Rows>
-              </Section>
+            <Half wide={wide('verdict')}>
+              {box('verdict', '판정', <Target size={14} />, <Rows>
+                <DetailRow label="필요한 지원">{join(d.assessNeededSupport, d.assessNeededSupportOther)}</DetailRow>
+                <DetailRow label="향후 조치">{d.assessFutureAction}</DetailRow>
+                <DetailRow label="작성일">{fmtDate(d.assessDate)}</DetailRow>
+                <DetailRow label="작성자">{d.assessAuthor}</DetailRow>
+              </Rows>, () => <VerdictBlock {...ed} welfareCategories={welfareCategories} />, { grow: true })}
             </Half>
           </Pair>
-          <Section title={`종합 사정${d.assessmentType ? ` (${d.assessmentType})` : ''}`} icon={<Activity size={14} />} extra={edit('assessment')}>
-            {isA ? (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
-                <Rows>
-                  <DetailRow label="출결">{d.assessAAttendance}</DetailRow>
-                  <DetailRow label="교우관계">{d.assessAPeerRelation}</DetailRow>
-                  <DetailRow label="징계">{d.assessADisciplinary}</DetailRow>
-                  <DetailRow label="학업성취">{d.assessAAcademic}</DetailRow>
-                  <DetailRow label="심리검사">{join(d.assessAPsychTest, d.assessAPsychTestOther)}</DetailRow>
-                  <DetailRow label="관찰된 어려움">{join(d.assessADifficulty, d.assessADifficultyOther)}</DetailRow>
-                </Rows>
-                <Rows>
-                  <DetailRow label="가족관계">{join(d.assessAFamilyIssue, d.assessAFamilyIssueOther)}</DetailRow>
-                  <DetailRow label="복지적 어려움">{join(d.assessAWelfareNeed, d.assessAWelfareNeedOther)}</DetailRow>
-                  <DetailRow label="학생 강점">{join(d.assessAStudentStrength)}</DetailRow>
-                  <DetailRow label="환경 자원">{join(d.assessAEnvResource, d.assessAEnvResourceOther)}</DetailRow>
-                </Rows>
-                <Para label="학교생활·심리정서" text={d.assessASchoolLifeContent} />
-                <Para label="가족·복지" text={d.assessAFamilyContent} />
-                <Para label="강점 내용" text={d.assessAStudentStrengthContent} />
-                <Para label="사정 종합의견" text={d.assessASummary} />
-              </div>
-            ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
-                <Para label="개인 (심리·건강)" text={d.assessIndividual} />
-                <Para label="가족 (관계·경제)" text={d.assessFamily} />
-                <Para label="학교생활 (교우·출석)" text={d.assessSchoolLife} />
-                <Para label="지역사회 (자원)" text={d.assessCommunity} />
-                <Para label="학생 내적 강점" text={d.assessStudentStrength} />
-                <Para label="환경적 자원" text={d.assessEnvResource} />
-                <Para label="사정 종합의견" text={d.assessSummary} />
-              </div>
-            )}
-          </Section>
+          {box('assess', `종합 사정 (${isA ? '가형' : '나형'})`, <Activity size={14} />, isA ? (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
+              <Rows>
+                <DetailRow label="출결">{d.assessAAttendance}</DetailRow>
+                <DetailRow label="교우관계">{d.assessAPeerRelation}</DetailRow>
+                <DetailRow label="징계">{d.assessADisciplinary}</DetailRow>
+                <DetailRow label="학업성취">{d.assessAAcademic}</DetailRow>
+                <DetailRow label="심리검사">{join(d.assessAPsychTest, d.assessAPsychTestOther)}</DetailRow>
+                <DetailRow label="관찰된 어려움">{join(d.assessADifficulty, d.assessADifficultyOther)}</DetailRow>
+              </Rows>
+              <Rows>
+                <DetailRow label="가족관계">{join(d.assessAFamilyIssue, d.assessAFamilyIssueOther)}</DetailRow>
+                <DetailRow label="복지적 어려움">{join(d.assessAWelfareNeed, d.assessAWelfareNeedOther)}</DetailRow>
+                <DetailRow label="학생 강점">{join(d.assessAStudentStrength)}</DetailRow>
+                <DetailRow label="환경 자원">{join(d.assessAEnvResource, d.assessAEnvResourceOther)}</DetailRow>
+              </Rows>
+              <Para label="학교생활·심리정서" text={d.assessASchoolLifeContent} />
+              <Para label="가족·복지" text={d.assessAFamilyContent} />
+              <Para label="강점 내용" text={d.assessAStudentStrengthContent} />
+              <Para label="사정 종합의견" text={d.assessASummary} />
+            </div>
+          ) : (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
+              <Para label="개인 (심리·건강)" text={d.assessIndividual} />
+              <Para label="가족 (관계·경제)" text={d.assessFamily} />
+              <Para label="학교생활 (교우·출석)" text={d.assessSchoolLife} />
+              <Para label="지역사회 (자원)" text={d.assessCommunity} />
+              <Para label="학생 내적 강점" text={d.assessStudentStrength} />
+              <Para label="환경적 자원" text={d.assessEnvResource} />
+              <Para label="사정 종합의견" text={d.assessSummary} />
+            </div>
+          ), () => <ComprehensiveAssessmentSection {...ed} onTypeChange={v => setD('assessmentType', v)} welfareCategories={welfareCategories} />)}
         </>;
       }
 
       case '지원계획': return <>
         <Pair>
-          <Half>
-            <Section title="개입 계획" icon={<Target size={14} />} extra={edit('plan')} grow>
-              <Rows>
-                <DetailRow label="장기목표">{d.planLongTermGoal}</DetailRow>
-                <DetailRow label="기간">{d.planPeriod}</DetailRow>
-                <DetailRow label="진행상태">{d.planStatus}</DetailRow>
-                <DetailRow label="사례회의">{d.caseConfProgress}</DetailRow>
-              </Rows>
-            </Section>
+          <Half wide={wide('plan')}>
+            {box('plan', '개입 계획', <Target size={14} />, <Rows>
+              <DetailRow label="장기목표">{d.planLongTermGoal}</DetailRow>
+              <DetailRow label="기간">{d.planPeriod}</DetailRow>
+              <DetailRow label="진행상태">{d.planStatus}</DetailRow>
+              <DetailRow label="사례회의">{d.caseConfProgress}</DetailRow>
+            </Rows>, () => <InterventionPlanCard {...ed} />, { grow: true })}
           </Half>
-          <Half>
-            <Section title="동의" icon={<ClipboardList size={14} />} extra={edit('plan')} grow>
-              <Rows>
-                <DetailRow label="보호자">{d.planConsentGuardian}</DetailRow>
-                <DetailRow label="학생">{d.planConsentStudent}</DetailRow>
-                <DetailRow label="첨부">{(d.planAttachments ?? []).map(f => f.name).join(', ')}</DetailRow>
-              </Rows>
-            </Section>
+          <Half wide={wide('consent')}>
+            {box('consent', '동의', <ClipboardList size={14} />, <Rows>
+              <DetailRow label="보호자">{d.planConsentGuardian}</DetailRow>
+              <DetailRow label="학생">{d.planConsentStudent}</DetailRow>
+              <DetailRow label="첨부">{(d.planAttachments ?? []).map(f => f.name).join(', ')}</DetailRow>
+            </Rows>, () => <><ConsentCard {...ed} /><PlanAttachmentCard {...ed} /></>, { grow: true })}
           </Half>
         </Pair>
-        <Section title="단기 목표와 실천 계획" icon={<ListChecks size={14} />} extra={edit('plan')}>{goalTable}</Section>
+        {editing !== 'plan' && <Section title="단기 목표와 실천 계획" icon={<ListChecks size={14} />}>{goalTable}</Section>}
       </>;
 
       case '지원내역': return <>
-        <Section title={`과정기록 (${logs.length}건)`} icon={<ListChecks size={14} />} extra={edit('plan')}>
-          {logTable(sortedLogs, '계획·과정기록 탭에서 과정기록을 적으면 여기에 보여요.', true)}
-        </Section>
+        {box('logs', `과정기록 (${logs.length}건)`, <ListChecks size={14} />, logTable(sortedLogs, '과정기록이 아직 없어요. 수정을 눌러 추가해요.', true), logEditor, { records: true })}
         <Pair>
           <Half>
             <Section title={`상담 (${counseling.length}회)`} icon={<MessageSquare size={14} />}>
@@ -430,47 +533,41 @@ const CasePanel: React.FC<{
         </Pair>
       </>;
 
-      case '사례회의': return (
-        <Section title={`사례회의 (${confs.length}건)`} icon={<Users size={14} />} extra={edit('caseconf')}>{confTable(sortedConfs, true)}</Section>
-      );
+      case '사례회의': return box('conf', `사례회의 (${confs.length}건)`, <Users size={14} />, confTable(sortedConfs, true), confEditor, { records: true });
 
-      case '모니터링': return (
-        <Section title={`모니터링·중간점검 (${mons.length}회)`} icon={<Activity size={14} />} extra={edit('midcheck')}>
-          <Table fixed>
-            <thead><tr><Th style={{ width: 50 }}>회차</Th><Th style={{ width: 84 }}>점검일</Th><Th style={{ width: 80 }}>방법</Th><Th>서비스 이용</Th><Th>전체 평가</Th><Th style={{ width: 90 }}>다음 점검</Th></tr></thead>
-            <tbody>
-              {sortedMons.map(m => (
-                <tr key={m.id}>
-                  <Td>{m.round}회</Td><Td>{fmtDate(m.date)}</Td><Td>{[m.method, m.methodDetail].filter(Boolean).join(' · ') || '-'}</Td>
-                  <Td style={wrapL}>{(m.serviceChecks ?? []).filter(c => c.service).map(c => `${c.service}: ${c.useState}`).join('\n') || '-'}</Td>
-                  <Td style={wrapL}>{m.evaluation || '-'}</Td><Td>{fmtDate(m.nextCheckDate) || '-'}</Td>
-                </tr>
-              ))}
-              {mons.length === 0 && <EmptyRow colSpan={6}>모니터링·중간점검 탭에서 점검을 기록하면 여기에 보여요.</EmptyRow>}
-            </tbody>
-          </Table>
-        </Section>
-      );
+      case '모니터링': return box('mon', `모니터링·중간점검 (${mons.length}회)`, <Activity size={14} />, (
+        <Table fixed>
+          <thead><tr><Th style={{ width: 50 }}>회차</Th><Th style={{ width: 84 }}>점검일</Th><Th style={{ width: 80 }}>방법</Th><Th>서비스 이용</Th><Th>전체 평가</Th><Th style={{ width: 90 }}>다음 점검</Th></tr></thead>
+          <tbody>
+            {sortedMons.map(m => (
+              <tr key={m.id}>
+                <Td>{m.round}회</Td><Td>{fmtDate(m.date)}</Td><Td>{[m.method, m.methodDetail].filter(Boolean).join(' · ') || '-'}</Td>
+                <Td style={wrapL}>{(m.serviceChecks ?? []).filter(c => c.service).map(c => `${c.service}: ${c.useState}`).join('\n') || '-'}</Td>
+                <Td style={wrapL}>{m.evaluation || '-'}</Td><Td>{fmtDate(m.nextCheckDate) || '-'}</Td>
+              </tr>
+            ))}
+            {mons.length === 0 && <EmptyRow colSpan={6}>점검 기록이 아직 없어요. 수정을 눌러 추가해요.</EmptyRow>}
+          </tbody>
+        </Table>
+      ), monEditor, { records: true });
 
       case '종결': return <>
         <Pair>
-          <Half>
-            <Section title="사례 진행" icon={<Activity size={14} />} extra={edit('eval')} grow>
-              <Rows>
-                <DetailRow label="사례 상태">{d.caseStatus?.replace(/\s+/g, '')}</DetailRow>
-                <DetailRow label="최초 접수일">{fmtDate(d.closeInitialDate)}</DetailRow>
-                <DetailRow label="종결일">{fmtDate(d.closeDate)}</DetailRow>
-                <DetailRow label="종결 사유">{[d.closeReason, d.closeReasonDetail].filter(Boolean).join(' · ')}</DetailRow>
-              </Rows>
-            </Section>
+          <Half wide={wide('progress')}>
+            {box('progress', '사례 진행', <Activity size={14} />, <Rows>
+              <DetailRow label="사례 상태">{d.caseStatus?.replace(/\s+/g, '')}</DetailRow>
+              <DetailRow label="최초 접수일">{fmtDate(d.closeInitialDate)}</DetailRow>
+              <DetailRow label="종결일">{fmtDate(d.closeDate)}</DetailRow>
+              <DetailRow label="종결 사유">{[d.closeReason, d.closeReasonDetail].filter(Boolean).join(' · ')}</DetailRow>
+            </Rows>, () => <CaseProgressCard {...ed} />, { grow: true })}
           </Half>
-          <Half>
-            <Section title="종결 요약" icon={<ClipboardList size={14} />} extra={edit('eval')} grow>
-              {d.closeSummary?.trim() ? <BodyText>{d.closeSummary}</BodyText> : <Muted>평가·종결 탭에서 적어요.</Muted>}
-            </Section>
+          <Half wide={wide('close')}>
+            {box('close', '종결 보고서', <ClipboardList size={14} />, <>
+              {d.closeSummary?.trim() ? <BodyText>{d.closeSummary}</BodyText> : <Muted>종결 요약이 아직 없어요.</Muted>}
+            </>, () => <CloseReportCard {...ed} studentLabel={studentLabel} />, { grow: true })}
           </Half>
         </Pair>
-        <Section title="목표 달성도" icon={<Target size={14} />} extra={edit('eval')}>
+        {editing !== 'close' && <Section title="목표 달성도" icon={<Target size={14} />}>
           <Table fixed>
             <thead><tr><Th style={{ width: 44 }}>목표</Th><Th>단기 목표</Th><Th style={{ width: 120 }}>달성도</Th><Th>비고</Th></tr></thead>
             <tbody>
@@ -480,7 +577,7 @@ const CasePanel: React.FC<{
               {goals.length === 0 && <EmptyRow colSpan={4}>지원계획의 단기 목표가 있어야 달성도를 적을 수 있어요.</EmptyRow>}
             </tbody>
           </Table>
-        </Section>
+        </Section>}
       </>;
     }
   })();
@@ -489,7 +586,7 @@ const CasePanel: React.FC<{
     <div style={{ ...card, padding: 'var(--sp-14)', display: 'flex', flexDirection: 'column', gap: 12 }}>
       {/* 머리: 사진 + 이름 + 기본 정보 */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
-        <Avatar path={d.photoPath} size={56} />
+        <Avatar path={saved.photoPath} size={56} />
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
             <span style={{ fontSize: 19, fontWeight: 800, color: 'var(--gray-700)' }}>{s.name}</span>
