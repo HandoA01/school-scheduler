@@ -109,7 +109,8 @@ function App() {
     if (uid) { try { await updateDoc(doc(db, 'users', uid), { onboardedAt: now }); } catch { /* 기록 실패해도 이번 세션은 넘어간다 */ } }
   };
 
-  const handleLogout = () => signOut(auth);
+  // 로그아웃하면 보던 페이지를 메인보드로 (교육청 계정 → 학교 계정으로 바꿔 로그인할 때 교육청 메뉴가 남지 않게)
+  const handleLogout = () => { setActivePage('home'); signOut(auth); };
 
   if (loading) return <div>로딩 중...</div>;
   if (!user)   return <AuthPage />;
