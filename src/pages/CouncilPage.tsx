@@ -265,7 +265,7 @@ const CouncilPage: React.FC<{ programId?: string; onProgramParticipantsChange?: 
   const sameParticipants = (a: CouncilRecord, b: CouncilRecord) =>
     JSON.stringify([a.participantStudentIds, a.adultParticipants]) === JSON.stringify([b.participantStudentIds, b.adultParticipants]);
 
-  // 제목 줄 버튼 (프로그램 상세 안에서는 제목 없이 버튼만)
+  // 제목 줄 버튼
   const titleActions = (
     <>
       {isBright && !showTaxonomy && <RangePicker light ymFirst dateRange={statRange} onChange={setStatRange} open={statPickerOpen} onToggle={() => setStatPickerOpen(o => !o)} />}
@@ -275,16 +275,19 @@ const CouncilPage: React.FC<{ programId?: string; onProgramParticipantsChange?: 
   );
   return (
     <div style={programId ? undefined : { padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
-      {programId ? <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginBottom: 12 }}>{titleActions}</div>
+      {/* 네트워크 안에서는 통계 카드·기간·소분류 관리 없이 회의록 추가만 */}
+      {programId ? <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginBottom: 12 }}>
+        <ActionButton variant="primary" onClick={() => openModal(blank(), true)}><Plus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />회의록 추가</ActionButton>
+      </div>
         : <PageTitle title="교내·외 협의회 등" breadcrumb={['통계·조회', '교내·외 협의회 등']} actions={titleActions} />}
 
-      <NetworkStatusCard
+      {!programId && <NetworkStatusCard
         records={records} subCategories={subCategories}
         onSubCategoryAdded={entry => setSubCategories(prev => [...prev, entry])}
         onSubCategoryRemoved={id => setSubCategories(prev => prev.filter(s => s.id !== id))}
         onSubCategoryUpdated={entry => setSubCategories(prev => prev.map(s => s.id === entry.id ? entry : s))}
         bright={isBright ? { range: statRange, showTaxonomy } : undefined}
-      />
+      />}
 
       {/* 화면 배율을 키우면(120%↑) 가로가 좁아진다: 목록·상세가 최소 폭 아래로 줄면 상세를 아래 줄로 내린다 */}
       <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start', flexWrap: 'wrap' }}>
