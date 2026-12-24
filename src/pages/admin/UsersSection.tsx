@@ -21,6 +21,8 @@ interface Props {
 }
 
 const formatRegion = (user: UserRecord) => [user.province, user.region].filter(Boolean).join(' ') || '—';
+// 마지막 접속: 2026.12.24 14:05 (기록이 생기기 전 계정은 —)
+const fmtLogin = (iso?: string) => { if (!iso) return '—'; const d = new Date(iso); const p = (n: number) => String(n).padStart(2, '0'); return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
 
 const UsersSection: React.FC<Props> = ({
   sub, pendingRows, approvedRows, actionLoading,
@@ -98,6 +100,7 @@ const UsersSection: React.FC<Props> = ({
               <th style={s.th}>아이디</th>
               <th style={s.th}>권한</th>
               <th style={s.th}>권한 만료일</th>
+              <th style={s.th}>마지막 접속</th>
               <th style={s.th}>작업</th>
             </tr>
           </thead>
@@ -129,6 +132,7 @@ const UsersSection: React.FC<Props> = ({
                       </span>
                     ) : '—'}
                   </td>
+                  <td style={{ ...s.td, whiteSpace: 'nowrap' }}>{fmtLogin(user.lastLoginAt)}</td>
                   <td style={s.td}>
                     <div style={{ ...s.actionRow, flexWrap: 'wrap' as const }}>
                       <ActionButton variant={urgent ? 'primary' : 'secondary'} onClick={() => onExtend(user.uid, user.expiresAt)} disabled={!!actionLoading}>

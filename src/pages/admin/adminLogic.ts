@@ -11,6 +11,7 @@ export interface UserRecord {
   deleted?: boolean;
   deletedAt?: string;
   createdAt?: string;
+  lastLoginAt?: string;
 }
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
