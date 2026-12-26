@@ -46,8 +46,8 @@ export interface OfficeSettings {
 
 export const defaultSettings = (userId: string, orgName = ''): OfficeSettings => {
   return {
-    // 보고 기간 기본값: 교육청은 1.1.~12.31.이 한 해
-    id: userId, userId, start: '01.01', end: '12.31', orgName,
+    // 보고 기간(엑셀 양식의 작성대상기간) 기본값: 1. 1.~12. 1.
+    id: userId, userId, start: '01.01', end: '12.01', orgName,
     schoolsBiz: '', schoolsLinked: '', schoolsHope: '',
     support: SUPPORT_ROWS.map(() => ({ formed: '', counts: SUPPORT_COLS.map(() => ''), note: '' })),
     notes: { joint: '', meeting: '', workshop: '' }, achievements: '', suggestions: '',

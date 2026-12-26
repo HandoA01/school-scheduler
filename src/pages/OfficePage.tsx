@@ -8,6 +8,7 @@ import RangePicker from '../components/ui/RangePicker';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
 import Modal from '../components/ui/Modal';
 import { YearPicker } from './ReportPage';
+import { buildOfficeExcel } from '../lib/officeExcel';
 import SchoolNamesInput from '../components/SchoolNamesInput';
 import { loadProvinceSchools } from '../lib/schoolFeed';
 import { FieldRow, fieldInput } from '../components/ui/FieldRow';
@@ -111,6 +112,16 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
     setForm({ date: a.date, type: a.type, name: a.name, schools: a.schools.join(', '), orgs: a.orgs.join(', '), count: String(a.count) });
   };
 
+  // 공식 엑셀 양식(선생님 프로그램과 같음)에 보고 기간 집계·직접 입력 항목을 채워 내려받는다
+  const exportExcel = async () => {
+    try {
+      const { blob, fileName } = await buildOfficeExcel(list, draft);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = fileName; a.click();
+      window.setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    } catch { say('엑셀 파일을 만들지 못했어요. 다시 시도해 주세요.', true); }
+  };
+
   const input = (value: string, onChange: (v: string) => void, extra?: React.InputHTMLAttributes<HTMLInputElement>) =>
     <input value={value} onChange={e => onChange(e.target.value)} style={fieldInput} {...extra} />;
   const setD = (patch: Partial<OfficeSettings>) => setDraft(d => ({ ...d, ...patch }));
@@ -193,6 +204,7 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-8)' }}>
                 <span data-tour="office-names"><ActionButton onClick={() => setNamesOpen(true)}>이름 확인</ActionButton></span>
+                <span data-tour="office-export"><ActionButton onClick={exportExcel}>엑셀 실적보고서</ActionButton></span>
                 {sumTab === 'month'
                   ? <RangePicker dateRange={range} onChange={setRange} open={pickerOpen} onToggle={() => setPickerOpen(p => !p)} />
                   : <YearPicker selectedYear={year} onChange={setYear} open={pickerOpen} onToggle={() => setPickerOpen(p => !p)} unit="년" latest={new Date().getFullYear()} />}
