@@ -69,13 +69,17 @@ const OfficeMonthlyReport: React.FC<{ uid: string; list: OfficeActivity[]; setti
           <FieldRow label="작성자"><input value={draft.author} onChange={e => set({ author: e.target.value })} style={{ ...fieldInput, width: 240 }} /></FieldRow>
           <FieldRow label="이번 달 주요 성과">{area(draft.good, 'good')}</FieldRow>
           <FieldRow label="이번 달 건의사항">{area(draft.ask, 'ask')}</FieldRow>
+          <div style={{ fontSize: 'var(--fs-9)', color: 'var(--text-muted)' }}>아래 보고서의 글자·숫자를 눌러 바로 고칠 수 있어요. 고친 대로 인쇄·PDF 저장되지만 저장되지는 않아서, 다른 화면에 다녀오면 원래대로 돌아가요.</div>
         </div>
       </SectionCard></div>
       <div ref={wrapRef} style={{ position: 'relative' }}>
         <PdfSaveButton fileName={`${month.slice(2, 4)}년_${Number(month.slice(5))}월_실적보고서_${settings.orgName || '교육지원청'}`} />
         <style>{'@page { size: A4 portrait; margin: 0; }'}</style>
-        <div className="screen-only" style={{ padding: '44px 0 24px' }}>{sheet({ zoom, margin: '0 auto', border: '1px solid var(--border)' })}</div>
-        <div className="print-only a4-sheet">{sheet()}</div>
+        {/* 화면에서 글자를 눌러 바로 고친 그대로 인쇄된다(저장 안 함). 값이 바뀌면 key가 바뀌어 새로 그려지므로 고친 내용은 자동값으로 돌아간다 */}
+        <div className="print-bare" style={{ padding: '44px 0 24px' }}>
+          <div key={JSON.stringify([ms, settings, draft])} className="office-sheet" contentEditable suppressContentEditableWarning spellCheck={false}
+            style={{ width: '210mm', zoom, margin: '0 auto', border: '1px solid var(--border)', outline: 'none' }}>{sheet()}</div>
+        </div>
       </div>
     </div>
   );

@@ -52,6 +52,7 @@
   .calendar-card { padding: 0 !important; box-shadow: none !important; background: none !important; }
   .screen-only { display: none !important; }
   .print-only { display: block !important; }
+  .office-sheet { zoom: 1 !important; margin: 0 !important; border: 0 !important; } /* 교육청 월 실적보고서: 화면 확대·테두리 빼고 A4 그대로 */
 }
 .print-only { display: none; } /* PDF에만 나오는 내용 (예: 월 실적표 A4 용지) */
 
