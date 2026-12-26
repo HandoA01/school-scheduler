@@ -23,7 +23,7 @@ const OfficeOnboardingModal: React.FC<Props> = ({ profile, onProfileUpdate, onDo
   const [name, setName] = useState(profile.school);
   const [province, setProvince] = useState(profile.province ?? '');
   const [region, setRegion] = useState(profile.region ?? '');
-  const [period, setPeriod] = useState({ start: '01.01', end: '12.01' });
+  const [period, setPeriod] = useState({ start: '01.01', end: '12.31' });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 

@@ -46,8 +46,8 @@ export interface OfficeSettings {
 
 export const defaultSettings = (userId: string, orgName = ''): OfficeSettings => {
   return {
-    // 보고서 작성대상기간 기본값 (양식: 1. 1.~12. 1.)
-    id: userId, userId, start: '01.01', end: '12.01', orgName,
+    // 보고 기간 기본값: 교육청은 1.1.~12.31.이 한 해
+    id: userId, userId, start: '01.01', end: '12.31', orgName,
     schoolsBiz: '', schoolsLinked: '', schoolsHope: '',
     support: SUPPORT_ROWS.map(() => ({ formed: '', counts: SUPPORT_COLS.map(() => ''), note: '' })),
     notes: { joint: '', meeting: '', workshop: '' }, achievements: '', suggestions: '',
@@ -143,10 +143,9 @@ export const MONTH_FILE = 'officeMonthly.json';
 export interface OfficeMonthNote { id: string; userId: string; month: string; author: string; good: string; ask: string } // month: 'YYYY-MM'
 
 // 그 달 실적과 누계(그 달 말일이 든 보고 기간의 시작일 ~ 그 달 말일). 활동은 날짜순
-// 실적은 고른 기간(보통 한 달), 누계는 기간 끝날이 든 보고 기간 시작일 ~ 끝날 (monthly.py의 month_range: 1월 1일 ~ 그 달 말일)
-export function monthSummary(list: OfficeActivity[], periodStart: string, periodEnd: string, first: string, last: string) {
-  const [y, m, d] = last.split('.').map(Number);
-  const accStart = resolvePeriod(periodStart, periodEnd, new Date(y, m - 1, d)).start;
+// 실적은 고른 기간(보통 한 달), 누계는 끝날이 든 해 1월 1일 ~ 끝날 (교육청은 1.1.~12.31.이 한 해, monthly.py의 month_range와 같음)
+export function monthSummary(list: OfficeActivity[], first: string, last: string) {
+  const accStart = `${last.slice(0, 4)}.01.01`;
   return {
     first, last, accStart,
     now: summarize(list, first, last).byType,

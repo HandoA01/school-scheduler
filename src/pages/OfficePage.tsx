@@ -12,7 +12,7 @@ import { FieldRow, fieldInput } from '../components/ui/FieldRow';
 import { Table, Th, Td, Tr, EmptyRow } from '../components/ui/Table';
 import { readData } from '../lib/storage';
 import {
-  OFFICE_TYPES, HAS_ORGS, SUPPORT_ROWS, SUPPORT_COLS, ACT_FILE, SET_FILE, writeMine, loadOfficeSettings, resolvePeriod, officialName, defaultSettings, type PoolSchool, nameKey, splitNames, uniqueNames, summarize,
+  OFFICE_TYPES, HAS_ORGS, SUPPORT_ROWS, SUPPORT_COLS, ACT_FILE, SET_FILE, writeMine, loadOfficeSettings, officialName, defaultSettings, type PoolSchool, nameKey, splitNames, uniqueNames, summarize,
   type OfficeActivity, type OfficeSettings, type OfficeType,
 } from '../lib/officeReport';
 import type { DateRange, UserProfile } from '../types';
@@ -82,8 +82,6 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
   const sorted = useMemo(() => [...list].sort((a, b) => b.date.localeCompare(a.date)), [list]);
   const shown = sorted.filter(a => (!filter.type || a.type === filter.type) && (!filter.start || a.date >= filter.start)
     && (!filter.end || a.date <= filter.end) && (!filter.q || nameKey([a.name, ...a.schools, ...a.orgs].join('')).includes(nameKey(filter.q))));
-  const period = resolvePeriod(draft.start, draft.end); // 올해(또는 오늘이 든) 보고 기간
-  const sum = useMemo(() => summarize(list, period.start, period.end), [list, period.start, period.end]);
 
   const saveList = async (next: OfficeActivity[]) => { setList(next); await writeMine(ACT_FILE, uid, next); };
 
@@ -110,7 +108,8 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
   const input = (value: string, onChange: (v: string) => void, extra?: React.InputHTMLAttributes<HTMLInputElement>) =>
     <input value={value} onChange={e => onChange(e.target.value)} style={fieldInput} {...extra} />;
   const setD = (patch: Partial<OfficeSettings>) => setDraft(d => ({ ...d, ...patch }));
-  const t = sum.byType;
+  const pad2 = (v: number) => String(v).padStart(2, '0');
+  const rt = summarize(list, `${range.startYear}.${pad2(range.startMonth)}.${pad2(range.startDay)}`, `${range.endYear}.${pad2(range.endMonth)}.${pad2(range.endDay)}`).byType; // 이름 확인표: 보고서와 같은 기간
   const box: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' };
   const row: React.CSSProperties = { display: 'flex', gap: 'var(--sp-12)', alignItems: 'center', flexWrap: 'wrap' };
 
@@ -168,11 +167,11 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
 
           {tab === 'sum' && <div style={box}>
             <div data-tour="office-report"><OfficeMonthlyReport uid={uid} author={profile.name} list={list} settings={draft} dateRange={range} /></div>
-            <div data-tour="office-names" className="no-print"><SectionCard title="중복 제거 후 집계에 들어간 이름">
+            <div data-tour="office-names" className="no-print"><SectionCard title="이름 확인 (위 보고서 기간에 집계된 학교·기관, 같은 이름은 한 번만 셈)">
               <Table>
                 <thead><tr><Th>유형</Th><Th>학교</Th><Th>기관</Th><Th>공동사업명</Th></tr></thead>
                 <tbody>{(Object.keys(OFFICE_TYPES) as OfficeType[]).map(k => (
-                  <tr key={k}><Td>{OFFICE_TYPES[k]}</Td>{[t[k].schools, t[k].orgs, t[k].projects].map((x, i) => <Td key={i} style={{ whiteSpace: 'normal' }}>{x.join(', ') || '-'}</Td>)}</tr>
+                  <tr key={k}><Td>{OFFICE_TYPES[k]}</Td>{[rt[k].schools, rt[k].orgs, rt[k].projects].map((x, i) => <Td key={i} style={{ whiteSpace: 'normal' }}>{x.join(', ') || '-'}</Td>)}</tr>
                 ))}</tbody>
               </Table>
               <div style={{ fontSize: 'var(--fs-9)', color: 'var(--text-muted)', marginTop: 'var(--sp-8)' }}>같은 곳이 다른 이름(약칭 등)으로 두 번 보이면 활동 내역에서 이름을 통일해 주세요.</div>

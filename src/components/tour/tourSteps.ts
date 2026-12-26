@@ -65,7 +65,7 @@ export const OFFICE_TOUR_STEPS: TourStep[] = [
   { page: 'office-act', target: '[data-tour="office-list"]', title: '활동 내역',
     text: '적은 활동이 최신순으로 쌓여요. 유형·기간·검색어로 찾고, 수정·삭제할 수 있어요.' },
   { page: 'office-sum', target: '[data-tour="office-report"]', title: '월 실적보고서',
-    text: '오른쪽 위 날짜 선택으로 기간을 고르면 그 달 실적과 누계가 A4 한 장으로 나와요(누계 시작일은 설정 > 보고 기간). 주요 성과·건의사항은 보고서 안 입력칸에 적으면 저장되고, PDF로 저장하거나 인쇄해요.' },
+    text: '오른쪽 위 날짜 선택으로 기간을 고르면 그 달 실적과 누계가 A4 한 장으로 나와요(누계는 그해 1월 1일부터). 주요 성과·건의사항은 보고서 안 입력칸에 적으면 저장되고, PDF로 저장하거나 인쇄해요.' },
   { page: 'office-sum', target: '[data-tour="office-names"]', title: '이름 확인',
     text: '집계에 들어간 학교·기관 이름이에요. 같은 곳이 두 번 보이면 활동 내역에서 이름을 통일해 주세요.' },
   { page: 'office-man', target: '[data-tour="office-manual"]', title: '직접 입력 항목',

@@ -40,7 +40,7 @@ const OfficeMonthlyReport: React.FC<{ uid: string; author: string; list: OfficeA
     return () => ro.disconnect();
   }, []);
 
-  const ms = monthSummary(list, settings.start, settings.end, first, last);
+  const ms = monthSummary(list, first, last);
   const sheet = (extra?: React.CSSProperties) => (
     <div style={{ width: '210mm', minHeight: '297mm', boxSizing: 'border-box', padding: '8mm 10mm', background: 'var(--surface)', ...extra }}>
       <PaperCtx.Provider value={true}><Sheet ms={ms} settings={settings} note={{ ...note, author }} title={`${r.startMonth}월 실적 보고서`} onSave={save} /></PaperCtx.Provider>
