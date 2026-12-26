@@ -6,36 +6,46 @@ import ConfirmDialog from '../ui/ConfirmDialog';
 import Badge from '../ui/Badge';
 import { TitleBar } from '../ui/TitleMark';
 import { thStyle, tdStyle } from '../ui/Table';
+import { fieldInput } from '../ui/FieldRow';
 import { useTheme } from '../../store/themeStore';
 import { auth } from '../../firebase';
 import { readData, writeData } from '../../lib/storage';
 import { readWorkbook, isCellFile, CELL_FILE_MESSAGE } from '../../lib/readWorkbook';
-import { parseCounselingWorkbook, toHomeVisit, type ParsedCounselRow, type VisitChoice } from '../../lib/importCounselingExcel';
+import { parseCounselingWorkbook, recheckRow, toHomeVisit, type ParsedCounselRow, type RecheckContext } from '../../lib/importCounselingExcel';
+import { RELATION_OPTIONS, COUNSELING_METHOD_OPTIONS } from '../../constants/counseling';
+import { VISIT_TYPE_OPTIONS } from '../../constants/homeVisit';
 import type { CounselingRecord, HomeVisitRecord, Student } from '../../types';
 
 // 기본 디자인은 칸마다 테두리, 컬러 디자인은 목록 표(ui/Table) 규격: 가로줄만
 const thS: React.CSSProperties = { padding: '6px 8px', background: 'var(--surface-th)', border: '1px solid var(--border)', fontSize: 9.5, fontWeight: 700, color: 'var(--text-muted)', textAlign: 'center', whiteSpace: 'nowrap' };
 const tdS: React.CSSProperties = { padding: '5px 8px', border: '1px solid var(--border)', fontSize: 9.5, textAlign: 'center', color: 'var(--text)', whiteSpace: 'nowrap' };
 const heading: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 8, margin: '4px 0 8px' };
-const VISIT_OPTIONS: { value: VisitChoice; label: string }[] = [
-  { value: '초기방문', label: '초기방문' }, { value: '재방문', label: '재방문' }, { value: '장기결석', label: '장기결석' }, { value: 'skip', label: '가져오지 않음' },
-];
+const inp: React.CSSProperties = { ...fieldInput, padding: '3px 6px' };
+const opts = (list: readonly string[]) => [{ value: '', label: '선택' }, ...list.map(o => ({ value: o, label: o }))];
+const RELATIONS = opts(RELATION_OPTIONS.map(o => o.key));
+const METHODS = opts(COUNSELING_METHOD_OPTIONS);
+const VISIT_TYPES = VISIT_TYPE_OPTIONS.map(o => ({ value: o, label: o }));
+type Counsel = ParsedCounselRow['counsel'];
+
 const classOf = (r: ParsedCounselRow) => [r.counsel.grade, r.counsel.classNum].filter(Boolean).join('-') || '-';
 // 명단에 없는 학생은 노란(주의) 배지. 파랑·빨강은 다른 뜻으로 쓰여서 피한다
 const nameOf = (r: ParsedCounselRow) => r.counsel.studentName
   ? <>{r.counsel.studentName}{r.notInRoster && <span style={{ marginLeft: 6 }}><Badge tone="warning">명단에 없음</Badge></span>}</>
   : <span style={{ color: 'var(--text-muted)' }}>이름 없음</span>;
+const statusOf = (r: ParsedCounselRow) => (r.duplicate ? '이미 있음' : r.include ? '추가' : '빼기');
 
-// 상담일지 엑셀 불러오기: 버튼 → 파일 고르기 → 미리보기(가정방문 줄은 방문유형 고르기) → 가져오기
+// 상담·가정방문 불러오기: 버튼 → 파일 고르기 → 미리보기(줄을 눌러 고치기, 체크로 빼기, 가정방문은 방문유형 고르기) → 가져오기
 // 상담일지 화면과 학생현황 및 조회 화면(학생 불러오기 옆)에 같이 둔다
 const CounselingImport: React.FC<{ students: Student[]; onSaved: () => void; label?: string; variant?: 'primary' | 'secondary' }> = ({ students, onSaved, label = '상담·가정방문 불러오기', variant = 'secondary' }) => {
   const fileRef = useRef<HTMLInputElement>(null);
+  const ctx = useRef<RecheckContext>({ students: [], existing: [], existingVisits: [] });
   const [rows, setRows] = useState<ParsedCounselRow[] | null>(null);
+  const [editing, setEditing] = useState<number | null>(null);
   const [warnings, setWarnings] = useState<string[]>([]);
   const [msg, setMsg] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const bright = useTheme(s => s.theme) === 'bright';
-  const th: React.CSSProperties = { ...(bright ? thStyle : thS), position: 'sticky', top: 0 };
+  const th: React.CSSProperties = { ...(bright ? thStyle : thS), position: 'sticky', top: 0, zIndex: 1 };
   const td = bright ? tdStyle : tdS;
 
   const onFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -48,23 +58,29 @@ const CounselingImport: React.FC<{ students: Student[]; onSaved: () => void; lab
     try {
       const wb = readWorkbook(await file.arrayBuffer());
       const [counsel, visits] = await Promise.all([readData<CounselingRecord>('counseling.json'), readData<HomeVisitRecord>('homeVisit.json')]);
-      const res = parseCounselingWorkbook(wb, students, counsel.filter(r => r.userId === uid), visits.filter(r => r.userId === uid));
+      ctx.current = { students, existing: counsel.filter(r => r.userId === uid), existingVisits: visits.filter(r => r.userId === uid) };
+      const res = parseCounselingWorkbook(wb, students, ctx.current.existing, ctx.current.existingVisits);
       if (res.rows.length === 0) { setMsg(['불러올 상담기록을 찾지 못했어요.', ...res.warnings].join('\n')); return; }
       setRows(res.rows);
+      setEditing(null);
       setWarnings(res.warnings);
     } catch (err) {
       setMsg(`파일을 열 수 없어요.\n엑셀(.xlsx) 형식으로 저장된 파일인지 확인해 주세요.\n(${(err as Error).message ?? err})`);
     }
   };
 
-  const setVisitType = (rowNo: number, v: VisitChoice) => setRows(p => p && p.map(r => (r.rowNo === rowNo ? { ...r, visitType: v } : r)));
+  const patchRow = (rowNo: number, fn: (r: ParsedCounselRow) => ParsedCounselRow) => setRows(p => p && p.map(r => (r.rowNo === rowNo ? fn(r) : r)));
+  // 내용을 고치면 명단·이미 있는 기록을 다시 본다
+  const setField = (r: ParsedCounselRow, patch: Partial<Counsel>) =>
+    patchRow(r.rowNo, x => recheckRow({ ...x, edited: true, counsel: { ...x.counsel, ...patch } }, ctx.current));
 
   const all = rows ?? [];
   const visitRows = all.filter(r => r.isVisit);
-  const newCounsel = all.filter(r => !r.isVisit && !r.duplicate);
-  const newVisits = visitRows.filter(r => !r.duplicate && r.visitType !== 'skip');
+  const counselRows = all.filter(r => !r.isVisit);
+  const newCounsel = counselRows.filter(r => r.include);
+  const newVisits = visitRows.filter(r => r.include);
   const dupCount = all.filter(r => r.duplicate).length;
-  const offRoster = all.filter(r => r.notInRoster && !r.duplicate).length;
+  const offRoster = all.filter(r => r.notInRoster && r.include).length;
 
   const confirm = async () => {
     const uid = auth.currentUser?.uid;
@@ -85,13 +101,49 @@ const CounselingImport: React.FC<{ students: Student[]; onSaved: () => void; lab
     onSaved();
   };
 
+  // 한 줄: 누르면 그 줄 칸들이 입력칸으로 바뀐다. 맨 앞 체크를 끄면 가져오지 않는다
+  const row = (r: ParsedCounselRow) => {
+    const c = r.counsel, on = editing === r.rowNo;
+    const text = (k: keyof Counsel, w?: number) => <input value={c[k] as string} onChange={e => setField(r, { [k]: e.target.value })} style={{ ...inp, width: w }} />;
+    return (
+      <tr key={r.rowNo} onClick={() => setEditing(r.rowNo)}
+        style={{ cursor: on ? undefined : 'pointer', opacity: r.include ? 1 : 0.45, background: on ? 'var(--primary-tint)' : undefined }}>
+        <td style={td} onClick={e => e.stopPropagation()}>
+          <input type="checkbox" checked={r.include} disabled={r.duplicate} title={r.duplicate ? '이미 있는 기록이에요' : '체크를 끄면 가져오지 않아요'}
+            onChange={e => patchRow(r.rowNo, x => ({ ...x, include: e.target.checked }))} style={{ accentColor: 'var(--primary)' }} />
+        </td>
+        <td style={td}>{r.rowNo}{r.edited && <div><Badge tone="neutral">수정됨</Badge></div>}</td>
+        <td style={td}>{on ? <input type="date" value={c.date} onChange={e => setField(r, { date: e.target.value })} style={inp} /> : c.date}</td>
+        <td style={td}>{on ? <span style={{ display: 'inline-flex', gap: 4 }}>{text('grade', 38)}{text('classNum', 38)}</span> : classOf(r)}</td>
+        <td style={td}>{on ? text('studentName', 90) : nameOf(r)}</td>
+        {r.isVisit ? <>
+          <td style={td}>{on ? <input value={r.relationRaw} onChange={e => patchRow(r.rowNo, x => ({ ...x, edited: true, relationRaw: e.target.value }))} style={{ ...inp, width: 70 }} /> : r.relationRaw}</td>
+          <td style={{ ...td, width: 110 }} onClick={e => e.stopPropagation()}>
+            <Select variant="sm" value={r.visitType} options={VISIT_TYPES} onChange={v => patchRow(r.rowNo, x => ({ ...x, visitType: v }))} />
+          </td>
+        </> : <>
+          <td style={td}>{on
+            ? <span style={{ display: 'inline-flex', gap: 4 }}><Select variant="sm" value={c.relations[0] ?? ''} options={RELATIONS} onChange={v => setField(r, { relations: v ? [v] : [] })} style={{ width: 84 }} />{text('targetDetail', 80)}</span>
+            : [c.relations[0], c.targetDetail].filter(Boolean).join(' · ')}</td>
+          <td style={td}>{on ? <Select variant="sm" value={c.method} options={METHODS} onChange={v => setField(r, { method: v })} style={{ width: 92 }} /> : c.method}</td>
+        </>}
+        <td style={{ ...td, textAlign: 'left', whiteSpace: 'normal', minWidth: 260 }}>
+          {on ? <textarea value={c.content} onChange={e => setField(r, { content: e.target.value })} rows={3} style={{ ...inp, resize: 'vertical' }} /> : c.content}
+        </td>
+        <td style={{ ...td, whiteSpace: 'normal' }}>{on ? text('note', 110) : c.note}</td>
+        <td style={td}>{statusOf(r)}</td>
+      </tr>
+    );
+  };
+  const head = (cols: string[]) => <thead><tr>{['', '줄', '날짜', '학년-반', '이름', ...cols, '내용', '비고', '상태'].map((h, i) => <th key={i} style={th}>{h}</th>)}</tr></thead>;
+
   return (
     <>
       <ActionButton variant={variant} onClick={() => fileRef.current?.click()}>{label}</ActionButton>
       <input ref={fileRef} type="file" accept=".xlsx,.xls,.cell" style={{ display: 'none' }} onChange={onFile} />
 
       {rows && (
-        <Modal onClose={() => setRows(null)} title="상담·가정방문 불러오기 미리보기" headerActions={<>
+        <Modal onClose={() => setRows(null)} closeOnOverlayClick={false} title="상담·가정방문 불러오기 미리보기" headerActions={<>
           <ActionButton variant="primary" onClick={confirm} disabled={saving || newCounsel.length + newVisits.length === 0}>{saving ? '가져오는 중...' : '가져오기'}</ActionButton>
           <ActionButton variant="secondary" onClick={() => setRows(null)}>취소</ActionButton>
         </>}>
@@ -99,31 +151,20 @@ const CounselingImport: React.FC<{ students: Student[]; onSaved: () => void; lab
             {`총 ${all.length}줄 · 상담기록 ${newCounsel.length}건 / 가정방문 ${newVisits.length}건 추가 · 이미 있는 기록 ${dupCount}건은 건너뜀`}
             {offRoster > 0 && ` · 그 학년·반 명단에 없는 학생 ${offRoster}건(노란 표시, 그대로 가져와요)`}
             {warnings.length > 0 && `\n${warnings.join('\n')}`}
+            <div style={{ marginTop: 6, color: 'var(--primary)', fontWeight: 600 }}>줄을 누르면 그 자리에서 고칠 수 있어요. 맨 앞 체크를 끄면 그 줄은 가져오지 않아요.</div>
           </div>
           <div style={{ padding: '0 28px 24px', overflow: 'auto', flex: 1 }}>
             {visitRows.length > 0 && <>
               <div style={heading}><TitleBar>가정방문 {visitRows.length}건 → 가정방문 기록으로 들어가요 (방문유형을 확인해 주세요)</TitleBar></div>
               <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 16 }}>
-                <thead><tr>{['줄', '날짜', '학년-반', '이름', '관계', '방문유형', '내용'].map(h => <th key={h} style={th}>{h}</th>)}</tr></thead>
-                <tbody>{visitRows.map(r => (
-                  <tr key={r.rowNo} style={{ opacity: r.duplicate ? 0.45 : 1 }}>
-                    <td style={td}>{r.rowNo}</td><td style={td}>{r.counsel.date}</td><td style={td}>{classOf(r)}</td><td style={td}>{nameOf(r)}</td><td style={td}>{r.relationRaw}</td>
-                    <td style={{ ...td, width: 120 }}>{r.duplicate ? '이미 있음' : <Select variant="sm" value={r.visitType} options={VISIT_OPTIONS} onChange={v => setVisitType(r.rowNo, v)} />}</td>
-                    <td style={{ ...td, textAlign: 'left', whiteSpace: 'normal' }}>{r.counsel.content}</td>
-                  </tr>
-                ))}</tbody>
+                {head(['관계', '방문유형'])}
+                <tbody>{visitRows.map(row)}</tbody>
               </table>
             </>}
-            <div style={heading}><TitleBar>상담기록 {all.length - visitRows.length}건</TitleBar></div>
+            <div style={heading}><TitleBar>상담기록 {counselRows.length}건</TitleBar></div>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-              <thead><tr>{['줄', '날짜', '학년-반', '이름', '대상', '방법', '내용', '상태'].map(h => <th key={h} style={th}>{h}</th>)}</tr></thead>
-              <tbody>{all.filter(r => !r.isVisit).map(r => (
-                <tr key={r.rowNo} style={{ opacity: r.duplicate ? 0.45 : 1 }}>
-                  <td style={td}>{r.rowNo}</td><td style={td}>{r.counsel.date}</td><td style={td}>{classOf(r)}</td><td style={td}>{nameOf(r)}</td>
-                  <td style={td}>{[r.counsel.relations[0], r.counsel.targetDetail].filter(Boolean).join(' · ')}</td><td style={td}>{r.counsel.method}</td>
-                  <td style={{ ...td, textAlign: 'left', whiteSpace: 'normal' }}>{r.counsel.content}</td><td style={td}>{r.duplicate ? '이미 있음' : '추가'}</td>
-                </tr>
-              ))}</tbody>
+              {head(['대상', '방법'])}
+              <tbody>{counselRows.map(row)}</tbody>
             </table>
           </div>
         </Modal>

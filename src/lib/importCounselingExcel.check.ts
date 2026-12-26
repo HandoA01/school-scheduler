@@ -2,7 +2,7 @@
 import assert from 'node:assert';
 import * as XLSX from 'xlsx';
 import { readWorkbook } from './readWorkbook';
-import { parseCounselingWorkbook, toHomeVisit, findInRoster } from './importCounselingExcel';
+import { parseCounselingWorkbook, toHomeVisit, findInRoster, recheckRow } from './importCounselingExcel';
 import type { Student } from '../types';
 
 const aoa = [
@@ -67,4 +67,15 @@ assert.equal(findInRoster([senior], '다라', '2', '1'), undefined);
 const off = parseCounselingWorkbook(readWorkbook(new Uint8Array(bytes).buffer), [senior], [], []);
 assert.equal(off.rows[0].notInRoster, true);  // '가나'는 명단에 없다
 assert.equal(off.rows[3].notInRoster, false); // 이름 없는 줄은 표시하지 않는다
+// 미리보기에서 고치기: 이름을 명단의 학생으로 고치면 배지가 사라지고 번호가 들어간다. 이미 있는 기록과 같아지면 빠진다
+const ctx = { students: [senior], existing: [{ ...off.rows[0].counsel, studentName: '다라', grade: '1', classNum: '2', id: 'e', userId: 'u' }], existingVisits: [] };
+assert.equal(off.rows[0].include, true);
+const fixed = recheckRow({ ...off.rows[0], counsel: { ...off.rows[0].counsel, studentName: '다라' } }, ctx);
+assert.equal(fixed.notInRoster, false);
+assert.equal(fixed.counsel.number, '5');
+assert.equal(fixed.duplicate, true);
+assert.equal(fixed.include, false);
+const changed = recheckRow({ ...fixed, counsel: { ...fixed.counsel, content: '다른 내용' } }, ctx);
+assert.equal(changed.duplicate, false);
+assert.equal(changed.include, true);
 console.log('importCounselingExcel ok');

@@ -6,13 +6,14 @@ import { EMPTY_HOME_VISIT_FORM } from '../constants/homeVisit';
 // 상담일지 엑셀(복실이3 양식: 날짜·학년·반·이름·관계·기타관계자·방법구분·동행자·상담내용·비고)을 읽는다.
 // 방법구분이 '가정방문'인 줄은 가정방문 기록으로 따로 돌린다.
 
-export type VisitChoice = HomeVisitRecord['visitType'] | 'skip';
 export interface ParsedCounselRow {
   rowNo: number;           // 엑셀 줄 번호 (미리보기 표시용)
   isVisit: boolean;
   duplicate: boolean;      // 이미 복실이에 있는 기록
   notInRoster: boolean;    // 이름이 있는데 그 학년·반 명단에서 못 찾은 학생
-  visitType: VisitChoice;  // 가정방문 줄만 쓴다
+  include: boolean;        // 가져올지 (미리보기에서 체크로 뺄 수 있다. 이미 있는 기록은 처음에 빠져 있다)
+  edited?: boolean;        // 미리보기에서 고친 줄
+  visitType: HomeVisitRecord['visitType'];  // 가정방문 줄만 쓴다
   counsel: Omit<CounselingRecord, 'id' | 'userId'>;
   relationRaw: string;     // 엑셀의 관계 원문 (가정방문 면담대상으로 쓴다)
   companion: string;
@@ -116,7 +117,7 @@ export function parseCounselingWorkbook(
       const keys = isVisit ? visitKeys : counselKeys, key = isVisit ? visitKey(counsel) : counselKey(counsel);
       const duplicate = keys.has(key);
       keys.add(key);
-      rows.push({ rowNo: h + 2 + i, isVisit, duplicate, notInRoster: !!studentName && !s, visitType: '초기방문', counsel, relationRaw, companion: zeroBlank(at(r, C.comp)) });
+      rows.push({ rowNo: h + 2 + i, isVisit, duplicate, notInRoster: !!studentName && !s, include: !duplicate, visitType: '초기방문', counsel, relationRaw, companion: zeroBlank(at(r, C.comp)) });
     });
     // 그 학생의 첫 가정방문(복실이에 있는 기록 포함)은 초기방문, 그다음부터 재방문. 이름이 없으면 같은 학생인지 몰라 초기방문
     const seen = new Set(existingVisits.map(personKey));
@@ -128,6 +129,18 @@ export function parseCounselingWorkbook(
   return { rows: [], warnings: ['"날짜"와 "상담내용" 머리글이 있는 시트를 찾지 못했어요. 상담일지 양식인지 확인해 주세요.'] };
 }
 
+// 미리보기에서 줄을 고친 뒤 다시 판단: 학생 번호·재학 상태, 명단에 있는지, 이미 있는 기록인지 (파일 안 중복은 처음 읽을 때만 본다)
+export interface RecheckContext { students: Student[]; existing: CounselingRecord[]; existingVisits: HomeVisitRecord[] }
+export function recheckRow(r: ParsedCounselRow, ctx: RecheckContext): ParsedCounselRow {
+  const c = r.counsel;
+  const s = c.studentName ? findInRoster(ctx.students, c.studentName, c.grade, c.classNum) : undefined;
+  const duplicate = r.isVisit ? ctx.existingVisits.some(v => visitKey(v) === visitKey(c)) : ctx.existing.some(e => counselKey(e) === counselKey(c));
+  return {
+    ...r, duplicate, notInRoster: !!c.studentName && !s, include: duplicate ? false : r.duplicate ? true : r.include,
+    counsel: { ...c, number: s ? s.num : c.number, enrolled: s ? s.enrolled : c.enrolled },
+  };
+}
+
 const VISIT_TARGET: Record<string, string> = { 학생: '학생', 모: '모', 부: '부', 조모: '조모', 조부: '조부' };
 
 export function toHomeVisit(r: ParsedCounselRow, id: string, userId: string): HomeVisitRecord {
@@ -135,7 +148,7 @@ export function toHomeVisit(r: ParsedCounselRow, id: string, userId: string): Ho
   const target = VISIT_TARGET[norm(r.relationRaw)];
   return {
     ...EMPTY_HOME_VISIT_FORM, id, userId,
-    visitType: r.visitType === 'skip' ? '초기방문' : r.visitType,
+    visitType: r.visitType,
     studentName: c.studentName, grade: c.grade, classNum: c.classNum, number: c.number, date: c.date,
     purpose: [c.content, c.note && `(비고) ${c.note}`].filter(Boolean).join('\n'),
     interviewTargets: r.relationRaw ? [target ?? '기타'] : [],

@@ -6,7 +6,7 @@ import type { CounselingRecord, Student } from '../../types';
 import {
   RELATION_OPTIONS, EMPTY_COUNSELING_FORM,
   COUNSELING_TYPE_OPTIONS, TYPE_DETAIL_PARENT, COUNSELING_TYPE_DETAIL_OPTIONS,
-  PERIOD_OPTIONS, PERIOD_CUSTOM,
+  PERIOD_OPTIONS, PERIOD_CUSTOM, COUNSELING_METHOD_OPTIONS,
 } from '../../constants/counseling';
 import CalendarPicker from '../ui/CalendarPicker';
 import ActionButton from '../ui/ActionButton';
@@ -442,7 +442,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
               <div>
                 <label style={lS}>상담방법</label>
                 <Select value={form.method} onChange={v => set('method', v)}
-                  options={['', '대면', '전화', '교내메신저', '카카오톡', 'e알리미', 'E-mail', '화상'].map(o => ({ value: o, label: o || '선택' }))} />
+                  options={['', ...COUNSELING_METHOD_OPTIONS].map(o => ({ value: o, label: o || '선택' }))} />
               </div>
             </div>
 
