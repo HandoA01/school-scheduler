@@ -28,7 +28,7 @@ const nameOf = (r: ParsedCounselRow) => r.counsel.studentName
 
 // 상담일지 엑셀 불러오기: 버튼 → 파일 고르기 → 미리보기(가정방문 줄은 방문유형 고르기) → 가져오기
 // 상담일지 화면과 학생현황 및 조회 화면(학생 불러오기 옆)에 같이 둔다
-const CounselingImport: React.FC<{ students: Student[]; onSaved: () => void; label?: string; variant?: 'primary' | 'secondary' }> = ({ students, onSaved, label = '엑셀 불러오기', variant = 'secondary' }) => {
+const CounselingImport: React.FC<{ students: Student[]; onSaved: () => void; label?: string; variant?: 'primary' | 'secondary' }> = ({ students, onSaved, label = '상담·가정방문 불러오기', variant = 'secondary' }) => {
   const fileRef = useRef<HTMLInputElement>(null);
   const [rows, setRows] = useState<ParsedCounselRow[] | null>(null);
   const [warnings, setWarnings] = useState<string[]>([]);
@@ -91,7 +91,7 @@ const CounselingImport: React.FC<{ students: Student[]; onSaved: () => void; lab
       <input ref={fileRef} type="file" accept=".xlsx,.xls,.cell" style={{ display: 'none' }} onChange={onFile} />
 
       {rows && (
-        <Modal onClose={() => setRows(null)} title="상담일지 불러오기 미리보기" headerActions={<>
+        <Modal onClose={() => setRows(null)} title="상담·가정방문 불러오기 미리보기" headerActions={<>
           <ActionButton variant="primary" onClick={confirm} disabled={saving || newCounsel.length + newVisits.length === 0}>{saving ? '가져오는 중...' : '가져오기'}</ActionButton>
           <ActionButton variant="secondary" onClick={() => setRows(null)}>취소</ActionButton>
         </>}>
@@ -128,7 +128,7 @@ const CounselingImport: React.FC<{ students: Student[]; onSaved: () => void; lab
           </div>
         </Modal>
       )}
-      <ConfirmDialog open={msg !== null} title="상담일지" hideCancel confirmVariant="primary" message={msg ?? ''} onConfirm={() => setMsg(null)} />
+      <ConfirmDialog open={msg !== null} title="상담·가정방문 불러오기" hideCancel confirmVariant="primary" message={msg ?? ''} onConfirm={() => setMsg(null)} />
     </>
   );
 };
