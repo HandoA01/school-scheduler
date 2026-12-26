@@ -61,7 +61,7 @@ const OfficeMonthlyReport: React.FC<{ uid: string; list: OfficeActivity[]; setti
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>
-      <div className="no-print" data-tour="office-monthly"><SectionCard title="보고서에 넣을 내용">
+      <div className="no-print"><SectionCard title="보고서에 넣을 내용">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>
           <FieldRow label="보고 월" hint="실적은 그 달, 누계는 보고 기간 시작일부터 그 달 말일까지예요. 운영학교·지원체계는 '직접 입력 항목' 값을 써요.">
             <input type="month" value={month} onChange={e => e.target.value && setMonth(e.target.value)} style={{ ...fieldInput, width: 180 }} />

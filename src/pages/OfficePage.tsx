@@ -19,9 +19,9 @@ import {
 import type { UserProfile } from '../types';
 import OfficeMonthlyReport from '../components/report/OfficeMonthlyReport';
 
-// 교육청 계정 전용 화면: 활동 실적 / 집계 결과 / 직접 입력 항목 / 월 실적보고서(인쇄·PDF). 사이드바 메뉴(office-*)가 page로 들어온다.
+// 교육청 계정 전용 화면: 활동 실적 / 집계 결과(월 실적보고서 A4·PDF) / 직접 입력 항목. 사이드바 메뉴(office-*)가 page로 들어온다.
 // 세 메뉴가 같은 컴포넌트라 메뉴를 옮겨도 입력 중인 내용이 남는다. 직접 입력 항목은 자동 저장
-export const OFFICE_PAGES = { 'office-act': '활동 실적', 'office-sum': '집계 결과', 'office-man': '직접 입력 항목', 'office-mon': '월 실적보고서' } as const;
+export const OFFICE_PAGES = { 'office-act': '활동 실적', 'office-sum': '집계 결과', 'office-man': '직접 입력 항목' } as const;
 export type OfficePageId = keyof typeof OFFICE_PAGES;
 const TYPE_OPTIONS = (Object.keys(OFFICE_TYPES) as OfficeType[]).map(k => ({ value: k, label: OFFICE_TYPES[k] }));
 const HINT: Record<OfficeType, string> = {
@@ -41,7 +41,7 @@ const emptyForm = (): Form => ({ date: '', type: 'consult', name: '', schools: '
 
 const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ profile, page }) => {
   const uid = profile.uid;
-  const tab = page.slice(7) as 'act' | 'sum' | 'man' | 'mon';
+  const tab = page.slice(7) as 'act' | 'sum' | 'man';
   const [list, setList] = useState<OfficeActivity[]>([]);
   const [saved, setSaved] = useState<OfficeSettings>(() => defaultSettings(uid, profile.school));
   const [draft, setDraft] = useState<OfficeSettings>(saved);
@@ -187,7 +187,7 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
           </div>}
 
           {tab === 'sum' && <div style={box}>
-            <div data-tour="office-period"><SectionCard title="보고 기간">
+            <div data-tour="office-period" className="no-print"><SectionCard title="보고 기간">
               <div style={row}>
                 <MonthDaySelect value={draft.start} onChange={v => setPeriod('start', v)} />~
                 <MonthDaySelect value={draft.end} onChange={v => setPeriod('end', v)} />
@@ -195,27 +195,8 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
                 <span style={{ fontSize: 'var(--fs-9)', color: 'var(--text-muted)' }}>해마다 같은 월·일로 바뀌어요 · 기간 안 활동 {sum.included}건 반영 · 기간 밖 {sum.excluded}건 제외 (활동 내역 검색 필터는 보고서에 영향을 주지 않아요)</span>
               </div>
             </SectionCard></div>
-            <div data-tour="office-report" style={box}><SectionCard title="학교 현황 및 지원 실적">
-              <Table>
-                <thead>
-                  <tr><Th colSpan={4}>운영학교</Th><Th colSpan={2}>❶ 컨설팅</Th><Th colSpan={2}>❷ 담당자 연수</Th><Th colSpan={3}>❸ 사례회의</Th><Th>계</Th></tr>
-                  <tr>{['사업학교', '연계학교', '희망교실', '계', '학교 수', '지원 횟수', '참여학교', '운영 횟수', '참여학교', '참여기관', '운영 횟수', '지원 횟수'].map((h, i) => <Th key={i}>{h}</Th>)}</tr>
-                </thead>
-                <tbody><tr>{[num(saved.schoolsBiz), num(saved.schoolsLinked), num(saved.schoolsHope), num(saved.schoolsBiz) + num(saved.schoolsLinked) + num(saved.schoolsHope),
-                  t.consult.schools.length, t.consult.count, t.training.schools.length, t.training.count, t.case.schools.length, t.case.orgs.length, t.case.count,
-                  t.consult.count + t.training.count + t.case.count].map((v, i) => <Td key={i}>{v}</Td>)}</tr></tbody>
-              </Table>
-            </SectionCard>
-            <SectionCard title="지역 네트워크 운영 실적">
-              <Table>
-                <thead>
-                  <tr><Th colSpan={3}>❹ 공동사업</Th><Th colSpan={3}>❺ 각종 회의</Th><Th colSpan={3}>❻ 연수·워크숍</Th></tr>
-                  <tr>{['참여학교', '참여기관', '운영 건수', '참여학교', '참여기관', '운영 횟수', '참여학교', '참여기관', '운영 횟수'].map((h, i) => <Th key={i}>{h}</Th>)}</tr>
-                </thead>
-                <tbody><tr>{(['joint', 'meeting', 'workshop'] as const).flatMap(k => [t[k].schools.length, t[k].orgs.length, t[k].count]).map((v, i) => <Td key={i}>{v}</Td>)}</tr></tbody>
-              </Table>
-            </SectionCard></div>
-            <div data-tour="office-names"><SectionCard title="중복 제거 후 집계에 들어간 이름">
+            <div data-tour="office-report"><OfficeMonthlyReport uid={uid} list={list} settings={draft} /></div>
+            <div data-tour="office-names" className="no-print"><SectionCard title="중복 제거 후 집계에 들어간 이름">
               <Table>
                 <thead><tr><Th>유형</Th><Th>학교</Th><Th>기관</Th><Th>공동사업명</Th></tr></thead>
                 <tbody>{(Object.keys(OFFICE_TYPES) as OfficeType[]).map(k => (
@@ -225,8 +206,6 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
               <div style={{ fontSize: 'var(--fs-9)', color: 'var(--text-muted)', marginTop: 'var(--sp-8)' }}>같은 곳이 다른 이름(약칭 등)으로 두 번 보이면 활동 내역에서 이름을 통일해 주세요.</div>
             </SectionCard></div>
           </div>}
-
-          {tab === 'mon' && <OfficeMonthlyReport uid={uid} list={list} settings={draft} />}
 
           {tab === 'man' && <div style={box}>
             <div data-tour="office-manual"><SectionCard title="기관명 · 사업 운영학교(단위: 교)" action={
