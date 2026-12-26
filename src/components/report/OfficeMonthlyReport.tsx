@@ -77,6 +77,7 @@ const Sheet: React.FC<{ ms: ReturnType<typeof monthSummary>; settings: OfficeSet
   const schoolActs = acts.filter(a => SCHOOL_TYPES.some(([t]) => t === a.type));
   const netActs = acts.filter(a => NET_TYPES.some(([t]) => t === a.type));
   const thisMonthSchools = uniqueNames(schoolActs.flatMap(a => a.schools), true); // 가나초·가나초등학교는 한 번만
+  const split_: React.CSSProperties = { borderRight: `1px solid ${LINE}` }; // 구분 | 항목 사이 세로선
   const tbl = (headCols: string[], rows: React.ReactNode[][], t: typeof blue) => (
     <table style={{ width: '100%', borderCollapse: 'collapse' }}>
       <thead><tr>{headCols.map(h => <th key={h} style={head(t)}>{h}</th>)}</tr></thead>
@@ -125,7 +126,7 @@ const Sheet: React.FC<{ ms: ReturnType<typeof monthSummary>; settings: OfficeSet
           <Card style={{ width: '50%', padding: 0 }}>
             {/* ③처럼 구분(컨설팅·담당자 연수·사례회의)을 한 칸으로 묶는다 */}
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-              <thead><tr>{cut(['구분', '항목', '실적', '누계']).map(h => <th key={h} style={head(green)}>{h}</th>)}</tr></thead>
+              <thead><tr>{cut(['구분', '항목', '실적', '누계']).map(h => <th key={h} style={{ ...head(green), ...(h === '구분' ? split_ : {}) }}>{h}</th>)}</tr></thead>
               <tbody>{SCHOOL_TYPES.flatMap(([t, label]) => {
                 const rows = ([
                   ['횟수', `${now[t].count}회`, `${acc[t].count}회`],
@@ -133,7 +134,7 @@ const Sheet: React.FC<{ ms: ReturnType<typeof monthSummary>; settings: OfficeSet
                   ...(t === 'case' ? [['참여기관', `${now.case.orgs.length}곳`, `${acc.case.orgs.length}곳`]] : []),
                 ] as string[][]).map(cut);
                 return rows.map((r, i) => (
-                  <tr key={t + i}>{i === 0 && <td rowSpan={rows.length} style={cell}>{label}</td>}{r.map((c, j) => <td key={j} style={cell}>{c}</td>)}</tr>
+                  <tr key={t + i}>{i === 0 && <td rowSpan={rows.length} style={{ ...cell, ...split_ }}>{label}</td>}{r.map((c, j) => <td key={j} style={cell}>{c}</td>)}</tr>
                 ));
               })}</tbody>
             </table>
@@ -150,13 +151,13 @@ const Sheet: React.FC<{ ms: ReturnType<typeof monthSummary>; settings: OfficeSet
         <div style={row}>
           <Card style={{ width: '50%', padding: 0 }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-              <thead><tr>{cut(['구분', '항목', '실적', '누계']).map(h => <th key={h} style={head(purple)}>{h}</th>)}</tr></thead>
+              <thead><tr>{cut(['구분', '항목', '실적', '누계']).map(h => <th key={h} style={{ ...head(purple), ...(h === '구분' ? split_ : {}) }}>{h}</th>)}</tr></thead>
               <tbody>{NET_TYPES.flatMap(([t, label, unit]) => ([
                 [t === 'joint' ? '사업 건수' : '운영 횟수', `${now[t].count}${unit}`, `${acc[t].count}${unit}`],
                 ['참여학교', `${now[t].schools.length}교`, `${acc[t].schools.length}교`],
                 ['참여기관', `${now[t].orgs.length}곳`, `${acc[t].orgs.length}곳`],
               ] as string[][]).map(cut).map((r, i) => (
-                <tr key={t + i}>{i === 0 && <td rowSpan={3} style={cell}>{label}</td>}{r.map((c, j) => <td key={j} style={cell}>{c}</td>)}</tr>
+                <tr key={t + i}>{i === 0 && <td rowSpan={3} style={{ ...cell, ...split_ }}>{label}</td>}{r.map((c, j) => <td key={j} style={cell}>{c}</td>)}</tr>
               )))}</tbody>
             </table>
           </Card>
