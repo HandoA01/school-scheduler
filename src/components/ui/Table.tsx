@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 
 // 목록 표 (컬러 디자인 학생현황 표 기준, #507).
 // 머리칸 11px 굵게·회색 바탕, 칸 12px, 가로줄만, 가운데 정렬, 줄바꿈 없음.
@@ -40,7 +40,39 @@ export const EmptyRow: React.FC<{ colSpan: number; children: React.ReactNode }> 
 );
 
 // 쪽이 많으면 10쪽씩 묶어 보여 주고, 앞뒤 묶음은 ‹ › 로 넘긴다
+// 휠이 지나는 곳(안쪽 스크롤 칸이나 화면)이 그 방향으로 더 스크롤되면 페이지를 넘기지 않고 스크롤에 맡긴다
+const canScroll = (from: Element | null, down: boolean) => {
+  for (let el = from; el; el = el.parentElement) {
+    const { overflowY } = getComputedStyle(el);
+    const scrollable = el === document.scrollingElement || overflowY === 'auto' || overflowY === 'scroll';
+    if (scrollable && el.scrollHeight > el.clientHeight + 1 && (down ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0)) return true;
+  }
+  return false;
+};
+// 터치패드는 한 번 쓸어도 휠 신호가 1초 가까이 이어진다. 신호가 이만큼 끊겼다가 새로 올 때만 넘겨서 한 번 굴림 = 한 페이지.
+// 스크롤하던 신호가 이어지는 중에 끝에 닿아도 바로 넘기지 않는다.
+const WHEEL_GAP_MS = 200;
+
+// 페이지 번호. 목록 카드(이 부품의 부모) 위에서 휠을 굴려도 이전·다음 페이지로 넘어간다.
 export const Pager: React.FC<{ page: number; pageCount: number; onChange: (p: number) => void }> = ({ page, pageCount, onChange }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const lastWheel = useRef(0);
+  useEffect(() => {
+    const box = ref.current?.parentElement;
+    if (!box) return;
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return; // 화면 확대·가로 스크롤은 그대로
+      const now = Date.now(), newGesture = now - lastWheel.current > WHEEL_GAP_MS;
+      lastWheel.current = now;
+      const down = e.deltaY > 0;
+      const next = page + (down ? 1 : -1);
+      if (next < 1 || next > pageCount || canScroll(e.target as Element, down)) return;
+      e.preventDefault();
+      if (newGesture) onChange(next);
+    };
+    box.addEventListener('wheel', onWheel, { passive: false });
+    return () => box.removeEventListener('wheel', onWheel);
+  }, [page, pageCount, onChange]);
   if (pageCount <= 1) return null;
   const start = Math.floor((page - 1) / 10) * 10 + 1;
   const end = Math.min(start + 9, pageCount);
@@ -52,7 +84,7 @@ export const Pager: React.FC<{ page: number; pageCount: number; onChange: (p: nu
     }}>{label}</button>
   );
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 'var(--sp-4)', marginTop: 'var(--sp-10)' }}>
+    <div ref={ref} style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 'var(--sp-4)', marginTop: 'var(--sp-10)' }}>
       {start > 1 && btn(start - 1, '‹')}
       {Array.from({ length: end - start + 1 }, (_, i) => btn(start + i))}
       {end < pageCount && btn(end + 1, '›')}
