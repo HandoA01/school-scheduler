@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { PdfSaveButton } from './reportUtils';
 import { Section, Card, Donut, THEMES, INK, MUTED, LINE, PaperCtx, useCell, A4_PX } from './MonthlyReport';
 import { fieldInput } from '../ui/FieldRow';
@@ -47,15 +47,23 @@ const OfficeMonthlyReport: React.FC<{ uid: string; author: string; list: OfficeA
   }, []);
 
   const ms = monthSummary(list, settings.start, settings.end, month);
+  // 글자만 있는 칸(표 칸·제목·메모 칸)만 고칠 수 있게 한다. 종이 전체를 열면 지우다가 칸·상자까지 지워진다
+  const sheetKey = JSON.stringify([ms, settings, month]);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    sheetRef.current?.querySelectorAll<HTMLElement>('*').forEach(el => {
+      if (el.dataset.note !== undefined || (el.childElementCount === 0 && el.textContent?.trim())) el.contentEditable = 'true';
+    });
+  }, [sheetKey, notes !== null]);
   return (
     <div ref={wrapRef} style={{ position: 'relative', maxWidth: 1100, margin: '0 auto' }}>
       <input type="month" className="no-print" value={month} onChange={e => e.target.value && setMonth(e.target.value)}
         title="보고 월" style={{ ...fieldInput, width: 170, position: 'absolute', left: 0, top: 0 }} />
       <PdfSaveButton fileName={`${month.slice(2, 4)}년_${Number(month.slice(5))}월_실적보고서_${settings.orgName || '교육지원청'}`} />
       <style>{'@page { size: A4 portrait; margin: 0; }'}</style>
-      {/* 종이 글자를 눌러 바로 고친 그대로 인쇄된다. 주요 성과·건의사항 칸만 저장하고, 나머지 고친 곳은 데이터·보고 월이 바뀌면(key) 자동값으로 돌아간다 */}
+      {/* 종이의 글자 칸을 눌러 바로 고친 그대로 인쇄된다. 주요 성과·건의사항 칸만 저장하고, 나머지 고친 곳은 데이터·보고 월이 바뀌면(key) 자동값으로 돌아간다 */}
       <div className="print-bare" style={{ padding: '44px 0 24px' }}>
-        {notes && <div key={JSON.stringify([ms, settings, month])} className="office-sheet" contentEditable suppressContentEditableWarning spellCheck={false} onInput={onSheetInput}
+        {notes && <div key={sheetKey} ref={sheetRef} className="office-sheet" spellCheck={false} onInput={onSheetInput}
           onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); document.execCommand('insertLineBreak'); } }} /* Enter가 칸을 둘로 나누지 않고 줄만 바꾸게 */
           style={{ width: '210mm', zoom, margin: '0 auto', border: '1px solid var(--border)', outline: 'none' }}>
           <div style={{ width: '210mm', minHeight: '297mm', boxSizing: 'border-box', padding: '8mm 10mm', background: 'var(--surface)' }}>
