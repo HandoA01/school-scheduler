@@ -42,7 +42,7 @@ export const YearPicker: React.FC<{
   return (
     <div ref={ref} style={{ position: 'relative' }}>
       <button onClick={onToggle}
-        style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '9px 16px', background: 'var(--primary)', color: 'var(--on-primary)', border: 'none', borderRadius: 'var(--r-10)', fontSize: 16, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}>
+        style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-8)', padding: 'var(--sp-9) var(--sp-16)', background: 'var(--primary)', color: 'var(--on-primary)', border: 'none', borderRadius: 'var(--r-10)', fontSize: 'var(--fs-11)', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}>
         <span>날짜 선택: {selectedYear}{unit}</span>
         {open ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
       </button>
