@@ -40,39 +40,32 @@ export const EmptyRow: React.FC<{ colSpan: number; children: React.ReactNode }> 
 );
 
 // 쪽이 많으면 10쪽씩 묶어 보여 주고, 앞뒤 묶음은 ‹ › 로 넘긴다
-// 휠이 지나는 곳(안쪽 스크롤 칸이나 화면)이 그 방향으로 더 스크롤되면 페이지를 넘기지 않고 스크롤에 맡긴다
-const canScroll = (from: Element | null, down: boolean) => {
-  for (let el = from; el; el = el.parentElement) {
-    const { overflowY } = getComputedStyle(el);
-    const scrollable = el === document.scrollingElement || overflowY === 'auto' || overflowY === 'scroll';
-    if (scrollable && el.scrollHeight > el.clientHeight + 1 && (down ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0)) return true;
-  }
-  return false;
-};
-// 터치패드는 한 번 쓸어도 휠 신호가 1초 가까이 이어진다. 신호가 이만큼 끊겼다가 새로 올 때만 넘겨서 한 번 굴림 = 한 페이지.
-// 스크롤하던 신호가 이어지는 중에 끝에 닿아도 바로 넘기지 않는다.
-const WHEEL_GAP_MS = 80; // 200은 휠을 빨리 돌리면 안 넘어가 굼뜨게 느껴졌다(터치패드 신호 간격은 약 16ms)
+// 휠 한 칸(약 100) = 한 줄. 터치패드처럼 잘게 오는 신호는 모아서 센다.
+const WHEEL_STEP = 100;
+// 목록 카드(이 부품의 부모) 위에서 휠을 굴리면 ↑↓처럼 파란 줄이 한 줄씩 움직인다(useListKeys가 받아서 쪽도 따라 넘김)
+export const LIST_WHEEL_EVENT = 'list-wheel';
+export type ListWheelDetail = { down: boolean; page: number };
 
-// 페이지 번호. 목록 카드(이 부품의 부모) 위에서 휠을 굴려도 이전·다음 페이지로 넘어간다.
 export const Pager: React.FC<{ page: number; pageCount: number; onChange: (p: number) => void }> = ({ page, pageCount, onChange }) => {
   const ref = useRef<HTMLDivElement>(null);
-  const lastWheel = useRef(0);
+  const acc = useRef(0);
   useEffect(() => {
     const box = ref.current?.parentElement;
     if (!box) return;
     const onWheel = (e: WheelEvent) => {
       if (e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return; // 화면 확대·가로 스크롤은 그대로
-      const now = Date.now(), newGesture = now - lastWheel.current > WHEEL_GAP_MS;
-      lastWheel.current = now;
-      const down = e.deltaY > 0;
-      const next = page + (down ? 1 : -1);
-      if (next < 1 || next > pageCount || canScroll(e.target as Element, down)) return;
       e.preventDefault();
-      if (newGesture) onChange(next);
+      if (Math.sign(e.deltaY) !== Math.sign(acc.current)) acc.current = 0; // 방향이 바뀌면 새로 센다
+      acc.current += e.deltaY;
+      while (Math.abs(acc.current) >= WHEEL_STEP) {
+        const down = acc.current > 0;
+        acc.current -= down ? WHEEL_STEP : -WHEEL_STEP;
+        window.dispatchEvent(new CustomEvent<ListWheelDetail>(LIST_WHEEL_EVENT, { detail: { down, page } }));
+      }
     };
     box.addEventListener('wheel', onWheel, { passive: false });
     return () => box.removeEventListener('wheel', onWheel);
-  }, [page, pageCount, onChange]);
+  }, [page]);
   if (pageCount <= 1) return null;
   const start = Math.floor((page - 1) / 10) * 10 + 1;
   const end = Math.min(start + 9, pageCount);

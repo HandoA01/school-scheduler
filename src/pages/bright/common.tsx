@@ -4,6 +4,7 @@ import type { Cat } from '../../components/ui/StatTile';
 import { FALLBACK, type BadgeTone } from '../../components/ui/Badge';
 import { fieldInput } from '../../components/ui/FieldRow';
 import { TitleBar } from '../../components/ui/TitleMark';
+import { LIST_WHEEL_EVENT, type ListWheelDetail } from '../../components/ui/Table';
 import { useTheme } from '../../store/themeStore';
 
 // 컬러 디자인 "목록 + 오른쪽 내용" 화면들(상담일지·가정방문·자원연계·프로그램)이 같이 쓰는 부품 (#511).
@@ -100,9 +101,9 @@ export const ListCount: React.FC<{ n: number; unit?: string; extra?: React.React
     <KeyHint />
   </div>
 );
-// 목록 조작 안내: 키보드(useListKeys)와 휠 쪽 넘기기(Pager). 이 안내를 쓰는 목록은 모두 Pager가 있다
+// 목록 조작 안내: 키보드·휠 줄 이동(useListKeys + Pager). 이 안내를 쓰는 목록은 모두 Pager가 있다
 export const KeyHint: React.FC = () => (
-  <span style={{ marginLeft: 'auto', fontSize: 'var(--fs-10)', color: 'var(--text-muted)' }}>↑↓ 이동 · Enter 열기 · 휠로 쪽 넘기기</span>
+  <span style={{ marginLeft: 'auto', fontSize: 'var(--fs-10)', color: 'var(--text-muted)' }}>↑↓·휠 이동 · Enter 열기</span>
 );
 
 // ─── 오른쪽 내용 부품: 학생현황 오른쪽(StudentListBright) 규격 ─────────────────
@@ -179,7 +180,7 @@ export const schoolYearOfDate = (d: string) => { const p = ymdOf(d); return p ? 
 export const MONTH_OPTIONS = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2];
 
 // ─── 목록 키보드 ───────────────────────────────────────────────
-// ↑↓로 가리키는 줄을 옮기고(쪽도 따라감) Enter로 그 줄을 오른쪽에 띄운다. 돌려주는 id를 Tr의 active로 준다.
+// ↑↓(또는 목록 위 휠)로 가리키는 줄을 옮기고(쪽도 따라감) Enter로 그 줄을 오른쪽에 띄운다. 돌려주는 id를 Tr의 active로 준다.
 // 입력 칸에 글을 쓰는 중이거나 버튼에 초점이 있으면(Enter), 창이 떠 있으면(enabled=false) 가만히 있는다.
 export function useListKeys(ids: string[], selectedId: string | undefined, onPick: (id: string) => void,
   { enabled, pageSize, onPage }: { enabled: boolean; pageSize: number; onPage: (p: number) => void }) {
@@ -188,26 +189,36 @@ export function useListKeys(ids: string[], selectedId: string | undefined, onPic
   const current = cursor && ids.includes(cursor) ? cursor : selectedId;
   useEffect(() => {
     if (!enabled) return;
+    // shownPage: 휠일 때 지금 보이는 쪽. 파란 줄이 그 쪽에 없으면(쪽 번호로 넘겨 둔 경우) 그 쪽 첫 줄(위로면 끝 줄)부터 잡는다.
+    const move = (down: boolean, shownPage?: number) => {
+      if (!ids.length) return;
+      const i = current ? ids.indexOf(current) : -1;
+      const last = ids.length - 1;
+      const n = shownPage !== undefined && (i < 0 || Math.floor(i / pageSize) + 1 !== shownPage)
+        ? Math.min(last, down ? (shownPage - 1) * pageSize : shownPage * pageSize - 1)
+        : Math.max(0, Math.min(last, i + (down ? 1 : -1)));
+      setCursor(ids[n]);
+      onPage(Math.floor(n / pageSize) + 1);
+      requestAnimationFrame(() => document.querySelector('tr[data-active="true"]')?.scrollIntoView({ block: 'nearest' }));
+    };
+    const onWheel = (e: Event) => { const d = (e as CustomEvent<ListWheelDetail>).detail; move(d.down, d.page); };
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
       if (t.closest?.('input, textarea, select, [contenteditable="true"]')) return;
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         if (!ids.length) return;
         e.preventDefault();
-        const i = current ? ids.indexOf(current) : -1;
-        const n = Math.max(0, Math.min(ids.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)));
         // 메뉴 버튼 등에 포커스가 남아 있으면 Enter가 그 버튼으로 가니, 줄을 옮길 때 풀어 둔다
         if (t.closest?.('button, a')) (document.activeElement as HTMLElement | null)?.blur();
-        setCursor(ids[n]);
-        onPage(Math.floor(n / pageSize) + 1);
-        requestAnimationFrame(() => document.querySelector('tr[data-active="true"]')?.scrollIntoView({ block: 'nearest' }));
+        move(e.key === 'ArrowDown');
       } else if (e.key === 'Enter' && cursor && current === cursor && !t.closest?.('button, a')) {
         e.preventDefault();
         onPick(cursor);
       }
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener(LIST_WHEEL_EVENT, onWheel);
+    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener(LIST_WHEEL_EVENT, onWheel); };
   });
   return current;
 }
