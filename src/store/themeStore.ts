@@ -5,7 +5,7 @@ export type Theme = 'default' | 'bright';
 
 const STORAGE_KEY = 'app-theme';
 
-function getSavedTheme(): Theme {
+export function getSavedTheme(): Theme {
   try {
     return localStorage.getItem(STORAGE_KEY) === 'bright' ? 'bright' : 'default';
   } catch {

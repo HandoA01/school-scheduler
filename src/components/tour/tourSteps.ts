@@ -73,5 +73,5 @@ export const OFFICE_TOUR_STEPS: TourStep[] = [
   { page: 'office-man', target: '[data-tour="office-manual"]', title: '직접 입력 항목',
     text: '운영학교 수, 운영 지원체계, 네트워크 비고처럼 활동으로 셀 수 없는 내용을 적어요. 입력하면 자동으로 저장돼요.' },
   { page: 'settings', target: '[data-tour="nav-settings"]', title: '설정',
-    text: '교육청 정보, 보고 기간, 화면 크기·디자인, 백업은 설정에서 바꿔요. 이 안내와 처음 설정도 설정 > 화면·실행 환경에서 다시 볼 수 있어요.' },
+    text: '교육청 정보, 보고 기간, 화면 크기, 백업은 설정에서 바꿔요. 이 안내와 처음 설정도 설정 > 화면·실행 환경에서 다시 볼 수 있어요.' },
 ];
