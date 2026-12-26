@@ -13,6 +13,7 @@ import { RELATION_OPTIONS } from '../constants/counseling';
 import AddCounselingModal from '../components/student/AddCounselingModal';
 import { CheckBtn, SearchInput } from '../components/search/SearchControls';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
+import CounselingImport from '../components/student/CounselingImport';
 
 // ─── 서브 컴포넌트 ────────────────────────────────────────────────────────────
 
@@ -286,6 +287,7 @@ const CounselingPage: React.FC = () => {
         ) : (
           <div style={{ display: 'flex', gap: 8 }}>
             <span data-tour="counsel-add" style={{ display: 'inline-flex' }}><ActionButton variant="primary" onClick={() => setShowModal(true)}>추가</ActionButton></span>
+            <CounselingImport students={students} onSaved={loadData} />
             <ActionButton variant="secondary" onClick={() => setSelectMode(true)}>삭제</ActionButton>
           </div>
         )

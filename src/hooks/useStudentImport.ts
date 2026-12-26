@@ -4,6 +4,7 @@ import type { Student } from '../types';
 import { readData, writeData } from '../lib/storage';
 import { parseStudentWorkbook, parsePromotionWorkbook, detectWorkbookKind, type ParsedStudent } from '../lib/importStudentExcel';
 import { auth } from '../firebase';
+import { readWorkbook, isCellFile, CELL_FILE_MESSAGE } from '../lib/readWorkbook';
 import type { ImportPreviewData, ImportAppRow, ImportChange } from '../components/student/ImportPreviewModal';
 
 // 학생 명단 엑셀 불러오기 (신청서 양식 / 반편성내역 진급). 학생목록과 처음 설정(온보딩)이 같이 쓴다.
@@ -24,13 +25,14 @@ export function useStudentImport(onSaved: () => Promise<void> | void, onMessage:
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
+    if (isCellFile(file.name)) { onMessage(CELL_FILE_MESSAGE); return; }
     const uid = auth.currentUser?.uid;
     if (!uid) return;
 
     const buf = await file.arrayBuffer();
     let wb: XLSX.WorkBook;
     try {
-      wb = XLSX.read(buf, { type: 'array' });
+      wb = readWorkbook(buf);
     } catch (err) {
       onMessage(`파일을 열 수 없습니다.\n엑셀(.xlsx) 형식으로 저장된 파일인지 확인해주세요.\n(${(err as Error).message ?? err})`);
       return;
