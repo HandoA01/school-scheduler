@@ -143,10 +143,10 @@ export const MONTH_FILE = 'officeMonthly.json';
 export interface OfficeMonthNote { id: string; userId: string; month: string; author: string; good: string; ask: string } // month: 'YYYY-MM'
 
 // 그 달 실적과 누계(그 달 말일이 든 보고 기간의 시작일 ~ 그 달 말일). 활동은 날짜순
-export function monthSummary(list: OfficeActivity[], periodStart: string, periodEnd: string, month: string) {
-  const [y, m] = month.split('-').map(Number);
-  const first = `${y}.${pad(m)}.01`, last = `${y}.${pad(m)}.${pad(lastDay(y, m))}`;
-  const accStart = resolvePeriod(periodStart, periodEnd, new Date(y, m - 1, lastDay(y, m))).start;
+// 실적은 고른 기간(보통 한 달), 누계는 기간 끝날이 든 보고 기간 시작일 ~ 끝날 (monthly.py의 month_range: 1월 1일 ~ 그 달 말일)
+export function monthSummary(list: OfficeActivity[], periodStart: string, periodEnd: string, first: string, last: string) {
+  const [y, m, d] = last.split('.').map(Number);
+  const accStart = resolvePeriod(periodStart, periodEnd, new Date(y, m - 1, d)).start;
   return {
     first, last, accStart,
     now: summarize(list, first, last).byType,

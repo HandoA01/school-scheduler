@@ -57,11 +57,11 @@ console.log('officeReport 점검 통과');
     a('2026.05.01', 'consult', '다음 달', ['마바초'], [], 9),
     a('2026.02.20', 'consult', '기간 전', ['자차초'], [], 4),
   ];
-  const m = monthSummary(list, '03.01', '02.28', '2026-04');
+  const m = monthSummary(list, '03.01', '02.28', '2026.04.01', '2026.04.30');
   assert.deepEqual([m.first, m.last, m.accStart], ['2026.04.01', '2026.04.30', '2026.03.01']);
   assert.equal(m.now.consult.count, 1);
   assert.equal(m.acc.consult.count, 3);                  // 3월+4월, 2월(기간 전)·5월 제외
   assert.equal(m.acc.consult.schools.length, 2);
   assert.deepEqual(m.acts.map(x => x.name), ['컨설팅', '간담회']);
-  assert.equal(monthSummary(list, '03.01', '02.28', '2026-02').accStart, '2025.03.01'); // 2월은 지난해 3월부터
+  assert.equal(monthSummary(list, '03.01', '02.28', '2026.02.01', '2026.02.28').accStart, '2025.03.01'); // 2월은 지난해 3월부터
 }

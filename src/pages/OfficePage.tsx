@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import * as XLSX from 'xlsx';
 import PageTitle from '../components/ui/PageTitle';
 import SectionCard from '../components/ui/SectionCard';
 import ActionButton from '../components/ui/ActionButton';
 import Select from '../components/ui/Select';
 import CalendarPicker from '../components/ui/CalendarPicker';
+import RangePicker from '../components/ui/RangePicker';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
 import SchoolNamesInput from '../components/SchoolNamesInput';
 import { loadProvinceSchools } from '../lib/schoolFeed';
@@ -15,7 +15,7 @@ import {
   OFFICE_TYPES, HAS_ORGS, SUPPORT_ROWS, SUPPORT_COLS, ACT_FILE, SET_FILE, writeMine, loadOfficeSettings, resolvePeriod, officialName, defaultSettings, type PoolSchool, nameKey, splitNames, uniqueNames, summarize,
   type OfficeActivity, type OfficeSettings, type OfficeType,
 } from '../lib/officeReport';
-import type { UserProfile } from '../types';
+import type { DateRange, UserProfile } from '../types';
 import OfficeMonthlyReport from '../components/report/OfficeMonthlyReport';
 
 // 교육청 계정 전용 화면: 활동 실적 / 집계 결과(월 실적보고서 A4·PDF) / 직접 입력 항목. 사이드바 메뉴(office-*)가 page로 들어온다.
@@ -33,7 +33,6 @@ const HINT: Record<OfficeType, string> = {
 };
 const digits = (v: string) => v.replace(/\D/g, '').slice(0, 6);
 const num = (v: string) => Number(v) || 0;
-const lines = (v: string) => v.split('\n').map(l => l.trim().replace(/^[-·○]\s*/, '')).filter(Boolean);
 
 interface Form { date: string; type: OfficeType; name: string; schools: string; orgs: string; count: string }
 const emptyForm = (): Form => ({ date: '', type: 'consult', name: '', schools: '', orgs: '', count: '1' });
@@ -48,6 +47,12 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
   const [editing, setEditing] = useState<string | null>(null);
   const [delId, setDelId] = useState<string | null>(null);
   const [filter, setFilter] = useState({ type: '' as OfficeType | '', start: '', end: '', q: '' });
+  // 집계 결과(월 실적보고서) 기간: 학교 월 실적표처럼 기본은 이번 달
+  const [range, setRange] = useState<DateRange>(() => {
+    const d = new Date(), y = d.getFullYear(), m = d.getMonth() + 1;
+    return { startYear: y, startMonth: m, startDay: 1, endYear: y, endMonth: m, endDay: new Date(y, m, 0).getDate() };
+  });
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [msg, setMsg] = useState<{ text: string; bad?: boolean } | null>(null);
   // 관할 학교 목록(나이스). 못 받으면 직접 적는다
   const [pool, setPool] = useState<PoolSchool[] | 'loading' | 'error'>('loading');
@@ -102,29 +107,6 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
     setForm({ date: a.date, type: a.type, name: a.name, schools: a.schools.join(', '), orgs: a.orgs.join(', '), count: String(a.count) });
   };
 
-  const exportExcel = () => {
-    const t = sum.byType, s = draft;
-    const runSchools = num(s.schoolsBiz) + num(s.schoolsLinked) + num(s.schoolsHope);
-    const summary: (string | number)[][] = [
-      ['기관명', s.orgName], ['보고 기간', `${period.start} ~ ${period.end}`], [],
-      ['운영학교(교)', '사업학교', num(s.schoolsBiz), '연계학교', num(s.schoolsLinked), '희망교실', num(s.schoolsHope), '계', runSchools], [],
-      ['유형', '참여학교', '참여기관', '횟수·건수', '비고'],
-      ...(Object.keys(OFFICE_TYPES) as OfficeType[]).map(k => [OFFICE_TYPES[k], t[k].schools.length, HAS_ORGS[k] ? t[k].orgs.length : '-', t[k].count,
-        k === 'joint' ? s.notes.joint : k === 'meeting' ? s.notes.meeting : k === 'workshop' ? s.notes.workshop : '']),
-      ['지원 실적 계(컨설팅+연수+사례회의)', '', '', t.consult.count + t.training.count + t.case.count], [],
-      ['운영 지원체계', '구성여부', ...SUPPORT_COLS, '비고'],
-      ...SUPPORT_ROWS.map((label, i) => [label, s.support[i].formed, ...s.support[i].counts.map(v => v === '' ? '' : num(v)), s.support[i].note]), [],
-      ['주요 성과'], ...lines(s.achievements).map(l => ['- ' + l]),
-      ['건의사항'], ...lines(s.suggestions).map(l => ['- ' + l]),
-    ];
-    const acts = [['활동일', '유형', '활동명', '참여 학교', '참여 기관', '횟수'],
-      ...sorted.map(a => [a.date, OFFICE_TYPES[a.type], a.name, a.schools.join(', '), a.orgs.join(', '), a.count])];
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(summary), '실적 집계');
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(acts), '활동 내역');
-    XLSX.writeFile(wb, `교육복지우선지원사업 실적보고서(${(s.orgName || '교육지원청').replace(/[\\/:*?"<>|]/g, '_')}).xlsx`);
-  };
-
   const input = (value: string, onChange: (v: string) => void, extra?: React.InputHTMLAttributes<HTMLInputElement>) =>
     <input value={value} onChange={e => onChange(e.target.value)} style={fieldInput} {...extra} />;
   const setD = (patch: Partial<OfficeSettings>) => setDraft(d => ({ ...d, ...patch }));
@@ -136,7 +118,7 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
     <div className="print-bare" style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%', boxSizing: 'border-box' }}>
           <div className="no-print"><PageTitle title={OFFICE_PAGES[page]} breadcrumb={['교육복지 실적관리', OFFICE_PAGES[page]]} actions={<>
             {msg && <span style={{ fontSize: 'var(--fs-10)', fontWeight: 600, color: msg.bad ? 'var(--danger)' : 'var(--primary)' }}>{msg.text}</span>}
-            <span data-tour="office-export"><ActionButton variant="primary" onClick={exportExcel}>엑셀 보고서 내려받기</ActionButton></span>
+            {tab === 'sum' && <RangePicker dateRange={range} onChange={setRange} open={pickerOpen} onToggle={() => setPickerOpen(p => !p)} />}
           </>} /></div>
 
           {tab === 'act' && <div style={box}>
@@ -185,7 +167,7 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
           </div>}
 
           {tab === 'sum' && <div style={box}>
-            <div data-tour="office-report"><OfficeMonthlyReport uid={uid} author={profile.name} list={list} settings={draft} /></div>
+            <div data-tour="office-report"><OfficeMonthlyReport uid={uid} author={profile.name} list={list} settings={draft} dateRange={range} /></div>
             <div data-tour="office-names" className="no-print"><SectionCard title="중복 제거 후 집계에 들어간 이름">
               <Table>
                 <thead><tr><Th>유형</Th><Th>학교</Th><Th>기관</Th><Th>공동사업명</Th></tr></thead>
