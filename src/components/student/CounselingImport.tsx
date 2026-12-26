@@ -20,7 +20,14 @@ import type { CounselingRecord, HomeVisitRecord, Student } from '../../types';
 const thS: React.CSSProperties = { padding: '6px 8px', background: 'var(--surface-th)', border: '1px solid var(--border)', fontSize: 9.5, fontWeight: 700, color: 'var(--text-muted)', textAlign: 'center', whiteSpace: 'nowrap' };
 const tdS: React.CSSProperties = { padding: '5px 8px', border: '1px solid var(--border)', fontSize: 9.5, textAlign: 'center', color: 'var(--text)', whiteSpace: 'nowrap' };
 const heading: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 8, margin: '4px 0 8px' };
-const inp: React.CSSProperties = { ...fieldInput, padding: '3px 6px' };
+const inp: React.CSSProperties = { ...fieldInput, padding: 'var(--sp-6) var(--sp-10)' };
+// 펼친 입력칸 하나: 위에 이름표, 아래에 칸
+const Field: React.FC<{ label: string; w: number | string; children: React.ReactNode }> = ({ label, w, children }) => (
+  <label style={{ display: 'flex', flexDirection: 'column', gap: 4, width: w }}>
+    <span style={{ fontSize: 'var(--fs-9)', fontWeight: 600, color: 'var(--text-muted)' }}>{label}</span>
+    {children}
+  </label>
+);
 const opts = (list: readonly string[]) => [{ value: '', label: '선택' }, ...list.map(o => ({ value: o, label: o }))];
 const RELATIONS = opts(RELATION_OPTIONS.map(o => o.key));
 const METHODS = opts(COUNSELING_METHOD_OPTIONS);
@@ -101,38 +108,56 @@ const CounselingImport: React.FC<{ students: Student[]; onSaved: () => void; lab
     onSaved();
   };
 
-  // 한 줄: 누르면 그 줄 칸들이 입력칸으로 바뀐다. 맨 앞 체크를 끄면 가져오지 않는다
+  // 한 줄: 표는 그대로 두고, 누르면 바로 아래에 이름표 붙은 입력칸 묶음이 펼쳐진다. 맨 앞 체크를 끄면 가져오지 않는다
   const row = (r: ParsedCounselRow) => {
     const c = r.counsel, on = editing === r.rowNo;
-    const text = (k: keyof Counsel, w?: number) => <input value={c[k] as string} onChange={e => setField(r, { [k]: e.target.value })} style={{ ...inp, width: w }} />;
+    const text = (k: keyof Counsel) => <input value={c[k] as string} onChange={e => setField(r, { [k]: e.target.value })} style={inp} />;
     return (
-      <tr key={r.rowNo} onClick={() => setEditing(r.rowNo)}
-        style={{ cursor: on ? undefined : 'pointer', opacity: r.include ? 1 : 0.45, background: on ? 'var(--primary-tint)' : undefined }}>
-        <td style={td} onClick={e => e.stopPropagation()}>
-          <input type="checkbox" checked={r.include} disabled={r.duplicate} title={r.duplicate ? '이미 있는 기록이에요' : '체크를 끄면 가져오지 않아요'}
-            onChange={e => patchRow(r.rowNo, x => ({ ...x, include: e.target.checked }))} style={{ accentColor: 'var(--primary)' }} />
-        </td>
-        <td style={td}>{r.rowNo}{r.edited && <div><Badge tone="neutral">수정됨</Badge></div>}</td>
-        <td style={td}>{on ? <input type="date" value={c.date} onChange={e => setField(r, { date: e.target.value })} style={inp} /> : c.date}</td>
-        <td style={td}>{on ? <span style={{ display: 'inline-flex', gap: 4 }}>{text('grade', 38)}{text('classNum', 38)}</span> : classOf(r)}</td>
-        <td style={td}>{on ? text('studentName', 90) : nameOf(r)}</td>
-        {r.isVisit ? <>
-          <td style={td}>{on ? <input value={r.relationRaw} onChange={e => patchRow(r.rowNo, x => ({ ...x, edited: true, relationRaw: e.target.value }))} style={{ ...inp, width: 70 }} /> : r.relationRaw}</td>
-          <td style={{ ...td, width: 110 }} onClick={e => e.stopPropagation()}>
-            <Select variant="sm" value={r.visitType} options={VISIT_TYPES} onChange={v => patchRow(r.rowNo, x => ({ ...x, visitType: v }))} />
+      <React.Fragment key={r.rowNo}>
+        <tr onClick={() => setEditing(on ? null : r.rowNo)}
+          style={{ cursor: 'pointer', opacity: r.include ? 1 : 0.45, background: on ? 'var(--primary-tint)' : undefined }}>
+          <td style={td} onClick={e => e.stopPropagation()}>
+            <input type="checkbox" checked={r.include} disabled={r.duplicate} title={r.duplicate ? '이미 있는 기록이에요' : '체크를 끄면 가져오지 않아요'}
+              onChange={e => patchRow(r.rowNo, x => ({ ...x, include: e.target.checked }))} style={{ accentColor: 'var(--primary)' }} />
           </td>
-        </> : <>
-          <td style={td}>{on
-            ? <span style={{ display: 'inline-flex', gap: 4 }}><Select variant="sm" value={c.relations[0] ?? ''} options={RELATIONS} onChange={v => setField(r, { relations: v ? [v] : [] })} style={{ width: 84 }} />{text('targetDetail', 80)}</span>
-            : [c.relations[0], c.targetDetail].filter(Boolean).join(' · ')}</td>
-          <td style={td}>{on ? <Select variant="sm" value={c.method} options={METHODS} onChange={v => setField(r, { method: v })} style={{ width: 92 }} /> : c.method}</td>
-        </>}
-        <td style={{ ...td, textAlign: 'left', whiteSpace: 'normal', minWidth: 260 }}>
-          {on ? <textarea value={c.content} onChange={e => setField(r, { content: e.target.value })} rows={3} style={{ ...inp, resize: 'vertical' }} /> : c.content}
-        </td>
-        <td style={{ ...td, whiteSpace: 'normal' }}>{on ? text('note', 110) : c.note}</td>
-        <td style={td}>{statusOf(r)}</td>
-      </tr>
+          <td style={td}>{r.rowNo}{r.edited && <div><Badge tone="neutral">수정됨</Badge></div>}</td>
+          <td style={td}>{c.date}</td>
+          <td style={td}>{classOf(r)}</td>
+          <td style={td}>{nameOf(r)}</td>
+          {r.isVisit ? <>
+            <td style={td}>{r.relationRaw}</td>
+            <td style={{ ...td, width: 110 }} onClick={e => e.stopPropagation()}>
+              <Select variant="sm" value={r.visitType} options={VISIT_TYPES} onChange={v => patchRow(r.rowNo, x => ({ ...x, visitType: v }))} />
+            </td>
+          </> : <>
+            <td style={td}>{[c.relations[0], c.targetDetail].filter(Boolean).join(' · ')}</td>
+            <td style={td}>{c.method}</td>
+          </>}
+          <td style={{ ...td, textAlign: 'left', whiteSpace: 'normal', minWidth: 260 }}>{c.content}</td>
+          <td style={{ ...td, whiteSpace: 'normal' }}>{c.note}</td>
+          <td style={td}>{statusOf(r)}</td>
+        </tr>
+        {on && (
+          <tr><td colSpan={10} style={{ padding: '12px 16px 14px', background: 'var(--surface-2)', borderBottom: '1px solid var(--border)' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px 12px', alignItems: 'flex-end' }}>
+              <Field label="날짜" w={140}><input type="date" value={c.date} onChange={e => setField(r, { date: e.target.value })} style={inp} /></Field>
+              <Field label="학년" w={56}>{text('grade')}</Field>
+              <Field label="반" w={56}>{text('classNum')}</Field>
+              <Field label="이름" w={120}>{text('studentName')}</Field>
+              {r.isVisit
+                ? <Field label="관계" w={120}><input value={r.relationRaw} onChange={e => patchRow(r.rowNo, x => ({ ...x, edited: true, relationRaw: e.target.value }))} style={inp} /></Field>
+                : <>
+                  <Field label="대상" w={110}><Select value={c.relations[0] ?? ''} options={RELATIONS} onChange={v => setField(r, { relations: v ? [v] : [] })} /></Field>
+                  <Field label="대상상세" w={130}>{text('targetDetail')}</Field>
+                  <Field label="상담방법" w={120}><Select value={c.method} options={METHODS} onChange={v => setField(r, { method: v })} /></Field>
+                </>}
+              <Field label="내용" w="100%"><textarea value={c.content} onChange={e => setField(r, { content: e.target.value })} rows={3} style={{ ...inp, resize: 'vertical' }} /></Field>
+              <Field label="비고" w={280}>{text('note')}</Field>
+              <span style={{ marginLeft: 'auto' }}><ActionButton variant="primary" onClick={() => setEditing(null)}>다 고쳤어요</ActionButton></span>
+            </div>
+          </td></tr>
+        )}
+      </React.Fragment>
     );
   };
   const head = (cols: string[]) => <thead><tr>{['', '줄', '날짜', '학년-반', '이름', ...cols, '내용', '비고', '상태'].map((h, i) => <th key={i} style={th}>{h}</th>)}</tr></thead>;
@@ -151,7 +176,7 @@ const CounselingImport: React.FC<{ students: Student[]; onSaved: () => void; lab
             {`총 ${all.length}줄 · 상담기록 ${newCounsel.length}건 / 가정방문 ${newVisits.length}건 추가 · 이미 있는 기록 ${dupCount}건은 건너뜀`}
             {offRoster > 0 && ` · 그 학년·반 명단에 없는 학생 ${offRoster}건(노란 표시, 그대로 가져와요)`}
             {warnings.length > 0 && `\n${warnings.join('\n')}`}
-            <div style={{ marginTop: 6, color: 'var(--primary)', fontWeight: 600 }}>줄을 누르면 그 자리에서 고칠 수 있어요. 맨 앞 체크를 끄면 그 줄은 가져오지 않아요.</div>
+            <div style={{ marginTop: 6, color: 'var(--primary)', fontWeight: 600 }}>줄을 누르면 바로 아래에서 고칠 수 있어요. 맨 앞 체크를 끄면 그 줄은 가져오지 않아요.</div>
           </div>
           <div style={{ padding: '0 28px 24px', overflow: 'auto', flex: 1 }}>
             {visitRows.length > 0 && <>
