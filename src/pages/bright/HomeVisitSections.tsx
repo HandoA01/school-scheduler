@@ -102,6 +102,7 @@ export const VisitSections: React.FC<{ r: HomeVisitRecord }> = ({ r }) => {
 
 // 이 학생의 다른 방문: 최근 순, 누르면 그 기록으로
 export const OtherVisits: React.FC<{ all: HomeVisitRecord[]; current: HomeVisitRecord; rounds: Record<string, number>; typeTint: Record<string, Tint>; onPick: (id: string) => void }> = ({ all, current, rounds, typeTint, onPick }) => {
+  if (!current.studentName) return null; // 이름 없는 기록은 같은 학생인지 알 수 없다
   const mine = all.filter(r => r.studentName === current.studentName && r.grade === current.grade && r.classNum === current.classNum)
     .sort((a, b) => b.date.localeCompare(a.date));
   if (mine.length < 2) return null;

@@ -13,6 +13,7 @@ import { RELATION_OPTIONS } from '../constants/counseling';
 import AddCounselingModal from '../components/student/AddCounselingModal';
 import { CheckBtn, SearchInput } from '../components/search/SearchControls';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
+import CounselingImport from '../components/student/CounselingImport';
 
 // ─── 서브 컴포넌트 ────────────────────────────────────────────────────────────
 
@@ -97,7 +98,7 @@ const CounselingPage: React.FC = () => {
   }), [records, statusTab, offGrades, gradeCount, filterName, filterRelations, filterMonth]);
 
   const totalCount  = filtered.length;
-  const totalPeople = new Set(filtered.map(r => r.studentName)).size;
+  const totalPeople = new Set(filtered.map(r => r.studentName).filter(Boolean)).size;
   const monthCounts = MONTHS.map(m => {
     const mon = m.replace('월', '');
     return records.filter(r => {
@@ -133,7 +134,8 @@ const CounselingPage: React.FC = () => {
     };
 
     const byKey: Record<string, CounselingRecord[]> = {};
-    records.forEach(r => { if (isStudentCounsel(r)) (byKey[keyFor(r)] ??= []).push(r); });
+    // 이름 없는 기록은 누구 상담인지 몰라 회기를 세지 않는다 (서로 다른 학생이 한 명으로 묶이지 않게)
+    records.forEach(r => { if (r.studentName && isStudentCounsel(r)) (byKey[keyFor(r)] ??= []).push(r); });
     const map: Record<string, number> = {};
     Object.values(byKey).forEach(recs =>
       [...recs]
@@ -286,6 +288,7 @@ const CounselingPage: React.FC = () => {
         ) : (
           <div style={{ display: 'flex', gap: 8 }}>
             <span data-tour="counsel-add" style={{ display: 'inline-flex' }}><ActionButton variant="primary" onClick={() => setShowModal(true)}>추가</ActionButton></span>
+            <CounselingImport students={students} onSaved={loadData} />
             <ActionButton variant="secondary" onClick={() => setSelectMode(true)}>삭제</ActionButton>
           </div>
         )

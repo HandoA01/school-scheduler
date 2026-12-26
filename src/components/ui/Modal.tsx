@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
+import { useTheme } from '../../store/themeStore';
+import { TitleIcon } from './TitleMark';
 
 // 프로젝트 전체 "표준 모달"(AttendanceModal/CouncilModal/ResourceModal/AddCounselingModal/
 // ImportPreviewModal/WelfareServiceModal 등)의 오버레이·카드·헤더 뼈대를 한 곳에 모은 공용 컴포넌트.
-// 좌측 세로 바 색상(barColor)은 모달마다 의미가 달라(예: 프로그램 계열은 var(--program)) 그대로 prop으로 남겨둔다.
+// 좌측 세로 바(기본 디자인, 컬러 디자인은 제목 아이콘) 색상(barColor)은 모달마다 의미가 달라(예: 프로그램 계열은 var(--program)) 그대로 prop으로 남겨둔다.
 
 interface Props {
   onClose: () => void;
@@ -20,6 +22,8 @@ const Modal: React.FC<Props> = ({
   onClose, title, barColor = 'var(--primary)', headerActions, maxWidth = 1200,
   sizing = 'fixed', closeOnOverlayClick = true, withinContent = false, children,
 }) => {
+  // 컬러 디자인은 페이지 카드 제목처럼 세로바 대신 제목에 맞는 아이콘
+  const bright = useTheme(s => s.theme) === 'bright';
   const [offset] = useState(() => {
     const r = withinContent ? document.querySelector('.app-content')?.getBoundingClientRect() : undefined;
     return r ? { left: r.left, top: r.top } : {};
@@ -41,7 +45,7 @@ const Modal: React.FC<Props> = ({
       }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 'var(--sp-22) var(--sp-28) var(--sp-18)', flexShrink: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-10)' }}>
-            <div style={{ width: 5, height: 22, background: barColor, borderRadius: 'var(--r-3)' }} />
+            {bright ? <TitleIcon title={title} /> : <div style={{ width: 5, height: 22, background: barColor, borderRadius: 'var(--r-3)' }} />}
             <span style={{ fontSize: 'var(--fs-16)', fontWeight: 800, color: 'var(--dark)' }}>{title}</span>
           </div>
           {headerActions && <div style={{ display: 'flex', gap: 'var(--sp-10)' }}>{headerActions}</div>}

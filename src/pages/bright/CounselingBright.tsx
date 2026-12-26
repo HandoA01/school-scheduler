@@ -10,6 +10,7 @@ import ActionButton from '../../components/ui/ActionButton';
 import Select from '../../components/ui/Select';
 import { Table, Th, Td, Tr, EmptyRow, Pager } from '../../components/ui/Table';
 import AddCounselingModal from '../../components/student/AddCounselingModal';
+import CounselingImport from '../../components/student/CounselingImport';
 import CounselingFlow, { sessionMap } from '../../components/student/CounselingFlow';
 import {
   StatTable, StatFilterRow, FilterBar, FilterBreak, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, Section, Rows, BodyText, Muted,
@@ -17,7 +18,7 @@ import {
 } from './common';
 
 // 컬러 디자인 상담일지 (#511): 왼쪽 상담 목록 + 오른쪽 고른 상담 내용. 등록·수정은 기존 상담 입력 창,
-// 엑셀·여러 건 삭제·월별 그래프(기존 CounselingPage)는 컬러 화면에 두지 않는다.
+// 엑셀 내보내기·여러 건 삭제·월별 그래프(기존 CounselingPage)는 컬러 화면에 두지 않는다. 엑셀 불러오기는 둔다.
 
 const PAGE_SIZE = 15;
 const REL_TINT: Record<string, Tint> = {
@@ -87,7 +88,7 @@ export default function CounselingBright() {
     <div>
       <div style={{ padding: '24px 28px' }}>
         <PageTitle title="상담일지" breadcrumb={['학생관리', '상담일지']}
-          actions={<span data-tour="counsel-add" style={{ display: 'inline-flex' }}><ActionButton variant="primary" onClick={() => setModal({})}><Plus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />상담 등록</ActionButton></span>} />
+          actions={<><CounselingImport students={students} onSaved={load} /><span data-tour="counsel-add" style={{ display: 'inline-flex' }}><ActionButton variant="primary" onClick={() => setModal({})}><Plus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />상담 등록</ActionButton></span></>} />
 
         <StatFilterRow stats={<StatTable items={[
             { label: '총 상담', value: `${filtered.length}건`, tint: { cat: 'counsel' } },
@@ -116,7 +117,7 @@ export default function CounselingBright() {
                   <Tr key={r.id} selected={selected?.id === r.id} active={cursorId === r.id} onClick={() => setSelectedId(r.id)}>
                     <Td>{fmtDate(r.date)}</Td>
                     <Td>{timeOf(r) || '-'}</Td>
-                    <Td><b>{r.studentName || '-'}</b>{r.grade && <span style={{ marginLeft: 5, fontSize: 'var(--fs-9)', color: 'var(--text-muted)' }}>{[r.grade, r.classNum, r.number].filter(Boolean).join('-')}</span>}</Td>
+                    <Td><b>{r.studentName || (r.grade ? '' : '-')}</b>{r.grade && <span style={{ marginLeft: 5, fontSize: 'var(--fs-9)', color: 'var(--text-muted)' }}>{[r.grade, r.classNum, r.number].filter(Boolean).join('-')}</span>}</Td>
                     <Td><span style={{ display: 'inline-flex', gap: 3 }}>{r.relations.map(x => <Pill key={x} tint={REL_TINT[x] ?? { tone: 'neutral' }}>{x}</Pill>)}</span></Td>
                     <Td>{r.method || '-'}</Td>
                     <Td>{r.counselingType ? <Pill tint={TYPE_TINT(r.counselingType)}>{typeLabel(r)}</Pill> : '-'}</Td>
@@ -130,7 +131,7 @@ export default function CounselingBright() {
           </>}
           detail={selected ? <>
             <DetailHero icon={<FileText {...heroIcon} />}
-              title={`${selected.studentName || '상담'} 상담`}
+              title={`${selected.studentName || [selected.grade && `${selected.grade}-${selected.classNum}`.replace(/-$/, ''), selected.relations[0]].filter(Boolean).join(' ') || '이름 없는'} 상담`}
               date={fmtDate(selected.date)}
               badges={<>
                 {sessions[selected.id] && <Pill big tint={{ tone: 'neutral' }}>{sessions[selected.id]}회기</Pill>}
@@ -153,7 +154,7 @@ export default function CounselingBright() {
             {selected.note && <Section title="비고"><BodyText>{selected.note}</BodyText></Section>}
             <Section title="상담 흐름" icon={<TrendingUp size={14} />}>
               <CounselingFlow sessions={sessions} currentId={selected.id} onPick={r => setSelectedId(r.id)}
-                records={records.filter(r => r.studentName === selected.studentName && r.grade === selected.grade && r.classNum === selected.classNum)} />
+                records={selected.studentName ? records.filter(r => r.studentName === selected.studentName && r.grade === selected.grade && r.classNum === selected.classNum) : [selected]} />
             </Section>
           </> : <EmptyDetail text="상담 기록을 고르면 내용이 여기에 보여요." />}
         />

@@ -44,6 +44,14 @@ const textOf = (node: React.ReactNode) =>
 
 const iconFor = (title: string) => (ICON_RULES.find(([re]) => re.test(title))?.[1] ?? FileText);
 
+const IconBox: React.FC<{ Icon: LucideIcon }> = ({ Icon }) => (
+  <span style={{ display: 'grid', placeItems: 'center', width: 28, height: 28, borderRadius: 'var(--r-8)', background: 'var(--primary-tint)', flexShrink: 0 }}>
+    <Icon size={17} color="var(--primary)" />
+  </span>
+);
+// 창(Modal) 제목 앞에 쓰는 아이콘: 제목 낱말로 고른다 (컬러 디자인 전용)
+export const TitleIcon: React.FC<{ title: React.ReactNode }> = ({ title }) => <IconBox Icon={iconFor(textOf(title))} />;
+
 // 제목 앞 표시 + 제목. 기본 디자인은 파란 세로바(너비 4 · 높이 18 · 모서리 2), 컬러 디자인은 제목에 맞는 아이콘.
 // 제목 글자는 13px 굵게 (docs/05-design-system.md). 감싸는 쪽은 flex + gap 8로 둔다.
 // plain: 출력용 보고서처럼 디자인과 관계없이 늘 세로바를 쓸 곳.
@@ -53,11 +61,7 @@ export const TitleBar: React.FC<{ children?: React.ReactNode; plain?: boolean }>
   const Icon = theme === 'bright' && !plain ? iconFor(textOf(children)) : null;
   return (
     <>
-      {Icon ? (
-        <span style={{ display: 'grid', placeItems: 'center', width: 28, height: 28, borderRadius: 'var(--r-8)', background: 'var(--primary-tint)', flexShrink: 0 }}>
-          <Icon size={17} color="var(--primary)" />
-        </span>
-      ) : bar}
+      {Icon ? <IconBox Icon={Icon} /> : bar}
       <span style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: 'var(--text)', whiteSpace: 'nowrap' }}>{children}</span>
     </>
   );

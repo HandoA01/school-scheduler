@@ -8,6 +8,9 @@ export const RELATION_OPTIONS = [
   { key: '기타',     short: '기', color: '#555',    bg: '#f0f0f0' },
 ];
 
+// 상담방법 선택지 (상담 입력 창·상담 불러오기 미리보기)
+export const COUNSELING_METHOD_OPTIONS = ['대면', '전화', '교내메신저', '카카오톡', 'e알리미', 'E-mail', '화상'];
+
 export const COUNSELING_TYPE_OPTIONS = [
   '프로그램 안내', '초기상담', '생활상담', '위기상담',
   '정보제공', '경제적지원', '[사례관리]모니터링', '[사례관리]서비스연계',
