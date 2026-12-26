@@ -17,9 +17,9 @@ const pad = (v: number) => String(v).padStart(2, '0');
 const split = (v: string) => v.split(/[,\n]/).map(t => t.trim().replace(/^[-·○•]\s*/, '')).filter(Boolean);
 
 // 학교 월 실적표와 같은 틀: 기간은 화면 위 '날짜 선택', 직접 적는 칸(주요 성과·건의사항)만 입력칸이 있고 나머지는 자동 계산
-const OfficeMonthlyReport: React.FC<{ uid: string; author: string; list: OfficeActivity[]; settings: OfficeSettings; dateRange: DateRange }> = ({ uid, author, list, settings, dateRange: r }) => {
+const OfficeMonthlyReport: React.FC<{ uid: string; author: string; list: OfficeActivity[]; settings: OfficeSettings; dateRange: DateRange; yearly?: boolean }> = ({ uid, author, list, settings, dateRange: r, yearly }) => {
   const first = `${r.startYear}.${pad(r.startMonth)}.${pad(r.startDay)}`, last = `${r.endYear}.${pad(r.endMonth)}.${pad(r.endDay)}`;
-  const month = `${r.startYear}-${pad(r.startMonth)}`; // 주요 성과·건의사항은 시작 달 것으로 저장
+  const month = yearly ? String(r.startYear) : `${r.startYear}-${pad(r.startMonth)}`; // 주요 성과·건의사항은 시작 달(연말은 그 해) 것으로 저장
   const [notes, setNotes] = useState<OfficeMonthNote[]>([]);
   useEffect(() => { readData<OfficeMonthNote>(MONTH_FILE).then(all => setNotes(all.filter(x => x.userId === uid))); }, [uid]);
   const note = notes.find(x => x.month === month) ?? { id: `${uid}-${month}`, userId: uid, month, author: '', good: '', ask: '' };
@@ -43,12 +43,12 @@ const OfficeMonthlyReport: React.FC<{ uid: string; author: string; list: OfficeA
   const ms = monthSummary(list, first, last);
   const sheet = (extra?: React.CSSProperties) => (
     <div style={{ width: '210mm', minHeight: '297mm', boxSizing: 'border-box', padding: '8mm 10mm', background: 'var(--surface)', ...extra }}>
-      <PaperCtx.Provider value={true}><Sheet ms={ms} settings={settings} note={{ ...note, author }} title={`${r.startMonth}월 실적 보고서`} onSave={save} /></PaperCtx.Provider>
+      <PaperCtx.Provider value={true}><Sheet ms={ms} settings={settings} note={{ ...note, author }} title={yearly ? `${r.startYear}년 실적 보고서` : `${r.startMonth}월 실적 보고서`} yearly={yearly} onSave={save} /></PaperCtx.Provider>
     </div>
   );
   return (
     <div ref={wrapRef} style={{ position: 'relative', maxWidth: 1100, margin: '0 auto' }}>
-      <PdfSaveButton fileName={`${String(r.startYear).slice(2)}년_${r.startMonth}월_실적보고서_${settings.orgName || '교육지원청'}`} />
+      <PdfSaveButton fileName={`${String(r.startYear).slice(2)}년_${yearly ? '' : `${r.startMonth}월_`}실적보고서_${settings.orgName || '교육지원청'}`} />
       <style>{'@page { size: A4 portrait; margin: 0; }'}</style>
       <div className="screen-only" style={{ padding: '44px 0 24px' }}>{sheet({ zoom, margin: '0 auto', border: '1px solid var(--border)' })}</div>
       <div className="print-only a4-sheet">{sheet()}</div>
@@ -56,7 +56,9 @@ const OfficeMonthlyReport: React.FC<{ uid: string; author: string; list: OfficeA
   );
 };
 
-const Sheet: React.FC<{ ms: ReturnType<typeof monthSummary>; settings: OfficeSettings; note: OfficeMonthNote; title: string; onSave: (k: 'good' | 'ask', t: string) => void }> = ({ ms, settings: s, note, title: sheetTitle, onSave }) => {
+const Sheet: React.FC<{ ms: ReturnType<typeof monthSummary>; settings: OfficeSettings; note: OfficeMonthNote; title: string; yearly?: boolean; onSave: (k: 'good' | 'ask', t: string) => void }> = ({ ms, settings: s, note, title: sheetTitle, yearly, onSave }) => {
+  // 연말은 1년이 실적이라 누계 칸을 뺀다
+  const cut = (r: string[]) => yearly ? r.slice(0, -1) : r;
   const { cell, head } = useCell();
   const { blue, green, purple } = THEMES;
   const { now, acc, acts } = ms;
@@ -116,16 +118,16 @@ const Sheet: React.FC<{ ms: ReturnType<typeof monthSummary>; settings: OfficeSet
       <Section no={2} title="학교 지원 실적" slogan="현장의 목소리에 귀 기울입니다." t={green}>
         <div style={row}>
           <Card style={{ width: '50%', padding: 0 }}>
-            {tbl(['구분', '실적', '누계'], [
+            {tbl(cut(['구분', '실적', '누계']), ([
               ...SCHOOL_TYPES.flatMap(([t, label]) => [
                 [`${label} 횟수`, `${now[t].count}회`, `${acc[t].count}회`],
                 [`${label} 참여학교`, `${now[t].schools.length}교`, `${acc[t].schools.length}교`],
               ]),
               ['사례회의 참여기관', `${now.case.orgs.length}곳`, `${acc.case.orgs.length}곳`],
-            ], green)}
+            ] as string[][]).map(cut), green)}
           </Card>
           <Card style={{ flex: 1 }}>
-            {title('이번 달 지원 학교', green.main)}
+            {title(yearly ? '올해 지원 학교' : '이번 달 지원 학교', green.main)}
             <div style={{ fontSize: 11, marginBottom: 6 }}>{thisMonthSchools.join(', ') || '—'}</div>
             {list(schoolActs.map(a => <>{actLine(a)}</>))}
           </Card>
@@ -136,12 +138,12 @@ const Sheet: React.FC<{ ms: ReturnType<typeof monthSummary>; settings: OfficeSet
         <div style={row}>
           <Card style={{ width: '50%', padding: 0 }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-              <thead><tr>{['구분', '항목', '실적', '누계'].map(h => <th key={h} style={head(purple)}>{h}</th>)}</tr></thead>
+              <thead><tr>{cut(['구분', '항목', '실적', '누계']).map(h => <th key={h} style={head(purple)}>{h}</th>)}</tr></thead>
               <tbody>{NET_TYPES.flatMap(([t, label, unit]) => ([
                 [t === 'joint' ? '사업 건수' : '운영 횟수', `${now[t].count}${unit}`, `${acc[t].count}${unit}`],
                 ['참여학교', `${now[t].schools.length}교`, `${acc[t].schools.length}교`],
                 ['참여기관', `${now[t].orgs.length}곳`, `${acc[t].orgs.length}곳`],
-              ] as string[][]).map((r, i) => (
+              ] as string[][]).map(cut).map((r, i) => (
                 <tr key={t + i}>{i === 0 && <td rowSpan={3} style={cell}>{label}</td>}{r.map((c, j) => <td key={j} style={cell}>{c}</td>)}</tr>
               )))}</tbody>
             </table>
@@ -153,7 +155,7 @@ const Sheet: React.FC<{ ms: ReturnType<typeof monthSummary>; settings: OfficeSet
         </div>
       </Section>
 
-      <Section no={4} title="주요 성과 및 건의사항" slogan="다음 달을 위한 기록" t={blue}>
+      <Section no={4} title="주요 성과 및 건의사항" slogan={yearly ? '다음 해를 위한 기록' : '다음 달을 위한 기록'} t={blue}>
         <div style={row}>
           <Card style={{ width: '50%' }}>{title('주요 성과', blue.main)}{list(split(note.good))}<NoteInput value={note.good} onSave={t => onSave('good', t)} /></Card>
           <Card style={{ flex: 1 }}>{title('건의사항', blue.main)}{list(split(note.ask))}<NoteInput value={note.ask} onSave={t => onSave('ask', t)} /></Card>

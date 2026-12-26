@@ -6,6 +6,9 @@ import Select from '../components/ui/Select';
 import CalendarPicker from '../components/ui/CalendarPicker';
 import RangePicker from '../components/ui/RangePicker';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
+import Modal from '../components/ui/Modal';
+import { Tabs } from '../components/ui/Tabs';
+import { YearPicker } from './ReportPage';
 import SchoolNamesInput from '../components/SchoolNamesInput';
 import { loadProvinceSchools } from '../lib/schoolFeed';
 import { FieldRow, fieldInput } from '../components/ui/FieldRow';
@@ -53,6 +56,10 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
     return { startYear: y, startMonth: m, startDay: 1, endYear: y, endMonth: m, endDay: new Date(y, m, 0).getDate() };
   });
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [namesOpen, setNamesOpen] = useState(false);
+  const [sumTab, setSumTab] = useState<'month' | 'year'>('month');
+  const [year, setYear] = useState(() => new Date().getFullYear());
+  const repRange: DateRange = sumTab === 'year' ? { startYear: year, startMonth: 1, startDay: 1, endYear: year, endMonth: 12, endDay: 31 } : range;
   const [msg, setMsg] = useState<{ text: string; bad?: boolean } | null>(null);
   // 관할 학교 목록(나이스). 못 받으면 직접 적는다
   const [pool, setPool] = useState<PoolSchool[] | 'loading' | 'error'>('loading');
@@ -109,7 +116,7 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
     <input value={value} onChange={e => onChange(e.target.value)} style={fieldInput} {...extra} />;
   const setD = (patch: Partial<OfficeSettings>) => setDraft(d => ({ ...d, ...patch }));
   const pad2 = (v: number) => String(v).padStart(2, '0');
-  const rt = summarize(list, `${range.startYear}.${pad2(range.startMonth)}.${pad2(range.startDay)}`, `${range.endYear}.${pad2(range.endMonth)}.${pad2(range.endDay)}`).byType; // 이름 확인표: 보고서와 같은 기간
+  const rt = summarize(list, `${repRange.startYear}.${pad2(repRange.startMonth)}.${pad2(repRange.startDay)}`, `${repRange.endYear}.${pad2(repRange.endMonth)}.${pad2(repRange.endDay)}`).byType; // 이름 확인표: 보고서와 같은 기간
   const box: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' };
   const row: React.CSSProperties = { display: 'flex', gap: 'var(--sp-12)', alignItems: 'center', flexWrap: 'wrap' };
 
@@ -117,7 +124,10 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
     <div className="print-bare" style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%', boxSizing: 'border-box' }}>
           <div className="no-print"><PageTitle title={OFFICE_PAGES[page]} breadcrumb={['교육복지 실적관리', OFFICE_PAGES[page]]} actions={<>
             {msg && <span style={{ fontSize: 'var(--fs-10)', fontWeight: 600, color: msg.bad ? 'var(--danger)' : 'var(--primary)' }}>{msg.text}</span>}
-            {tab === 'sum' && <RangePicker dateRange={range} onChange={setRange} open={pickerOpen} onToggle={() => setPickerOpen(p => !p)} />}
+            {tab === 'sum' && <span data-tour="office-names"><ActionButton onClick={() => setNamesOpen(true)}>이름 확인</ActionButton></span>}
+            {tab === 'sum' && (sumTab === 'month'
+              ? <RangePicker dateRange={range} onChange={setRange} open={pickerOpen} onToggle={() => setPickerOpen(p => !p)} />
+              : <YearPicker selectedYear={year} onChange={setYear} open={pickerOpen} onToggle={() => setPickerOpen(p => !p)} unit="년" latest={new Date().getFullYear()} />)}
           </>} /></div>
 
           {tab === 'act' && <div style={box}>
@@ -165,17 +175,18 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
             </SectionCard></div>
           </div>}
 
+          {namesOpen && <Modal title="이름 확인" onClose={() => setNamesOpen(false)} maxWidth={900} sizing="max" withinContent>
+            <div style={{ fontSize: 'var(--fs-9)', color: 'var(--text-muted)', marginBottom: 'var(--sp-8)' }}>보고서 기간에 집계된 이름이에요. 같은 이름은 한 번만 세요. 같은 곳이 다른 이름(약칭 등)으로 두 번 보이면 활동 실적에서 이름을 통일해 주세요.</div>
+            <Table>
+              <thead><tr><Th>유형</Th><Th>학교</Th><Th>기관</Th><Th>공동사업명</Th></tr></thead>
+              <tbody>{(Object.keys(OFFICE_TYPES) as OfficeType[]).map(k => (
+                <tr key={k}><Td>{OFFICE_TYPES[k]}</Td>{[rt[k].schools, rt[k].orgs, rt[k].projects].map((x, i) => <Td key={i} style={{ whiteSpace: 'normal' }}>{x.join(', ') || '-'}</Td>)}</tr>
+              ))}</tbody>
+            </Table>
+          </Modal>}
           {tab === 'sum' && <div style={box}>
-            <div data-tour="office-report"><OfficeMonthlyReport uid={uid} author={profile.name} list={list} settings={draft} dateRange={range} /></div>
-            <div data-tour="office-names" className="no-print"><SectionCard title="이름 확인 (위 보고서 기간에 집계된 학교·기관, 같은 이름은 한 번만 셈)">
-              <Table>
-                <thead><tr><Th>유형</Th><Th>학교</Th><Th>기관</Th><Th>공동사업명</Th></tr></thead>
-                <tbody>{(Object.keys(OFFICE_TYPES) as OfficeType[]).map(k => (
-                  <tr key={k}><Td>{OFFICE_TYPES[k]}</Td>{[rt[k].schools, rt[k].orgs, rt[k].projects].map((x, i) => <Td key={i} style={{ whiteSpace: 'normal' }}>{x.join(', ') || '-'}</Td>)}</tr>
-                ))}</tbody>
-              </Table>
-              <div style={{ fontSize: 'var(--fs-9)', color: 'var(--text-muted)', marginTop: 'var(--sp-8)' }}>같은 곳이 다른 이름(약칭 등)으로 두 번 보이면 활동 내역에서 이름을 통일해 주세요.</div>
-            </SectionCard></div>
+            <div className="no-print"><Tabs tabs={[['month', '월 실적표'], ['year', '연말 실적표']] as const} value={sumTab} onChange={k => { setSumTab(k); setPickerOpen(false); }} /></div>
+            <div data-tour="office-report"><OfficeMonthlyReport key={sumTab} uid={uid} author={profile.name} list={list} settings={draft} dateRange={repRange} yearly={sumTab === 'year'} /></div>
           </div>}
 
           {tab === 'man' && <div style={box}>

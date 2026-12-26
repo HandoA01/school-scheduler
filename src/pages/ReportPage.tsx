@@ -19,12 +19,14 @@ const currentYear  = now.getFullYear();
 const currentMonth = now.getMonth() + 1;
 
 // ─── 연도 드롭다운 (연말 보고서) ──────────────────────────
-const YearPicker: React.FC<{
+export const YearPicker: React.FC<{
   selectedYear: number;
   onChange: (y: number) => void;
   open: boolean;
   onToggle: () => void;
-}> = ({ selectedYear, onChange, open, onToggle }) => {
+  unit?: string;   // 교육청은 '년'(1.1.~12.31.)
+  latest?: number; // 목록 맨 위 연도
+}> = ({ selectedYear, onChange, open, onToggle, unit = '학년도', latest = currentSchoolYear() }) => {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -35,13 +37,13 @@ const YearPicker: React.FC<{
     return () => document.removeEventListener('mousedown', h);
   }, [open]);
 
-  const years = Array.from({ length: currentSchoolYear() - 2018 + 1 }, (_, i) => currentSchoolYear() - i);
+  const years = Array.from({ length: latest - 2018 + 1 }, (_, i) => latest - i);
 
   return (
     <div ref={ref} style={{ position: 'relative' }}>
       <button onClick={onToggle}
         style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '9px 16px', background: 'var(--primary)', color: 'var(--on-primary)', border: 'none', borderRadius: 'var(--r-10)', fontSize: 16, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}>
-        <span>날짜 선택: {selectedYear}학년도</span>
+        <span>날짜 선택: {selectedYear}{unit}</span>
         {open ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
       </button>
 
@@ -54,7 +56,7 @@ const YearPicker: React.FC<{
                 onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.background = 'var(--gray-100)'; }}
                 onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.background = 'transparent'; }}
               >
-                {y}학년도
+                {y}{unit}
                 {selectedYear === y && <Check size={15} color="var(--primary)" />}
               </div>
             ))}
