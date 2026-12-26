@@ -7,7 +7,6 @@ import CalendarPicker from '../components/ui/CalendarPicker';
 import RangePicker from '../components/ui/RangePicker';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
 import Modal from '../components/ui/Modal';
-import { Tabs } from '../components/ui/Tabs';
 import { YearPicker } from './ReportPage';
 import SchoolNamesInput from '../components/SchoolNamesInput';
 import { loadProvinceSchools } from '../lib/schoolFeed';
@@ -121,14 +120,9 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
   const row: React.CSSProperties = { display: 'flex', gap: 'var(--sp-12)', alignItems: 'center', flexWrap: 'wrap' };
 
   return (
-    <div className="print-bare" style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%', boxSizing: 'border-box' }}>
-          <div className="no-print"><PageTitle title={OFFICE_PAGES[page]} breadcrumb={['교육복지 실적관리', OFFICE_PAGES[page]]} actions={<>
-            {msg && <span style={{ fontSize: 'var(--fs-10)', fontWeight: 600, color: msg.bad ? 'var(--danger)' : 'var(--primary)' }}>{msg.text}</span>}
-            {tab === 'sum' && <span data-tour="office-names"><ActionButton onClick={() => setNamesOpen(true)}>이름 확인</ActionButton></span>}
-            {tab === 'sum' && (sumTab === 'month'
-              ? <RangePicker dateRange={range} onChange={setRange} open={pickerOpen} onToggle={() => setPickerOpen(p => !p)} />
-              : <YearPicker selectedYear={year} onChange={setYear} open={pickerOpen} onToggle={() => setPickerOpen(p => !p)} unit="년" latest={new Date().getFullYear()} />)}
-          </>} /></div>
+    <div className="print-bare" style={{ padding: tab === 'sum' ? 32 : '24px 28px' /* 집계 결과는 복지사 실적표(.home-page)와 같은 여백 */, background: 'var(--bg)', minHeight: '100%', boxSizing: 'border-box' }}>
+          {tab !== 'sum' && <div className="no-print"><PageTitle title={OFFICE_PAGES[page]} breadcrumb={['교육복지 실적관리', OFFICE_PAGES[page]]} actions={
+            msg && <span style={{ fontSize: 'var(--fs-10)', fontWeight: 600, color: msg.bad ? 'var(--danger)' : 'var(--primary)' }}>{msg.text}</span>} /></div>}
 
           {tab === 'act' && <div style={box}>
             <div data-tour="office-form"><SectionCard title={editing ? '활동 수정' : '활동 추가'} action={<div style={row}>
@@ -175,7 +169,9 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
             </SectionCard></div>
           </div>}
 
-          {namesOpen && <Modal title="이름 확인" onClose={() => setNamesOpen(false)} maxWidth={900} sizing="max" withinContent>
+          {namesOpen && <Modal title="이름 확인" onClose={() => setNamesOpen(false)} maxWidth={900} sizing="max" withinContent
+            headerActions={<ActionButton variant="secondary" onClick={() => setNamesOpen(false)}>닫기</ActionButton>}>
+            <div style={{ padding: '0 var(--sp-28) var(--sp-24)' }}>{/* Modal은 몸통 여백이 없어 여기서 준다 */}
             <div style={{ fontSize: 'var(--fs-9)', color: 'var(--text-muted)', marginBottom: 'var(--sp-8)' }}>보고서 기간에 집계된 이름이에요. 같은 이름은 한 번만 세요. 같은 곳이 다른 이름(약칭 등)으로 두 번 보이면 활동 실적에서 이름을 통일해 주세요.</div>
             <Table>
               <thead><tr><Th>유형</Th><Th>학교</Th><Th>기관</Th><Th>공동사업명</Th></tr></thead>
@@ -183,11 +179,29 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
                 <tr key={k}><Td>{OFFICE_TYPES[k]}</Td>{[rt[k].schools, rt[k].orgs, rt[k].projects].map((x, i) => <Td key={i} style={{ whiteSpace: 'normal' }}>{x.join(', ') || '-'}</Td>)}</tr>
               ))}</tbody>
             </Table>
+            </div>
           </Modal>}
-          {tab === 'sum' && <div style={box}>
-            <div className="no-print"><Tabs tabs={[['month', '월 실적표'], ['year', '연말 실적표']] as const} value={sumTab} onChange={k => { setSumTab(k); setPickerOpen(false); }} /></div>
-            <div data-tour="office-report"><OfficeMonthlyReport key={sumTab} uid={uid} author={profile.name} list={list} settings={draft} dateRange={repRange} yearly={sumTab === 'year'} /></div>
-          </div>}
+          {/* 복지사 통계·조회 > 실적표(ReportPage)와 같은 틀: 밑줄 탭 + 오른쪽 날짜 선택, 흰 상자 안에 보고서 */}
+          {tab === 'sum' && <>
+            <div className="no-print" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid var(--border)', paddingBottom: 4, marginBottom: 'var(--sp-16)' }}>
+              <div className="home-tabs">
+                {([['month', '월 실적표'], ['year', '연말 실적표']] as const).map(([k, label]) => (
+                  <button key={k} className={`home-tab-btn ${sumTab === k ? 'active' : ''}`} onClick={() => { setSumTab(k); setPickerOpen(false); }}>
+                    <span className="tab-label">{label}</span>
+                  </button>
+                ))}
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-8)' }}>
+                <span data-tour="office-names"><ActionButton onClick={() => setNamesOpen(true)}>이름 확인</ActionButton></span>
+                {sumTab === 'month'
+                  ? <RangePicker dateRange={range} onChange={setRange} open={pickerOpen} onToggle={() => setPickerOpen(p => !p)} />
+                  : <YearPicker selectedYear={year} onChange={setYear} open={pickerOpen} onToggle={() => setPickerOpen(p => !p)} unit="년" latest={new Date().getFullYear()} />}
+              </div>
+            </div>
+            <div data-tour="office-report" className="calendar-card" style={{ padding: '28px 32px' }}>
+              <OfficeMonthlyReport key={sumTab} uid={uid} author={profile.name} list={list} settings={draft} dateRange={repRange} yearly={sumTab === 'year'} />
+            </div>
+          </>}
 
           {tab === 'man' && <div style={box}>
             <div data-tour="office-manual"><SectionCard title="기관명 · 사업 운영학교(단위: 교)" action={
