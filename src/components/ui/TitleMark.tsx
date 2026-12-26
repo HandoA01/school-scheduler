@@ -5,6 +5,7 @@ import {
   List, User, FolderPlus, PenLine, type LucideIcon,
 } from 'lucide-react';
 import { useTheme } from '../../store/themeStore';
+import type { Cat } from './StatTile';
 
 const bar = <span style={{ display: 'inline-block', width: 4, height: 18, background: 'var(--primary)', borderRadius: 'var(--r-2)', flexShrink: 0 }} />;
 
@@ -44,9 +45,10 @@ const textOf = (node: React.ReactNode) =>
 
 const iconFor = (title: string) => (ICON_RULES.find(([re]) => re.test(title))?.[1] ?? FileText);
 
-const IconBox: React.FC<{ Icon: LucideIcon }> = ({ Icon }) => (
-  <span style={{ display: 'grid', placeItems: 'center', width: 28, height: 28, borderRadius: 'var(--r-8)', background: 'var(--primary-tint)', flexShrink: 0 }}>
-    <Icon size={17} color="var(--primary)" />
+// tint: 영역 색(예: 교육청 화면에서 보고서 ①②③과 같은 색). 없으면 기본 파랑
+const IconBox: React.FC<{ Icon: LucideIcon; tint?: Cat }> = ({ Icon, tint }) => (
+  <span style={{ display: 'grid', placeItems: 'center', width: 28, height: 28, borderRadius: 'var(--r-8)', background: tint ? `var(--cat-${tint}-bg)` : 'var(--primary-tint)', flexShrink: 0 }}>
+    <Icon size={17} color={tint ? `var(--cat-${tint}-fg)` : 'var(--primary)'} />
   </span>
 );
 // 창(Modal) 제목 앞에 쓰는 아이콘: 제목 낱말로 고른다 (컬러 디자인 전용)
@@ -55,13 +57,13 @@ export const TitleIcon: React.FC<{ title: React.ReactNode }> = ({ title }) => <I
 // 제목 앞 표시 + 제목. 기본 디자인은 파란 세로바(너비 4 · 높이 18 · 모서리 2), 컬러 디자인은 제목에 맞는 아이콘.
 // 제목 글자는 13px 굵게 (docs/05-design-system.md). 감싸는 쪽은 flex + gap 8로 둔다.
 // plain: 출력용 보고서처럼 디자인과 관계없이 늘 세로바를 쓸 곳.
-export const TitleBar: React.FC<{ children?: React.ReactNode; plain?: boolean }> = ({ children, plain }) => {
+export const TitleBar: React.FC<{ children?: React.ReactNode; plain?: boolean; tint?: Cat }> = ({ children, plain, tint }) => {
   const theme = useTheme(s => s.theme);
   if (children == null) return bar;
   const Icon = theme === 'bright' && !plain ? iconFor(textOf(children)) : null;
   return (
     <>
-      {Icon ? <IconBox Icon={Icon} /> : bar}
+      {Icon ? <IconBox Icon={Icon} tint={tint} /> : bar}
       <span style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: 'var(--text)', whiteSpace: 'nowrap' }}>{children}</span>
     </>
   );
