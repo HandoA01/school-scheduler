@@ -211,7 +211,7 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
               </div>
             </div>
             <div data-tour="office-report" className="calendar-card" style={{ padding: '28px 32px' }}>
-              <OfficeMonthlyReport key={sumTab} uid={uid} author={profile.name} list={list} settings={draft} dateRange={repRange} yearly={sumTab === 'year'}
+              <OfficeMonthlyReport key={sumTab} uid={uid} author={profile.name} list={list} settings={draft} dateRange={repRange} yearly={sumTab === 'year'} onSettings={setD}
                 excelButton={<span data-tour="office-export"><ActionButton onClick={exportExcel}>📊 엑셀 실적보고서</ActionButton></span>} />
             </div>
           </>}
@@ -250,12 +250,6 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
                 {([['joint', '공동사업'], ['meeting', '각종 회의'], ['workshop', '연수·워크숍']] as const).map(([k, label]) => (
                   <div key={k} style={{ flex: 1, minWidth: 220 }}><FieldRow label={label} labelWidth={70}>{input(draft.notes[k], v => setD({ notes: { ...draft.notes, [k]: v } }))}</FieldRow></div>
                 ))}
-              </div>
-            </SectionCard>
-            <SectionCard title="주요 성과 · 건의사항 (개조식, 한 줄에 한 항목)">
-              <div style={box}>
-                <FieldRow label="주요 성과"><textarea rows={3} value={draft.achievements} onChange={e => setD({ achievements: e.target.value })} style={{ ...fieldInput, resize: 'vertical' }} /></FieldRow>
-                <FieldRow label="건의사항"><textarea rows={3} value={draft.suggestions} onChange={e => setD({ suggestions: e.target.value })} style={{ ...fieldInput, resize: 'vertical' }} /></FieldRow>
               </div>
             </SectionCard>
           </div>}

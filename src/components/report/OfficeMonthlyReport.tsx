@@ -17,13 +17,16 @@ const pad = (v: number) => String(v).padStart(2, '0');
 const split = (v: string) => v.split(/[,\n]/).map(t => t.trim().replace(/^[-·○•]\s*/, '')).filter(Boolean);
 
 // 학교 월 실적표와 같은 틀: 기간은 화면 위 '날짜 선택', 직접 적는 칸(주요 성과·건의사항)만 입력칸이 있고 나머지는 자동 계산
-const OfficeMonthlyReport: React.FC<{ uid: string; author: string; list: OfficeActivity[]; settings: OfficeSettings; dateRange: DateRange; yearly?: boolean; excelButton?: React.ReactNode }> = ({ uid, author, list, settings, dateRange: r, yearly, excelButton }) => {
+const OfficeMonthlyReport: React.FC<{ uid: string; author: string; list: OfficeActivity[]; settings: OfficeSettings; dateRange: DateRange; yearly?: boolean; excelButton?: React.ReactNode; onSettings?: (p: Partial<OfficeSettings>) => void }> = ({ uid, author, list, settings, dateRange: r, yearly, excelButton, onSettings }) => {
   const first = `${r.startYear}.${pad(r.startMonth)}.${pad(r.startDay)}`, last = `${r.endYear}.${pad(r.endMonth)}.${pad(r.endDay)}`;
   const month = yearly ? String(r.startYear) : `${r.startYear}-${pad(r.startMonth)}`; // 주요 성과·건의사항은 시작 달(연말은 그 해) 것으로 저장
   const [notes, setNotes] = useState<OfficeMonthNote[]>([]);
   useEffect(() => { readData<OfficeMonthNote>(MONTH_FILE).then(all => setNotes(all.filter(x => x.userId === uid))); }, [uid]);
-  const note = notes.find(x => x.month === month) ?? { id: `${uid}-${month}`, userId: uid, month, author: '', good: '', ask: '' };
+  const found = notes.find(x => x.month === month) ?? { id: `${uid}-${month}`, userId: uid, month, author: '', good: '', ask: '' };
+  // 연말 주요 성과·건의사항은 엑셀 양식(직접 입력 항목)과 같은 값이라 설정에 저장한다
+  const note = yearly ? { ...found, good: settings.achievements, ask: settings.suggestions } : found;
   const save = (k: 'good' | 'ask', text: string) => {
+    if (yearly) { onSettings?.(k === 'good' ? { achievements: text } : { suggestions: text }); return; }
     const all = [...notes.filter(x => x.month !== month), { ...note, author, [k]: text }];
     setNotes(all);
     writeMine(MONTH_FILE, uid, all);
@@ -118,13 +121,20 @@ const Sheet: React.FC<{ ms: ReturnType<typeof monthSummary>; settings: OfficeSet
       <Section no={2} title="학교 지원 실적" slogan="현장의 목소리에 귀 기울입니다." t={green}>
         <div style={row}>
           <Card style={{ width: '50%', padding: 0 }}>
-            {tbl(cut(['구분', '실적', '누계']), ([
-              ...SCHOOL_TYPES.flatMap(([t, label]) => [
-                [`${label} 횟수`, `${now[t].count}회`, `${acc[t].count}회`],
-                [`${label} 참여학교`, `${now[t].schools.length}교`, `${acc[t].schools.length}교`],
-              ]),
-              ['사례회의 참여기관', `${now.case.orgs.length}곳`, `${acc.case.orgs.length}곳`],
-            ] as string[][]).map(cut), green)}
+            {/* ③처럼 구분(컨설팅·담당자 연수·사례회의)을 한 칸으로 묶는다 */}
+            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <thead><tr>{cut(['구분', '항목', '실적', '누계']).map(h => <th key={h} style={head(green)}>{h}</th>)}</tr></thead>
+              <tbody>{SCHOOL_TYPES.flatMap(([t, label]) => {
+                const rows = ([
+                  ['횟수', `${now[t].count}회`, `${acc[t].count}회`],
+                  ['참여학교', `${now[t].schools.length}교`, `${acc[t].schools.length}교`],
+                  ...(t === 'case' ? [['참여기관', `${now.case.orgs.length}곳`, `${acc.case.orgs.length}곳`]] : []),
+                ] as string[][]).map(cut);
+                return rows.map((r, i) => (
+                  <tr key={t + i}>{i === 0 && <td rowSpan={rows.length} style={cell}>{label}</td>}{r.map((c, j) => <td key={j} style={cell}>{c}</td>)}</tr>
+                ));
+              })}</tbody>
+            </table>
           </Card>
           <Card style={{ flex: 1 }}>
             {title(yearly ? '올해 지원 학교' : '이번 달 지원 학교', green.main)}
