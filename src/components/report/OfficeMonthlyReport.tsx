@@ -77,6 +77,7 @@ const Sheet: React.FC<{ ms: ReturnType<typeof monthSummary>; settings: OfficeSet
   const schoolActs = acts.filter(a => SCHOOL_TYPES.some(([t]) => t === a.type));
   const netActs = acts.filter(a => NET_TYPES.some(([t]) => t === a.type));
   const thisMonthSchools = uniqueNames(schoolActs.flatMap(a => a.schools), true); // 가나초·가나초등학교는 한 번만
+  const netNote = (t: OfficeType) => (s.notes as Record<string, string>)[t]?.trim();
   const split_: React.CSSProperties = { borderRight: `1px solid ${LINE}` }; // 구분 | 항목 사이 세로선
   const tbl = (headCols: string[], rows: React.ReactNode[][], t: typeof blue) => (
     <table style={{ width: '100%', borderCollapse: 'collapse' }}>
@@ -164,6 +165,11 @@ const Sheet: React.FC<{ ms: ReturnType<typeof monthSummary>; settings: OfficeSet
           <Card style={{ flex: 1 }}>
             {title('사업·회의·연수명', purple.main)}
             {list(netActs.map(a => <>{actLine(a)}{a.orgs.length ? <span style={{ color: MUTED }}> · {a.orgs.join(', ')}</span> : null}</>))}
+            {/* 직접 입력의 네트워크 비고(엑셀 D16·H16·L16과 같은 값). 적은 것만 */}
+            {NET_TYPES.some(([t]) => netNote(t)) && <div style={{ marginTop: 8 }}>
+              {title('비고', purple.main)}
+              {list(NET_TYPES.filter(([t]) => netNote(t)).map(([t, label]) => <><span style={{ color: MUTED }}>{label}</span> {netNote(t)}</>))}
+            </div>}
           </Card>
         </div>
       </Section>
