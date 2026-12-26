@@ -81,7 +81,8 @@ export default function HomeVisitBright({ openRecordId, onOpened }: Props) {
   // 학생별 몇 번째 방문인지 (날짜순)
   const rounds = useMemo(() => {
     const groups: Record<string, HomeVisitRecord[]> = {};
-    records.forEach(r => (groups[`${r.studentName}|${r.grade}|${r.classNum}`] ??= []).push(r));
+    // 이름 없는 기록은 누구 방문인지 몰라 회차를 세지 않는다
+    records.forEach(r => { if (r.studentName) (groups[`${r.studentName}|${r.grade}|${r.classNum}`] ??= []).push(r); });
     const map: Record<string, number> = {};
     Object.values(groups).forEach(list => [...list].sort((a, b) => a.date.localeCompare(b.date)).forEach((r, i) => { map[r.id] = i + 1; }));
     return map;
@@ -146,7 +147,7 @@ export default function HomeVisitBright({ openRecordId, onOpened }: Props) {
                   <Tr key={r.id} selected={selected?.id === r.id} active={cursorId === r.id} onClick={() => setSelectedId(r.id)}>
                     <Td>{fmtDate(r.date)}</Td>
                     <Td>{timeOf(r) || '-'}</Td>
-                    <Td><b>{r.studentName || '-'}</b>{r.grade && <span style={{ marginLeft: 5, fontSize: 'var(--fs-9)', color: 'var(--text-muted)' }}>{[r.grade, r.classNum, r.number].filter(Boolean).join('-')}</span>}</Td>
+                    <Td><b>{r.studentName || (r.grade ? '' : '-')}</b>{r.grade && <span style={{ marginLeft: 5, fontSize: 'var(--fs-9)', color: 'var(--text-muted)' }}>{[r.grade, r.classNum, r.number].filter(Boolean).join('-')}</span>}</Td>
                     <Td><Pill tint={TYPE_TINT[r.visitType] ?? { tone: 'neutral' }}>{r.visitType}</Pill></Td>
                     <Td>{targetsOf(r) || '-'}</Td>
                     <Td>{placeOf(r) || '-'}</Td>
@@ -160,7 +161,7 @@ export default function HomeVisitBright({ openRecordId, onOpened }: Props) {
           </>}
           detail={selected ? <>
             <DetailHero icon={<Home {...heroIcon} />}
-              title={`${selected.studentName || '가정방문'} 가정방문${rounds[selected.id] ? ` · ${rounds[selected.id]}회차` : ''}`}
+              title={`${selected.studentName || (selected.grade ? `${selected.grade}-${selected.classNum}`.replace(/-$/, '') : '이름 없는')} 가정방문${rounds[selected.id] ? ` · ${rounds[selected.id]}회차` : ''}`}
               date={fmtDate(selected.date)}
               badges={<>
                 <Pill big tint={TYPE_TINT[selected.visitType] ?? { tone: 'neutral' }}>{selected.visitType}</Pill>

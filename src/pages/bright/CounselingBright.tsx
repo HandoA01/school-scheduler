@@ -117,7 +117,7 @@ export default function CounselingBright() {
                   <Tr key={r.id} selected={selected?.id === r.id} active={cursorId === r.id} onClick={() => setSelectedId(r.id)}>
                     <Td>{fmtDate(r.date)}</Td>
                     <Td>{timeOf(r) || '-'}</Td>
-                    <Td><b>{r.studentName || '-'}</b>{r.grade && <span style={{ marginLeft: 5, fontSize: 'var(--fs-9)', color: 'var(--text-muted)' }}>{[r.grade, r.classNum, r.number].filter(Boolean).join('-')}</span>}</Td>
+                    <Td><b>{r.studentName || (r.grade ? '' : '-')}</b>{r.grade && <span style={{ marginLeft: 5, fontSize: 'var(--fs-9)', color: 'var(--text-muted)' }}>{[r.grade, r.classNum, r.number].filter(Boolean).join('-')}</span>}</Td>
                     <Td><span style={{ display: 'inline-flex', gap: 3 }}>{r.relations.map(x => <Pill key={x} tint={REL_TINT[x] ?? { tone: 'neutral' }}>{x}</Pill>)}</span></Td>
                     <Td>{r.method || '-'}</Td>
                     <Td>{r.counselingType ? <Pill tint={TYPE_TINT(r.counselingType)}>{typeLabel(r)}</Pill> : '-'}</Td>
@@ -131,7 +131,7 @@ export default function CounselingBright() {
           </>}
           detail={selected ? <>
             <DetailHero icon={<FileText {...heroIcon} />}
-              title={`${selected.studentName || '상담'} 상담`}
+              title={`${selected.studentName || [selected.grade && `${selected.grade}-${selected.classNum}`.replace(/-$/, ''), selected.relations[0]].filter(Boolean).join(' ') || '이름 없는'} 상담`}
               date={fmtDate(selected.date)}
               badges={<>
                 {sessions[selected.id] && <Pill big tint={{ tone: 'neutral' }}>{sessions[selected.id]}회기</Pill>}
@@ -154,7 +154,7 @@ export default function CounselingBright() {
             {selected.note && <Section title="비고"><BodyText>{selected.note}</BodyText></Section>}
             <Section title="상담 흐름" icon={<TrendingUp size={14} />}>
               <CounselingFlow sessions={sessions} currentId={selected.id} onPick={r => setSelectedId(r.id)}
-                records={records.filter(r => r.studentName === selected.studentName && r.grade === selected.grade && r.classNum === selected.classNum)} />
+                records={selected.studentName ? records.filter(r => r.studentName === selected.studentName && r.grade === selected.grade && r.classNum === selected.classNum) : [selected]} />
             </Section>
           </> : <EmptyDetail text="상담 기록을 고르면 내용이 여기에 보여요." />}
         />
