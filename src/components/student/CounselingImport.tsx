@@ -17,7 +17,8 @@ const VISIT_OPTIONS: { value: VisitChoice; label: string }[] = [
 const who = (r: ParsedCounselRow) => [[r.counsel.grade, r.counsel.classNum].filter(Boolean).join('-'), r.counsel.studentName].filter(Boolean).join(' ');
 
 // 상담일지 엑셀 불러오기: 버튼 → 파일 고르기 → 미리보기(가정방문 줄은 방문유형 고르기) → 가져오기
-const CounselingImport: React.FC<{ students: Student[]; onSaved: () => void }> = ({ students, onSaved }) => {
+// 상담일지 화면과 학생현황 및 조회 화면(학생 불러오기 옆)에 같이 둔다
+const CounselingImport: React.FC<{ students: Student[]; onSaved: () => void; label?: string; variant?: 'primary' | 'secondary' }> = ({ students, onSaved, label = '엑셀 불러오기', variant = 'secondary' }) => {
   const fileRef = useRef<HTMLInputElement>(null);
   const [rows, setRows] = useState<ParsedCounselRow[] | null>(null);
   const [warnings, setWarnings] = useState<string[]>([]);
@@ -72,7 +73,7 @@ const CounselingImport: React.FC<{ students: Student[]; onSaved: () => void }> =
 
   return (
     <>
-      <ActionButton variant="secondary" onClick={() => fileRef.current?.click()}>엑셀 불러오기</ActionButton>
+      <ActionButton variant={variant} onClick={() => fileRef.current?.click()}>{label}</ActionButton>
       <input ref={fileRef} type="file" accept=".xlsx,.xls,.cell" style={{ display: 'none' }} onChange={onFile} />
 
       {rows && (
