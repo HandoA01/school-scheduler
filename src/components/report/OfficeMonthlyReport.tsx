@@ -13,6 +13,8 @@ const SUPPORT_LABEL = ['지역교육복지협의회', '실무지원팀', '연구
 const SCHOOL_TYPES: [OfficeType, string][] = [['consult', '컨설팅'], ['training', '담당자 연수'], ['case', '사례회의']];
 const NET_TYPES: [OfficeType, string, string][] = [['joint', '공동사업', '건'], ['meeting', '각종 회의', '회'], ['workshop', '연수·워크숍', '회']];
 
+// 운영학교 도넛: 사업 파랑 · 연계 하늘 · 희망교실 분홍 (견본 색)
+const SKY = 'var(--cat-council-chart)', PINK = 'var(--cat-homevisit-chart)';
 const pad = (v: number) => String(v).padStart(2, '0');
 const split = (v: string) => v.split(/[,\n]/).map(t => t.trim().replace(/^[-·○•]\s*/, '')).filter(Boolean);
 
@@ -103,9 +105,9 @@ const Sheet: React.FC<{ ms: ReturnType<typeof monthSummary>; settings: OfficeSet
         <div style={row}>
           <Card style={{ width: '32%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
             {title('운영학교(교)', INK)}
-            <Donut parts={[[n(s.schoolsBiz), blue.main], [n(s.schoolsLinked), THEMES.green.main], [n(s.schoolsHope), THEMES.orange.main]]} total={runSchools} track={blue.line} size={76}>{runSchools}</Donut>
+            <Donut parts={[[n(s.schoolsBiz), blue.main], [n(s.schoolsLinked), SKY], [n(s.schoolsHope), PINK]]} total={runSchools} track={blue.line} size={76}>{runSchools}</Donut>
             <div style={{ fontSize: 10, color: MUTED }}>
-              <span style={{ color: blue.main }}>●</span> 사업 {n(s.schoolsBiz)} · <span style={{ color: THEMES.green.main }}>●</span> 연계 {n(s.schoolsLinked)} · <span style={{ color: THEMES.orange.main }}>●</span> 희망교실 {n(s.schoolsHope)}
+              <span style={{ color: blue.main }}>●</span> 사업 {n(s.schoolsBiz)} · <span style={{ color: SKY }}>●</span> 연계 {n(s.schoolsLinked)} · <span style={{ color: PINK }}>●</span> 희망교실 {n(s.schoolsHope)}
             </div>
           </Card>
           <Card style={{ flex: 1 }}>
