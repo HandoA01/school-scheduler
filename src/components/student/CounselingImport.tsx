@@ -104,7 +104,7 @@ const CounselingImport: React.FC<{ students: Student[]; onSaved: () => void }> =
               <tbody>{all.filter(r => !r.isVisit).map(r => (
                 <tr key={r.rowNo} style={{ opacity: r.duplicate ? 0.45 : 1 }}>
                   <td style={tdS}>{r.rowNo}</td><td style={{ ...tdS, whiteSpace: 'nowrap' }}>{r.counsel.date}</td><td style={{ ...tdS, whiteSpace: 'nowrap' }}>{who(r) || '-'}</td>
-                  <td style={tdS}>{[r.counsel.relations[0], r.counsel.targetDetail].filter(Boolean).join(' · ')}</td><td style={tdS}>{r.counsel.method}</td>
+                  <td style={{ ...tdS, whiteSpace: 'nowrap' }}>{[r.counsel.relations[0], r.counsel.targetDetail].filter(Boolean).join(' · ')}</td><td style={{ ...tdS, whiteSpace: 'nowrap' }}>{r.counsel.method}</td>
                   <td style={{ ...tdS, textAlign: 'left' }}>{r.counsel.content}</td><td style={{ ...tdS, whiteSpace: 'nowrap' }}>{r.duplicate ? '이미 있음' : '추가'}</td>
                 </tr>
               ))}</tbody>
