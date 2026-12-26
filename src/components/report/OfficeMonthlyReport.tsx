@@ -17,7 +17,7 @@ const pad = (v: number) => String(v).padStart(2, '0');
 const split = (v: string) => v.split(/[,\n]/).map(t => t.trim().replace(/^[-·○•]\s*/, '')).filter(Boolean);
 
 // 학교 월 실적표와 같은 틀: 기간은 화면 위 '날짜 선택', 직접 적는 칸(주요 성과·건의사항)만 입력칸이 있고 나머지는 자동 계산
-const OfficeMonthlyReport: React.FC<{ uid: string; author: string; list: OfficeActivity[]; settings: OfficeSettings; dateRange: DateRange; yearly?: boolean }> = ({ uid, author, list, settings, dateRange: r, yearly }) => {
+const OfficeMonthlyReport: React.FC<{ uid: string; author: string; list: OfficeActivity[]; settings: OfficeSettings; dateRange: DateRange; yearly?: boolean; excelButton?: React.ReactNode }> = ({ uid, author, list, settings, dateRange: r, yearly, excelButton }) => {
   const first = `${r.startYear}.${pad(r.startMonth)}.${pad(r.startDay)}`, last = `${r.endYear}.${pad(r.endMonth)}.${pad(r.endDay)}`;
   const month = yearly ? String(r.startYear) : `${r.startYear}-${pad(r.startMonth)}`; // 주요 성과·건의사항은 시작 달(연말은 그 해) 것으로 저장
   const [notes, setNotes] = useState<OfficeMonthNote[]>([]);
@@ -48,7 +48,7 @@ const OfficeMonthlyReport: React.FC<{ uid: string; author: string; list: OfficeA
   );
   return (
     <div ref={wrapRef} style={{ position: 'relative', maxWidth: 1100, margin: '0 auto' }}>
-      <PdfSaveButton fileName={`${String(r.startYear).slice(2)}년_${yearly ? '' : `${r.startMonth}월_`}실적보고서_${settings.orgName || '교육지원청'}`} />
+      <PdfSaveButton fileName={`${String(r.startYear).slice(2)}년_${yearly ? '' : `${r.startMonth}월_`}실적보고서_${settings.orgName || '교육지원청'}`} before={excelButton} />
       <style>{'@page { size: A4 portrait; margin: 0; }'}</style>
       <div className="screen-only" style={{ padding: '44px 0 24px' }}>{sheet({ zoom, margin: '0 auto', border: '1px solid var(--border)' })}</div>
       <div className="print-only a4-sheet">{sheet()}</div>

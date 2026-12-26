@@ -115,7 +115,7 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
   // 공식 엑셀 양식(선생님 프로그램과 같음)에 보고 기간 집계·직접 입력 항목을 채워 내려받는다
   const exportExcel = async () => {
     try {
-      const { blob, fileName } = await buildOfficeExcel(list, draft);
+      const { blob, fileName } = await buildOfficeExcel(list, draft, sumTab === 'year' ? `${year}년` : `${range.startYear}년 ${range.startMonth}월`);
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob); a.download = fileName; a.click();
       window.setTimeout(() => URL.revokeObjectURL(a.href), 1000);
@@ -204,14 +204,14 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-8)' }}>
                 <span data-tour="office-names"><ActionButton onClick={() => setNamesOpen(true)}>이름 확인</ActionButton></span>
-                <span data-tour="office-export"><ActionButton onClick={exportExcel}>엑셀 실적보고서</ActionButton></span>
                 {sumTab === 'month'
                   ? <RangePicker dateRange={range} onChange={setRange} open={pickerOpen} onToggle={() => setPickerOpen(p => !p)} />
                   : <YearPicker selectedYear={year} onChange={setYear} open={pickerOpen} onToggle={() => setPickerOpen(p => !p)} unit="년" latest={new Date().getFullYear()} />}
               </div>
             </div>
             <div data-tour="office-report" className="calendar-card" style={{ padding: '28px 32px' }}>
-              <OfficeMonthlyReport key={sumTab} uid={uid} author={profile.name} list={list} settings={draft} dateRange={repRange} yearly={sumTab === 'year'} />
+              <OfficeMonthlyReport key={sumTab} uid={uid} author={profile.name} list={list} settings={draft} dateRange={repRange} yearly={sumTab === 'year'}
+                excelButton={<span data-tour="office-export"><ActionButton onClick={exportExcel}>📊 엑셀 실적보고서</ActionButton></span>} />
             </div>
           </>}
 

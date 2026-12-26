@@ -53,7 +53,7 @@ export const PrintA4Style: React.FC = () => (
   `}</style>
 );
 
-export const PdfSaveButton: React.FC<{ fileName?: string }> = ({ fileName }) => {
+export const PdfSaveButton: React.FC<{ fileName?: string; before?: React.ReactNode }> = ({ fileName, before }) => {
   const [alertMsg, setAlertMsg] = useState<string | null>(null);
 
   const handleSavePDF = async () => {
@@ -77,6 +77,7 @@ export const PdfSaveButton: React.FC<{ fileName?: string }> = ({ fileName }) => 
 
   return (
     <div className="no-print" style={{ position: 'absolute', top: 0, right: 0, display: 'flex', gap: 6 }}>
+      {before}
       <ActionButton onClick={handlePreview}>🔍 PDF 미리보기</ActionButton>
       <ActionButton variant="primary" onClick={handleSavePDF}>📄 PDF로 저장</ActionButton>
       <ConfirmDialog open={alertMsg !== null} title="PDF 저장" hideCancel confirmVariant="primary"

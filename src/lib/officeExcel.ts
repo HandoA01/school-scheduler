@@ -64,7 +64,8 @@ export function excelCells(list: OfficeActivity[], s: OfficeSettings, period: { 
   return cells;
 }
 
-export async function buildOfficeExcel(list: OfficeActivity[], s: OfficeSettings): Promise<{ blob: Blob; fileName: string }> {
+// label: 파일 이름 앞부분(예: '2026년 12월', 연말은 '2026년')
+export async function buildOfficeExcel(list: OfficeActivity[], s: OfficeSettings, label: string): Promise<{ blob: Blob; fileName: string }> {
   const period = resolvePeriod(s.start, s.end);
   const zip = await JSZip.loadAsync(await (await fetch(templateUrl)).arrayBuffer());
   const read = (p: string) => zip.file(p)!.async('string');
@@ -106,6 +107,6 @@ export async function buildOfficeExcel(list: OfficeActivity[], s: OfficeSettings
 
   zip.file('xl/worksheets/sheet1.xml', xml).file('xl/styles.xml', styles).file('xl/sharedStrings.xml', shared).file('xl/workbook.xml', wb);
   const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-  const fileName = `${period.start.slice(0, 4)}년 교육복지우선지원사업 실적보고서(${(s.orgName || '교육지원청').replace(/[\\/:*?"<>|]/g, '_')}).xlsx`;
+  const fileName = `${label} 교육복지우선지원사업 실적보고서(${(s.orgName || '교육지원청').replace(/[\\/:*?"<>|]/g, '_')}).xlsx`;
   return { blob, fileName };
 }
