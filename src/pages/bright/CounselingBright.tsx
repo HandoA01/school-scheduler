@@ -10,7 +10,6 @@ import ActionButton from '../../components/ui/ActionButton';
 import Select from '../../components/ui/Select';
 import { Table, Th, Td, Tr, EmptyRow, Pager } from '../../components/ui/Table';
 import AddCounselingModal from '../../components/student/AddCounselingModal';
-import CounselingImport from '../../components/student/CounselingImport';
 import CounselingFlow, { sessionMap } from '../../components/student/CounselingFlow';
 import {
   StatTable, StatFilterRow, FilterBar, FilterBreak, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, Section, Rows, BodyText, Muted,
@@ -88,7 +87,7 @@ export default function CounselingBright() {
     <div>
       <div style={{ padding: '24px 28px' }}>
         <PageTitle title="상담일지" breadcrumb={['학생관리', '상담일지']}
-          actions={<><CounselingImport students={students} onSaved={load} /><span data-tour="counsel-add" style={{ display: 'inline-flex' }}><ActionButton variant="primary" onClick={() => setModal({})}><Plus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />상담 등록</ActionButton></span></>} />
+          actions={<><span data-tour="counsel-add" style={{ display: 'inline-flex' }}><ActionButton variant="primary" onClick={() => setModal({})}><Plus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />상담 등록</ActionButton></span></>} />
 
         <StatFilterRow stats={<StatTable items={[
             { label: '총 상담', value: `${filtered.length}건`, tint: { cat: 'counsel' } },

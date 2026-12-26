@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import CounselingImport from '../../components/student/CounselingImport';
 import StatTile, { type Cat } from '../../components/ui/StatTile';
 import { Search, Pencil, UserPlus, UserCircle2, Users, ClipboardList, CalendarCheck, Link2, Home, Award, PieChart, StickyNote, User, Phone } from 'lucide-react';
 import type { CounselingRecord, HomeVisitRecord, CaseConferenceRecord } from '../../types';
@@ -215,7 +214,6 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
         <input ref={importFileRef} type="file" style={{ display: 'none' }} onChange={studentImport.onFileChange} />
         <ActionButton variant="secondary" onClick={exportExcel}>엑셀 저장</ActionButton>
         <span data-tour="student-import" style={{ display: 'inline-flex' }}><ActionButton variant="secondary" onClick={() => importFileRef.current?.click()}>학생 불러오기</ActionButton></span>
-        <CounselingImport students={students} onSaved={load} />
         <span data-tour="student-add" style={{ display: 'inline-flex' }}><ActionButton variant="primary" onClick={() => setDetailId(null)}><UserPlus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />학생 추가</ActionButton></span>
       </>} />
 

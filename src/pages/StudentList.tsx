@@ -1,5 +1,4 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import CounselingImport from '../components/student/CounselingImport';
 import { TitleBar } from '../components/ui/TitleMark';
 import { Users, ChevronDown, ChevronUp } from 'lucide-react';
 import * as XLSX from 'xlsx';
@@ -344,7 +343,6 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit, school = '' }) =>
         <ActionButton variant="secondary" onClick={handlePrint}>프린터</ActionButton>
         <ActionButton variant="primary" onClick={exportExcel}>엑셀저장</ActionButton>
         <span data-tour="student-import" style={{ display: 'inline-flex' }}><ActionButton variant="primary" onClick={() => importFileRef.current?.click()}>학생 불러오기</ActionButton></span>
-        <CounselingImport students={students} onSaved={loadStudents} variant="primary" />
       </>} />
 
       {/* 1. 학생현황 */}

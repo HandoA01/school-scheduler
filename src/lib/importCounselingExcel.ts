@@ -19,9 +19,9 @@ export interface ParsedCounselRow {
   companion: string;
 }
 
-const norm = (v: unknown) => String(v ?? '').replace(/\s/g, '');
-const cell = (v: unknown) => String(v ?? '').trim();
-const zeroBlank = (v: unknown) => { const s = cell(v); return s === '0' ? '' : s; };
+export const norm = (v: unknown) => String(v ?? '').replace(/\s/g, '');
+export const cell = (v: unknown) => String(v ?? '').trim();
+export const zeroBlank = (v: unknown) => { const s = cell(v); return s === '0' ? '' : s; };
 
 // 엑셀 날짜(숫자) 또는 2024.03.28 / 2024-3-28 같은 글자 → YYYY-MM-DD
 export function toYmd(v: unknown): string {
@@ -55,14 +55,14 @@ const personKey = (r: { grade: string; classNum: string; studentName: string }) 
 // 그 기록의 학년·반에 이 이름의 학생이 있었는지: 학생마다 학년별로 적어 둔 반(gradeData)과 지금 학년·반으로 본다.
 // 한 학생은 한 학년을 보통 한 해만 다니므로, 학년·반이 맞으면 그 해 명단에 있던 학생으로 본다 (졸업생도 학년별 반 기록으로 찾는다)
 type RosterStudent = Student & { gradeData?: Record<number, { class: number | null; number: number | null }> };
-export function findInRoster(students: Student[], name: string, grade: string, classNum: string): { num: string; enrolled: boolean } | undefined {
+export function findInRoster(students: Student[], name: string, grade: string, classNum: string): { id: string; num: string; enrolled: boolean } | undefined {
   for (const st of students as RosterStudent[]) {
     if (st.name !== name || !grade) continue;
     const gd = st.gradeData?.[Number(grade)];
     const cls = gd?.class != null ? String(gd.class) : String(st.grade) === grade ? String(st.cls) : null;
     if (cls === null || (classNum && cls !== classNum)) continue;
     const num = gd?.number != null ? String(gd.number) : String(st.grade) === grade ? String(st.num ?? '') : '';
-    return { num, enrolled: st.enrolled !== false };
+    return { id: st.id, num, enrolled: st.enrolled !== false };
   }
   return undefined;
 }
