@@ -66,7 +66,7 @@ export const Pager: React.FC<{ page: number; pageCount: number; onChange: (p: nu
     box.addEventListener('wheel', onWheel, { passive: false });
     return () => box.removeEventListener('wheel', onWheel);
   }, [page]);
-  if (pageCount <= 1) return null;
+  if (pageCount <= 1) return <div ref={ref} />; // 한 쪽뿐이어도 휠은 붙어 있어야 해서 빈 자리를 둔다
   const start = Math.floor((page - 1) / 10) * 10 + 1;
   const end = Math.min(start + 9, pageCount);
   const btn = (n: number, label: React.ReactNode = n) => (

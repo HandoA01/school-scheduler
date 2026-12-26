@@ -231,3 +231,7 @@ input, select, textarea { font-family: inherit; outline: none; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
 
+
+/* 불러오기 등 오래 걸리는 작업 중 도는 동그라미 (ui/LoadingPopup). transform 애니메이션이라 파일을 읽느라 화면이 바빠도 계속 돈다 */
+@keyframes boksil-spin { to { transform: rotate(360deg); } }
+.boksil-spinner { border-radius: 50%; border: 3px solid var(--primary-tint, var(--border)); border-top-color: var(--primary); animation: boksil-spin .8s linear infinite; flex: none; }

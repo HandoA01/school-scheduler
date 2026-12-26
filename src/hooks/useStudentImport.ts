@@ -5,6 +5,7 @@ import { readData, writeData } from '../lib/storage';
 import { parseStudentWorkbook, parsePromotionWorkbook, detectWorkbookKind, type ParsedStudent } from '../lib/importStudentExcel';
 import { auth } from '../firebase';
 import { readWorkbook, isCellFile, CELL_FILE_MESSAGE } from '../lib/readWorkbook';
+import { paint } from '../components/ui/LoadingPopup';
 import type { ImportPreviewData, ImportAppRow, ImportChange } from '../components/student/ImportPreviewModal';
 
 // 학생 명단 엑셀 불러오기 (신청서 양식 / 반편성내역 진급). 학생목록과 처음 설정(온보딩)이 같이 쓴다.
@@ -12,6 +13,7 @@ import type { ImportPreviewData, ImportAppRow, ImportChange } from '../component
 export function useStudentImport(onSaved: () => Promise<void> | void, onMessage: (msg: string) => void) {
   const [importPreview, setImportPreview] = useState<ImportPreviewData | null>(null);
   const [importing, setImporting] = useState(false);
+  const [reading, setReading] = useState(false);
 
   // 같은 학생인지 판단하는 기준(이름+생년월일, 없으면 학년/반/번호/이름) - 미리보기 계산과 실제 저장에서 동일하게 써야 한다.
   const findExistingStudentIndex = (mine: (Student & { birthDate?: string })[], p: ParsedStudent): number => {
@@ -21,7 +23,7 @@ export function useStudentImport(onSaved: () => Promise<void> | void, onMessage:
   };
 
   // 불러오기 버튼을 누르면 바로 저장하지 않고, 먼저 어떻게 읽혔는지 미리보기로 보여준다.
-  const onFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const readFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
@@ -87,11 +89,20 @@ export function useStudentImport(onSaved: () => Promise<void> | void, onMessage:
     }
   };
 
+  // 읽는 동안 동그라미 창(LoadingPopup open={busy})을 띄운다
+  const onFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.files?.[0]) return;
+    setReading(true);
+    await paint();
+    try { await readFile(e); } finally { setReading(false); }
+  };
+
   // 미리보기에서 "가져오기"를 눌렀을 때 실제로 저장한다.
   const confirm = async () => {
     const uid = auth.currentUser?.uid;
     if (!uid || !importPreview) return;
     setImporting(true);
+    await paint();
     try {
       const all = await readData<Student & { userId: string }>('students.json');
       const mine = all.filter(s => s.userId === uid || s.userId === '');
@@ -156,5 +167,5 @@ export function useStudentImport(onSaved: () => Promise<void> | void, onMessage:
     }
   };
 
-  return { preview: importPreview, importing, onFileChange, confirm, cancel: () => setImportPreview(null) };
+  return { preview: importPreview, importing, busy: reading || importing, busyMessage: importing ? '저장하는 중이에요' : '파일을 읽고 있어요', onFileChange, confirm, cancel: () => setImportPreview(null) };
 }

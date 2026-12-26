@@ -19,9 +19,9 @@ export interface ParsedCounselRow {
   companion: string;
 }
 
-const norm = (v: unknown) => String(v ?? '').replace(/\s/g, '');
-const cell = (v: unknown) => String(v ?? '').trim();
-const zeroBlank = (v: unknown) => { const s = cell(v); return s === '0' ? '' : s; };
+export const norm = (v: unknown) => String(v ?? '').replace(/\s/g, '');
+export const cell = (v: unknown) => String(v ?? '').trim();
+export const zeroBlank = (v: unknown) => { const s = cell(v); return s === '0' ? '' : s; };
 
 // 엑셀 날짜(숫자) 또는 2024.03.28 / 2024-3-28 같은 글자 → YYYY-MM-DD
 export function toYmd(v: unknown): string {
@@ -55,14 +55,14 @@ const personKey = (r: { grade: string; classNum: string; studentName: string }) 
 // 그 기록의 학년·반에 이 이름의 학생이 있었는지: 학생마다 학년별로 적어 둔 반(gradeData)과 지금 학년·반으로 본다.
 // 한 학생은 한 학년을 보통 한 해만 다니므로, 학년·반이 맞으면 그 해 명단에 있던 학생으로 본다 (졸업생도 학년별 반 기록으로 찾는다)
 type RosterStudent = Student & { gradeData?: Record<number, { class: number | null; number: number | null }> };
-export function findInRoster(students: Student[], name: string, grade: string, classNum: string): { num: string; enrolled: boolean } | undefined {
+export function findInRoster(students: Student[], name: string, grade: string, classNum: string): { id: string; num: string; enrolled: boolean } | undefined {
   for (const st of students as RosterStudent[]) {
     if (st.name !== name || !grade) continue;
     const gd = st.gradeData?.[Number(grade)];
     const cls = gd?.class != null ? String(gd.class) : String(st.grade) === grade ? String(st.cls) : null;
     if (cls === null || (classNum && cls !== classNum)) continue;
     const num = gd?.number != null ? String(gd.number) : String(st.grade) === grade ? String(st.num ?? '') : '';
-    return { num, enrolled: st.enrolled !== false };
+    return { id: st.id, num, enrolled: st.enrolled !== false };
   }
   return undefined;
 }
@@ -113,10 +113,8 @@ export function parseCounselingWorkbook(
         method: isVisit ? HOME_VISIT_METHOD : METHOD_MAP[norm(methodRaw)] ?? methodRaw,
         content, note: cell(at(r, C.note)), enrolled: s ? s.enrolled !== false : true,
       };
-      // 파일 안에서 같은 줄이 두 번 있어도 한 번만 넣는다
-      const keys = isVisit ? visitKeys : counselKeys, key = isVisit ? visitKey(counsel) : counselKey(counsel);
-      const duplicate = keys.has(key);
-      keys.add(key);
+      // 이미 복실이에 있는 기록만 건너뛴다. 파일 안에서 같은 줄은 그대로 둔다(이름을 지운 파일이면 다른 학생 줄이 똑같아 보인다)
+      const duplicate = isVisit ? visitKeys.has(visitKey(counsel)) : counselKeys.has(counselKey(counsel));
       rows.push({ rowNo: h + 2 + i, isVisit, duplicate, notInRoster: !!studentName && !s, include: !duplicate, visitType: '초기방문', counsel, relationRaw, companion: zeroBlank(at(r, C.comp)) });
     });
     // 그 학생의 첫 가정방문(복실이에 있는 기록 포함)은 초기방문, 그다음부터 재방문. 이름이 없으면 같은 학생인지 몰라 초기방문

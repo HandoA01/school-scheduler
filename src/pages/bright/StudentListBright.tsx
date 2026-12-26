@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import CounselingImport from '../../components/student/CounselingImport';
 import StatTile, { type Cat } from '../../components/ui/StatTile';
 import { Search, Pencil, UserPlus, UserCircle2, Users, ClipboardList, CalendarCheck, Link2, Home, Award, PieChart, StickyNote, User, Phone } from 'lucide-react';
 import type { CounselingRecord, HomeVisitRecord, CaseConferenceRecord } from '../../types';
@@ -22,6 +21,7 @@ import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import ImportPreviewModal from '../../components/student/ImportPreviewModal';
 import { useStudentImport } from '../../hooks/useStudentImport';
 import Select from '../../components/ui/Select';
+import LoadingPopup from '../../components/ui/LoadingPopup';
 
 // 컬러 디자인 전용 학생관리 화면 (레퍼런스 1번: 왼쪽 목록 + 오른쪽 프로필).
 // 데이터는 읽기만 한다. 수정·추가는 기존 학생세부정보 화면(StudentDetail)을 그대로 띄우고,
@@ -215,7 +215,6 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
         <input ref={importFileRef} type="file" style={{ display: 'none' }} onChange={studentImport.onFileChange} />
         <ActionButton variant="secondary" onClick={exportExcel}>엑셀 저장</ActionButton>
         <span data-tour="student-import" style={{ display: 'inline-flex' }}><ActionButton variant="secondary" onClick={() => importFileRef.current?.click()}>학생 불러오기</ActionButton></span>
-        <CounselingImport students={students} onSaved={load} />
         <span data-tour="student-add" style={{ display: 'inline-flex' }}><ActionButton variant="primary" onClick={() => setDetailId(null)}><UserPlus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />학생 추가</ActionButton></span>
       </>} />
 
@@ -272,6 +271,7 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
       {studentImport.preview && (
         <ImportPreviewModal data={studentImport.preview} onConfirm={studentImport.confirm} onCancel={studentImport.cancel} confirming={studentImport.importing} />
       )}
+      <LoadingPopup open={studentImport.busy} message={studentImport.busyMessage} />
       <ConfirmDialog open={alertMsg !== null} title="학생정보" hideCancel confirmVariant="primary"
         message={alertMsg ?? ''} onConfirm={() => setAlertMsg(null)} />
       </div>

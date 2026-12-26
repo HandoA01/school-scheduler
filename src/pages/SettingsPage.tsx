@@ -28,6 +28,7 @@ import ConfirmDialog from '../components/ui/ConfirmDialog';
 import RegionSelect from '../components/RegionSelect';
 import TeacherRosterEditor from '../components/teacher/TeacherRosterEditor';
 import StaffRosterEditor from '../components/teacher/StaffRosterEditor';
+import Boksil3Import from '../components/Boksil3Import';
 import { loadStaffRoster, saveStaffYear } from '../lib/staffRoster';
 import { importRosterClasses } from '../lib/schoolFeed';
 import { currentSchoolYear } from '../lib/schoolYear';
@@ -510,6 +511,11 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate, onOpenOfficeS
           </div>
         )}
         {restoreMsg && <div style={{ fontSize: 9.5, color: 'var(--text-muted)', whiteSpace: 'pre-wrap' }}>{restoreMsg}</div>}
+        <div style={{ borderTop: '1px solid var(--border)', paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--text)' }}>이전 복실이 자료 불러오기</div>
+          <CardNote>이전 복실이(복실이3)에서 쓰던 엑셀 파일(상담일지·협의회·자원연계 시트)을 한 번에 가져와요. 가정방문은 가정방문 기록으로, 사례회의는 사례회의 기록으로 따로 들어가요. 가져오기 전에 미리보기에서 확인하고 뺄 줄은 체크를 끌 수 있고, 이미 있는 기록은 건너뛰어요. 한셀 파일은 .xlsx로 저장한 뒤 올려 주세요.</CardNote>
+          <Boksil3Import style={{ justifyContent: 'center' }} />
+        </div>
       </Card>
 
       <Card icon={<ArrowRightLeft size={16} />} title="인수인계">

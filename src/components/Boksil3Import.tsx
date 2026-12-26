@@ -1,20 +1,24 @@
 import React, { useRef, useState } from 'react';
-import ActionButton from '../ui/ActionButton';
-import Modal from '../ui/Modal';
-import Select from '../ui/Select';
-import ConfirmDialog from '../ui/ConfirmDialog';
-import Badge from '../ui/Badge';
-import { TitleBar } from '../ui/TitleMark';
-import { thStyle, tdStyle } from '../ui/Table';
-import { fieldInput } from '../ui/FieldRow';
-import { useTheme } from '../../store/themeStore';
-import { auth } from '../../firebase';
-import { readData, writeData } from '../../lib/storage';
-import { readWorkbook, isCellFile, CELL_FILE_MESSAGE } from '../../lib/readWorkbook';
-import { parseCounselingWorkbook, recheckRow, toHomeVisit, type ParsedCounselRow, type RecheckContext } from '../../lib/importCounselingExcel';
-import { RELATION_OPTIONS, COUNSELING_METHOD_OPTIONS } from '../../constants/counseling';
-import { VISIT_TYPE_OPTIONS } from '../../constants/homeVisit';
-import type { CounselingRecord, HomeVisitRecord, Student } from '../../types';
+import ActionButton from './ui/ActionButton';
+import Modal from './ui/Modal';
+import Select from './ui/Select';
+import ConfirmDialog from './ui/ConfirmDialog';
+import LoadingPopup, { paint } from './ui/LoadingPopup';
+import Badge from './ui/Badge';
+import { TitleBar } from './ui/TitleMark';
+import { thStyle, tdStyle } from './ui/Table';
+import { fieldInput } from './ui/FieldRow';
+import { useTheme } from '../store/themeStore';
+import { auth } from '../firebase';
+import { readData, writeData } from '../lib/storage';
+import { readWorkbook, isCellFile, CELL_FILE_MESSAGE } from '../lib/readWorkbook';
+import { parseCounselingWorkbook, recheckRow, toHomeVisit, type ParsedCounselRow, type RecheckContext } from '../lib/importCounselingExcel';
+import { RELATION_OPTIONS, COUNSELING_METHOD_OPTIONS } from '../constants/counseling';
+import { VISIT_TYPE_OPTIONS } from '../constants/homeVisit';
+import type { CaseConferenceRecord, CounselingRecord, HomeVisitRecord, Student } from '../types';
+import type { CouncilRecord } from '../constants/program';
+import type { ResourceRecord } from '../constants/resource';
+import { parseCouncilSheet, parseResourceSheet, type ImportRow } from '../lib/importBoksil3Sheets';
 
 // 기본 디자인은 칸마다 테두리, 컬러 디자인은 목록 표(ui/Table) 규격: 가로줄만
 const thS: React.CSSProperties = { padding: '6px 8px', background: 'var(--surface-th)', border: '1px solid var(--border)', fontSize: 9.5, fontWeight: 700, color: 'var(--text-muted)', textAlign: 'center', whiteSpace: 'nowrap' };
@@ -41,16 +45,27 @@ const nameOf = (r: ParsedCounselRow) => r.counsel.studentName
   : <span style={{ color: 'var(--text-muted)' }}>이름 없음</span>;
 const statusOf = (r: ParsedCounselRow) => (r.duplicate ? '이미 있음' : r.include ? '추가' : '빼기');
 
-// 상담·가정방문 불러오기: 버튼 → 파일 고르기 → 미리보기(줄을 눌러 고치기, 체크로 빼기, 가정방문은 방문유형 고르기) → 가져오기
-// 상담일지 화면과 학생현황 및 조회 화면(학생 불러오기 옆)에 같이 둔다
-const CounselingImport: React.FC<{ students: Student[]; onSaved: () => void; label?: string; variant?: 'primary' | 'secondary' }> = ({ students, onSaved, label = '상담·가정방문 불러오기', variant = 'secondary' }) => {
+type Extra = {
+  councils: ImportRow<Omit<CouncilRecord, 'id'>>[];
+  cases: ImportRow<Omit<CaseConferenceRecord, 'id' | 'userId'>>[];
+  resources: ImportRow<Omit<ResourceRecord, 'id' | 'userId'>>[];
+};
+type ExtraKey = keyof Extra;
+const EMPTY_EXTRA: Extra = { councils: [], cases: [], resources: [] };
+
+// 이전 복실이 자료 불러오기 — 복실이3 엑셀 (설정 > 데이터 백업 및 복원): 버튼 → 파일 고르기 → 미리보기 → 가져오기
+// 상담일지 시트(가정방문은 따로), 협의회 시트(사례회의는 사례회의 기록으로), 자원연계 시트를 한 번에 읽는다.
+// 상담·가정방문 줄은 눌러서 고치고, 협의회·사례회의·자원연계 줄은 체크로 빼기만 한다(고치기는 가져온 뒤 각 화면에서)
+const Boksil3Import: React.FC<{ onSaved?: () => void; label?: string; variant?: 'primary' | 'secondary'; style?: React.CSSProperties }> = ({ onSaved, label = '이전 복실이 자료 불러오기', variant = 'secondary', style }) => {
   const fileRef = useRef<HTMLInputElement>(null);
   const ctx = useRef<RecheckContext>({ students: [], existing: [], existingVisits: [] });
   const [rows, setRows] = useState<ParsedCounselRow[] | null>(null);
   const [editing, setEditing] = useState<number | null>(null);
   const [warnings, setWarnings] = useState<string[]>([]);
+  const [extra, setExtra] = useState<Extra>(EMPTY_EXTRA);
   const [msg, setMsg] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [loading, setLoading] = useState(false);
   const bright = useTheme(s => s.theme) === 'bright';
   const th: React.CSSProperties = { ...(bright ? thStyle : thS), position: 'sticky', top: 0, zIndex: 1 };
   const td = bright ? tdStyle : tdS;
@@ -62,17 +77,36 @@ const CounselingImport: React.FC<{ students: Student[]; onSaved: () => void; lab
     if (isCellFile(file.name)) { setMsg(CELL_FILE_MESSAGE); return; }
     const uid = auth.currentUser?.uid;
     if (!uid) return;
+    setLoading(true);
+    await paint();
     try {
       const wb = readWorkbook(await file.arrayBuffer());
-      const [counsel, visits] = await Promise.all([readData<CounselingRecord>('counseling.json'), readData<HomeVisitRecord>('homeVisit.json')]);
-      ctx.current = { students, existing: counsel.filter(r => r.userId === uid), existingVisits: visits.filter(r => r.userId === uid) };
+      const mine = <T extends { userId?: string }>(l: T[]) => l.filter(r => r.userId === uid);
+      const [allStudents, counsel, visits, councils, cases, resources] = await Promise.all([
+        readData<Student & { userId?: string }>('students.json'), readData<CounselingRecord>('counseling.json'), readData<HomeVisitRecord>('homeVisit.json'),
+        readData<CouncilRecord & { userId?: string }>('councils.json'), readData<CaseConferenceRecord>('caseconference.json'), readData<ResourceRecord>('resources.json'),
+      ]);
+      const students = mine(allStudents);
+      ctx.current = { students, existing: mine(counsel), existingVisits: mine(visits) };
       const res = parseCounselingWorkbook(wb, students, ctx.current.existing, ctx.current.existingVisits);
-      if (res.rows.length === 0) { setMsg(['불러올 상담기록을 찾지 못했어요.', ...res.warnings].join('\n')); return; }
+      const cou = parseCouncilSheet(wb, mine(councils), mine(cases));
+      const resc = parseResourceSheet(wb, students, mine(resources));
+      const ex: Extra = { councils: cou?.councils ?? [], cases: cou?.cases ?? [], resources: resc?.rows ?? [] };
+      if (res.rows.length + ex.councils.length + ex.cases.length + ex.resources.length === 0) {
+        setMsg('불러올 기록을 찾지 못했어요.\n이전 복실이(복실이3) 엑셀 양식(상담일지·협의회·자원연계 시트)인지 확인해 주세요.'); return;
+      }
       setRows(res.rows);
+      setExtra(ex);
       setEditing(null);
-      setWarnings(res.warnings);
+      setWarnings([
+        ...(res.rows.length ? res.warnings : []),
+        ...(cou?.skipped ? [`협의회 시트에서 날짜나 대분류를 읽지 못한 ${cou.skipped}줄은 뺐어요.`] : []),
+        ...(resc?.skipped ? [`자원연계 시트에서 신청날짜를 읽지 못한 ${resc.skipped}줄은 뺐어요.`] : []),
+      ]);
     } catch (err) {
       setMsg(`파일을 열 수 없어요.\n엑셀(.xlsx) 형식으로 저장된 파일인지 확인해 주세요.\n(${(err as Error).message ?? err})`);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -88,11 +122,17 @@ const CounselingImport: React.FC<{ students: Student[]; onSaved: () => void; lab
   const newVisits = visitRows.filter(r => r.include);
   const dupCount = all.filter(r => r.duplicate).length;
   const offRoster = all.filter(r => r.notInRoster && r.include).length;
+  const picked = (k: ExtraKey) => (extra[k] as ImportRow<unknown>[]).filter(r => r.include);
+  const extraCount = picked('councils').length + picked('cases').length + picked('resources').length;
+  const extraDup = [...extra.councils, ...extra.cases, ...extra.resources].filter(r => r.duplicate).length;
+  const toggleExtra = (k: ExtraKey, rowNo: number, on: boolean) =>
+    setExtra(p => ({ ...p, [k]: (p[k] as ImportRow<unknown>[]).map(r => (r.rowNo === rowNo ? { ...r, include: on } : r)) }));
 
   const confirm = async () => {
     const uid = auth.currentUser?.uid;
     if (!uid || !rows) return;
     setSaving(true);
+    await paint();
     const stamp = Date.now();
     if (newCounsel.length) {
       const cur = await readData<CounselingRecord>('counseling.json');
@@ -102,10 +142,16 @@ const CounselingImport: React.FC<{ students: Student[]; onSaved: () => void; lab
       const cur = await readData<HomeVisitRecord>('homeVisit.json');
       await writeData('homeVisit.json', [...cur, ...newVisits.map((r, i) => toHomeVisit(r, `hv-${stamp}-${i}`, uid))]);
     }
+    const add = async <T,>(file: string, list: T[]) => { if (list.length) await writeData(file, [...await readData<T>(file), ...list]); };
+    await add('councils.json', extra.councils.filter(r => r.include).map((r, i) => ({ ...r.rec, id: `council-${stamp}-${i}`, userId: uid })));
+    await add('caseconference.json', extra.cases.filter(r => r.include).map((r, i) => ({ ...r.rec, id: `cc-${stamp}-${i}`, userId: uid })));
+    await add('resources.json', extra.resources.filter(r => r.include).map((r, i) => ({ ...r.rec, id: `res-${stamp}-${i}`, userId: uid })));
     setSaving(false);
     setRows(null);
-    setMsg(`상담기록 ${newCounsel.length}건${newVisits.length ? `, 가정방문 ${newVisits.length}건` : ''}을 가져왔어요.`);
-    onSaved();
+    const done = [['상담기록', newCounsel.length], ['가정방문', newVisits.length], ['협의회', picked('councils').length], ['사례회의', picked('cases').length], ['자원연계', picked('resources').length]]
+      .filter(([, n]) => n).map(([t, n]) => `${t} ${n}건`).join(', ');
+    setMsg(`${done}을 가져왔어요.`);
+    onSaved?.();
   };
 
   // 한 줄: 표는 그대로 두고, 누르면 바로 아래에 이름표 붙은 입력칸 묶음이 펼쳐진다. 맨 앞 체크를 끄면 가져오지 않는다
@@ -160,23 +206,43 @@ const CounselingImport: React.FC<{ students: Student[]; onSaved: () => void; lab
       </React.Fragment>
     );
   };
+  // 협의회·사례회의·자원연계: 보기만 하고 체크로 빼기
+  const simple = (k: ExtraKey, title: string, cols: string[], cells: (r: ImportRow<unknown>) => React.ReactNode[]) => {
+    const list = extra[k] as ImportRow<unknown>[];
+    if (!list.length) return null;
+    return <>
+      <div style={heading}><TitleBar>{title}</TitleBar></div>
+      <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 16 }}>
+        <thead><tr>{['', '줄', ...(k === 'resources' ? ['신청날짜'] : ['날짜']), ...cols, '상태'].map((h, i) => <th key={i} style={th}>{h}</th>)}</tr></thead>
+        <tbody>{list.map(r => (
+          <tr key={r.rowNo} style={{ opacity: r.include ? 1 : 0.45 }}>
+            <td style={td}><input type="checkbox" checked={r.include} disabled={r.duplicate} title={r.duplicate ? '이미 있는 기록이에요' : '체크를 끄면 가져오지 않아요'}
+              onChange={e => toggleExtra(k, r.rowNo, e.target.checked)} style={{ accentColor: 'var(--primary)' }} /></td>
+            <td style={td}>{r.rowNo}</td>
+            <td style={td}>{(r.rec as { date?: string; appliedDate?: string }).date ?? (r.rec as { appliedDate: string }).appliedDate}</td>
+            {cells(r).map((v, i) => { const long = /내용|비고|참여자/.test(cols[i]); return <td key={i} style={{ ...td, whiteSpace: long ? 'pre-line' : 'nowrap', textAlign: long ? 'left' : 'center', minWidth: cols[i].includes('내용') ? 220 : undefined }}>{v}</td>; })}
+            <td style={td}>{r.duplicate ? '이미 있음' : r.include ? '추가' : '빼기'}</td>
+          </tr>))}</tbody>
+      </table>
+    </>;
+  };
   const head = (cols: string[]) => <thead><tr>{['', '줄', '날짜', '학년-반', '이름', ...cols, '내용', '비고', '상태'].map((h, i) => <th key={i} style={th}>{h}</th>)}</tr></thead>;
 
   return (
     <>
-      <ActionButton variant={variant} onClick={() => fileRef.current?.click()}>{label}</ActionButton>
+      <ActionButton variant={variant} onClick={() => fileRef.current?.click()} style={style}>{label}</ActionButton>
       <input ref={fileRef} type="file" accept=".xlsx,.xls,.cell" style={{ display: 'none' }} onChange={onFile} />
 
       {rows && (
-        <Modal onClose={() => (editing !== null ? setEditing(null) : setRows(null))} closeOnOverlayClick={false} title="상담·가정방문 불러오기 미리보기" headerActions={<>
-          <ActionButton variant="primary" onClick={confirm} disabled={saving || newCounsel.length + newVisits.length === 0}>{saving ? '가져오는 중...' : '가져오기'}</ActionButton>
+        <Modal onClose={() => (editing !== null ? setEditing(null) : setRows(null))} closeOnOverlayClick={false} title="이전 복실이 자료 불러오기 미리보기" headerActions={<>
+          <ActionButton variant="primary" onClick={confirm} disabled={saving || newCounsel.length + newVisits.length + extraCount === 0}>{saving ? '가져오는 중...' : '가져오기'}</ActionButton>
           <ActionButton variant="secondary" onClick={() => setRows(null)}>취소</ActionButton>
         </>}>
           <div style={{ padding: '0 28px 12px', fontSize: 11, color: 'var(--text-muted)', flexShrink: 0, whiteSpace: 'pre-line' }}>
-            {`총 ${all.length}줄 · 상담기록 ${newCounsel.length}건 / 가정방문 ${newVisits.length}건 추가 · 이미 있는 기록 ${dupCount}건은 건너뜀`}
+            {`상담기록 ${newCounsel.length}건 · 가정방문 ${newVisits.length}건 · 협의회 ${picked('councils').length}건 · 사례회의 ${picked('cases').length}건 · 자원연계 ${picked('resources').length}건 추가 · 이미 있는 기록 ${dupCount + extraDup}건은 건너뜀`}
             {offRoster > 0 && ` · 그 학년·반 명단에 없는 학생 ${offRoster}건(노란 표시, 그대로 가져와요)`}
             {warnings.length > 0 && `\n${warnings.join('\n')}`}
-            <div style={{ marginTop: 6, color: 'var(--primary)', fontWeight: 600 }}>줄을 누르면 바로 아래에서 고칠 수 있어요. 맨 앞 체크를 끄면 그 줄은 가져오지 않아요.</div>
+            <div style={{ marginTop: 6, color: 'var(--primary)', fontWeight: 600 }}>상담·가정방문 줄은 누르면 바로 아래에서 고칠 수 있어요. 맨 앞 체크를 끄면 그 줄은 가져오지 않아요.</div>
           </div>
           <div style={{ padding: '0 28px 24px', overflow: 'auto', flex: 1 }}>
             {visitRows.length > 0 && <>
@@ -186,17 +252,26 @@ const CounselingImport: React.FC<{ students: Student[]; onSaved: () => void; lab
                 <tbody>{visitRows.map(row)}</tbody>
               </table>
             </>}
-            <div style={heading}><TitleBar>상담기록 {counselRows.length}건</TitleBar></div>
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-              {head(['대상', '방법'])}
-              <tbody>{counselRows.map(row)}</tbody>
-            </table>
+            {counselRows.length > 0 && <>
+              <div style={heading}><TitleBar>상담기록 {counselRows.length}건</TitleBar></div>
+              <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 16 }}>
+                {head(['대상', '방법'])}
+                <tbody>{counselRows.map(row)}</tbody>
+              </table>
+            </>}
+            {simple('councils', `협의회 ${extra.councils.length}건`, ['구분', '회의 내용', '참여자', '비고'],
+              r => { const c = r.rec as Extra['councils'][number]['rec']; return [r.label, c.content, c.participants, c.note]; })}
+            {simple('cases', `사례회의 ${extra.cases.length}건 → 사례회의 기록으로 들어가요`, ['구분', '회의 내용', '참여자', '비고'],
+              r => { const c = r.rec as Extra['cases'][number]['rec']; return [r.label, [c.content, c.result && `(결과) ${c.result}`].filter(Boolean).join('\n'), c.participantAdults.join(', '), c.note]; })}
+            {simple('resources', `자원연계 ${extra.resources.length}건`, ['학년-반', '이름', '서비스 구분', '지원기관', '지원내용', '금액', '선정', '비고'],
+              r => { const c = r.rec as Extra['resources'][number]['rec']; return [[c.grade, c.cls].filter(Boolean).join('-') || '-', c.name || '이름 없음', r.label, c.orgName, c.content, c.amount ? Number(c.amount).toLocaleString() : '', c.linked, c.note]; })}
           </div>
         </Modal>
       )}
-      <ConfirmDialog open={msg !== null} title="상담·가정방문 불러오기" hideCancel confirmVariant="primary" message={msg ?? ''} onConfirm={() => setMsg(null)} />
+      <LoadingPopup open={loading || saving} message={saving ? '가져오는 중이에요' : '파일을 읽고 있어요'} />
+      <ConfirmDialog open={msg !== null} title="이전 복실이 자료 불러오기" hideCancel confirmVariant="primary" message={msg ?? ''} onConfirm={() => setMsg(null)} />
     </>
   );
 };
 
-export default CounselingImport;
+export default Boksil3Import;
