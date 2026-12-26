@@ -1,0 +1,64 @@
+// Firestore 보안 규칙 — Firebase 콘솔에 게시된 것과 같아야 한다 (2026-12-24 게시본).
+// 바꿀 때는 이 파일을 고쳐 커밋하고, 같은 내용을 콘솔 > Firestore > 규칙에 게시한다.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function isAdmin() { return signedIn() && me().role == 'admin'; }
+    // 승인됐고 삭제되지 않은 사용자
+    function isApproved() {
+      return signedIn() && (me().role == 'admin'
+        || (me().get('approved', false) == true && me().get('deleted', false) != true));
+    }
+    function onlyKeys(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+
+    match /usernames/{id} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if signedIn() && !exists(/databases/$(database)/documents/usernames/$(id))
+                    && request.resource.data.keys().hasOnly(['email']) && request.resource.data.email is string;
+      allow update, delete: if false;
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      // 가입: 본인 문서만, 일반·미승인으로만. 교육청 여부(orgType)는 가입 때만 넣고 어드민이 승인하며 확인
+      allow create: if signedIn() && request.auth.uid == uid
+                    && request.resource.data.role == 'user' && request.resource.data.approved == false
+                    && !request.resource.data.keys().hasAny(['expiresAt', 'deleted', 'deletedAt']);
+      // 본인: 권한·만료·삭제·교육청 여부는 못 바꿈 (만료 시 approved=false로 내리는 것만 허용)
+      allow update: if isAdmin() || (signedIn() && request.auth.uid == uid
+                    && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'expiresAt', 'deleted', 'deletedAt', 'orgType'])
+                    && (request.resource.data.get('approved', false) == resource.data.get('approved', false)
+                        || request.resource.data.approved == false));
+      allow delete: if isAdmin();
+    }
+
+    match /handovers/{id} {
+      allow read: if isApproved();
+      allow create: if isApproved() && request.resource.data.fromUid == request.auth.uid
+                    && request.resource.data.status in ['scheduled', 'pending_claim'];
+      allow update: if isAdmin()
+        // 넘기는 사람: 예약됨/받기 대기일 때만 → 받기 대기(token) 또는 취소
+        || (resource.data.fromUid == request.auth.uid
+            && resource.data.status in ['scheduled', 'pending_claim']
+            && request.resource.data.status in ['pending_claim', 'cancelled']
+            && onlyKeys(['status', 'token']))
+        // 받는 사람: 받기 (나를 받는 사람으로)
+        || (isApproved() && resource.data.status == 'pending_claim'
+            && request.resource.data.status == 'pending_approval'
+            && request.resource.data.toUid == request.auth.uid
+            && onlyKeys(['status', 'toUid', 'toName', 'respondedAt']))
+        // 받는 사람: 승인된 건 완료 처리
+        || (resource.data.status == 'approved' && resource.data.toUid == request.auth.uid
+            && request.resource.data.status == 'completed'
+            && onlyKeys(['status', 'completedAt']));
+      allow delete: if false;
+    }
+
+    match /regionResources/{id} {
+      allow read, write: if isApproved();
+    }
+  }
+}
