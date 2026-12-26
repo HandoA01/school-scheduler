@@ -12,7 +12,7 @@ import SchoolNamesInput from '../components/SchoolNamesInput';
 import { loadProvinceSchools } from '../lib/schoolFeed';
 import { FieldRow, fieldInput } from '../components/ui/FieldRow';
 import { Table, Th, Td, Tr, EmptyRow, Pager } from '../components/ui/Table';
-import { FilterBar, SearchBox, Labeled, ListCount, Pill, filterSelect, useListKeys, card, DetailHero, heroIcon, Section } from './bright/common';
+import { FilterBar, SearchBox, Labeled, ListCount, Pill, filterSelect, useListKeys, card, DetailHero, Section } from './bright/common';
 import { PenLine, FolderPlus, CalendarDays, FileText, School, Users, Network, type LucideIcon } from 'lucide-react';
 import type { Cat } from '../components/ui/StatTile';
 import { readData } from '../lib/storage';
@@ -39,10 +39,10 @@ const HINT: Record<OfficeType, string> = {
 // 보고서와 같은 색: ② 학교 지원 실적 초록 · ③ 지역 네트워크 보라 (① 운영 현황·④ 성과는 기본 파랑)
 const GROUP: Record<OfficeType, Cat> = { consult: 'program', training: 'program', case: 'program', joint: 'caseconf', meeting: 'caseconf', workshop: 'caseconf' };
 const ACT_PAGE_SIZE = 15;
-// 직접 입력 상자 제목 아이콘: 컬러 카드 제목처럼 색 바탕 네모 안 큰 아이콘(보고서 ①파랑·③보라)
-const boxIcon = (Icon: LucideIcon, cat: Cat) => (
-  <span style={{ display: 'grid', placeItems: 'center', width: 28, height: 28, borderRadius: 'var(--r-8)', background: `var(--cat-${cat}-bg)` }}>
-    <Icon size={17} color={`var(--cat-${cat}-fg)`} />
+// 색 바탕 네모 안 아이콘(보고서 ①파랑·②초록·③보라). 기본은 상자 제목 크기, big은 오른쪽 머리 크기
+const boxIcon = (Icon: LucideIcon, cat: Cat, big = false) => (
+  <span style={{ display: 'grid', placeItems: 'center', width: big ? 56 : 28, height: big ? 56 : 28, borderRadius: big ? 'var(--r-12)' : 'var(--r-8)', background: `var(--cat-${cat}-bg)` }}>
+    <Icon size={big ? 30 : 17} color={`var(--cat-${cat}-fg)`} />
   </span>
 );
 const digits = (v: string) => v.replace(/\D/g, '').slice(0, 6);
@@ -187,7 +187,7 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
                 <Pager page={actPage} pageCount={actPages} onChange={setActPage} />
               </div>
               <div data-tour="office-form" style={{ ...card, padding: 'var(--sp-14)', flex: '1 1 340px', minWidth: 340, display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>
-                <DetailHero icon={editing ? <PenLine {...heroIcon} /> : <FolderPlus {...heroIcon} />} title={editing ? (form.name || '활동 수정') : '활동 추가'}
+                <DetailHero icon={boxIcon(editing ? PenLine : FolderPlus, GROUP[form.type], true)} title={editing ? (form.name || '활동 수정') : '활동 추가'}
                   date={editing ? form.date.slice(2) : undefined} badges={<Pill big tint={{ cat: GROUP[form.type] }}>{GROUP[form.type] === 'program' ? '② 학교 지원 실적' : '③ 지역 네트워크'}</Pill>} />
                 <Section title="언제 · 어떤 활동" icon={<CalendarDays size={14} />}><div style={box}>
                   <FieldRow label="활동일" labelWidth={84}><CalendarPicker singleDate defaultToday value={form.date} onChange={v => setForm(f => ({ ...f, date: v }))} style={fieldInput} /></FieldRow>
