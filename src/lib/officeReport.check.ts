@@ -1,6 +1,6 @@
 // 교육청 실적 집계 점검: npx esbuild src/lib/officeReport.check.ts --bundle --platform=node | node
 import assert from 'node:assert';
-import { summarize, resolvePeriod, suggestSchools, officialName, type OfficeActivity } from './officeReport';
+import { summarize, resolvePeriod, nameKey, suggestSchools, officialName, monthSummary, type OfficeActivity } from './officeReport';
 import { isOfficeName } from './normalize';
 
 const a = (date: string, type: OfficeActivity['type'], name: string, schools: string[], orgs: string[], count: number): OfficeActivity =>
@@ -23,6 +23,13 @@ assert.equal(r.excluded, 1);
 const edge = summarize([a('2026.01.01', 'meeting', 'm1', ['가'], ['나'], 1), a('2026.12.01', 'meeting', 'm2', [], [], 2), a('2026.12.02', 'meeting', 'm3', [], [], 4)], '2026.01.01', '2026.12.01');
 assert.equal(edge.byType.meeting.count, 3);
 assert.equal(edge.excluded, 1);
+// 학교 줄임말은 모두 같은 학교로
+assert.deepEqual(['가나초', '가나초등학교', '가나초교', '가나초등', '가나 초'].map(n => nameKey(n, true)), Array(5).fill('가나초'));
+assert.equal(nameKey('다라고교', true), nameKey('다라고등학교', true));
+assert.equal(nameKey('마바중', true), nameKey('마바중학교', true));
+// 해가 바뀐 뒤 지난해 12월을 고르면 지난해 기간
+assert.deepEqual(resolvePeriod('01.01', '12.01', new Date(2026, 11, 31)), { start: '2026.01.01', end: '2026.12.01' });
+assert.deepEqual(resolvePeriod('03.01', '02.29', new Date(2027, 0, 31)), { start: '2026.03.01', end: '2027.02.28' });
 // 보고 기간: 월·일만 저장, 해마다 그 해 날짜로. 2월 말일은 윤년 알아서
 const d = (s: string) => new Date(s);
 assert.deepEqual(resolvePeriod('01.01', '12.31', d('2026-12-24')), { start: '2026.01.01', end: '2026.12.31' });
@@ -47,3 +54,21 @@ assert.equal(officialName('다라중', pool, '성남교육지원청', '성남시
 assert.equal(officialName('없는초', pool, '성남교육지원청', '성남시'), '없는초');
 assert.ok(isOfficeName('성남교육지원청') && isOfficeName('경기도 교육청') && !isOfficeName('가나초'));
 console.log('officeReport 점검 통과');
+
+// 월 실적보고서: 그 달 실적과 보고 기간 시작부터의 누계
+{
+  const list = [
+    a('2026.03.10', 'consult', '컨설팅', ['가나초'], [], 2),
+    a('2026.04.05', 'consult', '컨설팅', ['다라중'], [], 1),
+    a('2026.04.30', 'meeting', '간담회', ['가나초'], ['복지관'], 1),
+    a('2026.05.01', 'consult', '다음 달', ['마바초'], [], 9),
+    a('2026.02.20', 'consult', '기간 전', ['자차초'], [], 4),
+  ];
+  const m = monthSummary(list, '2026.04.01', '2026.04.30');
+  assert.deepEqual([m.first, m.last, m.accStart], ['2026.04.01', '2026.04.30', '2026.01.01']);
+  assert.equal(m.now.consult.count, 1);
+  assert.equal(m.acc.consult.count, 7);                  // 1월 1일부터: 2월+3월+4월, 5월 제외
+  assert.equal(m.acc.consult.schools.length, 3);
+  assert.deepEqual(m.acts.map(x => x.name), ['컨설팅', '간담회']);
+  assert.equal(monthSummary(list, '2026.02.01', '2026.02.28').accStart, '2026.01.01'); // 해마다 1월 1일부터
+}

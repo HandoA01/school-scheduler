@@ -1,24 +1,27 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import * as XLSX from 'xlsx';
 import PageTitle from '../components/ui/PageTitle';
 import SectionCard from '../components/ui/SectionCard';
 import ActionButton from '../components/ui/ActionButton';
 import Select from '../components/ui/Select';
 import CalendarPicker from '../components/ui/CalendarPicker';
+import RangePicker from '../components/ui/RangePicker';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
-import MonthDaySelect from '../components/MonthDaySelect';
+import Modal from '../components/ui/Modal';
+import { YearPicker } from './ReportPage';
+import { buildOfficeExcel } from '../lib/officeExcel';
 import SchoolNamesInput from '../components/SchoolNamesInput';
 import { loadProvinceSchools } from '../lib/schoolFeed';
 import { FieldRow, fieldInput } from '../components/ui/FieldRow';
 import { Table, Th, Td, Tr, EmptyRow } from '../components/ui/Table';
 import { readData } from '../lib/storage';
 import {
-  OFFICE_TYPES, HAS_ORGS, SUPPORT_ROWS, SUPPORT_COLS, ACT_FILE, SET_FILE, writeMine, loadOfficeSettings, resolvePeriod, officialName, defaultSettings, type PoolSchool, nameKey, splitNames, uniqueNames, summarize,
+  OFFICE_TYPES, HAS_ORGS, SUPPORT_ROWS, SUPPORT_COLS, ACT_FILE, SET_FILE, writeMine, loadOfficeSettings, officialName, defaultSettings, type PoolSchool, nameKey, splitNames, uniqueNames, summarize,
   type OfficeActivity, type OfficeSettings, type OfficeType,
 } from '../lib/officeReport';
-import type { UserProfile } from '../types';
+import type { DateRange, UserProfile } from '../types';
+import OfficeMonthlyReport from '../components/report/OfficeMonthlyReport';
 
-// 교육청 계정 전용 화면: 활동 실적 / 집계 결과 / 직접 입력 항목. 사이드바 메뉴(office-*)가 page로 들어온다.
+// 교육청 계정 전용 화면: 활동 실적 / 집계 결과(월 실적보고서 A4·PDF) / 직접 입력 항목. 사이드바 메뉴(office-*)가 page로 들어온다.
 // 세 메뉴가 같은 컴포넌트라 메뉴를 옮겨도 입력 중인 내용이 남는다. 직접 입력 항목은 자동 저장
 export const OFFICE_PAGES = { 'office-act': '활동 실적', 'office-sum': '집계 결과', 'office-man': '직접 입력 항목' } as const;
 export type OfficePageId = keyof typeof OFFICE_PAGES;
@@ -33,7 +36,6 @@ const HINT: Record<OfficeType, string> = {
 };
 const digits = (v: string) => v.replace(/\D/g, '').slice(0, 6);
 const num = (v: string) => Number(v) || 0;
-const lines = (v: string) => v.split('\n').map(l => l.trim().replace(/^[-·○]\s*/, '')).filter(Boolean);
 
 interface Form { date: string; type: OfficeType; name: string; schools: string; orgs: string; count: string }
 const emptyForm = (): Form => ({ date: '', type: 'consult', name: '', schools: '', orgs: '', count: '1' });
@@ -48,6 +50,16 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
   const [editing, setEditing] = useState<string | null>(null);
   const [delId, setDelId] = useState<string | null>(null);
   const [filter, setFilter] = useState({ type: '' as OfficeType | '', start: '', end: '', q: '' });
+  // 집계 결과(월 실적보고서) 기간: 학교 월 실적표처럼 기본은 이번 달
+  const [range, setRange] = useState<DateRange>(() => {
+    const d = new Date(), y = d.getFullYear(), m = d.getMonth() + 1;
+    return { startYear: y, startMonth: m, startDay: 1, endYear: y, endMonth: m, endDay: new Date(y, m, 0).getDate() };
+  });
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [namesOpen, setNamesOpen] = useState(false);
+  const [sumTab, setSumTab] = useState<'month' | 'year'>('month');
+  const [year, setYear] = useState(() => new Date().getFullYear());
+  const repRange: DateRange = sumTab === 'year' ? { startYear: year, startMonth: 1, startDay: 1, endYear: year, endMonth: 12, endDay: 31 } : range;
   const [msg, setMsg] = useState<{ text: string; bad?: boolean } | null>(null);
   // 관할 학교 목록(나이스). 못 받으면 직접 적는다
   const [pool, setPool] = useState<PoolSchool[] | 'loading' | 'error'>('loading');
@@ -77,8 +89,6 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
   const sorted = useMemo(() => [...list].sort((a, b) => b.date.localeCompare(a.date)), [list]);
   const shown = sorted.filter(a => (!filter.type || a.type === filter.type) && (!filter.start || a.date >= filter.start)
     && (!filter.end || a.date <= filter.end) && (!filter.q || nameKey([a.name, ...a.schools, ...a.orgs].join('')).includes(nameKey(filter.q))));
-  const period = resolvePeriod(draft.start, draft.end); // 올해(또는 오늘이 든) 보고 기간
-  const sum = useMemo(() => summarize(list, period.start, period.end), [list, period.start, period.end]);
 
   const saveList = async (next: OfficeActivity[]) => { setList(next); await writeMine(ACT_FILE, uid, next); };
 
@@ -101,44 +111,30 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
     setEditing(a.id);
     setForm({ date: a.date, type: a.type, name: a.name, schools: a.schools.join(', '), orgs: a.orgs.join(', '), count: String(a.count) });
   };
-  const setPeriod = (k: 'start' | 'end', v: string) => setDraft(d => ({ ...d, [k]: v }));
 
-  const exportExcel = () => {
-    const t = sum.byType, s = draft;
-    const runSchools = num(s.schoolsBiz) + num(s.schoolsLinked) + num(s.schoolsHope);
-    const summary: (string | number)[][] = [
-      ['기관명', s.orgName], ['보고 기간', `${period.start} ~ ${period.end}`], [],
-      ['운영학교(교)', '사업학교', num(s.schoolsBiz), '연계학교', num(s.schoolsLinked), '희망교실', num(s.schoolsHope), '계', runSchools], [],
-      ['유형', '참여학교', '참여기관', '횟수·건수', '비고'],
-      ...(Object.keys(OFFICE_TYPES) as OfficeType[]).map(k => [OFFICE_TYPES[k], t[k].schools.length, HAS_ORGS[k] ? t[k].orgs.length : '-', t[k].count,
-        k === 'joint' ? s.notes.joint : k === 'meeting' ? s.notes.meeting : k === 'workshop' ? s.notes.workshop : '']),
-      ['지원 실적 계(컨설팅+연수+사례회의)', '', '', t.consult.count + t.training.count + t.case.count], [],
-      ['운영 지원체계', '구성여부', ...SUPPORT_COLS, '비고'],
-      ...SUPPORT_ROWS.map((label, i) => [label, s.support[i].formed, ...s.support[i].counts.map(v => v === '' ? '' : num(v)), s.support[i].note]), [],
-      ['주요 성과'], ...lines(s.achievements).map(l => ['- ' + l]),
-      ['건의사항'], ...lines(s.suggestions).map(l => ['- ' + l]),
-    ];
-    const acts = [['활동일', '유형', '활동명', '참여 학교', '참여 기관', '횟수'],
-      ...sorted.map(a => [a.date, OFFICE_TYPES[a.type], a.name, a.schools.join(', '), a.orgs.join(', '), a.count])];
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(summary), '실적 집계');
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(acts), '활동 내역');
-    XLSX.writeFile(wb, `교육복지우선지원사업 실적보고서(${(s.orgName || '교육지원청').replace(/[\\/:*?"<>|]/g, '_')}).xlsx`);
+  // 공식 엑셀 양식(선생님 프로그램과 같음)에 보고 기간 집계·직접 입력 항목을 채워 내려받는다
+  const exportExcel = async () => {
+    try {
+      const { blob, fileName } = await buildOfficeExcel(list, draft, sumTab === 'year' ? `${year}년` : `${range.startYear}년 ${range.startMonth}월`,
+        sumTab === 'year' ? new Date(year, 11, 31) : new Date(range.startYear, range.startMonth, 0));
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = fileName; a.click();
+      window.setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    } catch { say('엑셀 파일을 만들지 못했어요. 다시 시도해 주세요.', true); }
   };
 
   const input = (value: string, onChange: (v: string) => void, extra?: React.InputHTMLAttributes<HTMLInputElement>) =>
     <input value={value} onChange={e => onChange(e.target.value)} style={fieldInput} {...extra} />;
   const setD = (patch: Partial<OfficeSettings>) => setDraft(d => ({ ...d, ...patch }));
-  const t = sum.byType;
+  const pad2 = (v: number) => String(v).padStart(2, '0');
+  const rt = summarize(list, `${repRange.startYear}.${pad2(repRange.startMonth)}.${pad2(repRange.startDay)}`, `${repRange.endYear}.${pad2(repRange.endMonth)}.${pad2(repRange.endDay)}`).byType; // 이름 확인표: 보고서와 같은 기간
   const box: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' };
   const row: React.CSSProperties = { display: 'flex', gap: 'var(--sp-12)', alignItems: 'center', flexWrap: 'wrap' };
 
   return (
-    <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%', boxSizing: 'border-box' }}>
-          <PageTitle title={OFFICE_PAGES[page]} breadcrumb={['교육복지 실적관리', OFFICE_PAGES[page]]} actions={<>
-            {msg && <span style={{ fontSize: 'var(--fs-10)', fontWeight: 600, color: msg.bad ? 'var(--danger)' : 'var(--primary)' }}>{msg.text}</span>}
-            <span data-tour="office-export"><ActionButton variant="primary" onClick={exportExcel}>엑셀 보고서 내려받기</ActionButton></span>
-          </>} />
+    <div className="print-bare" style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%', boxSizing: 'border-box' }}>
+          <div className="no-print"><PageTitle title={OFFICE_PAGES[page]} breadcrumb={['교육복지 실적관리', OFFICE_PAGES[page]]} actions={
+            msg && <span style={{ fontSize: 'var(--fs-10)', fontWeight: 600, color: msg.bad ? 'var(--danger)' : 'var(--primary)' }}>{msg.text}</span>} /></div>
 
           {tab === 'act' && <div style={box}>
             <div data-tour="office-form"><SectionCard title={editing ? '활동 수정' : '활동 추가'} action={<div style={row}>
@@ -185,45 +181,40 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
             </SectionCard></div>
           </div>}
 
-          {tab === 'sum' && <div style={box}>
-            <div data-tour="office-period"><SectionCard title="보고 기간">
-              <div style={row}>
-                <MonthDaySelect value={draft.start} onChange={v => setPeriod('start', v)} />~
-                <MonthDaySelect value={draft.end} onChange={v => setPeriod('end', v)} />
-                <span style={{ fontSize: 'var(--fs-10)', fontWeight: 600, color: 'var(--text)' }}>지금 적용: {period.start} ~ {period.end}</span>
-                <span style={{ fontSize: 'var(--fs-9)', color: 'var(--text-muted)' }}>해마다 같은 월·일로 바뀌어요 · 기간 안 활동 {sum.included}건 반영 · 기간 밖 {sum.excluded}건 제외 (활동 내역 검색 필터는 보고서에 영향을 주지 않아요)</span>
+          {namesOpen && <Modal title="이름 확인" onClose={() => setNamesOpen(false)} maxWidth={900} sizing="max" withinContent
+            headerActions={<ActionButton variant="secondary" onClick={() => setNamesOpen(false)}>닫기</ActionButton>}>
+            <div style={{ padding: '0 var(--sp-28) var(--sp-24)' }}>{/* Modal은 몸통 여백이 없어 여기서 준다 */}
+            <div style={{ fontSize: 'var(--fs-9)', color: 'var(--text-muted)', marginBottom: 'var(--sp-8)' }}>보고서 기간에 집계된 이름이에요. 같은 이름은 한 번만 세요. 같은 곳이 다른 이름(약칭 등)으로 두 번 보이면 활동 실적에서 이름을 통일해 주세요.</div>
+            <Table>
+              <thead><tr><Th>유형</Th><Th>학교</Th><Th>기관</Th><Th>공동사업명</Th></tr></thead>
+              <tbody>{(Object.keys(OFFICE_TYPES) as OfficeType[]).map(k => (
+                <tr key={k}><Td>{OFFICE_TYPES[k]}</Td>{[rt[k].schools, rt[k].orgs, rt[k].projects].map((x, i) => <Td key={i} style={{ whiteSpace: 'normal' }}>{x.join(', ') || '-'}</Td>)}</tr>
+              ))}</tbody>
+            </Table>
+            </div>
+          </Modal>}
+          {/* 복지사 통계·조회 > 실적표(ReportPage)와 같은 틀: 밑줄 탭 + 오른쪽 날짜 선택, 흰 상자 안에 보고서 */}
+          {tab === 'sum' && <>
+            <div className="no-print" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid var(--border)', paddingBottom: 4, marginBottom: 'var(--sp-16)' }}>
+              <div className="home-tabs">
+                {([['month', '월 실적표'], ['year', '연말 실적표']] as const).map(([k, label]) => (
+                  <button key={k} className={`home-tab-btn ${sumTab === k ? 'active' : ''}`} onClick={() => { setSumTab(k); setPickerOpen(false); }}>
+                    <span className="tab-label">{label}</span>
+                  </button>
+                ))}
               </div>
-            </SectionCard></div>
-            <div data-tour="office-report" style={box}><SectionCard title="학교 현황 및 지원 실적">
-              <Table>
-                <thead>
-                  <tr><Th colSpan={4}>운영학교</Th><Th colSpan={2}>❶ 컨설팅</Th><Th colSpan={2}>❷ 담당자 연수</Th><Th colSpan={3}>❸ 사례회의</Th><Th>계</Th></tr>
-                  <tr>{['사업학교', '연계학교', '희망교실', '계', '학교 수', '지원 횟수', '참여학교', '운영 횟수', '참여학교', '참여기관', '운영 횟수', '지원 횟수'].map((h, i) => <Th key={i}>{h}</Th>)}</tr>
-                </thead>
-                <tbody><tr>{[num(saved.schoolsBiz), num(saved.schoolsLinked), num(saved.schoolsHope), num(saved.schoolsBiz) + num(saved.schoolsLinked) + num(saved.schoolsHope),
-                  t.consult.schools.length, t.consult.count, t.training.schools.length, t.training.count, t.case.schools.length, t.case.orgs.length, t.case.count,
-                  t.consult.count + t.training.count + t.case.count].map((v, i) => <Td key={i}>{v}</Td>)}</tr></tbody>
-              </Table>
-            </SectionCard>
-            <SectionCard title="지역 네트워크 운영 실적">
-              <Table>
-                <thead>
-                  <tr><Th colSpan={3}>❹ 공동사업</Th><Th colSpan={3}>❺ 각종 회의</Th><Th colSpan={3}>❻ 연수·워크숍</Th></tr>
-                  <tr>{['참여학교', '참여기관', '운영 건수', '참여학교', '참여기관', '운영 횟수', '참여학교', '참여기관', '운영 횟수'].map((h, i) => <Th key={i}>{h}</Th>)}</tr>
-                </thead>
-                <tbody><tr>{(['joint', 'meeting', 'workshop'] as const).flatMap(k => [t[k].schools.length, t[k].orgs.length, t[k].count]).map((v, i) => <Td key={i}>{v}</Td>)}</tr></tbody>
-              </Table>
-            </SectionCard></div>
-            <div data-tour="office-names"><SectionCard title="중복 제거 후 집계에 들어간 이름">
-              <Table>
-                <thead><tr><Th>유형</Th><Th>학교</Th><Th>기관</Th><Th>공동사업명</Th></tr></thead>
-                <tbody>{(Object.keys(OFFICE_TYPES) as OfficeType[]).map(k => (
-                  <tr key={k}><Td>{OFFICE_TYPES[k]}</Td>{[t[k].schools, t[k].orgs, t[k].projects].map((x, i) => <Td key={i} style={{ whiteSpace: 'normal' }}>{x.join(', ') || '-'}</Td>)}</tr>
-                ))}</tbody>
-              </Table>
-              <div style={{ fontSize: 'var(--fs-9)', color: 'var(--text-muted)', marginTop: 'var(--sp-8)' }}>같은 곳이 다른 이름(약칭 등)으로 두 번 보이면 활동 내역에서 이름을 통일해 주세요.</div>
-            </SectionCard></div>
-          </div>}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-8)' }}>
+                <span data-tour="office-names"><ActionButton onClick={() => setNamesOpen(true)}>이름 확인</ActionButton></span>
+                {sumTab === 'month'
+                  ? <RangePicker dateRange={range} onChange={setRange} open={pickerOpen} onToggle={() => setPickerOpen(p => !p)} />
+                  : <YearPicker selectedYear={year} onChange={setYear} open={pickerOpen} onToggle={() => setPickerOpen(p => !p)} unit="년" latest={new Date().getFullYear()} />}
+              </div>
+            </div>
+            <div data-tour="office-report" className="calendar-card" style={{ padding: '28px 32px' }}>
+              <OfficeMonthlyReport key={sumTab} uid={uid} author={profile.name} list={list} settings={draft} dateRange={repRange} yearly={sumTab === 'year'}
+                excelButton={<span data-tour="office-export"><ActionButton onClick={exportExcel}>📊 엑셀 실적보고서</ActionButton></span>} />
+            </div>
+          </>}
 
           {tab === 'man' && <div style={box}>
             <div data-tour="office-manual"><SectionCard title="기관명 · 사업 운영학교(단위: 교)" action={

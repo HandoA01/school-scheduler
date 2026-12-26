@@ -46,7 +46,7 @@ export interface OfficeSettings {
 
 export const defaultSettings = (userId: string, orgName = ''): OfficeSettings => {
   return {
-    // 보고서 작성대상기간 기본값 (양식: 1. 1.~12. 1.)
+    // 보고 기간(엑셀 양식의 작성대상기간) 기본값: 1. 1.~12. 1.
     id: userId, userId, start: '01.01', end: '12.01', orgName,
     schoolsBiz: '', schoolsLinked: '', schoolsHope: '',
     support: SUPPORT_ROWS.map(() => ({ formed: '', counts: SUPPORT_COLS.map(() => ''), note: '' })),
@@ -78,10 +78,10 @@ export function resolvePeriod(start: string, end: string, today = new Date()) {
   return { start: onYear(start, sy), end: onYear(end, end < start ? sy + 1 : sy) };
 }
 
-// 중복 판정용 이름: 띄어쓰기·대소문자·전각 차이 무시, 학교는 '초등학교'='초'
+// 중복 판정용 이름: 띄어쓰기·대소문자·전각 차이 무시, 학교는 초등학교·초등·초교→초, 중학교→중, 고등학교·고등·고교→고
 export function nameKey(s: string, school = false): string {
   const k = s.normalize('NFKC').replace(/\s+/g, '').toLowerCase();
-  return school ? k.replace(/초등학교$/, '초').replace(/중학교$/, '중').replace(/고등학교$/, '고') : k;
+  return school ? k.replace(/(초등학교|초등|초교)$/, '초').replace(/중학교$/, '중').replace(/(고등학교|고등|고교)$/, '고') : k;
 }
 
 export function uniqueNames(names: string[], school: boolean): string[] {
@@ -135,4 +135,21 @@ export function officialName(typed: string, pool: PoolSchool[], officeName: stri
   const same = pool.filter(s => nameKey(s.name, true) === k);
   const mine = same.filter(s => inJurisdiction(s, officeName, city));
   return mine.length === 1 ? mine[0].name : same.length === 1 ? same[0].name : typed;
+}
+
+// ── 월 실적보고서 (교육청) ──
+// 보고 월·작성자·이번 달 주요 성과·건의사항은 달마다 따로 저장 (직접 입력 항목의 성과·건의사항은 연 보고서용)
+export const MONTH_FILE = 'officeMonthly.json';
+export interface OfficeMonthNote { id: string; userId: string; month: string; author: string; good: string; ask: string } // month: 'YYYY-MM'
+
+// 그 달 실적과 누계(그 달 말일이 든 보고 기간의 시작일 ~ 그 달 말일). 활동은 날짜순
+// 실적은 고른 기간(보통 한 달), 누계는 끝날이 든 해 1월 1일 ~ 끝날 (교육청은 1.1.~12.31.이 한 해, monthly.py의 month_range와 같음)
+export function monthSummary(list: OfficeActivity[], first: string, last: string) {
+  const accStart = `${last.slice(0, 4)}.01.01`;
+  return {
+    first, last, accStart,
+    now: summarize(list, first, last).byType,
+    acc: summarize(list, accStart, last).byType,
+    acts: list.filter(a => a.date >= first && a.date <= last).sort((a, b) => a.date.localeCompare(b.date)),
+  };
 }

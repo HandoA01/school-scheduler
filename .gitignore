@@ -9,3 +9,4 @@ dist-electron/
 release/
 /nul
 .claude/
+.check/

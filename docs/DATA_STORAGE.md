@@ -45,6 +45,7 @@ const mine = all.filter(r => r.userId === uid || r.userId === '');
 | `schoolStats.json` | **연도별 학교 규모** (전교생/남/여) | `SchoolStats` | `src/lib/schoolStats.ts` |
 | `officeActivities.json` | 교육청 계정 활동 실적 (날짜 'YYYY.MM.DD', 유형, 활동명, 참여 학교·기관, 횟수) | `OfficeActivity` | `OfficePage`, `lib/officeReport.ts` |
 | `officeSettings.json` | 교육청 계정 직접 입력 항목 + 보고 기간 (계정당 1개) | `OfficeSettings` | `OfficePage` |
+| `officeMonthly.json` | 교육청 월 실적보고서의 작성자·이번 달 주요 성과·건의사항 (계정·달마다 1개) | `OfficeMonthNote` | `OfficeMonthlyReport` |
 
 첨부파일 원본은 `문서/boksil-data/attachments/`에 복사되고, 레코드에는 상대 경로만 저장됩니다.
 
