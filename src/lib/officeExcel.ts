@@ -65,8 +65,9 @@ export function excelCells(list: OfficeActivity[], s: OfficeSettings, period: { 
 }
 
 // label: 파일 이름 앞부분(예: '2026년 12월', 연말은 '2026년')
-export async function buildOfficeExcel(list: OfficeActivity[], s: OfficeSettings, label: string): Promise<{ blob: Blob; fileName: string }> {
-  const period = resolvePeriod(s.start, s.end);
+// asOf: 화면에서 고른 달(연말은 그 해)의 마지막 날. 보고 기간의 연도를 오늘이 아니라 이 날짜로 정해, 해가 바뀐 뒤 지난해를 받아도 지난해 기간이 된다
+export async function buildOfficeExcel(list: OfficeActivity[], s: OfficeSettings, label: string, asOf: Date): Promise<{ blob: Blob; fileName: string }> {
+  const period = resolvePeriod(s.start, s.end, asOf);
   const zip = await JSZip.loadAsync(await (await fetch(templateUrl)).arrayBuffer());
   const read = (p: string) => zip.file(p)!.async('string');
   let xml = await read('xl/worksheets/sheet1.xml');

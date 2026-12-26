@@ -115,7 +115,8 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
   // 공식 엑셀 양식(선생님 프로그램과 같음)에 보고 기간 집계·직접 입력 항목을 채워 내려받는다
   const exportExcel = async () => {
     try {
-      const { blob, fileName } = await buildOfficeExcel(list, draft, sumTab === 'year' ? `${year}년` : `${range.startYear}년 ${range.startMonth}월`);
+      const { blob, fileName } = await buildOfficeExcel(list, draft, sumTab === 'year' ? `${year}년` : `${range.startYear}년 ${range.startMonth}월`,
+        sumTab === 'year' ? new Date(year, 11, 31) : new Date(range.startYear, range.startMonth, 0));
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob); a.download = fileName; a.click();
       window.setTimeout(() => URL.revokeObjectURL(a.href), 1000);

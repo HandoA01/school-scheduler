@@ -78,10 +78,10 @@ export function resolvePeriod(start: string, end: string, today = new Date()) {
   return { start: onYear(start, sy), end: onYear(end, end < start ? sy + 1 : sy) };
 }
 
-// 중복 판정용 이름: 띄어쓰기·대소문자·전각 차이 무시, 학교는 '초등학교'='초'
+// 중복 판정용 이름: 띄어쓰기·대소문자·전각 차이 무시, 학교는 초등학교·초등·초교→초, 중학교→중, 고등학교·고등·고교→고
 export function nameKey(s: string, school = false): string {
   const k = s.normalize('NFKC').replace(/\s+/g, '').toLowerCase();
-  return school ? k.replace(/초등학교$/, '초').replace(/중학교$/, '중').replace(/고등학교$/, '고') : k;
+  return school ? k.replace(/(초등학교|초등|초교)$/, '초').replace(/중학교$/, '중').replace(/(고등학교|고등|고교)$/, '고') : k;
 }
 
 export function uniqueNames(names: string[], school: boolean): string[] {

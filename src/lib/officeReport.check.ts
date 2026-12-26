@@ -1,6 +1,6 @@
 // 교육청 실적 집계 점검: npx esbuild src/lib/officeReport.check.ts --bundle --platform=node | node
 import assert from 'node:assert';
-import { summarize, resolvePeriod, suggestSchools, officialName, monthSummary, type OfficeActivity } from './officeReport';
+import { summarize, resolvePeriod, nameKey, suggestSchools, officialName, monthSummary, type OfficeActivity } from './officeReport';
 import { isOfficeName } from './normalize';
 
 const a = (date: string, type: OfficeActivity['type'], name: string, schools: string[], orgs: string[], count: number): OfficeActivity =>
@@ -23,6 +23,13 @@ assert.equal(r.excluded, 1);
 const edge = summarize([a('2026.01.01', 'meeting', 'm1', ['가'], ['나'], 1), a('2026.12.01', 'meeting', 'm2', [], [], 2), a('2026.12.02', 'meeting', 'm3', [], [], 4)], '2026.01.01', '2026.12.01');
 assert.equal(edge.byType.meeting.count, 3);
 assert.equal(edge.excluded, 1);
+// 학교 줄임말은 모두 같은 학교로
+assert.deepEqual(['가나초', '가나초등학교', '가나초교', '가나초등', '가나 초'].map(n => nameKey(n, true)), Array(5).fill('가나초'));
+assert.equal(nameKey('다라고교', true), nameKey('다라고등학교', true));
+assert.equal(nameKey('마바중', true), nameKey('마바중학교', true));
+// 해가 바뀐 뒤 지난해 12월을 고르면 지난해 기간
+assert.deepEqual(resolvePeriod('01.01', '12.01', new Date(2026, 11, 31)), { start: '2026.01.01', end: '2026.12.01' });
+assert.deepEqual(resolvePeriod('03.01', '02.29', new Date(2027, 0, 31)), { start: '2026.03.01', end: '2027.02.28' });
 // 보고 기간: 월·일만 저장, 해마다 그 해 날짜로. 2월 말일은 윤년 알아서
 const d = (s: string) => new Date(s);
 assert.deepEqual(resolvePeriod('01.01', '12.31', d('2026-12-24')), { start: '2026.01.01', end: '2026.12.31' });
