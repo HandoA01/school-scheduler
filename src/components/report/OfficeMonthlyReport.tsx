@@ -125,7 +125,7 @@ const Sheet: React.FC<{ ms: ReturnType<typeof monthSummary>; settings: OfficeSet
         <div style={row}>
           <Card style={{ width: '50%', padding: 0 }}>
             {/* ③처럼 구분(컨설팅·담당자 연수·사례회의)을 한 칸으로 묶는다 */}
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <table style={{ width: '100%', height: '100%', borderCollapse: 'collapse' }}>{/* 오른쪽 칸이 길어도 아래가 비지 않게 줄 높이를 늘린다 */}
               <thead><tr>{cut(['구분', '항목', '실적', '누계']).map(h => <th key={h} style={{ ...head(green), ...(h === '구분' ? split_ : {}) }}>{h}</th>)}</tr></thead>
               <tbody>{SCHOOL_TYPES.flatMap(([t, label]) => {
                 const rows = ([
@@ -150,7 +150,7 @@ const Sheet: React.FC<{ ms: ReturnType<typeof monthSummary>; settings: OfficeSet
       <Section no={3} title="지역 네트워크 및 협의회 현황" slogan="함께하는 네트워크, 더 넓은 지원!" t={purple}>
         <div style={row}>
           <Card style={{ width: '50%', padding: 0 }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <table style={{ width: '100%', height: '100%', borderCollapse: 'collapse' }}>
               <thead><tr>{cut(['구분', '항목', '실적', '누계']).map(h => <th key={h} style={{ ...head(purple), ...(h === '구분' ? split_ : {}) }}>{h}</th>)}</tr></thead>
               <tbody>{NET_TYPES.flatMap(([t, label, unit]) => ([
                 [t === 'joint' ? '사업 건수' : '운영 횟수', `${now[t].count}${unit}`, `${acc[t].count}${unit}`],
