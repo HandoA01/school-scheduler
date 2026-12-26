@@ -3,7 +3,7 @@ import { PdfSaveButton } from './reportUtils';
 import { Section, Card, Donut, THEMES, INK, MUTED, LINE, PaperCtx, useCell, A4_PX, NoteInput } from './MonthlyReport';
 import type { DateRange } from '../../types';
 import { readData } from '../../lib/storage';
-import { MONTH_FILE, monthSummary, writeMine, SUPPORT_ROWS, type OfficeActivity, type OfficeMonthNote, type OfficeSettings, type OfficeType } from '../../lib/officeReport';
+import { MONTH_FILE, monthSummary, uniqueNames, writeMine, SUPPORT_ROWS, type OfficeActivity, type OfficeMonthNote, type OfficeSettings, type OfficeType } from '../../lib/officeReport';
 
 // 교육청 월 실적보고서: 선생님이 만든 monthly.py·견본 PDF 양식. 학교 월 실적보고서와 같은 상자·색을 쓰고 A4 한 장으로 PDF 저장한다.
 // 견본의 '이번 달 활동 내역'(④)은 빼고, 그 달 활동을 ②·③ 오른쪽 칸에 날짜와 함께 보여 준다 (견본 메모 해석, 선생님 확인 전)
@@ -71,7 +71,7 @@ const Sheet: React.FC<{ ms: ReturnType<typeof monthSummary>; settings: OfficeSet
   const runSchools = n(s.schoolsBiz) + n(s.schoolsLinked) + n(s.schoolsHope);
   const schoolActs = acts.filter(a => SCHOOL_TYPES.some(([t]) => t === a.type));
   const netActs = acts.filter(a => NET_TYPES.some(([t]) => t === a.type));
-  const thisMonthSchools = [...new Set(schoolActs.flatMap(a => a.schools))];
+  const thisMonthSchools = uniqueNames(schoolActs.flatMap(a => a.schools), true); // 가나초·가나초등학교는 한 번만
   const tbl = (headCols: string[], rows: React.ReactNode[][], t: typeof blue) => (
     <table style={{ width: '100%', borderCollapse: 'collapse' }}>
       <thead><tr>{headCols.map(h => <th key={h} style={head(t)}>{h}</th>)}</tr></thead>
