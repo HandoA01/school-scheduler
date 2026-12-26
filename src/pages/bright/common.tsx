@@ -100,9 +100,9 @@ export const ListCount: React.FC<{ n: number; unit?: string; extra?: React.React
     <KeyHint />
   </div>
 );
-// 목록 키보드 안내 (useListKeys)
+// 목록 조작 안내: 키보드(useListKeys)와 휠 쪽 넘기기(Pager). 이 안내를 쓰는 목록은 모두 Pager가 있다
 export const KeyHint: React.FC = () => (
-  <span style={{ marginLeft: 'auto', fontSize: 'var(--fs-10)', color: 'var(--text-muted)' }}>↑↓ 키로 이동 · Enter로 열기</span>
+  <span style={{ marginLeft: 'auto', fontSize: 'var(--fs-10)', color: 'var(--text-muted)' }}>↑↓ 이동 · Enter 열기 · 휠로 쪽 넘기기</span>
 );
 
 // ─── 오른쪽 내용 부품: 학생현황 오른쪽(StudentListBright) 규격 ─────────────────

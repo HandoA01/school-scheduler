@@ -51,7 +51,7 @@ const canScroll = (from: Element | null, down: boolean) => {
 };
 // 터치패드는 한 번 쓸어도 휠 신호가 1초 가까이 이어진다. 신호가 이만큼 끊겼다가 새로 올 때만 넘겨서 한 번 굴림 = 한 페이지.
 // 스크롤하던 신호가 이어지는 중에 끝에 닿아도 바로 넘기지 않는다.
-const WHEEL_GAP_MS = 200;
+const WHEEL_GAP_MS = 80; // 200은 휠을 빨리 돌리면 안 넘어가 굼뜨게 느껴졌다(터치패드 신호 간격은 약 16ms)
 
 // 페이지 번호. 목록 카드(이 부품의 부모) 위에서 휠을 굴려도 이전·다음 페이지로 넘어간다.
 export const Pager: React.FC<{ page: number; pageCount: number; onChange: (p: number) => void }> = ({ page, pageCount, onChange }) => {
