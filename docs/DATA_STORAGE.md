@@ -78,6 +78,8 @@ await upsertSchoolStats(uid, 2026, 500, 260, 240); // 저장 (연도별 하나)
 
 ## Firestore
 
+보안 규칙은 레포 맨 위 `firestore.rules`에 있다(콘솔 게시본과 같게 유지). 규칙을 바꾸면 이 파일도 같은 PR에서 고친다.
+
 | 컬렉션 | 문서 | 내용 |
 |---|---|---|
 | `users` | `{uid}` | 이름·학교·지역·이메일·아이디·`role`·`approved`·`expiresAt`·`onboardedAt`·`lastLoginAt`(마지막 접속, 앱을 켤 때 갱신) |
