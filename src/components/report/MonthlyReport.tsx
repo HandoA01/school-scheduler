@@ -530,3 +530,6 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
       </div>
   );
 };
+
+// 교육청 월 실적보고서(OfficeMonthlyReport)도 같은 상자·도넛·표 칸을 쓴다
+export { Section, Card, Donut, THEMES, INK, MUTED, LINE, PaperCtx, useCell, A4_PX };

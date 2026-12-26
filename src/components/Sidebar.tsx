@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   Home, Calendar, Newspaper, Radio, UserCircle,
-  Settings, Shield, LogOut, ChevronDown, ChevronRight, X
+  Settings, Shield, LogOut, ChevronDown, ChevronRight, X, FileText
 } from 'lucide-react';
 import { auth } from '../firebase';
 
@@ -94,6 +94,7 @@ const officeMenuItems: MenuItem[] = [
   { id: 'office-act', label: '활동 실적',      icon: Newspaper },
   { id: 'office-sum', label: '집계 결과',      icon: Calendar },
   { id: 'office-man', label: '직접 입력 항목', icon: UserCircle },
+  { id: 'office-mon', label: '월 실적보고서',  icon: FileText },
   { id: 'settings',   label: '설정',           icon: Settings },
 ];
 

@@ -136,3 +136,21 @@ export function officialName(typed: string, pool: PoolSchool[], officeName: stri
   const mine = same.filter(s => inJurisdiction(s, officeName, city));
   return mine.length === 1 ? mine[0].name : same.length === 1 ? same[0].name : typed;
 }
+
+// ── 월 실적보고서 (교육청) ──
+// 보고 월·작성자·이번 달 주요 성과·건의사항은 달마다 따로 저장 (직접 입력 항목의 성과·건의사항은 연 보고서용)
+export const MONTH_FILE = 'officeMonthly.json';
+export interface OfficeMonthNote { id: string; userId: string; month: string; author: string; good: string; ask: string } // month: 'YYYY-MM'
+
+// 그 달 실적과 누계(그 달 말일이 든 보고 기간의 시작일 ~ 그 달 말일). 활동은 날짜순
+export function monthSummary(list: OfficeActivity[], periodStart: string, periodEnd: string, month: string) {
+  const [y, m] = month.split('-').map(Number);
+  const first = `${y}.${pad(m)}.01`, last = `${y}.${pad(m)}.${pad(lastDay(y, m))}`;
+  const accStart = resolvePeriod(periodStart, periodEnd, new Date(y, m - 1, lastDay(y, m))).start;
+  return {
+    first, last, accStart,
+    now: summarize(list, first, last).byType,
+    acc: summarize(list, accStart, last).byType,
+    acts: list.filter(a => a.date >= first && a.date <= last).sort((a, b) => a.date.localeCompare(b.date)),
+  };
+}

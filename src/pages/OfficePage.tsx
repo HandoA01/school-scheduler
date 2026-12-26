@@ -17,10 +17,11 @@ import {
   type OfficeActivity, type OfficeSettings, type OfficeType,
 } from '../lib/officeReport';
 import type { UserProfile } from '../types';
+import OfficeMonthlyReport from '../components/report/OfficeMonthlyReport';
 
-// 교육청 계정 전용 화면: 활동 실적 / 집계 결과 / 직접 입력 항목. 사이드바 메뉴(office-*)가 page로 들어온다.
+// 교육청 계정 전용 화면: 활동 실적 / 집계 결과 / 직접 입력 항목 / 월 실적보고서(인쇄·PDF). 사이드바 메뉴(office-*)가 page로 들어온다.
 // 세 메뉴가 같은 컴포넌트라 메뉴를 옮겨도 입력 중인 내용이 남는다. 직접 입력 항목은 자동 저장
-export const OFFICE_PAGES = { 'office-act': '활동 실적', 'office-sum': '집계 결과', 'office-man': '직접 입력 항목' } as const;
+export const OFFICE_PAGES = { 'office-act': '활동 실적', 'office-sum': '집계 결과', 'office-man': '직접 입력 항목', 'office-mon': '월 실적보고서' } as const;
 export type OfficePageId = keyof typeof OFFICE_PAGES;
 const TYPE_OPTIONS = (Object.keys(OFFICE_TYPES) as OfficeType[]).map(k => ({ value: k, label: OFFICE_TYPES[k] }));
 const HINT: Record<OfficeType, string> = {
@@ -40,7 +41,7 @@ const emptyForm = (): Form => ({ date: '', type: 'consult', name: '', schools: '
 
 const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ profile, page }) => {
   const uid = profile.uid;
-  const tab = page.slice(7) as 'act' | 'sum' | 'man';
+  const tab = page.slice(7) as 'act' | 'sum' | 'man' | 'mon';
   const [list, setList] = useState<OfficeActivity[]>([]);
   const [saved, setSaved] = useState<OfficeSettings>(() => defaultSettings(uid, profile.school));
   const [draft, setDraft] = useState<OfficeSettings>(saved);
@@ -134,11 +135,11 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
   const row: React.CSSProperties = { display: 'flex', gap: 'var(--sp-12)', alignItems: 'center', flexWrap: 'wrap' };
 
   return (
-    <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%', boxSizing: 'border-box' }}>
-          <PageTitle title={OFFICE_PAGES[page]} breadcrumb={['교육복지 실적관리', OFFICE_PAGES[page]]} actions={<>
+    <div className="print-bare" style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%', boxSizing: 'border-box' }}>
+          <div className="no-print"><PageTitle title={OFFICE_PAGES[page]} breadcrumb={['교육복지 실적관리', OFFICE_PAGES[page]]} actions={<>
             {msg && <span style={{ fontSize: 'var(--fs-10)', fontWeight: 600, color: msg.bad ? 'var(--danger)' : 'var(--primary)' }}>{msg.text}</span>}
             <span data-tour="office-export"><ActionButton variant="primary" onClick={exportExcel}>엑셀 보고서 내려받기</ActionButton></span>
-          </>} />
+          </>} /></div>
 
           {tab === 'act' && <div style={box}>
             <div data-tour="office-form"><SectionCard title={editing ? '활동 수정' : '활동 추가'} action={<div style={row}>
@@ -224,6 +225,8 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
               <div style={{ fontSize: 'var(--fs-9)', color: 'var(--text-muted)', marginTop: 'var(--sp-8)' }}>같은 곳이 다른 이름(약칭 등)으로 두 번 보이면 활동 내역에서 이름을 통일해 주세요.</div>
             </SectionCard></div>
           </div>}
+
+          {tab === 'mon' && <OfficeMonthlyReport uid={uid} list={list} settings={draft} />}
 
           {tab === 'man' && <div style={box}>
             <div data-tour="office-manual"><SectionCard title="기관명 · 사업 운영학교(단위: 교)" action={

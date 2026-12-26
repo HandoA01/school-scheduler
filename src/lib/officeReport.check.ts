@@ -1,6 +1,6 @@
 // 교육청 실적 집계 점검: npx esbuild src/lib/officeReport.check.ts --bundle --platform=node | node
 import assert from 'node:assert';
-import { summarize, resolvePeriod, suggestSchools, officialName, type OfficeActivity } from './officeReport';
+import { summarize, resolvePeriod, suggestSchools, officialName, monthSummary, type OfficeActivity } from './officeReport';
 import { isOfficeName } from './normalize';
 
 const a = (date: string, type: OfficeActivity['type'], name: string, schools: string[], orgs: string[], count: number): OfficeActivity =>
@@ -47,3 +47,21 @@ assert.equal(officialName('다라중', pool, '성남교육지원청', '성남시
 assert.equal(officialName('없는초', pool, '성남교육지원청', '성남시'), '없는초');
 assert.ok(isOfficeName('성남교육지원청') && isOfficeName('경기도 교육청') && !isOfficeName('가나초'));
 console.log('officeReport 점검 통과');
+
+// 월 실적보고서: 그 달 실적과 보고 기간 시작부터의 누계
+{
+  const list = [
+    a('2026.03.10', 'consult', '컨설팅', ['가나초'], [], 2),
+    a('2026.04.05', 'consult', '컨설팅', ['다라중'], [], 1),
+    a('2026.04.30', 'meeting', '간담회', ['가나초'], ['복지관'], 1),
+    a('2026.05.01', 'consult', '다음 달', ['마바초'], [], 9),
+    a('2026.02.20', 'consult', '기간 전', ['자차초'], [], 4),
+  ];
+  const m = monthSummary(list, '03.01', '02.28', '2026-04');
+  assert.deepEqual([m.first, m.last, m.accStart], ['2026.04.01', '2026.04.30', '2026.03.01']);
+  assert.equal(m.now.consult.count, 1);
+  assert.equal(m.acc.consult.count, 3);                  // 3월+4월, 2월(기간 전)·5월 제외
+  assert.equal(m.acc.consult.schools.length, 2);
+  assert.deepEqual(m.acts.map(x => x.name), ['컨설팅', '간담회']);
+  assert.equal(monthSummary(list, '03.01', '02.28', '2026-02').accStart, '2025.03.01'); // 2월은 지난해 3월부터
+}

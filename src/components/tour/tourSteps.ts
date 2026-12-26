@@ -74,6 +74,8 @@ export const OFFICE_TOUR_STEPS: TourStep[] = [
     text: '운영학교 수, 운영 지원체계, 주요 성과처럼 활동으로 셀 수 없는 내용을 적어요. 입력하면 자동으로 저장돼요.' },
   { page: 'office-man', target: '[data-tour="office-export"]', title: '엑셀 보고서',
     text: '집계 결과와 직접 입력 항목, 활동 내역을 엑셀 파일 하나로 내려받아요.' },
+  { page: 'office-mon', target: '[data-tour="office-monthly"]', title: '월 실적보고서',
+    text: '보고 월을 고르면 그 달 실적과 누계가 A4 한 장으로 만들어져요. 작성자·주요 성과·건의사항을 적고 PDF로 저장하거나 인쇄해요.' },
   { page: 'settings', target: '[data-tour="nav-settings"]', title: '설정',
     text: '교육청 정보, 보고 기간, 화면 크기·디자인, 백업은 설정에서 바꿔요. 이 안내와 처음 설정도 설정 > 화면·실행 환경에서 다시 볼 수 있어요.' },
 ];

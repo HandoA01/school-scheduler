@@ -48,6 +48,7 @@
   html, body, #root, .app-content { overflow: visible; background: #fff; }
   .sidebar, .app-shell > header, .no-print { display: none !important; }
   .home-page { padding: 0 !important; min-height: 0 !important; } /* home.css가 뒤에 불러와져서 !important 필요 */
+  .print-bare { padding: 0 !important; min-height: 0 !important; background: #fff !important; } /* 인라인 padding을 쓰는 화면(교육청 월 실적보고서) */
   .calendar-card { padding: 0 !important; box-shadow: none !important; background: none !important; }
   .screen-only { display: none !important; }
   .print-only { display: block !important; }
