@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import PageTitle from '../components/ui/PageTitle';
-import SectionCard from '../components/ui/SectionCard';
 import ActionButton from '../components/ui/ActionButton';
 import Select from '../components/ui/Select';
 import CalendarPicker from '../components/ui/CalendarPicker';
@@ -13,7 +12,8 @@ import SchoolNamesInput from '../components/SchoolNamesInput';
 import { loadProvinceSchools } from '../lib/schoolFeed';
 import { FieldRow, fieldInput } from '../components/ui/FieldRow';
 import { Table, Th, Td, Tr, EmptyRow, Pager } from '../components/ui/Table';
-import { FilterBar, SearchBox, Labeled, ListCount, Pill, filterSelect, useListKeys } from './bright/common';
+import { FilterBar, SearchBox, Labeled, ListCount, Pill, filterSelect, useListKeys, card, DetailHero, heroIcon, Section } from './bright/common';
+import { PenLine, FolderPlus, CalendarDays, FileText, School, Users, Network } from 'lucide-react';
 import type { Cat } from '../components/ui/StatTile';
 import { readData } from '../lib/storage';
 import {
@@ -161,7 +161,7 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
               <ActionButton onClick={() => setFilter({ type: '', start: '', end: '', q: '' })}>필터 해제</ActionButton>
             </FilterBar>
             <div style={{ display: 'flex', gap: 'var(--sp-12)', alignItems: 'flex-start', flexWrap: 'wrap' }}>
-              <div data-tour="office-list" style={{ flex: '1.8 1 560px', minWidth: 0 }}><SectionCard title="활동 내역">
+              <div data-tour="office-list" style={{ ...card, padding: 12, flex: '1.8 1 560px', minWidth: 0 }}>
                 <ListCount n={shown.length} />
                 <Table>
                   <thead><tr><Th>활동일</Th><Th>유형</Th><Th>활동명</Th><Th>참여 학교 · 기관</Th><Th>횟수</Th></tr></thead>
@@ -179,31 +179,32 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
                   </tbody>
                 </Table>
                 <Pager page={actPage} pageCount={actPages} onChange={setActPage} />
-              </SectionCard></div>
-              <div data-tour="office-form" style={{ flex: '1 1 340px', minWidth: 340 }}><SectionCard title={editing ? '활동 수정' : '활동 추가'}>
-                <div style={box}>
-                  <FieldRow label="활동일"><CalendarPicker singleDate defaultToday value={form.date} onChange={v => setForm(f => ({ ...f, date: v }))} style={fieldInput} /></FieldRow>
-                  <FieldRow label="실적 유형" hint={HINT[form.type]}>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)', alignItems: 'flex-start' }}>
-                      <Select value={form.type} options={TYPE_OPTIONS} onChange={v => setForm(f => ({ ...f, type: v }))} style={{ width: '100%' }} />
-                      <Pill tint={{ cat: GROUP[form.type] }}>{GROUP[form.type] === 'program' ? '② 학교 지원 실적' : '③ 지역 네트워크'}에 들어가요</Pill>
-                    </div>
+              </div>
+              <div data-tour="office-form" style={{ ...card, padding: 'var(--sp-14)', flex: '1 1 340px', minWidth: 340, display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>
+                <DetailHero icon={editing ? <PenLine {...heroIcon} /> : <FolderPlus {...heroIcon} />} title={editing ? (form.name || '활동 수정') : '활동 추가'}
+                  date={editing ? form.date.slice(2) : undefined} badges={<Pill big tint={{ cat: GROUP[form.type] }}>{GROUP[form.type] === 'program' ? '② 학교 지원 실적' : '③ 지역 네트워크'}</Pill>} />
+                <Section title="언제 · 어떤 활동" icon={<CalendarDays size={14} />}><div style={box}>
+                  <FieldRow label="활동일" labelWidth={84}><CalendarPicker singleDate defaultToday value={form.date} onChange={v => setForm(f => ({ ...f, date: v }))} style={fieldInput} /></FieldRow>
+                  <FieldRow label="실적 유형" labelWidth={84} hint={HINT[form.type]}>
+                    <Select value={form.type} options={TYPE_OPTIONS} onChange={v => setForm(f => ({ ...f, type: v }))} style={{ width: '100%' }} />
                   </FieldRow>
-                  <FieldRow label="활동명">{input(form.name, v => setForm(f => ({ ...f, name: v })))}</FieldRow>
-                  <FieldRow label="참여 학교" hint={pool === 'loading' ? '나이스에서 관할 학교 목록을 불러오는 중이에요. 그동안은 쉼표로 나눠 직접 적어요.'
+                </div></Section>
+                <Section title="활동 내용" icon={<FileText size={14} />}><div style={box}>
+                  <FieldRow label="활동명" labelWidth={84}>{input(form.name, v => setForm(f => ({ ...f, name: v })))}</FieldRow>
+                  <FieldRow label="참여 학교" labelWidth={84} hint={pool === 'loading' ? '나이스에서 관할 학교 목록을 불러오는 중이에요. 그동안은 쉼표로 나눠 직접 적어요.'
                     : pool === 'error' ? '나이스에서 학교 목록을 못 불러왔어요. 쉼표로 나눠 직접 적어 주세요. 예: 가나초, 다라중'
                     : '학교 이름을 치면 관할 학교가 먼저 나와요. 쉼표로 여러 곳을 적고, 줄여 적어도(가나초) 저장할 때 정식 이름으로 바뀌어요.'}>
                     <SchoolNamesInput value={form.schools} onChange={v => setForm(f => ({ ...f, schools: v }))} pool={schoolPool} officeName={profile.school} city={city} placeholder="예: 가나초, 다라중" />
                   </FieldRow>
-                  {HAS_ORGS[form.type] && <FieldRow label="참여 기관" hint="쉼표로 나눠 적어요. 예: 가나복지관, 다라센터">{input(form.orgs, v => setForm(f => ({ ...f, orgs: v })))}</FieldRow>}
-                  <FieldRow label={form.type === 'consult' ? '지원 횟수' : '운영 횟수'}><div style={{ width: 120 }}>{input(form.count, v => setForm(f => ({ ...f, count: digits(v) })), { inputMode: 'numeric' })}</div></FieldRow>
-                  <div style={{ ...row, justifyContent: 'flex-end' }}>
-                    {editing && <ActionButton variant="danger" onClick={() => setDelId(editing)}>삭제</ActionButton>}
-                    <ActionButton onClick={() => { setForm(emptyForm()); setEditing(null); }}>{editing ? '새로 입력' : '입력 초기화'}</ActionButton>
-                    <ActionButton variant="primary" onClick={submit}>저장</ActionButton>
-                  </div>
+                  {HAS_ORGS[form.type] && <FieldRow label="참여 기관" labelWidth={84} hint="쉼표로 나눠 적어요. 예: 가나복지관, 다라센터">{input(form.orgs, v => setForm(f => ({ ...f, orgs: v })))}</FieldRow>}
+                  <FieldRow label={form.type === 'consult' ? '지원 횟수' : '운영 횟수'} labelWidth={84}><div style={{ width: 120 }}>{input(form.count, v => setForm(f => ({ ...f, count: digits(v) })), { inputMode: 'numeric' })}</div></FieldRow>
+                </div></Section>
+                <div style={{ ...row, justifyContent: 'flex-end' }}>
+                  {editing && <ActionButton variant="danger" onClick={() => setDelId(editing)}>삭제</ActionButton>}
+                  <ActionButton onClick={() => { setForm(emptyForm()); setEditing(null); }}>{editing ? '새로 입력' : '입력 초기화'}</ActionButton>
+                  <ActionButton variant="primary" onClick={submit}>저장</ActionButton>
                 </div>
-              </SectionCard></div>
+              </div>
             </div>
           </div>}
 
@@ -242,9 +243,9 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
             </div>
           </>}
 
-          {tab === 'man' && <div style={box}>
-            <div data-tour="office-manual"><SectionCard tint="counsel" title="① 기관명 · 사업 운영학교(단위: 교)" action={
-              <span style={{ fontSize: 'var(--fs-9)', color: 'var(--text-muted)' }}>{dirty ? '저장하는 중…' : '입력하면 자동으로 저장돼요'}</span>}>
+          {tab === 'man' && <div data-tour="office-manual" style={{ ...card, padding: 'var(--sp-14)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>
+            <Section title="① 기관명 · 사업 운영학교(단위: 교)" icon={<School size={14} color="var(--cat-counsel-fg)" />} extra={
+              <span style={{ fontSize: 'var(--fs-9)', color: 'var(--text-muted)', fontWeight: 400 }}>{dirty ? '저장하는 중…' : '입력하면 자동으로 저장돼요'}</span>}>
               <div style={box}>
                 <FieldRow label="기관명">{input(draft.orgName, v => setD({ orgName: v }))}</FieldRow>
                 <div style={row}>
@@ -253,8 +254,8 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
                   ))}
                 </div>
               </div>
-            </SectionCard></div>
-            <SectionCard tint="counsel" title="① 교육지원청 운영 지원체계">
+            </Section>
+            <Section title="① 교육지원청 운영 지원체계" icon={<Users size={14} color="var(--cat-counsel-fg)" />}>
               <Table>
                 <thead><tr><Th>구분</Th><Th>구성여부</Th>{SUPPORT_COLS.map(c => <Th key={c}>{c}</Th>)}<Th>비고</Th></tr></thead>
                 <tbody>{SUPPORT_ROWS.map((label, i) => {
@@ -270,14 +271,14 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
                   );
                 })}</tbody>
               </Table>
-            </SectionCard>
-            <SectionCard tint="caseconf" title="③ 지역 네트워크 운영 비고">
+            </Section>
+            <Section title="③ 지역 네트워크 운영 비고" icon={<Network size={14} color="var(--cat-caseconf-fg)" />}>
               <div style={row}>
                 {([['joint', '공동사업'], ['meeting', '각종 회의'], ['workshop', '연수·워크숍']] as const).map(([k, label]) => (
                   <div key={k} style={{ flex: 1, minWidth: 220 }}><FieldRow label={label} labelWidth={70}>{input(draft.notes[k], v => setD({ notes: { ...draft.notes, [k]: v } }))}</FieldRow></div>
                 ))}
               </div>
-            </SectionCard>
+            </Section>
           </div>}
       <ConfirmDialog open={delId !== null} title="삭제" message="이 활동을 삭제할까요?"
         onConfirm={async () => { await saveList(list.filter(a => a.id !== delId)); if (editing === delId) { setEditing(null); setForm(emptyForm()); } setDelId(null); say('삭제했어요.'); }}
