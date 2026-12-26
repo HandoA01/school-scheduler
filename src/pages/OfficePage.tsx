@@ -6,7 +6,6 @@ import ActionButton from '../components/ui/ActionButton';
 import Select from '../components/ui/Select';
 import CalendarPicker from '../components/ui/CalendarPicker';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
-import MonthDaySelect from '../components/MonthDaySelect';
 import SchoolNamesInput from '../components/SchoolNamesInput';
 import { loadProvinceSchools } from '../lib/schoolFeed';
 import { FieldRow, fieldInput } from '../components/ui/FieldRow';
@@ -102,7 +101,6 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
     setEditing(a.id);
     setForm({ date: a.date, type: a.type, name: a.name, schools: a.schools.join(', '), orgs: a.orgs.join(', '), count: String(a.count) });
   };
-  const setPeriod = (k: 'start' | 'end', v: string) => setDraft(d => ({ ...d, [k]: v }));
 
   const exportExcel = () => {
     const t = sum.byType, s = draft;
@@ -187,15 +185,7 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
           </div>}
 
           {tab === 'sum' && <div style={box}>
-            <div data-tour="office-period" className="no-print"><SectionCard title="보고 기간">
-              <div style={row}>
-                <MonthDaySelect value={draft.start} onChange={v => setPeriod('start', v)} />~
-                <MonthDaySelect value={draft.end} onChange={v => setPeriod('end', v)} />
-                <span style={{ fontSize: 'var(--fs-10)', fontWeight: 600, color: 'var(--text)' }}>지금 적용: {period.start} ~ {period.end}</span>
-                <span style={{ fontSize: 'var(--fs-9)', color: 'var(--text-muted)' }}>해마다 같은 월·일로 바뀌어요 · 기간 안 활동 {sum.included}건 반영 · 기간 밖 {sum.excluded}건 제외 (활동 내역 검색 필터는 보고서에 영향을 주지 않아요)</span>
-              </div>
-            </SectionCard></div>
-            <div data-tour="office-report"><OfficeMonthlyReport uid={uid} list={list} settings={draft} /></div>
+            <div data-tour="office-report"><OfficeMonthlyReport uid={uid} author={profile.name} list={list} settings={draft} /></div>
             <div data-tour="office-names" className="no-print"><SectionCard title="중복 제거 후 집계에 들어간 이름">
               <Table>
                 <thead><tr><Th>유형</Th><Th>학교</Th><Th>기관</Th><Th>공동사업명</Th></tr></thead>

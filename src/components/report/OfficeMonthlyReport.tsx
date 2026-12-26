@@ -1,8 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { PdfSaveButton } from './reportUtils';
 import { Section, Card, Donut, THEMES, INK, MUTED, LINE, PaperCtx, useCell, A4_PX } from './MonthlyReport';
-import { FieldRow, fieldInput } from '../ui/FieldRow';
-import SectionCard from '../ui/SectionCard';
+import { fieldInput } from '../ui/FieldRow';
 import { readData } from '../../lib/storage';
 import { MONTH_FILE, monthSummary, writeMine, SUPPORT_ROWS, type OfficeActivity, type OfficeMonthNote, type OfficeSettings, type OfficeType } from '../../lib/officeReport';
 
@@ -10,34 +9,31 @@ import { MONTH_FILE, monthSummary, writeMine, SUPPORT_ROWS, type OfficeActivity,
 // 견본의 '이번 달 활동 내역'(④)은 빼고, 그 달 활동을 ②·③ 오른쪽 칸에 날짜와 함께 보여 준다 (견본 메모 해석, 선생님 확인 전)
 const n = (v: string) => Number(v) || 0;
 const short = (d: string) => d.slice(2); // 2026.04.05 → 26.04.05
-const lines = (v: string) => v.split('\n').map(l => l.trim().replace(/^[-·○•]\s*/, '')).filter(Boolean);
 const thisMonth = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
 const SUPPORT_LABEL = ['지역교육복지협의회', '실무지원팀', '연구지원팀'];
 const SCHOOL_TYPES: [OfficeType, string][] = [['consult', '컨설팅'], ['training', '담당자 연수'], ['case', '사례회의']];
 const NET_TYPES: [OfficeType, string, string][] = [['joint', '공동사업', '건'], ['meeting', '각종 회의', '회'], ['workshop', '연수·워크숍', '회']];
 
-const OfficeMonthlyReport: React.FC<{ uid: string; list: OfficeActivity[]; settings: OfficeSettings }> = ({ uid, list, settings }) => {
+const OfficeMonthlyReport: React.FC<{ uid: string; author: string; list: OfficeActivity[]; settings: OfficeSettings }> = ({ uid, author, list, settings }) => {
   const [month, setMonth] = useState(thisMonth);
-  const [notes, setNotes] = useState<OfficeMonthNote[]>([]);
-  const [draft, setDraft] = useState<OfficeMonthNote>({ id: '', userId: uid, month, author: '', good: '', ask: '' });
+  const [notes, setNotes] = useState<OfficeMonthNote[] | null>(null);
   useEffect(() => { readData<OfficeMonthNote>(MONTH_FILE).then(all => setNotes(all.filter(x => x.userId === uid))); }, [uid]);
-  // 달을 바꾸면 그 달에 적어 둔 내용을 불러온다(작성자는 지난 달 것을 이어 쓴다)
-  useEffect(() => {
-    const saved = notes.find(x => x.month === month);
-    setDraft(d => saved ?? { id: `${uid}-${month}`, userId: uid, month, author: d.author, good: '', ask: '' });
-  }, [month, notes.length]); // eslint-disable-line react-hooks/exhaustive-deps
-  // 입력 0.6초 뒤 자동 저장
-  useEffect(() => {
-    if (!draft.id) return;
-    const saved = notes.find(x => x.month === draft.month);
-    if (saved && JSON.stringify(saved) === JSON.stringify(draft)) return;
-    if (!saved && !draft.good && !draft.ask && !draft.author) return;
-    const t = window.setTimeout(() => {
-      const next = [...notes.filter(x => x.month !== draft.month), draft];
-      writeMine(MONTH_FILE, uid, next).then(() => setNotes(next));
+  const note = notes?.find(x => x.month === month) ?? { id: `${uid}-${month}`, userId: uid, month, author: '', good: '', ask: '' };
+
+  // 주요 성과·건의사항은 보고서 칸에 바로 적고 0.6초 뒤 그 달 것으로 저장
+  const saveTimer = useRef(0);
+  const onSheetInput = (e: React.FormEvent<HTMLDivElement>) => {
+    const box = (k: string) => (e.currentTarget.querySelector(`[data-note="${k}"]`) as HTMLElement | null)?.innerText.trim() ?? '';
+    const next = { ...note, author, good: box('good'), ask: box('ask') };
+    window.clearTimeout(saveTimer.current);
+    saveTimer.current = window.setTimeout(() => {
+      setNotes(prev => {
+        const all = [...(prev ?? []).filter(x => x.month !== next.month), next];
+        writeMine(MONTH_FILE, uid, all);
+        return all;
+      });
     }, 600);
-    return () => window.clearTimeout(t);
-  }, [draft]); // eslint-disable-line react-hooks/exhaustive-deps
+  };
 
   // 화면도 A4 용지를 그대로 그리고 칸 폭에 맞춰 확대
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -45,45 +41,36 @@ const OfficeMonthlyReport: React.FC<{ uid: string; list: OfficeActivity[]; setti
   useEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => setZoom(Math.min(1.3, el.clientWidth / A4_PX)));
+    const ro = new ResizeObserver(() => setZoom(Math.min(1.4, el.clientWidth / A4_PX)));
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
 
   const ms = monthSummary(list, settings.start, settings.end, month);
-  const sheet = (extra?: React.CSSProperties) => (
-    <div style={{ width: '210mm', minHeight: '297mm', boxSizing: 'border-box', padding: '8mm 10mm', background: 'var(--surface)', ...extra }}>
-      <PaperCtx.Provider value={true}><Sheet ms={ms} settings={settings} note={draft} month={month} /></PaperCtx.Provider>
-    </div>
-  );
-  const set = (patch: Partial<OfficeMonthNote>) => setDraft(d => ({ ...d, ...patch }));
-  const area = (v: string, k: 'good' | 'ask') => <textarea value={v} rows={3} onChange={e => set({ [k]: e.target.value })} placeholder="한 줄에 한 항목" style={{ ...fieldInput, width: '100%', resize: 'vertical' }} />;
-
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>
-      <div className="no-print"><SectionCard title="보고서에 넣을 내용">
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>
-          <FieldRow label="보고 월" hint="실적은 그 달, 누계는 보고 기간 시작일부터 그 달 말일까지예요. 운영학교·지원체계는 '직접 입력 항목' 값을 써요.">
-            <input type="month" value={month} onChange={e => e.target.value && setMonth(e.target.value)} style={{ ...fieldInput, width: 180 }} />
-          </FieldRow>
-          <FieldRow label="작성자"><input value={draft.author} onChange={e => set({ author: e.target.value })} style={{ ...fieldInput, width: 240 }} /></FieldRow>
-          <FieldRow label="이번 달 주요 성과">{area(draft.good, 'good')}</FieldRow>
-          <FieldRow label="이번 달 건의사항">{area(draft.ask, 'ask')}</FieldRow>
-          <div style={{ fontSize: 'var(--fs-9)', color: 'var(--text-muted)' }}>아래 보고서의 글자·숫자를 눌러 바로 고칠 수 있어요. 고친 대로 인쇄·PDF 저장되지만 저장되지는 않아서, 다른 화면에 다녀오면 원래대로 돌아가요.</div>
-        </div>
-      </SectionCard></div>
-      <div ref={wrapRef} style={{ position: 'relative' }}>
-        <PdfSaveButton fileName={`${month.slice(2, 4)}년_${Number(month.slice(5))}월_실적보고서_${settings.orgName || '교육지원청'}`} />
-        <style>{'@page { size: A4 portrait; margin: 0; }'}</style>
-        {/* 화면에서 글자를 눌러 바로 고친 그대로 인쇄된다(저장 안 함). 값이 바뀌면 key가 바뀌어 새로 그려지므로 고친 내용은 자동값으로 돌아간다 */}
-        <div className="print-bare" style={{ padding: '44px 0 24px' }}>
-          <div key={JSON.stringify([ms, settings, draft])} className="office-sheet" contentEditable suppressContentEditableWarning spellCheck={false}
-            style={{ width: '210mm', zoom, margin: '0 auto', border: '1px solid var(--border)', outline: 'none' }}>{sheet()}</div>
-        </div>
+    <div ref={wrapRef} style={{ position: 'relative', maxWidth: 1100, margin: '0 auto' }}>
+      <input type="month" className="no-print" value={month} onChange={e => e.target.value && setMonth(e.target.value)}
+        title="보고 월" style={{ ...fieldInput, width: 170, position: 'absolute', left: 0, top: 0 }} />
+      <PdfSaveButton fileName={`${month.slice(2, 4)}년_${Number(month.slice(5))}월_실적보고서_${settings.orgName || '교육지원청'}`} />
+      <style>{'@page { size: A4 portrait; margin: 0; }'}</style>
+      {/* 종이 글자를 눌러 바로 고친 그대로 인쇄된다. 주요 성과·건의사항 칸만 저장하고, 나머지 고친 곳은 데이터·보고 월이 바뀌면(key) 자동값으로 돌아간다 */}
+      <div className="print-bare" style={{ padding: '44px 0 24px' }}>
+        {notes && <div key={JSON.stringify([ms, settings, month])} className="office-sheet" contentEditable suppressContentEditableWarning spellCheck={false} onInput={onSheetInput}
+          onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); document.execCommand('insertLineBreak'); } }} /* Enter가 칸을 둘로 나누지 않고 줄만 바꾸게 */
+          style={{ width: '210mm', zoom, margin: '0 auto', border: '1px solid var(--border)', outline: 'none' }}>
+          <div style={{ width: '210mm', minHeight: '297mm', boxSizing: 'border-box', padding: '8mm 10mm', background: 'var(--surface)' }}>
+            <PaperCtx.Provider value={true}><Sheet ms={ms} settings={settings} note={{ ...note, author }} month={month} /></PaperCtx.Provider>
+          </div>
+        </div>}
       </div>
     </div>
   );
 };
+
+// 적은 글은 처음 그릴 때만 넣고 React가 다시 건드리지 않는다(사용자가 고친 DOM과 다툼 방지)
+const NoteBox = React.memo<{ k: 'good' | 'ask'; text: string }>(({ k, text }) => (
+  <div data-note={k} className="office-note" data-ph="눌러서 적기 (한 줄에 한 항목)" style={{ fontSize: 11, lineHeight: 1.6, color: INK, whiteSpace: 'pre-wrap', minHeight: 40 }}>{text}</div>
+), () => true);
 
 const Sheet: React.FC<{ ms: ReturnType<typeof monthSummary>; settings: OfficeSettings; note: OfficeMonthNote; month: string }> = ({ ms, settings: s, note, month }) => {
   const { cell, head } = useCell();
@@ -184,8 +171,8 @@ const Sheet: React.FC<{ ms: ReturnType<typeof monthSummary>; settings: OfficeSet
 
       <Section no={4} title="주요 성과 및 건의사항" slogan="다음 달을 위한 기록" t={blue}>
         <div style={row}>
-          <Card style={{ width: '50%' }}>{title('주요 성과', blue.main)}{list(lines(note.good))}</Card>
-          <Card style={{ flex: 1 }}>{title('건의사항', blue.main)}{list(lines(note.ask))}</Card>
+          <Card style={{ width: '50%' }}>{title('주요 성과', blue.main)}<NoteBox k="good" text={note.good} /></Card>
+          <Card style={{ flex: 1 }}>{title('건의사항', blue.main)}<NoteBox k="ask" text={note.ask} /></Card>
         </div>
       </Section>
 
