@@ -45,7 +45,7 @@ for (const buf of [new Uint8Array(bytes).buffer, hancell]) {
   assert.equal(c1.counsel.number, '7');
   assert.equal(alarm.counsel.method, 'e알리미');
   assert.equal(alarm.counsel.grade, '');
-  assert.equal(dup.duplicate, true);
+  assert.equal(dup.duplicate, false); // 파일 안의 같은 줄은 그대로 넣는다(이미 있는 기록만 건너뜀)
   // 날짜가 빠른 방문이 초기방문
   assert.equal(v1.visitType, '초기방문');
   assert.equal(v2.visitType, '재방문');

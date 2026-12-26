@@ -52,7 +52,7 @@ export function parseCouncilSheet(wb: XLSX.WorkBook, existing: { date: string; t
     const rowNo = s.h + 2 + i;
     if (major === '사례회의' && CASE_KIND[minor] && date) {
       const rec = { date, kind: CASE_KIND[minor], sub: '', subjectStudentId: '', participantStudentIds: [], participantAdults: people ? people.split(/[,，、]\s*/).filter(Boolean) : [], topic, location: '', method: '', content: topic, result, extra1: '', extra2: '', note };
-      const k = councilKey(rec), duplicate = caseKeys.has(k); caseKeys.add(k);
+      const duplicate = caseKeys.has(councilKey(rec)); // 이미 있는 기록만 (파일 안의 같은 줄은 그대로)
       out.cases.push({ rowNo, duplicate, include: !duplicate, rec, label: rec.kind });
       return;
     }
@@ -61,7 +61,7 @@ export function parseCouncilSheet(wb: XLSX.WorkBook, existing: { date: string; t
     const isOption = COUNCIL_RESULT_OPTIONS.includes(result);
     const rec = { ...EMPTY_COUNCIL(), date, majorCategory: m, minorCategory: MIDDLE[minor] ?? minor, topic, participants: people,
       content: [topic, result && !isOption ? `(회의결과) ${result}` : ''].filter(Boolean).join('\n'), results: isOption ? [result] : [], note };
-    const k = councilKey(rec), duplicate = keys.has(k); keys.add(k);
+    const duplicate = keys.has(councilKey(rec));
     out.councils.push({ rowNo, duplicate, include: !duplicate, rec, label: `${m} · ${rec.minorCategory}` });
   });
   return out;
@@ -106,7 +106,7 @@ export function parseResourceSheet(wb: XLSX.WorkBook, students: Student[], exist
         extra('지원기간', cell(at(r, C.period))), extra('추천자', cell(at(r, C.by))), extra('가정형태', cell(at(r, C.family))),
         extra('결과발표일', announceDate ? '' : cell(announceRaw)), extra('지급일', cell(at(r, C.pay)))].filter(Boolean).join('\n'),
     };
-    const k = resourceKey(rec), duplicate = keys.has(k); keys.add(k);
+    const duplicate = keys.has(resourceKey(rec)); // 한 사업에 같은 반 학생 여럿이면 이름 없이는 똑같아 보여서 파일 안 중복은 보지 않는다
     rows.push({ rowNo: s.h + 2 + i, duplicate, include: !duplicate, rec, label: svc.cat });
   });
   return { rows, skipped };

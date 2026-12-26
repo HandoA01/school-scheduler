@@ -21,6 +21,7 @@ import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import ImportPreviewModal from '../../components/student/ImportPreviewModal';
 import { useStudentImport } from '../../hooks/useStudentImport';
 import Select from '../../components/ui/Select';
+import LoadingPopup from '../../components/ui/LoadingPopup';
 
 // 컬러 디자인 전용 학생관리 화면 (레퍼런스 1번: 왼쪽 목록 + 오른쪽 프로필).
 // 데이터는 읽기만 한다. 수정·추가는 기존 학생세부정보 화면(StudentDetail)을 그대로 띄우고,
@@ -270,6 +271,7 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
       {studentImport.preview && (
         <ImportPreviewModal data={studentImport.preview} onConfirm={studentImport.confirm} onCancel={studentImport.cancel} confirming={studentImport.importing} />
       )}
+      <LoadingPopup open={studentImport.busy} message={studentImport.busyMessage} />
       <ConfirmDialog open={alertMsg !== null} title="학생정보" hideCancel confirmVariant="primary"
         message={alertMsg ?? ''} onConfirm={() => setAlertMsg(null)} />
       </div>

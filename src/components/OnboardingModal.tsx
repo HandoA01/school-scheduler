@@ -17,6 +17,7 @@ import { useTour } from './tour/TourOverlay';
 import Select from './ui/Select';
 import { BirthdaySettingRow } from './home/BirthdaySettingRow';
 import type { TeacherRosterEntry } from '../types';
+import LoadingPopup from './ui/LoadingPopup';
 
 interface Props {
   /** 마지막 단계까지 마쳤을 때 (다시 띄우지 않도록 기록) */
@@ -318,6 +319,7 @@ const OnboardingModal: React.FC<Props> = ({ onDone, school, province, region }) 
     {studentImport.preview && (
       <ImportPreviewModal data={studentImport.preview} onConfirm={studentImport.confirm} onCancel={studentImport.cancel} confirming={studentImport.importing} />
     )}
+    <LoadingPopup open={studentImport.busy} message={studentImport.busyMessage} />
     <ConfirmDialog open={importMsg !== null} title="학생 명단" hideCancel confirmVariant="primary"
       message={importMsg ?? ''} onConfirm={() => setImportMsg(null)} />
     </>

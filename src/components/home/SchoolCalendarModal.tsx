@@ -12,6 +12,7 @@ import { TextColorPicker, textColorOf } from './TextColorPicker';
 import { writeData, readData } from '../../lib/storage';
 import type { SchoolCalendarEvent } from '../../types';
 import Select from '../ui/Select';
+import { Spinner } from '../ui/LoadingPopup';
 
 // 학교 학사일정 파일(엑셀·한글·워드·PDF·사진)을 올려 일정을 뽑고, 원본을 보면서 고친 뒤 저장한다.
 // 나이스에 학사일정을 넣지 않은 학교용. 저장하면 달력에 학사일정으로 보인다.
@@ -145,6 +146,7 @@ export const SchoolCalendarModal: React.FC<Props> = ({ userId, schoolName, event
         </p>
         {(status || error) && (
           <div className="schoolcal-status-row">
+            {busy && <Spinner size={18} />}
             <p className={`schoolcal-status ${error ? 'error' : ''}`}>{error || status}</p>
             {busy && <ActionButton onClick={() => cancelRef.current?.()}>취소</ActionButton>}
           </div>

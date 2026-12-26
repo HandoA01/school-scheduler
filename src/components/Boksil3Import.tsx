@@ -3,6 +3,7 @@ import ActionButton from './ui/ActionButton';
 import Modal from './ui/Modal';
 import Select from './ui/Select';
 import ConfirmDialog from './ui/ConfirmDialog';
+import LoadingPopup, { paint } from './ui/LoadingPopup';
 import Badge from './ui/Badge';
 import { TitleBar } from './ui/TitleMark';
 import { thStyle, tdStyle } from './ui/Table';
@@ -52,10 +53,10 @@ type Extra = {
 type ExtraKey = keyof Extra;
 const EMPTY_EXTRA: Extra = { councils: [], cases: [], resources: [] };
 
-// 복실이3 자료 불러오기 (설정 > 데이터 백업 및 복원): 버튼 → 파일 고르기 → 미리보기 → 가져오기
+// 이전 복실이 자료 불러오기 — 복실이3 엑셀 (설정 > 데이터 백업 및 복원): 버튼 → 파일 고르기 → 미리보기 → 가져오기
 // 상담일지 시트(가정방문은 따로), 협의회 시트(사례회의는 사례회의 기록으로), 자원연계 시트를 한 번에 읽는다.
 // 상담·가정방문 줄은 눌러서 고치고, 협의회·사례회의·자원연계 줄은 체크로 빼기만 한다(고치기는 가져온 뒤 각 화면에서)
-const Boksil3Import: React.FC<{ onSaved?: () => void; label?: string; variant?: 'primary' | 'secondary'; style?: React.CSSProperties }> = ({ onSaved, label = '복실이3 자료 불러오기', variant = 'secondary', style }) => {
+const Boksil3Import: React.FC<{ onSaved?: () => void; label?: string; variant?: 'primary' | 'secondary'; style?: React.CSSProperties }> = ({ onSaved, label = '이전 복실이 자료 불러오기', variant = 'secondary', style }) => {
   const fileRef = useRef<HTMLInputElement>(null);
   const ctx = useRef<RecheckContext>({ students: [], existing: [], existingVisits: [] });
   const [rows, setRows] = useState<ParsedCounselRow[] | null>(null);
@@ -64,6 +65,7 @@ const Boksil3Import: React.FC<{ onSaved?: () => void; label?: string; variant?: 
   const [extra, setExtra] = useState<Extra>(EMPTY_EXTRA);
   const [msg, setMsg] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [loading, setLoading] = useState(false);
   const bright = useTheme(s => s.theme) === 'bright';
   const th: React.CSSProperties = { ...(bright ? thStyle : thS), position: 'sticky', top: 0, zIndex: 1 };
   const td = bright ? tdStyle : tdS;
@@ -75,6 +77,8 @@ const Boksil3Import: React.FC<{ onSaved?: () => void; label?: string; variant?: 
     if (isCellFile(file.name)) { setMsg(CELL_FILE_MESSAGE); return; }
     const uid = auth.currentUser?.uid;
     if (!uid) return;
+    setLoading(true);
+    await paint();
     try {
       const wb = readWorkbook(await file.arrayBuffer());
       const mine = <T extends { userId?: string }>(l: T[]) => l.filter(r => r.userId === uid);
@@ -89,7 +93,7 @@ const Boksil3Import: React.FC<{ onSaved?: () => void; label?: string; variant?: 
       const resc = parseResourceSheet(wb, students, mine(resources));
       const ex: Extra = { councils: cou?.councils ?? [], cases: cou?.cases ?? [], resources: resc?.rows ?? [] };
       if (res.rows.length + ex.councils.length + ex.cases.length + ex.resources.length === 0) {
-        setMsg('불러올 기록을 찾지 못했어요.\n복실이3 양식(상담일지·협의회·자원연계 시트)인지 확인해 주세요.'); return;
+        setMsg('불러올 기록을 찾지 못했어요.\n이전 복실이(복실이3) 엑셀 양식(상담일지·협의회·자원연계 시트)인지 확인해 주세요.'); return;
       }
       setRows(res.rows);
       setExtra(ex);
@@ -101,6 +105,8 @@ const Boksil3Import: React.FC<{ onSaved?: () => void; label?: string; variant?: 
       ]);
     } catch (err) {
       setMsg(`파일을 열 수 없어요.\n엑셀(.xlsx) 형식으로 저장된 파일인지 확인해 주세요.\n(${(err as Error).message ?? err})`);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -126,6 +132,7 @@ const Boksil3Import: React.FC<{ onSaved?: () => void; label?: string; variant?: 
     const uid = auth.currentUser?.uid;
     if (!uid || !rows) return;
     setSaving(true);
+    await paint();
     const stamp = Date.now();
     if (newCounsel.length) {
       const cur = await readData<CounselingRecord>('counseling.json');
@@ -227,7 +234,7 @@ const Boksil3Import: React.FC<{ onSaved?: () => void; label?: string; variant?: 
       <input ref={fileRef} type="file" accept=".xlsx,.xls,.cell" style={{ display: 'none' }} onChange={onFile} />
 
       {rows && (
-        <Modal onClose={() => (editing !== null ? setEditing(null) : setRows(null))} closeOnOverlayClick={false} title="복실이3 자료 불러오기 미리보기" headerActions={<>
+        <Modal onClose={() => (editing !== null ? setEditing(null) : setRows(null))} closeOnOverlayClick={false} title="이전 복실이 자료 불러오기 미리보기" headerActions={<>
           <ActionButton variant="primary" onClick={confirm} disabled={saving || newCounsel.length + newVisits.length + extraCount === 0}>{saving ? '가져오는 중...' : '가져오기'}</ActionButton>
           <ActionButton variant="secondary" onClick={() => setRows(null)}>취소</ActionButton>
         </>}>
@@ -261,7 +268,8 @@ const Boksil3Import: React.FC<{ onSaved?: () => void; label?: string; variant?: 
           </div>
         </Modal>
       )}
-      <ConfirmDialog open={msg !== null} title="복실이3 자료 불러오기" hideCancel confirmVariant="primary" message={msg ?? ''} onConfirm={() => setMsg(null)} />
+      <LoadingPopup open={loading || saving} message={saving ? '가져오는 중이에요' : '파일을 읽고 있어요'} />
+      <ConfirmDialog open={msg !== null} title="이전 복실이 자료 불러오기" hideCancel confirmVariant="primary" message={msg ?? ''} onConfirm={() => setMsg(null)} />
     </>
   );
 };

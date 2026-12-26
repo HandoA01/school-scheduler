@@ -19,7 +19,7 @@ XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
   ['', '', 2, 3, '', '', '', '', '', '', '기관3', '지원', '', '', '', ''],
 ]), '자원연계');
 const c = parseCouncilSheet(wb, [], [])!;
-eq(c.councils.length, 2, 'councils'); eq(c.councils[1].duplicate, true, 'in-file dup');
+eq(c.councils.length, 2, 'councils'); eq(c.councils[1].duplicate, false, 'in-file same row kept');
 eq([c.councils[0].rec.majorCategory, c.councils[0].rec.minorCategory, c.councils[0].rec.results], ['교외', '공동사업협의회', ['학생지원']], 'council map');
 eq([c.cases[0].rec.kind, c.cases[0].rec.result, c.cases[0].rec.participantAdults], ['슈퍼비전', '방향 정함', ['다']], 'case map');
 eq(c.skipped, 1, 'skipped unknown');

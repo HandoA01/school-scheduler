@@ -113,10 +113,8 @@ export function parseCounselingWorkbook(
         method: isVisit ? HOME_VISIT_METHOD : METHOD_MAP[norm(methodRaw)] ?? methodRaw,
         content, note: cell(at(r, C.note)), enrolled: s ? s.enrolled !== false : true,
       };
-      // 파일 안에서 같은 줄이 두 번 있어도 한 번만 넣는다
-      const keys = isVisit ? visitKeys : counselKeys, key = isVisit ? visitKey(counsel) : counselKey(counsel);
-      const duplicate = keys.has(key);
-      keys.add(key);
+      // 이미 복실이에 있는 기록만 건너뛴다. 파일 안에서 같은 줄은 그대로 둔다(이름을 지운 파일이면 다른 학생 줄이 똑같아 보인다)
+      const duplicate = isVisit ? visitKeys.has(visitKey(counsel)) : counselKeys.has(counselKey(counsel));
       rows.push({ rowNo: h + 2 + i, isVisit, duplicate, notInRoster: !!studentName && !s, include: !duplicate, visitType: '초기방문', counsel, relationRaw, companion: zeroBlank(at(r, C.comp)) });
     });
     // 그 학생의 첫 가정방문(복실이에 있는 기록 포함)은 초기방문, 그다음부터 재방문. 이름이 없으면 같은 학생인지 몰라 초기방문

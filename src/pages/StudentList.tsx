@@ -21,6 +21,7 @@ import ActionButton from '../components/ui/ActionButton';
 import SectionCard from '../components/ui/SectionCard';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
 import ImportPreviewModal from '../components/student/ImportPreviewModal';
+import LoadingPopup from '../components/ui/LoadingPopup';
 
 // 학생목록 표의 체크 열(수급자·유형별 현황·위기군)
 const CHECK_COL_KEYS = ALL_COLS.filter(c => c.group).map(c => c.key);
@@ -485,6 +486,7 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit, school = '' }) =>
       {studentImport.preview && (
         <ImportPreviewModal data={studentImport.preview} onConfirm={studentImport.confirm} onCancel={studentImport.cancel} confirming={studentImport.importing} />
       )}
+      <LoadingPopup open={studentImport.busy} message={studentImport.busyMessage} />
       <ConfirmDialog open={alertMsg !== null} title="학생정보" hideCancel confirmVariant="primary"
         message={alertMsg ?? ''} onConfirm={() => setAlertMsg(null)} />
       <ConfirmDialog open={confirmDeleteOpen} title="학생정보"
