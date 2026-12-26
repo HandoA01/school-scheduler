@@ -13,7 +13,7 @@ import { loadProvinceSchools } from '../lib/schoolFeed';
 import { FieldRow, fieldInput } from '../components/ui/FieldRow';
 import { Table, Th, Td, Tr, EmptyRow, Pager } from '../components/ui/Table';
 import { FilterBar, SearchBox, Labeled, ListCount, Pill, filterSelect, useListKeys, card, DetailHero, heroIcon, Section } from './bright/common';
-import { PenLine, FolderPlus, CalendarDays, FileText, School, Users, Network } from 'lucide-react';
+import { PenLine, FolderPlus, CalendarDays, FileText, School, Users, Network, type LucideIcon } from 'lucide-react';
 import type { Cat } from '../components/ui/StatTile';
 import { readData } from '../lib/storage';
 import {
@@ -39,6 +39,12 @@ const HINT: Record<OfficeType, string> = {
 // 보고서와 같은 색: ② 학교 지원 실적 초록 · ③ 지역 네트워크 보라 (① 운영 현황·④ 성과는 기본 파랑)
 const GROUP: Record<OfficeType, Cat> = { consult: 'program', training: 'program', case: 'program', joint: 'caseconf', meeting: 'caseconf', workshop: 'caseconf' };
 const ACT_PAGE_SIZE = 15;
+// 직접 입력 상자 제목 아이콘: 컬러 카드 제목처럼 색 바탕 네모 안 큰 아이콘(보고서 ①파랑·③보라)
+const boxIcon = (Icon: LucideIcon, cat: Cat) => (
+  <span style={{ display: 'grid', placeItems: 'center', width: 28, height: 28, borderRadius: 'var(--r-8)', background: `var(--cat-${cat}-bg)` }}>
+    <Icon size={17} color={`var(--cat-${cat}-fg)`} />
+  </span>
+);
 const digits = (v: string) => v.replace(/\D/g, '').slice(0, 6);
 const num = (v: string) => Number(v) || 0;
 
@@ -244,7 +250,7 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
           </>}
 
           {tab === 'man' && <div data-tour="office-manual" style={{ ...card, padding: 'var(--sp-14)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>
-            <Section title="① 기관명 · 사업 운영학교(단위: 교)" icon={<School size={14} color="var(--cat-counsel-fg)" />} extra={
+            <Section title="① 기관명 · 사업 운영학교(단위: 교)" icon={boxIcon(School, 'counsel')} extra={
               <span style={{ fontSize: 'var(--fs-9)', color: 'var(--text-muted)', fontWeight: 400 }}>{dirty ? '저장하는 중…' : '입력하면 자동으로 저장돼요'}</span>}>
               <div style={box}>
                 <FieldRow label="기관명">{input(draft.orgName, v => setD({ orgName: v }))}</FieldRow>
@@ -255,7 +261,7 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
                 </div>
               </div>
             </Section>
-            <Section title="① 교육지원청 운영 지원체계" icon={<Users size={14} color="var(--cat-counsel-fg)" />}>
+            <Section title="① 교육지원청 운영 지원체계" icon={boxIcon(Users, 'counsel')}>
               <Table>
                 <thead><tr><Th>구분</Th><Th>구성여부</Th>{SUPPORT_COLS.map(c => <Th key={c}>{c}</Th>)}<Th>비고</Th></tr></thead>
                 <tbody>{SUPPORT_ROWS.map((label, i) => {
@@ -272,7 +278,7 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
                 })}</tbody>
               </Table>
             </Section>
-            <Section title="③ 지역 네트워크 운영 비고" icon={<Network size={14} color="var(--cat-caseconf-fg)" />}>
+            <Section title="③ 지역 네트워크 운영 비고" icon={boxIcon(Network, 'caseconf')}>
               <div style={row}>
                 {([['joint', '공동사업'], ['meeting', '각종 회의'], ['workshop', '연수·워크숍']] as const).map(([k, label]) => (
                   <div key={k} style={{ flex: 1, minWidth: 220 }}><FieldRow label={label} labelWidth={70}>{input(draft.notes[k], v => setD({ notes: { ...draft.notes, [k]: v } }))}</FieldRow></div>
