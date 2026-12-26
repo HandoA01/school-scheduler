@@ -11,6 +11,7 @@ export interface ParsedCounselRow {
   rowNo: number;           // 엑셀 줄 번호 (미리보기 표시용)
   isVisit: boolean;
   duplicate: boolean;      // 이미 복실이에 있는 기록
+  notInRoster: boolean;    // 이름이 있는데 그 학년·반 명단에서 못 찾은 학생
   visitType: VisitChoice;  // 가정방문 줄만 쓴다
   counsel: Omit<CounselingRecord, 'id' | 'userId'>;
   relationRaw: string;     // 엑셀의 관계 원문 (가정방문 면담대상으로 쓴다)
@@ -50,6 +51,21 @@ export const visitKey = (r: { date: string; grade: string; classNum: string; stu
   [r.date, r.grade, r.classNum, r.studentName].join('|');
 const personKey = (r: { grade: string; classNum: string; studentName: string }) => `${r.grade}|${r.classNum}|${r.studentName}`;
 
+// 그 기록의 학년·반에 이 이름의 학생이 있었는지: 학생마다 학년별로 적어 둔 반(gradeData)과 지금 학년·반으로 본다.
+// 한 학생은 한 학년을 보통 한 해만 다니므로, 학년·반이 맞으면 그 해 명단에 있던 학생으로 본다 (졸업생도 학년별 반 기록으로 찾는다)
+type RosterStudent = Student & { gradeData?: Record<number, { class: number | null; number: number | null }> };
+export function findInRoster(students: Student[], name: string, grade: string, classNum: string): { num: string; enrolled: boolean } | undefined {
+  for (const st of students as RosterStudent[]) {
+    if (st.name !== name || !grade) continue;
+    const gd = st.gradeData?.[Number(grade)];
+    const cls = gd?.class != null ? String(gd.class) : String(st.grade) === grade ? String(st.cls) : null;
+    if (cls === null || (classNum && cls !== classNum)) continue;
+    const num = gd?.number != null ? String(gd.number) : String(st.grade) === grade ? String(st.num ?? '') : '';
+    return { num, enrolled: st.enrolled !== false };
+  }
+  return undefined;
+}
+
 export interface CounselImportResult { rows: ParsedCounselRow[]; warnings: string[] }
 
 export function parseCounselingWorkbook(
@@ -82,8 +98,7 @@ export function parseCounselingWorkbook(
       const date = toYmd(rawDate);
       if (!date) { badDate++; return; }
       const grade = zeroBlank(at(r, C.grade)), classNum = zeroBlank(at(r, C.cls)), studentName = cell(at(r, C.name));
-      const s = studentName ? students.find(x => x.name === studentName && String(x.grade) === grade && String(x.cls) === classNum)
-        ?? students.find(x => x.name === studentName && String(x.grade) === grade) : undefined;
+      const s = studentName ? findInRoster(students, studentName, grade, classNum) : undefined;
       const relationRaw = cell(at(r, C.rel)), relEtc = cell(at(r, C.relEtc));
       const relation = RELATION_MAP[norm(relationRaw)] ?? (relationRaw ? '기타' : '');
       // 관계 원문(모·조모·담임교사 등)은 분류와 다르면 대상상세에 남긴다
@@ -92,7 +107,7 @@ export function parseCounselingWorkbook(
       const isVisit = norm(methodRaw) === HOME_VISIT_METHOD;
       const counsel: Omit<CounselingRecord, 'id' | 'userId'> = {
         ...EMPTY_COUNSELING_FORM, date, grade, classNum, studentName,
-        number: s ? String(s.num ?? '') : zeroBlank(at(r, C.num)),
+        number: s ? s.num : zeroBlank(at(r, C.num)),
         relations: relation ? [relation] : [], targetDetail: detail,
         method: isVisit ? HOME_VISIT_METHOD : METHOD_MAP[norm(methodRaw)] ?? methodRaw,
         content, note: cell(at(r, C.note)), enrolled: s ? s.enrolled !== false : true,
@@ -101,7 +116,7 @@ export function parseCounselingWorkbook(
       const keys = isVisit ? visitKeys : counselKeys, key = isVisit ? visitKey(counsel) : counselKey(counsel);
       const duplicate = keys.has(key);
       keys.add(key);
-      rows.push({ rowNo: h + 2 + i, isVisit, duplicate, visitType: '초기방문', counsel, relationRaw, companion: zeroBlank(at(r, C.comp)) });
+      rows.push({ rowNo: h + 2 + i, isVisit, duplicate, notInRoster: !!studentName && !s, visitType: '초기방문', counsel, relationRaw, companion: zeroBlank(at(r, C.comp)) });
     });
     // 그 학생의 첫 가정방문(복실이에 있는 기록 포함)은 초기방문, 그다음부터 재방문. 이름이 없으면 같은 학생인지 몰라 초기방문
     const seen = new Set(existingVisits.map(personKey));

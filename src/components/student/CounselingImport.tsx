@@ -3,18 +3,28 @@ import ActionButton from '../ui/ActionButton';
 import Modal from '../ui/Modal';
 import Select from '../ui/Select';
 import ConfirmDialog from '../ui/ConfirmDialog';
+import Badge from '../ui/Badge';
+import { TitleBar } from '../ui/TitleMark';
+import { thStyle, tdStyle } from '../ui/Table';
+import { useTheme } from '../../store/themeStore';
 import { auth } from '../../firebase';
 import { readData, writeData } from '../../lib/storage';
 import { readWorkbook, isCellFile, CELL_FILE_MESSAGE } from '../../lib/readWorkbook';
 import { parseCounselingWorkbook, toHomeVisit, type ParsedCounselRow, type VisitChoice } from '../../lib/importCounselingExcel';
 import type { CounselingRecord, HomeVisitRecord, Student } from '../../types';
 
-const thS: React.CSSProperties = { padding: '6px 8px', background: 'var(--surface-th)', border: '1px solid var(--border)', fontSize: 9.5, fontWeight: 700, color: 'var(--text-muted)', textAlign: 'center', whiteSpace: 'nowrap', position: 'sticky', top: 0 };
-const tdS: React.CSSProperties = { padding: '5px 8px', border: '1px solid var(--border)', fontSize: 9.5, textAlign: 'center', color: 'var(--text)' };
+// 기본 디자인은 칸마다 테두리, 컬러 디자인은 목록 표(ui/Table) 규격: 가로줄만
+const thS: React.CSSProperties = { padding: '6px 8px', background: 'var(--surface-th)', border: '1px solid var(--border)', fontSize: 9.5, fontWeight: 700, color: 'var(--text-muted)', textAlign: 'center', whiteSpace: 'nowrap' };
+const tdS: React.CSSProperties = { padding: '5px 8px', border: '1px solid var(--border)', fontSize: 9.5, textAlign: 'center', color: 'var(--text)', whiteSpace: 'nowrap' };
+const heading: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 8, margin: '4px 0 8px' };
 const VISIT_OPTIONS: { value: VisitChoice; label: string }[] = [
   { value: '초기방문', label: '초기방문' }, { value: '재방문', label: '재방문' }, { value: '장기결석', label: '장기결석' }, { value: 'skip', label: '가져오지 않음' },
 ];
-const who = (r: ParsedCounselRow) => [[r.counsel.grade, r.counsel.classNum].filter(Boolean).join('-'), r.counsel.studentName].filter(Boolean).join(' ');
+const classOf = (r: ParsedCounselRow) => [r.counsel.grade, r.counsel.classNum].filter(Boolean).join('-') || '-';
+// 명단에 없는 학생은 노란(주의) 배지. 파랑·빨강은 다른 뜻으로 쓰여서 피한다
+const nameOf = (r: ParsedCounselRow) => r.counsel.studentName
+  ? <>{r.counsel.studentName}{r.notInRoster && <span style={{ marginLeft: 6 }}><Badge tone="warning">명단에 없음</Badge></span>}</>
+  : <span style={{ color: 'var(--text-muted)' }}>이름 없음</span>;
 
 // 상담일지 엑셀 불러오기: 버튼 → 파일 고르기 → 미리보기(가정방문 줄은 방문유형 고르기) → 가져오기
 // 상담일지 화면과 학생현황 및 조회 화면(학생 불러오기 옆)에 같이 둔다
@@ -24,6 +34,9 @@ const CounselingImport: React.FC<{ students: Student[]; onSaved: () => void; lab
   const [warnings, setWarnings] = useState<string[]>([]);
   const [msg, setMsg] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const bright = useTheme(s => s.theme) === 'bright';
+  const th: React.CSSProperties = { ...(bright ? thStyle : thS), position: 'sticky', top: 0 };
+  const td = bright ? tdStyle : tdS;
 
   const onFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -51,6 +64,7 @@ const CounselingImport: React.FC<{ students: Student[]; onSaved: () => void; lab
   const newCounsel = all.filter(r => !r.isVisit && !r.duplicate);
   const newVisits = visitRows.filter(r => !r.duplicate && r.visitType !== 'skip');
   const dupCount = all.filter(r => r.duplicate).length;
+  const offRoster = all.filter(r => r.notInRoster && !r.duplicate).length;
 
   const confirm = async () => {
     const uid = auth.currentUser?.uid;
@@ -83,30 +97,31 @@ const CounselingImport: React.FC<{ students: Student[]; onSaved: () => void; lab
         </>}>
           <div style={{ padding: '0 28px 12px', fontSize: 11, color: 'var(--text-muted)', flexShrink: 0, whiteSpace: 'pre-line' }}>
             {`총 ${all.length}줄 · 상담기록 ${newCounsel.length}건 / 가정방문 ${newVisits.length}건 추가 · 이미 있는 기록 ${dupCount}건은 건너뜀`}
+            {offRoster > 0 && ` · 그 학년·반 명단에 없는 학생 ${offRoster}건(노란 표시, 그대로 가져와요)`}
             {warnings.length > 0 && `\n${warnings.join('\n')}`}
           </div>
           <div style={{ padding: '0 28px 24px', overflow: 'auto', flex: 1 }}>
             {visitRows.length > 0 && <>
-              <div style={{ fontSize: 11, fontWeight: 700, margin: '4px 0 6px' }}>가정방문 {visitRows.length}건 → 가정방문 기록으로 들어가요 (방문유형을 확인해 주세요)</div>
+              <div style={heading}><TitleBar>가정방문 {visitRows.length}건 → 가정방문 기록으로 들어가요 (방문유형을 확인해 주세요)</TitleBar></div>
               <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 16 }}>
-                <thead><tr><th style={thS}>줄</th><th style={thS}>날짜</th><th style={thS}>학생</th><th style={thS}>관계</th><th style={thS}>방문유형</th><th style={thS}>내용</th></tr></thead>
+                <thead><tr>{['줄', '날짜', '학년-반', '이름', '관계', '방문유형', '내용'].map(h => <th key={h} style={th}>{h}</th>)}</tr></thead>
                 <tbody>{visitRows.map(r => (
                   <tr key={r.rowNo} style={{ opacity: r.duplicate ? 0.45 : 1 }}>
-                    <td style={tdS}>{r.rowNo}</td><td style={tdS}>{r.counsel.date}</td><td style={tdS}>{who(r) || '-'}</td><td style={tdS}>{r.relationRaw}</td>
-                    <td style={{ ...tdS, width: 120 }}>{r.duplicate ? '이미 있음' : <Select variant="sm" value={r.visitType} options={VISIT_OPTIONS} onChange={v => setVisitType(r.rowNo, v)} />}</td>
-                    <td style={{ ...tdS, textAlign: 'left' }}>{r.counsel.content}</td>
+                    <td style={td}>{r.rowNo}</td><td style={td}>{r.counsel.date}</td><td style={td}>{classOf(r)}</td><td style={td}>{nameOf(r)}</td><td style={td}>{r.relationRaw}</td>
+                    <td style={{ ...td, width: 120 }}>{r.duplicate ? '이미 있음' : <Select variant="sm" value={r.visitType} options={VISIT_OPTIONS} onChange={v => setVisitType(r.rowNo, v)} />}</td>
+                    <td style={{ ...td, textAlign: 'left', whiteSpace: 'normal' }}>{r.counsel.content}</td>
                   </tr>
                 ))}</tbody>
               </table>
             </>}
-            <div style={{ fontSize: 11, fontWeight: 700, margin: '4px 0 6px' }}>상담기록 {all.length - visitRows.length}건</div>
+            <div style={heading}><TitleBar>상담기록 {all.length - visitRows.length}건</TitleBar></div>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-              <thead><tr><th style={thS}>줄</th><th style={thS}>날짜</th><th style={thS}>학생</th><th style={thS}>대상</th><th style={thS}>방법</th><th style={thS}>내용</th><th style={thS}>상태</th></tr></thead>
+              <thead><tr>{['줄', '날짜', '학년-반', '이름', '대상', '방법', '내용', '상태'].map(h => <th key={h} style={th}>{h}</th>)}</tr></thead>
               <tbody>{all.filter(r => !r.isVisit).map(r => (
                 <tr key={r.rowNo} style={{ opacity: r.duplicate ? 0.45 : 1 }}>
-                  <td style={tdS}>{r.rowNo}</td><td style={{ ...tdS, whiteSpace: 'nowrap' }}>{r.counsel.date}</td><td style={{ ...tdS, whiteSpace: 'nowrap' }}>{who(r) || '-'}</td>
-                  <td style={{ ...tdS, whiteSpace: 'nowrap' }}>{[r.counsel.relations[0], r.counsel.targetDetail].filter(Boolean).join(' · ')}</td><td style={{ ...tdS, whiteSpace: 'nowrap' }}>{r.counsel.method}</td>
-                  <td style={{ ...tdS, textAlign: 'left' }}>{r.counsel.content}</td><td style={{ ...tdS, whiteSpace: 'nowrap' }}>{r.duplicate ? '이미 있음' : '추가'}</td>
+                  <td style={td}>{r.rowNo}</td><td style={td}>{r.counsel.date}</td><td style={td}>{classOf(r)}</td><td style={td}>{nameOf(r)}</td>
+                  <td style={td}>{[r.counsel.relations[0], r.counsel.targetDetail].filter(Boolean).join(' · ')}</td><td style={td}>{r.counsel.method}</td>
+                  <td style={{ ...td, textAlign: 'left', whiteSpace: 'normal' }}>{r.counsel.content}</td><td style={td}>{r.duplicate ? '이미 있음' : '추가'}</td>
                 </tr>
               ))}</tbody>
             </table>

@@ -2,7 +2,7 @@
 import assert from 'node:assert';
 import * as XLSX from 'xlsx';
 import { readWorkbook } from './readWorkbook';
-import { parseCounselingWorkbook, toHomeVisit } from './importCounselingExcel';
+import { parseCounselingWorkbook, toHomeVisit, findInRoster } from './importCounselingExcel';
 import type { Student } from '../types';
 
 const aoa = [
@@ -58,4 +58,13 @@ for (const buf of [new Uint8Array(bytes).buffer, hancell]) {
 const again = parseCounselingWorkbook(readWorkbook(new Uint8Array(bytes).buffer), [student], [],
   [{ studentName: '가나', grade: '1', classNum: '2', date: '2023-01-01' } as never]);
 assert.equal(again.rows[2].visitType, '재방문');
+// 명단: 지금 3학년인 학생도 1학년 때 반(gradeData)으로 찾는다. 학년·반이 다르면 명단에 없음
+const senior = { name: '다라', grade: '3', cls: '4', num: '9', enrolled: true, gradeData: { 1: { class: 2, number: 5 } } } as unknown as Student;
+assert.deepEqual(findInRoster([senior], '다라', '1', '2'), { num: '5', enrolled: true });
+assert.deepEqual(findInRoster([senior], '다라', '3', '4'), { num: '9', enrolled: true });
+assert.equal(findInRoster([senior], '다라', '1', '3'), undefined);
+assert.equal(findInRoster([senior], '다라', '2', '1'), undefined);
+const off = parseCounselingWorkbook(readWorkbook(new Uint8Array(bytes).buffer), [senior], [], []);
+assert.equal(off.rows[0].notInRoster, true);  // '가나'는 명단에 없다
+assert.equal(off.rows[3].notInRoster, false); // 이름 없는 줄은 표시하지 않는다
 console.log('importCounselingExcel ok');
