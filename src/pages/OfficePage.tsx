@@ -12,7 +12,7 @@ import SchoolNamesInput from '../components/SchoolNamesInput';
 import { loadProvinceSchools } from '../lib/schoolFeed';
 import { FieldRow, fieldInput } from '../components/ui/FieldRow';
 import { Table, Th, Td, Tr, EmptyRow, Pager } from '../components/ui/Table';
-import { FilterBar, SearchBox, Labeled, ListCount, Pill, filterSelect, useListKeys, card, DetailHero, Section } from './bright/common';
+import { FilterBar, SearchBox, Labeled, ListCount, Pill, filterSelect, useListKeys, card, DetailHero, Section, CardTitle } from './bright/common';
 import { PenLine, FolderPlus, CalendarDays, FileText, School, Users, Network, type LucideIcon } from 'lucide-react';
 import type { Cat } from '../components/ui/StatTile';
 import { readData } from '../lib/storage';
@@ -39,6 +39,10 @@ const HINT: Record<OfficeType, string> = {
 // 보고서와 같은 색: ② 학교 지원 실적 초록 · ③ 지역 네트워크 보라 (① 운영 현황·④ 성과는 기본 파랑)
 const GROUP: Record<OfficeType, Cat> = { consult: 'program', training: 'program', case: 'program', joint: 'caseconf', meeting: 'caseconf', workshop: 'caseconf' };
 const ACT_PAGE_SIZE = 15;
+// 직접 입력: 상자마다 따로 흰 카드(제목은 Section과 같은 CardTitle)
+const WhiteBox: React.FC<{ title: string; icon: React.ReactNode; extra?: React.ReactNode; children: React.ReactNode }> = ({ title, icon, extra, children }) => (
+  <div style={{ ...card, padding: 'var(--sp-14)' }}><CardTitle icon={icon} title={title} extra={extra} />{children}</div>
+);
 // 색 바탕 네모 안 아이콘(보고서 ①파랑·②초록·③보라). 기본은 상자 제목 크기, big은 오른쪽 머리 크기
 const boxIcon = (Icon: LucideIcon, cat: Cat, big = false) => (
   <span style={{ display: 'grid', placeItems: 'center', width: big ? 56 : 28, height: big ? 56 : 28, borderRadius: big ? 'var(--r-12)' : 'var(--r-8)', background: `var(--cat-${cat}-bg)` }}>
@@ -249,8 +253,8 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
             </div>
           </>}
 
-          {tab === 'man' && <div data-tour="office-manual" style={{ ...card, padding: 'var(--sp-14)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>
-            <Section title="① 기관명 · 사업 운영학교(단위: 교)" icon={boxIcon(School, 'counsel')} extra={
+          {tab === 'man' && <div data-tour="office-manual" style={box}>
+            <WhiteBox title="① 기관명 · 사업 운영학교(단위: 교)" icon={boxIcon(School, 'counsel')} extra={
               <span style={{ fontSize: 'var(--fs-9)', color: 'var(--text-muted)', fontWeight: 400 }}>{dirty ? '저장하는 중…' : '입력하면 자동으로 저장돼요'}</span>}>
               <div style={box}>
                 <FieldRow label="기관명">{input(draft.orgName, v => setD({ orgName: v }))}</FieldRow>
@@ -260,8 +264,8 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
                   ))}
                 </div>
               </div>
-            </Section>
-            <Section title="① 교육지원청 운영 지원체계" icon={boxIcon(Users, 'counsel')}>
+            </WhiteBox>
+            <WhiteBox title="① 교육지원청 운영 지원체계" icon={boxIcon(Users, 'counsel')}>
               <Table>
                 <thead><tr><Th>구분</Th><Th>구성여부</Th>{SUPPORT_COLS.map(c => <Th key={c}>{c}</Th>)}<Th>비고</Th></tr></thead>
                 <tbody>{SUPPORT_ROWS.map((label, i) => {
@@ -277,14 +281,14 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
                   );
                 })}</tbody>
               </Table>
-            </Section>
-            <Section title="③ 지역 네트워크 운영 비고" icon={boxIcon(Network, 'caseconf')}>
+            </WhiteBox>
+            <WhiteBox title="③ 지역 네트워크 운영 비고" icon={boxIcon(Network, 'caseconf')}>
               <div style={row}>
                 {([['joint', '공동사업'], ['meeting', '각종 회의'], ['workshop', '연수·워크숍']] as const).map(([k, label]) => (
                   <div key={k} style={{ flex: 1, minWidth: 220 }}><FieldRow label={label} labelWidth={70}>{input(draft.notes[k], v => setD({ notes: { ...draft.notes, [k]: v } }))}</FieldRow></div>
                 ))}
               </div>
-            </Section>
+            </WhiteBox>
           </div>}
       <ConfirmDialog open={delId !== null} title="삭제" message="이 활동을 삭제할까요?"
         onConfirm={async () => { await saveList(list.filter(a => a.id !== delId)); if (editing === delId) { setEditing(null); setForm(emptyForm()); } setDelId(null); say('삭제했어요.'); }}
