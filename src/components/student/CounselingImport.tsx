@@ -168,7 +168,7 @@ const CounselingImport: React.FC<{ students: Student[]; onSaved: () => void; lab
       <input ref={fileRef} type="file" accept=".xlsx,.xls,.cell" style={{ display: 'none' }} onChange={onFile} />
 
       {rows && (
-        <Modal onClose={() => setRows(null)} closeOnOverlayClick={false} title="상담·가정방문 불러오기 미리보기" headerActions={<>
+        <Modal onClose={() => (editing !== null ? setEditing(null) : setRows(null))} closeOnOverlayClick={false} title="상담·가정방문 불러오기 미리보기" headerActions={<>
           <ActionButton variant="primary" onClick={confirm} disabled={saving || newCounsel.length + newVisits.length === 0}>{saving ? '가져오는 중...' : '가져오기'}</ActionButton>
           <ActionButton variant="secondary" onClick={() => setRows(null)}>취소</ActionButton>
         </>}>
