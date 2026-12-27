@@ -11,7 +11,6 @@ import ActionButton from '../components/ui/ActionButton';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
 import CalendarPicker from '../components/ui/CalendarPicker';
 import { thStyle, tdStyle } from '../components/ui/Table';
-import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 import { useBudgetItems } from '../hooks/useBudgetItems';
 import { withExpenses, monthlyFromExpenses, spentOf, itemTotals, usesExpenseRows, UNCATEGORIZED_LABEL } from '../lib/programExpense';
 import { Pill, Bar } from './bright/common';
@@ -19,7 +18,7 @@ import { ItemPicker } from './programDetail/BudgetTab';
 import ProgramManagePage from './ProgramManagePage';
 
 // 예산관리: 모든 프로그램의 예산·지출을 한 화면에서 보고 고친다. 지출 추가는 프로그램 상세에서만 한다(어느 프로그램인지 헷갈리지 않게).
-// 고친 것은 [저장]을 눌러야 파일에 들어간다. 프로그램 줄을 누르면 바로 아래에 그 프로그램의 지출 줄이 펼쳐지고,
+// 고친 것은 0.6초 뒤 자동 저장한다. 프로그램 줄을 누르면 바로 아래에 그 프로그램의 지출 줄이 펼쳐지고,
 // '열기'를 누르면 이 자리에서 상세(지출 내역)를 열고 닫으면 돌아온다.
 const MONTHS = [...S1, ...S2];
 const CAT_ORDER = CATEGORIES.map(c => c.id);
@@ -84,7 +83,6 @@ const BudgetPage: React.FC = () => {
     .filter(p => p.year === year && (!catId || p.categoryId === catId))
     .sort((a, b) => CAT_ORDER.indexOf(a.categoryId) - CAT_ORDER.indexOf(b.categoryId));
   const dirty = loaded && JSON.stringify(programs) !== JSON.stringify(orig);
-  useUnsavedGuard(dirty);
 
   const patch = (id: string, f: (p: ProgramRecord) => ProgramRecord) => setPrograms(prev => prev.map(p => p.id === id ? f(p) : p));
   const setBudget = (id: string, v: string) => patch(id, p => ({ ...p, budget: v.replace(/[^0-9]/g, '') }));
@@ -104,9 +102,20 @@ const BudgetPage: React.FC = () => {
     setSavedMsg(true);
     setTimeout(() => setSavedMsg(false), 1600);
   };
+  // 고치면 0.6초 뒤 자동 저장 (오른쪽 위 저장 버튼은 못 보고 지나치기 쉬워서 없앴다).
+  // 그 사이에 다른 메뉴로 가면 화면이 닫힐 때 바로 저장한다
+  useEffect(() => {
+    if (!dirty) return;
+    const t = setTimeout(save, 600);
+    return () => clearTimeout(t);
+  }, [programs]);
+  const flush = useRef<() => void>(() => {});
+  flush.current = () => { if (dirty) save(); };
+  useEffect(() => () => flush.current(), []);
 
   const openProgram = (id: string) => {
-    if (dirty) setConfirm({ message: '저장하지 않은 변경사항이 있습니다.\n그래도 프로그램을 열까요?', run: () => { setPrograms(orig); setOpenId(id); } });
+    // 상세는 파일에서 다시 읽으니 고친 게 있으면 먼저 저장하고 연다
+    if (dirty) save().then(() => setOpenId(id));
     else setOpenId(id);
   };
 
@@ -168,8 +177,7 @@ const BudgetPage: React.FC = () => {
       <PageTitle title="예산관리" breadcrumb={['사업관리', '예산관리']} actions={<>
         <Select variant="sm" value={year} options={years.map(y => ({ value: y, label: `${y}학년도` }))} onChange={v => { setYear(v); setPickedId(null); }} style={{ width: 110 }} />
         <Select variant="sm" value={catId} options={[{ value: '', label: '전체 구분' }, ...CATEGORIES.map(c => ({ value: c.id, label: c.label }))]} onChange={v => { setCatId(v); setPickedId(null); }} style={{ width: 110 }} />
-        {savedMsg && <span style={{ fontSize: 'var(--fs-10)', color: 'var(--primary)' }}>저장했어요</span>}
-        <ActionButton variant="primary" onClick={save} disabled={!dirty}>저장</ActionButton>
+        <span style={{ fontSize: 'var(--fs-10)', color: savedMsg ? 'var(--primary)' : 'var(--text-muted)' }}>{savedMsg ? '저장했어요 ✓' : '고치면 자동으로 저장돼요'}</span>
       </>} />
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 'var(--sp-12)', marginBottom: 'var(--sp-16)' }}>
@@ -226,7 +234,7 @@ const BudgetPage: React.FC = () => {
               )}
             </tbody>
           </table>
-          <div style={note}>줄을 누르면 바로 아래에 그 프로그램의 지출이 펼쳐져서 칸을 눌러 고칠 수 있어요(다 고치면 위의 저장). 지출 추가는 '열기'로 프로그램 상세에서 해요.</div>
+          <div style={note}>줄을 누르면 바로 아래에 그 프로그램의 지출이 펼쳐져서 칸을 눌러 고치면 바로 저장돼요. 지출 추가는 '열기'로 프로그램 상세에서 해요.</div>
         </SectionCard>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 7fr) minmax(300px, 3fr)', gap: 'var(--sp-16)', alignItems: 'start' }}>
