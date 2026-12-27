@@ -559,4 +559,6 @@ export interface DutySetting {
   userId: string;
   year: number;
   annualQuota: number;  // 해당 연도 부여 연차 일수
+  workStart?: string;   // HH:MM 출근 시간 (기본 09:00)
+  workEnd?: string;     // HH:MM 퇴근 시간 (기본 18:00)
 }
