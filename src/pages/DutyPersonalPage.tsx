@@ -341,6 +341,15 @@ const DutyPersonalPage: React.FC = () => {
     await writeData('dutySettings.json', [...all.filter(s => !(s.userId === uid && s.year === year)), next]);
   };
 
+  // 디바운스 중에 쌓인 patch를 즉시 저장. 연도 전환 전에 반드시 호출해야 다른 해로 섞여 저장되지 않는다.
+  const flushPending = () => {
+    if (quotaTimer.current) { clearTimeout(quotaTimer.current); quotaTimer.current = null; }
+    if (Object.keys(pendingPatch.current).length === 0) return;
+    const patch = pendingPatch.current;
+    pendingPatch.current = {};
+    saveSetting(patch);
+  };
+
   const patchSetting = (patch: Partial<Omit<DutySetting, 'id' | 'userId' | 'year'>>) => {
     pendingPatch.current = { ...pendingPatch.current, ...patch };
     setSettings(prev => {
@@ -440,7 +449,7 @@ const DutyPersonalPage: React.FC = () => {
               }}>{year}년 ▾</button>
               {openPicker === 'year' && (
                 <YearGrid selected={year} hasData={yearDataSet}
-                  onPick={y => { setYear(y); setOpenPicker(null); }} />
+                  onPick={y => { flushPending(); setYear(y); setOpenPicker(null); }} />
               )}
             </div>
           </div>
