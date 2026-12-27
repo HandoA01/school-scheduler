@@ -28,12 +28,7 @@ const budgetOf = (p: ProgramRecord) => parseFloat(p.budget || '') || 0;
 const schoolYear = () => { const d = new Date(); return String(d.getMonth() >= 2 ? d.getFullYear() : d.getFullYear() - 1); };
 const toIso = (v: string) => v.replace(/\./g, '-');
 // 금액은 자릿수가 많아 협의회 통계(건수)용 큰 글자 대신 한 단계 작게
-const small = (v: string) => <span style={{ fontSize: 'var(--fs-12)' }}>{v}</span>;
-const summaryCells = (budget: number, spent: number) => [
-  { label: '예산(원)', value: small(won(budget)) },
-  { label: '집행액(원)', value: small(won(spent)) },
-  { label: '집행률', value: small(pctOf(spent, budget) === null ? '-' : `${pctOf(spent, budget)}%`) },
-];
+const small = (v: string) => <span style={{ fontSize: 'var(--fs-13)' }}>{v}</span>;
 // 집행률 막대 색 = 구분 배지와 같은 색 계열 (컬러 모드 차트 토큰, 기본 모드는 파랑)
 const catChart = (id: string) => PROGRAM_CAT_COLOR[id] ? `var(--cat-${PROGRAM_CAT_COLOR[id]}-chart, var(--primary))` : 'var(--primary)';
 const catLabel = (id: string) => CATEGORIES.find(c => c.id === id)?.label ?? '';
@@ -188,17 +183,16 @@ const BudgetPage: React.FC = () => {
         <span style={{ fontSize: 'var(--fs-10)', color: savedMsg ? 'var(--primary)' : 'var(--text-muted)' }}>{savedMsg ? '저장했어요 ✓' : '고치면 자동으로 저장돼요'}</span>
       </>} />
 
-      {/* 요약: 협의회 통계처럼 구분마다 색 테두리 묶음(예산·집행액·집행률) + 합계. 위 구분 필터를 고르면 그 구분만 */}
+      {/* 요약 4칸: 협의회 통계(GroupTiles) 모양 — 색 테두리 네모, 위 띠에 이름, 아래 숫자. 칸 하나짜리 묶음이라 칸 이름은 비운다 */}
       <div style={{ ...card, padding: 'var(--sp-12) var(--sp-14)', marginBottom: 'var(--sp-16)' }}>
-        <GroupTiles groups={[
-          ...CATEGORIES.filter(c => !catId || c.id === catId).map(c => {
-            const ps = shown.filter(p => p.categoryId === c.id);
-            const b = ps.reduce((s, p) => s + budgetOf(p), 0), sp = ps.reduce((s, p) => s + spentOf(p), 0);
-            const tone = PROGRAM_CAT_COLOR[c.id];
-            return { title: c.label, bg: `var(--cat-${tone}-bg, var(--surface-2))`, fg: `var(--cat-${tone}-fg, var(--text-muted))`, cells: summaryCells(b, sp) };
-          }),
-          ...(catId ? [] : [{ title: '합계', bg: 'var(--tone-neutral-bg, var(--surface-2))', fg: 'var(--tone-neutral-fg, var(--text-muted))', cells: summaryCells(totalBudget, totalSpent) }]),
-        ]} />
+        <GroupTiles groups={([
+          ['총예산(원)', 'program', won(totalBudget)],
+          ['집행액(원)', 'resource', won(totalSpent)],
+          ['잔액(원)', 'counsel', won(totalBudget - totalSpent)],
+          ['집행률', 'caseconf', pctOf(totalSpent, totalBudget) === null ? '-' : `${pctOf(totalSpent, totalBudget)}%`],
+        ] as const).map(([title, cat, v]) => ({
+          title, bg: `var(--cat-${cat}-bg, var(--surface-2))`, fg: `var(--cat-${cat}-fg, var(--text-muted))`, cells: [{ label: '', value: small(v) }],
+        }))} />
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-16)' }}>
