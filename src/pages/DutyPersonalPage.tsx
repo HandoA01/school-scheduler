@@ -254,7 +254,8 @@ const DutyPersonalPage: React.FC = () => {
   const [selectMode,    setSelectMode]    = useState(false);
   const [selectedIds,   setSelectedIds]   = useState<string[]>([]);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const quotaTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const quotaTimer    = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingPatch  = useRef<Partial<Omit<DutySetting, 'id' | 'userId' | 'year'>>>({});
 
   const uid = auth.currentUser?.uid ?? '';
 
@@ -313,15 +314,19 @@ const DutyPersonalPage: React.FC = () => {
   };
 
   const patchSetting = (patch: Partial<Omit<DutySetting, 'id' | 'userId' | 'year'>>) => {
+    pendingPatch.current = { ...pendingPatch.current, ...patch };
     setSettings(prev => {
       const ex = prev.find(s => s.year === year);
       return [
         ...prev.filter(s => s.year !== year),
-        { id: ex?.id ?? crypto.randomUUID(), userId: uid, year, annualQuota: quota, workStart, workEnd, hireDate, prevServiceDays, childCount, hasYoungChildren, ...patch },
+        { id: ex?.id ?? crypto.randomUUID(), userId: uid, year, annualQuota: quota, workStart, workEnd, hireDate, prevServiceDays, childCount, hasYoungChildren, ...pendingPatch.current },
       ];
     });
     if (quotaTimer.current) clearTimeout(quotaTimer.current);
-    quotaTimer.current = setTimeout(() => saveSetting(patch), 600);
+    quotaTimer.current = setTimeout(() => {
+      saveSetting(pendingPatch.current);
+      pendingPatch.current = {};
+    }, 600);
   };
 
   const openAdd  = () => {
@@ -587,7 +592,11 @@ const DutyPersonalPage: React.FC = () => {
                   {[
                     { label: '병가', used: sickDays, limit: 30, unit: '일' },
                     { label: '학습휴가', used: yearRecords.filter(r => r.type === '학습휴가').reduce((s, r) => s + (r.days ?? 1), 0), limit: 4, unit: '일' },
-                    { label: '가족돌봄', used: familyDays, limit: hasYoungChildren ? 10 : 10, unit: '일' },
+                    { label: '가족돌봄', used: familyDays, limit: 10, unit: '일' },
+                    ...(hasYoungChildren ? [
+                      { label: '부모휴가', used: 0, limit: 5, unit: '일' },
+                      { label: '자녀돌봄', used: 0, limit: 3, unit: '일' },
+                    ] : []),
                     { label: '출장', used: tripCount, limit: null, unit: '회' },
                   ].map(({ label, used, limit, unit }) => (
                     <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
