@@ -324,14 +324,14 @@ const BudgetPage: React.FC = () => {
                     </td>
                     <td style={td()}><ActionButton variant="primary" onClick={addItem} disabled={!newItem.trim()}>추가</ActionButton></td>
                   </tr>
-                  {items.items.length === 0 ? empty(2, '아직 만든 항목이 없어요') : items.items.map(it => (
+                  {items.items.length === 0 ? empty(2, '아직 만든 항목이 없어요') : items.items.map((it, idx) => (
                     <tr key={it.id}>
                       <td style={td({ textAlign: 'left', padding: renaming?.id === it.id ? 'var(--sp-4)' : undefined, overflow: 'hidden', textOverflow: 'ellipsis' })}>
                         {renaming?.id === it.id
                           ? <input autoFocus value={renaming.label} onChange={e => setRenaming({ id: it.id, label: e.target.value })} onBlur={commitRename}
                               onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); if (e.key === 'Escape') { cancelRename.current = true; setRenaming(null); } }}
                               style={boxInput} />
-                          : it.label}
+                          : <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-6)' }}><span style={{ width: 8, height: 8, borderRadius: 'var(--r-2)', flexShrink: 0, background: itemColor(it.id, idx) }} />{it.label}</span>}
                       </td>
                       <td style={td()}>
                         {renaming?.id !== it.id && (
