@@ -272,7 +272,7 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
                 <div style={{ display: 'flex', gap: 'var(--sp-16)', alignItems: 'center', flexWrap: 'wrap' }}>
                   {SCHOOL_KINDS.map(([k, label, color]) => (
                     <label key={k} style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-6)', fontSize: 'var(--fs-11)', fontWeight: 600 }}>
-                      <span style={{ width: 8, height: 8, borderRadius: '50%', background: color }} />{label}
+                      <span style={{ width: 8, height: 8, borderRadius: 'var(--r-8)', background: color }} />{label}
                       <input value={draft[k]} onChange={e => setD({ [k]: digits(e.target.value) })} inputMode="numeric" style={{ ...fieldInput, width: 64, textAlign: 'center' }} />교
                     </label>
                   ))}
