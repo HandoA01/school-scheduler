@@ -3,6 +3,7 @@ import { FileText } from 'lucide-react';
 import { openAttachment } from '../../lib/storage';
 import type { ProgramFile } from '../../constants/program';
 import RemoveButton from '../../components/ui/RemoveButton';
+import { thStyle, tdStyle } from '../../components/ui/Table';
 
 // ─── 프로그램 상세 공용 스타일 ─────────────────────────────────────────────────
 
@@ -13,8 +14,10 @@ export const inputS: React.CSSProperties = {
 };
 export const labelS: React.CSSProperties = { fontSize: 11, color: 'var(--text-muted)', marginBottom: 4, display: 'block' };
 export const fieldBox = (flex?: number | string): React.CSSProperties => ({ display: 'flex', flexDirection: 'column', flex: flex ?? 1, minWidth: 0 });
-export const thLight: React.CSSProperties = { padding: '12px 10px', background: 'var(--gray-100)', color: 'var(--text-muted)', fontSize: 11, fontWeight: 500, textAlign: 'center', border: '1px solid var(--border)' };
-export const tdLight: React.CSSProperties = { border: '1px solid var(--border)', fontSize: 11, textAlign: 'center', color: 'var(--text)', padding: 0 };
+// 아래 탭(예산·협의회·공동추진·단위사업) 표: 컬러 모드 목록 표(ui/Table, 학생현황 표 규격)와 같은 모양.
+// <Table>은 가로 스크롤 상자로 감싸 날짜 달력이 잘려서 모양(스타일)만 가져온다. 칸 안 입력칸이 여백을 가지므로 td 여백은 0
+export const thLight: React.CSSProperties = { ...thStyle };
+export const tdLight: React.CSSProperties = { ...tdStyle, padding: 0 };
 export const budgetRowLabelS: React.CSSProperties = { fontSize: 11, color: 'var(--text-muted)', flexShrink: 0 };
 export const budgetRowValueS: React.CSSProperties = { fontSize: 11.5, fontWeight: 700, color: 'var(--text)' };
 

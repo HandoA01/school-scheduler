@@ -25,7 +25,7 @@ interface Props {
 const NEW = '__new__';
 const chipS: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 14px', border: '1px solid var(--border)', background: 'var(--surface)', borderRadius: 'var(--r-8)', fontSize: 10.5, color: 'var(--text)' };
 const cellInput: React.CSSProperties = { width: '100%', border: 'none', outline: 'none', background: 'transparent', fontSize: 11, fontFamily: 'inherit', color: 'var(--text)', padding: '10px 8px', boxSizing: 'border-box', textAlign: 'center' };
-const monthCell: React.CSSProperties = { fontSize: 12, fontWeight: 700, textAlign: 'center', color: 'var(--text)', padding: '20px 4px' };
+const monthCell: React.CSSProperties = { fontSize: 'var(--fs-11)', textAlign: 'center', color: 'var(--text)', padding: 'var(--sp-8) var(--sp-6)' }; // 목록 표 칸과 같은 크기
 const won = (n: number) => n ? n.toLocaleString() : '';
 const digits = (s: string) => Number(s.replace(/[^0-9]/g, '')) || 0;
 const toIso = (v: string) => v.replace(/\./g, '-'); // 달력은 YYYY.MM.DD로 준다
@@ -119,7 +119,7 @@ const BudgetTab: React.FC<Props> = ({ draft, setExp, setExpenses, items, addItem
               {months.map(m => (
                 <td key={m} style={{ ...tdLight, background: m === curMonth ? 'var(--primary-tint)' : 'var(--surface)' }}>
                   {rowsMode
-                    ? <div style={monthCell}>{won(Number(draft.monthlyExpenses[m]) || 0) || <span style={{ color: 'var(--text-light)', fontWeight: 400 }}>0</span>}</div>
+                    ? <div style={monthCell}>{won(Number(draft.monthlyExpenses[m]) || 0) || <span style={{ color: 'var(--text-light)' }}>0</span>}</div>
                     : <input value={draft.monthlyExpenses[m] ? Number(draft.monthlyExpenses[m]).toLocaleString() : ''} onChange={e => setExp(m, e.target.value.replace(/[^0-9]/g, ''))}
                         style={{ ...monthCell, width: '100%', border: 'none', background: 'transparent', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} placeholder="0" />}
                 </td>
