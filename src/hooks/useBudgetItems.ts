@@ -24,5 +24,21 @@ export function useBudgetItems() {
     setItems(prev => [...prev, item]);
     return item;
   };
-  return { items, add };
+  // 이름 바꾸기: 기록은 id로 이어져 있어 지난 기록도 같이 바뀐다. 다른 항목과 이름이 같으면 바꾸지 않고 false
+  const rename = async (id: string, label: string): Promise<boolean> => {
+    const name = label.trim();
+    const key = (s: string) => s.replace(/\s+/g, '');
+    if (!name || items.some(i => i.id !== id && key(i.label) === key(name))) return false;
+    const all = await readData<BudgetItem>('budgetItems.json');
+    await writeData('budgetItems.json', all.map(i => i.id === id ? { ...i, label: name } : i));
+    setItems(prev => prev.map(i => i.id === id ? { ...i, label: name } : i));
+    return true;
+  };
+  // 지우기: 목록에서만 뺀다. 그 항목을 가리키던 기록은 목록에 없으니 미분류로 보이고 미분류로 센다(itemTotals)
+  const remove = async (id: string) => {
+    const all = await readData<BudgetItem>('budgetItems.json');
+    await writeData('budgetItems.json', all.filter(i => i.id !== id));
+    setItems(prev => prev.filter(i => i.id !== id));
+  };
+  return { items, add, rename, remove };
 }

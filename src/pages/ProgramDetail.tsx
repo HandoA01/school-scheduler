@@ -38,6 +38,7 @@ interface Props {
   /** 사업 총괄표(컬러)의 '출석부' 버튼으로 들어오면 출석부를 바로 열고, 출석부를 닫으면 상세도 닫고 돌아간다 */
   openAttendance?: boolean;
   initialSubTab?: ProgramSubTab; // 예산·협의회·공동추진·단위사업 중 처음 열 탭
+  initialBudgetView?: 'month' | 'list'; // 예산 탭을 지출 내역부터 열기 (예산관리에서 들어올 때)
 }
 
 // 상세정보 상단 "복사" — 지금 보고 있는 프로그램을 지정한 년도로 바로 복제한다.
@@ -70,7 +71,7 @@ const CopyThisButton: React.FC<{ onCopy: (year: string) => void }> = ({ onCopy }
   );
 };
 
-const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSelectId, onProgramsChange, onStudentsChange, onCopyProgram, onClose, openAttendance, initialSubTab }) => {
+const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSelectId, onProgramsChange, onStudentsChange, onCopyProgram, onClose, openAttendance, initialSubTab, initialBudgetView }) => {
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set(CATEGORIES.map(c => c.id)));
   const [addingCatId, setAddingCatId] = useState<string | null>(null);
   const [newName, setNewName]         = useState('');
@@ -498,7 +499,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
               </div>
 
               <BudgetCouncilCard
-                draft={draft} setExp={setExp} setExpenses={setExpenses} budgetItems={budgetItems.items} addBudgetItem={budgetItems.add} budgetNum={budgetNum} execRate={execRate} balance={balance} curMonth={curMonth}
+                draft={draft} setExp={setExp} setExpenses={setExpenses} budgetItems={budgetItems.items} addBudgetItem={budgetItems.add} initialBudgetView={initialBudgetView} budgetNum={budgetNum} execRate={execRate} balance={balance} curMonth={curMonth}
                 activeSubTab={activeSubTab} setActiveSubTab={setActiveSubTab}
                 students={students} councils={councils} councilSelectMode={councilSelectMode}
                 onEnterSelectMode={() => setCouncilSelectMode(true)}

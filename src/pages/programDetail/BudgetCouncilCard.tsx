@@ -17,6 +17,7 @@ interface BudgetCouncilCardProps {
   setExpenses: (rows: ExpenseRow[]) => void;
   budgetItems: BudgetItem[];
   addBudgetItem: (label: string) => Promise<BudgetItem | null>;
+  initialBudgetView?: 'month' | 'list';
   budgetNum: number;
   execRate: number;
   balance: number;
@@ -38,7 +39,7 @@ interface BudgetCouncilCardProps {
 }
 
 const BudgetCouncilCard: React.FC<BudgetCouncilCardProps> = ({
-  draft, setExp, setExpenses, budgetItems, addBudgetItem, budgetNum, execRate, balance, curMonth, activeSubTab, setActiveSubTab,
+  draft, setExp, setExpenses, budgetItems, addBudgetItem, initialBudgetView, budgetNum, execRate, balance, curMonth, activeSubTab, setActiveSubTab,
   students, councils, councilSelectMode, onEnterSelectMode, onCancelSelectMode, selectedCouncilIds, toggleCouncilSelect,
   handleDeleteSelectedCouncils, handleOpenNewCouncil, handleOpenEditCouncil, onAddUnit, onRemoveUnit,
 }) => (
@@ -58,7 +59,7 @@ const BudgetCouncilCard: React.FC<BudgetCouncilCardProps> = ({
 
       {activeSubTab === 'budget' && (
         <BudgetTab key={draft.id} draft={draft} setExp={setExp} setExpenses={setExpenses} items={budgetItems} addItem={addBudgetItem}
-          budgetNum={budgetNum} execRate={execRate} balance={balance} curMonth={curMonth} />
+          budgetNum={budgetNum} execRate={execRate} balance={balance} curMonth={curMonth} initialView={initialBudgetView} />
       )}
 
       {activeSubTab === 'unit' && (
