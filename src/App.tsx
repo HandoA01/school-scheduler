@@ -32,7 +32,7 @@ import ConfirmDialog from "./components/ui/ConfirmDialog";
 import { useZoomControl } from "./hooks/useZoomControl";
 import { useSchoolStore } from "./store/schoolStore";
 import "./store/uiModeStore";
-import { useTheme } from "./store/themeStore";
+import { useTheme, getSavedTheme } from "./store/themeStore";
 import TopHeader from "./components/bright/TopHeader";
 import { BRIGHT_PAGES } from "./pages/bright";
 import { completeApprovedHandovers, activateDueHandovers } from "./lib/handover";
@@ -68,6 +68,9 @@ function App() {
   const loadSchedules = useScheduleStore((state) => state.loadSchedules);
   useZoomControl();
   const theme = useTheme((s) => s.theme);
+  // 교육청 계정은 컬러 모드로만 본다. 저장된 선택은 그대로 두어, 같은 PC에서 학교 계정으로 바꾸면 원래 디자인으로 돌아간다
+  const officeAccount = profile?.orgType === 'office';
+  useEffect(() => { useTheme.setState({ theme: officeAccount ? 'bright' : getSavedTheme() }); }, [officeAccount]);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (u) => {

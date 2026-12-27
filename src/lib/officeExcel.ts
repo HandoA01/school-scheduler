@@ -12,7 +12,8 @@ const CELLS: Record<OfficeType, [string, string | null, string]> = {
 const SUPPORT_COLS = 'DEFGHIJK'; // 운영횟수 + 구성원 7칸
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const num = (v: string) => Number(v) || 0;
-const lines = (v: string) => v.split('\n').map(l => l.trim().replace(/^[-·○ ]+/, '')).filter(Boolean);
+// 연말 실적표 입력칸처럼 쉼표나 줄바꿈으로 나눈다
+const lines = (v: string) => v.split(/[,\n]/).map(l => l.trim().replace(/^[-·○ ]+/, '')).filter(Boolean);
 
 export function setCell(xml: string, ref: string, value: string | number | '', style?: string) {
   const m = new RegExp(`<c r="${ref}"(?: [^>]*?)?(?:/>|>[\\s\\S]*?</c>)`).exec(xml);

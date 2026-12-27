@@ -408,10 +408,10 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate, onOpenOfficeS
       </Card>
 
       <Card icon={<Monitor size={16} />} title="화면·실행 환경">
-        <FieldRow label="디자인">
+        {!office && <FieldRow label="디자인">{/* 교육청 계정은 컬러 모드 고정 */}
           <Select<Theme> value={theme} onChange={setTheme} style={fieldInput}
             options={[{ value: 'default', label: '기본' }, { value: 'bright', label: '컬러' }]} />
-        </FieldRow>
+        </FieldRow>}
         <FieldRow label="화면 배율">
           <Select value={zoom} onChange={z => { setZoom(z); applyZoom(z); }} style={fieldInput}
             options={ZOOM_OPTIONS.map(z => ({ value: z, label: `${Math.round(z * 100)}%${z === DEFAULT_ZOOM ? ' (기본)' : ''}` }))} />
