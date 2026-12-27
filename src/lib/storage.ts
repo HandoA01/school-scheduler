@@ -14,7 +14,8 @@ declare global {
       setAutoLaunch:  (enabled: boolean) => Promise<boolean>;
       selectFolder:   (title?: string) => Promise<string | null>;
       backupData:     (destDir: string) => Promise<{ success: boolean; path?: string; error?: string }>;
-      restoreData:    (sourceDir: string) => Promise<{ success: boolean; error?: string }>;
+      restoreData:    (sourceDir: string) => Promise<{ success: boolean; safetyPath?: string; error?: string }>;
+      relaunch:       () => Promise<void>;
       openFolder:     (folderPath: string) => Promise<void>;
       fetchText:      (url: string) => Promise<{ url: string; text: string }>;
       openExternal:   (url: string) => Promise<void>;
@@ -92,9 +93,13 @@ export async function backupData(destDir: string): Promise<{ success: boolean; p
   return window.electron.backupData(destDir);
 }
 
-export async function restoreData(sourceDir: string): Promise<{ success: boolean; error?: string }> {
+export async function restoreData(sourceDir: string): Promise<{ success: boolean; safetyPath?: string; error?: string }> {
   if (!window.electron) return { success: false, error: 'electron 환경이 아닙니다.' };
   return window.electron.restoreData(sourceDir);
+}
+
+export async function relaunchApp(): Promise<void> {
+  await window.electron?.relaunch();
 }
 
 export async function openFolder(folderPath: string): Promise<void> {

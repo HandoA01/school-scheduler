@@ -107,7 +107,7 @@
 ### 7. 설정 (SettingsPage)
 - 프로필(이름/지역/학교/이메일) 수정
 - 담임교사 명단 관리
-- 데이터 백업 / 복원 (고른 폴더로 복사)
+- 데이터 백업 / 복원 (고른 폴더로 복사). 복원은 `electron/restore.js`: 쓰는 중인 저장을 기다린 뒤 지금 데이터를 문서 폴더 `boksil-data-복원전-날짜_시각`에 복사해 두고, 데이터 폴더를 비운 다음 백업을 복사(섞이지 않게). 복원 뒤에는 다시 시작할 때까지 저장을 막고(`restored`), 창의 [다시 시작]으로 앱을 다시 켠다. 점검: `ELECTRON_RUN_AS_NODE=1 node_modules/electron/dist/electron.exe electron/restore.check.js`
 - PC 시작 시 자동 실행, 자동로그인 토글
 - 디자인 선택 (기본 / 컬러)
 - 화면 배율 선택
