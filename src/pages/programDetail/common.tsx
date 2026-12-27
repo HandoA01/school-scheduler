@@ -1,9 +1,8 @@
 import React, { useRef } from 'react';
 import { FileText } from 'lucide-react';
-import { openAttachment, filePathOf } from '../../lib/storage';
+import { openAttachment } from '../../lib/storage';
 import type { ProgramFile } from '../../constants/program';
 import RemoveButton from '../../components/ui/RemoveButton';
-import { thStyle, tdStyle } from '../../components/ui/Table';
 
 // ─── 프로그램 상세 공용 스타일 ─────────────────────────────────────────────────
 
@@ -14,10 +13,8 @@ export const inputS: React.CSSProperties = {
 };
 export const labelS: React.CSSProperties = { fontSize: 11, color: 'var(--text-muted)', marginBottom: 4, display: 'block' };
 export const fieldBox = (flex?: number | string): React.CSSProperties => ({ display: 'flex', flexDirection: 'column', flex: flex ?? 1, minWidth: 0 });
-// 아래 탭(예산·협의회·공동추진·단위사업) 표: 컬러 모드 목록 표(ui/Table, 학생현황 표 규격)와 같은 모양.
-// <Table>은 가로 스크롤 상자로 감싸 날짜 달력이 잘려서 모양(스타일)만 가져온다. 칸 안 입력칸이 여백을 가지므로 td 여백은 0
-export const thLight: React.CSSProperties = { ...thStyle };
-export const tdLight: React.CSSProperties = { ...tdStyle, padding: 0 };
+export const thLight: React.CSSProperties = { padding: '12px 10px', background: 'var(--gray-100)', color: 'var(--text-muted)', fontSize: 11, fontWeight: 500, textAlign: 'center', border: '1px solid var(--border)' };
+export const tdLight: React.CSSProperties = { border: '1px solid var(--border)', fontSize: 11, textAlign: 'center', color: 'var(--text)', padding: 0 };
 export const budgetRowLabelS: React.CSSProperties = { fontSize: 11, color: 'var(--text-muted)', flexShrink: 0 };
 export const budgetRowValueS: React.CSSProperties = { fontSize: 11.5, fontWeight: 700, color: 'var(--text)' };
 
@@ -31,11 +28,13 @@ export const FillTextarea: React.FC<{ value: string; onChange: (v: string) => vo
   />
 );
 
-export const Donut: React.FC<{ percent: number }> = ({ percent }) => {
+export const Donut: React.FC<{ percent: number; size?: number }> = ({ percent, size = 136 }) => {
   const p = Math.max(0, Math.min(100, percent));
+  const inset = Math.round(size * 0.16);
+  const fs = Math.round(size * 0.17);
   return (
-    <div style={{ position: 'relative', width: 136, height: 136, borderRadius: '50%', background: `conic-gradient(var(--accent-green) ${p * 3.6}deg, var(--border) 0deg)`, flexShrink: 0 }}>
-      <div style={{ position: 'absolute', inset: 22, borderRadius: '50%', background: 'var(--surface)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 23, fontWeight: 700, color: 'var(--text)' }}>
+    <div style={{ position: 'relative', width: size, height: size, borderRadius: '50%', background: `conic-gradient(var(--accent-green) ${p * 3.6}deg, var(--border) 0deg)`, flexShrink: 0 }}>
+      <div style={{ position: 'absolute', inset, borderRadius: '50%', background: 'var(--surface)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: fs, fontWeight: 700, color: 'var(--text)' }}>
         {p}%
       </div>
     </div>
@@ -52,7 +51,7 @@ export const FileUploadField: React.FC<{
   const handleFiles = (fileList: FileList | null) => {
     if (!fileList) return;
     Array.from(fileList).forEach(f => {
-      const p = filePathOf(f);
+      const p = (f as any).path;
       if (p) onAdd({ name: f.name, path: p });
     });
   };

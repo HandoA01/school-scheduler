@@ -17,14 +17,9 @@ import ParticipantsPanel from './programDetail/ParticipantsPanel';
 import StudentDetail from './StudentDetail';
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 import type { FullStudent } from './studentDetail/common';
-import ConfirmDialog, { discardProps } from '../components/ui/ConfirmDialog';
+import ConfirmDialog from '../components/ui/ConfirmDialog';
 import FocusStudentBright from './bright/FocusStudentBright';
-import { withExpenses, monthlyFromExpenses, UNCATEGORIZED_LABEL } from '../lib/programExpense';
-import { useBudgetItems } from '../hooks/useBudgetItems';
-import type { ExpenseRow } from '../constants/program';
-
-// 화면에 띄울 모양: 빈 칸 채우기 + 예전 월 합계를 건별 내역으로 (isDirty 비교도 같은 걸 거친다)
-const toDraft = (p: ProgramRecord): ProgramRecord => withExpenses({ ...EMPTY_FORM(), ...p });
+import NetworkCouncilView from './programDetail/NetworkCouncilView';
 
 interface Props {
   programs: ProgramRecord[];
@@ -38,7 +33,6 @@ interface Props {
   /** 사업 총괄표(컬러)의 '출석부' 버튼으로 들어오면 출석부를 바로 열고, 출석부를 닫으면 상세도 닫고 돌아간다 */
   openAttendance?: boolean;
   initialSubTab?: ProgramSubTab; // 예산·협의회·공동추진·단위사업 중 처음 열 탭
-  initialBudgetView?: 'month' | 'list'; // 예산 탭을 지출 내역부터 열기 (예산관리에서 들어올 때)
 }
 
 // 상세정보 상단 "복사" — 지금 보고 있는 프로그램을 지정한 년도로 바로 복제한다.
@@ -71,7 +65,7 @@ const CopyThisButton: React.FC<{ onCopy: (year: string) => void }> = ({ onCopy }
   );
 };
 
-const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSelectId, onProgramsChange, onStudentsChange, onCopyProgram, onClose, openAttendance, initialSubTab, initialBudgetView }) => {
+const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSelectId, onProgramsChange, onStudentsChange, onCopyProgram, onClose, openAttendance, initialSubTab }) => {
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set(CATEGORIES.map(c => c.id)));
   const [addingCatId, setAddingCatId] = useState<string | null>(null);
   const [newName, setNewName]         = useState('');
@@ -100,7 +94,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
   const programsLoaded = programs.length > 0;
   useEffect(() => {
     const p = programs.find(x => x.id === selectedId);
-    if (p) setDraft(toDraft(p));
+    if (p) setDraft({ ...EMPTY_FORM(), ...p });
     setCouncilSelectMode(false);
     setSelectedCouncilIds([]);
     loadCouncils();
@@ -109,7 +103,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
   const isDirty = useMemo(() => {
     if (!draft || !selectedId) return false;
     const orig = programs.find(p => p.id === selectedId);
-    return !orig || JSON.stringify(draft) !== JSON.stringify(toDraft(orig));
+    return !orig || JSON.stringify(draft) !== JSON.stringify({ ...EMPTY_FORM(), ...orig });
   }, [draft, programs, selectedId]);
 
   // 저장 안 한 편집이 있으면 사이드바 이동 시 App이 확인 팝업을 띄우도록 등록
@@ -119,10 +113,6 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
     setDraft(prev => prev ? { ...prev, [key]: value } : prev);
   const setExp = (month: string, val: string) =>
     setDraft(prev => prev ? { ...prev, monthlyExpenses: { ...prev.monthlyExpenses, [month]: val } } : prev);
-  // 건별 내역을 바꾸면 월 합계도 같이 바꿔 둔다 (도넛·집행률이 바로 맞고, 저장하면 실적표·총괄표도 맞는다)
-  const setExpenses = (rows: ExpenseRow[]) =>
-    setDraft(prev => prev ? { ...prev, expenses: rows, monthlyExpenses: monthlyFromExpenses(rows) } : prev);
-  const budgetItems = useBudgetItems();
 
   const handleAddFile = async (kind: 'plan' | 'result', file: { name: string; path: string }) => {
     const saved = await saveAttachment(file.path);
@@ -183,7 +173,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
   };
   const toggleCouncilSelect = (id: string) =>
     setSelectedCouncilIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
-  const [confirmAction, setConfirmAction] = useState<{ message: string; run: () => void; unsaved?: '닫기' | '이동' } | null>(null);
+  const [confirmAction, setConfirmAction] = useState<{ message: string; run: () => void } | null>(null);
 
   const handleDeleteSelectedCouncils = () => {
     if (selectedCouncilIds.length === 0) return;
@@ -223,9 +213,8 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
   const handleSaveAttendance = async (updated: ProgramRecord) => {
     const uid = auth.currentUser?.uid;
     if (!uid) return;
-    const { sessionDates, attendance, attendanceNotes, instructor, instructorContact, instructorFee, instructorLog, unitActivities } = updated;
-    // 단위사업을 추가하면 출석부 회차에 날짜가 들어가므로 함께 저장한다 (날짜만 남고 단위사업이 사라지지 않게)
-    const att = { sessionDates, attendance, attendanceNotes, instructor, instructorContact, instructorFee, instructorLog, unitActivities };
+    const { sessionDates, attendance, attendanceNotes, instructor, instructorContact, instructorFee, instructorLog } = updated;
+    const att = { sessionDates, attendance, attendanceNotes, instructor, instructorContact, instructorFee, instructorLog };
     const all = await readData<ProgramRecord>('programs.json');
     // 파일에 아직 없는 프로그램(새로 만든 직후)이면 지금 폼 전체를 저장한다
     const nextAll = all.some(p => p.id === updated.id)
@@ -243,7 +232,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
 
   const handleClose = () => {
     if (isDirty) {
-      setConfirmAction({ message: '', run: handleForceClose, unsaved: '닫기' });
+      setConfirmAction({ message: '저장하지 않은 변경사항이 있습니다.\n닫으시겠습니까?', run: handleForceClose });
       return;
     }
     handleForceClose();
@@ -273,7 +262,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
     await writeData('programs.json', [...all, np]);
     onProgramsChange([...programs, np]);
     onSelectId(newId);
-    setDraft(toDraft(np));
+    setDraft({ ...np });
     setNewName(''); setAddingCatId(null);
   };
 
@@ -305,7 +294,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
     await writeData('programs.json', [...all, np]);
     onProgramsChange([...programs, np]);
     onSelectId(newId);
-    setDraft(toDraft(np));
+    setDraft({ ...np });
     setExpandedIds(prev => { const s = new Set(prev); s.add(catId); return s; });
   };
 
@@ -356,8 +345,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
   const handleDivisionChange = (label: string) => {
     const cat = CATEGORIES.find(c => c.label === label);
     if (!cat || !draft) return;
-    // 네트워크로 옮기면 월 합계를 직접 적으니 건별 내역은 버리고(월 합계는 남는다), 네트워크에서 나오면 월 합계를 건별로 바꾼다
-    setDraft(prev => prev ? withExpenses({ ...prev, categoryId: cat.id, division: label, expenses: cat.id === 'cat-network' ? undefined : prev.expenses }) : prev);
+    setDraft(prev => prev ? { ...prev, categoryId: cat.id, division: label } : prev);
     const saved = programs.find(p => p.id === draft.id);
     if (!saved) return;
     const without = programs.filter(p => p.id !== draft.id);
@@ -370,7 +358,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
   const addParticipant    = (id: string) => set('participantStudentIds', [...(draft?.participantStudentIds ?? []), id]);
   const removeParticipant = (id: string) => set('participantStudentIds', (draft?.participantStudentIds ?? []).filter(x => x !== id));
 
-  // 엑셀저장: 기본정보·월별 지출 시트 + 참여자·회기 출석 시트 + 지출 내역 시트(네트워크는 건별 내역이 없어 빠진다)
+  // 엑셀저장: 기본정보·월별 지출 시트 + 참여자·회기 출석 시트
   const exportExcel = () => {
     if (!draft) return;
     const months = ['3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '1', '2'];
@@ -391,15 +379,6 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(info), '기본정보');
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(people), '참여자·출석');
-    if (draft.expenses) {
-      const label = (id: string) => budgetItems.items.find(i => i.id === id)?.label ?? UNCATEGORIZED_LABEL;
-      const rows = [...draft.expenses].sort((a, b) => a.date.localeCompare(b.date));
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
-        ['날짜', '항목', '내용', '금액'],
-        ...rows.map(r => [r.date, label(r.itemId), r.memo, r.amount]),
-        ['합계', '', '', rows.reduce((s, r) => s + (r.amount || 0), 0)],
-      ]), '지출 내역');
-    }
     XLSX.writeFile(wb, `프로그램_${(draft.name || '이름없음').replace(/[\\/:*?"<>|]/g, '_')}.xlsx`);
   };
 
@@ -431,6 +410,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
   // 맞춤형 통합사례관리(계정마다 자동으로 생기는 사례관리 항목)는 프로그램 양식 대신 집중지원 학생 화면을 띄운다
   const isCaseHub = !!draft && draft.categoryId === 'cat-case'
     && (draft.id.startsWith(`prog-seed-${CASE_SEED_KEY}`) || draft.name.trim() === CASE_SEED_NAME);
+  const isNetwork = !!draft && draft.categoryId === 'cat-network';
 
   return (
     <>
@@ -439,8 +419,8 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
         draggedId={draggedId} dragOverId={dragOverId}
         onSelectProgram={prog => {
           if (prog.id === selectedId) return;
-          const go = () => { onSelectId(prog.id); setDraft(toDraft(prog)); };
-          if (isDirty) setConfirmAction({ message: '', run: go, unsaved: '이동' });
+          const go = () => { onSelectId(prog.id); setDraft({ ...EMPTY_FORM(), ...prog }); };
+          if (isDirty) setConfirmAction({ message: '저장하지 않은 변경사항이 있습니다.\n이동하시겠습니까?', run: go });
           else go();
         }}
         onQuickAdd={handleQuickAdd}
@@ -483,7 +463,54 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
           {/* ponytail: 집중지원 학생 안 '가정방문 기록 보기'는 프로그램 상세에서 페이지를 못 옮겨 아무 일도 안 한다. 필요하면 ProgramManagePage로 navigate를 내려준다 */}
           {isCaseHub && <FocusStudentBright key={draft.id} embedded onNavigateToHomeVisit={() => {}} />}
           {/* 맞춤형 통합사례관리는 집중지원 학생 화면만 (프로그램 양식 없음) */}
-          {!isCaseHub && <div style={{ display: 'flex', gap: 20, alignItems: 'stretch', flex: 1 }}>
+          {!isCaseHub && isNetwork && <div style={{ display: 'flex', gap: 20, alignItems: 'stretch' }}>
+            <div style={{ flex: 1, minWidth: 460, display: 'flex', flexDirection: 'column', gap: 20 }}>
+              <div style={{ flex: 'none' }}><BasicInfoBudgetCard
+                draft={draft} set={set} handleDivisionChange={handleDivisionChange}
+                welfareCnt={welfareCnt} regularCnt={regularCnt} budgetNum={budgetNum} execRate={execRate} totalExp={totalExp} balance={balance}
+                network
+              >
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, marginTop: 4 }}>
+                  <FileUploadField label="계획서" files={draft.planFiles} onAdd={f => handleAddFile('plan', f)} onRemove={id => handleRemoveFile('plan', id)} />
+                  <FileUploadField label="결과보고서" files={draft.resultFiles} onAdd={f => handleAddFile('result', f)} onRemove={id => handleRemoveFile('result', id)} />
+                </div>
+              </BasicInfoBudgetCard></div>
+              <NetworkCouncilView
+                key={draft.id}
+                councils={councils}
+                students={students}
+                programId={draft.id}
+                onSave={handleSaveCouncil}
+                onDelete={handleDeleteCouncil}
+              />
+              <BudgetCouncilCard
+                draft={draft} setExp={setExp} budgetNum={budgetNum} execRate={execRate} balance={balance} curMonth={curMonth}
+                activeSubTab={activeSubTab} setActiveSubTab={setActiveSubTab}
+                students={students} councils={councils} councilSelectMode={councilSelectMode}
+                onEnterSelectMode={() => setCouncilSelectMode(true)}
+                onCancelSelectMode={() => { setCouncilSelectMode(false); setSelectedCouncilIds([]); }}
+                selectedCouncilIds={selectedCouncilIds} toggleCouncilSelect={toggleCouncilSelect}
+                handleDeleteSelectedCouncils={handleDeleteSelectedCouncils}
+                handleOpenNewCouncil={handleOpenNewCouncil} handleOpenEditCouncil={handleOpenEditCouncil}
+                onAddUnit={handleAddUnit} onRemoveUnit={handleRemoveUnit}
+                hideCouncilTab
+              />
+            </div>
+            <ParticipantsPanel
+              draft={draft} savedMsg={savedMsg} onSave={handleSave} onClose={handleClose}
+              welfareCnt={welfareCnt} regularCnt={regularCnt} participants={participants}
+              editParticipants={editParticipants} onToggleEditParticipants={() => setEditParticipants(p => !p)}
+              participantView={participantView} onChangeParticipantView={setParticipantView}
+              allStudents={students} addParticipant={addParticipant} removeParticipant={removeParticipant}
+              onStudentCreated={s => onStudentsChange(students.some(x => x.id === s.id) ? students : [...students, s])}
+              onOpenStudent={handleOpenStudent}
+              studentTel={studentTel} guardianTel={guardianTel}
+              adultNameInput={adultNameInput} onAdultNameInputChange={setAdultNameInput}
+              handleAddAdult={handleAddAdult} handleRemoveAdult={handleRemoveAdult}
+              onShowAttendance={() => setShowAttendance(true)} onDeleteProgram={() => handleDeleteProgram(draft.id)}
+            />
+          </div>}
+          {!isCaseHub && !isNetwork && <div style={{ display: 'flex', gap: 20, alignItems: 'stretch', flex: 1 }}>
 
             {/* 왼쪽 */}
             {/* 이보다 좁아지면 글자가 찌그러지는 대신 가로 스크롤이 생긴다 */}
@@ -500,7 +527,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
               </div>
 
               <BudgetCouncilCard
-                draft={draft} setExp={setExp} setExpenses={setExpenses} budgetItems={budgetItems.items} addBudgetItem={budgetItems.add} initialBudgetView={initialBudgetView} budgetNum={budgetNum} execRate={execRate} balance={balance} curMonth={curMonth}
+                draft={draft} setExp={setExp} budgetNum={budgetNum} execRate={execRate} balance={balance} curMonth={curMonth}
                 activeSubTab={activeSubTab} setActiveSubTab={setActiveSubTab}
                 students={students} councils={councils} councilSelectMode={councilSelectMode}
                 onEnterSelectMode={() => setCouncilSelectMode(true)}
@@ -558,9 +585,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
       </>
       )}
       {/* 프로그램을 선택하지 않은 상태에서도 (중복 이름 경고 등) 뜰 수 있게 바깥에 둔다 */}
-      {/* 저장 안 한 내용이면 [저장하고 닫기·이동]을 맨 앞 파란 버튼으로 (글을 안 읽고 눌러도 적은 게 남게) */}
-      <ConfirmDialog open={!!confirmAction} title="프로그램"
-        {...(confirmAction?.unsaved ? { ...discardProps(confirmAction.unsaved), extra: { label: `저장하고 ${confirmAction.unsaved}`, onClick: async () => { const a = confirmAction; setConfirmAction(null); await handleSave(); a.run(); } } } : { message: confirmAction?.message ?? '' })}
+      <ConfirmDialog open={!!confirmAction} title="프로그램" message={confirmAction?.message ?? ''}
         onConfirm={() => { confirmAction?.run(); setConfirmAction(null); }}
         onCancel={() => setConfirmAction(null)} />
     </>
