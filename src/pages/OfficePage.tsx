@@ -64,6 +64,8 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
   const [form, setForm] = useState<Form>(emptyForm);
   const [editing, setEditing] = useState<string | null>(null);
   const [delId, setDelId] = useState<string | null>(null);
+  const [base, setBase] = useState<Form | null>(null);
+  const [pending, setPending] = useState<OfficeActivity | 'new' | null>(null);
   const [filter, setFilter] = useState({ type: '' as OfficeType | '', start: '', end: '', q: '' });
   // 집계 결과(월 실적보고서) 기간: 학교 월 실적표처럼 기본은 이번 달
   const [range, setRange] = useState<DateRange>(() => {
@@ -110,8 +112,8 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
   const actPages = Math.max(1, Math.ceil(shown.length / ACT_PAGE_SIZE));
   const pageRows = shown.slice((actPage - 1) * ACT_PAGE_SIZE, actPage * ACT_PAGE_SIZE);
   // 목록에서 ↑↓·휠로 줄을 옮기고 Enter(또는 클릭)로 오른쪽 수정 칸에 띄운다
-  const cursorId = useListKeys(shown.map(a => a.id), editing ?? undefined, id => { const a = shown.find(x => x.id === id); if (a) startEdit(a); },
-    { enabled: tab === 'act' && delId === null, pageSize: ACT_PAGE_SIZE, onPage: setActPage });
+  const cursorId = useListKeys(shown.map(a => a.id), editing ?? undefined, id => { const a = shown.find(x => x.id === id); if (a) pick(a); },
+    { enabled: tab === 'act' && delId === null && pending === null, pageSize: ACT_PAGE_SIZE, onPage: setActPage });
 
   const saveList = async (next: OfficeActivity[]) => { setList(next); await writeMine(ACT_FILE, uid, next); };
 
@@ -128,12 +130,17 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
     };
     await saveList(editing ? list.map(a => a.id === editing ? rec : a) : [...list, rec]);
     say(editing ? '수정했어요.' : '저장했어요.');
-    setForm(emptyForm()); setEditing(null);
+    resetForm();
   };
   const startEdit = (a: OfficeActivity) => {
-    setEditing(a.id);
-    setForm({ date: a.date, type: a.type, name: a.name, schools: a.schools.join(', '), orgs: a.orgs.join(', '), count: String(a.count) });
+    const f = { date: a.date, type: a.type, name: a.name, schools: a.schools.join(', '), orgs: a.orgs.join(', '), count: String(a.count) };
+    setEditing(a.id); setForm(f); setBase(f);
   };
+  const resetForm = () => { setForm(emptyForm()); setEditing(null); };
+  // 저장 안 한 내용: 수정 중이면 불러온 값과 다를 때, 추가 중이면 활동명·학교·기관을 적었을 때(날짜는 오늘로 자동이라 빼고)
+  const formDirty = editing ? JSON.stringify(form) !== JSON.stringify(base) : !!(form.name.trim() || form.schools.trim() || form.orgs.trim());
+  // 다른 줄로 넘어가거나 새로 입력할 때 저장 안 한 내용이 있으면 먼저 묻는다
+  const pick = (a: OfficeActivity) => { if (a.id === editing) return; if (formDirty) setPending(a); else startEdit(a); };
 
   // 공식 엑셀 양식(선생님 프로그램과 같음)에 보고 기간 집계·직접 입력 항목을 채워 내려받는다
   const exportExcel = async () => {
@@ -177,7 +184,7 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
                   <thead><tr><Th>활동일</Th><Th>유형</Th><Th>활동명</Th><Th>참여 학교 · 기관</Th><Th>횟수</Th></tr></thead>
                   <tbody>
                     {pageRows.map(a => (
-                      <Tr key={a.id} selected={a.id === editing} active={a.id === cursorId} onClick={() => startEdit(a)}>
+                      <Tr key={a.id} selected={a.id === editing} active={a.id === cursorId} onClick={() => pick(a)}>
                         <Td>{a.date.slice(2)}</Td>
                         <Td><Pill tint={{ cat: GROUP[a.type] }}>{OFFICE_TYPES[a.type]}</Pill></Td>
                         <Td style={{ whiteSpace: 'normal', textAlign: 'left' }}>{a.name}</Td>
@@ -211,7 +218,7 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
                 </div></Section>
                 <div style={{ ...row, justifyContent: 'flex-end' }}>
                   {editing && <ActionButton variant="danger" onClick={() => setDelId(editing)}>삭제</ActionButton>}
-                  <ActionButton onClick={() => { setForm(emptyForm()); setEditing(null); }}>{editing ? '새로 입력' : '입력 초기화'}</ActionButton>
+                  <ActionButton onClick={() => { if (editing && formDirty) setPending('new'); else resetForm(); }}>{editing ? '새로 입력' : '입력 초기화'}</ActionButton>
                   <ActionButton variant="primary" onClick={submit}>저장</ActionButton>
                 </div>
               </div>
@@ -290,6 +297,8 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
               </div>
             </WhiteBox>
           </div>}
+      <ConfirmDialog open={pending !== null} title="저장하지 않은 내용" message={editing ? '고치던 내용을 저장하지 않고 넘어갈까요?' : '적던 내용을 저장하지 않고 넘어갈까요?'} confirmLabel="넘어가기"
+        onConfirm={() => { if (pending === 'new') resetForm(); else if (pending) startEdit(pending); setPending(null); }} onCancel={() => setPending(null)} />
       <ConfirmDialog open={delId !== null} title="삭제" message="이 활동을 삭제할까요?"
         onConfirm={async () => { await saveList(list.filter(a => a.id !== delId)); if (editing === delId) { setEditing(null); setForm(emptyForm()); } setDelId(null); say('삭제했어요.'); }}
         onCancel={() => setDelId(null)} />
