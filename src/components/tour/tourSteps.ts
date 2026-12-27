@@ -4,11 +4,19 @@
 // page: 그 화면으로 옮긴 뒤 비춘다(없으면 지금 화면 그대로). target: CSS 선택자, 또는 'text:글자'(그 글자가 적힌 칸, 팝업이 열려 있으면 팝업 안에서),
 // 뒤에 ^n을 붙이면 n단계 바깥 상자. ' || '로 여러 후보. click: 대상이 없으면 먼저 눌러 볼 곳(같은 문법, ' >> '로 여러 곳을 차례로) — 팝업·탭을 열어 안을 보여줄 때
 // press: 단계를 시작할 때 늘 누를 곳(앞에서 연 작은 창 닫기). text 안의 **글자**는 굵게 보인다
-export interface TourStep { page?: string; target: string; title: string; text: string; click?: string; press?: string }
+// end: need 설명을 띄운 단계면 거기서 안내를 끝낸다(뒤 단계도 모두 없을 때)
+// need: 데이터가 있어야 보이는 칸. 대상이 없어도 건너뛰지 않고 화면 가운데에 설명과 함께 이 문장을 띄운다
+export interface TourStep { page?: string; target: string; title: string; text: string; click?: string; press?: string; need?: string; end?: boolean }
 
 // 여러 화면에서 같은 자리를 가리키는 표시. 앞에 있는 것부터 찾는다 (컬러·기본 디자인이 다른 부품을 써서)
 const T = (...ids: string[]) => ids.map(id => `[data-tour="${id}"]`).join(', ');
 const ON_SOON = '아직 만드는 중이라 누르면 "준비 중입니다"가 보여요.';
+const NEED_STUDENT = '[학생 추가]로 학생을 한 명 넣으면 이 칸이 나와요.';
+const NEED_ROLE = '이 다음은 사례관리 학생의 내용이에요. 기본정보 위쪽에서 사례관리 역할을 고르면 사례회의·계획·과정기록·모니터링·중간점검·평가·종결 탭이 생겨요. 안내는 여기까지예요.';
+const NEED_FOCUS = '학생세부정보에서 사례관리 역할을 고른 학생이 있으면 여기에 나와요.';
+const NEED_PROGRAM = '왼쪽 구분 옆 [+]로 프로그램을 하나 만들면 이 칸이 나와요.';
+// 사례관리 탭(STUDENT_ROLE_TABS)은 학생이 있어도 없을 수 있어 뺀다
+const withNeed = (steps: TourStep[], need: string) => steps.map(st => (STUDENT_ROLE_TABS.includes(st) ? st : { need, ...st }));
 const RESIZE = ' 칸 오른쪽 아래 귀퉁이의 빗금(//)을 마우스로 꾹 누른 채 아래로 끌면 칸이 커져요.';
 
 // 처음 안내(온보딩 끝·설정 > 다시 보기): 메뉴마다 한 줄씩만. 자세한 건 화면 위 '도우미'로
@@ -65,7 +73,7 @@ const FOCUS_TAB_TEXT: [string, string][] = [
 const FOCUS_TABS: TourStep[] = FOCUS_TAB_TEXT.map(([name, text], i) => ({
   target: `[data-tour="focus-tabs"] button:nth-child(${i + 1})`, title: `${name} 탭`,
   text: i === 0 ? `학생을 고르면 위에 이 단추들이 나와요. 단추를 누르면 그 기록만 보여요. 칸 옆 [수정]을 누르면 그 자리에서 고치고 저장해요. ${text}` : text,
-  ...(i === 0 ? { click: '[data-tour="focus-list"] tbody tr' } : {}),
+  ...(i === 0 ? { click: '[data-tour="focus-list"] tbody tr', need: NEED_FOCUS + ' 안내는 여기까지예요.', end: true } : {}),
 }));
 
 // 가정방문 기록지(방문 등록·기록지 열기로 여는 화면). 방문구분에 따라 아래 칸이 바뀌어 없는 칸은 건너뛴다
@@ -129,7 +137,7 @@ const STUDENT_ROLE_TABS: TourStep[] = [
   { target: CARD('3. 사례관리 종결 보고서'), title: '종결 보고서',
     text: '종결일과 종결사유를 적고 평가를 적어요. 왼쪽 종결 보고서 작성 참고 자료에 지금까지의 과정기록이 모여 있어서 보면서 쓰면 돼요.' },
 ];
-const STUDENT_VIEW: TourStep[] = [
+const STUDENT_VIEW: TourStep[] = withNeed([
   { target: T('detail-tabs'), press: DETAIL_TAB(1), title: '탭',
     text: '위쪽 글자(탭)를 누르면 볼 내용이 바뀌어요. 지금은 기본정보 탭이에요. 사례관리 학생은 사례회의·계획·모니터링·종결 탭이 더 생겨요. 탭을 하나씩 열어 볼게요.' },
   { target: T('title-기본정보 영역'), title: '기본정보 고치기',
@@ -148,18 +156,16 @@ const STUDENT_VIEW: TourStep[] = [
     text: '출결·교우관계·학업성취를 체크하고, 희망 프로그램·장래희망·취미를 적어요. 첨부파일 칸에 파일을 끌어다 놓으면 올라가요.' },
   { target: DETAIL_TAB(2), press: DETAIL_TAB(2), title: '기초조사 · 사정 탭',
     text: '사례관리를 시작할 때 학생을 조사하고 살펴본 내용을 적는 곳이에요. 적고 칸 밖을 누르면 저절로 저장돼요.' },
-  { target: CARD('1. 기본 학생정보'), title: '1. 기본 학생정보',
-    text: '기본정보 탭에 적은 이름·학년·가구자격이 저절로 채워져요. 비어 있는 칸만 적으면 돼요.' },
-  { target: CARD('2. 의뢰 및 접수 경위'), title: '2. 의뢰 및 접수 경위',
-    text: '누가(담임·보호자·학생 스스로 등) 어떻게 도움을 부탁했는지 체크하고 적어요.' },
+  { target: CARD('1. 기본 학생정보'), title: '1. 기본 학생정보 · 2. 의뢰 및 접수 경위',
+    text: '**1. 기본 학생정보**: 기본정보 탭에 적은 이름·학년·가구자격이 저절로 채워져요. **2. 의뢰 및 접수 경위**: 누가(담임·보호자·학생 스스로 등) 어떻게 도움을 부탁했는지 고르고, 주 호소 문제와 의뢰 전에 받은 도움을 적어요.' },
   { target: CARD('3. 가족 및 방과후 생활'), title: '3. 가족 및 방과후 생활',
     text: '가족 상황, 잠자는 시간, 방과후에 누가 돌보는지를 체크하고 적어요.' },
   { target: CARD('4. 종합 사정'), title: '4. 종합 사정',
     text: '영역마다 학생의 어려움과 강점을 네모에 체크하고, 아래 칸에 종합 의견을 적어요.' + RESIZE },
-  ...STUDENT_ROLE_TABS,
+  ...STUDENT_ROLE_TABS.map((st, i) => i === 0 ? { ...st, need: NEED_ROLE, end: true } : st),
   { target: '[data-help="student-detail"] button', press: DETAIL_TAB(1), title: '인쇄·닫기',
     text: '[프린터]를 누르면 이 학생 정보를 종이로 뽑아요. [닫기]를 누르면 학생 목록으로 돌아가요. **새 학생을 넣는 중이면 [저장]을 눌러야 들어가요**.' },
-];
+], NEED_STUDENT);
 
 // 화면을 덮는 창(data-help)의 안내. 도우미를 그 창에서 누르면 이걸 띄운다
 export const VIEW_TOUR_STEPS: Record<string, TourStep[]> = {
@@ -196,8 +202,8 @@ export const PAGE_TOUR_STEPS: TourStep[] = [
     text: '네모 칸에 학생 이름을 적으면 그 학생만 보여요. 학년·반 칸을 눌러 고르면 그 반 학생만 보여요. 다시 전부 보려면 칸을 비우거나 전체를 골라요.' },
   { page: 'students-info', target: T('student-table'), title: '학생 고르기',
     text: '목록에서 학생 이름을 한 번 누르면 그 학생 정보가 옆에 나와요. 키보드의 ↑ ↓ 화살표로도 위아래 학생으로 옮겨요. 학생이 많으면 아래 숫자를 눌러 다음 쪽을 봐요.' },
-  { page: 'students-info', target: T('page-actions'), title: '엑셀로 받기',
-    text: '[엑셀 저장]을 누르면 지금 보이는 학생 명단이 엑셀 파일로 저장돼요. 저장할 곳을 묻는 창이 뜨면 바탕화면을 고르면 찾기 쉬워요.' },
+  { page: 'students-info', target: T('page-actions'), title: '위쪽 버튼',
+    text: '**[엑셀 저장]**: 지금 보이는 학생 명단을 엑셀 파일로 저장해요. 저장할 곳을 묻는 창이 뜨면 바탕화면을 고르면 찾기 쉬워요. **[학생 불러오기]**: 교육복지 신청서 엑셀로 학생을 한 번에 넣어요. **[학생 추가]**: 학생 한 명을 직접 넣어요.' },
   { page: 'students-info', target: T('student-edit', 'student-table'), title: '학생 정보 고치기',
     text: '[상세·수정]을 누르면 학생세부정보 창이 열려요(기본 모드는 학생 줄을 누르면 바로 열려요). [학생 추가]를 눌러도 같은 창이 빈 칸으로 열려요. 이제 창을 열어서 칸을 하나씩 알려 드릴게요.' },
   ...STUDENT_VIEW.map((st, i) => i === 0 ? { ...st, click: `${ADD('student-edit')} || [data-tour="student-name"]` } : st),
@@ -261,25 +267,25 @@ export const PAGE_TOUR_STEPS: TourStep[] = [
     text: '구분 옆 [+] 를 누르고 이름을 적으면 새 프로그램이 생겨요. 이름을 누르면 오른쪽에 그 프로그램 화면이 열려요. 이름을 꾹 누른 채 끌면 같은 구분 안에서 순서를 바꿔요.' },
   { page: 'program-detail', target: 'text:맞춤형 통합사례관리', title: '맞춤형 통합사례관리',
     text: '이 항목은 프로그램이 아니라 사례관리 학생 모음이에요. 누르면 오른쪽에 집중지원 학생 화면(학생관리 > 집중지원 학생과 같은 화면)이 나와요.' },
-  { page: 'program-detail', target: '#program-basic-print', click: T('program-item'), title: '① 기본정보·예산',
+  { page: 'program-detail', need: NEED_PROGRAM, target: '#program-basic-print', click: T('program-item'), title: '① 기본정보·예산',
     text: '프로그램 명, 구분, 년도, 운영기간, 운영회기, 예산을 적어요. 네트워크 구분 프로그램도 지금은 이 양식으로 적어요. **다 적으면 오른쪽 위 [저장]을 꼭 눌러요**.' },
-  { page: 'program-detail', target: 'text:계획서^1', title: '② 계획서·결과보고서',
+  { page: 'program-detail', need: NEED_PROGRAM, target: 'text:계획서^1', title: '② 계획서·결과보고서',
     text: '계획서나 결과보고서 파일을 이 칸에 끌어다 놓거나 눌러서 골라요.' },
-  { page: 'program-detail', target: T('program-tabs'), title: '③ 예산·협의회·공동추진·단위사업',
+  { page: 'program-detail', need: NEED_PROGRAM, target: T('program-tabs'), title: '③ 예산·협의회·공동추진·단위사업',
     text: '위쪽 탭 글자를 누르면 칸이 바뀌어요. **예산**: 달마다 쓴 돈을 적으면 집행액·잔액이 저절로 계산돼요. **협의회**: 이 프로그램 관련 회의록을 적어요. **공동추진**: 다른 기관과 함께 한 일을 적어요. **단위사업**: 한 번 다녀온 체험·활동을 적고 파일을 붙여요(출석부 빈 회차에 날짜가 들어가요).' },
-  { page: 'program-detail', target: '#program-participants-print', title: '④ 참여자 넣기',
+  { page: 'program-detail', need: NEED_PROGRAM, target: '#program-participants-print', title: '④ 참여자 넣기',
     text: '[학생] 글자를 누르고 이름 칸에 학생 이름을 적어 고르면 참여 학생이 들어가요. [성인] 글자를 누르면 강사·보호자 같은 어른을 넣어요. [전체]를 누르면 학생과 어른을 함께 봐요.' },
-  { page: 'program-detail', target: 'text:참여자 목록^1', title: '⑤ 참여자 빼기·학생 정보 보기',
+  { page: 'program-detail', need: NEED_PROGRAM, target: 'text:참여자 목록^1', title: '⑤ 참여자 빼기·학생 정보 보기',
     text: '[수정]을 누르면 이름 옆에 [×] 가 나와요. [×] 를 누르면 그 사람이 빠져요. 학생 이름을 빠르게 두 번 누르면 학생세부정보가 열려요.' },
-  { page: 'program-detail', target: 'text:저장^1', title: '⑥ 저장',
+  { page: 'program-detail', need: NEED_PROGRAM, target: 'text:저장^1', title: '⑥ 저장',
     text: '프로그램 내용을 고쳤으면 [저장]을 눌러요. 위쪽 [엑셀저장]을 누르면 기본정보·예산·출석을 한 파일로 받아요.' },
-  { page: 'program-detail', target: 'text:출석부', title: '⑦ 출석부',
+  { page: 'program-detail', need: NEED_PROGRAM, target: 'text:출석부', title: '⑦ 출석부',
     text: '[출석부]를 누르면 회차마다 출석을 체크하는 창이 떠요. 이제 출석부를 열어 볼게요.' },
-  { target: 'text:학생출석부^1', click: 'text:출석부', title: '출석부 보기',
+  { need: NEED_PROGRAM, target: 'text:학생출석부^1', click: 'text:출석부', title: '출석부 보기',
     text: '학생 출석부와 강사 출석부(강사 출근부·일지)를 위쪽 [학생 출석부]·[강사 출석부] 글자로 바꿔요.' },
-  { target: '[data-modal] table', title: '출석 체크',
+  { need: NEED_PROGRAM, target: '[data-modal] table', title: '출석 체크',
     text: '학생 줄과 회차 칸이 만나는 곳을 누르면 출석 표시가 생겨요. 한 번 더 누르면 지워져요. 맨 위 줄에는 그 회차 날짜를 적어요.' },
-  { target: 'text:저장^1', title: '저장·인쇄',
+  { need: NEED_PROGRAM, target: 'text:저장^1', title: '저장·인쇄',
     text: '다 체크했으면 [저장]을 눌러요. [닫기]를 누르면 창이 닫혀요. 이제 직접 체크해 보세요.' },
   // 학생별 참여현황
   { page: 'program-participation', target: T('page-filter'), title: '학생 찾기',
@@ -342,7 +348,7 @@ export const PAGE_TOUR_STEPS: TourStep[] = [
     text: '위 네모 칸에 회의 이름을 적으면 찾아져요. 목록에서 회의를 누르면 내용이 열려 고칠 수 있어요.' },
   { page: 'stats-council', target: 'text:소분류 관리', title: '소분류 관리',
     text: '협의회는 대분류 > 중분류 > 소분류로 나뉘어요. 소분류는 우리 학교 회의 이름(예: 학생맞춤통합지원 협의회)이에요. [소분류 관리]를 누르면 소분류를 추가하고 고칠 수 있어요. 지금 열어 볼게요.' },
-  { page: 'stats-council', target: '[title="눌러서 기본 참여자 정하기"]', click: 'text:소분류 관리', title: '소분류 고치기',
+  { page: 'stats-council', target: '[title="눌러서 기본 참여자 정하기"]', click: 'text:소분류 관리', need: '소분류를 하나 만들면 그 이름이 여기 나와요.', title: '소분류 고치기',
     text: '이미 있는 소분류 이름을 누르면 색과 기본 참여자를 고칠 수 있어요. 이름은 지난 회의록과 이어져 있어서 바꿀 수 없어요.' },
   { page: 'stats-council', target: '[title="소분류 추가"]', click: 'text:소분류 관리', title: '소분류 추가',
     text: '중분류 옆 [+] 를 누르면 소분류를 새로 만드는 창이 떠요. 지금 열어 볼게요.' },
