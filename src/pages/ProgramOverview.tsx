@@ -124,6 +124,9 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram,
   const catPrograms = (catId: string) => programs.filter(p => p.categoryId === catId);
 
   const enrolledStudents = useMemo(() => students.filter(s => s.enrolled !== false), [students]);
+  // 학생현황에서 지운 학생은 참여자 목록에 id만 남는다: 인원에서 뺀다
+  const known = useMemo(() => new Set(students.map(s => s.id)), [students]);
+  const people = (p: ProgramRecord) => p.participantStudentIds.filter(id => known.has(id)).length;
   const participatingIds = useMemo(() => new Set(programs.flatMap(p => p.participantStudentIds)), [programs]);
   const ovStats = useMemo(() => {
     const total = enrolledStudents.length;
@@ -287,8 +290,8 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram,
                       </td>
                     )}
                     <td style={{ ...ovTd, textAlign: 'left' }}>{prog.name}</td>
-                    <td style={ovTd}>{prog.participantStudentIds.length || ''}</td>
-                    <td style={ovTd}>{curExp ? prog.participantStudentIds.length : ''}</td>
+                    <td style={ovTd}>{people(prog) || ''}</td>
+                    <td style={ovTd}>{curExp ? people(prog) : ''}</td>
                     <td style={ovTd}>{bNum ? bNum.toLocaleString() : ''}</td>
                     <td style={ovTd}>{rate}</td>
                     <td style={ovTd}>{curExpFmt}</td>

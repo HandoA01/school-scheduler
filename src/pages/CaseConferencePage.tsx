@@ -156,7 +156,7 @@ const CaseConferencePage: React.FC = () => {
                 <tr><td colSpan={8} style={{ ...listTd, padding: '24px 0', color: 'var(--text-muted)' }}>조건에 맞는 기록이 없습니다.</td></tr>
               ) : filtered.map(r => {
                 const st = studentOf(r.subjectStudentId);
-                const people = r.participantAdults.length + r.participantStudentIds.length;
+                const people = r.participantAdults.length + r.participantStudentIds.filter(studentOf).length;
                 return (
                   <tr key={r.id}>
                     <td style={listTd}>{fmtDate(r.date)}</td>
