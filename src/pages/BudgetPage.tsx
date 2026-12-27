@@ -260,8 +260,8 @@ const BudgetPage: React.FC = () => {
               // 학생 상세 '지원이력 통계'처럼 도넛 + 오른쪽 범례. 항목이 많아져도 범례 줄만 늘어난다
               itemRows.length === 0 ? <div style={{ ...note, padding: 'var(--sp-16) 0', textAlign: 'center' }}>프로그램 상세 예산 탭에서 지출을 적으면 항목별로 모여요</div> : (
                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--sp-14)' }}>
-                  <div style={{ width: 96, height: 96, borderRadius: '50%', flexShrink: 0, background: rowsTotal ? `conic-gradient(${donutStops(itemRows, rowsTotal)})` : 'var(--surface-2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'var(--surface)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+                  <div style={{ width: 96, height: 96, clipPath: 'circle(50%)', flexShrink: 0, background: rowsTotal ? `conic-gradient(${donutStops(itemRows, rowsTotal)})` : 'var(--surface-2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <div style={{ width: 64, height: 64, clipPath: 'circle(50%)', background: 'var(--surface)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
                       <span style={{ fontSize: 'var(--fs-9)', color: 'var(--text-muted)' }}>총 지출</span>
                       <span style={{ fontSize: 'var(--fs-11)', fontWeight: 800, color: 'var(--text)' }}>{rowsTotal >= 10000 ? `${Math.round(rowsTotal / 10000).toLocaleString()}만` : won(rowsTotal)}</span>
                     </div>
