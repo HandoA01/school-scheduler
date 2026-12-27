@@ -90,9 +90,9 @@ export const ReportPage: React.FC<{ schoolName: string; teacherName: string }> =
           ))}
         </div>
 
-        {activeTab === 'report-monthly' && (
+        {activeTab === 'report-monthly' && (<span data-tour="report-range">
           <RangePicker dateRange={dateRange} onChange={setDateRange} open={pickerOpen} onToggle={() => setPickerOpen(p => !p)} />
-        )}
+        </span>)}
         {activeTab === 'report-yearly' && (
           <YearPicker selectedYear={selectedYear} onChange={setSelectedYear} open={pickerOpen} onToggle={() => setPickerOpen(p => !p)} />
         )}

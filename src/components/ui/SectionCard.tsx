@@ -11,7 +11,7 @@ interface Props {
 }
 
 const SectionCard: React.FC<Props> = ({ title, action, children }) => (
-  <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, var(--r-12))', boxShadow: 'var(--shadow-card, none)', padding: 'var(--sp-12) var(--sp-14)' }}>
+  <div data-tour={`card-${title}`} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, var(--r-12))', boxShadow: 'var(--shadow-card, none)', padding: 'var(--sp-12) var(--sp-14)' }}>
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--sp-8)', marginBottom: 'var(--sp-14)' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-8)' }}>
         <TitleBar>{title}</TitleBar>

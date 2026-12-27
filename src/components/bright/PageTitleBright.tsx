@@ -38,7 +38,7 @@ const PageTitleBright: React.FC<Props> = ({ title, breadcrumb, actions, extra })
       <span style={{ fontSize: 'var(--fs-18)', fontWeight: 800, color: 'var(--gray-700)', lineHeight: 1.2 }}>{title}</span>
       {DESCRIPTIONS[title] && <span style={{ fontSize: 'var(--fs-11)', color: 'var(--text-muted)' }}>{DESCRIPTIONS[title]}</span>}
       {extra && <div style={{ alignSelf: 'center' }}>{extra}</div>}
-      {actions && <div style={{ marginLeft: 'auto', display: 'flex', gap: 'var(--sp-8)', alignItems: 'center', alignSelf: 'center' }}>{actions}</div>}
+      {actions && <div data-tour="page-actions" style={{ marginLeft: 'auto', display: 'flex', gap: 'var(--sp-8)', alignItems: 'center', alignSelf: 'center' }}>{actions}</div>}
     </div>
   </div>
 );

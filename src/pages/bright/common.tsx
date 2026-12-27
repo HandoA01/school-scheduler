@@ -66,11 +66,11 @@ export const GroupTiles: React.FC<{ groups: TileGroup[] }> = ({ groups }) => (
 );
 
 export const StatFilterRow: React.FC<{ stats: React.ReactNode; children: React.ReactNode }> = ({ stats, children }) => (
-  <div style={{ display: 'grid', gridTemplateColumns: 'minmax(320px, 460px) minmax(0, 1fr)', gap: 12 }}>{stats}{children}</div>
+  <div style={{ display: 'grid', gridTemplateColumns: 'minmax(320px, 460px) minmax(0, 1fr)', gap: 12 }}><div data-tour="page-stats" style={{ minWidth: 0, display: 'grid' }}>{stats}</div>{children}</div>
 );
 
 export const FilterBar: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div style={{ ...card, padding: 'var(--sp-12) var(--sp-14)', display: 'flex', alignItems: 'center', alignContent: 'center', columnGap: 20, rowGap: 'var(--sp-5)', flexWrap: 'wrap' }}>{children}</div>
+  <div data-tour="page-filter" style={{ ...card, padding: 'var(--sp-12) var(--sp-14)', display: 'flex', alignItems: 'center', alignContent: 'center', columnGap: 20, rowGap: 'var(--sp-5)', flexWrap: 'wrap' }}>{children}</div>
 );
 // FilterBar 안에서 줄을 바꾼다 (윗줄 검색·기간 / 아랫줄 나머지)
 export const FilterBreak: React.FC = () => <div style={{ flexBasis: '100%', height: 0 }} />;
@@ -90,8 +90,8 @@ export const Labeled: React.FC<{ label: string; children: React.ReactNode }> = (
 // 목록(왼쪽) + 내용(오른쪽). 1920 기준 시안 비율 1.2 : 1. 학생현황처럼 두 칸 높이는 따로 (내용만큼)
 export const ListDetail: React.FC<{ list: React.ReactNode; detail: React.ReactNode }> = ({ list, detail }) => (
   <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.2fr) minmax(360px, 1fr)', gap: 12, alignItems: 'start', marginTop: 12 }}>
-    <div style={{ ...card, padding: 12, minWidth: 0 }}>{list}</div>
-    <div style={{ ...card, padding: 'var(--sp-14)', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>{detail}</div>
+    <div data-tour="page-list" style={{ ...card, padding: 12, minWidth: 0 }}>{list}</div>
+    <div data-tour="page-detail" style={{ ...card, padding: 'var(--sp-14)', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>{detail}</div>
   </div>
 );
 

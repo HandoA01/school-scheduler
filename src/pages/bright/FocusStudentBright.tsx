@@ -146,7 +146,7 @@ export default function FocusStudentBright({ onNavigateToHomeVisit, embedded }: 
       </FilterBar>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-start', marginTop: 12 }}>
-        <div style={{ ...card, padding: 12, ...(embedded ? { flex: '0 0 230px' } : { flex: '1 1 0', minWidth: 300, maxWidth: 420 }) }}>
+        <div data-tour="focus-list" style={{ ...card, padding: 12, ...(embedded ? { flex: '0 0 230px' } : { flex: '1 1 0', minWidth: 300, maxWidth: 420 }) }}>
           <ListCount n={filtered.length} unit="명" />
           <Table>
             <thead><tr>{(embedded ? ['학년/반', '학생명', '사례상태'] : ['학년/반', '번호', '학생명', '사례상태']).map(h => <Th key={h}>{h}</Th>)}</tr></thead>
@@ -426,7 +426,7 @@ const CasePanel: React.FC<{
       </div>
 
       {/* 탭: 학생세부정보 탭을 줄여 보기 */}
-      <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', borderBottom: '1px solid var(--border)', paddingBottom: 8, alignItems: 'center' }}>
+      <div data-tour="focus-tabs" style={{ display: 'flex', gap: 4, flexWrap: 'wrap', borderBottom: '1px solid var(--border)', paddingBottom: 8, alignItems: 'center' }}>
         {FOCUS_TABS.map(t => (
           <button key={t} onClick={() => setTab(t)} style={{
             padding: '6px 14px', borderRadius: 'var(--r-6)', fontSize: 12, fontWeight: 600, border: 'none', cursor: 'pointer',

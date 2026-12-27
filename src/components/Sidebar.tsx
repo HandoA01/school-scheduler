@@ -145,6 +145,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const [openMenu, setOpenMenu] = useState<string | null>(getDefaultOpen);
   const [recentVisits, setRecentVisits] = useState<string[]>(loadRecentVisits);
+  // 다른 곳(사용법 안내, 바로가기)에서 하위 화면으로 옮겨 와도 그 상위 메뉴를 펼친다
+  useEffect(() => { const open = getDefaultOpen(); if (open) setOpenMenu(open); }, [activePage]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (activePage === 'home' || !pageLabels[activePage]) return;
@@ -213,6 +215,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   {item.children.map(child => (
                     <button
                       key={child.id}
+                      data-tour={`nav-${child.id}`}
                       className={`nav-sub-item ${activePage === child.id ? 'active' : ''}`}
                       onClick={() => onNavigate(child.id)}
                     >

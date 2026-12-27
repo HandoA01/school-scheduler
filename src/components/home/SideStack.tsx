@@ -91,7 +91,7 @@ export const SideStack: React.FC<{ panels: { id: string; node: React.ReactNode }
       <div className="side-width-handle" title="끌어서 너비 조절 (두 번 누르면 원래대로)"
         onPointerDown={onWidthDown} onDoubleClick={() => setLayout(l => ({ ...l, width: DEFAULT_W }))} />
       {layout.order.map(id => (
-        <div key={id} ref={el => { slots.current[id] = el; }}
+        <div key={id} data-tour={`side-${id}`} ref={el => { slots.current[id] = el; }}
           className={`side-slot ${id === fillId ? 'fill' : ''} ${dragging === id ? 'dragging' : ''}`}
           onPointerDown={e => onPanelDown(e, id)}>
           {byId[id]}

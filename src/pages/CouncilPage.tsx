@@ -319,7 +319,7 @@ const CouncilPage: React.FC = () => {
           </div>
 
           {/* 테이블: 컬러 모드는 학생현황 표와 같은 규격(ui/Table) */}
-          <div style={{ overflowX: 'auto' }}>
+          <div data-tour="council-list" style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
               <colgroup>
                 <col style={{ width: 44 }} />

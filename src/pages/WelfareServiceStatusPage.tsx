@@ -93,7 +93,7 @@ const WelfareServiceStatusPage: React.FC = () => {
 
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,0.85fr) minmax(0,1.15fr)', gap: 16, alignItems: 'start' }}>
         {/* 왼쪽: 검색 결과 대상 학생 */}
-        <div style={cardS}>
+        <div data-tour="service-result" style={cardS}>
           <CardHeader>검색 결과 : 대상 학생</CardHeader>
           {loading ? (
             <div style={{ fontSize: 14.5, color: 'var(--text-muted)' }}>불러오는 중...</div>
@@ -149,7 +149,7 @@ const WelfareServiceStatusPage: React.FC = () => {
         </div>
 
         {/* 오른쪽: 필요서비스 검색 + 카테고리 관리 */}
-        <div style={cardS}>
+        <div data-tour="service-pick" style={cardS}>
           <CardHeader>필요서비스 검색</CardHeader>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {SERVICE_CATEGORY_OPTIONS.map((cat, i) => {

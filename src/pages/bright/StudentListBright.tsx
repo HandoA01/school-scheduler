@@ -219,7 +219,7 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
       </>} />
 
       {/* 검색·필터 줄: 학년 · 반 · 성별 · 지원구분 · 재학상태 */}
-      <div style={{ ...card, padding: '12px 14px', display: 'flex', alignItems: 'center', columnGap: 24, rowGap: 10, flexWrap: 'wrap' }}>
+      <div data-tour="page-filter" style={{ ...card, padding: '12px 14px', display: 'flex', alignItems: 'center', columnGap: 24, rowGap: 10, flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: '0 1 320px', minWidth: 200, height: 30, padding: '0 10px', border: '1px solid var(--border)', borderRadius: 6 }}>
           <Search size={13} color="var(--text-muted)" />
           <input value={query} onChange={e => setQuery(e.target.value)} placeholder="학생 이름 또는 연락처를 입력하세요."
@@ -399,7 +399,7 @@ const ProfilePanel: React.FC<{
             {qual !== '일반' && pill('tone-info', qual)}
           </div>
         </div>
-        <div style={{ marginLeft: 'auto' }}>
+        <div data-tour="student-edit" style={{ marginLeft: 'auto' }}>
           <ActionButton variant="secondary" onClick={onEdit}><Pencil size={12} style={{ marginRight: 4, verticalAlign: -2 }} />상세·수정</ActionButton>
         </div>
       </div>

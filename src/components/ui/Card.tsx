@@ -5,7 +5,7 @@ import type { Cat } from './StatTile';
 // cat을 주면 컬러 디자인에서 제목 아이콘이 그 영역 색이 된다 (기본 디자인은 늘 파랑).
 // 격자 안에서 높이가 같아지도록 세로 flex이고, CardFoot은 맨 아래로 붙는다.
 export const Card: React.FC<{ icon?: React.ReactNode; cat?: Cat; title: string; extra?: React.ReactNode; children: React.ReactNode }> = ({ icon, cat, title, extra, children }) => (
-  <div style={{
+  <div data-tour={`card-${title}`} style={{
     background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, var(--r-10))', boxShadow: 'var(--shadow-card, none)',
     padding: 'var(--sp-18) var(--sp-20)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)', minWidth: 0,
   }}>
