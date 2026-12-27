@@ -1,3 +1,4 @@
+import * as XLSX from 'xlsx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { auth } from '../firebase';
 import { readData, writeData } from '../lib/storage';
@@ -27,6 +28,8 @@ const pctOf = (spent: number, budget: number) => budget > 0 ? Math.round(spent /
 const budgetOf = (p: ProgramRecord) => parseFloat(p.budget || '') || 0;
 const schoolYear = () => { const d = new Date(); return String(d.getMonth() >= 2 ? d.getFullYear() : d.getFullYear() - 1); };
 const toIso = (v: string) => v.replace(/\./g, '-');
+// 이번 달 열: 양옆에 파란 선 (색 농도 칸 배경은 그대로 두려고 테두리 대신 그림자)
+const nowCol: React.CSSProperties = { boxShadow: 'inset 1px 0 var(--primary), inset -1px 0 var(--primary)' };
 // 집행률 막대 색 = 구분 배지와 같은 색 계열 (컬러 모드 차트 토큰, 기본 모드는 파랑)
 const catChart = (id: string) => PROGRAM_CAT_COLOR[id] ? `var(--cat-${PROGRAM_CAT_COLOR[id]}-chart, var(--primary))` : 'var(--primary)';
 // 항목별 도넛 색: 컬러 모드 차트색 6개를 돌려 쓰고(기본 모드는 강조색), 미분류는 회색
@@ -211,13 +214,45 @@ const BudgetPage: React.FC = () => {
           ))}
         </div>
         <div style={{ display: 'flex', gap: 'var(--sp-8)', padding: '0 var(--sp-8)' }}>
-          {MONTHS.map(m => <span key={m} style={{ flex: 1, textAlign: 'center', fontSize: 'var(--fs-10)', color: 'var(--text-muted)', paddingTop: 'var(--sp-4)' }}>{m}월</span>)}
+          {MONTHS.map(m => <span key={m} style={{ flex: 1, textAlign: 'center', fontSize: 'var(--fs-10)', color: m === nowMonth ? 'var(--primary)' : 'var(--text-muted)', fontWeight: m === nowMonth ? 700 : undefined, paddingTop: 'var(--sp-4)' }}>{m === nowMonth ? '이번 달' : `${m}월`}</span>)}
         </div>
         <div style={{ display: 'flex', gap: 'var(--sp-12)', justifyContent: 'flex-end', fontSize: 'var(--fs-10)', color: 'var(--text-muted)', marginTop: 'var(--sp-6)' }}>
           {cats.map(c => <span key={c} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-4)' }}><span style={{ width: 8, height: 8, borderRadius: 'var(--r-2)', background: catChart(c) }} />{catLabel(c)}</span>)}
         </div>
       </div>
     );
+  };
+
+  // 이번 학년도를 볼 때만 이번 달을 표시한다
+  const nowMonth = year === schoolYear() ? String(new Date().getMonth() + 1) : '';
+
+  // 엑셀: 화면의 세 표 + 전체 지출 내역을 시트 하나씩 (지금 고른 학년도·구분 그대로)
+  const exportExcel = () => {
+    const label = (id: string) => items.items.find(i => i.id === id)?.label ?? UNCATEGORIZED_LABEL;
+    const n = (v?: string) => parseFloat(v || '') || 0;
+    const wb = XLSX.utils.book_new();
+    const add = (rows: (string | number)[][], name: string) => XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), name);
+    add([
+      ['구분', '프로그램', '예산', '집행액', '잔액', '집행률(%)'],
+      ...shown.map(p => { const b = budgetOf(p), sp = spentOf(p); return [catLabel(p.categoryId), p.name, b, sp, b - sp, pctOf(sp, b) ?? '']; }),
+      ['합계', '', totalBudget, totalSpent, totalBudget - totalSpent, pctOf(totalSpent, totalBudget) ?? ''],
+    ], '프로그램별 집행');
+    add([
+      ['구분', '프로그램', ...MONTHS.map(m => `${m}월`), '합계'],
+      ...shown.map(p => [catLabel(p.categoryId), p.name, ...MONTHS.map(m => n(p.monthlyExpenses?.[m])), spentOf(p)]),
+      ['합계', '', ...MONTHS.map(monthSum), totalSpent],
+    ], '월별 집행');
+    add([
+      ['항목', '건수', '금액', '비율(%)'],
+      ...itemRows.map(r => [r.label, r.count, r.amount, rowsTotal ? Math.round(r.amount / rowsTotal * 100) : '']),
+    ], '항목별 합계');
+    const all = shown.flatMap(p => (p.expenses ?? []).map(r => ({ p, r }))).sort((a, b) => a.r.date.localeCompare(b.r.date));
+    add([
+      ['날짜', '구분', '프로그램', '항목', '내용', '금액'],
+      ...all.map(({ p, r }) => [r.date, catLabel(p.categoryId), p.name, label(r.itemId), r.memo, r.amount]),
+      ['합계', '', '', '', '', all.reduce((s, x) => s + (x.r.amount || 0), 0)],
+    ], '지출 내역');
+    XLSX.writeFile(wb, `예산관리_${year}학년도${catId ? `_${catLabel(catId)}` : ''}.xlsx`);
   };
 
   const removeItem = (id: string, label: string) => {
@@ -238,6 +273,7 @@ const BudgetPage: React.FC = () => {
       <PageTitle title="예산관리" breadcrumb={['사업관리', '예산관리']} actions={<>
         <Select variant="sm" value={year} options={years.map(y => ({ value: y, label: `${y}학년도` }))} onChange={v => { setYear(v); setPickedId(null); }} style={{ width: 110 }} />
         <Select variant="sm" value={catId} options={[{ value: '', label: '전체 구분' }, ...CATEGORIES.map(c => ({ value: c.id, label: c.label }))]} onChange={v => { setCatId(v); setPickedId(null); }} style={{ width: 110 }} />
+        <ActionButton variant="primary" onClick={exportExcel} disabled={shown.length === 0}>엑셀저장</ActionButton>
         <span style={{ fontSize: 'var(--fs-10)', color: savedMsg ? 'var(--primary)' : 'var(--text-muted)' }}>{savedMsg ? '저장했어요 ✓' : '고치면 자동으로 저장돼요'}</span>
       </>} />
 
@@ -387,7 +423,7 @@ const BudgetPage: React.FC = () => {
               </colgroup>
               <thead><tr>
                 <th style={th()}>구분</th><th style={th()}>프로그램</th>
-                {MONTHS.map(m => <th key={m} style={th({ padding: 'var(--sp-8) var(--sp-2)' })}>{m}월</th>)}
+                {MONTHS.map(m => <th key={m} style={th({ padding: 'var(--sp-8) var(--sp-2)', ...(m === nowMonth ? { ...nowCol, color: 'var(--primary)' } : {}) })}>{m}월</th>)}
                 <th style={th()}>합계</th>
               </tr></thead>
               <tbody>
@@ -399,7 +435,7 @@ const BudgetPage: React.FC = () => {
                       <td style={td({ textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis' })} title={p.name}>{p.name}</td>
                       {MONTHS.map(m => {
                         const v = parseFloat(p.monthlyExpenses?.[m] || '') || 0;
-                        return <td key={m} style={td({ ...num, padding: 'var(--sp-8) var(--sp-2)', fontSize: 'var(--fs-10)', overflow: 'hidden', color: v ? undefined : 'var(--text-light)', background: monthView === 'heat' && v ? heat(p.categoryId, v) : undefined })}>{v ? won(v) : '-'}</td>;
+                        return <td key={m} style={td({ ...num, padding: 'var(--sp-8) var(--sp-2)', fontSize: 'var(--fs-10)', overflow: 'hidden', color: v ? undefined : 'var(--text-light)', background: monthView === 'heat' && v ? heat(p.categoryId, v) : undefined, ...(m === nowMonth ? nowCol : {}) })}>{v ? won(v) : '-'}</td>;
                       })}
                       <td style={td({ ...num, ...bold, fontSize: 'var(--fs-10)' })}>{won(spentOf(p))}</td>
                     </tr>
@@ -408,7 +444,7 @@ const BudgetPage: React.FC = () => {
                 {shown.length > 0 && (
                   <tr>
                     <td colSpan={2} style={td(bold)}>합계</td>
-                    {MONTHS.map(m => <td key={m} style={td({ ...num, ...bold, padding: 'var(--sp-8) var(--sp-2)', fontSize: 'var(--fs-10)', overflow: 'hidden' })}>{monthSum(m) ? won(monthSum(m)) : '-'}</td>)}
+                    {MONTHS.map(m => <td key={m} style={td({ ...num, ...bold, padding: 'var(--sp-8) var(--sp-2)', fontSize: 'var(--fs-10)', overflow: 'hidden', ...(m === nowMonth ? nowCol : {}) })}>{monthSum(m) ? won(monthSum(m)) : '-'}</td>)}
                     <td style={td({ ...num, ...bold, fontSize: 'var(--fs-10)' })}>{won(totalSpent)}</td>
                   </tr>
                 )}
