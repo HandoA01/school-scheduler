@@ -22,7 +22,7 @@ if (!dom) {
 const { app, BrowserWindow } = require('electron');
 app.whenReady().then(async () => {
   const w = new BrowserWindow({ show: false });
-  w.webContents.on('console-message', (_e, _l, msg) => console.log(msg));
+  w.webContents.on('console-message', (e, _l, msg) => console.log(e.message ?? msg));
   await w.loadURL('about:blank');
   try { await w.webContents.executeJavaScript(require('fs').readFileSync(${JSON.stringify(out)}, 'utf-8')); app.exit(0); }
   catch (e) { console.error(String(e)); app.exit(1); }

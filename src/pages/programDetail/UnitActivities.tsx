@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Paperclip } from 'lucide-react';
 import type { UnitActivity, ProgramFile } from '../../constants/program';
-import { saveAttachment, openAttachment } from '../../lib/storage';
+import { saveAttachment, openAttachment, filePathOf } from '../../lib/storage';
 import ActionButton from '../../components/ui/ActionButton';
 import CalendarPicker from '../../components/ui/CalendarPicker';
 import { todayDateInput } from '../../lib/date';
@@ -36,7 +36,7 @@ const UnitActivities: React.FC<Props> = ({ items, onAdd, onRemove }) => {
   const addFiles = async (list: FileList | null) => {
     if (!list) return;
     for (const f of Array.from(list)) {
-      const path = (f as any).path;
+      const path = filePathOf(f);
       const saved = path ? await saveAttachment(path) : null;
       if (saved) setFiles(prev => [...prev, { id: newId('file'), name: saved.name, storedPath: saved.storedPath }]);
     }

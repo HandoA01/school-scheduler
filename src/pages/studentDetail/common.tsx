@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { TitleBar } from '../../components/ui/TitleMark';
 import { createPortal } from 'react-dom';
 import { X, FileText, Check, Pencil } from 'lucide-react';
-import { readAttachmentBytes, saveAttachment } from '../../lib/storage';
+import { readAttachmentBytes, saveAttachment, filePathOf } from '../../lib/storage';
 import type { Student, SiblingRef, StudentDetailExtra, StudentFormData } from '../../types';
 
 export type FullStudent = Student & Partial<StudentFormData> & { userId?: string };
@@ -431,9 +431,10 @@ export const ProfilePhoto: React.FC<{ path: string; editable: boolean; onPick: (
   }, [path]);
 
   const handlePick = async (fileList: FileList | null) => {
-    const f = fileList?.[0] as any;
-    if (!f?.path) return;
-    const saved = await saveAttachment(f.path);
+    const f = fileList?.[0];
+    const p = f && filePathOf(f);
+    if (!p) return;
+    const saved = await saveAttachment(p);
     if (saved) onPick(saved.storedPath);
   };
 
@@ -460,7 +461,7 @@ export const FileUploadField: React.FC<{
   const handleFiles = (fileList: FileList | null) => {
     if (!fileList) return;
     Array.from(fileList).forEach(f => {
-      const p = (f as any).path;
+      const p = filePathOf(f);
       if (p) onAdd({ name: f.name, path: p });
     });
   };

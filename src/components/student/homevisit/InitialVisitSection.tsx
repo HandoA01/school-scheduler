@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { FileText, ChevronDown } from 'lucide-react';
-import { saveAttachment, openAttachment } from '../../../lib/storage';
+import { saveAttachment, openAttachment, filePathOf } from '../../../lib/storage';
 import RemoveButton from '../../ui/RemoveButton';
 import { EMPTY_HOME_VISIT_FORM } from '../../../constants/homeVisit';
 import {
@@ -147,7 +147,7 @@ export const AttachmentsField: React.FC<SectionProps> = ({ form, set }) => {
     if (!fileList) return;
     const added: NonNullable<HomeVisitForm['attachments']> = [];
     for (const f of Array.from(fileList)) {
-      const p = (f as any).path;
+      const p = filePathOf(f);
       if (!p) continue;
       const saved = await saveAttachment(p);
       if (saved) added.push({ id: `file-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, name: saved.name, storedPath: saved.storedPath });
@@ -236,7 +236,7 @@ export const SitePhotosField: React.FC<SectionProps> = ({ form, set }) => {
 
   const handleSetPhoto = async (idx: number, fileList: FileList | null) => {
     const f = fileList?.[0];
-    const p = f && (f as any).path;
+    const p = f && filePathOf(f);
     if (!p) return;
     const saved = await saveAttachment(p);
     if (!saved) return;
