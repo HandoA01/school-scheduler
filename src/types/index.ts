@@ -558,7 +558,11 @@ export interface DutySetting {
   id: string;
   userId: string;
   year: number;
-  annualQuota: number;  // 해당 연도 부여 연차 일수
-  workStart?: string;   // HH:MM 출근 시간 (기본 09:00)
-  workEnd?: string;     // HH:MM 퇴근 시간 (기본 18:00)
+  annualQuota: number;      // 해당 연도 부여 연차 일수
+  workStart?: string;       // HH:MM 출근 시간 (기본 09:00)
+  workEnd?: string;         // HH:MM 퇴근 시간 (기본 18:00)
+  hireDate?: string;        // YYYY-MM-DD 첫 출근일
+  prevServiceDays?: number; // 채용전 근속일수
+  childCount?: number;      // 자녀수
+  hasYoungChildren?: boolean; // 만4세 미만 자녀 여부
 }
