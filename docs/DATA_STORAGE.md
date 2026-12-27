@@ -26,7 +26,8 @@ const mine = all.filter(r => r.userId === uid || r.userId === '');
 | `students.json` | 학생 기본정보 + 학년별 정보 + 상세 | `Student` / `StudentFormData` | `StudentList`, `StudentDetail` |
 | `counseling.json` | 상담일지 | `CounselingRecord` | `CounselingPage`, `AddCounselingModal` |
 | `resources.json` | 자원연계 | `ResourceRecord` | `ResourceLinkagePage`, `ResourceModal` |
-| `programs.json` | 프로그램 + 참여자 + 출결 | `ProgramRecord` | `ProgramManagePage`, `ProgramDetail` |
+| `programs.json` | 프로그램 + 참여자 + 출결 + 건별 지출(`expenses`, 네트워크 제외. 월 합계 `monthlyExpenses`는 저장할 때 내역에서 계산) | `ProgramRecord` | `ProgramManagePage`, `ProgramDetail` |
+| `budgetItems.json` | 지출 항목(사용자가 만든 이름) | `BudgetItem` | `ProgramDetail` 예산 탭 |
 | `schedules.json` | 일정 | `Schedule` | `scheduleStore`, `HomePage` |
 | `councils.json` | 협의회 | `CouncilRecord` | `CouncilPage` |
 | `reportNotes.json` | 월 실적표 직접 입력 항목 (기간별 자원연계·회의명 추가 내용, 쉼표로 구분) | `ReportNote` | `MonthlyReport` |

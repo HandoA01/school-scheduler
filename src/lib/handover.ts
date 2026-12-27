@@ -7,7 +7,7 @@ import { readData, writeData } from './storage';
 // uid로 소유자가 태그되는 로컬 데이터 파일 전체 목록 (인수인계 시 함께 이관됨)
 const HANDOVER_FILES = [
   'students.json', 'programs.json', 'councils.json',
-  'resources.json', 'counseling.json', 'schedules.json',
+  'resources.json', 'counseling.json', 'schedules.json', 'budgetItems.json',
   'officeActivities.json', 'officeSettings.json', 'officeMonthly.json', // 교육청 계정
 ];
 

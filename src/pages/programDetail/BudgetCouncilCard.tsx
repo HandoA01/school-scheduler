@@ -1,11 +1,11 @@
 import React from 'react';
 import { Paperclip } from 'lucide-react';
-import { S1, S2 } from '../../constants/program';
 import type { Student } from '../../types';
-import type { ProgramRecord, CouncilRecord } from '../../constants/program';
+import type { ProgramRecord, CouncilRecord, ExpenseRow, BudgetItem } from '../../constants/program';
 import ActionButton from '../../components/ui/ActionButton';
 import { thLight, tdLight } from './common';
 import UnitActivities from './UnitActivities';
+import BudgetTab from './BudgetTab';
 import type { UnitActivity } from '../../constants/program';
 
 export type ProgramSubTab = 'budget' | 'council' | 'coop' | 'unit';
@@ -14,6 +14,9 @@ const ellipsis: React.CSSProperties = { whiteSpace: 'nowrap', overflow: 'hidden'
 interface BudgetCouncilCardProps {
   draft: ProgramRecord;
   setExp: (month: string, val: string) => void;
+  setExpenses: (rows: ExpenseRow[]) => void;
+  budgetItems: BudgetItem[];
+  addBudgetItem: (label: string) => Promise<BudgetItem | null>;
   budgetNum: number;
   execRate: number;
   balance: number;
@@ -35,7 +38,7 @@ interface BudgetCouncilCardProps {
 }
 
 const BudgetCouncilCard: React.FC<BudgetCouncilCardProps> = ({
-  draft, setExp, budgetNum, execRate, balance, curMonth, activeSubTab, setActiveSubTab,
+  draft, setExp, setExpenses, budgetItems, addBudgetItem, budgetNum, execRate, balance, curMonth, activeSubTab, setActiveSubTab,
   students, councils, councilSelectMode, onEnterSelectMode, onCancelSelectMode, selectedCouncilIds, toggleCouncilSelect,
   handleDeleteSelectedCouncils, handleOpenNewCouncil, handleOpenEditCouncil, onAddUnit, onRemoveUnit,
 }) => (
@@ -54,35 +57,8 @@ const BudgetCouncilCard: React.FC<BudgetCouncilCardProps> = ({
       </div>
 
       {activeSubTab === 'budget' && (
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 14px', border: '1px solid var(--border)', background: 'var(--surface)', borderRadius: 8, fontSize: 10.5, color: 'var(--text)' }}>
-              집행률&nbsp;<strong style={{ fontSize: 12, color: '#16a34a' }}>{budgetNum > 0 ? `${execRate}%` : '-'}</strong>
-            </span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 14px', border: '1px solid var(--border)', background: 'var(--surface)', borderRadius: 8, fontSize: 10.5, color: 'var(--text)' }}>
-              잔액&nbsp;<strong style={{ fontSize: 12, color: 'var(--primary)' }}>{budgetNum > 0 ? balance.toLocaleString() : '-'}</strong>
-            </span>
-          </div>
-          {[{ label: '1학기', months: S1 }, { label: '2학기', months: S2 }].map(({ label, months }) => (
-            <table key={label} style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 6 }}>
-              <tbody>
-                <tr>
-                  <td style={{ ...thLight, width: 60 }}>{label}</td>
-                  {months.map(m => <td key={m} style={thLight}>{m}월</td>)}
-                </tr>
-                <tr>
-                  <td style={{ ...tdLight, background: 'var(--surface-2)' }} />
-                  {months.map(m => (
-                    <td key={m} style={{ ...tdLight, background: m === curMonth ? 'var(--primary-tint)' : 'var(--surface)' }}>
-                      <input value={draft.monthlyExpenses[m] ? Number(draft.monthlyExpenses[m]).toLocaleString() : ''} onChange={e => setExp(m, e.target.value.replace(/[^0-9]/g, ''))}
-                        style={{ width: '100%', border: 'none', background: 'transparent', fontSize: 12, fontWeight: 700, textAlign: 'center', outline: 'none', fontFamily: 'inherit', color: 'var(--text)', padding: '20px 4px', boxSizing: 'border-box' }} placeholder="0" />
-                    </td>
-                  ))}
-                </tr>
-              </tbody>
-            </table>
-          ))}
-        </div>
+        <BudgetTab key={draft.id} draft={draft} setExp={setExp} setExpenses={setExpenses} items={budgetItems} addItem={addBudgetItem}
+          budgetNum={budgetNum} execRate={execRate} balance={balance} curMonth={curMonth} />
       )}
 
       {activeSubTab === 'unit' && (
