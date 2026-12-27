@@ -172,16 +172,16 @@ function registerIPC() {
       if (src === dataDir || src.startsWith(dataDir + path.sep)) return { success: false, error: '지금 쓰고 있는 데이터 폴더는 고를 수 없어요. 백업해 둔 폴더를 골라 주세요.' };
       const looksValid = ['students.json', 'counseling.json', 'schedules.json', 'officeActivities.json', 'officeSettings.json'].some(f => fs.existsSync(path.join(src, f)));
       if (!looksValid) return { success: false, error: '올바른 백업 폴더가 아닙니다. (students.json 등의 파일을 찾을 수 없어요)' };
+      restored = true; // 기다리는 동안 새 저장이 끼어들지 않게 지금부터 막는다
       await Promise.all(writeChains.values());
       restoreDir(src, dataDir, p => { safety = p; });
-      restored = true;
       return { success: true, safetyPath: safety };
     } catch (err) {
       // 바꾸는 도중 실패하면(파일 잠김 등) 반쯤 바뀐 상태일 수 있다. 미리 복사해 둔 곳을 알려 그 폴더로 다시 복원하게 한다
       if (safety && fs.existsSync(safety)) {
-        restored = true;
         return { success: false, safetyPath: safety, error: `${String(err)}\n복원 전 데이터는 ${safety} 에 그대로 있어요. 복실이를 다시 켠 뒤 그 폴더로 복원하면 돌아가요.` };
       }
+      restored = false; // 복사해 두기 전에 실패했으면 아무것도 안 바뀌었으니 계속 쓸 수 있다
       return { success: false, error: String(err) };
     }
   });
