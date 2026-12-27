@@ -66,7 +66,8 @@ const BudgetPage: React.FC = () => {
   const [openId, setOpenId] = useState<string | null>(null);
   const [pickedId, setPickedId] = useState<string | null>(null); // 지출 내역에 보일 프로그램 (없으면 전체)
   const [manageItems, setManageItems] = useState(false);
-  const [monthView, setMonthView] = useState<'plain' | 'heat' | 'bar'>('heat'); // ponytail: 비교용 임시 전환, 하나 고르면 나머지는 지운다
+  const [monthView, setMonthView] = useState<'heat' | 'bar'>('heat'); // A 색 농도 / B 막대그래프
+  const [hoverMonth, setHoverMonth] = useState<string | null>(null);
   const [newItem, setNewItem] = useState('');
   const [confirm, setConfirm] = useState<{ message: string; run: () => void } | null>(null);
   const [renaming, setRenaming] = useState<{ id: string; label: string } | null>(null);
@@ -173,23 +174,39 @@ const BudgetPage: React.FC = () => {
   // A: 칸 배경을 금액에 비례해 구분 색으로 칠한다 (가장 큰 칸 = 45% 농도, 글씨가 묻히지 않게 상한)
   const maxCell = Math.max(1, ...shown.flatMap(p => MONTHS.map(m => parseFloat(p.monthlyExpenses?.[m] || '') || 0)));
   const heat = (catId: string, v: number) => `color-mix(in srgb, ${catChart(catId)} ${Math.round(8 + v / maxCell * 37)}%, transparent)`;
-  // B: 달마다 막대 하나, 안은 구분별로 쌓는다
+  // B: 달마다 막대 하나, 안은 프로그램별로 쌓는다. 색은 구분 색, 같은 구분 안의 프로그램은 농도를 달리하고 흰 줄로 나눈다.
+  // 막대에 마우스를 올리면 그 달에 쓴 프로그램과 금액을 띄운다
+  const progShade = (p: ProgramRecord) => {
+    const k = shown.filter(q => q.categoryId === p.categoryId).findIndex(q => q.id === p.id) % 4;
+    return k ? `color-mix(in srgb, ${catChart(p.categoryId)}, var(--surface) ${k * 20}%)` : catChart(p.categoryId);
+  };
   const monthBars = () => {
     const cats = CAT_ORDER.filter(c => shown.some(p => p.categoryId === c));
     const maxMonth = Math.max(1, ...MONTHS.map(monthSum));
     const man = (n: number) => n >= 10000 ? `${Math.round(n / 10000).toLocaleString()}만` : won(n);
+    const used = (m: string) => shown.map(p => ({ p, v: parseFloat(p.monthlyExpenses?.[m] || '') || 0 })).filter(x => x.v);
     return (
       <div style={{ marginBottom: 'var(--sp-16)' }}>
         <div style={{ display: 'flex', alignItems: 'flex-end', gap: 'var(--sp-8)', height: 140, padding: '0 var(--sp-8)', borderBottom: '1px solid var(--border)' }}>
-          {MONTHS.map(m => (
-            <div key={m} style={{ flex: 1, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'center' }}>
+          {MONTHS.map((m, mi) => (
+            <div key={m} style={{ flex: 1, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'center', position: 'relative' }}
+              onMouseEnter={() => setHoverMonth(m)} onMouseLeave={() => setHoverMonth(null)}>
               <span style={{ fontSize: 'var(--fs-9)', color: 'var(--text-muted)', marginBottom: 'var(--sp-2)' }}>{monthSum(m) ? man(monthSum(m)) : ''}</span>
-              <div style={{ width: '60%', maxWidth: 36, height: `${monthSum(m) / maxMonth * 100}%`, display: 'flex', flexDirection: 'column-reverse', borderRadius: 'var(--r-3) var(--r-3) 0 0', overflow: 'hidden' }}>
-                {cats.map(c => {
-                  const v = shown.filter(p => p.categoryId === c).reduce((s, p) => s + (parseFloat(p.monthlyExpenses?.[m] || '') || 0), 0);
-                  return v ? <div key={c} title={`${catLabel(c)} ${won(v)}원`} style={{ height: `${v / monthSum(m) * 100}%`, background: catChart(c) }} /> : null;
-                })}
+              <div style={{ width: '60%', maxWidth: 36, height: `${monthSum(m) / maxMonth * 100}%`, display: 'flex', flexDirection: 'column-reverse', borderRadius: 'var(--r-3) var(--r-3) 0 0', overflow: 'hidden', opacity: hoverMonth && hoverMonth !== m ? 0.5 : 1 }}>
+                {used(m).map(({ p, v }) => <div key={p.id} style={{ height: `${v / monthSum(m) * 100}%`, background: progShade(p), borderTop: '1px solid var(--surface)', boxSizing: 'border-box' }} />)}
               </div>
+              {hoverMonth === m && used(m).length > 0 && (
+                <div style={{ position: 'absolute', bottom: '100%', zIndex: 5, ...(mi < 6 ? { left: 0 } : { right: 0 }), minWidth: 200, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-8)', boxShadow: 'var(--shadow)', padding: 'var(--sp-8) var(--sp-10)', fontSize: 'var(--fs-10)', pointerEvents: 'none' }}>
+                  <div style={{ fontWeight: 700, marginBottom: 'var(--sp-4)', color: 'var(--text)' }}>{m}월 · {won(monthSum(m))}원</div>
+                  {[...used(m)].reverse().map(({ p, v }) => (
+                    <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-6)', whiteSpace: 'nowrap', lineHeight: 1.7 }}>
+                      <span style={{ width: 8, height: 8, borderRadius: 'var(--r-2)', flexShrink: 0, background: progShade(p) }} />
+                      <span style={{ color: 'var(--text)' }}>{p.name}</span>
+                      <span style={{ marginLeft: 'auto', paddingLeft: 'var(--sp-12)', color: 'var(--text-muted)' }}>{won(v)}원</span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           ))}
         </div>
@@ -354,7 +371,7 @@ const BudgetPage: React.FC = () => {
 
         <SectionCard title="월별 집행" action={
           <span style={{ display: 'inline-flex', gap: 'var(--sp-4)' }}>
-            {([['plain', '숫자만'], ['heat', 'A 색 농도'], ['bar', 'B 막대그래프']] as const).map(([v, l]) => (
+            {([['heat', 'A 색 농도'], ['bar', 'B 막대그래프']] as const).map(([v, l]) => (
               <ActionButton key={v} variant={monthView === v ? 'primary' : 'secondary'} onClick={() => setMonthView(v)}>{l}</ActionButton>
             ))}
           </span>
