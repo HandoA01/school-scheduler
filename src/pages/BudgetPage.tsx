@@ -27,10 +27,12 @@ const pctOf = (spent: number, budget: number) => budget > 0 ? Math.round(spent /
 const budgetOf = (p: ProgramRecord) => parseFloat(p.budget || '') || 0;
 const schoolYear = () => { const d = new Date(); return String(d.getMonth() >= 2 ? d.getFullYear() : d.getFullYear() - 1); };
 const toIso = (v: string) => v.replace(/\./g, '-');
+// 금액은 자릿수가 많아 협의회 통계(건수)용 큰 글자 대신 한 단계 작게
+const small = (v: string) => <span style={{ fontSize: 'var(--fs-12)' }}>{v}</span>;
 const summaryCells = (budget: number, spent: number) => [
-  { label: '예산(원)', value: won(budget) },
-  { label: '집행액(원)', value: won(spent) },
-  { label: '집행률', value: pctOf(spent, budget) === null ? '-' : `${pctOf(spent, budget)}%` },
+  { label: '예산(원)', value: small(won(budget)) },
+  { label: '집행액(원)', value: small(won(spent)) },
+  { label: '집행률', value: small(pctOf(spent, budget) === null ? '-' : `${pctOf(spent, budget)}%`) },
 ];
 const catLabel = (id: string) => CATEGORIES.find(c => c.id === id)?.label ?? '';
 const CatPill: React.FC<{ id: string }> = ({ id }) => catLabel(id) ? <Pill tint={PROGRAM_CAT_COLOR[id] ? { cat: PROGRAM_CAT_COLOR[id] } : { tone: 'neutral' }}>{catLabel(id)}</Pill> : <>-</>;
