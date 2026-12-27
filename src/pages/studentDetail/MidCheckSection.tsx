@@ -104,7 +104,7 @@ export const MidCheckReportCard: React.FC<{
   };
 
   return (
-    <div style={{ ...cardS, gap: 14 }}>
+    <div data-tour="midcheck-form" style={{ ...cardS, gap: 14 }}>
       <div style={{ fontSize: 16, fontWeight: 800, textAlign: 'center', color: 'var(--text)', padding: '4px 0 2px' }}>
         사례관리 중간점검(모니터링) 보고서
       </div>

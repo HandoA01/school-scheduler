@@ -121,7 +121,7 @@ function renderCell(
     return deleteMode ? (
       <span style={{ color: 'var(--text)', whiteSpace: 'nowrap' }}>{val}</span>
     ) : (
-      <span onClick={e => { e.stopPropagation(); onRowClick(); }}
+      <span data-tour="student-name" onClick={e => { e.stopPropagation(); onRowClick(); }}
         style={{ color: 'var(--text)', whiteSpace: 'nowrap' }}>
         {val}
       </span>

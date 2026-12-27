@@ -247,7 +247,7 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
                   {COUNCIL_MAJOR_LABELS[addSubTarget.major]} &gt; {addSubTarget.mid}
                 </span>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <div data-tour="sub-color" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>색상선택</span>
                 {SUBCATEGORY_COLORS.map(c => (
                   <button key={c} onClick={() => setNewSubColor(c)}
@@ -262,14 +262,14 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
             {/* 2열 본문 */}
             <div style={{ display: 'flex', border: '1px solid var(--border)', borderRadius: 'var(--r-10)' }}>{/* overflow를 숨기면 교직원 추천 목록이 잘린다 */}
               {/* 왼쪽: 소분류 입력 */}
-              <div style={{ flex: 1, padding: '10px 14px', borderRight: '1px solid var(--border)', background: 'var(--surface-2)', borderTopLeftRadius: 'var(--r-10)', borderBottomLeftRadius: 'var(--r-10)' }}>
+              <div data-tour="sub-name" style={{ flex: 1, padding: '10px 14px', borderRight: '1px solid var(--border)', background: 'var(--surface-2)', borderTopLeftRadius: 'var(--r-10)', borderBottomLeftRadius: 'var(--r-10)' }}>
                 <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--gray-700)', marginBottom: 6 }}>소분류 (협의회명)</div>
                 <input value={newSubLabel} onChange={e => setNewSubLabel(e.target.value)} placeholder="소분류명 입력"
                   autoFocus={!editSub} readOnly={!!editSub} title={editSub ? '이름은 지난 회의록과 이어져 있어 바꿀 수 없어요' : undefined}
                   style={{ width: '100%', padding: '7px 10px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 12, outline: 'none', boxSizing: 'border-box', fontFamily: 'inherit', background: 'var(--surface)' }} />
               </div>
               {/* 오른쪽: 참여자 */}
-              <div style={{ flex: 1.6, padding: '10px 14px' }}>
+              <div data-tour="sub-people" style={{ flex: 1.6, padding: '10px 14px' }}>
                 <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--gray-700)', marginBottom: 2 }}>기본 참여자</div>
                 <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 6 }}>이 협의회로 회의록을 새로 쓰면 성인 참여자로 미리 들어가요.</div>
                 {/* 이름·직책으로 교직원 명단에서 찾아 넣고, 명단에 없는 사람은 직책·이름을 직접 적어 + */}

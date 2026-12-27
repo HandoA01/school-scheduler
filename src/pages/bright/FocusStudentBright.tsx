@@ -414,7 +414,7 @@ const CasePanel: React.FC<{
             <span style={{ fontSize: 11, color: 'var(--text-muted)', padding: '1px 8px', border: '1px solid var(--border)', borderRadius: 'var(--r-20)', whiteSpace: 'nowrap' }}>{s.grade}학년 {s.cls}반 {s.num}번</span>
             <Pill tint={STATE_TINT[caseStateOf(stage)]}>{caseStateOf(stage)}</Pill><Pill tint={{ cat: 'caseconf' }}>{stage}</Pill>
           </span>
-          <span style={{ flexShrink: 0 }}><ActionButton variant="secondary" onClick={() => onEdit('basic')}><Pencil size={12} style={{ marginRight: 4, verticalAlign: -2 }} />상세·수정</ActionButton></span>
+          <span data-tour="focus-edit" style={{ flexShrink: 0 }}><ActionButton variant="secondary" onClick={() => onEdit('basic')}><Pencil size={12} style={{ marginRight: 4, verticalAlign: -2 }} />상세·수정</ActionButton></span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 12, color: 'var(--text)', paddingLeft: 46 }}>
           {[s.gender, s.birthDate ? `${fmtDate(s.birthDate)}${age !== null ? ` (만 ${age}세)` : ''}` : '',

@@ -259,7 +259,7 @@ export const CaseConfFormCard: React.FC<{
   };
 
   return (
-    <div style={{ ...cardS, gap: GAP }}>
+    <div data-tour="caseconf-form" style={{ ...cardS, gap: GAP }}>
       <div style={{ display: 'grid', gridTemplateColumns: GRID_COLS, gap: GAP, alignItems: 'stretch' }}>
 
         {/* 1줄: 일자 · 구분 · (슈퍼비전(학생)이면 관련 학생) */}

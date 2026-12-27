@@ -12,6 +12,25 @@ export const useTour = create<TourState>(set => ({
   go: i => set(s => ({ index: i, dir: i >= (s.index ?? 0) ? 1 : -1 })),
 }));
 
+// 안내 대상 찾기 (TourStep.target 문법). 글자로 찾을 때는 그 글자를 가진 가장 안쪽 칸
+const norm = (t: string | null) => (t ?? '').replace(/[\s*▸◂]/g, '');
+export const findEl = (sel: string): Element | null => {
+  for (const raw of sel.split(' || ')) {
+    const up = raw.match(/\^(\d+)$/), one = up ? raw.slice(0, up.index) : raw;
+    let el: Element | null;
+    if (!one.startsWith('text:')) el = document.querySelector(one);
+    else {
+      const want = norm(one.slice(5));
+      const root = [...document.querySelectorAll('[data-modal]')].pop() ?? document;
+      el = [...root.querySelectorAll('label, span, button, th, b, div, a')]
+        .find(e => norm(e.textContent) === want && ![...e.children].some(c => norm(c.textContent) === want)) ?? null;
+    }
+    for (let n = Number(up?.[1] ?? 0); el && n > 0; n--) el = el.parentElement;
+    if (el) return el;
+  }
+  return null;
+};
+
 const BUBBLE_W = 500; // 가장 긴 안내 문장(약 450px)이 한 줄에 들어가게
 const PAD = 6; // 비추는 칸이 대상보다 살짝 크게
 
@@ -28,14 +47,21 @@ export const TourOverlay: React.FC<{ navigate: (page: string) => void; steps?: T
   useEffect(() => {
     if (index == null || !step) { shownPage.current = null; return; }
     setRect(null);
-    const maxTries = shownPage.current === step.page ? 1 : 15;
-    shownPage.current = step.page;
-    navigate(step.page);
-    let tries = 0;
+    let maxTries = !step.page || shownPage.current === step.page ? 1 : 15;
+    if (step.page) { shownPage.current = step.page; navigate(step.page); }
+    // press: 단계를 시작할 때 늘 누를 곳(앞 단계에서 연 작은 창 닫기 등). 없으면 그냥 넘어간다
+    const press = () => step.press?.split(' >> ').forEach(sel => (findEl(sel) as HTMLElement | null)?.click());
+    press();
+    // click은 ' >> '로 여러 곳을 차례로 누른다(고르기 칸 열기 >> 항목 고르기)
+    const clicks = step.click?.split(' >> ') ?? [];
+    let tries = 0, ci = 0;
     const timer = window.setInterval(() => {
-      const el = document.querySelector(step.target);
+      const el = findEl(step.target);
+      // 대상이 없고 눌러 볼 곳이 있으면(팝업·탭 열기) 한 번 누르고 조금 더 기다린다
+      if (!el && ci < clicks.length) { (findEl(clicks[ci++]) as HTMLElement | null)?.click(); maxTries = 15; return; }
       if (el) {
         window.clearInterval(timer);
+        if (ci > 0) press(); // click으로 창을 막 열었으면 그 창 안에서 다시 누른다(탭 고르기 등)
         el.scrollIntoView({ block: 'nearest' });
         setRect(el.getBoundingClientRect());
       } else if (++tries > maxTries) {
@@ -50,7 +76,7 @@ export const TourOverlay: React.FC<{ navigate: (page: string) => void; steps?: T
   // 창 크기가 바뀌면 다시 잰다
   useLayoutEffect(() => {
     if (!step) return;
-    const remeasure = () => { const el = document.querySelector(step.target); if (el) setRect(el.getBoundingClientRect()); };
+    const remeasure = () => { const el = findEl(step.target); if (el) setRect(el.getBoundingClientRect()); };
     // 키보드로도 넘긴다: → · Enter · Space 다음, ← 이전, Esc 끝내기
     const onKey = (e: KeyboardEvent) => {
       const { index: i } = useTour.getState();
@@ -100,7 +126,10 @@ export const TourOverlay: React.FC<{ navigate: (page: string) => void; steps?: T
         </div>
         {/* 문장마다 줄을 나눠 읽기 쉽게 */}
         {step.text.split(/(?<=\.)\s+/).map((line, i) => (
-          <p key={i} style={{ fontSize: 12.5, lineHeight: 1.7, color: 'var(--text)', margin: 0 }}>{line}</p>
+          <p key={i} style={{ fontSize: 12.5, lineHeight: 1.7, color: 'var(--text)', margin: 0 }}>
+            {/* **글자**는 굵게 */}
+            {line.split(/\*\*(.+?)\*\*/).map((part, j) => j % 2 ? <b key={j}>{part}</b> : part)}
+          </p>
         ))}
         <div style={{ marginTop: 12, paddingTop: 10, borderTop: '1px solid var(--border)', fontSize: 11.5, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
           {last ? '화면 아무 곳이나 누르면 안내가 끝나요' : '화면 아무 곳이나 누르거나 → · 스페이스바로 넘겨요 (← 이전)'}

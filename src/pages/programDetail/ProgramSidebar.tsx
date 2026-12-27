@@ -76,7 +76,7 @@ const ProgramSidebar: React.FC<ProgramSidebarProps> = ({
                 onDrop={onDropOnCategory(cat.id)}
                 style={{ minHeight: 4 }}>
                 {catPrograms(cat.id).map(prog => (
-                  <div key={prog.id}
+                  <div key={prog.id} data-tour="program-item"
                     draggable
                     onDragStart={e => {
                       onDragStart(prog.id);
