@@ -32,7 +32,7 @@ export const BASIC_TOUR_STEPS: TourStep[] = [
   { page: 'program-manage', target: T('nav-program-manage'), title: '사업 총괄표', text: '모든 프로그램의 참여율과 진행 상황을 한눈에 봐요.' },
   { page: 'program-detail', target: T('nav-program-detail'), title: '프로그램 상세', text: '프로그램을 만들고 참여 학생·출석·예산을 적어요.' },
   { page: 'program-participation', target: T('nav-program-participation'), title: '학생별 참여현황', text: '학생마다 어떤 프로그램에 참여했는지 봐요.' },
-  { page: 'program-budget', target: T('nav-program-budget'), title: '예산관리', text: ON_SOON },
+  { page: 'program-budget', target: T('nav-program-budget'), title: '예산관리', text: '모든 프로그램의 예산과 쓴 돈을 월별·항목별로 한눈에 보고 고쳐요.' },
   { page: 'resources-link', target: T('nav-resources-link'), title: '자원 연계', text: '학생에게 연결해 준 돈·물건·기관 도움을 적어요.' },
   { page: 'resources-service-status', target: T('nav-resources-service-status'), title: '서비스 필요학생 조회', text: '필요한 도움을 고르면 그 도움이 필요한 학생을 찾아 줘요.' },
   { page: 'resources-region-pool', target: T('nav-resources-region-pool'), title: '[공유] 지역자원 풀', text: '같은 지역 선생님들과 함께 쓰는 기관·사업 목록이에요.' },

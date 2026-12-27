@@ -222,3 +222,13 @@ export function useListKeys(ids: string[], selectedId: string | undefined, onPic
   });
   return current;
 }
+
+// 비율 막대 (사업 총괄표 참여율·집행률, 예산관리). pct가 null이면 '-'
+export const Bar: React.FC<{ pct: number | null; tint: string }> = ({ pct, tint }) => pct === null ? <span style={{ color: 'var(--text-muted)' }}>-</span> : (
+  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-6)' }}>
+    <span style={{ width: 70, height: 6, borderRadius: 'var(--r-20)', background: 'var(--surface-2)', overflow: 'hidden', display: 'inline-block' }}>
+      <span style={{ display: 'block', height: '100%', width: `${Math.min(pct, 100)}%`, background: tint, borderRadius: 'var(--r-20)' }} />
+    </span>
+    <span style={{ fontSize: 'var(--fs-9)', minWidth: 30, textAlign: 'right' }}>{pct}%</span>
+  </span>
+);

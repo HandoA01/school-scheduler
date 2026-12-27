@@ -17,9 +17,10 @@ interface Props {
   onExitDetail?: () => void;
   openAttendance?: boolean;   // 상세를 열면서 출석부도 바로 연다
   initialSubTab?: ProgramSubTab;
+  initialBudgetView?: 'month' | 'list';
 }
 
-const ProgramManagePage: React.FC<Props> = ({ initialView = 'overview', initialSelectedId, onExitDetail, openAttendance, initialSubTab }) => {
+const ProgramManagePage: React.FC<Props> = ({ initialView = 'overview', initialSelectedId, onExitDetail, openAttendance, initialSubTab, initialBudgetView }) => {
   const [programs, setPrograms] = useState<ProgramRecord[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
   const [view, setView] = useState<'overview' | 'detail'>(initialView);
@@ -114,6 +115,7 @@ const ProgramManagePage: React.FC<Props> = ({ initialView = 'overview', initialS
           onClose={() => onExitDetail ? onExitDetail() : setView('overview')}
           openAttendance={openAttendance}
           initialSubTab={initialSubTab}
+          initialBudgetView={initialBudgetView}
         />
       ) : (
         <ProgramOverview

@@ -20,6 +20,7 @@ interface Props {
   execRate: number;
   balance: number;
   curMonth: string;
+  initialView?: 'month' | 'list'; // 예산관리에서 프로그램을 누르고 들어오면 지출 내역부터
 }
 
 const NEW = '__new__';
@@ -32,7 +33,7 @@ const toIso = (v: string) => v.replace(/\./g, '-'); // 달력은 YYYY.MM.DD로 �
 const newId = () => `exp-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
 // 항목 고르기. 맨 아래 '+ 새 항목'을 고르면 그 자리에 이름 칸이 생기고, Enter(또는 칸 밖 누르기)로 목록에 넣고 고른다
-const ItemPicker: React.FC<{ value: string; items: BudgetItem[]; onChange: (id: string) => void; addItem: Props['addItem'] }> = ({ value, items, onChange, addItem }) => {
+export const ItemPicker: React.FC<{ value: string; items: BudgetItem[]; onChange: (id: string) => void; addItem: Props['addItem'] }> = ({ value, items, onChange, addItem }) => {
   const [typing, setTyping] = useState<string | null>(null);
   const done = useRef(false); // Enter 뒤 칸이 사라지며 blur가 한 번 더 와도 두 번 넣지 않게
   const commit = async () => {
@@ -57,9 +58,9 @@ const ItemPicker: React.FC<{ value: string; items: BudgetItem[]; onChange: (id: 
     style={{ width: '100%', border: 'none', background: 'transparent', fontSize: 11 }} />;
 };
 
-const BudgetTab: React.FC<Props> = ({ draft, setExp, setExpenses, items, addItem, budgetNum, execRate, balance, curMonth }) => {
+const BudgetTab: React.FC<Props> = ({ draft, setExp, setExpenses, items, addItem, budgetNum, execRate, balance, curMonth, initialView = 'month' }) => {
   const rowsMode = usesExpenseRows(draft);
-  const [view, setView] = useState<'month' | 'list'>('month');
+  const [view, setView] = useState<'month' | 'list'>(initialView);
   const rows = draft.expenses ?? [];
   // 입력줄
   const [date, setDate] = useState(todayDateInput());
