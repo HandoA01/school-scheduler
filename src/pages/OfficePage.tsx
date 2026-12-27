@@ -266,7 +266,7 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
           </>}
 
           {tab === 'man' && <div data-tour="office-manual" style={box}>
-            <WhiteBox title="① 기관명 · 사업 운영학교" icon={boxIcon(School, 'counsel')} extra={<>{goesTo('① 사업 운영 현황')}<span style={mutedNote}>· {dirty ? '저장하는 중…' : '입력하면 자동으로 저장돼요'}</span></>}>
+            <WhiteBox title="기관명 · 사업 운영학교" icon={boxIcon(School, 'counsel')} extra={<>{goesTo('① 사업 운영 현황')}<span style={mutedNote}>· {dirty ? '저장하는 중…' : '입력하면 자동으로 저장돼요'}</span></>}>
               <div style={{ display: 'flex', gap: 'var(--sp-24)', alignItems: 'center', flexWrap: 'wrap' }}>
                 <div style={{ flex: '1 1 280px', minWidth: 0 }}><FieldRow label="기관명" labelWidth={84}>{input(draft.orgName, v => setD({ orgName: v }))}</FieldRow></div>
                 <div style={{ display: 'flex', gap: 'var(--sp-16)', alignItems: 'center', flexWrap: 'wrap' }}>
@@ -280,7 +280,7 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
                 </div>
               </div>
             </WhiteBox>
-            <WhiteBox title="① 교육지원청 운영 지원체계" icon={boxIcon(Users, 'counsel')} extra={goesTo('① 사업 운영 현황')}>
+            <WhiteBox title="교육지원청 운영 지원체계" icon={boxIcon(Users, 'counsel')} extra={goesTo('① 사업 운영 현황')}>
               <Table>
                 <thead>
                   <tr><Th rowSpan={2}>구분</Th><Th rowSpan={2}>구성</Th><Th rowSpan={2}>{SUPPORT_COLS[0]}</Th><Th colSpan={SUPPORT_COLS.length - 1}>구성원(명)</Th><Th rowSpan={2}>구성원 합계</Th><Th rowSpan={2}>비고</Th></tr>
@@ -310,7 +310,7 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
                 })}</tbody>
               </Table>
             </WhiteBox>
-            <WhiteBox title="③ 지역 네트워크 운영 비고" icon={boxIcon(Network, 'caseconf')} extra={goesTo('③ 지역 네트워크')}>
+            <WhiteBox title="지역 네트워크 운영 비고" icon={boxIcon(Network, 'caseconf')} extra={goesTo('③ 지역 네트워크')}>
               <div style={box}>
                 {([['joint', '공동사업'], ['meeting', '각종 회의'], ['workshop', '연수·워크숍']] as const).map(([k, label]) => (
                   <div key={k} style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-10)' }}>
