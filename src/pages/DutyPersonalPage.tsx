@@ -21,21 +21,22 @@ const DUTY_TYPES = [
 const HOUR_TYPES = new Set(['조퇴', '외출', '지각']);
 const HAS_DAYS   = new Set(['병가', '경조휴가', '공가', '학습휴가', '가족돌봄휴가', '출장', '기타']);
 
+// fallback: default 테마용 색 (bright 테마에서는 --cat-* 토큰이 덮어씀)
 const TYPE_META: Record<string, { bg: string; fg: string }> = {
-  '연차':         { bg: 'var(--cat-counsel-bg)',   fg: 'var(--cat-counsel-fg)'   },
+  '연차':         { bg: 'var(--cat-counsel-bg,   #EBF2FF)', fg: 'var(--cat-counsel-fg,   #2A6EF0)' },
   // 반차 항목은 기존 기록 표시용으로 유지
-  '반차(오전)':   { bg: 'var(--cat-counsel-bg)',   fg: 'var(--cat-counsel-fg)'   },
-  '반차(오후)':   { bg: 'var(--cat-counsel-bg)',   fg: 'var(--cat-counsel-fg)'   },
-  '조퇴':        { bg: 'var(--cat-resource-bg)',   fg: 'var(--cat-resource-fg)'  },
-  '외출':        { bg: 'var(--cat-resource-bg)',   fg: 'var(--cat-resource-fg)'  },
-  '지각':        { bg: 'var(--cat-resource-bg)',   fg: 'var(--cat-resource-fg)'  },
-  '병가':        { bg: 'var(--cat-homevisit-bg)',  fg: 'var(--cat-homevisit-fg)' },
-  '경조휴가':    { bg: 'var(--cat-caseconf-bg)',   fg: 'var(--cat-caseconf-fg)'  },
-  '공가':        { bg: 'var(--cat-program-bg)',    fg: 'var(--cat-program-fg)'   },
-  '학습휴가':    { bg: 'var(--cat-program-bg)',    fg: 'var(--cat-program-fg)'   },
-  '가족돌봄휴가': { bg: 'var(--cat-program-bg)',   fg: 'var(--cat-program-fg)'   },
-  '출장':        { bg: 'var(--cat-council-bg)',    fg: 'var(--cat-council-fg)'   },
-  '기타':        { bg: '#f0f0f0',                  fg: '#666'                    },
+  '반차(오전)':   { bg: 'var(--cat-counsel-bg,   #EBF2FF)', fg: 'var(--cat-counsel-fg,   #2A6EF0)' },
+  '반차(오후)':   { bg: 'var(--cat-counsel-bg,   #EBF2FF)', fg: 'var(--cat-counsel-fg,   #2A6EF0)' },
+  '조퇴':        { bg: 'var(--cat-resource-bg,  #FEF3C7)', fg: 'var(--cat-resource-fg,  #D97706)' },
+  '외출':        { bg: 'var(--cat-resource-bg,  #FEF3C7)', fg: 'var(--cat-resource-fg,  #D97706)' },
+  '지각':        { bg: 'var(--cat-resource-bg,  #FEF3C7)', fg: 'var(--cat-resource-fg,  #D97706)' },
+  '병가':        { bg: 'var(--cat-homevisit-bg, #FEE2E2)', fg: 'var(--cat-homevisit-fg, #DC2626)' },
+  '경조휴가':    { bg: 'var(--cat-caseconf-bg,  #F5F3FF)', fg: 'var(--cat-caseconf-fg,  #7C3AED)' },
+  '공가':        { bg: 'var(--cat-program-bg,   #D1FAE5)', fg: 'var(--cat-program-fg,   #059669)' },
+  '학습휴가':    { bg: 'var(--cat-program-bg,   #D1FAE5)', fg: 'var(--cat-program-fg,   #059669)' },
+  '가족돌봄휴가': { bg: 'var(--cat-program-bg,  #D1FAE5)', fg: 'var(--cat-program-fg,   #059669)' },
+  '출장':        { bg: 'var(--cat-council-bg,   #E0F2FE)', fg: 'var(--cat-council-fg,   #0369A1)' },
+  '기타':        { bg: '#f0f0f0',                           fg: '#666'                             },
 };
 
 // ─── TimeInput ────────────────────────────────────────────────────────────────
@@ -383,7 +384,7 @@ const DutyPersonalPage: React.FC = () => {
     <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
       <PageTitle title="개별 복무" breadcrumb={['복무·개인연수', '개별 복무']} />
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16, alignItems: 'start' }}>
 
         {/* ── 왼쪽: 연도 + 기본정보 + 현황 + 필터 ── */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
