@@ -34,6 +34,8 @@ const summaryCells = (budget: number, spent: number) => [
   { label: '집행액(원)', value: small(won(spent)) },
   { label: '집행률', value: small(pctOf(spent, budget) === null ? '-' : `${pctOf(spent, budget)}%`) },
 ];
+// 집행률 막대 색 = 구분 배지와 같은 색 계열 (컬러 모드 차트 토큰, 기본 모드는 파랑)
+const catChart = (id: string) => PROGRAM_CAT_COLOR[id] ? `var(--cat-${PROGRAM_CAT_COLOR[id]}-chart, var(--primary))` : 'var(--primary)';
 const catLabel = (id: string) => CATEGORIES.find(c => c.id === id)?.label ?? '';
 const CatPill: React.FC<{ id: string }> = ({ id }) => catLabel(id) ? <Pill tint={PROGRAM_CAT_COLOR[id] ? { cat: PROGRAM_CAT_COLOR[id] } : { tone: 'neutral' }}>{catLabel(id)}</Pill> : <>-</>;
 // 사업 총괄표처럼 같은 구분은 첫 줄에만 구분 칸을 세로로 합친다
@@ -227,7 +229,7 @@ const BudgetPage: React.FC = () => {
                       </td>
                       <td style={td({ ...num, background: bg })}>{won(s)}</td>
                       <td style={td({ ...num, color: b && s > b ? 'var(--danger)' : undefined, background: bg })}>{b ? won(b - s) : '-'}</td>
-                      <td style={td({ background: bg })}><Bar pct={pctOf(s, b)} tint="var(--cat-resource-chart, var(--primary))" /></td>
+                      <td style={td({ background: bg })}><Bar pct={pctOf(s, b)} tint={catChart(p.categoryId)} /></td>
                       <td style={td({ background: bg })}><button onClick={e => { e.stopPropagation(); openProgram(p.id); }} style={linkBtn}>열기 ›</button></td>
                     </tr>
                     {on && expenseSubRows(p)}
@@ -240,7 +242,7 @@ const BudgetPage: React.FC = () => {
                   <td style={td({ ...num, ...bold })}>{won(totalBudget)}</td>
                   <td style={td({ ...num, ...bold })}>{won(totalSpent)}</td>
                   <td style={td({ ...num, ...bold })}>{won(totalBudget - totalSpent)}</td>
-                  <td style={td()}><Bar pct={pctOf(totalSpent, totalBudget)} tint="var(--cat-resource-chart, var(--primary))" /></td>
+                  <td style={td()}><Bar pct={pctOf(totalSpent, totalBudget)} tint="var(--text-muted)" /></td>
                   <td style={td()} />
                 </tr>
               )}
