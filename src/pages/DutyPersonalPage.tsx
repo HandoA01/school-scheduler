@@ -21,20 +21,21 @@ const DUTY_TYPES = [
 const HOUR_TYPES = new Set(['조퇴', '외출', '지각']);
 const HAS_DAYS   = new Set(['병가', '경조휴가', '공가', '학습휴가', '가족돌봄휴가', '출장', '기타']);
 
+// fallback: default 테마용 색 (bright 테마에서는 --cat-* 토큰이 덮어씀)
 const TYPE_META: Record<string, { bg: string; fg: string }> = {
-  '연차':         { bg: 'var(--cat-counsel-bg,   #e2edfc)', fg: 'var(--cat-counsel-fg,   #2f69c9)' },
+  '연차':         { bg: 'var(--cat-counsel-bg,   #EBF2FF)', fg: 'var(--cat-counsel-fg,   #2A6EF0)' },
   // 반차 항목은 기존 기록 표시용으로 유지
-  '반차(오전)':   { bg: 'var(--cat-counsel-bg,   #e2edfc)', fg: 'var(--cat-counsel-fg,   #2f69c9)' },
-  '반차(오후)':   { bg: 'var(--cat-counsel-bg,   #e2edfc)', fg: 'var(--cat-counsel-fg,   #2f69c9)' },
-  '조퇴':        { bg: 'var(--cat-resource-bg,  #fcebd8)', fg: 'var(--cat-resource-fg,  #b5622c)' },
-  '외출':        { bg: 'var(--cat-resource-bg,  #fcebd8)', fg: 'var(--cat-resource-fg,  #b5622c)' },
-  '지각':        { bg: 'var(--cat-resource-bg,  #fcebd8)', fg: 'var(--cat-resource-fg,  #b5622c)' },
-  '병가':        { bg: 'var(--cat-homevisit-bg, #fce6ec)', fg: 'var(--cat-homevisit-fg, #c24a6f)' },
-  '경조휴가':    { bg: 'var(--cat-caseconf-bg,  #ebe0fc)', fg: 'var(--cat-caseconf-fg,  #7149c4)' },
-  '공가':        { bg: 'var(--cat-program-bg,   #ddf5e9)', fg: 'var(--cat-program-fg,   #24835a)' },
-  '학습휴가':    { bg: 'var(--cat-program-bg,   #ddf5e9)', fg: 'var(--cat-program-fg,   #24835a)' },
-  '가족돌봄휴가': { bg: 'var(--cat-program-bg,  #ddf5e9)', fg: 'var(--cat-program-fg,   #24835a)' },
-  '출장':        { bg: 'var(--cat-council-bg,   #cff3f7)', fg: 'var(--cat-council-fg,   #24739f)' },
+  '반차(오전)':   { bg: 'var(--cat-counsel-bg,   #EBF2FF)', fg: 'var(--cat-counsel-fg,   #2A6EF0)' },
+  '반차(오후)':   { bg: 'var(--cat-counsel-bg,   #EBF2FF)', fg: 'var(--cat-counsel-fg,   #2A6EF0)' },
+  '조퇴':        { bg: 'var(--cat-resource-bg,  #FEF3C7)', fg: 'var(--cat-resource-fg,  #D97706)' },
+  '외출':        { bg: 'var(--cat-resource-bg,  #FEF3C7)', fg: 'var(--cat-resource-fg,  #D97706)' },
+  '지각':        { bg: 'var(--cat-resource-bg,  #FEF3C7)', fg: 'var(--cat-resource-fg,  #D97706)' },
+  '병가':        { bg: 'var(--cat-homevisit-bg, #FEE2E2)', fg: 'var(--cat-homevisit-fg, #DC2626)' },
+  '경조휴가':    { bg: 'var(--cat-caseconf-bg,  #F5F3FF)', fg: 'var(--cat-caseconf-fg,  #7C3AED)' },
+  '공가':        { bg: 'var(--cat-program-bg,   #D1FAE5)', fg: 'var(--cat-program-fg,   #059669)' },
+  '학습휴가':    { bg: 'var(--cat-program-bg,   #D1FAE5)', fg: 'var(--cat-program-fg,   #059669)' },
+  '가족돌봄휴가': { bg: 'var(--cat-program-bg,  #D1FAE5)', fg: 'var(--cat-program-fg,   #059669)' },
+  '출장':        { bg: 'var(--cat-council-bg,   #E0F2FE)', fg: 'var(--cat-council-fg,   #0369A1)' },
   '기타':        { bg: '#f0f0f0',                           fg: '#666'                             },
 };
 
