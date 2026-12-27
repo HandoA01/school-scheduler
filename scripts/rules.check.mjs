@@ -1,0 +1,36 @@
+// Firestore 규칙 점검: 계정 사용 기간(expiresAt). 레포 의존성에 넣지 않고 임시 폴더에서 돌린다.
+// 1) 빈 폴더에서 npm i @firebase/rules-unit-testing firebase  2) 이 파일과 firestore.rules, firebase.json({"firestore":{"rules":"firestore.rules"},"emulators":{"firestore":{"port":8085}}})을 복사
+// 3) npx firebase-tools@14 emulators:exec --only firestore --project demo-boksil "node rules.check.mjs firestore.rules"  (14는 Java 21에서 돎)
+import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
+import { doc, getDoc, setDoc, updateDoc, Timestamp } from 'firebase/firestore';
+import { readFileSync } from 'node:fs';
+
+const env = await initializeTestEnvironment({ projectId: 'demo-boksil', firestore: { rules: readFileSync(process.argv[2], 'utf8'), host: '127.0.0.1', port: 8085 } });
+const day = 86400000, iso = ms => new Date(Date.now() + ms).toISOString();
+const users = {
+  future: { role: 'user', approved: true, expiresAt: iso(30 * day) },
+  todayLate: { role: 'user', approved: true, expiresAt: iso(-1000) }, // 오늘 몇 초 전 만료 → 규칙은 그날 끝까지 허용
+  past: { role: 'user', approved: true, expiresAt: iso(-3 * day) },
+  none: { role: 'user', approved: true },
+  ts: { role: 'user', approved: true, expiresAt: Timestamp.fromMillis(Date.now() + day) },
+  tsPast: { role: 'user', approved: true, expiresAt: Timestamp.fromMillis(Date.now() - day) },
+  bad: { role: 'user', approved: true, expiresAt: 'nonsense' },
+  admin: { role: 'admin', approved: true, expiresAt: iso(-3 * day) },
+  unapproved: { role: 'user', approved: false, expiresAt: iso(30 * day) },
+};
+await env.withSecurityRulesDisabled(async c => {
+  for (const [id, d] of Object.entries(users)) await setDoc(doc(c.firestore(), 'users', id), d);
+  await setDoc(doc(c.firestore(), 'regionResources', 'r1'), { a: 1 });
+});
+const read = id => getDoc(doc(env.authenticatedContext(id).firestore(), 'regionResources', 'r1'));
+const expect = { future: 1, todayLate: 1, past: 0, none: 1, ts: 1, tsPast: 0, bad: 0, admin: 1, unapproved: 0 };
+let fail = 0;
+for (const [id, ok] of Object.entries(expect)) {
+  try { await (ok ? assertSucceeds : assertFails)(read(id)); console.log('ok  ', id, ok ? '읽기 허용' : '읽기 거부'); }
+  catch (e) { fail++; console.log('FAIL', id, e.message); }
+}
+// 만료된 본인이 approved=false로 내리는 건 여전히 허용
+try { await assertSucceeds(updateDoc(doc(env.authenticatedContext('past').firestore(), 'users', 'past'), { approved: false })); console.log('ok   past 본인 approved=false'); }
+catch (e) { fail++; console.log('FAIL past self-unapprove', e.message); }
+await env.cleanup();
+console.log(fail ? `실패 ${fail}건` : '규칙 점검 통과'); process.exit(fail ? 1 : 0);
