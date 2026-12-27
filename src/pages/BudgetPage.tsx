@@ -276,7 +276,7 @@ const BudgetPage: React.FC = () => {
       </>} />
 
       {/* 요약 4칸: 협의회 통계(GroupTiles) 모양 — 색 테두리 네모, 위 띠에 이름, 아래 숫자. 칸 하나짜리 묶음이라 칸 이름은 비운다 */}
-      <div style={{ ...card, padding: 'var(--sp-12) var(--sp-14)', marginBottom: 'var(--sp-16)' }}>
+      <div data-tour="budget-summary" style={{ ...card, padding: 'var(--sp-12) var(--sp-14)', marginBottom: 'var(--sp-16)' }}>
         <GroupTiles groups={([
           ['총예산(원)', 'program', won(totalBudget)],
           ['집행액(원)', 'resource', won(totalSpent)],
