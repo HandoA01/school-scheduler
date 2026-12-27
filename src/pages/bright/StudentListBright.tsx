@@ -22,6 +22,7 @@ import ImportPreviewModal from '../../components/student/ImportPreviewModal';
 import { useStudentImport } from '../../hooks/useStudentImport';
 import Select from '../../components/ui/Select';
 import LoadingPopup from '../../components/ui/LoadingPopup';
+import { studentIdOf } from '../../lib/studentLink';
 
 // 컬러 디자인 전용 학생관리 화면 (레퍼런스 1번: 왼쪽 목록 + 오른쪽 프로필).
 // 데이터는 읽기만 한다. 수정·추가는 기존 학생세부정보 화면(StudentDetail)을 그대로 띄우고,
@@ -65,8 +66,6 @@ const statusOf = (s: FullStudent) => s.enrollStatus ?? (s.enrolled === false ? '
 const isPriority = (s: FullStudent) => computeHouseholdQualLabel(s) !== '일반';
 // 상담·가정방문은 학생 id 없이 이름(+학년/반)으로 연결된다. 학생세부정보와 같은 기준을 쓰되,
 // 같은 이름 학생이 섞이지 않게 학년·반이 기록돼 있으면 함께 비교한다.
-const sameStudent = (s: FullStudent, name: string, grade?: string, cls?: string) =>
-  name === s.name && (!grade || grade === s.grade) && (!cls || cls === s.cls);
 
 export const Avatar: React.FC<{ path?: string; size: number }> = ({ path, size }) => {
   const [url, setUrl] = useState<string | null>(null);
@@ -169,13 +168,15 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const pageRows = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
+  // 상담·가정방문이 누구 것인지 한 번만 정해 둔다 (학생 id, 예전 기록은 이름·학년·번호 — lib/studentLink).
+  // 전에는 이름+지금 학년·반으로 찾아서 학년이 오르면 작년 기록이 안 보였다
+  const counselOwner = useMemo(() => new Map(counseling.map(c => [c.id, studentIdOf(c, students)])), [counseling, students]);
+  const visitOwner = useMemo(() => new Map(visits.map(v => [v.id, studentIdOf(v, students)])), [visits, students]);
   const lastCounsel = useMemo(() => {
     const map: Record<string, string> = {};
-    for (const s of students) {
-      for (const c of counseling) if (sameStudent(s, c.studentName, c.grade, c.classNum) && c.date > (map[s.id] ?? '')) map[s.id] = c.date;
-    }
+    for (const c of counseling) { const id = counselOwner.get(c.id); if (id && c.date > (map[id] ?? '')) map[id] = c.date; }
     return map;
-  }, [students, counseling]);
+  }, [counseling, counselOwner]);
 
   const selected = students.find(s => s.id === selectedId) ?? filtered[0] ?? null;
   // 엑셀 저장: 기존 학생정보 화면과 같은 열, 지금 필터로 걸러진 학생만
@@ -189,7 +190,7 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
   const activities = useMemo<Activity[]>(() => {
     if (!selected) return [];
     const list: Activity[] = [];
-    counseling.filter(c => sameStudent(selected, c.studentName, c.grade, c.classNum))
+    counseling.filter(c => counselOwner.get(c.id) === selected.id)
       .forEach(c => list.push({ date: c.date, kind: '상담', text: c.content || c.counselingType || '상담 기록' }));
     confs.filter(c => c.subjectStudentId ? c.subjectStudentId === selected.id : c.participantStudentIds?.includes(selected.id))
       .forEach(c => list.push({ date: c.date, kind: '사례회의', text: [c.kind, c.topic].filter(Boolean).join(' · ') }));
@@ -197,10 +198,10 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
       .forEach(p => list.push({ date: p.sessionDates?.[0] ?? '', kind: '프로그램', text: p.name }));
     resources.filter(r => r.studentId === selected.id)
       .forEach(r => list.push({ date: r.appliedDate, kind: '자원연계', text: [r.orgName, r.content].filter(Boolean).join(' · ') }));
-    visits.filter(v => sameStudent(selected, v.studentName, v.grade, v.classNum))
+    visits.filter(v => visitOwner.get(v.id) === selected.id)
       .forEach(v => list.push({ date: v.date, kind: '가정방문', text: [v.visitType, v.purpose].filter(Boolean).join(' · ') }));
     return list.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-  }, [selected, counseling, confs, programs, resources, visits]);
+  }, [selected, counseling, confs, programs, resources, visits, counselOwner, visitOwner]);
 
   const counts = useMemo(() => {
     const c = Object.fromEntries(KINDS.map(k => [k, 0])) as Record<Kind, number>;

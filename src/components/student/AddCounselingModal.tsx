@@ -16,6 +16,7 @@ import StudentSearchAdd, { type StudentLike } from './StudentSearchAdd';
 import { loadTeacherRoster } from '../../lib/teacherRoster';
 import { loadStaffRoster, staffOptions } from '../../lib/staffRoster';
 import { currentSchoolYear } from '../../lib/schoolYear';
+import { studentIdOf, belongsTo } from '../../lib/studentLink';
 import type { StaffEntry, TeacherRosterEntry } from '../../types';
 import Select from '../ui/Select';
 
@@ -26,7 +27,7 @@ interface Props {
   students: Student[];
   editingRecord?: CounselingRecord;
   /** 학생 세부정보에서 연 경우, 보고 있던 학생을 미리 채워 둔다 */
-  initialStudent?: { name: string; grade?: string; cls?: string; num?: string };
+  initialStudent?: { studentId?: string; name: string; grade?: string; cls?: string; num?: string };
 }
 
 // HH:MM → 총 분
@@ -154,6 +155,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
   const prefill = initialStudent && !editingRecord
     ? {
         studentName: initialStudent.name,
+        studentId: initialStudent.studentId || undefined,
         grade: String(initialStudent.grade ?? ''),
         classNum: String(initialStudent.cls ?? ''),
         number: String(initialStudent.num ?? ''),
@@ -173,10 +175,11 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
   const [searchQuery, setSearchQuery] = useState(editingRecord?.studentName ?? initialStudent?.name ?? '');
   const searchRef = useRef<HTMLDivElement>(null);
 
-  const selectStudent = (s: { name: string; grade?: string; cls?: string; num?: string }) => {
+  const selectStudent = (s: { id?: string; name: string; grade?: string; cls?: string; num?: string }) => {
     setForm(prev => ({
       ...prev,
       studentName: s.name,
+      studentId: s.id, // 동명이인이어도 고른 그 학생으로 이어지게 (lib/studentLink)
       grade: String(s.grade ?? ''),
       classNum: String(s.cls ?? ''),
       number: String(s.num ?? ''),
@@ -204,7 +207,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
   const pickFromSearch = (s: StudentLike) => {
     if (!s.id.startsWith('teacher:')) { selectStudent(s); return; }
     // 교사를 고르면 상담대상 '교사', 대상상세는 'n학년 n반 담임' 또는 직책(교장 등)
-    setForm(prev => ({ ...prev, studentName: s.name, grade: '', classNum: '', number: '', relations: ['교사'], targetDetail: s.pickDetail ?? '' }));
+    setForm(prev => ({ ...prev, studentName: s.name, studentId: undefined, grade: '', classNum: '', number: '', relations: ['교사'], targetDetail: s.pickDetail ?? '' }));
     setSearchQuery(s.name);
   };
 
@@ -245,7 +248,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
       // 비학생 대상으로 바꾸면 학년·반·번호는 의미가 없으므로 비운다
       return relationNeedsStudent(relations[0])
         ? { ...prev, relations }
-        : { ...prev, relations, grade: '', classNum: '', number: '' };
+        : { ...prev, relations, studentId: undefined, grade: '', classNum: '', number: '' };
     });
   };
 
@@ -269,10 +272,12 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
     setSaving(true);
     try {
       const all = await readData<CounselingRecord>('counseling.json');
+      // 학생 상담이면 학생 id를 같이 저장한다 (고른 학생, 아니면 이름·학년·번호로 하나로 정해질 때)
+      const rec = { ...form, studentId: studentMode ? (studentIdOf(form, students) ?? undefined) : undefined };
       if (currentRecordId) {
-        await writeData('counseling.json', all.map(r => r.id === currentRecordId ? { ...form, id: currentRecordId, userId: uid } : r));
+        await writeData('counseling.json', all.map(r => r.id === currentRecordId ? { ...rec, id: currentRecordId, userId: uid } : r));
       } else {
-        const newRecord: CounselingRecord = { ...form, id: Date.now().toString(), userId: uid };
+        const newRecord: CounselingRecord = { ...rec, id: Date.now().toString(), userId: uid };
         await writeData('counseling.json', [...all, newRecord]);
       }
       onSaved();
@@ -294,7 +299,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
   // 저장은 하되 창은 닫지 않고, 학생명(+학년·반·번호)만 남기고 나머지 입력칸을 리셋한다.
   const handleSaveAndAddAnother = async () => {
     if (!(await saveToStorage())) return;
-    const reset = { ...EMPTY_COUNSELING_FORM, studentName: form.studentName, grade: form.grade, classNum: form.classNum, number: form.number };
+    const reset = { ...EMPTY_COUNSELING_FORM, studentName: form.studentName, studentId: form.studentId, grade: form.grade, classNum: form.classNum, number: form.number };
     setForm(reset);
     setInitialForm(reset);
     setCurrentRecordId(undefined);
@@ -339,7 +344,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
                     initialQuery={form.studentName}
                     onCreated={s => setExtraStudents(prev => [...prev, s])} />
                 ) : (
-                  <input value={form.studentName} onChange={e => set('studentName', e.target.value)}
+                  <input value={form.studentName} onChange={e => setForm(prev => ({ ...prev, studentName: e.target.value, studentId: undefined }))}
                     placeholder="상담한 사람 이름" style={iS} />
                 )}
                 {form.studentName && (
@@ -468,7 +473,8 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
           {/* 우측 상담 흐름: 이 학생의 누적 요약 + 최근 상담. 누르면 그 상담을 보고, 다시 누르면 쓰던 내용으로 돌아온다 */}
           {(() => {
             const sidebarName = viewingRecord ? (savedForm?.studentName ?? form.studentName) : form.studentName;
-            const studentRecords = sidebarName ? allRecords.filter(r => r.studentName === sidebarName) : [];
+            const sidebarId = studentIdOf(viewingRecord ? (savedForm ?? form) : form, students);
+            const studentRecords = !sidebarName ? [] : sidebarId ? allRecords.filter(r => belongsTo(r, sidebarId, students)) : allRecords.filter(r => r.studentName === sidebarName);
 
             const handleSelectRecent = (rec: CounselingRecord) => {
               if (viewingRecord?.id === rec.id) {
@@ -497,7 +503,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
                   </div>
                 )}
                 {sidebarName
-                  ? <CounselingFlow records={studentRecords} sessions={sessionMap(allRecords)} limit={10}
+                  ? <CounselingFlow records={studentRecords} sessions={sessionMap(allRecords, students)} limit={10}
                       currentId={viewingRecord?.id ?? currentRecordId ?? undefined}
                       onPick={rec => {
                         if (rec.id === currentRecordId) { if (viewingRecord) handleSelectRecent(viewingRecord); }

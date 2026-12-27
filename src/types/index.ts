@@ -367,6 +367,7 @@ export interface CounselingRecord {
   classNum: string;
   number: string;
   studentName: string;
+  studentId?: string;       // 목록에서 고른 학생의 id (lib/studentLink). 예전 기록엔 없어 이름으로 찾는다
   relations: string[];
   count: string;
   targetDetail: string;
@@ -385,6 +386,7 @@ export interface HomeVisitRecord {
   userId: string;
   visitType: '초기방문' | '재방문' | '장기결석';
   studentName: string;
+  studentId?: string;           // 목록에서 고른 학생의 id (lib/studentLink). 예전 기록엔 없어 이름으로 찾는다
   grade: string;
   classNum: string;
   number: string;

@@ -13,6 +13,7 @@ import { RELATION_OPTIONS } from '../constants/counseling';
 import AddCounselingModal from '../components/student/AddCounselingModal';
 import { CheckBtn, SearchInput } from '../components/search/SearchControls';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
+import { ownerKey } from '../lib/studentLink';
 
 // ─── 서브 컴포넌트 ────────────────────────────────────────────────────────────
 
@@ -115,22 +116,8 @@ const CounselingPage: React.FC = () => {
     const isStudentCounsel = (r: CounselingRecord) =>
       r.relations.length === 0 || r.relations.some(x => x === '학생본인' || x === '보호자');
 
-    // 상담기록을 학생 명단의 id로 묶는다: 이름이 유일하면 그 id(학년이 바뀌어도 누적),
-    // 동명이인이면 기록의 학년+번호(현재 또는 과거 학년정보)로 구분, 명단에 없으면 이름으로 폴백.
-    const keyFor = (r: CounselingRecord) => {
-      const named = students.filter(s => s.name === r.studentName);
-      if (named.length === 1) return `id:${named[0].id}`;
-      if (named.length > 1) {
-        const g = String(r.grade), n = String(r.number);
-        const hit = named.find(s => {
-          if (String(s.grade) === g && String(s.num) === n) return true;
-          const gd = (s as any).detail?.gradeData as Record<string, { number: number | null }> | undefined;
-          return !!gd && Object.entries(gd).some(([gr, gi]) => gr === g && String(gi?.number ?? '') === n);
-        });
-        return hit ? `id:${hit.id}` : `nm:${r.studentName}|${g}|${n}`;
-      }
-      return `nm:${r.studentName}`;
-    };
+    // 상담기록을 학생별로 묶는다 (학생 id, 예전 기록은 이름·학년·번호 — lib/studentLink)
+    const keyFor = (r: CounselingRecord) => ownerKey(r, students);
 
     const byKey: Record<string, CounselingRecord[]> = {};
     // 이름 없는 기록은 누구 상담인지 몰라 회기를 세지 않는다 (서로 다른 학생이 한 명으로 묶이지 않게)

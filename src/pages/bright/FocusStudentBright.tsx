@@ -22,6 +22,7 @@ import { Table, Th, Td, Tr, EmptyRow, Pager } from '../../components/ui/Table';
 import { card, filterSelect, FilterBar, SearchBox, Labeled, ListCount, Pill, Section, DetailRow, Rows, BodyText, Muted, fmtDate, useListKeys, type Tint } from './common';
 import { Avatar } from './StudentListBright';
 import { CASE_STAGES, caseStageOf, caseStateOf, autoCaseStage, type CaseStage, type CaseState } from '../../lib/caseStage';
+import { belongsTo } from '../../lib/studentLink';
 
 // 학생관리 > 집중지원 학생 (컬러 모드). 학생현황에서 사례관리 역할(W'er·Agt·PM)이 있는 학생만 모은다.
 // 학생세부정보에서 사례회의~평가·종결 탭이 보이는 학생과 같은 기준이다.
@@ -34,8 +35,6 @@ const PAGE_SIZE = 12;
 const curGradeOf = (s: FullStudent) => s.currentGrade ?? (Number(s.grade) || 1);
 const gradeInfoOf = (s: FullStudent) => s.gradeData?.[curGradeOf(s)];
 const isFocus = (s: FullStudent) => s.enrolled !== false && !!gradeInfoOf(s)?.role;
-const sameStudent = (s: FullStudent, name: string, grade?: string, cls?: string) =>
-  name === s.name && (!grade || grade === s.grade) && (!cls || cls === s.cls);
 const STATE_TINT: Record<CaseState, Tint> = { 대기: { tone: 'warning' }, 진행중: { tone: 'success' }, 완료: { tone: 'neutral' } };
 const ageOf = (birth?: string) => {
   const m = /^(\d{4})\D?(\d{2})\D?(\d{2})/.exec(birth ?? '');
@@ -168,7 +167,7 @@ export default function FocusStudentBright({ onNavigateToHomeVisit, embedded }: 
         <div style={{ flex: '3 1 0', minWidth: 640 }}>
           {selected
             ? <CasePanel s={selected} stage={stageMap[selected.id]} autoStage={autoCaseStage(selected.detail, countsOf(selected.id))} onStage={st => setStage(selected, st)}
-                counseling={counseling.filter(c => sameStudent(selected, c.studentName, c.grade, c.classNum))}
+                counseling={counseling.filter(c => belongsTo(c, selected.id, directory))}
                 programs={programs.filter(p => p.participantStudentIds?.includes(selected.id))}
                 confs={confs.filter(c => c.subjectStudentId === selected.id)}
                 logs={logs.filter(l => l.studentId === selected.id)}
