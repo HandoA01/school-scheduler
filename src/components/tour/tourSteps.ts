@@ -1,3 +1,5 @@
+import { useTheme, type Theme } from '../../store/themeStore';
+
 // 사용법 안내(말풍선 투어) 단계. page로 화면을 옮긴 뒤 target(CSS 선택자)을 비춘다.
 // 그 화면에 target이 없으면(디자인 테마에 따라 버튼이 다르거나 아직 데이터가 없을 때) 그 단계는 건너뛴다.
 // 새 화면에 안내를 더하려면 버튼을 <span data-tour="이름">으로 감싸고 여기에 한 줄 추가하면 된다.
@@ -6,7 +8,8 @@
 // press: 단계를 시작할 때 늘 누를 곳(앞에서 연 작은 창 닫기). text 안의 **글자**는 굵게 보인다
 // end: need 설명을 띄운 단계면 거기서 안내를 끝낸다(뒤 단계도 모두 없을 때)
 // need: 데이터가 있어야 보이는 칸. 대상이 없어도 건너뛰지 않고 화면 가운데에 설명과 함께 이 문장을 띄운다
-export interface TourStep { page?: string; target: string; title: string; text: string; click?: string; press?: string; need?: string; end?: boolean }
+// theme: 그 디자인 테마에서만 보이는 단계. 도우미를 시작할 때 미리 빼서 기다림·번호 건너뜀이 없다
+export interface TourStep { page?: string; target: string; title: string; text: string; click?: string; press?: string; need?: string; end?: boolean; theme?: Theme }
 
 // 여러 화면에서 같은 자리를 가리키는 표시. 앞에 있는 것부터 찾는다 (컬러·기본 디자인이 다른 부품을 써서)
 const T = (...ids: string[]) => ids.map(id => `[data-tour="${id}"]`).join(', ');
@@ -39,7 +42,7 @@ export const BASIC_TOUR_STEPS: TourStep[] = [
   { page: 'stats-report', target: T('nav-stats-report'), title: '실적표', text: '다른 메뉴에 적은 내용이 모여 월·연말 실적표가 자동으로 만들어져요.' },
   { page: 'stats-council', target: T('nav-stats-council'), title: '교내·외 협의회 등', text: '회의를 하고 회의록을 적어요.' },
   { page: 'stats-case', target: T('nav-stats-case'), title: '사례 협의회', text: '사례회의 기록을 모아 봐요.' },
-  { page: 'duty-personal', target: T('nav-duty-personal'), title: '개별 복무', text: '연차·월차·반차 같은 휴가를 계산해 주는 곳이에요. ' + ON_SOON },
+  { page: 'duty-personal', target: T('nav-duty-personal'), title: '개별 복무', text: '연차·조퇴·병가 같은 복무를 적으면 남은 연차를 저절로 계산해 줘요.' },
   { page: 'settings', target: T('nav-settings'), title: '설정', text: '학교 정보, 화면 크기, 백업을 바꿔요. 이 안내는 설정 > 일반에서 다시 볼 수 있어요.' },
   { page: 'settings', target: T('card-기본정보'), title: '설정 · 내 정보', text: '이름·지역·이메일을 고치고 [저장]을 눌러요.' },
   { page: 'settings', target: T('card-화면·실행 환경'), title: '설정 · 화면',
@@ -47,7 +50,7 @@ export const BASIC_TOUR_STEPS: TourStep[] = [
   { page: 'settings', target: T('card-학생 수'), title: '설정 · 학생 수', text: '학년도마다 남학생·여학생·전교생 수를 적어 두면 참여율 같은 통계에 쓰여요.' },
   { page: 'settings', target: T('card-비밀번호 변경'), title: '설정 · 비밀번호', text: '지금 비밀번호와 새 비밀번호를 적고 바꿔요.' },
   { page: 'settings', target: T('card-데이터 백업 및 복원'), title: '설정 · 백업',
-    text: '가끔 [백업하기]를 눌러 기록을 저장해 두세요. 컴퓨터를 바꾸면 [복원하기]로 돌려놓아요. 이전 복실이에서 쓰던 엑셀도 여기서 불러와요.' },
+    text: '가끔 [지금 백업하기]를 눌러 기록을 저장해 두세요. 컴퓨터를 바꾸면 [복원하기]로 돌려놓아요. 이전 복실이에서 쓰던 엑셀도 여기서 불러와요.' },
   { page: 'settings', target: T('card-인수인계'), title: '설정 · 인수인계', text: '학교를 옮길 때 다음 선생님께 기록을 넘겨요. 넘길 날짜를 정하면 그날까지는 그대로 쓸 수 있어요.' },
   { page: 'settings', target: 'text:담임교사 명단^2', click: 'text:교직원', title: '설정 · 교직원 탭 — 담임교사',
     text: '위쪽 [교직원] 글자를 누르면 이 칸이 나와요. 학년·반마다 담임 선생님 이름을 적어 두면 학생세부정보에 담임이 저절로 채워져요. 적고 칸 밖을 누르면 저절로 저장돼요.' },
@@ -114,7 +117,7 @@ const HOMEVISIT_TYPES: TourStep[] = [
 // 학생세부정보(학생 이름의 상세·수정, 학생 추가로 여는 화면). 탭은 press로 눌러 바꾼 뒤 그 탭 칸을 짚는다
 const DETAIL_TAB = (n: number) => `[data-tour="detail-tabs"] button:nth-child(${n})`;
 const CARD = (title: string) => `[data-tour="title-${title}"]^1`;
-// 사례관리 학생에게만 생기는 탭 4개 (집중지원 학생 안내에서도 쓴다)
+// 사례관리 학생에게만 생기는 탭 4개
 const STUDENT_ROLE_TABS: TourStep[] = [
   { target: DETAIL_TAB(3), press: DETAIL_TAB(3), title: '사례회의 탭',
     text: '사례관리 학생에게만 생기는 탭이에요. 이 학생을 두고 연 사례회의를 적어요.' },
@@ -176,7 +179,7 @@ export const VIEW_TOUR_STEPS: Record<string, TourStep[]> = {
 // 화면별 자세한 안내('도우미'): 컴퓨터가 낯선 선생님도 따라 할 수 있게, 누를 곳을 하나씩 짚고 순서대로 적는다
 export const PAGE_TOUR_STEPS: TourStep[] = [
   // 메인보드
-  { page: 'home', target: '.calendar-title', title: '달력',
+  { page: 'home', target: '.calendar-grid', title: '달력',
     text: '이번 달 달력이에요. 날짜 칸을 마우스로 한 번 누르면 그날이 골라져요. 고른 날의 할 일과 기록이 오른쪽에 나와요.' },
   { page: 'home', target: '.calendar-nav', title: '다른 달 보기',
     text: '[‹] 를 누르면 지난달로 가요. [›] 를 누르면 다음 달로 가요. [오늘]을 누르면 오늘 날짜로 돌아와요.' },
@@ -187,25 +190,26 @@ export const PAGE_TOUR_STEPS: TourStep[] = [
   { page: 'home', target: T('side-board'), title: '가정통신문·공지사항',
     text: '학교 홈페이지의 글이 저절로 보여요. 제목을 누르면 그 글이 열려요. 따로 할 일은 없어요.' },
   { page: 'home', target: T('side-record'), title: '그날 기록',
-    text: '고른 날에 적은 상담·협의회·자원연계 기록 수가 저절로 모여요. 여기에는 따로 적지 않아도 돼요.' },
+    text: '고른 날에 적은 상담·협의회 기록과 자원연계 중 물품지원(후원물품)이 저절로 모여요. 여기에는 따로 적지 않아도 돼요.' },
   { page: 'home', target: T('side-meal'), title: '급식',
     text: '고른 날의 학교 급식 메뉴예요.' },
   { page: 'home', target: '.home-side', title: '창 순서·너비 바꾸기',
     text: '창 위에서 마우스 왼쪽 버튼을 꾹 누른 채 위아래로 끌면 순서가 바뀌어요. 달력과 창 사이 틈을 좌우로 끌면 너비가 바뀌어요. 틈을 빠르게 두 번 누르면 원래대로 돌아와요.' },
 
   // 학생현황 및 조회
-  { page: 'students-info', target: T('student-import'), title: '학생 명단 한 번에 넣기',
-    text: '교육복지 신청서 엑셀 파일이 있으면 [학생 불러오기]를 눌러요. 파일을 고르면 어떻게 읽었는지 미리 보여 줘요. 맞으면 [저장]을 눌러요.' },
-  { page: 'students-info', target: T('student-add'), title: '학생 한 명 넣기',
-    text: '[학생 추가]를 눌러요. 빈 칸이 나오면 학년·반·번호·이름을 적어요. 아래 [저장]을 누르면 목록에 들어가요.' },
+  // 위쪽 버튼이 기본·컬러 모드에서 달라 한쪽만 맞는 단계를 둔다 (컬러 모드는 [학생 추가]도 위에 있어 '학생 한 명 넣기'는 기본 모드만)
+  { page: 'students-info', theme: 'bright', target: T('page-actions'), title: '위쪽 버튼',
+    text: '**[엑셀 저장]**: 지금 보이는 학생 명단을 엑셀 파일로 저장해요. 저장할 곳을 묻는 창이 뜨면 바탕화면을 고르면 찾기 쉬워요. **[학생 불러오기]**: 교육복지 신청서 엑셀 파일을 고르면 어떻게 읽었는지 미리 보여 줘요. 맞으면 [저장]을 눌러 학생을 한 번에 넣어요. **[학생 추가]**: 학생 한 명을 직접 넣어요. 학년·반·번호·이름을 적고 [저장]을 누르면 목록에 들어가요.' },
+  { page: 'students-info', theme: 'default', target: T('page-actions'), title: '위쪽 버튼',
+    text: '**[프린터]**: 지금 보이는 학생 명단을 인쇄해요. **[엑셀저장]**: 지금 보이는 학생 명단을 엑셀 파일로 저장해요. 저장할 곳을 묻는 창이 뜨면 바탕화면을 고르면 찾기 쉬워요. **[학생 불러오기]**: 교육복지 신청서 엑셀 파일을 고르면 어떻게 읽었는지 미리 보여 줘요. 맞으면 [저장]을 눌러 학생을 한 번에 넣어요.' },
+  { page: 'students-info', theme: 'default', target: T('student-add'), title: '학생 한 명 넣기',
+    text: '[+ 신규 입력]을 눌러요. 빈 칸이 나오면 학년·반·번호·이름을 적어요. 아래 [저장]을 누르면 목록에 들어가요.' },
   { page: 'students-info', target: T('page-filter', 'card-조건검색'), title: '학생 찾기',
     text: '네모 칸에 학생 이름을 적으면 그 학생만 보여요. 학년·반 칸을 눌러 고르면 그 반 학생만 보여요. 다시 전부 보려면 칸을 비우거나 전체를 골라요.' },
-  { page: 'students-info', target: T('student-table'), title: '학생 고르기',
+  { page: 'students-info', theme: 'bright', target: T('student-table'), title: '학생 고르기',
     text: '목록에서 학생 이름을 한 번 누르면 그 학생 정보가 옆에 나와요. 키보드의 ↑ ↓ 화살표로도 위아래 학생으로 옮겨요. 학생이 많으면 아래 숫자를 눌러 다음 쪽을 봐요.' },
-  { page: 'students-info', target: T('page-actions'), title: '위쪽 버튼',
-    text: '**[엑셀 저장]**: 지금 보이는 학생 명단을 엑셀 파일로 저장해요. 저장할 곳을 묻는 창이 뜨면 바탕화면을 고르면 찾기 쉬워요. **[학생 불러오기]**: 교육복지 신청서 엑셀로 학생을 한 번에 넣어요. **[학생 추가]**: 학생 한 명을 직접 넣어요.' },
   { page: 'students-info', target: T('student-edit', 'student-table'), title: '학생 정보 고치기',
-    text: '[상세·수정]을 누르면 학생세부정보 창이 열려요(기본 모드는 학생 줄을 누르면 바로 열려요). [학생 추가]를 눌러도 같은 창이 빈 칸으로 열려요. 이제 창을 열어서 칸을 하나씩 알려 드릴게요.' },
+    text: '[상세·수정]을 누르면 학생세부정보 창이 열려요(기본 모드는 학생 줄을 누르면 바로 열려요). [학생 추가](기본 모드는 [+ 신규 입력])를 눌러도 같은 창이 빈 칸으로 열려요. 이제 창을 열어서 칸을 하나씩 알려 드릴게요.' },
   ...STUDENT_VIEW.map((st, i) => i === 0 ? { ...st, click: `${ADD('student-edit')} || [data-tour="student-name"]` } : st),
 
   // 상담일지 — 끝에 '상담 등록' 창을 열어 칸마다 짚고, 창이 열린 채로 끝난다(바로 적을 수 있게)
@@ -213,12 +217,14 @@ export const PAGE_TOUR_STEPS: TourStep[] = [
     text: '네모 칸에 학생 이름이나 상담 내용의 낱말을 적으면 맞는 상담만 보여요. 기간·상담유형 칸을 눌러 골라도 줄어들어요.' },
   { page: 'students-counsel', target: T('page-stats', 'card-상담내역'), title: '상담 수',
     text: '고른 기간에 상담을 몇 번 했는지 저절로 세어 줘요. 실적표에도 이 숫자가 들어가요.' },
-  { page: 'students-counsel', target: T('page-list', 'card-최근 상담내역'), title: '상담 목록',
+  { page: 'students-counsel', theme: 'bright', target: T('page-list'), title: '상담 목록',
     text: '적은 상담이 최근 날짜부터 쌓여요. 줄을 한 번 누르면 그 상담 내용이 나와요. ↑ ↓ 화살표로 옮기고 Enter를 눌러도 돼요.' },
+  { page: 'students-counsel', theme: 'default', target: T('card-최근 상담내역'), title: '상담 목록·고치기',
+    text: '적은 상담이 최근 날짜부터 쌓여요. 줄을 누르면 상담 창이 열려요. 고칠 칸을 고친 뒤 [저장]을 눌러요. 지우려면 [삭제]를 누르고 지울 줄을 체크한 뒤 [선택 삭제]를 눌러요.' },
   { page: 'students-counsel', target: T('page-detail'), title: '상담 고치기',
     text: '고른 상담의 내용이 여기 보여요. [수정]을 누르면 상담 창이 다시 열려요. 고칠 칸을 고친 뒤 [저장]을 눌러요.' },
   { page: 'students-counsel', target: T('counsel-add'), title: '상담 적기',
-    text: '새 상담은 [상담 등록]을 눌러 적어요. 이제 상담 창을 열어서 칸을 하나씩 알려 드릴게요.' },
+    text: '새 상담은 [상담 등록](기본 모드는 [추가])을 눌러 적어요. 이제 상담 창을 열어서 칸을 하나씩 알려 드릴게요.' },
   { target: '[data-modal] label^1', click: ADD('counsel-add'), title: '① 누구와 상담했나요',
     text: '이름 칸에 학생 이름을 두세 글자 적어요. 아래에 나오는 목록에서 학생을 누르면 학년·반이 저절로 채워져요. 담임 선생님이나 교직원 이름으로도 찾을 수 있어요(설정 > 교직원에 적어 둔 명단).' },
   { target: 'text:상담대상^1', title: '② 상담대상',
@@ -236,12 +242,14 @@ export const PAGE_TOUR_STEPS: TourStep[] = [
     text: '네모 칸에 학생 이름을 적으면 그 학생 방문만 보여요. 기간·방문유형을 골라 줄일 수도 있어요.' },
   { page: 'students-visit', target: T('page-stats', 'card-가정방문 현황'), title: '방문 수',
     text: '고른 기간에 몇 번 방문했는지 저절로 세어 줘요.' },
-  { page: 'students-visit', target: T('page-list', 'card-가정방문 내역'), title: '방문 목록',
+  { page: 'students-visit', theme: 'bright', target: T('page-list'), title: '방문 목록',
     text: '적은 방문이 최근 날짜부터 쌓여요. 줄을 한 번 누르면 그 방문 내용이 나와요.' },
+  { page: 'students-visit', theme: 'default', target: T('card-가정방문 내역'), title: '방문 목록·고치기',
+    text: '적은 방문이 최근 날짜부터 쌓여요. 줄을 누르면 그 방문 기록지가 열려요. 고친 뒤 [저장]을 눌러요. 지우려면 [삭제]를 누르고 지울 줄을 체크한 뒤 [선택 삭제]를 눌러요.' },
   { page: 'students-visit', target: T('page-detail'), title: '방문 고치기',
     text: '고른 방문의 내용과 사진이 여기 보여요. 고칠 것이 있으면 [기록지 열기]를 눌러요. 고친 뒤 [저장]을 눌러요.' },
   { page: 'students-visit', target: T('visit-add'), title: '가정방문 적기',
-    text: '새 방문은 [방문 등록]을 눌러 기록지에 적어요. 이제 기록지를 열어서 칸을 하나씩 알려 드릴게요.' },
+    text: '새 방문은 [방문 등록](기본 모드는 [추가])을 눌러 기록지에 적어요. 이제 기록지를 열어서 칸을 하나씩 알려 드릴게요.' },
   ...HOMEVISIT_TYPES,
   // 집중지원 학생 — 탭마다 무엇을 적는 곳인지
   { page: 'students-focus', target: T('page-filter'), title: '학생 찾기',
@@ -250,15 +258,14 @@ export const PAGE_TOUR_STEPS: TourStep[] = [
     text: '학생 이름을 한 번 누르면 오른쪽에 그 학생의 사례 기록이 나와요.' },
   ...FOCUS_TABS,
   { page: 'students-focus', target: T('focus-edit'), title: '자세히 적기',
-    text: '[상세·수정]을 누르면 이 학생의 학생세부정보가 열려요. 사례관리 기록은 거기 있는 탭 4개에 자세히 적어요. 지금 열어 볼게요.' },
-  ...STUDENT_ROLE_TABS.map((st, i) => i === 0 ? { ...st, click: ADD('focus-edit') } : st),
-  { target: '[data-help="student-detail"] button', title: '닫기',
-    text: '다 봤으면 [닫기]를 눌러 집중지원 학생 화면으로 돌아가요.' },
+    text: '[상세·수정]을 누르면 이 학생의 학생세부정보가 열려요. 위 탭에서 본 기록을 거기 있는 [사례회의] [계획·과정기록] [모니터링·중간점검] [평가·종결] 탭에서 더 자세히 적어요. 다 적고 [닫기]를 누르면 이 화면으로 돌아와요.' },
   // 사업 총괄표
   { page: 'program-manage', target: T('program-overview-stats'), title: '참여율 한눈에 보기',
     text: '프로그램 참여율과 구분별 현황을 저절로 계산해 줘요. 위쪽 칸에서 연도나 구분을 고르면 그것만 보여요.' },
-  { page: 'program-manage', target: T('program-overview-list'), title: '프로그램 목록',
-    text: '모든 프로그램이 여기 모여요. 프로그램 줄을 누르면 자세한 내용으로 가요.' },
+  { page: 'program-manage', theme: 'default', target: T('program-overview-list'), title: '프로그램 목록',
+    text: '모든 프로그램이 여기 모여요. 프로그램 줄을 누르면 그 프로그램의 자세한 화면으로 가요.' },
+  { page: 'program-manage', theme: 'bright', target: T('program-overview-list'), title: '프로그램 목록',
+    text: '모든 프로그램이 여기 모여요. 프로그램 줄을 한 번 누르면 오른쪽에 그 프로그램 내용이 나와요.' },
   { page: 'program-manage', target: T('page-detail'), title: '고른 프로그램',
     text: '고른 프로그램의 정보·출석·예산을 간단히 보여 줘요. 고치려면 [상세 보기]를 눌러 프로그램 상세 화면으로 가요.' },
 
@@ -277,8 +284,8 @@ export const PAGE_TOUR_STEPS: TourStep[] = [
     text: '[학생] 글자를 누르고 이름 칸에 학생 이름을 적어 고르면 참여 학생이 들어가요. [성인] 글자를 누르면 강사·보호자 같은 어른을 넣어요. [전체]를 누르면 학생과 어른을 함께 봐요.' },
   { page: 'program-detail', need: NEED_PROGRAM, target: 'text:참여자 목록^1', title: '⑤ 참여자 빼기·학생 정보 보기',
     text: '[수정]을 누르면 이름 옆에 [×] 가 나와요. [×] 를 누르면 그 사람이 빠져요. 학생 이름을 빠르게 두 번 누르면 학생세부정보가 열려요.' },
-  { page: 'program-detail', need: NEED_PROGRAM, target: 'text:저장^1', title: '⑥ 저장',
-    text: '프로그램 내용을 고쳤으면 [저장]을 눌러요. 위쪽 [엑셀저장]을 누르면 기본정보·예산·출석을 한 파일로 받아요.' },
+  { page: 'program-detail', need: NEED_PROGRAM, target: T('program-export'), title: '⑥ 엑셀저장',
+    text: '[엑셀저장]을 누르면 기본정보·예산·출석을 한 파일로 받아요.' },
   { page: 'program-detail', need: NEED_PROGRAM, target: 'text:출석부', title: '⑦ 출석부',
     text: '[출석부]를 누르면 회차마다 출석을 체크하는 창이 떠요. 이제 출석부를 열어 볼게요.' },
   { need: NEED_PROGRAM, target: 'text:학생출석부^1', click: 'text:출석부', title: '출석부 보기',
@@ -300,10 +307,12 @@ export const PAGE_TOUR_STEPS: TourStep[] = [
     text: '네모 칸에 학생 이름이나 기관 이름을 적으면 맞는 기록만 보여요. 구분·기간을 골라도 돼요.' },
   { page: 'resources-link', target: T('page-list'), title: '연계 목록',
     text: '적은 연계가 쌓여요. 줄을 한 번 누르면 그 내용이 옆에 나와요.' },
+  { page: 'resources-link', theme: 'default', target: T('resource-list'), title: '연계 목록·고치기',
+    text: '적은 연계가 쌓여요. 줄을 누르면 그 연계 창이 열려요. 고친 뒤 [저장]을 눌러요. 지우려면 [삭제]를 누르고 지울 줄을 체크한 뒤 [선택 삭제]를 눌러요.' },
   { page: 'resources-link', target: T('page-detail'), title: '연계 고치기',
     text: '고른 기록의 내용이 보여요. [수정]을 누르고 고친 뒤 [저장]을 눌러요.' },
   { page: 'resources-link', target: T('resource-add'), title: '연계 적기',
-    text: '새 연계는 [연계 추가]를 눌러 적어요. 이제 창을 열어서 칸을 알려 드릴게요.' },
+    text: '새 연계는 [연계 추가](기본 모드는 [추가])를 눌러 적어요. 이제 창을 열어서 칸을 알려 드릴게요.' },
   { target: '[data-modal] label^1', click: ADD('resource-add'), title: '① 학생',
     text: '학생 이름을 두세 글자 적고 목록에서 골라요. 별표(*)가 붙은 칸은 꼭 적어야 해요.' },
   { target: 'text:서비스구분^1', title: '② 어떤 도움',
@@ -323,8 +332,8 @@ export const PAGE_TOUR_STEPS: TourStep[] = [
     text: '이 화면은 나만 보는 곳이 아니에요. 같은 지역 선생님들이 모두 같은 목록을 봐요. **내가 추가하거나 고치거나 지우면 다른 선생님 화면에서도 바로 바뀌어요**. **학생 이름 같은 개인정보는 절대 적지 마세요**.' },
   { page: 'resources-region-pool', target: T('page-filter', 'card-지역자원 검색창'), title: '기관 찾기',
     text: '기관 이름을 적거나 구분을 골라 찾아요. 이미 다른 선생님이 적어 둔 기관이 있는지 먼저 찾아보고, 없을 때만 추가해요.' },
-  { page: 'resources-region-pool', target: T('region-pool-actions', 'page-actions'), title: '추가·고치기',
-    text: '[추가]를 누르고 기관 정보를 적어 저장해요. 표에는 처음 적은 사람과 마지막으로 고친 사람 이름이 남아요. 다른 선생님이 적은 것은 꼭 필요할 때만 고쳐요.' },
+  { page: 'resources-region-pool', target: T('region-pool-edit'), title: '추가·고치기·지우기',
+    text: '[추가]를 누르면 표에 빈 줄이 생기고 바로 적을 수 있어요. [수정]을 누르면 칸을 고칠 수 있고, 적는 대로 저장돼요. 다 고쳤으면 [완료]를 눌러요. [삭제]를 누르고 지울 줄을 체크한 뒤 [선택 삭제]를 눌러요. 표에는 처음 적은 사람과 마지막으로 고친 사람 이름이 남아요. 다른 선생님이 적은 것은 꼭 필요할 때만 고쳐요.' },
   { page: 'resources-region-pool', target: T('region-pool-trash'), title: '잘못 지웠을 때',
     text: '지운 기관은 휴지통에 30일 동안 남아요. [휴지통]을 누르고, 살릴 기관 옆의 [복원]을 누르면 돌아와요. 같은 지역 선생님 누구나 살릴 수 있어요.' },
   // 기관·담당자 연락처
@@ -341,7 +350,7 @@ export const PAGE_TOUR_STEPS: TourStep[] = [
   { page: 'stats-report', target: '.home-tabs', title: '월·연말 고르기',
     text: '[월 실적표] / [연말 실적표] 글자를 눌러 바꿔요. 상담·프로그램·협의회에 적은 내용이 저절로 모여요. 여기서 따로 적을 것은 거의 없어요.' },
   { page: 'stats-report', target: T('report-range'), title: '기간 고르기',
-    text: '날짜 칸을 누르면 달력이 떠요. 시작 날과 끝 날을 차례로 누르면 그 기간 실적표로 바뀌어요.' },
+    text: '날짜 칸을 누르면 달이 보이는 창이 떠요. 시작 달과 끝 달을 차례로 누르면 그 기간 실적표로 바뀌어요. 연도를 누르면 그 학년도(3월~다음 해 2월)가 한 번에 골라져요.' },
 
   // 교내·외 협의회 — 소분류 관리(기본 참여자) → 회의록 적기 → 참여자. 기본 모드는 '회의록 추가' 창을 열어 보여준다
   { page: 'stats-council', target: T('council-list'), title: '회의록 찾기',
@@ -380,18 +389,29 @@ export const PAGE_TOUR_STEPS: TourStep[] = [
   { page: 'stats-case', target: T('page-detail'), title: '회의 내용·고치기',
     text: '고른 회의의 날짜·참여·수퍼바이저·관련 기관이 보여요. 고칠 때는 학생관리 > 학생현황에서 그 학생의 학생세부정보를 열고 사례회의 탭에서 고쳐요.' },
   { page: 'stats-case', target: T('page-actions') + ' || text:추가', title: '사례회의 적기',
-    text: '[사례회의 추가]를 누르면 창이 떠요. 먼저 관련 학생을 고르고, 회의 날짜·참여자·내용을 적은 뒤 [저장]을 눌러요. 지금 열어 볼게요.' },
+    text: '[사례회의 추가](기본 모드는 [추가])를 누르면 창이 떠요. 먼저 관련 학생을 고르고, 회의 날짜·참여자·내용을 적은 뒤 [저장]을 눌러요. 지금 열어 볼게요.' },
   { target: '[data-modal] input', click: T('page-actions') + ' button || text:추가', title: '① 학생 고르기',
     text: '학생 이름을 두세 글자 적고 목록에서 골라요. 고른 학생의 사례회의 기록으로 저장돼요.' },
   { target: '[data-modal] > div', title: '② 회의 내용 적기',
     text: '회의 날짜, 진행 시간, 참여자, 수퍼바이저, 관련 기관, 논의 내용을 적어요. 학생세부정보 사례회의 탭과 같은 칸이에요. 다 적었으면 [저장]을 눌러요.' },
+  // 개별 복무
+  { page: 'duty-personal', target: T('card-기본정보'), title: '기본정보',
+    text: '위 연도 단추로 볼 해를 골라요. 첫 출근일과 채용 전 근속일수를 넣으면 그해 연차 일수가 저절로 계산돼요. 자녀수와 만 4세 미만 자녀 유·무도 골라요(유를 고르면 가족돌봄휴가가 늘어나요). 적는 대로 저장돼요.' },
+  { page: 'duty-personal', target: T('card-연차 현황'), title: '연차 현황',
+    text: '부여·사용·잔여 연차가 보여요. 부여 일수는 직접 고칠 수 있고, 옆 자동계산 숫자의 [적용]을 누르면 계산한 값으로 돌아가요. 출근·퇴근 시간을 맞춰 두면 조퇴·외출·지각 시간을 연차에서 빼 줘요. 아래에 병가·학습휴가·가족돌봄·출장 현황도 보여요.' },
+  { page: 'duty-personal', target: T('card-유형 필터'), title: '유형 필터',
+    text: '연차·조퇴·병가 같은 유형 단추를 눌러 끄고 켜면 오른쪽 복무 기록에 그 유형만 보여요. [전체]를 누르면 모두 켜지고, 모두 켜져 있을 때 누르면 모두 꺼져요.' },
+  { page: 'duty-personal', target: T('card-복무 기록'), title: '복무 기록',
+    text: '[추가]를 누르면 창이 떠요. 날짜와 유형을 고르고, 조퇴·외출·지각은 시각을, 병가·출장 같은 것은 일수를 적은 뒤 [저장]을 눌러요. 고치려면 줄 끝 [수정]을 눌러요. 지우려면 [삭제]를 누르고 지울 줄을 체크한 뒤 [선택 삭제]를 눌러요.' },
+  { page: 'duty-personal', target: 'text:자주 묻는 질문^2', title: '자주 묻는 질문',
+    text: '경조휴가·학습휴가처럼 헷갈리는 복무 규정이 모여 있어요. 제목을 누르면 내용이 펼쳐져요.' },
   // 설정
   { page: 'settings', target: T('card-기본정보'), title: '내 정보',
     text: '이름·지역·이메일을 고치고 [저장]을 눌러요.' },
   { page: 'settings', target: T('card-화면·실행 환경'), title: '화면 크기·디자인',
     text: '글자가 작으면 화면 배율을 눌러 더 큰 숫자를 골라요. 디자인에서 기본·컬러 모양을 바꿀 수 있어요. 처음 안내도 여기서 다시 볼 수 있어요.' },
   { page: 'settings', target: T('card-데이터 백업 및 복원'), title: '백업',
-    text: '컴퓨터를 바꾸거나 고장 날 때를 대비해 가끔 [백업하기]를 눌러 저장해 두세요. 새 컴퓨터에서는 [복원하기]를 누르고 백업해 둔 것을 고르면 돌아와요.' },
+    text: '컴퓨터를 바꾸거나 고장 날 때를 대비해 가끔 [지금 백업하기]를 눌러 저장해 두세요. 새 컴퓨터에서는 [복원하기]를 누르고 백업해 둔 것을 고르면 돌아와요.' },
   { page: 'settings', target: T('card-인수인계'), title: '인수인계',
     text: '학교를 옮길 때 다음 선생님께 기록을 넘겨요. 넘길 날짜를 정하면 그날까지는 그대로 쓸 수 있어요.' },
 ];
@@ -402,7 +422,8 @@ const SAME_PAGE: Record<string, string> = { students: 'students-info', program: 
 export const pageTour = (steps: TourStep[], page: string) => {
   const want = SAME_PAGE[page] ?? page;
   let cur: string | undefined;
-  return steps.filter(st => { if (st.page) cur = st.page; return cur === want; });
+  const theme = useTheme.getState().theme;
+  return steps.filter(st => { if (st.page) cur = st.page; return cur === want && (!st.theme || st.theme === theme); });
 };
 
 // 교육청 계정 안내 (App이 orgType: 'office'면 이 목록으로 띄운다)

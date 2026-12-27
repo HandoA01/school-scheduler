@@ -166,6 +166,7 @@ const ResourceLinkagePage: React.FC = () => {
         </table>
       </div>
 
+      <div data-tour="resource-list">
       <ResourceTable
         rows={filtered}
         keysEnabled={!modalState && !confirmDeleteOpen}
@@ -178,6 +179,7 @@ const ResourceLinkagePage: React.FC = () => {
         onCancelSelectMode={cancelSelectMode}
         onConfirmDelete={() => setConfirmDeleteOpen(true)}
       />
+      </div>
 
       {modalState && (
         <ResourceModal
