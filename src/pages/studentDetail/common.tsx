@@ -10,7 +10,7 @@ import { MEAL_RATING_OPTIONS, ASSESS_MEAL_METHOD_OPTIONS, ASSESS_MEAL_MENU_OUTSI
 import ActionButton from '../../components/ui/ActionButton';
 import Modal from '../../components/ui/Modal';
 import RemoveButton from '../../components/ui/RemoveButton';
-import ConfirmDialog from '../../components/ui/ConfirmDialog';
+import ConfirmDialog, { discardProps } from '../../components/ui/ConfirmDialog';
 import Select from '../../components/ui/Select';
 
 // ─── 학생세부정보 공용 스타일 ────────────────────────────────────────────────
@@ -317,8 +317,7 @@ export const WelfareServiceModal: React.FC<{ categories: WelfareServiceCategoryG
             </tbody>
           </table>
         </div>
-      <ConfirmDialog open={showCloseWarn} title={title} confirmVariant="primary"
-        message={'저장하지 않은 변경사항이 있습니다.\n닫으시겠습니까?'}
+      <ConfirmDialog open={showCloseWarn} title={title} {...discardProps('닫기')}
         onConfirm={() => { setShowCloseWarn(false); onClose(); }}
         onCancel={() => setShowCloseWarn(false)} />
     </Modal>

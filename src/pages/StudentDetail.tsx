@@ -22,7 +22,7 @@ import { EMPTY_RESOURCE_FORM, isScholarshipReceived } from '../constants/resourc
 import type { ProgramRecord } from '../constants/program';
 import type { ResourceRecord } from '../constants/resource';
 import ActionButton from '../components/ui/ActionButton';
-import ConfirmDialog from '../components/ui/ConfirmDialog';
+import ConfirmDialog, { discardProps } from '../components/ui/ConfirmDialog';
 import { loadWelfareServiceItems, groupByCategory } from '../lib/welfareServiceItems';
 import { computeHouseholdQualLabel } from '../lib/householdQual';
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
@@ -260,8 +260,11 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
 
   const [pendingDuplicateSave, setPendingDuplicateSave] = useState(false);
 
+  const [needName, setNeedName] = useState(false);
   const handleSave = async (skipDuplicateCheck = false) => {
     if (!draft) return;
+    // 이름이 없으면 목록에 빈 줄이 생기고 상담·방문 기록도 이어지지 않아 막는다
+    if (!draft.name?.trim()) { setNeedName(true); return; }
     cancelPendingFlush(); // draft를 통째로 저장하므로 대기 중인 자동저장은 취소(오래된 값으로 덮어쓰기 방지)
     setSaving(true);
     try {
@@ -753,10 +756,11 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
         )}
       </div>
 
-      <ConfirmDialog open={showCloseWarn} title={isNew ? '학생 신규입력' : '학생세부정보'} confirmVariant="primary"
-        message={'저장하지 않은 내용이 있습니다.\n닫으시겠습니까?'}
+      <ConfirmDialog open={showCloseWarn} title={isNew ? '학생 신규입력' : '학생세부정보'} {...discardProps('닫기')}
         onConfirm={() => { setShowCloseWarn(false); onBack(); }}
         onCancel={() => setShowCloseWarn(false)} />
+      <ConfirmDialog open={needName} title={isNew ? '학생 신규입력' : '학생세부정보'} hideCancel confirmVariant="primary"
+        message={'학생 이름을 적어야 저장할 수 있어요.'} onConfirm={() => setNeedName(false)} />
       <ConfirmDialog open={pendingDuplicateSave} title="학생 신규입력"
         message={'동일 학생이 존재합니다.\n그래도 저장하시겠습니까?'}
         onConfirm={() => { setPendingDuplicateSave(false); handleSave(true); }}

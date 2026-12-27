@@ -149,7 +149,9 @@ export default function HomeVisitDetail({ onClose, onSaved, students, allRecords
       onSaved();
       onClose();
     } catch (e) {
+      // 아무 말 없이 창만 남으면 저장된 줄 알고 넘어가서, 안 됐다고 알린다 (적은 내용은 창에 그대로 있다)
       console.error(e);
+      setValidationAlert('저장하지 못했어요. 적은 내용은 그대로 있어요.\n잠시 뒤 [저장]을 다시 눌러 주세요.');
     } finally {
       setSaving(false);
     }

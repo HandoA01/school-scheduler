@@ -11,7 +11,7 @@ import {
 import CalendarPicker from '../ui/CalendarPicker';
 import ActionButton from '../ui/ActionButton';
 import Modal from '../ui/Modal';
-import ConfirmDialog from '../ui/ConfirmDialog';
+import ConfirmDialog, { discardProps } from '../ui/ConfirmDialog';
 import StudentSearchAdd, { type StudentLike } from './StudentSearchAdd';
 import { loadTeacherRoster } from '../../lib/teacherRoster';
 import { loadStaffRoster, staffOptions } from '../../lib/staffRoster';
@@ -279,6 +279,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
       return true;
     } catch (e) {
       console.error(e);
+      setValidationAlert('저장하지 못했어요. 적은 내용은 그대로 있어요.\n잠시 뒤 [저장]을 다시 눌러 주세요.');
       return false;
     } finally {
       setSaving(false);
@@ -507,8 +508,7 @@ export default function AddCounselingModal({ onClose, onSaved, allRecords, stude
             );
           })()}
         </div>
-      <ConfirmDialog open={showCloseWarn} title="상담기록" barColor="var(--program)" confirmVariant="primary"
-        message={'저장하지 않은 변경사항이 있습니다.\n닫으시겠습니까?'}
+      <ConfirmDialog open={showCloseWarn} title="상담기록" barColor="var(--program)" {...discardProps('닫기')}
         onConfirm={() => { setShowCloseWarn(false); onClose(); }}
         onCancel={() => setShowCloseWarn(false)} />
       <ConfirmDialog open={validationAlert !== null} title="상담기록" hideCancel confirmVariant="primary"

@@ -118,7 +118,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate, onOpenOfficeS
   const schoolLink = useSchoolLink(auth.currentUser?.uid ?? '', office ? '' : profile.school ?? '', profile.province, profile.region); // 교육청은 나이스 학교가 아니라 찾지 않음
 
   // 연도별 학생 수 - 실적 보고서 비율 계산에 쓰는 참고값
-  const nowYear = new Date().getFullYear();
+  const nowYear = currentSchoolYear(); // 학생 수는 학년도별 (실적표가 학년도로 찾는다)
   const [schoolStats, setSchoolStats] = useState<SchoolStats[]>([]);
   const [statYear, setStatYear] = useState(nowYear);
   const [statTotal, setStatTotal] = useState('');

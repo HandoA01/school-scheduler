@@ -9,6 +9,7 @@ import { useSchoolLink } from '../hooks/useSchoolLink';
 import { importRosterClasses } from '../lib/schoolFeed';
 import { useStudentImport } from '../hooks/useStudentImport';
 import { readData } from '../lib/storage';
+import { currentSchoolYear } from '../lib/schoolYear';
 import { useTheme } from '../store/themeStore';
 import { ZOOM_OPTIONS, DEFAULT_ZOOM, getSavedZoom, applyZoom } from '../hooks/useZoomControl';
 import ImportPreviewModal from './student/ImportPreviewModal';
@@ -34,7 +35,8 @@ const THEMES = [
   { value: 'default' as const, title: '기본', desc: '차분하고 전문적인 화면' },
   { value: 'bright' as const, title: '컬러', desc: '색이 많은 밝고 산뜻한 화면' },
 ];
-const thisYear = new Date().getFullYear();
+// 학년도(3월 시작): 2월에 처음 설정해도 실적표가 찾는 학년도로 저장되게 (설정 화면과 같은 기준)
+const thisYear = currentSchoolYear();
 
 const inputS: React.CSSProperties = {
   width: '100%', padding: '10px 12px', border: '1px solid var(--border)', borderRadius: 8,

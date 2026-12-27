@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ActionButton from '../ui/ActionButton';
 import Modal from '../ui/Modal';
-import ConfirmDialog from '../ui/ConfirmDialog';
+import ConfirmDialog, { discardProps } from '../ui/ConfirmDialog';
 import CalendarPicker from '../ui/CalendarPicker';
 import { LINK_STATUS_OPTIONS, type ResourceRecord, type LinkStatus, type ServiceCategory, formatAmount } from '../../constants/resource';
 import type { Student } from '../../types';
@@ -236,8 +236,7 @@ const ResourceModal: React.FC<Props> = ({ record, isNew, students, serviceGroups
         </div>
       <ConfirmDialog open={validationAlert !== null} title={isNew ? '자원연계 추가' : '자원연계 정보'} barColor="var(--program)" hideCancel confirmVariant="primary"
         message={validationAlert ?? ''} onConfirm={() => setValidationAlert(null)} />
-      <ConfirmDialog open={showCloseWarn} title={isNew ? '자원연계 추가' : '자원연계 정보'} barColor="var(--program)" confirmVariant="primary"
-        message={'저장하지 않은 변경사항이 있습니다.\n닫으시겠습니까?'}
+      <ConfirmDialog open={showCloseWarn} title={isNew ? '자원연계 추가' : '자원연계 정보'} barColor="var(--program)" {...discardProps('닫기')}
         onConfirm={() => { setShowCloseWarn(false); onClose(); }}
         onCancel={() => setShowCloseWarn(false)} />
       <ConfirmDialog open={showDeleteConfirm} title={isNew ? '자원연계 추가' : '자원연계 정보'} barColor="var(--program)"

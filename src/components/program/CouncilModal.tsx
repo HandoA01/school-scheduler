@@ -9,7 +9,7 @@ import ActionButton from '../ui/ActionButton';
 import Modal from '../ui/Modal';
 import RichTextEditor from '../ui/RichTextEditor';
 import RemoveButton from '../ui/RemoveButton';
-import ConfirmDialog from '../ui/ConfirmDialog';
+import ConfirmDialog, { discardProps } from '../ui/ConfirmDialog';
 import CouncilCategoryModal from '../../pages/councilPage/CouncilCategoryModal';
 import {
   COUNCIL_MAJOR_OPTIONS, COUNCIL_MAJOR_LABELS, COUNCIL_MIDDLE_OPTIONS,
@@ -257,8 +257,7 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, hideCategoryPicker, onSa
           onSubCategoryAdded={entry => setSubCategories(prev => [...prev, entry])}
         />
       )}
-      <ConfirmDialog open={showCloseWarn} title="네트워크 정보" barColor="var(--program)" confirmVariant="primary"
-        message={'저장하지 않은 변경사항이 있습니다.\n닫으시겠습니까?'}
+      <ConfirmDialog open={showCloseWarn} title="네트워크 정보" barColor="var(--program)" {...discardProps('닫기')}
         onConfirm={() => { setShowCloseWarn(false); onClose(); }}
         onCancel={() => setShowCloseWarn(false)} />
       <ConfirmDialog open={showDeleteConfirm} title="네트워크 정보" barColor="var(--program)"
