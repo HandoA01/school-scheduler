@@ -250,7 +250,7 @@ const BudgetPage: React.FC = () => {
       ...all.map(({ p, r }) => [r.date, catLabel(p.categoryId), p.name, label(r.itemId), r.memo, r.amount]),
       ['합계', '', '', '', '', all.reduce((s, x) => s + (x.r.amount || 0), 0)],
     ], '지출 내역');
-    XLSX.writeFile(wb, `예산관리_${year}학년도${catId ? `_${catLabel(catId)}` : ''}.xlsx`);
+    XLSX.writeFile(wb, `${year}학년도_예산관리${catId ? `_${catLabel(catId)}` : ''}.xlsx`);
   };
 
   const removeItem = (id: string, label: string) => {
