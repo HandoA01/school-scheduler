@@ -5,6 +5,7 @@ import { CATEGORIES, EMPTY_FORM, PROGRAM_CAT_COLOR, S1, S2 } from '../constants/
 import type { ProgramRecord, ExpenseRow } from '../constants/program';
 import PageTitle from '../components/ui/PageTitle';
 import SectionCard from '../components/ui/SectionCard';
+import StatTile from '../components/ui/StatTile';
 import Select from '../components/ui/Select';
 import ActionButton from '../components/ui/ActionButton';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
@@ -12,7 +13,7 @@ import CalendarPicker from '../components/ui/CalendarPicker';
 import { thStyle, tdStyle } from '../components/ui/Table';
 import { useBudgetItems } from '../hooks/useBudgetItems';
 import { withExpenses, monthlyFromExpenses, spentOf, itemTotals, usesExpenseRows, UNCATEGORIZED_LABEL } from '../lib/programExpense';
-import { Pill, Bar, StatTable, StatFilterRow, FilterBar, SearchBox, Labeled, filterSelect } from './bright/common';
+import { Pill, Bar } from './bright/common';
 import { ItemPicker } from './programDetail/BudgetTab';
 import ProgramManagePage from './ProgramManagePage';
 
@@ -53,7 +54,6 @@ const BudgetPage: React.FC = () => {
   const [loaded, setLoaded] = useState(false);
   const [year, setYear] = useState('');
   const [catId, setCatId] = useState('');
-  const [query, setQuery] = useState('');
   const [openId, setOpenId] = useState<string | null>(null);
   const [pickedId, setPickedId] = useState<string | null>(null); // 지출 내역에 보일 프로그램 (없으면 전체)
   const [manageItems, setManageItems] = useState(false);
@@ -80,7 +80,7 @@ const BudgetPage: React.FC = () => {
   }, [years, year]);
 
   const shown = programs
-    .filter(p => p.year === year && (!catId || p.categoryId === catId) && (!query.trim() || p.name.replace(/\s+/g, '').includes(query.replace(/\s+/g, ''))))
+    .filter(p => p.year === year && (!catId || p.categoryId === catId))
     .sort((a, b) => CAT_ORDER.indexOf(a.categoryId) - CAT_ORDER.indexOf(b.categoryId));
   const dirty = loaded && JSON.stringify(programs) !== JSON.stringify(orig);
 
@@ -174,23 +174,20 @@ const BudgetPage: React.FC = () => {
 
   return (
     <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%', boxSizing: 'border-box' }}>
-      <PageTitle title="예산관리" breadcrumb={['사업관리', '예산관리']} />
+      <PageTitle title="예산관리" breadcrumb={['사업관리', '예산관리']} actions={<>
+        <Select variant="sm" value={year} options={years.map(y => ({ value: y, label: `${y}학년도` }))} onChange={v => { setYear(v); setPickedId(null); }} style={{ width: 110 }} />
+        <Select variant="sm" value={catId} options={[{ value: '', label: '전체 구분' }, ...CATEGORIES.map(c => ({ value: c.id, label: c.label }))]} onChange={v => { setCatId(v); setPickedId(null); }} style={{ width: 110 }} />
+        <span style={{ fontSize: 'var(--fs-10)', color: savedMsg ? 'var(--primary)' : 'var(--text-muted)' }}>{savedMsg ? '저장했어요 ✓' : '고치면 자동으로 저장돼요'}</span>
+      </>} />
+
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 'var(--sp-12)', marginBottom: 'var(--sp-16)' }}>
+        <StatTile cat="program" label="총예산" value={`${won(totalBudget)}원`} />
+        <StatTile cat="resource" label="집행액" value={`${won(totalSpent)}원`} />
+        <StatTile cat="counsel" label="잔액" value={`${won(totalBudget - totalSpent)}원`} />
+        <StatTile cat="caseconf" label="집행률" value={pctOf(totalSpent, totalBudget) === null ? '-' : `${pctOf(totalSpent, totalBudget)}%`} />
+      </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-16)' }}>
-        {/* 가정방문·상담 화면처럼 왼쪽 요약 타일, 오른쪽 검색·필터. 타일이 좁아 '원'은 이름에 붙인다 */}
-        <StatFilterRow stats={<StatTable items={[
-          { label: '총예산', value: `${won(totalBudget)}원`, tint: { cat: 'program' } },
-          { label: '집행액', value: `${won(totalSpent)}원`, tint: { cat: 'resource' } },
-          { label: '잔액', value: `${won(totalBudget - totalSpent)}원`, tint: { cat: 'counsel' } },
-          { label: '집행률', value: pctOf(totalSpent, totalBudget) === null ? '-' : `${pctOf(totalSpent, totalBudget)}%`, tint: { cat: 'caseconf' } },
-        ]} />}>
-          <FilterBar>
-            <SearchBox value={query} onChange={v => { setQuery(v); setPickedId(null); }} placeholder="프로그램 이름 검색" />
-            <Labeled label="기간"><Select value={year} onChange={v => { setYear(v); setPickedId(null); }} style={filterSelect} options={years.map(y => ({ value: y, label: `${y}학년도` }))} /></Labeled>
-            <Labeled label="구분"><Select value={catId} onChange={v => { setCatId(v); setPickedId(null); }} style={filterSelect} options={[{ value: '', label: '전체' }, ...CATEGORIES.map(c => ({ value: c.id, label: c.label }))]} /></Labeled>
-            <span style={{ marginLeft: 'auto', fontSize: 'var(--fs-10)', color: savedMsg ? 'var(--primary)' : 'var(--text-muted)' }}>{savedMsg ? '저장했어요 ✓' : '고치면 자동으로 저장돼요'}</span>
-          </FilterBar>
-        </StatFilterRow>
         <SectionCard title="프로그램별 집행">
           {/* 칸 너비는 비율로: 프로그램 이름 칸만 넓어 가운데가 비지 않게 */}
           <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
