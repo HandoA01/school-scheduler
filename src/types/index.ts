@@ -548,7 +548,8 @@ export interface DutyRecord {
   userId: string;
   date: string;      // YYYY-MM-DD
   type: string;      // 연차|반차(오전)|반차(오후)|조퇴|외출|지각|병가|경조휴가|공가|학습휴가|가족돌봄휴가|출장|기타
-  hours?: number;    // 조퇴/외출/지각: 시간 단위
+  timeFrom?: string; // HH:MM - 조퇴/외출/지각: 시작 시각
+  timeTo?: string;   // HH:MM - 조퇴/외출/지각: 종료 시각
   days?: number;     // 병가/경조 등: 일수 (기본 1)
   note: string;
 }
