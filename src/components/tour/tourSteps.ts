@@ -1,3 +1,5 @@
+import { useTheme, type Theme } from '../../store/themeStore';
+
 // 사용법 안내(말풍선 투어) 단계. page로 화면을 옮긴 뒤 target(CSS 선택자)을 비춘다.
 // 그 화면에 target이 없으면(디자인 테마에 따라 버튼이 다르거나 아직 데이터가 없을 때) 그 단계는 건너뛴다.
 // 새 화면에 안내를 더하려면 버튼을 <span data-tour="이름">으로 감싸고 여기에 한 줄 추가하면 된다.
@@ -6,7 +8,8 @@
 // press: 단계를 시작할 때 늘 누를 곳(앞에서 연 작은 창 닫기). text 안의 **글자**는 굵게 보인다
 // end: need 설명을 띄운 단계면 거기서 안내를 끝낸다(뒤 단계도 모두 없을 때)
 // need: 데이터가 있어야 보이는 칸. 대상이 없어도 건너뛰지 않고 화면 가운데에 설명과 함께 이 문장을 띄운다
-export interface TourStep { page?: string; target: string; title: string; text: string; click?: string; press?: string; need?: string; end?: boolean }
+// theme: 그 디자인 테마에서만 보이는 단계. 도우미를 시작할 때 미리 빼서 기다림·번호 건너뜀이 없다
+export interface TourStep { page?: string; target: string; title: string; text: string; click?: string; press?: string; need?: string; end?: boolean; theme?: Theme }
 
 // 여러 화면에서 같은 자리를 가리키는 표시. 앞에 있는 것부터 찾는다 (컬러·기본 디자인이 다른 부품을 써서)
 const T = (...ids: string[]) => ids.map(id => `[data-tour="${id}"]`).join(', ');
@@ -195,18 +198,18 @@ export const PAGE_TOUR_STEPS: TourStep[] = [
 
   // 학생현황 및 조회
   // 위쪽 버튼이 기본·컬러 모드에서 달라 한쪽만 맞는 단계를 둔다 (컬러 모드는 [학생 추가]도 위에 있어 '학생 한 명 넣기'는 기본 모드만)
-  { page: 'students-info', target: `:root[data-theme="bright"] ${T('page-actions')}`, title: '위쪽 버튼',
+  { page: 'students-info', theme: 'bright', target: T('page-actions'), title: '위쪽 버튼',
     text: '**[엑셀 저장]**: 지금 보이는 학생 명단을 엑셀 파일로 저장해요. 저장할 곳을 묻는 창이 뜨면 바탕화면을 고르면 찾기 쉬워요. **[학생 불러오기]**: 교육복지 신청서 엑셀 파일을 고르면 어떻게 읽었는지 미리 보여 줘요. 맞으면 [저장]을 눌러 학생을 한 번에 넣어요. **[학생 추가]**: 학생 한 명을 직접 넣어요. 학년·반·번호·이름을 적고 [저장]을 누르면 목록에 들어가요.' },
-  { page: 'students-info', target: `:root:not([data-theme="bright"]) ${T('page-actions')}`, title: '위쪽 버튼',
+  { page: 'students-info', theme: 'default', target: T('page-actions'), title: '위쪽 버튼',
     text: '**[프린터]**: 지금 보이는 학생 명단을 인쇄해요. **[엑셀저장]**: 지금 보이는 학생 명단을 엑셀 파일로 저장해요. 저장할 곳을 묻는 창이 뜨면 바탕화면을 고르면 찾기 쉬워요. **[학생 불러오기]**: 교육복지 신청서 엑셀 파일을 고르면 어떻게 읽었는지 미리 보여 줘요. 맞으면 [저장]을 눌러 학생을 한 번에 넣어요.' },
-  { page: 'students-info', target: `:root:not([data-theme="bright"]) ${T('student-add')}`, title: '학생 한 명 넣기',
+  { page: 'students-info', theme: 'default', target: T('student-add'), title: '학생 한 명 넣기',
     text: '[+ 신규 입력]을 눌러요. 빈 칸이 나오면 학년·반·번호·이름을 적어요. 아래 [저장]을 누르면 목록에 들어가요.' },
   { page: 'students-info', target: T('page-filter', 'card-조건검색'), title: '학생 찾기',
     text: '네모 칸에 학생 이름을 적으면 그 학생만 보여요. 학년·반 칸을 눌러 고르면 그 반 학생만 보여요. 다시 전부 보려면 칸을 비우거나 전체를 골라요.' },
   { page: 'students-info', target: T('student-table'), title: '학생 고르기',
     text: '목록에서 학생 이름을 한 번 누르면 그 학생 정보가 옆에 나와요. 키보드의 ↑ ↓ 화살표로도 위아래 학생으로 옮겨요. 학생이 많으면 아래 숫자를 눌러 다음 쪽을 봐요.' },
   { page: 'students-info', target: T('student-edit', 'student-table'), title: '학생 정보 고치기',
-    text: '[상세·수정]을 누르면 학생세부정보 창이 열려요(기본 모드는 학생 줄을 누르면 바로 열려요). [학생 추가]를 눌러도 같은 창이 빈 칸으로 열려요. 이제 창을 열어서 칸을 하나씩 알려 드릴게요.' },
+    text: '[상세·수정]을 누르면 학생세부정보 창이 열려요(기본 모드는 학생 줄을 누르면 바로 열려요). [학생 추가](기본 모드는 [+ 신규 입력])를 눌러도 같은 창이 빈 칸으로 열려요. 이제 창을 열어서 칸을 하나씩 알려 드릴게요.' },
   ...STUDENT_VIEW.map((st, i) => i === 0 ? { ...st, click: `${ADD('student-edit')} || [data-tour="student-name"]` } : st),
 
   // 상담일지 — 끝에 '상담 등록' 창을 열어 칸마다 짚고, 창이 열린 채로 끝난다(바로 적을 수 있게)
@@ -403,7 +406,8 @@ const SAME_PAGE: Record<string, string> = { students: 'students-info', program: 
 export const pageTour = (steps: TourStep[], page: string) => {
   const want = SAME_PAGE[page] ?? page;
   let cur: string | undefined;
-  return steps.filter(st => { if (st.page) cur = st.page; return cur === want; });
+  const theme = useTheme.getState().theme;
+  return steps.filter(st => { if (st.page) cur = st.page; return cur === want && (!st.theme || st.theme === theme); });
 };
 
 // 교육청 계정 안내 (App이 orgType: 'office'면 이 목록으로 띄운다)
