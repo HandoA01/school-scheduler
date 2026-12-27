@@ -384,7 +384,7 @@ const DutyPersonalPage: React.FC = () => {
     <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
       <PageTitle title="개별 복무" breadcrumb={['복무·개인연수', '개별 복무']} />
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16, alignItems: 'start' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
 
         {/* ── 왼쪽: 연도 + 기본정보 + 현황 + 필터 ── */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -656,6 +656,7 @@ const DutyPersonalPage: React.FC = () => {
         {/* ── 오른쪽: 기록 목록 ── */}
         <SectionCard
           title="복무 기록"
+          fill
           action={
             selectMode ? (
               <div style={{ display: 'flex', gap: 6 }}>
@@ -677,7 +678,7 @@ const DutyPersonalPage: React.FC = () => {
           ) : filtered.length === 0 ? (
             <div style={{ padding: 20, textAlign: 'center', color: 'var(--text-muted)', fontSize: 12 }}>기록이 없습니다.</div>
           ) : (
-            <div style={{ overflowY: 'auto', maxHeight: 480 }}>
+            <div style={{ overflowY: 'auto', flex: 1, minHeight: 0 }}>
               <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr>
