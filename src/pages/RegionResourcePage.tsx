@@ -220,6 +220,12 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
         </ActionButton></span>
       } /></div>
 
+      {/* 도우미를 안 보고 바로 적는 사람도 보게, 공유된다는 것과 개인정보 금지를 화면에 늘 띄운다 */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-8)', marginBottom: 'var(--sp-12)', padding: 'var(--sp-8) var(--sp-12)', background: 'var(--surface)', border: '1px solid var(--warning-border)', borderLeft: '4px solid var(--warning)', borderRadius: 'var(--r-8)', fontSize: 'var(--fs-11)', color: 'var(--text)' }}>
+        <span aria-hidden>⚠</span>
+        <span><b>같은 지역 선생님들이 모두 함께 보는 목록이에요.</b> 적거나 고치면 다른 선생님 화면에도 바로 바뀌어요. <b style={{ color: 'var(--danger)' }}>학생 이름 같은 개인정보는 적지 마세요.</b></span>
+      </div>
+
       {isBright ? (
         <div style={{ marginBottom: 12 }}>
           <StatFilterRow stats={<StatTable items={[

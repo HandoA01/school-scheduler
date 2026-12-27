@@ -30,7 +30,7 @@ import DutyPersonalPage from "./pages/DutyPersonalPage";
 import BudgetPage from "./pages/BudgetPage";
 import { useScheduleStore } from "./store/scheduleStore";
 import { useNavGuard, isNavBlocked } from "./store/navGuardStore";
-import ConfirmDialog from "./components/ui/ConfirmDialog";
+import ConfirmDialog, { discardProps } from "./components/ui/ConfirmDialog";
 import { useZoomControl } from "./hooks/useZoomControl";
 import { useSchoolStore } from "./store/schoolStore";
 import "./store/uiModeStore";
@@ -231,8 +231,7 @@ function App() {
         office={isOffice}
       />
       <div className="app-content">{renderPage()}</div>
-      <ConfirmDialog open={pendingPage !== null} title="알림" confirmVariant="primary"
-        message={'저장하지 않은 내용이 있습니다.\n이동하시겠습니까?'}
+      <ConfirmDialog open={pendingPage !== null} title="알림" {...discardProps('이동')}
         onConfirm={() => { useNavGuard.getState().clearAll(); if (pendingPage) setActivePage(pendingPage); setPendingPage(null); }}
         onCancel={() => setPendingPage(null)} />
       <TourOverlay navigate={navigate} steps={isOffice ? OFFICE_TOUR_STEPS : undefined} />

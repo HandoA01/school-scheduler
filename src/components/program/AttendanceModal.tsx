@@ -5,7 +5,7 @@ import { CATEGORIES } from '../../constants/program';
 import type { ProgramRecord, InstructorLogRow } from '../../constants/program';
 import ActionButton from '../ui/ActionButton';
 import Modal from '../ui/Modal';
-import ConfirmDialog from '../ui/ConfirmDialog';
+import ConfirmDialog, { discardProps } from '../ui/ConfirmDialog';
 import { printSection } from '../../lib/print';
 
 interface Props {
@@ -356,8 +356,7 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
         )}
 
         </div>
-      <ConfirmDialog open={showCloseWarn} title="출석부" barColor="var(--program)" confirmVariant="primary"
-        message={'저장하지 않은 변경사항이 있습니다.\n닫으시겠습니까?'}
+      <ConfirmDialog open={showCloseWarn} title="출석부" barColor="var(--program)" {...discardProps('닫기')}
         onConfirm={() => { setShowCloseWarn(false); onClose(); }}
         onCancel={() => setShowCloseWarn(false)} />
     </Modal>

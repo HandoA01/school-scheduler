@@ -17,7 +17,7 @@ import ParticipantsPanel from './programDetail/ParticipantsPanel';
 import StudentDetail from './StudentDetail';
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 import type { FullStudent } from './studentDetail/common';
-import ConfirmDialog from '../components/ui/ConfirmDialog';
+import ConfirmDialog, { discardProps } from '../components/ui/ConfirmDialog';
 import FocusStudentBright from './bright/FocusStudentBright';
 import { withExpenses, monthlyFromExpenses, UNCATEGORIZED_LABEL } from '../lib/programExpense';
 import { useBudgetItems } from '../hooks/useBudgetItems';
@@ -183,7 +183,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
   };
   const toggleCouncilSelect = (id: string) =>
     setSelectedCouncilIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
-  const [confirmAction, setConfirmAction] = useState<{ message: string; run: () => void } | null>(null);
+  const [confirmAction, setConfirmAction] = useState<{ message: string; run: () => void; unsaved?: '닫기' | '이동' } | null>(null);
 
   const handleDeleteSelectedCouncils = () => {
     if (selectedCouncilIds.length === 0) return;
@@ -242,7 +242,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
 
   const handleClose = () => {
     if (isDirty) {
-      setConfirmAction({ message: '저장하지 않은 변경사항이 있습니다.\n닫으시겠습니까?', run: handleForceClose });
+      setConfirmAction({ message: '', run: handleForceClose, unsaved: '닫기' });
       return;
     }
     handleForceClose();
@@ -439,7 +439,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
         onSelectProgram={prog => {
           if (prog.id === selectedId) return;
           const go = () => { onSelectId(prog.id); setDraft(toDraft(prog)); };
-          if (isDirty) setConfirmAction({ message: '저장하지 않은 변경사항이 있습니다.\n이동하시겠습니까?', run: go });
+          if (isDirty) setConfirmAction({ message: '', run: go, unsaved: '이동' });
           else go();
         }}
         onQuickAdd={handleQuickAdd}
@@ -557,7 +557,9 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
       </>
       )}
       {/* 프로그램을 선택하지 않은 상태에서도 (중복 이름 경고 등) 뜰 수 있게 바깥에 둔다 */}
-      <ConfirmDialog open={!!confirmAction} title="프로그램" message={confirmAction?.message ?? ''}
+      {/* 저장 안 한 내용이면 [저장하고 닫기·이동]을 맨 앞 파란 버튼으로 (글을 안 읽고 눌러도 적은 게 남게) */}
+      <ConfirmDialog open={!!confirmAction} title="프로그램"
+        {...(confirmAction?.unsaved ? { ...discardProps(confirmAction.unsaved), extra: { label: `저장하고 ${confirmAction.unsaved}`, onClick: async () => { const a = confirmAction; setConfirmAction(null); await handleSave(); a.run(); } } } : { message: confirmAction?.message ?? '' })}
         onConfirm={() => { confirmAction?.run(); setConfirmAction(null); }}
         onCancel={() => setConfirmAction(null)} />
     </>

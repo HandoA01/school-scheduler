@@ -7,7 +7,7 @@ import { EMPTY_NEW_STUDENT } from '../../pages/StudentDetail';
 import { CheckCell, thL, tdL, type FullStudent } from '../../pages/studentDetail/common';
 import ActionButton from '../ui/ActionButton';
 import Modal from '../ui/Modal';
-import ConfirmDialog from '../ui/ConfirmDialog';
+import ConfirmDialog, { discardProps } from '../ui/ConfirmDialog';
 import Select from '../ui/Select';
 
 // 상담기록·프로그램 출석부에서 명단에 없는 학생을 빠르게 추가하는 작은 팝업.
@@ -146,8 +146,7 @@ const QuickAddStudentModal: React.FC<Props> = ({ initialName, onClose, onCreated
         {err && <div style={{ fontSize: 10, color: 'var(--danger)', whiteSpace: 'pre-line' }}>{err}</div>}
       </div>
     </Modal>
-    <ConfirmDialog open={showCloseWarn} title="학생 추가" barColor="var(--program)" confirmVariant="primary"
-      message={'저장하지 않은 변경사항이 있습니다.\n닫으시겠습니까?'}
+    <ConfirmDialog open={showCloseWarn} title="학생 추가" barColor="var(--program)" {...discardProps('닫기')}
       onConfirm={() => { setShowCloseWarn(false); onClose(); }}
       onCancel={() => setShowCloseWarn(false)} />
     </>
