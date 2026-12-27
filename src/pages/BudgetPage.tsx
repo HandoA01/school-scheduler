@@ -29,7 +29,15 @@ const schoolYear = () => { const d = new Date(); return String(d.getMonth() >= 2
 const toIso = (v: string) => v.replace(/\./g, '-');
 // 집행률 막대 색 = 구분 배지와 같은 색 계열 (컬러 모드 차트 토큰, 기본 모드는 파랑)
 const catChart = (id: string) => PROGRAM_CAT_COLOR[id] ? `var(--cat-${PROGRAM_CAT_COLOR[id]}-chart, var(--primary))` : 'var(--primary)';
-const catLabel = (id: string) => CATEGORIES.find(c => c.id === id)?.label ?? '';
+// 항목별 도넛 색: 컬러 모드 차트색 6개를 돌려 쓰고(기본 모드는 강조색), 미분류는 회색
+const ITEM_COLORS = [['counsel', 'accent-blue'], ['program', 'accent-green'], ['resource', 'accent-yellow'], ['homevisit', 'accent-pink'], ['caseconf', 'accent'], ['council', 'primary']]
+  .map(([c, d]) => `var(--cat-${c}-chart, var(--${d}))`);
+const itemColor = (id: string, i: number) => id ? ITEM_COLORS[i % ITEM_COLORS.length] : 'var(--text-light)';
+const donutStops = (rows: { id: string; amount: number }[], total: number) => {
+  let at = 0;
+  return rows.map((r, i) => { const from = at; at += r.amount / total * 100; return `${itemColor(r.id, i)} ${from}% ${at}%`; }).join(', ');
+};
+const catLabel =(id: string) => CATEGORIES.find(c => c.id === id)?.label ?? '';
 const CatPill: React.FC<{ id: string }> = ({ id }) => catLabel(id) ? <Pill tint={PROGRAM_CAT_COLOR[id] ? { cat: PROGRAM_CAT_COLOR[id] } : { tone: 'neutral' }}>{catLabel(id)}</Pill> : <>-</>;
 // 사업 총괄표처럼 같은 구분은 첫 줄에만 구분 칸을 세로로 합친다
 const spanAt = (rows: ProgramRecord[], i: number) => {
@@ -195,115 +203,82 @@ const BudgetPage: React.FC = () => {
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-16)' }}>
-        <SectionCard title="프로그램별 집행">
-          {/* 칸 너비는 비율로: 프로그램 이름 칸만 넓어 가운데가 비지 않게 */}
-          <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
-            <colgroup>
-              <col style={{ width: '9%' }} /><col style={{ width: '21%' }} /><col style={{ width: '13%' }} /><col style={{ width: '12%' }} />
-              <col style={{ width: '12%' }} /><col style={{ width: '24%' }} /><col style={{ width: '9%' }} />
-            </colgroup>
-            <thead><tr>
-              <th style={th()}>구분</th><th style={th()}>프로그램</th><th style={th()}>예산(원)</th><th style={th()}>집행액</th>
-              <th style={th()}>잔액</th><th style={th()}>집행률</th><th style={th()}>상세</th>
-            </tr></thead>
-            <tbody>
-              {shown.length === 0 ? empty(7, loaded ? '이 학년도에 프로그램이 없습니다' : '불러오는 중...') : shown.map((p, i) => {
-                const b = budgetOf(p), s = spentOf(p), on = p.id === pickedId;
-                // 구분 칸은 같은 구분 프로그램 줄 + 펼친 지출 줄까지 세로로 합친다
-                const span = spanAt(shown, i) && shown.slice(i, i + spanAt(shown, i)).reduce((n, q) => n + 1 + (q.id === pickedId ? subCount(q) : 0), 0);
-                const bg = on ? 'var(--primary-tint)' : undefined;
-                return (
-                  <React.Fragment key={p.id}>
-                    <tr onClick={() => setPickedId(on ? null : p.id)} style={{ cursor: 'pointer' }}>
-                      {span > 0 && <td rowSpan={span} style={td({ background: 'var(--surface)' })} onClick={e => e.stopPropagation()}><CatPill id={p.categoryId} /></td>}
-                      <td style={td({ textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis', fontWeight: 600, background: bg })} title={p.name}>{p.name}</td>
-                      <td style={td({ padding: 0, background: bg })} onClick={e => e.stopPropagation()}>
-                        <input value={b ? won(b) : ''} placeholder="0" onChange={e => setBudget(p.id, e.target.value)} style={{ ...cellInput, ...num, padding: 'var(--sp-8) var(--sp-6)' }} />
-                      </td>
-                      <td style={td({ ...num, background: bg })}>{won(s)}</td>
-                      <td style={td({ ...num, color: b && s > b ? 'var(--danger)' : undefined, background: bg })}>{b ? won(b - s) : '-'}</td>
-                      <td style={td({ background: bg })}><Bar pct={pctOf(s, b)} tint={catChart(p.categoryId)} /></td>
-                      <td style={td({ background: bg })}><button onClick={e => { e.stopPropagation(); openProgram(p.id); }} style={linkBtn}>열기 ›</button></td>
-                    </tr>
-                    {on && expenseSubRows(p)}
-                  </React.Fragment>
-                );
-              })}
-              {shown.length > 0 && (
-                <tr>
-                  <td colSpan={2} style={td(bold)}>합계</td>
-                  <td style={td({ ...num, ...bold })}>{won(totalBudget)}</td>
-                  <td style={td({ ...num, ...bold })}>{won(totalSpent)}</td>
-                  <td style={td({ ...num, ...bold })}>{won(totalBudget - totalSpent)}</td>
-                  <td style={td()}><Bar pct={pctOf(totalSpent, totalBudget)} tint="var(--text-muted)" /></td>
-                  <td style={td()} />
-                </tr>
-              )}
-            </tbody>
-          </table>
-          <div style={note}>줄을 누르면 바로 아래에 그 프로그램의 지출이 펼쳐져서 칸을 눌러 고치면 바로 저장돼요. 지출 추가는 '열기'로 프로그램 상세에서 해요.</div>
-        </SectionCard>
-
+        {/* 위: 프로그램별 집행 + 오른쪽 항목별 도넛, 아래: 월별 집행은 칸이 많아 가로 전체 */}
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 7fr) minmax(300px, 3fr)', gap: 'var(--sp-16)', alignItems: 'start' }}>
-          <SectionCard title="월별 집행">
-            {/* 칸 너비를 고정해 금액이 들어가도 칸이 늘어나지 않게 */}
-            <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', minWidth: 760, borderCollapse: 'collapse', tableLayout: 'fixed' }}>
-                <colgroup>
-                  <col style={{ width: '8%' }} /><col style={{ width: '14%' }} />
-                  {MONTHS.map(m => <col key={m} style={{ width: '5.5%' }} />)}
-                  <col style={{ width: '12%' }} />
-                </colgroup>
-                <thead><tr>
-                  <th style={th()}>구분</th><th style={th()}>프로그램</th>
-                  {MONTHS.map(m => <th key={m} style={th({ padding: 'var(--sp-8) var(--sp-2)' })}>{m}월</th>)}
-                  <th style={th()}>합계</th>
-                </tr></thead>
-                <tbody>
-                  {shown.length === 0 ? empty(15, '프로그램이 없습니다') : shown.map((p, i) => {
-                    const span = spanAt(shown, i);
-                    return (
-                      <tr key={p.id}>
-                        {span > 0 && <td rowSpan={span} style={td({ background: 'var(--surface)' })}><CatPill id={p.categoryId} /></td>}
-                        <td style={td({ textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis' })} title={p.name}>{p.name}</td>
-                        {MONTHS.map(m => {
-                          const v = parseFloat(p.monthlyExpenses?.[m] || '') || 0;
-                          return <td key={m} style={td({ ...num, padding: 'var(--sp-8) var(--sp-2)', fontSize: 'var(--fs-10)', overflow: 'hidden', color: v ? undefined : 'var(--text-light)' })}>{v ? won(v) : '-'}</td>;
-                        })}
-                        <td style={td({ ...num, ...bold, fontSize: 'var(--fs-10)' })}>{won(spentOf(p))}</td>
+          <SectionCard title="프로그램별 집행">
+            {/* 칸 너비는 비율로: 프로그램 이름 칸만 넓어 가운데가 비지 않게 */}
+            <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
+              <colgroup>
+                <col style={{ width: '9%' }} /><col style={{ width: '21%' }} /><col style={{ width: '13%' }} /><col style={{ width: '12%' }} />
+                <col style={{ width: '12%' }} /><col style={{ width: '24%' }} /><col style={{ width: '9%' }} />
+              </colgroup>
+              <thead><tr>
+                <th style={th()}>구분</th><th style={th()}>프로그램</th><th style={th()}>예산(원)</th><th style={th()}>집행액</th>
+                <th style={th()}>잔액</th><th style={th()}>집행률</th><th style={th()}>상세</th>
+              </tr></thead>
+              <tbody>
+                {shown.length === 0 ? empty(7, loaded ? '이 학년도에 프로그램이 없습니다' : '불러오는 중...') : shown.map((p, i) => {
+                  const b = budgetOf(p), s = spentOf(p), on = p.id === pickedId;
+                  // 구분 칸은 같은 구분 프로그램 줄 + 펼친 지출 줄까지 세로로 합친다
+                  const span = spanAt(shown, i) && shown.slice(i, i + spanAt(shown, i)).reduce((n, q) => n + 1 + (q.id === pickedId ? subCount(q) : 0), 0);
+                  const bg = on ? 'var(--primary-tint)' : undefined;
+                  return (
+                    <React.Fragment key={p.id}>
+                      <tr onClick={() => setPickedId(on ? null : p.id)} style={{ cursor: 'pointer' }}>
+                        {span > 0 && <td rowSpan={span} style={td({ background: 'var(--surface)' })} onClick={e => e.stopPropagation()}><CatPill id={p.categoryId} /></td>}
+                        <td style={td({ textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis', fontWeight: 600, background: bg })} title={p.name}>{p.name}</td>
+                        <td style={td({ padding: 0, background: bg })} onClick={e => e.stopPropagation()}>
+                          <input value={b ? won(b) : ''} placeholder="0" onChange={e => setBudget(p.id, e.target.value)} style={{ ...cellInput, ...num, padding: 'var(--sp-8) var(--sp-6)' }} />
+                        </td>
+                        <td style={td({ ...num, background: bg })}>{won(s)}</td>
+                        <td style={td({ ...num, color: b && s > b ? 'var(--danger)' : undefined, background: bg })}>{b ? won(b - s) : '-'}</td>
+                        <td style={td({ background: bg })}><Bar pct={pctOf(s, b)} tint={catChart(p.categoryId)} /></td>
+                        <td style={td({ background: bg })}><button onClick={e => { e.stopPropagation(); openProgram(p.id); }} style={linkBtn}>열기 ›</button></td>
                       </tr>
-                    );
-                  })}
-                  {shown.length > 0 && (
-                    <tr>
-                      <td colSpan={2} style={td(bold)}>합계</td>
-                      {MONTHS.map(m => <td key={m} style={td({ ...num, ...bold, padding: 'var(--sp-8) var(--sp-2)', fontSize: 'var(--fs-10)', overflow: 'hidden' })}>{monthSum(m) ? won(monthSum(m)) : '-'}</td>)}
-                      <td style={td({ ...num, ...bold, fontSize: 'var(--fs-10)' })}>{won(totalSpent)}</td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
+                      {on && expenseSubRows(p)}
+                    </React.Fragment>
+                  );
+                })}
+                {shown.length > 0 && (
+                  <tr>
+                    <td colSpan={2} style={td(bold)}>합계</td>
+                    <td style={td({ ...num, ...bold })}>{won(totalBudget)}</td>
+                    <td style={td({ ...num, ...bold })}>{won(totalSpent)}</td>
+                    <td style={td({ ...num, ...bold })}>{won(totalBudget - totalSpent)}</td>
+                    <td style={td()}><Bar pct={pctOf(totalSpent, totalBudget)} tint="var(--text-muted)" /></td>
+                    <td style={td()} />
+                  </tr>
+                )}
+              </tbody>
+            </table>
+            <div style={note}>줄을 누르면 바로 아래에 그 프로그램의 지출이 펼쳐져서 칸을 눌러 고치면 바로 저장돼요. 지출 추가는 '열기'로 프로그램 상세에서 해요.</div>
           </SectionCard>
-
           <SectionCard title="항목별 합계" action={
             <ActionButton variant="secondary" onClick={() => { setManageItems(v => !v); setRenaming(null); }}>{manageItems ? '합계 보기' : '항목 관리'}</ActionButton>
           }>
             {!manageItems ? (
-              <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
-                <colgroup><col style={{ width: '30%' }} /><col style={{ width: '14%' }} /><col style={{ width: '24%' }} /><col style={{ width: '32%' }} /></colgroup>
-                <thead><tr><th style={th()}>항목</th><th style={th()}>건수</th><th style={th()}>금액</th><th style={th()}>비율</th></tr></thead>
-                <tbody>
-                  {itemRows.length === 0 ? empty(4, '프로그램 상세 예산 탭에서 지출을 적으면 항목별로 모여요') : itemRows.map(r => (
-                    <tr key={r.id || 'none'}>
-                      <td style={td({ textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis', color: r.id ? undefined : 'var(--text-muted)' })} title={r.label}>{r.label}</td>
-                      <td style={td()}>{r.count}</td>
-                      <td style={td(num)}>{won(r.amount)}</td>
-                      <td style={td()}><Bar pct={rowsTotal ? Math.round(r.amount / rowsTotal * 100) : null} tint="var(--cat-program-chart, var(--primary))" /></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              // 학생 상세 '지원이력 통계'처럼 도넛 + 오른쪽 범례. 항목이 많아져도 범례 줄만 늘어난다
+              itemRows.length === 0 ? <div style={{ ...note, padding: 'var(--sp-16) 0', textAlign: 'center' }}>프로그램 상세 예산 탭에서 지출을 적으면 항목별로 모여요</div> : (
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--sp-14)' }}>
+                  <div style={{ width: 96, height: 96, borderRadius: '50%', flexShrink: 0, background: rowsTotal ? `conic-gradient(${donutStops(itemRows, rowsTotal)})` : 'var(--surface-2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'var(--surface)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+                      <span style={{ fontSize: 'var(--fs-9)', color: 'var(--text-muted)' }}>총 지출</span>
+                      <span style={{ fontSize: 'var(--fs-11)', fontWeight: 800, color: 'var(--text)' }}>{rowsTotal >= 10000 ? `${Math.round(rowsTotal / 10000).toLocaleString()}만` : won(rowsTotal)}</span>
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)', fontSize: 'var(--fs-11)', flex: 1, minWidth: 0 }}>
+                    {itemRows.map((r, i) => (
+                      <div key={r.id || 'none'} style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-6)' }}>
+                        <span style={{ width: 8, height: 8, borderRadius: 'var(--r-2)', flexShrink: 0, background: itemColor(r.id, i) }} />
+                        <span style={{ color: r.id ? 'var(--text)' : 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={r.label}>{r.label}</span>
+                        <span style={{ marginLeft: 'auto', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+                          {r.count}건 · {won(r.amount)}원{rowsTotal ? ` (${Math.round(r.amount / rowsTotal * 100)}%)` : ''}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )
             ) : (
               <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
                 <colgroup><col /><col style={{ width: 130 }} /></colgroup>
@@ -342,6 +317,49 @@ const BudgetPage: React.FC = () => {
             </div>
           </SectionCard>
         </div>
+
+        <SectionCard title="월별 집행">
+          {/* 칸 너비를 고정해 금액이 들어가도 칸이 늘어나지 않게 */}
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', minWidth: 760, borderCollapse: 'collapse', tableLayout: 'fixed' }}>
+              <colgroup>
+                <col style={{ width: '8%' }} /><col style={{ width: '14%' }} />
+                {MONTHS.map(m => <col key={m} style={{ width: '5.5%' }} />)}
+                <col style={{ width: '12%' }} />
+              </colgroup>
+              <thead><tr>
+                <th style={th()}>구분</th><th style={th()}>프로그램</th>
+                {MONTHS.map(m => <th key={m} style={th({ padding: 'var(--sp-8) var(--sp-2)' })}>{m}월</th>)}
+                <th style={th()}>합계</th>
+              </tr></thead>
+              <tbody>
+                {shown.length === 0 ? empty(15, '프로그램이 없습니다') : shown.map((p, i) => {
+                  const span = spanAt(shown, i);
+                  return (
+                    <tr key={p.id}>
+                      {span > 0 && <td rowSpan={span} style={td({ background: 'var(--surface)' })}><CatPill id={p.categoryId} /></td>}
+                      <td style={td({ textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis' })} title={p.name}>{p.name}</td>
+                      {MONTHS.map(m => {
+                        const v = parseFloat(p.monthlyExpenses?.[m] || '') || 0;
+                        return <td key={m} style={td({ ...num, padding: 'var(--sp-8) var(--sp-2)', fontSize: 'var(--fs-10)', overflow: 'hidden', color: v ? undefined : 'var(--text-light)' })}>{v ? won(v) : '-'}</td>;
+                      })}
+                      <td style={td({ ...num, ...bold, fontSize: 'var(--fs-10)' })}>{won(spentOf(p))}</td>
+                    </tr>
+                  );
+                })}
+                {shown.length > 0 && (
+                  <tr>
+                    <td colSpan={2} style={td(bold)}>합계</td>
+                    {MONTHS.map(m => <td key={m} style={td({ ...num, ...bold, padding: 'var(--sp-8) var(--sp-2)', fontSize: 'var(--fs-10)', overflow: 'hidden' })}>{monthSum(m) ? won(monthSum(m)) : '-'}</td>)}
+                    <td style={td({ ...num, ...bold, fontSize: 'var(--fs-10)' })}>{won(totalSpent)}</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </SectionCard>
+
+
       </div>
 
       <ConfirmDialog open={!!confirm} title="예산관리" message={confirm?.message ?? ''}
