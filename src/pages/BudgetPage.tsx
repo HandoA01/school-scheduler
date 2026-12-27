@@ -124,12 +124,13 @@ const BudgetPage: React.FC = () => {
   // (컴포넌트로 만들면 칠 때마다 입력칸이 새로 그려져 커서가 빠져서 함수로 그린다)
   const sortedRows = (p: ProgramRecord) => [...(p.expenses ?? [])].sort((a, b) => a.date.localeCompare(b.date));
   const subCount = (p: ProgramRecord) => 1 + Math.max(1, usesExpenseRows(p) ? sortedRows(p).length : 1);
-  const sub = (extra?: React.CSSProperties) => td({ background: 'var(--surface-2)', fontSize: 'var(--fs-10)', ...extra });
+  // 머리줄만 회색, 지출 줄은 흰 바탕 (둘 다 회색이면 머리와 내용이 구분이 안 된다)
+  const sub = (extra?: React.CSSProperties) => td({ background: 'var(--surface)', fontSize: 'var(--fs-10)', ...extra });
   const expenseSubRows = (p: ProgramRecord) => {
     const rows = sortedRows(p);
     const head = (
       <tr key="head">
-        {['└ 내용', '항목', '금액(원)', '', '날짜', ''].map((h, i) => <td key={i} style={sub({ color: 'var(--text-muted)', fontWeight: 600, textAlign: i === 0 ? 'left' : 'center', padding: 'var(--sp-4) var(--sp-6)' })}>{h}</td>)}
+        {['└ 내용', '항목', '금액(원)', '', '날짜', ''].map((h, i) => <td key={i} style={sub({ background: 'var(--surface-2)', color: 'var(--text-muted)', fontWeight: 600, textAlign: i === 0 ? 'left' : 'center', padding: 'var(--sp-4) var(--sp-6)' })}>{h}</td>)}
       </tr>
     );
     if (!usesExpenseRows(p) || rows.length === 0) return [head, (
