@@ -75,6 +75,22 @@ export interface UnitActivity {
   files: ProgramFile[];
 }
 
+// 건별 지출. itemId ''는 미분류
+export interface ExpenseRow {
+  id: string;
+  date: string; // YYYY-MM-DD
+  itemId: string;
+  memo: string;
+  amount: number;
+}
+
+// 지출 항목(사용자가 직접 만든다) — budgetItems.json
+export interface BudgetItem {
+  id: string;
+  userId: string;
+  label: string;
+}
+
 export interface ProgramRecord {
   id: string;
   categoryId: string;
@@ -88,7 +104,9 @@ export interface ProgramRecord {
   operationSessions: string;
   memo: string;
   budget: string;
+  // 월 합계('3'~'2'월 → 금액). 입력은 expenses로 하고, 저장할 때 expenses에서 다시 계산한다(실적표·총괄표가 이걸 읽는다)
   monthlyExpenses: Record<string, string>;
+  expenses?: ExpenseRow[]; // 없으면 아직 건별 내역 이전 전 (lib/programExpense.ts의 withExpenses)
   participantStudentIds: string[];
   adultParticipants: AdultParticipant[];
   planFiles: ProgramFile[];

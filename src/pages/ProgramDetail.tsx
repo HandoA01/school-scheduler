@@ -19,6 +19,12 @@ import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 import type { FullStudent } from './studentDetail/common';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
 import FocusStudentBright from './bright/FocusStudentBright';
+import { withExpenses, monthlyFromExpenses, UNCATEGORIZED_LABEL } from '../lib/programExpense';
+import { useBudgetItems } from '../hooks/useBudgetItems';
+import type { ExpenseRow } from '../constants/program';
+
+// 화면에 띄울 모양: 빈 칸 채우기 + 예전 월 합계를 건별 내역으로 (isDirty 비교도 같은 걸 거친다)
+const toDraft = (p: ProgramRecord): ProgramRecord => withExpenses({ ...EMPTY_FORM(), ...p });
 
 interface Props {
   programs: ProgramRecord[];
@@ -93,7 +99,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
   const programsLoaded = programs.length > 0;
   useEffect(() => {
     const p = programs.find(x => x.id === selectedId);
-    if (p) setDraft({ ...EMPTY_FORM(), ...p });
+    if (p) setDraft(toDraft(p));
     setCouncilSelectMode(false);
     setSelectedCouncilIds([]);
     loadCouncils();
@@ -102,7 +108,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
   const isDirty = useMemo(() => {
     if (!draft || !selectedId) return false;
     const orig = programs.find(p => p.id === selectedId);
-    return !orig || JSON.stringify(draft) !== JSON.stringify({ ...EMPTY_FORM(), ...orig });
+    return !orig || JSON.stringify(draft) !== JSON.stringify(toDraft(orig));
   }, [draft, programs, selectedId]);
 
   // 저장 안 한 편집이 있으면 사이드바 이동 시 App이 확인 팝업을 띄우도록 등록
@@ -112,6 +118,10 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
     setDraft(prev => prev ? { ...prev, [key]: value } : prev);
   const setExp = (month: string, val: string) =>
     setDraft(prev => prev ? { ...prev, monthlyExpenses: { ...prev.monthlyExpenses, [month]: val } } : prev);
+  // 건별 내역을 바꾸면 월 합계도 같이 바꿔 둔다 (도넛·집행률이 바로 맞고, 저장하면 실적표·총괄표도 맞는다)
+  const setExpenses = (rows: ExpenseRow[]) =>
+    setDraft(prev => prev ? { ...prev, expenses: rows, monthlyExpenses: monthlyFromExpenses(rows) } : prev);
+  const budgetItems = useBudgetItems();
 
   const handleAddFile = async (kind: 'plan' | 'result', file: { name: string; path: string }) => {
     const saved = await saveAttachment(file.path);
@@ -261,7 +271,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
     await writeData('programs.json', [...all, np]);
     onProgramsChange([...programs, np]);
     onSelectId(newId);
-    setDraft({ ...np });
+    setDraft(toDraft(np));
     setNewName(''); setAddingCatId(null);
   };
 
@@ -293,7 +303,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
     await writeData('programs.json', [...all, np]);
     onProgramsChange([...programs, np]);
     onSelectId(newId);
-    setDraft({ ...np });
+    setDraft(toDraft(np));
     setExpandedIds(prev => { const s = new Set(prev); s.add(catId); return s; });
   };
 
@@ -344,7 +354,8 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
   const handleDivisionChange = (label: string) => {
     const cat = CATEGORIES.find(c => c.label === label);
     if (!cat || !draft) return;
-    setDraft(prev => prev ? { ...prev, categoryId: cat.id, division: label } : prev);
+    // 네트워크로 옮기면 월 합계를 직접 적으니 건별 내역은 버리고(월 합계는 남는다), 네트워크에서 나오면 월 합계를 건별로 바꾼다
+    setDraft(prev => prev ? withExpenses({ ...prev, categoryId: cat.id, division: label, expenses: cat.id === 'cat-network' ? undefined : prev.expenses }) : prev);
     const saved = programs.find(p => p.id === draft.id);
     if (!saved) return;
     const without = programs.filter(p => p.id !== draft.id);
@@ -357,7 +368,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
   const addParticipant    = (id: string) => set('participantStudentIds', [...(draft?.participantStudentIds ?? []), id]);
   const removeParticipant = (id: string) => set('participantStudentIds', (draft?.participantStudentIds ?? []).filter(x => x !== id));
 
-  // 엑셀저장: 기본정보·월별 지출 시트 + 참여자·회기 출석 시트
+  // 엑셀저장: 기본정보·월별 지출 시트 + 참여자·회기 출석 시트 + 지출 내역 시트(네트워크는 건별 내역이 없어 빠진다)
   const exportExcel = () => {
     if (!draft) return;
     const months = ['3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '1', '2'];
@@ -378,6 +389,15 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(info), '기본정보');
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(people), '참여자·출석');
+    if (draft.expenses) {
+      const label = (id: string) => budgetItems.items.find(i => i.id === id)?.label ?? UNCATEGORIZED_LABEL;
+      const rows = [...draft.expenses].sort((a, b) => a.date.localeCompare(b.date));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
+        ['날짜', '항목', '내용', '금액'],
+        ...rows.map(r => [r.date, label(r.itemId), r.memo, r.amount]),
+        ['합계', '', '', rows.reduce((s, r) => s + (r.amount || 0), 0)],
+      ]), '지출 내역');
+    }
     XLSX.writeFile(wb, `프로그램_${(draft.name || '이름없음').replace(/[\\/:*?"<>|]/g, '_')}.xlsx`);
   };
 
@@ -417,7 +437,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
         draggedId={draggedId} dragOverId={dragOverId}
         onSelectProgram={prog => {
           if (prog.id === selectedId) return;
-          const go = () => { onSelectId(prog.id); setDraft({ ...EMPTY_FORM(), ...prog }); };
+          const go = () => { onSelectId(prog.id); setDraft(toDraft(prog)); };
           if (isDirty) setConfirmAction({ message: '저장하지 않은 변경사항이 있습니다.\n이동하시겠습니까?', run: go });
           else go();
         }}
@@ -478,7 +498,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
               </div>
 
               <BudgetCouncilCard
-                draft={draft} setExp={setExp} budgetNum={budgetNum} execRate={execRate} balance={balance} curMonth={curMonth}
+                draft={draft} setExp={setExp} setExpenses={setExpenses} budgetItems={budgetItems.items} addBudgetItem={budgetItems.add} budgetNum={budgetNum} execRate={execRate} balance={balance} curMonth={curMonth}
                 activeSubTab={activeSubTab} setActiveSubTab={setActiveSubTab}
                 students={students} councils={councils} councilSelectMode={councilSelectMode}
                 onEnterSelectMode={() => setCouncilSelectMode(true)}
