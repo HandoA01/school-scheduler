@@ -117,7 +117,7 @@ const HOMEVISIT_TYPES: TourStep[] = [
 // 학생세부정보(학생 이름의 상세·수정, 학생 추가로 여는 화면). 탭은 press로 눌러 바꾼 뒤 그 탭 칸을 짚는다
 const DETAIL_TAB = (n: number) => `[data-tour="detail-tabs"] button:nth-child(${n})`;
 const CARD = (title: string) => `[data-tour="title-${title}"]^1`;
-// 사례관리 학생에게만 생기는 탭 4개 (집중지원 학생 안내에서도 쓴다)
+// 사례관리 학생에게만 생기는 탭 4개
 const STUDENT_ROLE_TABS: TourStep[] = [
   { target: DETAIL_TAB(3), press: DETAIL_TAB(3), title: '사례회의 탭',
     text: '사례관리 학생에게만 생기는 탭이에요. 이 학생을 두고 연 사례회의를 적어요.' },
@@ -254,15 +254,14 @@ export const PAGE_TOUR_STEPS: TourStep[] = [
     text: '학생 이름을 한 번 누르면 오른쪽에 그 학생의 사례 기록이 나와요.' },
   ...FOCUS_TABS,
   { page: 'students-focus', target: T('focus-edit'), title: '자세히 적기',
-    text: '[상세·수정]을 누르면 이 학생의 학생세부정보가 열려요. 사례관리 기록은 거기 있는 탭 4개에 자세히 적어요. 지금 열어 볼게요.' },
-  ...STUDENT_ROLE_TABS.map((st, i) => i === 0 ? { ...st, click: ADD('focus-edit') } : st),
-  { target: '[data-help="student-detail"] button', title: '닫기',
-    text: '다 봤으면 [닫기]를 눌러 집중지원 학생 화면으로 돌아가요.' },
+    text: '[상세·수정]을 누르면 이 학생의 학생세부정보가 열려요. 위 탭에서 본 기록을 거기 있는 사례회의·계획·과정기록·모니터링·중간점검·평가·종결 탭에서 더 자세히 적어요. 다 적고 [닫기]를 누르면 이 화면으로 돌아와요.' },
   // 사업 총괄표
   { page: 'program-manage', target: T('program-overview-stats'), title: '참여율 한눈에 보기',
     text: '프로그램 참여율과 구분별 현황을 저절로 계산해 줘요. 위쪽 칸에서 연도나 구분을 고르면 그것만 보여요.' },
-  { page: 'program-manage', target: T('program-overview-list'), title: '프로그램 목록',
-    text: '모든 프로그램이 여기 모여요. 프로그램 줄을 누르면 자세한 내용으로 가요.' },
+  { page: 'program-manage', theme: 'default', target: T('program-overview-list'), title: '프로그램 목록',
+    text: '모든 프로그램이 여기 모여요. 프로그램 줄을 누르면 그 프로그램의 자세한 화면으로 가요.' },
+  { page: 'program-manage', theme: 'bright', target: T('program-overview-list'), title: '프로그램 목록',
+    text: '모든 프로그램이 여기 모여요. 프로그램 줄을 한 번 누르면 오른쪽에 그 프로그램 내용이 나와요.' },
   { page: 'program-manage', target: T('page-detail'), title: '고른 프로그램',
     text: '고른 프로그램의 정보·출석·예산을 간단히 보여 줘요. 고치려면 [상세 보기]를 눌러 프로그램 상세 화면으로 가요.' },
 
@@ -281,8 +280,8 @@ export const PAGE_TOUR_STEPS: TourStep[] = [
     text: '[학생] 글자를 누르고 이름 칸에 학생 이름을 적어 고르면 참여 학생이 들어가요. [성인] 글자를 누르면 강사·보호자 같은 어른을 넣어요. [전체]를 누르면 학생과 어른을 함께 봐요.' },
   { page: 'program-detail', need: NEED_PROGRAM, target: 'text:참여자 목록^1', title: '⑤ 참여자 빼기·학생 정보 보기',
     text: '[수정]을 누르면 이름 옆에 [×] 가 나와요. [×] 를 누르면 그 사람이 빠져요. 학생 이름을 빠르게 두 번 누르면 학생세부정보가 열려요.' },
-  { page: 'program-detail', need: NEED_PROGRAM, target: 'text:저장^1', title: '⑥ 저장',
-    text: '프로그램 내용을 고쳤으면 [저장]을 눌러요. 위쪽 [엑셀저장]을 누르면 기본정보·예산·출석을 한 파일로 받아요.' },
+  { page: 'program-detail', need: NEED_PROGRAM, target: T('program-export'), title: '⑥ 엑셀저장',
+    text: '[엑셀저장]을 누르면 기본정보·예산·출석을 한 파일로 받아요.' },
   { page: 'program-detail', need: NEED_PROGRAM, target: 'text:출석부', title: '⑦ 출석부',
     text: '[출석부]를 누르면 회차마다 출석을 체크하는 창이 떠요. 이제 출석부를 열어 볼게요.' },
   { need: NEED_PROGRAM, target: 'text:학생출석부^1', click: 'text:출석부', title: '출석부 보기',
@@ -327,8 +326,8 @@ export const PAGE_TOUR_STEPS: TourStep[] = [
     text: '이 화면은 나만 보는 곳이 아니에요. 같은 지역 선생님들이 모두 같은 목록을 봐요. **내가 추가하거나 고치거나 지우면 다른 선생님 화면에서도 바로 바뀌어요**. **학생 이름 같은 개인정보는 절대 적지 마세요**.' },
   { page: 'resources-region-pool', target: T('page-filter', 'card-지역자원 검색창'), title: '기관 찾기',
     text: '기관 이름을 적거나 구분을 골라 찾아요. 이미 다른 선생님이 적어 둔 기관이 있는지 먼저 찾아보고, 없을 때만 추가해요.' },
-  { page: 'resources-region-pool', target: T('region-pool-actions', 'page-actions'), title: '추가·고치기',
-    text: '[추가]를 누르고 기관 정보를 적어 저장해요. 표에는 처음 적은 사람과 마지막으로 고친 사람 이름이 남아요. 다른 선생님이 적은 것은 꼭 필요할 때만 고쳐요.' },
+  { page: 'resources-region-pool', target: T('region-pool-edit'), title: '추가·고치기·지우기',
+    text: '[추가]를 누르면 표에 빈 줄이 생기고 바로 적을 수 있어요. [수정]을 누르면 칸을 고칠 수 있고, 적는 대로 저장돼요. 다 고쳤으면 [완료]를 눌러요. [삭제]를 누르고 지울 줄을 체크한 뒤 [선택 삭제]를 눌러요. 표에는 처음 적은 사람과 마지막으로 고친 사람 이름이 남아요. 다른 선생님이 적은 것은 꼭 필요할 때만 고쳐요.' },
   { page: 'resources-region-pool', target: T('region-pool-trash'), title: '잘못 지웠을 때',
     text: '지운 기관은 휴지통에 30일 동안 남아요. [휴지통]을 누르고, 살릴 기관 옆의 [복원]을 누르면 돌아와요. 같은 지역 선생님 누구나 살릴 수 있어요.' },
   // 기관·담당자 연락처
