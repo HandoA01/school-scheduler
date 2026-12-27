@@ -45,9 +45,10 @@ const ItemPicker: React.FC<{ value: string; items: BudgetItem[]; onChange: (id: 
     if (item) onChange(item.id);
   };
   if (typing !== null) return (
-    <input autoFocus value={typing} onChange={e => setTyping(e.target.value)} placeholder="새 항목 이름"
+    <input autoFocus value={typing} onChange={e => setTyping(e.target.value)} placeholder="새 항목 이름 + Enter"
       onKeyDown={e => { if (e.key === 'Enter') commit(); if (e.key === 'Escape') { done.current = true; setTyping(null); } }} onBlur={commit}
-      style={{ ...cellInput, background: 'var(--surface)' }} />
+      // 칸 안에 작은 연파랑 상자로: 빈 흰 칸 대신 '지금 이름을 적는 중'으로 보이게
+      style={{ ...cellInput, width: 'calc(100% - 8px)', margin: 4, padding: '6px 8px', textAlign: 'left', fontWeight: 600, color: 'var(--primary)', background: 'var(--primary-tint)', border: '1px solid var(--primary)', borderRadius: 'var(--r-6)' }} />
   );
   const options = [{ value: '', label: UNCATEGORIZED_LABEL }, ...items.map(i => ({ value: i.id, label: i.label })), { value: NEW, label: '+ 새 항목' }];
   // 지워진 항목을 가리키면 미분류로 보인다
