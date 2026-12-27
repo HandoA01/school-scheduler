@@ -297,7 +297,7 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
                         {(['O', 'X'] as const).map(v => (
                           <button key={v} type="button" onClick={() => setR({ formed: r.formed === v ? '' : v })} style={{
                             width: 30, height: 28, borderRadius: 'var(--r-6)', cursor: 'pointer', fontWeight: 700, fontSize: 'var(--fs-11)',
-                            border: r.formed === v ? 'none' : '1px solid var(--border)', background: r.formed === v ? 'var(--primary)' : 'var(--surface)', color: r.formed === v ? 'var(--on-primary)' : 'var(--text-muted)',
+                            border: `1px solid ${r.formed === v ? 'var(--primary)' : 'var(--border)'}`, background: 'var(--surface)', color: r.formed === v ? 'var(--primary)' : 'var(--text-muted)',
                           }}>{v}</button>
                         ))}
                       </div></Td>
