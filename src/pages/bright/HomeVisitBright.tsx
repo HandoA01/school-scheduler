@@ -10,6 +10,7 @@ import Select from '../../components/ui/Select';
 import { Table, Th, Td, Tr, EmptyRow, Pager } from '../../components/ui/Table';
 import HomeVisitDetail from '../HomeVisitDetail';
 import { VisitSections, OtherVisits } from './HomeVisitSections';
+import { ownerKey } from '../../lib/studentLink';
 import {
   StatTable, StatFilterRow, FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox, Section, Rows,
   EmptyDetail, Pill, filterSelect, fmtDate, ymdOf, schoolYearOfDate, MONTH_OPTIONS, type Tint, useListKeys,
@@ -82,11 +83,11 @@ export default function HomeVisitBright({ openRecordId, onOpened }: Props) {
   const rounds = useMemo(() => {
     const groups: Record<string, HomeVisitRecord[]> = {};
     // 이름 없는 기록은 누구 방문인지 몰라 회차를 세지 않는다
-    records.forEach(r => { if (r.studentName) (groups[`${r.studentName}|${r.grade}|${r.classNum}`] ??= []).push(r); });
+    records.forEach(r => { if (r.studentName) (groups[ownerKey(r, students)] ??= []).push(r); });
     const map: Record<string, number> = {};
     Object.values(groups).forEach(list => [...list].sort((a, b) => a.date.localeCompare(b.date)).forEach((r, i) => { map[r.id] = i + 1; }));
     return map;
-  }, [records]);
+  }, [records, students]);
 
   const years = useMemo(() => {
     const set = new Set(records.map(r => schoolYearOfDate(r.date)).filter((y): y is number => y !== null));
@@ -191,7 +192,7 @@ export default function HomeVisitBright({ openRecordId, onOpened }: Props) {
                 </div>
               </Section>
             )}
-            <OtherVisits all={filtered} current={selected} rounds={rounds} typeTint={TYPE_TINT} onPick={setSelectedId} />
+            <OtherVisits all={filtered} students={students} current={selected} rounds={rounds} typeTint={TYPE_TINT} onPick={setSelectedId} />
           </> : <EmptyDetail text="방문 기록을 고르면 내용이 여기에 보여요." />}
         />
       </div>

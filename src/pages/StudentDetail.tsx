@@ -26,6 +26,7 @@ import ConfirmDialog, { discardProps } from '../components/ui/ConfirmDialog';
 import { loadWelfareServiceItems, groupByCategory } from '../lib/welfareServiceItems';
 import { computeHouseholdQualLabel } from '../lib/householdQual';
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
+import { studentIdOf, belongsTo } from '../lib/studentLink';
 
 export type PageTab = 'basic' | 'assessment' | 'caseconf' | 'plan' | 'midcheck' | 'eval';
 
@@ -169,8 +170,10 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
     setActiveGrade(found?.currentGrade ?? Number(found?.grade) ?? 1);
     setResources(allRes.filter(r => (r.userId === uid || r.userId === '') && r.studentId === studentId));
     setPrograms(allProgs.filter(p => (p.userId === uid || p.userId === '') && p.participantStudentIds?.includes(studentId)));
-    setCounseling(allCouns.filter(c => c.userId === uid && found && c.studentName === found.name));
-    setHomeVisits(allVisits.filter(v => v.userId === uid && found && v.studentName === found.name));
+    // 상담·가정방문은 학생 id로(예전 기록은 이름·학년·번호로) 찾는다 — 동명이인이 섞이지 않게 (lib/studentLink)
+    const mine = allStudents.filter(s => (s as any).userId === uid || (s as any).userId === '');
+    setCounseling(allCouns.filter(c => c.userId === uid && belongsTo(c, studentId, mine)));
+    setHomeVisits(allVisits.filter(v => v.userId === uid && belongsTo(v, studentId, mine)));
     // 이 학생을 다룬 회의를 보여준다. subjectStudentId가 생기기 전에 저장된 기록은
     // 대상 학생이 참여자에 들어가 있으므로 그쪽으로 함께 찾는다.
     setCaseConferences(allCaseConfs.filter(c => c.userId === uid && (
@@ -327,6 +330,15 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
         await writeData('students.json', [...mirroredAll, { ...merged, userId: uid }]);
       } else {
         await writeData('students.json', mirroredAll.map(s => s.id === studentId ? { ...s, ...merged } : s));
+        // 이름을 고치면 예전 이름으로만 이어져 있던 상담·가정방문에 학생 id를 붙여 둔다 (안 그러면 이 학생에게서 사라져 보인다)
+        if (record?.name && record.name !== merged.name && studentId) {
+          const before = all.filter(s => s.userId === uid || s.userId === '');
+          for (const file of ['counseling.json', 'homeVisit.json'] as const) {
+            const recs = await readData<CounselingRecord | HomeVisitRecord>(file);
+            const mark = (r: CounselingRecord | HomeVisitRecord) => r.userId === uid && !r.studentId && studentIdOf(r, before) === studentId;
+            if (recs.some(mark)) await writeData(file, recs.map(r => mark(r) ? { ...r, studentId } : r));
+          }
+        }
       }
       setRecord(merged);
       setDraft(null);

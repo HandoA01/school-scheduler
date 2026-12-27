@@ -11,6 +11,7 @@ import Select from '../../components/ui/Select';
 import { Table, Th, Td, Tr, EmptyRow, Pager } from '../../components/ui/Table';
 import AddCounselingModal from '../../components/student/AddCounselingModal';
 import CounselingFlow, { sessionMap } from '../../components/student/CounselingFlow';
+import { ownerKey } from '../../lib/studentLink';
 import {
   StatTable, StatFilterRow, FilterBar, FilterBreak, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, Section, Rows, BodyText, Muted,
   EmptyDetail, Pill, filterSelect, fmtDate, ymdOf, schoolYearOfDate, MONTH_OPTIONS, type Tint, useListKeys,
@@ -55,7 +56,7 @@ export default function CounselingBright() {
   };
   useEffect(() => { load(); }, []);
 
-  const sessions = useMemo(() => sessionMap(records), [records]);
+  const sessions = useMemo(() => sessionMap(records, students), [records, students]);
   const years = useMemo(() => {
     const set = new Set(records.map(r => schoolYearOfDate(r.date)).filter((y): y is number => y !== null));
     set.add(currentSchoolYear());
@@ -153,7 +154,7 @@ export default function CounselingBright() {
             {selected.note && <Section title="비고"><BodyText>{selected.note}</BodyText></Section>}
             <Section title="상담 흐름" icon={<TrendingUp size={14} />}>
               <CounselingFlow sessions={sessions} currentId={selected.id} onPick={r => setSelectedId(r.id)}
-                records={selected.studentName ? records.filter(r => r.studentName === selected.studentName && r.grade === selected.grade && r.classNum === selected.classNum) : [selected]} />
+                records={selected.studentName ? records.filter(r => ownerKey(r, students) === ownerKey(selected, students)) : [selected]} />
             </Section>
           </> : <EmptyDetail text="상담 기록을 고르면 내용이 여기에 보여요." />}
         />

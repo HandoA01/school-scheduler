@@ -2,6 +2,7 @@ import React from 'react';
 import { Home, Utensils, Users, MessageSquare, RefreshCw, ClipboardCheck, CalendarX, History } from 'lucide-react';
 import type { HomeVisitRecord } from '../../types';
 import { Section, Rows, DetailRow, BodyText, Pill, fmtDate, type Tint } from './common';
+import { ownerKey, type LinkStudent } from '../../lib/studentLink';
 
 // 컬러 가정방문 오른쪽: 방문 유형마다 기록지에 적은 내용을 상자로 나눠 보여준다. 적힌 칸만, 다 비면 상자째 숨긴다.
 
@@ -101,9 +102,9 @@ export const VisitSections: React.FC<{ r: HomeVisitRecord }> = ({ r }) => {
 };
 
 // 이 학생의 다른 방문: 최근 순, 누르면 그 기록으로
-export const OtherVisits: React.FC<{ all: HomeVisitRecord[]; current: HomeVisitRecord; rounds: Record<string, number>; typeTint: Record<string, Tint>; onPick: (id: string) => void }> = ({ all, current, rounds, typeTint, onPick }) => {
+export const OtherVisits: React.FC<{ all: HomeVisitRecord[]; students: LinkStudent[]; current: HomeVisitRecord; rounds: Record<string, number>; typeTint: Record<string, Tint>; onPick: (id: string) => void }> = ({ all, students, current, rounds, typeTint, onPick }) => {
   if (!current.studentName) return null; // 이름 없는 기록은 같은 학생인지 알 수 없다
-  const mine = all.filter(r => r.studentName === current.studentName && r.grade === current.grade && r.classNum === current.classNum)
+  const mine = all.filter(r => ownerKey(r, students) === ownerKey(current, students))
     .sort((a, b) => b.date.localeCompare(a.date));
   if (mine.length < 2) return null;
   return (

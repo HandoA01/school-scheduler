@@ -1,15 +1,16 @@
 import React from 'react';
 import type { CounselingRecord } from '../../types';
+import { ownerKey, type LinkStudent } from '../../lib/studentLink';
 
 // 한 학생의 상담 흐름: 누적 요약 한 줄 + 최근 상담 목록(날짜·회기·유형·내용 첫 줄). 누르면 그 상담을 연다.
 // 상담 입력 창 오른쪽(기본·컬러 공통)과 컬러 상담일지 오른쪽 내용에서 같이 쓴다. --cat-* 색은 컬러 모드에만 있어 쓰지 않는다.
 
 // 회기: 학생(본인·보호자) 상담만 같은 학생끼리 날짜순으로 센다.
-// ponytail: 기존 상담일지(CounselingPage)의 동명이인 구분(과거 학년 번호까지 비교)은 빼고 이름+학년+반으로만 묶음. 어긋나면 그쪽 로직을 lib로 옮겨 같이 쓸 것
-export const sessionMap = (records: CounselingRecord[]) => {
+// 같은 학생인지는 lib/studentLink(학생 id, 예전 기록은 이름·학년·번호)로 정한다 — 학년이 올라도 회기가 이어진다
+export const sessionMap = (records: CounselingRecord[], students: LinkStudent[]) => {
   const isStudent = (r: CounselingRecord) => r.relations.length === 0 || r.relations.some(x => x === '학생본인' || x === '보호자');
   const groups: Record<string, CounselingRecord[]> = {};
-  records.forEach(r => { if (isStudent(r) && r.studentName) (groups[`${r.studentName}|${r.grade}|${r.classNum}`] ??= []).push(r); });
+  records.forEach(r => { if (isStudent(r) && r.studentName) (groups[ownerKey(r, students)] ??= []).push(r); });
   const map: Record<string, number> = {};
   Object.values(groups).forEach(list => [...list]
     .sort((a, b) => a.date.localeCompare(b.date) || (a.timeFrom || '').localeCompare(b.timeFrom || ''))

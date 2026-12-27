@@ -23,6 +23,7 @@ import {
   CheckStatusSection, AbsenceReasonSection, LongTermResultSection,
 } from '../components/student/homevisit/LongTermAbsenceSection';
 import Select from '../components/ui/Select';
+import { studentIdOf, belongsTo } from '../lib/studentLink';
 
 interface Props {
   onClose: () => void;
@@ -92,11 +93,12 @@ export default function HomeVisitDetail({ onClose, onSaved, students, allRecords
     setForm(prev => ({ ...prev, [key]: value }));
 
   const selectStudent = (s: Student) => {
-    const hasInitialVisit = allRecords.some(r => r.studentName === s.name && r.visitType === '초기방문' && r.id !== editingRecord?.id);
+    // 이 학생(동명이인 말고)에게 초기방문 기록이 있으면 재방문으로
+    const hasInitialVisit = allRecords.some(r => belongsTo(r, s.id, students) && r.visitType === '초기방문' && r.id !== editingRecord?.id);
     const d = (s as any).detail as StudentDetailExtra | undefined;
     setForm(prev => ({
       ...prev,
-      studentName: s.name, grade: String(s.grade ?? ''), classNum: String(s.cls ?? ''), number: String(s.num ?? ''),
+      studentName: s.name, studentId: s.id, grade: String(s.grade ?? ''), classNum: String(s.cls ?? ''), number: String(s.num ?? ''),
       studentPhone: studentPhoneOf(s) || prev.studentPhone,
       guardianPhone: guardianPhoneOf(s) || prev.guardianPhone,
       address: addressOf(s) || prev.address,
@@ -140,10 +142,12 @@ export default function HomeVisitDetail({ onClose, onSaved, students, allRecords
     setSaving(true);
     try {
       const all = await readData<HomeVisitRecord>('homeVisit.json');
+      // 학생 id를 같이 저장한다 (고른 학생, 아니면 이름·학년·번호로 하나로 정해질 때)
+      const rec = { ...form, studentId: studentIdOf(form, students) ?? undefined };
       if (editingRecord) {
-        await writeData('homeVisit.json', all.map(r => r.id === editingRecord.id ? { ...form, id: editingRecord.id, userId: uid } : r));
+        await writeData('homeVisit.json', all.map(r => r.id === editingRecord.id ? { ...rec, id: editingRecord.id, userId: uid } : r));
       } else {
-        const newRecord: HomeVisitRecord = { ...form, id: Date.now().toString(), userId: uid };
+        const newRecord: HomeVisitRecord = { ...rec, id: Date.now().toString(), userId: uid };
         await writeData('homeVisit.json', [...all, newRecord]);
       }
       onSaved();
@@ -204,7 +208,7 @@ export default function HomeVisitDetail({ onClose, onSaved, students, allRecords
                         <div style={{ position: 'relative', flex: 1 }}>
                           <input
                             value={searchQuery}
-                            onChange={e => { setSearchQuery(e.target.value); setShowDropdown(true); set('studentName', e.target.value); }}
+                            onChange={e => { setSearchQuery(e.target.value); setShowDropdown(true); setForm(prev => ({ ...prev, studentName: e.target.value, studentId: undefined })); }}
                             onFocus={() => setShowDropdown(true)}
                             placeholder="이름으로 검색"
                             style={{ ...iS, fontWeight: 700 }}

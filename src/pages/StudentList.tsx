@@ -22,6 +22,7 @@ import SectionCard from '../components/ui/SectionCard';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
 import ImportPreviewModal from '../components/student/ImportPreviewModal';
 import LoadingPopup from '../components/ui/LoadingPopup';
+import { studentIdOf } from '../lib/studentLink';
 
 // 학생목록 표의 체크 열(수급자·유형별 현황·위기군)
 const CHECK_COL_KEYS = ALL_COLS.filter(c => c.group).map(c => c.key);
@@ -123,11 +124,13 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit, school = '' }) =>
       });
       setProgramParticipants(counts);
 
-      // "가정방문" 열은 이 학생 이름으로 등록된 가정방문 기록 중 가장 최근 방문일을 보여준다
+      // "가정방문" 열은 이 학생의 가정방문 기록 중 가장 최근 방문일 (학생 id로 — 동명이인이 섞이지 않게, lib/studentLink)
       // (예전엔 아무 곳에서도 채워주지 않는 별도 문자열 필드를 보여주고 있었음)
       const latestVisit: Record<string, string> = {};
+      const dir = [...deduped.values()];
       allVisits.filter(v => v.userId === uid || v.userId === '').forEach(v => {
-        if (!latestVisit[v.studentName] || v.date > latestVisit[v.studentName]) latestVisit[v.studentName] = v.date;
+        const id = studentIdOf(v, dir);
+        if (id && (!latestVisit[id] || v.date > latestVisit[id])) latestVisit[id] = v.date;
       });
       setLastHomeVisit(latestVisit);
     } catch {
@@ -266,7 +269,7 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit, school = '' }) =>
     programCount: (programParticipants[s.id] ?? 0).toString(),
     ...(editMode ? {} : {
       siblings: siblingNames(s),
-      homeVisit: lastHomeVisit[s.name] ? lastHomeVisit[s.name].slice(2) : '',
+      homeVisit: lastHomeVisit[s.id] ? lastHomeVisit[s.id].slice(2) : '',
     }),
   }));
 
