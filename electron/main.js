@@ -2,6 +2,7 @@ const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
 const path = require('path');
 const fs   = require('fs');
 const os   = require('os');
+const { restoreDir } = require('./restore');
 
 const isDev = !app.isPackaged;
 
@@ -78,7 +79,9 @@ async function writeJSONAtomic(filename, data) {
 // 같은 파일에 대한 쓰기를 직렬화한다. 여러 화면이 동시에 저장을 눌러도
 // 쓰기가 겹쳐서 파일이 깨지거나 한쪽 저장이 사라지지 않게 한다.
 const writeChains = new Map();
+let restored = false; // 복원한 뒤 다시 시작하기 전까지는 저장을 막는다 (restore-data 참고)
 function writeJSON(filename, data) {
+  if (restored) return Promise.reject(new Error('복원한 뒤에는 복실이를 다시 시작해야 저장할 수 있어요.'));
   const prev = writeChains.get(filename) ?? Promise.resolve();
   const next = prev.catch(() => {}).then(() => writeJSONAtomic(filename, data));
   writeChains.set(filename, next.catch(() => {}));
@@ -91,7 +94,7 @@ function registerIPC() {
 
   // 첨부파일 저장 (원본 파일을 attachments 폴더로 복사)
   ipcMain.handle('save-attachment', async (_, sourcePath) => {
-    if (!sourcePath || !fs.existsSync(sourcePath)) return null;
+    if (restored || !sourcePath || !fs.existsSync(sourcePath)) return null;
     const originalName = path.basename(sourcePath);
     const storedName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${originalName}`;
     fs.copyFileSync(sourcePath, path.join(attachmentsDir, storedName));
@@ -157,18 +160,32 @@ function registerIPC() {
     }
   });
 
-  // 백업 폴더의 데이터를 현재 데이터 폴더로 복원 (덮어쓰기)
+  // 백업 폴더의 데이터로 지금 데이터 폴더를 바꾼다.
+  // 1) 쓰는 중인 저장을 기다리고 2) 지금 데이터를 문서 폴더에 따로 복사해 두고(잘못 골라도 되돌릴 수 있게)
+  // 3) 백업에 없는 파일은 지워 백업 상태 그대로 만든다(합치면 예전·지금 기록이 섞인다)
+  // 4) 다시 시작할 때까지 저장을 막는다(화면에 남은 예전 내용이 복원한 파일을 덮어쓰지 않게)
   ipcMain.handle('restore-data', async (_, sourceDir) => {
+    let safety = '';
     try {
       if (!fs.existsSync(sourceDir)) return { success: false, error: '선택한 폴더를 찾을 수 없습니다.' };
-      const looksValid = ['students.json', 'counseling.json', 'schedules.json', 'officeActivities.json', 'officeSettings.json'].some(f => fs.existsSync(path.join(sourceDir, f)));
+      const src = path.resolve(sourceDir);
+      if (src === dataDir || src.startsWith(dataDir + path.sep)) return { success: false, error: '지금 쓰고 있는 데이터 폴더는 고를 수 없어요. 백업해 둔 폴더를 골라 주세요.' };
+      const looksValid = ['students.json', 'counseling.json', 'schedules.json', 'officeActivities.json', 'officeSettings.json'].some(f => fs.existsSync(path.join(src, f)));
       if (!looksValid) return { success: false, error: '올바른 백업 폴더가 아닙니다. (students.json 등의 파일을 찾을 수 없어요)' };
-      fs.cpSync(sourceDir, dataDir, { recursive: true, force: true });
-      return { success: true };
+      await Promise.all(writeChains.values());
+      restoreDir(src, dataDir, p => { safety = p; });
+      restored = true;
+      return { success: true, safetyPath: safety };
     } catch (err) {
+      // 바꾸는 도중 실패하면(파일 잠김 등) 반쯤 바뀐 상태일 수 있다. 미리 복사해 둔 곳을 알려 그 폴더로 다시 복원하게 한다
+      if (safety && fs.existsSync(safety)) {
+        restored = true;
+        return { success: false, safetyPath: safety, error: `${String(err)}\n복원 전 데이터는 ${safety} 에 그대로 있어요. 복실이를 다시 켠 뒤 그 폴더로 복원하면 돌아가요.` };
+      }
       return { success: false, error: String(err) };
     }
   });
+  ipcMain.handle('relaunch', () => { app.relaunch(); app.exit(0); });
 
   // 학교 홈페이지/가정통신문 RSS 읽기 (렌더러에서 직접 받으면 CORS에 막혀 메인 프로세스에서 받는다)
   ipcMain.handle('fetch-text', async (_, url) => {

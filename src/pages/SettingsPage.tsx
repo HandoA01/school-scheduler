@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import Select from '../components/ui/Select';
 import { User, Monitor, School, KeyRound, Database, RotateCcw, ArrowRightLeft, CalendarRange } from 'lucide-react';
-import { getAutoLaunch, setAutoLaunch, selectFolder, backupData, restoreData, openFolder } from '../lib/storage';
+import { getAutoLaunch, setAutoLaunch, selectFolder, backupData, restoreData, openFolder, relaunchApp } from '../lib/storage';
 import { getAutoLogin, setAutoLogin, applyAutoLoginPersistence } from '../lib/autoLogin';
 import { auth, db } from '../firebase';
 import { doc, updateDoc } from 'firebase/firestore';
@@ -236,6 +236,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate, onOpenOfficeS
   };
 
   const [confirmAction, setConfirmAction] = useState<{ message: string; run: () => void } | null>(null);
+  const [restartMsg, setRestartMsg] = useState<string | null>(null);
 
   const handleCancelHandover = () => {
     if (!myHandover) return;
@@ -333,13 +334,16 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate, onOpenOfficeS
     const source = await selectFolder('복원할 백업 폴더 선택');
     if (!source) return;
     setConfirmAction({
-      message: '현재 이 컴퓨터의 데이터를 선택한 백업 폴더의 내용으로 덮어씁니다.\n계속할까요?',
+      message: '지금 이 컴퓨터의 데이터를 고른 백업 폴더의 내용으로 바꿉니다.\n지금 데이터는 문서 폴더에 따로 복사해 두니, 잘못 골랐으면 그걸로 다시 복원하면 돼요.\n계속할까요?',
       run: async () => {
         setRestoreBusy(true);
         const result = await restoreData(source);
         setRestoreBusy(false);
+        // 성공·실패 모두 큰 창으로 알리고, 확인을 누르면 다시 시작한다 (복원 뒤에는 다시 시작해야 저장된다)
         if (result.success) {
-          setRestoreMsg('복원이 완료됐어요. 앱을 다시 시작해주세요.');
+          setRestartMsg(`복원했어요.\n복원 전 데이터는 아래 폴더에 따로 두었어요.\n${result.safetyPath ?? ''}\n\n[다시 시작]을 누르면 복실이가 다시 켜져요.`);
+        } else if (result.safetyPath) {
+          setRestartMsg(`복원하다가 멈췄어요.\n${result.error ?? ''}\n\n[다시 시작]을 누르면 복실이가 다시 켜져요.`);
         } else {
           setRestoreMsg(`복원 실패: ${result.error ?? '알 수 없는 오류'}`);
         }
@@ -493,7 +497,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate, onOpenOfficeS
             <div>1. 기존 컴퓨터에서 <b>지금 백업하기</b>를 눌러 USB나 외장하드를 백업 위치로 선택합니다.</div>
             <div>2. USB를 새 컴퓨터에 연결하고, 새 컴퓨터에 이 프로그램을 설치·실행합니다.</div>
             <div>3. 새 컴퓨터의 설정 화면에서 <b>복원하기</b>를 눌러 USB 안의 백업 폴더(boksil-data-백업-날짜)를 선택합니다.</div>
-            <div>4. 복원이 끝나면 프로그램을 다시 시작하면 데이터가 그대로 옮겨져 있습니다.</div>
+            <div>4. 복원이 끝나면 [다시 시작]을 눌러요. 복실이가 다시 켜지면 데이터가 그대로 옮겨져 있습니다. 복원 전 데이터는 문서 폴더의 boksil-data-복원전-날짜 폴더에 따로 남아요.</div>
           </div>
         )}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -576,6 +580,9 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate, onOpenOfficeS
       </div>
       )}
 
+      {/* 복원 뒤: 닫을 수 없고 다시 시작만 (바깥을 눌러도 다시 시작) */}
+      <ConfirmDialog open={restartMsg !== null} title="데이터 복원" message={restartMsg ?? ''} hideCancel confirmVariant="primary" confirmLabel="다시 시작"
+        onConfirm={() => { relaunchApp(); }} />
       <ConfirmDialog open={!!confirmAction} title="설정" message={confirmAction?.message ?? ''}
         onConfirm={() => { confirmAction?.run(); setConfirmAction(null); }}
         onCancel={() => setConfirmAction(null)} />
