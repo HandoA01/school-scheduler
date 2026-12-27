@@ -9,7 +9,7 @@ import { pathToFileURL } from 'url';
 import { build } from 'esbuild';
 const stub = { name: 'stub', setup(b) {
   b.onResolve({ filter: /(^|\/)firebase(\/firestore)?$/ }, a => ({ path: a.path, namespace: 'stub' }));
-  b.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ contents: 'export const db={}, auth={}; export const collection=()=>{},addDoc=()=>{},updateDoc=()=>{},doc=()=>{},getDoc=()=>{},getDocs=()=>{},query=()=>{},where=()=>{};', loader: 'js' }));
+  b.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ contents: 'export const db={}, auth={}; export const collection=()=>{},addDoc=()=>{},updateDoc=()=>{},doc=()=>{},getDoc=()=>{},setDoc=()=>{},getDocs=()=>{},query=()=>{},where=()=>{};', loader: 'js' }));
 } };
 const dom = process.argv.includes('--dom');
 const out = path.join(os.tmpdir(), dom ? 'boksil-check.js' : 'boksil-check.mjs');

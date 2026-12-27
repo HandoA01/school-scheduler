@@ -4,7 +4,8 @@ import { User, Monitor, School, KeyRound, Database, RotateCcw, ArrowRightLeft, C
 import { getAutoLaunch, setAutoLaunch, selectFolder, backupData, restoreData, openFolder, relaunchApp } from '../lib/storage';
 import { getAutoLogin, setAutoLogin, applyAutoLoginPersistence } from '../lib/autoLogin';
 import { auth, db } from '../firebase';
-import { doc, updateDoc } from 'firebase/firestore';
+import { doc, updateDoc, getDoc } from 'firebase/firestore';
+import { saveIdLock } from '../lib/idLock';
 import { EmailAuthProvider, reauthenticateWithCredential, updatePassword } from 'firebase/auth';
 import {
   startHandover, cancelHandover, getMyPendingHandover,
@@ -300,6 +301,9 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate, onOpenOfficeS
       const credential = EmailAuthProvider.credential(user.email, currentPassword);
       await reauthenticateWithCredential(user, credential);
       await updatePassword(user, newPassword);
+      // 아이디 문서의 이메일 잠금도 새 비밀번호로 (lib/idLock) — 다음에도 아이디로 로그인되게
+      const myId = (await getDoc(doc(db, 'users', user.uid))).data()?.id as string | undefined;
+      if (myId) await saveIdLock(myId, user.email, newPassword);
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');

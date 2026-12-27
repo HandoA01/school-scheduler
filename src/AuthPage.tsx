@@ -8,6 +8,7 @@ import {
 } from "firebase/auth";
 import { doc, setDoc, getDoc } from "firebase/firestore";
 import { normalizeSchool, isOfficeName } from "./lib/normalize";
+import { unlockEmail, saveIdLock, type IdLock } from "./lib/idLock";
 import { getAutoLogin, setAutoLogin, applyAutoLoginPersistence } from "./lib/autoLogin";
 import boksilLogo from "./assets/boksil_logo.svg";
 import ConfirmDialog from "./components/ui/ConfirmDialog";
@@ -19,7 +20,7 @@ interface SignupForm { name: string; province: string; city: string; school: str
 
 // 구버전(아이디@school.app 가짜 이메일) 계정으로 로그인 성공 시, 비밀번호 찾기가 실제로 동작하도록
 // Auth 계정 이메일을 가입 당시 저장해둔 실제 이메일로 전환하고 아이디→이메일 매핑을 만들어둔다.
-async function migrateLegacyEmail(id: string) {
+async function migrateLegacyEmail(id: string, password: string) {
   try {
     const user = auth.currentUser;
     if (!user) return;
@@ -27,21 +28,41 @@ async function migrateLegacyEmail(id: string) {
     const realEmail = profileSnap.exists() ? (profileSnap.data() as { email?: string }).email : undefined;
     if (!realEmail) return;
     await updateEmail(user, realEmail);
-    await setDoc(doc(db, "usernames", id), { email: realEmail });
+    await saveIdLock(id, realEmail, password);
   } catch {
     // 전환 실패해도 이번 로그인 자체는 이미 성공했으니 무시 (다음 로그인 때 다시 시도됨)
   }
 }
 
+// 아이디 문서의 이메일은 비밀번호로 잠가 둔다(lib/idLock). 잠금이 안 풀리면(비밀번호가 틀렸거나 앱 밖에서 바꿨으면) 이 오류
+const LOCKED = "id-lock-mismatch";
 async function firebaseLogin(id: string, password: string) {
+  // 이메일로도 로그인할 수 있다 (비밀번호 찾기로 바꾼 뒤 첫 로그인). 로그인되면 아이디 문서를 새 비밀번호로 다시 잠근다
+  if (id.includes("@")) {
+    const cred = await signInWithEmailAndPassword(auth, id, password);
+    try {
+      const profile = await getDoc(doc(db, "users", cred.user.uid));
+      const myId = profile.exists() ? (profile.data() as { id?: string }).id : undefined;
+      if (myId) await saveIdLock(myId, id, password);
+    } catch { /* 로그인은 이미 됐다 */ }
+    return cred;
+  }
   const mapSnap = await getDoc(doc(db, "usernames", id));
   if (mapSnap.exists()) {
-    const { email } = mapSnap.data() as { email: string };
+    const data = mapSnap.data() as Partial<IdLock> & { email?: string };
+    if (data.email) {
+      // 예전 문서(이메일이 그대로 보임): 로그인하고 바로 잠근다
+      const cred = await signInWithEmailAndPassword(auth, data.email, password);
+      await saveIdLock(id, data.email, password);
+      return cred;
+    }
+    const email = data.enc ? await unlockEmail(data as IdLock, password) : null;
+    if (!email) throw new Error(LOCKED);
     return signInWithEmailAndPassword(auth, email, password);
   }
   // usernames 매핑이 없는 구버전 계정: 예전 방식으로 로그인 후 실제 이메일로 전환
   const cred = await signInWithEmailAndPassword(auth, `${id}@school.app`, password);
-  await migrateLegacyEmail(id);
+  await migrateLegacyEmail(id, password);
   return cred;
 }
 async function firebaseSignup(form: SignupForm, uid: string) {
@@ -50,7 +71,7 @@ async function firebaseSignup(form: SignupForm, uid: string) {
     email: form.email, role: "user", approved: false, ...(isOfficeName(form.school) && { orgType: "office" }),
     createdAt: new Date().toISOString(),
   });
-  await setDoc(doc(db, "usernames", form.id), { email: form.email });
+  await saveIdLock(form.id, form.email, form.password);
 }
 
 function InputField({ label, type = "text", placeholder, value, onChange, onEnter }: {
@@ -127,6 +148,7 @@ function LoginFailModal({ onClose }: { onClose: () => void }) {
         <h3 style={s.modalTitle}>로그인할 수 없어요</h3>
         <p style={s.modalBody}>
           아이디와 비밀번호를 다시 확인해주세요.<br />
+          비밀번호 찾기로 비밀번호를 바꾸셨다면, 이번 한 번은 아이디 칸에 가입한 이메일을 넣어 로그인해주세요.<br />
           회원가입 후 방금 관리자 승인을 받으셨다면, 프로그램을 완전히 종료했다가 다시 실행한 뒤 로그인해주세요.
         </p>
         <button onClick={onClose} style={s.primaryBtn}>확인</button>
@@ -288,11 +310,13 @@ function ResetPanel({ onGoLogin }: { onGoLogin: () => void }) {
     setLoading(true);
     try {
       // @가 없으면 아이디로 보고, 가입 때 만든 아이디→이메일 매핑에서 이메일을 찾는다
+      // 이메일을 잠가 둔 아이디(lib/idLock)는 비밀번호 없이 이메일을 알 수 없어 이메일로 받는다
       let email = value;
       if (!value.includes("@")) {
         const snap = await getDoc(doc(db, "usernames", value));
-        if (!snap.exists()) { setError("등록된 이메일을 찾을 수 없는 아이디예요. 이메일로 입력하시거나 관리자에게 문의해주세요."); return; }
-        email = (snap.data() as { email: string }).email;
+        const found = snap.exists() ? (snap.data() as { email?: string }).email : undefined;
+        if (!found) { setError(snap.exists() ? "보안을 위해 아이디로는 찾을 수 없어요. 가입할 때 등록한 이메일을 입력해주세요." : "등록된 이메일을 찾을 수 없는 아이디예요. 이메일로 입력하시거나 관리자에게 문의해주세요."); return; }
+        email = found;
       }
       await sendPasswordResetEmail(auth, email);
       setSentTo(maskEmail(email));
