@@ -384,7 +384,7 @@ const DutyPersonalPage: React.FC = () => {
     <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
       <PageTitle title="개별 복무" breadcrumb={['복무·개인연수', '개별 복무']} />
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16, alignItems: 'start' }}>
 
         {/* ── 왼쪽: 연도 + 기본정보 + 현황 + 필터 ── */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
