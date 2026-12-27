@@ -3,9 +3,28 @@
 // 새 화면에 안내를 더하려면 버튼을 <span data-tour="이름">으로 감싸고 여기에 한 줄 추가하면 된다.
 export interface TourStep { page: string; target: string; title: string; text: string }
 
-export const TOUR_STEPS: TourStep[] = [
+// 처음 안내(온보딩 끝·설정 > 다시 보기): 메뉴마다 한 줄씩만. 자세한 건 화면 위 '도우미'로
+export const BASIC_TOUR_STEPS: TourStep[] = [
   { page: 'home', target: '[data-tour="nav-home"]', title: '메인보드',
-    text: '달력과 할 일을 보는 첫 화면이에요.' },
+    text: '달력에 학사일정과 할 일을 적고, 오른쪽 창에서 그날 기록과 급식을 봐요.' },
+  { page: 'students-info', target: '[data-tour="nav-students"]', title: '학생관리',
+    text: '학생 명단과 세부정보, 상담일지, 가정방문, 집중지원 학생을 관리해요.' },
+  { page: 'program-manage', target: '[data-tour="nav-program"]', title: '사업관리',
+    text: '프로그램을 만들고 참여 학생·출석·예산을 기록해요. 사업 총괄표에 자동으로 모여요.' },
+  { page: 'resources-link', target: '[data-tour="nav-resources"]', title: '자원관리',
+    text: '학생에게 연결한 지원과 같은 지역 선생님들이 함께 쓰는 지역자원·연락처를 관리해요.' },
+  { page: 'professional-training', target: '[data-tour="nav-professional"]', title: '전문성 향상',
+    text: '연수·워크숍과 개인 참여 교육을 기록해요.' },
+  { page: 'stats-report', target: '[data-tour="nav-stats"]', title: '통계·조회',
+    text: '월·연말 실적표와 협의회 기록을 봐요. 다른 메뉴에 적은 내용이 자동으로 모여요.' },
+  { page: 'settings', target: '[data-tour="nav-settings"]', title: '설정',
+    text: '학교 정보, 담임교사 명단, 화면 크기·디자인, 백업을 바꿔요. 이 안내는 설정 > 일반에서 다시 볼 수 있어요.' },
+  { page: 'home', target: '[data-tour="help-btn"]', title: '도우미',
+    text: '자세한 안내가 있는 화면에서는 여기에 도우미가 보여요. 누르면 그 화면에서 할 수 있는 일을 하나씩 알려 줘요.' },
+];
+
+// 화면별 자세한 안내: '도우미' 버튼이 지금 화면(page)의 단계만 골라 띄운다
+export const PAGE_TOUR_STEPS: TourStep[] = [
   { page: 'home', target: '.calendar-grid', title: '달력',
     text: '날짜를 누르면 오른쪽에 그날 할 일이 보여요. 상담·협의회·자원연계 기록 수와 학생 생일도 날짜마다 자동으로 표시돼요.' },
   { page: 'home', target: '.calendar-upload-btn', title: '학사일정 넣기',
@@ -15,8 +34,6 @@ export const TOUR_STEPS: TourStep[] = [
   { page: 'home', target: '.home-side', title: '오른쪽 창 옮기기',
     text: '창을 꾹 눌러서 끌면 순서가 바뀌어요. 달력과 창 사이 틈을 끌면 너비가 바뀌고, 틈을 두 번 누르면 원래대로 돌아와요.' },
 
-  { page: 'students-info', target: '[data-tour="nav-students"]', title: '학생관리',
-    text: '학생 명단과 세부정보, 상담일지, 가정방문 기록을 관리해요.' },
   { page: 'students-info', target: '[data-tour="student-import"]', title: '학생 명단 불러오기',
     text: '교육복지 신청서 엑셀을 고르면 학생 명단이 들어와요. 저장하기 전에 어떻게 읽었는지 먼저 보여줘요.' },
   { page: 'students-info', target: '[data-tour="student-add"]', title: '학생 한 명 추가',
@@ -28,8 +45,6 @@ export const TOUR_STEPS: TourStep[] = [
   { page: 'students-visit', target: '[data-tour="visit-add"]', title: '가정방문',
     text: '초기방문·재방문·장기결석 방문을 추가해요. 목록에서 기록을 누르면 내용을 고칠 수 있어요.' },
 
-  { page: 'program-manage', target: '[data-tour="nav-program"]', title: '사업관리',
-    text: '사업 총괄표와 프로그램별 상세 기록을 관리해요.' },
   { page: 'program-manage', target: '[data-tour="program-overview-stats"]', title: '사업 총괄표',
     text: '참여율과 구분별 현황을 자동으로 집계해요. 위쪽 필터로 보고 싶은 연도·기간만 볼 수 있어요.' },
   { page: 'program-manage', target: '[data-tour="program-overview-list"]', title: '프로그램 목록',
@@ -53,8 +68,12 @@ export const TOUR_STEPS: TourStep[] = [
     text: '회의록을 적고 저장해요. 목록에서 기록을 누르면 불러와서 고칠 수 있어요.' },
 
   { page: 'settings', target: '[data-tour="nav-settings"]', title: '설정',
-    text: '학교 정보, 담임교사 명단, 화면 크기·디자인, 백업은 설정에서 바꿔요. 이 안내는 설정 > 일반에서 언제든 다시 볼 수 있어요.' },
+    text: '학교 정보, 담임교사 명단, 화면 크기·디자인, 백업은 설정에서 바꿔요. 처음 안내는 설정 > 일반에서 다시 볼 수 있어요.' },
 ];
+
+// 같은 화면을 가리키는 메뉴 id (상위 메뉴를 눌러 열린 화면)
+const SAME_PAGE: Record<string, string> = { students: 'students-info', program: 'program-manage' };
+export const pageTour = (steps: TourStep[], page: string) => steps.filter(st => st.page === (SAME_PAGE[page] ?? page));
 
 // 교육청 계정 안내 (App이 orgType: 'office'면 이 목록으로 띄운다)
 export const OFFICE_TOUR_STEPS: TourStep[] = [

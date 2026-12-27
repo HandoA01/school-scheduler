@@ -1,12 +1,13 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { create } from 'zustand';
-import { TOUR_STEPS, type TourStep } from './tourSteps';
+import { BASIC_TOUR_STEPS, type TourStep } from './tourSteps';
 
-// 사용법 안내(말풍선 투어). 처음 설정이 끝나면, 또는 설정에서 "사용법 다시 보기"를 누르면 시작한다.
-interface TourState { index: number | null; dir: 1 | -1; start: () => void; stop: () => void; go: (i: number) => void }
+// 사용법 안내(말풍선 투어). 처음 설정이 끝나면, 또는 설정에서 "사용법 다시 보기"를 누르면 처음 안내로 시작한다.
+// 화면 위 '도우미'는 steps에 그 화면의 자세한 단계를 넘겨 시작한다.
+interface TourState { index: number | null; dir: 1 | -1; steps: TourStep[] | null; start: (steps?: TourStep[]) => void; stop: () => void; go: (i: number) => void }
 export const useTour = create<TourState>(set => ({
-  index: null, dir: 1,
-  start: () => set({ index: 0, dir: 1 }),
+  index: null, dir: 1, steps: null,
+  start: steps => set({ index: 0, dir: 1, steps: steps ?? null }),
   stop: () => set({ index: null }),
   go: i => set(s => ({ index: i, dir: i >= (s.index ?? 0) ? 1 : -1 })),
 }));
@@ -14,8 +15,9 @@ export const useTour = create<TourState>(set => ({
 const BUBBLE_W = 500; // 가장 긴 안내 문장(약 450px)이 한 줄에 들어가게
 const PAD = 6; // 비추는 칸이 대상보다 살짝 크게
 
-export const TourOverlay: React.FC<{ navigate: (page: string) => void; steps?: TourStep[] }> = ({ navigate, steps = TOUR_STEPS }) => {
-  const { index, dir, stop, go } = useTour();
+export const TourOverlay: React.FC<{ navigate: (page: string) => void; steps?: TourStep[] }> = ({ navigate, steps: basic = BASIC_TOUR_STEPS }) => {
+  const { index, dir, stop, go, steps: picked } = useTour();
+  const steps = picked ?? basic;
   const [rect, setRect] = useState<DOMRect | null>(null);
   const step = index == null ? null : steps[index];
 

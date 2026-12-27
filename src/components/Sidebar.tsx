@@ -4,6 +4,8 @@ import {
   Settings, Shield, LogOut, ChevronDown, ChevronRight, X
 } from 'lucide-react';
 import { auth } from '../firebase';
+import { useTheme } from '../store/themeStore';
+import HelpButton from './tour/HelpButton';
 
 interface SidebarProps {
   activePage: string;
@@ -132,6 +134,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   activePage, onNavigate, teacherName, schoolName, onLogout, isAdmin = false, office = false
 }) => {
   // 관리자가 아니면 어드민 메뉴는 아예 내보내지 않는다 (눌러도 빈 화면만 떴었음)
+  const theme = useTheme(s => s.theme);
   const visibleMenuItems = office ? officeMenuItems : menuItems.filter(item => item.id !== 'admin' || isAdmin);
   const getDefaultOpen = () => {
     for (const item of menuItems) {
@@ -179,6 +182,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <div className="sidebar-header">
         <h1 className="school-name">{schoolName || '학교명'}</h1>
         <p className="teacher-name">{teacherName ? `${teacherName}님의 작업` : '나의 작업'}</p>
+        {/* 컬러 디자인은 상단 헤더에 있다 */}
+        {theme !== 'bright' && <HelpButton page={activePage} office={office} style={{ marginTop: 'var(--sp-8)' }} />}
       </div>
 
       <nav className="sidebar-nav">
