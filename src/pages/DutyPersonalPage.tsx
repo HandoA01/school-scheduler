@@ -37,6 +37,32 @@ const TYPE_META: Record<string, { bg: string; fg: string }> = {
   '기타':        { bg: '#f0f0f0',                  fg: '#666'                    },
 };
 
+// ─── TimeInput ────────────────────────────────────────────────────────────────
+
+const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
+const MINS  = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
+
+const selS: React.CSSProperties = {
+  border: 'none', background: 'transparent', fontSize: 15, fontWeight: 700,
+  fontFamily: 'inherit', outline: 'none', cursor: 'pointer', color: 'var(--text)',
+  padding: '0 2px', appearance: 'none' as const,
+};
+
+const TimeInput: React.FC<{ value: string; onChange: (v: string) => void }> = ({ value, onChange }) => {
+  const [h, m] = value?.match(/^(\d{2}):(\d{2})$/) ? value.split(':') : ['09', '00'];
+  return (
+    <div style={{ display: 'inline-flex', alignItems: 'center', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, padding: '5px 10px', gap: 1 }}>
+      <select value={h} onChange={e => onChange(`${e.target.value}:${m}`)} style={selS}>
+        {HOURS.map(hh => <option key={hh} value={hh}>{hh}</option>)}
+      </select>
+      <span style={{ fontWeight: 800, color: 'var(--text-muted)', fontSize: 15, userSelect: 'none' as const }}>:</span>
+      <select value={m} onChange={e => onChange(`${h}:${e.target.value}`)} style={selS}>
+        {MINS.map(mm => <option key={mm} value={mm}>{mm}</option>)}
+      </select>
+    </div>
+  );
+};
+
 // ─── 계산 유틸 ────────────────────────────────────────────────────────────────
 
 function timeDiffHours(from: string, to: string): number {
@@ -83,11 +109,11 @@ const nowTime = () => {
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 };
 // 유형에 따라 기본 시각 반환: [timeFrom, timeTo]
-function defaultTimes(type: string): [string, string] {
+function defaultTimes(type: string, workStart: string, workEnd: string): [string, string] {
   const now = nowTime();
-  if (type === '조퇴') return [now, '18:00'];
-  if (type === '지각') return ['09:00', now];
-  return [now, now]; // 외출: 둘 다 직접 입력
+  if (type === '조퇴') return [now, workEnd];
+  if (type === '지각') return [workStart, now];
+  return [now, now];
 }
 const BLANK = { date: today(), type: '연차' as string, timeFrom: '', timeTo: '', days: '1', note: '' };
 
@@ -136,31 +162,46 @@ const DutyPersonalPage: React.FC = () => {
     [yearRecords, filterTypes]
   );
 
-  const quota     = settings.find(s => s.year === year)?.annualQuota ?? 15;
+  const curSetting = settings.find(s => s.year === year);
+  const quota     = curSetting?.annualQuota ?? 15;
+  const workStart = curSetting?.workStart ?? '09:00';
+  const workEnd   = curSetting?.workEnd   ?? '18:00';
   const usedDays  = calcUsedDays(yearRecords);
   const remaining = Math.max(0, quota - usedDays);
   const sickDays  = yearRecords.filter(r => r.type === '병가').reduce((s, r) => s + (r.days ?? 1), 0);
   const tripCount = yearRecords.filter(r => r.type === '출장').length;
 
-  const saveQuota = async (val: number) => {
+  const saveSetting = async (patch: Partial<Pick<DutySetting, 'annualQuota' | 'workStart' | 'workEnd'>>) => {
     const all = await readData<DutySetting>('dutySettings.json');
     const ex  = settings.find(s => s.year === year);
-    const next: DutySetting = { id: ex?.id ?? crypto.randomUUID(), userId: uid, year, annualQuota: val };
+    const next: DutySetting = {
+      id: ex?.id ?? crypto.randomUUID(), userId: uid, year,
+      annualQuota: quota, workStart, workEnd,
+      ...patch,
+    };
     await writeData('dutySettings.json', [...all.filter(s => !(s.userId === uid && s.year === year)), next]);
   };
 
   const handleQuotaChange = (val: number) => {
     setSettings(prev => {
       const ex = prev.find(s => s.year === year);
-      return [...prev.filter(s => s.year !== year), { id: ex?.id ?? crypto.randomUUID(), userId: uid, year, annualQuota: val }];
+      return [...prev.filter(s => s.year !== year), { ...(ex ?? { id: crypto.randomUUID(), userId: uid, year, workStart: '09:00', workEnd: '18:00' }), annualQuota: val }];
     });
     if (quotaTimer.current) clearTimeout(quotaTimer.current);
-    quotaTimer.current = setTimeout(() => saveQuota(val), 600);
+    quotaTimer.current = setTimeout(() => saveSetting({ annualQuota: val }), 600);
+  };
+
+  const handleWorkHoursChange = (field: 'workStart' | 'workEnd', val: string) => {
+    setSettings(prev => {
+      const ex = prev.find(s => s.year === year);
+      return [...prev.filter(s => s.year !== year), { ...(ex ?? { id: crypto.randomUUID(), userId: uid, year, annualQuota: quota }), [field]: val }];
+    });
+    if (quotaTimer.current) clearTimeout(quotaTimer.current);
+    quotaTimer.current = setTimeout(() => saveSetting({ [field]: val }), 600);
   };
 
   const openAdd  = () => {
-    const [tf, tt] = defaultTimes('연차');
-    setForm({ ...BLANK, timeFrom: tf, timeTo: tt });
+    setForm({ ...BLANK, timeFrom: nowTime(), timeTo: nowTime() });
     setEditingRecord(null);
     setShowModal(true);
   };
@@ -322,6 +363,15 @@ const DutyPersonalPage: React.FC = () => {
                     </div>
                   );
                 })()}
+
+                {/* 출근/퇴근 시간 설정 */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingTop: 4, borderTop: '1px solid var(--border)' }}>
+                  <span style={{ fontSize: 10, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>출근</span>
+                  <TimeInput value={workStart} onChange={v => handleWorkHoursChange('workStart', v)} />
+                  <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>~</span>
+                  <span style={{ fontSize: 10, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>퇴근</span>
+                  <TimeInput value={workEnd} onChange={v => handleWorkHoursChange('workEnd', v)} />
+                </div>
 
                 {/* 유형별 미니 현황 */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
@@ -488,7 +538,7 @@ const DutyPersonalPage: React.FC = () => {
                 <select value={form.type}
                   onChange={e => {
                     const t = e.target.value;
-                    const [tf, tt] = HOUR_TYPES.has(t) ? defaultTimes(t) : ['', ''];
+                    const [tf, tt] = HOUR_TYPES.has(t) ? defaultTimes(t, workStart, workEnd) : ['', ''];
                     setForm(p => ({ ...p, type: t, timeFrom: tf, timeTo: tt }));
                   }}
                   style={{ width: '100%', padding: '7px 10px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 12, fontFamily: 'inherit', background: 'var(--surface)', boxSizing: 'border-box' }}
@@ -499,29 +549,47 @@ const DutyPersonalPage: React.FC = () => {
             </div>
 
             {HOUR_TYPES.has(form.type) && (
-              <div>
-                <div style={{ fontSize: 11, fontWeight: 600, marginBottom: 6, color: 'var(--text-muted)' }}>
-                  {form.type === '조퇴' ? '조퇴 시각' : form.type === '지각' ? '도착 시각' : '외출 시각'}
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <input type="time" value={form.timeFrom}
-                    onChange={e => setForm(p => ({ ...p, timeFrom: e.target.value }))}
-                    style={{ padding: '7px 10px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 12, fontFamily: 'inherit' }}
-                  />
-                  <span style={{ color: 'var(--text-muted)', fontSize: 13 }}>~</span>
-                  <input type="time" value={form.timeTo}
-                    onChange={e => setForm(p => ({ ...p, timeTo: e.target.value }))}
-                    style={{ padding: '7px 10px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 12, fontFamily: 'inherit' }}
-                  />
-                  {form.timeFrom && form.timeTo && (
-                    <span style={{ fontSize: 11, color: 'var(--cat-counsel-fg)', fontWeight: 600 }}>
-                      {(() => {
-                        const h = timeDiffHours(form.timeFrom, form.timeTo);
-                        return h > 0 ? `${h === Math.floor(h) ? h : h.toFixed(1)}시간 (연차 ${fmtDays(h / 8)}일 차감)` : '';
-                      })()}
-                    </span>
-                  )}
-                </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                {/* 조퇴: 나간 시각만 / 지각: 도착 시각만 / 외출: 둘 다 */}
+                {form.type === '외출' ? (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <div>
+                      <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 4 }}>외출 시각</div>
+                      <TimeInput value={form.timeFrom} onChange={v => setForm(p => ({ ...p, timeFrom: v }))} />
+                    </div>
+                    <span style={{ color: 'var(--text-muted)', marginTop: 18 }}>~</span>
+                    <div>
+                      <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 4 }}>복귀 시각</div>
+                      <TimeInput value={form.timeTo} onChange={v => setForm(p => ({ ...p, timeTo: v }))} />
+                    </div>
+                  </div>
+                ) : form.type === '조퇴' ? (
+                  <div>
+                    <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 4 }}>조퇴 시각</div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <TimeInput value={form.timeFrom} onChange={v => setForm(p => ({ ...p, timeFrom: v, timeTo: workEnd }))} />
+                      <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>~ 퇴근 {workEnd}</span>
+                    </div>
+                  </div>
+                ) : (
+                  <div>
+                    <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 4 }}>도착 시각</div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>출근 {workStart} ~</span>
+                      <TimeInput value={form.timeTo} onChange={v => setForm(p => ({ ...p, timeFrom: workStart, timeTo: v }))} />
+                    </div>
+                  </div>
+                )}
+                {/* 계산된 시간 표시 */}
+                {form.timeFrom && form.timeTo && (() => {
+                  const h = timeDiffHours(form.timeFrom, form.timeTo);
+                  if (h <= 0) return null;
+                  return (
+                    <div style={{ fontSize: 11, color: 'var(--cat-counsel-fg)', fontWeight: 600 }}>
+                      {h === Math.floor(h) ? h : h.toFixed(1)}시간 → 연차 {fmtDays(h / 8)}일 차감
+                    </div>
+                  );
+                })()}
               </div>
             )}
 
