@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useCallback, useState } from 'react';
+import { sanitizeHtml } from '../../lib/sanitizeHtml';
 import {
   Bold, Italic, Underline, AlignLeft, AlignCenter, AlignRight,
   List, ListOrdered, Link2, ImageIcon, Table, Maximize2, Minimize2,
@@ -35,7 +36,7 @@ const RichTextEditor: React.FC<Props> = ({ value, onChange, placeholder = '내�
   // 외부 value 변경(예: 초기화) → 포커스 없을 때만 DOM에 반영
   useEffect(() => {
     if (!isFocusedRef.current && editorRef.current && value !== lastHtmlRef.current) {
-      editorRef.current.innerHTML = value;
+      editorRef.current.innerHTML = sanitizeHtml(value); // 불러온 내용에 섞인 코드가 실행되지 않게
       lastHtmlRef.current = value;
     }
   }, [value]);
@@ -43,7 +44,7 @@ const RichTextEditor: React.FC<Props> = ({ value, onChange, placeholder = '내�
   // 초기 렌더
   useEffect(() => {
     if (editorRef.current) {
-      editorRef.current.innerHTML = value;
+      editorRef.current.innerHTML = sanitizeHtml(value); // 불러온 내용에 섞인 코드가 실행되지 않게
       lastHtmlRef.current = value;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

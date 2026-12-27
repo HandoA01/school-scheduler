@@ -12,6 +12,7 @@
 
 로컬 파일 경로는 `electron/main.js`에 `os.homedir()/Documents/boksil-data`로 하드코딩돼 있습니다(예전 바탕화면 경로에 데이터가 있으면 최초 실행 시 자동 이동).
 렌더러에서는 반드시 `src/lib/storage.ts`의 `readData<T>(파일명)` / `writeData<T>(파일명, 배열)`로만 접근합니다 (Electron IPC 경유).
+파일 이름은 영문·숫자·`_`·`-`로 된 `이름.json`만 받습니다(`electron/main.js`의 `getFilePath`). 첨부파일 열기·읽기는 `attachments/` 안만 허용합니다.
 
 각 레코드는 `userId` 필드로 소유자(교사)를 구분합니다. 한 PC에 여러 교사 데이터가 공존할 수 있어, 읽을 때 보통 아래처럼 거릅니다.
 
