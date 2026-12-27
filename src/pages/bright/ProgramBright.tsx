@@ -13,7 +13,7 @@ import type { Cat } from '../../components/ui/StatTile';
 import ProgramManagePage from '../ProgramManagePage';
 import {
   StatTable, StatFilterRow, FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox, Section, Rows,
-  EmptyDetail, Pill, filterSelect, fmtDate, ymdOf, type Tint, useListKeys,
+  EmptyDetail, Pill, Bar, filterSelect, fmtDate, ymdOf, type Tint, useListKeys,
 } from './common';
 
 // 컬러 디자인 사업 총괄표 (#511): 왼쪽 프로그램 목록 + 오른쪽 고른 프로그램 요약(기간·강사·참여·예산·회기별 출석).
@@ -46,14 +46,7 @@ const avgRate = (p: ProgramRecord) => {
 const spentOf = (p: ProgramRecord) => Object.values(p.monthlyExpenses ?? {}).reduce((s, v) => s + num(v), 0);
 const execRate = (p: ProgramRecord) => { const b = num(p.budget); return b > 0 ? Math.round(spentOf(p) / b * 100) : null; };
 
-const Bar: React.FC<{ pct: number | null; tint: string }> = ({ pct, tint }) => pct === null ? <span style={{ color: 'var(--text-muted)' }}>-</span> : (
-  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-6)' }}>
-    <span style={{ width: 70, height: 6, borderRadius: 'var(--r-20)', background: 'var(--surface-2)', overflow: 'hidden', display: 'inline-block' }}>
-      <span style={{ display: 'block', height: '100%', width: `${Math.min(pct, 100)}%`, background: tint, borderRadius: 'var(--r-20)' }} />
-    </span>
-    <span style={{ fontSize: 'var(--fs-9)', minWidth: 30, textAlign: 'right' }}>{pct}%</span>
-  </span>
-);
+
 
 // 오른쪽 요약 상자 하나: 제목·건수·자세히(상세의 그 탭으로) + 내용 두어 줄. 고치기·추가는 상세에서만 한다
 const Summary: React.FC<{ title: string; icon: React.ReactNode; cat: Cat; count?: number; onMore: () => void; children: React.ReactNode }> = ({ title, icon, cat, count, onMore, children }) => (
