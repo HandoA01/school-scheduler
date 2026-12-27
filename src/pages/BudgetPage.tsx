@@ -67,7 +67,7 @@ const BudgetPage: React.FC = () => {
   const [openId, setOpenId] = useState<string | null>(null);
   const [pickedId, setPickedId] = useState<string | null>(null); // 지출 내역에 보일 프로그램 (없으면 전체)
   const [manageItems, setManageItems] = useState(false);
-  const [monthView, setMonthView] = useState<'heat' | 'bar'>('heat'); // A 색 농도 / B 막대그래프
+  const [monthView, setMonthView] = useState<'heat' | 'bar'>('heat'); // 표(칸 색 농도) / 그래프(막대)
   const [hoverMonth, setHoverMonth] = useState<string | null>(null);
   const [newItem, setNewItem] = useState('');
   const [confirm, setConfirm] = useState<{ message: string; run: () => void } | null>(null);
@@ -405,7 +405,7 @@ const BudgetPage: React.FC = () => {
 
         <SectionCard title="월별 집행" action={
           <span style={{ display: 'inline-flex', gap: 'var(--sp-4)' }}>
-            {([['heat', 'A 색 농도'], ['bar', 'B 막대그래프']] as const).map(([v, l]) => (
+            {([['heat', '표'], ['bar', '그래프']] as const).map(([v, l]) => (
               <ActionButton key={v} variant={monthView === v ? 'primary' : 'secondary'} onClick={() => setMonthView(v)}>{l}</ActionButton>
             ))}
           </span>
