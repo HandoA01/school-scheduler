@@ -12,7 +12,7 @@ import type { DutyRecord, DutySetting } from '../types';
 // ─── 상수 ─────────────────────────────────────────────────────────────────────
 
 const DUTY_TYPES = [
-  '연차', '반차(오전)', '반차(오후)',
+  '연차',
   '조퇴', '외출', '지각',
   '병가', '경조휴가', '공가', '학습휴가', '가족돌봄휴가',
   '출장', '기타',
@@ -23,6 +23,7 @@ const HAS_DAYS   = new Set(['병가', '경조휴가', '공가', '학습휴가', 
 
 const TYPE_META: Record<string, { bg: string; fg: string }> = {
   '연차':         { bg: 'var(--cat-counsel-bg)',   fg: 'var(--cat-counsel-fg)'   },
+  // 반차 항목은 기존 기록 표시용으로 유지
   '반차(오전)':   { bg: 'var(--cat-counsel-bg)',   fg: 'var(--cat-counsel-fg)'   },
   '반차(오후)':   { bg: 'var(--cat-counsel-bg)',   fg: 'var(--cat-counsel-fg)'   },
   '조퇴':        { bg: 'var(--cat-resource-bg)',   fg: 'var(--cat-resource-fg)'  },
@@ -83,6 +84,17 @@ function calcUsedDays(records: DutyRecord[]): number {
   return days + hours / 8;
 }
 
+// 근로기준법 연차 자동 계산: 1년 이상 15일, 3년 이상 2년마다 +1일, 최대 25일
+function calcAutoQuota(hireDate: string, prevServiceDays: number, year: number): number {
+  const hire = new Date(hireDate);
+  const ref  = new Date(`${year}-03-01`);
+  if (isNaN(hire.getTime()) || ref <= hire) return 15;
+  const totalDays = prevServiceDays + Math.floor((ref.getTime() - hire.getTime()) / 86400000);
+  const years = totalDays / 365.25;
+  if (years < 1) return Math.min(11, Math.floor(years * 12));
+  return Math.min(25, 15 + Math.max(0, Math.floor((years - 1) / 2)));
+}
+
 function fmtDays(n: number): string {
   return n === Math.floor(n) ? String(n) : n.toFixed(1);
 }
@@ -108,7 +120,6 @@ const nowTime = () => {
   const d = new Date();
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 };
-// 유형에 따라 기본 시각 반환: [timeFrom, timeTo]
 function defaultTimes(type: string, workStart: string, workEnd: string): [string, string] {
   const now = nowTime();
   if (type === '조퇴') return [now, workEnd];
@@ -116,6 +127,116 @@ function defaultTimes(type: string, workStart: string, workEnd: string): [string
   return [now, now];
 }
 const BLANK = { date: today(), type: '연차' as string, timeFrom: '', timeTo: '', days: '1', note: '' };
+
+// ─── 안내글 아코디언 ───────────────────────────────────────────────────────────
+
+const SPECIAL_VACATION_ROWS = [
+  { category: '경사',    details: ['결혼: 본인 5일, 자녀결혼 1일', '출산: 배우자출산 10일, 자녀입양 20일'] },
+  { category: '조사',    details: ['부모·배우자 사망 5일', '조부모·외조부모 사망 3일', '형제자매 사망 1일', '배우자의 부모 사망 5일', '자녀와 그 배우자 사망 3일', '(신설 25.08.13) 부모의 형제자매·형제자매 배우자 각 1일'] },
+  { category: '군입대',  details: ['자녀 입영일 1일'] },
+  { category: '부보휴가', details: ['신청 순서: 특별휴가 → 가족돌봄휴가(유급) → 부모휴가'] },
+  { category: '학습휴가', details: ['재량휴일 2일', '1일차: 학부모총회 참여', '2일차: 국립중앙박물관 관람'] },
+  { category: '포상휴가', details: ['교육감 표창: 특별휴가 1일'] },
+];
+
+const GUIDE_SECTIONS = [
+  {
+    title: '내 연차 일수가 자동 계산과 다를 수 있나요?',
+    render: () => (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+        {[
+          '근속년수가 1년 미만이거나, 3월 1일자 계약이 아닌 경우',
+          '채용전 근속연수가 있는 경우',
+          '전년도 질병휴직을 사용한 경우',
+          '전년도 육아휴직을 사용한 경우',
+        ].map((line, i) => (
+          <div key={i} style={{ display: 'flex', gap: 8, fontSize: 12, lineHeight: 1.6 }}>
+            <span style={{ color: 'var(--text-muted)', flexShrink: 0 }}>·</span>
+            <span>{line}</span>
+          </div>
+        ))}
+        <div style={{ marginTop: 8, padding: '8px 12px', background: 'var(--cat-homevisit-bg)', borderRadius: 6, fontSize: 11, color: 'var(--cat-homevisit-fg)', lineHeight: 1.6 }}>
+          위 경우 연가가 자동 계산과 다를 수 있으니 행정실에서 정확한 연가를 확인 후 직접 입력하세요.
+        </div>
+      </div>
+    ),
+  },
+  {
+    title: '경조사·특별휴가는 며칠이나 되나요? (25.08.13. 기준)',
+    render: () => (
+      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
+        <colgroup>
+          <col style={{ width: 72 }} />
+          <col />
+        </colgroup>
+        <tbody>
+          {SPECIAL_VACATION_ROWS.map(({ category, details }, i) => (
+            <tr key={i} style={{ borderBottom: '1px solid var(--border)' }}>
+              <td style={{ padding: '8px 12px 8px 0', verticalAlign: 'top', fontWeight: 600, color: 'var(--text)', whiteSpace: 'nowrap' }}>
+                {category}
+              </td>
+              <td style={{ padding: '8px 0', verticalAlign: 'top', color: 'var(--text)' }}>
+                {details.map((d, j) => (
+                  <div key={j} style={{ lineHeight: 1.7 }}>{d}</div>
+                ))}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    ),
+  },
+  {
+    title: '육아휴직 후 복직하면 연차가 달라지나요?',
+    render: () => (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+        {[
+          '육아휴직 기간은 근속연수에 포함되지만, 복직 연도의 연차는 실제 근무 비율로 감소할 수 있습니다.',
+          '정확한 연차 일수는 복직 후 행정실에 반드시 확인하세요.',
+          '자동 계산된 연차는 참고용이며, 직접 수정 가능합니다.',
+        ].map((line, i) => (
+          <div key={i} style={{ display: 'flex', gap: 8, fontSize: 12, lineHeight: 1.6 }}>
+            <span style={{ color: 'var(--text-muted)', flexShrink: 0 }}>·</span>
+            <span>{line}</span>
+          </div>
+        ))}
+      </div>
+    ),
+  },
+];
+
+const GuideAccordion: React.FC = () => {
+  const [openIdx, setOpenIdx] = useState<number | null>(null);
+
+  return (
+    <div style={{ border: '1px solid var(--border)', borderRadius: 10, overflow: 'hidden', background: 'var(--surface)' }}>
+      <div style={{ padding: '10px 16px', background: 'var(--surface-th)', borderBottom: '1px solid var(--border)' }}>
+        <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>자주 묻는 질문</span>
+      </div>
+      {GUIDE_SECTIONS.map((section, i) => (
+        <div key={i} style={{ borderBottom: i < GUIDE_SECTIONS.length - 1 ? '1px solid var(--border)' : 'none' }}>
+          <button
+            onClick={() => setOpenIdx(openIdx === i ? null : i)}
+            style={{
+              width: '100%', textAlign: 'left', padding: '10px 16px',
+              background: openIdx === i ? 'var(--accent-light)' : 'transparent',
+              border: 'none', cursor: 'pointer', fontFamily: 'inherit',
+              display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+            }}
+          >
+            <span style={{ fontSize: 12, fontWeight: 600, color: openIdx === i ? 'var(--primary)' : 'var(--text)' }}>{section.title}</span>
+            <span style={{ fontSize: 10, color: 'var(--text-muted)', marginLeft: 8 }}>{openIdx === i ? '▲' : '▼'}</span>
+          </button>
+          {openIdx === i && (
+            <div style={{ padding: '10px 16px 14px', background: 'var(--bg)' }}>
+              {section.render()}
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+};
 
 // ─── 메인 컴포넌트 ────────────────────────────────────────────────────────────
 
@@ -163,41 +284,44 @@ const DutyPersonalPage: React.FC = () => {
   );
 
   const curSetting = settings.find(s => s.year === year);
-  const quota     = curSetting?.annualQuota ?? 15;
-  const workStart = curSetting?.workStart ?? '09:00';
-  const workEnd   = curSetting?.workEnd   ?? '18:00';
+  const quota      = curSetting?.annualQuota ?? 15;
+  const workStart  = curSetting?.workStart ?? '09:00';
+  const workEnd    = curSetting?.workEnd   ?? '18:00';
+  const hireDate   = curSetting?.hireDate  ?? '';
+  const prevServiceDays  = curSetting?.prevServiceDays  ?? 0;
+  const childCount       = curSetting?.childCount       ?? 0;
+  const hasYoungChildren = curSetting?.hasYoungChildren ?? false;
+
+  const autoQuota = hireDate ? calcAutoQuota(hireDate, prevServiceDays, year) : null;
+
   const usedDays  = calcUsedDays(yearRecords);
   const remaining = Math.max(0, quota - usedDays);
   const sickDays  = yearRecords.filter(r => r.type === '병가').reduce((s, r) => s + (r.days ?? 1), 0);
+  const familyDays = yearRecords.filter(r => r.type === '가족돌봄휴가').reduce((s, r) => s + (r.days ?? 1), 0);
   const tripCount = yearRecords.filter(r => r.type === '출장').length;
 
-  const saveSetting = async (patch: Partial<Pick<DutySetting, 'annualQuota' | 'workStart' | 'workEnd'>>) => {
+  const saveSetting = async (patch: Partial<Omit<DutySetting, 'id' | 'userId' | 'year'>>) => {
     const all = await readData<DutySetting>('dutySettings.json');
     const ex  = settings.find(s => s.year === year);
     const next: DutySetting = {
       id: ex?.id ?? crypto.randomUUID(), userId: uid, year,
       annualQuota: quota, workStart, workEnd,
+      hireDate, prevServiceDays, childCount, hasYoungChildren,
       ...patch,
     };
     await writeData('dutySettings.json', [...all.filter(s => !(s.userId === uid && s.year === year)), next]);
   };
 
-  const handleQuotaChange = (val: number) => {
+  const patchSetting = (patch: Partial<Omit<DutySetting, 'id' | 'userId' | 'year'>>) => {
     setSettings(prev => {
       const ex = prev.find(s => s.year === year);
-      return [...prev.filter(s => s.year !== year), { ...(ex ?? { id: crypto.randomUUID(), userId: uid, year, workStart: '09:00', workEnd: '18:00' }), annualQuota: val }];
+      return [
+        ...prev.filter(s => s.year !== year),
+        { id: ex?.id ?? crypto.randomUUID(), userId: uid, year, annualQuota: quota, workStart, workEnd, hireDate, prevServiceDays, childCount, hasYoungChildren, ...patch },
+      ];
     });
     if (quotaTimer.current) clearTimeout(quotaTimer.current);
-    quotaTimer.current = setTimeout(() => saveSetting({ annualQuota: val }), 600);
-  };
-
-  const handleWorkHoursChange = (field: 'workStart' | 'workEnd', val: string) => {
-    setSettings(prev => {
-      const ex = prev.find(s => s.year === year);
-      return [...prev.filter(s => s.year !== year), { ...(ex ?? { id: crypto.randomUUID(), userId: uid, year, annualQuota: quota }), [field]: val }];
-    });
-    if (quotaTimer.current) clearTimeout(quotaTimer.current);
-    quotaTimer.current = setTimeout(() => saveSetting({ [field]: val }), 600);
+    quotaTimer.current = setTimeout(() => saveSetting(patch), 600);
   };
 
   const openAdd  = () => {
@@ -256,7 +380,7 @@ const DutyPersonalPage: React.FC = () => {
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
 
-        {/* ── 왼쪽: 현황 + 필터 ── */}
+        {/* ── 왼쪽: 연도 + 기본정보 + 현황 + 필터 ── */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
 
           {/* 연도 선택 */}
@@ -275,6 +399,85 @@ const DutyPersonalPage: React.FC = () => {
               </button>
             ))}
           </div>
+
+          {/* 기본정보 */}
+          <SectionCard title="기본정보">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+
+              {/* 첫 출근일 + 채용전 근속일수 */}
+              <div style={{ display: 'flex', gap: 10 }}>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 4 }}>첫 출근일</div>
+                  <input type="date" value={hireDate}
+                    onChange={e => {
+                      const val = e.target.value;
+                      const auto = val ? calcAutoQuota(val, prevServiceDays, year) : null;
+                      patchSetting({ hireDate: val, ...(auto !== null ? { annualQuota: auto } : {}) });
+                    }}
+                    style={{ width: '100%', padding: '6px 8px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 12, fontFamily: 'inherit', boxSizing: 'border-box' as const }}
+                  />
+                </div>
+                <div style={{ width: 100 }}>
+                  <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 4 }}>채용전 근속일수</div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                    <input type="number" min={0} key={`prev-${curSetting?.id ?? year}`} defaultValue={prevServiceDays}
+                      onChange={e => {
+                        const val = parseInt(e.target.value, 10);
+                        if (isNaN(val) || val < 0) return;
+                        const auto = hireDate ? calcAutoQuota(hireDate, val, year) : null;
+                        patchSetting({ prevServiceDays: val, ...(auto !== null ? { annualQuota: auto } : {}) });
+                      }}
+                      style={{ width: '100%', padding: '6px 8px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 12, fontFamily: 'inherit' }}
+                    />
+                    <span style={{ fontSize: 11, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>일</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* 자녀수 + 만4세미만 */}
+              <div style={{ display: 'flex', gap: 10, alignItems: 'flex-end' }}>
+                <div style={{ width: 80 }}>
+                  <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 4 }}>자녀수</div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                    <input type="number" min={0} key={`child-${curSetting?.id ?? year}`} defaultValue={childCount}
+                      onChange={e => {
+                        const val = parseInt(e.target.value, 10);
+                        if (isNaN(val) || val < 0) return;
+                        patchSetting({ childCount: val });
+                      }}
+                      style={{ width: '100%', padding: '6px 8px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 12, fontFamily: 'inherit' }}
+                    />
+                    <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>명</span>
+                  </div>
+                </div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 4 }}>만 4세 미만 자녀</div>
+                  <div style={{ display: 'flex', gap: 6 }}>
+                    {(['유', '무'] as const).map(v => {
+                      const active = v === '유' ? hasYoungChildren : !hasYoungChildren;
+                      return (
+                        <button key={v} onClick={() => patchSetting({ hasYoungChildren: v === '유' })}
+                          style={{
+                            padding: '5px 14px', borderRadius: 6, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit',
+                            border:     `1.5px solid ${active ? 'var(--primary)' : 'var(--border)'}`,
+                            background: active ? 'var(--accent-light)' : 'var(--surface)',
+                            color:      active ? 'var(--primary)' : 'var(--text-muted)',
+                            fontWeight: active ? 700 : 400,
+                          }}>{v}</button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              {/* 가족돌봄휴가 안내 뱃지 */}
+              {hasYoungChildren && (
+                <div style={{ padding: '6px 10px', background: 'var(--cat-program-bg)', borderRadius: 6, fontSize: 11, color: 'var(--cat-program-fg)' }}>
+                  만 4세 미만 자녀 있음 → 가족돌봄휴가 부모휴가(5일) + 자녀돌봄(3일) 추가 발생
+                </div>
+              )}
+            </div>
+          </SectionCard>
 
           {/* 연차 현황 */}
           <SectionCard title="연차 현황">
@@ -316,25 +519,31 @@ const DutyPersonalPage: React.FC = () => {
 
                 {/* 부여/사용/잔여 수치 */}
                 <div style={{ display: 'flex', gap: 8 }}>
-                  {/* 부여 — 직접 입력 */}
                   <div style={{ flex: 1, background: 'var(--primary)', borderRadius: 10, padding: '10px 12px', color: 'var(--on-primary)' }}>
                     <div style={{ fontSize: 9, opacity: 0.85, marginBottom: 2 }}>부여</div>
                     <div style={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
                       <input type="number" min={0} max={100} value={quota}
-                        onChange={e => handleQuotaChange(Number(e.target.value))}
+                        onChange={e => patchSetting({ annualQuota: Number(e.target.value) })}
                         style={{ width: 40, fontSize: 20, fontWeight: 800, letterSpacing: -1, background: 'transparent', border: 'none', color: 'var(--on-primary)', outline: 'none', fontFamily: 'inherit' }}
                       />
                       <span style={{ fontSize: 11, fontWeight: 600 }}>일</span>
                     </div>
+                    {autoQuota !== null && autoQuota !== quota && (
+                      <div style={{ fontSize: 9, opacity: 0.75, marginTop: 2 }}>
+                        자동계산 {autoQuota}일
+                        <button onClick={() => patchSetting({ annualQuota: autoQuota })}
+                          style={{ marginLeft: 4, fontSize: 9, background: 'rgba(255,255,255,0.25)', border: 'none', borderRadius: 3, padding: '1px 4px', cursor: 'pointer', color: 'var(--on-primary)', fontFamily: 'inherit' }}>
+                          적용
+                        </button>
+                      </div>
+                    )}
                   </div>
-                  {/* 사용 */}
                   <div style={{ flex: 1, background: 'var(--surface)', borderRadius: 10, padding: '10px 12px', border: '1px solid var(--border)' }}>
                     <div style={{ fontSize: 9, color: 'var(--text-muted)', marginBottom: 2 }}>사용</div>
                     <div style={{ fontSize: 20, fontWeight: 800, letterSpacing: -1 }}>
                       {fmtDays(usedDays)}<span style={{ fontSize: 11, fontWeight: 600, marginLeft: 1 }}>일</span>
                     </div>
                   </div>
-                  {/* 잔여 */}
                   <div style={{ flex: 1, borderRadius: 10, padding: '10px 12px', background: isLow ? 'var(--cat-homevisit-bg)' : 'var(--surface)', border: `1px solid ${isLow ? 'var(--cat-homevisit-fg)' : 'var(--border)'}` }}>
                     <div style={{ fontSize: 9, marginBottom: 2, color: isLow ? 'var(--cat-homevisit-fg)' : 'var(--text-muted)' }}>잔여</div>
                     <div style={{ fontSize: 20, fontWeight: 800, letterSpacing: -1, color: isLow ? 'var(--cat-homevisit-fg)' : 'var(--text)' }}>
@@ -367,10 +576,10 @@ const DutyPersonalPage: React.FC = () => {
                 {/* 출근/퇴근 시간 설정 */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingTop: 4, borderTop: '1px solid var(--border)' }}>
                   <span style={{ fontSize: 10, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>출근</span>
-                  <TimeInput value={workStart} onChange={v => handleWorkHoursChange('workStart', v)} />
+                  <TimeInput value={workStart} onChange={v => patchSetting({ workStart: v })} />
                   <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>~</span>
                   <span style={{ fontSize: 10, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>퇴근</span>
-                  <TimeInput value={workEnd} onChange={v => handleWorkHoursChange('workEnd', v)} />
+                  <TimeInput value={workEnd} onChange={v => patchSetting({ workEnd: v })} />
                 </div>
 
                 {/* 유형별 미니 현황 */}
@@ -378,7 +587,7 @@ const DutyPersonalPage: React.FC = () => {
                   {[
                     { label: '병가', used: sickDays, limit: 30, unit: '일' },
                     { label: '학습휴가', used: yearRecords.filter(r => r.type === '학습휴가').reduce((s, r) => s + (r.days ?? 1), 0), limit: 4, unit: '일' },
-                    { label: '가족돌봄', used: yearRecords.filter(r => r.type === '가족돌봄휴가').reduce((s, r) => s + (r.days ?? 1), 0), limit: 10, unit: '일' },
+                    { label: '가족돌봄', used: familyDays, limit: hasYoungChildren ? 10 : 10, unit: '일' },
                     { label: '출장', used: tripCount, limit: null, unit: '회' },
                   ].map(({ label, used, limit, unit }) => (
                     <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -481,7 +690,7 @@ const DutyPersonalPage: React.FC = () => {
                       >
                         {selectMode && (
                           <td style={tdS}>
-                            <input type="checkbox" checked={isSelected} onChange={() => toggleSelect(r.id)} />
+                            <input type="checkbox" checked={isSelected} onChange={() => toggleSelect(r.id)} onClick={e => e.stopPropagation()} />
                           </td>
                         )}
                         <td style={{ ...tdS, whiteSpace: 'nowrap' }}>{r.date}</td>
@@ -514,6 +723,9 @@ const DutyPersonalPage: React.FC = () => {
         </SectionCard>
       </div>
 
+      {/* ── 안내글 (전체 너비) ── */}
+      <GuideAccordion />
+
       {/* ── 추가/수정 모달 ── */}
       {showModal && (
         <Modal
@@ -530,7 +742,7 @@ const DutyPersonalPage: React.FC = () => {
                 <div style={{ fontSize: 11, fontWeight: 600, marginBottom: 4, color: 'var(--text-muted)' }}>날짜</div>
                 <input type="date" value={form.date}
                   onChange={e => setForm(p => ({ ...p, date: e.target.value }))}
-                  style={{ width: '100%', padding: '7px 10px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 12, fontFamily: 'inherit', boxSizing: 'border-box' }}
+                  style={{ width: '100%', padding: '7px 10px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 12, fontFamily: 'inherit', boxSizing: 'border-box' as const }}
                 />
               </div>
               <div style={{ flex: 1 }}>
@@ -541,7 +753,7 @@ const DutyPersonalPage: React.FC = () => {
                     const [tf, tt] = HOUR_TYPES.has(t) ? defaultTimes(t, workStart, workEnd) : ['', ''];
                     setForm(p => ({ ...p, type: t, timeFrom: tf, timeTo: tt }));
                   }}
-                  style={{ width: '100%', padding: '7px 10px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 12, fontFamily: 'inherit', background: 'var(--surface)', boxSizing: 'border-box' }}
+                  style={{ width: '100%', padding: '7px 10px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 12, fontFamily: 'inherit', background: 'var(--surface)', boxSizing: 'border-box' as const }}
                 >
                   {DUTY_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
                 </select>
@@ -550,7 +762,6 @@ const DutyPersonalPage: React.FC = () => {
 
             {HOUR_TYPES.has(form.type) && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                {/* 조퇴: 나간 시각만 / 지각: 도착 시각만 / 외출: 둘 다 */}
                 {form.type === '외출' ? (
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                     <div>
@@ -580,7 +791,6 @@ const DutyPersonalPage: React.FC = () => {
                     </div>
                   </div>
                 )}
-                {/* 계산된 시간 표시 */}
                 {form.timeFrom && form.timeTo && (() => {
                   const h = timeDiffHours(form.timeFrom, form.timeTo);
                   if (h <= 0) return null;
@@ -610,7 +820,7 @@ const DutyPersonalPage: React.FC = () => {
               <div style={{ fontSize: 11, fontWeight: 600, marginBottom: 4, color: 'var(--text-muted)' }}>내용 / 사유</div>
               <textarea value={form.note} rows={3} placeholder="내용이나 사유를 입력하세요"
                 onChange={e => setForm(p => ({ ...p, note: e.target.value }))}
-                style={{ width: '100%', padding: '8px 10px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 12, fontFamily: 'inherit', resize: 'vertical', boxSizing: 'border-box' }}
+                style={{ width: '100%', padding: '8px 10px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 12, fontFamily: 'inherit', resize: 'vertical', boxSizing: 'border-box' as const }}
               />
             </div>
 
