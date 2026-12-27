@@ -179,9 +179,9 @@ const BudgetPage: React.FC = () => {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-16)' }}>
         {/* 가정방문·상담 화면처럼 왼쪽 요약 타일, 오른쪽 검색·필터. 타일이 좁아 '원'은 이름에 붙인다 */}
         <StatFilterRow stats={<StatTable items={[
-          { label: '총예산(원)', value: won(totalBudget), tint: { cat: 'program' } },
-          { label: '집행액(원)', value: won(totalSpent), tint: { cat: 'resource' } },
-          { label: '잔액(원)', value: won(totalBudget - totalSpent), tint: { cat: 'counsel' } },
+          { label: '총예산', value: `${won(totalBudget)}원`, tint: { cat: 'program' } },
+          { label: '집행액', value: `${won(totalSpent)}원`, tint: { cat: 'resource' } },
+          { label: '잔액', value: `${won(totalBudget - totalSpent)}원`, tint: { cat: 'counsel' } },
           { label: '집행률', value: pctOf(totalSpent, totalBudget) === null ? '-' : `${pctOf(totalSpent, totalBudget)}%`, tint: { cat: 'caseconf' } },
         ]} />}>
           <FilterBar>
