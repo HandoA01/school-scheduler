@@ -66,6 +66,7 @@ const BudgetPage: React.FC = () => {
   const [openId, setOpenId] = useState<string | null>(null);
   const [pickedId, setPickedId] = useState<string | null>(null); // 지출 내역에 보일 프로그램 (없으면 전체)
   const [manageItems, setManageItems] = useState(false);
+  const [monthView, setMonthView] = useState<'plain' | 'heat' | 'bar'>('heat'); // ponytail: 비교용 임시 전환, 하나 고르면 나머지는 지운다
   const [newItem, setNewItem] = useState('');
   const [confirm, setConfirm] = useState<{ message: string; run: () => void } | null>(null);
   const [renaming, setRenaming] = useState<{ id: string; label: string } | null>(null);
@@ -167,6 +168,39 @@ const BudgetPage: React.FC = () => {
         <td style={sub()} />
       </tr>
     ))];
+  };
+
+  // A: 칸 배경을 금액에 비례해 구분 색으로 칠한다 (가장 큰 칸 = 45% 농도, 글씨가 묻히지 않게 상한)
+  const maxCell = Math.max(1, ...shown.flatMap(p => MONTHS.map(m => parseFloat(p.monthlyExpenses?.[m] || '') || 0)));
+  const heat = (catId: string, v: number) => `color-mix(in srgb, ${catChart(catId)} ${Math.round(8 + v / maxCell * 37)}%, transparent)`;
+  // B: 달마다 막대 하나, 안은 구분별로 쌓는다
+  const monthBars = () => {
+    const cats = CAT_ORDER.filter(c => shown.some(p => p.categoryId === c));
+    const maxMonth = Math.max(1, ...MONTHS.map(monthSum));
+    const man = (n: number) => n >= 10000 ? `${Math.round(n / 10000).toLocaleString()}만` : won(n);
+    return (
+      <div style={{ marginBottom: 'var(--sp-16)' }}>
+        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 'var(--sp-8)', height: 140, padding: '0 var(--sp-8)', borderBottom: '1px solid var(--border)' }}>
+          {MONTHS.map(m => (
+            <div key={m} style={{ flex: 1, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'center' }}>
+              <span style={{ fontSize: 'var(--fs-9)', color: 'var(--text-muted)', marginBottom: 'var(--sp-2)' }}>{monthSum(m) ? man(monthSum(m)) : ''}</span>
+              <div style={{ width: '60%', maxWidth: 36, height: `${monthSum(m) / maxMonth * 100}%`, display: 'flex', flexDirection: 'column-reverse', borderRadius: 'var(--r-3) var(--r-3) 0 0', overflow: 'hidden' }}>
+                {cats.map(c => {
+                  const v = shown.filter(p => p.categoryId === c).reduce((s, p) => s + (parseFloat(p.monthlyExpenses?.[m] || '') || 0), 0);
+                  return v ? <div key={c} title={`${catLabel(c)} ${won(v)}원`} style={{ height: `${v / monthSum(m) * 100}%`, background: catChart(c) }} /> : null;
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div style={{ display: 'flex', gap: 'var(--sp-8)', padding: '0 var(--sp-8)' }}>
+          {MONTHS.map(m => <span key={m} style={{ flex: 1, textAlign: 'center', fontSize: 'var(--fs-10)', color: 'var(--text-muted)', paddingTop: 'var(--sp-4)' }}>{m}월</span>)}
+        </div>
+        <div style={{ display: 'flex', gap: 'var(--sp-12)', justifyContent: 'flex-end', fontSize: 'var(--fs-10)', color: 'var(--text-muted)', marginTop: 'var(--sp-6)' }}>
+          {cats.map(c => <span key={c} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-4)' }}><span style={{ width: 8, height: 8, borderRadius: 'var(--r-2)', background: catChart(c) }} />{catLabel(c)}</span>)}
+        </div>
+      </div>
+    );
   };
 
   const removeItem = (id: string, label: string) => {
@@ -318,7 +352,14 @@ const BudgetPage: React.FC = () => {
           </SectionCard>
         </div>
 
-        <SectionCard title="월별 집행">
+        <SectionCard title="월별 집행" action={
+          <span style={{ display: 'inline-flex', gap: 'var(--sp-4)' }}>
+            {([['plain', '숫자만'], ['heat', 'A 색 농도'], ['bar', 'B 막대그래프']] as const).map(([v, l]) => (
+              <ActionButton key={v} variant={monthView === v ? 'primary' : 'secondary'} onClick={() => setMonthView(v)}>{l}</ActionButton>
+            ))}
+          </span>
+        }>
+          {monthView === 'bar' && monthBars()}
           {/* 칸 너비를 고정해 금액이 들어가도 칸이 늘어나지 않게 */}
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', minWidth: 760, borderCollapse: 'collapse', tableLayout: 'fixed' }}>
@@ -341,7 +382,7 @@ const BudgetPage: React.FC = () => {
                       <td style={td({ textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis' })} title={p.name}>{p.name}</td>
                       {MONTHS.map(m => {
                         const v = parseFloat(p.monthlyExpenses?.[m] || '') || 0;
-                        return <td key={m} style={td({ ...num, padding: 'var(--sp-8) var(--sp-2)', fontSize: 'var(--fs-10)', overflow: 'hidden', color: v ? undefined : 'var(--text-light)' })}>{v ? won(v) : '-'}</td>;
+                        return <td key={m} style={td({ ...num, padding: 'var(--sp-8) var(--sp-2)', fontSize: 'var(--fs-10)', overflow: 'hidden', color: v ? undefined : 'var(--text-light)', background: monthView === 'heat' && v ? heat(p.categoryId, v) : undefined })}>{v ? won(v) : '-'}</td>;
                       })}
                       <td style={td({ ...num, ...bold, fontSize: 'var(--fs-10)' })}>{won(spentOf(p))}</td>
                     </tr>
