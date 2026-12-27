@@ -205,48 +205,119 @@ const DutyPersonalPage: React.FC = () => {
 
           {/* 연차 현황 */}
           <SectionCard title="연차 현황">
-            <div style={{ display: 'flex', gap: 10, marginBottom: 12 }}>
+            <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
 
-              {/* 부여 연차 — 직접 입력 */}
-              <div style={{ flex: 1, background: 'var(--primary)', borderRadius: 12, padding: '14px 16px', color: 'var(--on-primary)' }}>
-                <div style={{ fontSize: 10, opacity: 0.85, marginBottom: 4 }}>부여 연차</div>
-                <div style={{ display: 'flex', alignItems: 'baseline', gap: 2 }}>
-                  <input
-                    type="number" min={0} max={100} value={quota}
-                    onChange={e => handleQuotaChange(Number(e.target.value))}
-                    style={{ width: 52, fontSize: 26, fontWeight: 800, letterSpacing: -1, background: 'transparent', border: 'none', color: 'var(--on-primary)', outline: 'none', fontFamily: 'inherit' }}
-                  />
-                  <span style={{ fontSize: 13, fontWeight: 600 }}>일</span>
+              {/* 도넛 차트 */}
+              {(() => {
+                const r = 40;
+                const circ = 2 * Math.PI * r;
+                const ratio = quota > 0 ? Math.min(usedDays / quota, 1) : 0;
+                const arcColor = ratio >= 0.85
+                  ? 'var(--cat-homevisit-fg)'
+                  : ratio >= 0.6
+                    ? 'var(--cat-resource-fg)'
+                    : 'var(--cat-program-fg)';
+                return (
+                  <svg width="110" height="110" viewBox="0 0 100 100" style={{ flexShrink: 0 }}>
+                    <circle cx="50" cy="50" r={r} fill="none" stroke="var(--border)" strokeWidth="13" />
+                    {quota > 0 && (
+                      <circle cx="50" cy="50" r={r} fill="none"
+                        stroke={arcColor} strokeWidth="13" strokeLinecap="round"
+                        strokeDasharray={circ}
+                        strokeDashoffset={circ * (1 - ratio)}
+                        transform="rotate(-90 50 50)"
+                        style={{ transition: 'stroke-dashoffset 0.4s ease' }}
+                      />
+                    )}
+                    <text x="50" y="46" textAnchor="middle" fontSize="18" fontWeight="800"
+                      fill={isLow ? 'var(--cat-homevisit-fg)' : 'var(--text)'}>
+                      {fmtDays(remaining)}
+                    </text>
+                    <text x="50" y="60" textAnchor="middle" fontSize="9" fill="var(--text-muted)">잔여 (일)</text>
+                  </svg>
+                );
+              })()}
+
+              {/* 오른쪽: 수치 + 프로그레스 바 + 미니 현황 */}
+              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 10 }}>
+
+                {/* 부여/사용/잔여 수치 */}
+                <div style={{ display: 'flex', gap: 8 }}>
+                  {/* 부여 — 직접 입력 */}
+                  <div style={{ flex: 1, background: 'var(--primary)', borderRadius: 10, padding: '10px 12px', color: 'var(--on-primary)' }}>
+                    <div style={{ fontSize: 9, opacity: 0.85, marginBottom: 2 }}>부여</div>
+                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
+                      <input type="number" min={0} max={100} value={quota}
+                        onChange={e => handleQuotaChange(Number(e.target.value))}
+                        style={{ width: 40, fontSize: 20, fontWeight: 800, letterSpacing: -1, background: 'transparent', border: 'none', color: 'var(--on-primary)', outline: 'none', fontFamily: 'inherit' }}
+                      />
+                      <span style={{ fontSize: 11, fontWeight: 600 }}>일</span>
+                    </div>
+                  </div>
+                  {/* 사용 */}
+                  <div style={{ flex: 1, background: 'var(--surface)', borderRadius: 10, padding: '10px 12px', border: '1px solid var(--border)' }}>
+                    <div style={{ fontSize: 9, color: 'var(--text-muted)', marginBottom: 2 }}>사용</div>
+                    <div style={{ fontSize: 20, fontWeight: 800, letterSpacing: -1 }}>
+                      {fmtDays(usedDays)}<span style={{ fontSize: 11, fontWeight: 600, marginLeft: 1 }}>일</span>
+                    </div>
+                  </div>
+                  {/* 잔여 */}
+                  <div style={{ flex: 1, borderRadius: 10, padding: '10px 12px', background: isLow ? 'var(--cat-homevisit-bg)' : 'var(--surface)', border: `1px solid ${isLow ? 'var(--cat-homevisit-fg)' : 'var(--border)'}` }}>
+                    <div style={{ fontSize: 9, marginBottom: 2, color: isLow ? 'var(--cat-homevisit-fg)' : 'var(--text-muted)' }}>잔여</div>
+                    <div style={{ fontSize: 20, fontWeight: 800, letterSpacing: -1, color: isLow ? 'var(--cat-homevisit-fg)' : 'var(--text)' }}>
+                      {fmtDays(remaining)}<span style={{ fontSize: 11, fontWeight: 600, marginLeft: 1 }}>일</span>
+                    </div>
+                  </div>
                 </div>
+
+                {/* 프로그레스 바 */}
+                {(() => {
+                  const pct = quota > 0 ? Math.min(usedDays / quota, 1) : 0;
+                  const barColor = pct >= 0.85
+                    ? 'var(--cat-homevisit-fg)'
+                    : pct >= 0.6
+                      ? 'var(--cat-resource-fg)'
+                      : 'var(--cat-program-fg)';
+                  return (
+                    <div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 9, color: 'var(--text-muted)', marginBottom: 4 }}>
+                        <span>연차 소진율</span>
+                        <span style={{ color: barColor, fontWeight: 700 }}>{Math.round(pct * 100)}%</span>
+                      </div>
+                      <div style={{ height: 8, background: 'var(--border)', borderRadius: 4, overflow: 'hidden' }}>
+                        <div style={{ height: '100%', width: `${pct * 100}%`, background: barColor, borderRadius: 4, transition: 'width 0.4s ease' }} />
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                {/* 유형별 미니 현황 */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+                  {[
+                    { label: '병가', used: sickDays, limit: 30, unit: '일' },
+                    { label: '학습휴가', used: yearRecords.filter(r => r.type === '학습휴가').reduce((s, r) => s + (r.days ?? 1), 0), limit: 4, unit: '일' },
+                    { label: '가족돌봄', used: yearRecords.filter(r => r.type === '가족돌봄휴가').reduce((s, r) => s + (r.days ?? 1), 0), limit: 10, unit: '일' },
+                    { label: '출장', used: tripCount, limit: null, unit: '회' },
+                  ].map(({ label, used, limit, unit }) => (
+                    <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <span style={{ fontSize: 9, color: 'var(--text-muted)', width: 46, flexShrink: 0 }}>{label}</span>
+                      {limit !== null ? (
+                        <>
+                          <div style={{ flex: 1, height: 5, background: 'var(--border)', borderRadius: 3, overflow: 'hidden' }}>
+                            <div style={{ height: '100%', width: `${Math.min(used / limit, 1) * 100}%`, background: 'var(--cat-counsel-fg)', borderRadius: 3, transition: 'width 0.4s ease' }} />
+                          </div>
+                          <span style={{ fontSize: 9, color: 'var(--text)', whiteSpace: 'nowrap', minWidth: 42, textAlign: 'right' }}>
+                            {used}<span style={{ color: 'var(--text-muted)' }}>/{limit}{unit}</span>
+                          </span>
+                        </>
+                      ) : (
+                        <span style={{ fontSize: 9, color: 'var(--text)', fontWeight: 700 }}>{used}{unit}</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+
               </div>
-
-              {/* 사용 연차 */}
-              <div style={{ flex: 1, background: 'var(--surface)', borderRadius: 12, padding: '14px 16px', border: '1px solid var(--border)' }}>
-                <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 4 }}>사용 연차</div>
-                <div style={{ fontSize: 26, fontWeight: 800, letterSpacing: -1 }}>
-                  {fmtDays(usedDays)}<span style={{ fontSize: 13, fontWeight: 600, marginLeft: 2 }}>일</span>
-                </div>
-              </div>
-
-              {/* 잔여 연차 */}
-              <div style={{
-                flex: 1, borderRadius: 12, padding: '14px 16px',
-                background: isLow ? 'var(--cat-homevisit-bg)' : 'var(--surface)',
-                border: `1px solid ${isLow ? 'var(--cat-homevisit-fg)' : 'var(--border)'}`,
-              }}>
-                <div style={{ fontSize: 10, marginBottom: 4, color: isLow ? 'var(--cat-homevisit-fg)' : 'var(--text-muted)' }}>
-                  잔여 연차
-                </div>
-                <div style={{ fontSize: 26, fontWeight: 800, letterSpacing: -1, color: isLow ? 'var(--cat-homevisit-fg)' : 'var(--text)' }}>
-                  {fmtDays(remaining)}<span style={{ fontSize: 13, fontWeight: 600, marginLeft: 2 }}>일</span>
-                </div>
-              </div>
-            </div>
-
-            {/* 기타 현황 요약 */}
-            <div style={{ display: 'flex', gap: 16, fontSize: 11, color: 'var(--text-muted)' }}>
-              <span>병가 <strong style={{ color: 'var(--text)' }}>{sickDays}일</strong></span>
-              <span>출장 <strong style={{ color: 'var(--text)' }}>{tripCount}회</strong></span>
             </div>
           </SectionCard>
 
