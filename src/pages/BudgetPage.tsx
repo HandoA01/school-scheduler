@@ -187,8 +187,8 @@ const BudgetPage: React.FC = () => {
     const man = (n: number) => n >= 10000 ? `${Math.round(n / 10000).toLocaleString()}만` : won(n);
     const used = (m: string) => shown.map(p => ({ p, v: parseFloat(p.monthlyExpenses?.[m] || '') || 0 })).filter(x => x.v);
     return (
-      <div style={{ marginBottom: 'var(--sp-16)' }}>
-        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 'var(--sp-8)', height: 140, padding: '0 var(--sp-8)', borderBottom: '1px solid var(--border)' }}>
+      <div style={{ paddingTop: 'var(--sp-8)' }}>
+        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 'var(--sp-8)', height: 220, padding: '0 var(--sp-8)', borderBottom: '1px solid var(--border)' }}>
           {MONTHS.map((m, mi) => (
             <div key={m} style={{ flex: 1, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'center', position: 'relative' }}
               onMouseEnter={() => setHoverMonth(m)} onMouseLeave={() => setHoverMonth(null)}>
@@ -410,8 +410,9 @@ const BudgetPage: React.FC = () => {
             ))}
           </span>
         }>
-          {monthView === 'bar' && monthBars()}
-          {/* 칸 너비를 고정해 금액이 들어가도 칸이 늘어나지 않게 */}
+          {/* 막대그래프 보기에서는 그래프만 (금액은 막대에 마우스를 올리면 보인다) */}
+          {monthView === 'bar' ? monthBars() : (
+          // 칸 너비를 고정해 금액이 들어가도 칸이 늘어나지 않게
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', minWidth: 760, borderCollapse: 'collapse', tableLayout: 'fixed' }}>
               <colgroup>
@@ -449,6 +450,7 @@ const BudgetPage: React.FC = () => {
               </tbody>
             </table>
           </div>
+          )}
         </SectionCard>
 
 
