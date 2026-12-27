@@ -5,6 +5,7 @@ import ActionButton from '../components/ui/ActionButton';
 import SectionCard from '../components/ui/SectionCard';
 import Modal from '../components/ui/Modal';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
+import TimeRangePicker from '../components/ui/TimeRangePicker';
 import { auth } from '../firebase';
 import { readData, writeData } from '../lib/storage';
 import type { DutyRecord, DutySetting } from '../types';
@@ -37,32 +38,6 @@ const TYPE_META: Record<string, { bg: string; fg: string }> = {
   '가족돌봄휴가': { bg: 'var(--cat-program-bg,  #D1FAE5)', fg: 'var(--cat-program-fg,   #059669)' },
   '출장':        { bg: 'var(--cat-council-bg,   #E0F2FE)', fg: 'var(--cat-council-fg,   #0369A1)' },
   '기타':        { bg: '#f0f0f0',                           fg: '#666'                             },
-};
-
-// ─── TimeInput ────────────────────────────────────────────────────────────────
-
-const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
-const MINS  = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
-
-const selS: React.CSSProperties = {
-  border: 'none', background: 'transparent', fontSize: 15, fontWeight: 700,
-  fontFamily: 'inherit', outline: 'none', cursor: 'pointer', color: 'var(--text)',
-  padding: '0 2px', appearance: 'none' as const,
-};
-
-const TimeInput: React.FC<{ value: string; onChange: (v: string) => void }> = ({ value, onChange }) => {
-  const [h, m] = value?.match(/^(\d{2}):(\d{2})$/) ? value.split(':') : ['09', '00'];
-  return (
-    <div style={{ display: 'inline-flex', alignItems: 'center', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, padding: '5px 10px', gap: 1 }}>
-      <select value={h} onChange={e => onChange(`${e.target.value}:${m}`)} style={selS}>
-        {HOURS.map(hh => <option key={hh} value={hh}>{hh}</option>)}
-      </select>
-      <span style={{ fontWeight: 800, color: 'var(--text-muted)', fontSize: 15, userSelect: 'none' as const }}>:</span>
-      <select value={m} onChange={e => onChange(`${h}:${e.target.value}`)} style={selS}>
-        {MINS.map(mm => <option key={mm} value={mm}>{mm}</option>)}
-      </select>
-    </div>
-  );
 };
 
 // ─── 계산 유틸 ────────────────────────────────────────────────────────────────
@@ -239,6 +214,47 @@ const GuideAccordion: React.FC = () => {
   );
 };
 
+// ─── 연도 그리드 피커 ─────────────────────────────────────────────────────────
+// 10년씩 보여주는 작은 팝오버. 기록·설정이 있는 해엔 아래에 점이 찍힌다.
+
+const YearGrid: React.FC<{ selected: number; hasData: Set<number>; onPick: (y: number) => void }> = ({ selected, hasData, onPick }) => {
+  const now = new Date().getFullYear();
+  const [base, setBase] = useState(selected - (selected % 10));
+  const years = Array.from({ length: 10 }, (_, i) => base + i);
+  return (
+    <div style={{ position: 'absolute', top: 'calc(100% + 4px)', left: 0, zIndex: 200,
+      background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12,
+      boxShadow: '0 6px 24px rgba(0,0,0,0.13)', padding: 12, width: 220, fontFamily: 'inherit' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+        <button onClick={() => setBase(b => b - 10)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 14, color: 'var(--text-muted)', padding: '2px 8px' }}>{'<'}</button>
+        <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text)' }}>{base} – {base + 9}</span>
+        <button onClick={() => setBase(b => b + 10)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 14, color: 'var(--text-muted)', padding: '2px 8px' }}>{'>'}</button>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 4 }}>
+        {years.map(y => {
+          const isSel = y === selected;
+          const isNow = y === now;
+          return (
+            <button key={y} onClick={() => onPick(y)} style={{
+              padding: '8px 0', borderRadius: 8, border: 'none', cursor: 'pointer',
+              fontSize: 11, fontWeight: isSel ? 700 : 400, fontFamily: 'inherit',
+              background: isSel ? 'var(--primary)' : isNow ? 'var(--accent-light)' : 'var(--gray-100)',
+              color: isSel ? 'var(--surface)' : isNow ? 'var(--primary)' : 'var(--gray-700)',
+              position: 'relative',
+            }}>
+              {y}
+              {hasData.has(y) && !isSel && (
+                <span style={{ position: 'absolute', bottom: 3, left: '50%', transform: 'translateX(-50%)',
+                  width: 4, height: 4, borderRadius: '50%', background: 'var(--primary)' }} />
+              )}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
 // ─── 메인 컴포넌트 ────────────────────────────────────────────────────────────
 
 const DutyPersonalPage: React.FC = () => {
@@ -255,6 +271,8 @@ const DutyPersonalPage: React.FC = () => {
   const [selectMode,    setSelectMode]    = useState(false);
   const [selectedIds,   setSelectedIds]   = useState<string[]>([]);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [openPicker,    setOpenPicker]    = useState<string | null>(null);
+  const yearPickerRef   = useRef<HTMLDivElement>(null);
   const quotaTimer    = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingPatch  = useRef<Partial<Omit<DutySetting, 'id' | 'userId' | 'year'>>>({});
 
@@ -274,6 +292,15 @@ const DutyPersonalPage: React.FC = () => {
   };
 
   useEffect(() => { loadData(); }, []);
+
+  useEffect(() => {
+    if (openPicker !== 'year') return;
+    const handler = (e: MouseEvent) => {
+      if (yearPickerRef.current && !yearPickerRef.current.contains(e.target as Node)) setOpenPicker(null);
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, [openPicker]);
 
   const yearRecords = useMemo(
     () => records.filter(r => new Date(r.date).getFullYear() === year),
@@ -378,14 +405,15 @@ const DutyPersonalPage: React.FC = () => {
 
   const thS: React.CSSProperties = { padding: '5px 4px', background: 'var(--surface-th)', border: '1px solid var(--border)', fontSize: 10, fontWeight: 500, color: 'var(--text-muted)', textAlign: 'center', whiteSpace: 'nowrap' };
   const tdS: React.CSSProperties = { padding: '6px 8px', border: '1px solid var(--border)', fontSize: 10, textAlign: 'center', verticalAlign: 'middle' };
+  const timeIS: React.CSSProperties = { border: '1px solid var(--border)', borderRadius: 7, fontSize: 12, fontFamily: 'inherit', background: 'var(--surface)' };
 
-  // 올해 + 기록·설정에 등장하는 해만 모은다. 과거 해는 '이전 연도'로 하나씩 늘려 본다.
-  const yearOptions = (() => {
-    const ys = new Set<number>([new Date().getFullYear(), year]);
+  // 기록·설정이 있는 해 — 그리드에서 점으로 표시
+  const yearDataSet = useMemo(() => {
+    const ys = new Set<number>();
     records.forEach(r => ys.add(new Date(r.date).getFullYear()));
     settings.forEach(s => ys.add(s.year));
-    return Array.from(ys).sort((a, b) => b - a);
-  })();
+    return ys;
+  }, [records, settings]);
   const isLow = remaining <= 3;
 
   // ─── 렌더 ──────────────────────────────────────────────────────────────────
@@ -399,25 +427,22 @@ const DutyPersonalPage: React.FC = () => {
         {/* ── 왼쪽: 연도 + 기본정보 + 현황 + 필터 ── */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
 
-          {/* 연도 선택 */}
+          {/* 연도 선택 — 연도 달력(10년 그리드) */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <LabelBox>연도</LabelBox>
-            <select value={year} onChange={e => setYear(Number(e.target.value))} style={{
-              padding: '4px 10px', borderRadius: 6, fontSize: 12, cursor: 'pointer',
-              fontFamily: 'inherit', fontWeight: 700,
-              border: '1.5px solid var(--primary)',
-              background: 'var(--accent-light)', color: 'var(--primary)',
-            }}>
-              {yearOptions.map(y => <option key={y} value={y}>{y}년</option>)}
-            </select>
-            <button onClick={() => setYear(Math.min(...yearOptions) - 1)} title="이전 연도 보기" style={{
-              padding: '4px 10px', borderRadius: 6, fontSize: 11, cursor: 'pointer',
-              fontFamily: 'inherit',
-              border: '1px solid var(--border)',
-              background: 'var(--surface)', color: 'var(--text-muted)',
-            }}>
-              ← 이전 연도
-            </button>
+            <div ref={yearPickerRef} style={{ position: 'relative' }}>
+              <button onClick={() => setOpenPicker(openPicker === 'year' ? null : 'year')} style={{
+                padding: '5px 12px', borderRadius: 6, fontSize: 12, cursor: 'pointer',
+                fontFamily: 'inherit', fontWeight: 700,
+                border: '1.5px solid var(--primary)',
+                background: openPicker === 'year' ? 'var(--primary)' : 'var(--accent-light)',
+                color: openPicker === 'year' ? 'var(--surface)' : 'var(--primary)',
+              }}>{year}년 ▾</button>
+              {openPicker === 'year' && (
+                <YearGrid selected={year} hasData={yearDataSet}
+                  onPick={y => { setYear(y); setOpenPicker(null); }} />
+              )}
+            </div>
           </div>
 
           {/* 기본정보 */}
@@ -596,10 +621,12 @@ const DutyPersonalPage: React.FC = () => {
                 {/* 출근/퇴근 시간 설정 */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingTop: 4, borderTop: '1px solid var(--border)' }}>
                   <span style={{ fontSize: 10, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>출근</span>
-                  <TimeInput value={workStart} onChange={v => patchSetting({ workStart: v })} />
+                  <TimeRangePicker value={workStart} onChange={v => patchSetting({ workStart: v })}
+                    open={openPicker === 'workStart'} onOpen={() => setOpenPicker(openPicker === 'workStart' ? null : 'workStart')} onClose={() => setOpenPicker(null)} iS={timeIS} />
                   <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>~</span>
                   <span style={{ fontSize: 10, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>퇴근</span>
-                  <TimeInput value={workEnd} onChange={v => patchSetting({ workEnd: v })} />
+                  <TimeRangePicker value={workEnd} onChange={v => patchSetting({ workEnd: v })}
+                    open={openPicker === 'workEnd'} onOpen={() => setOpenPicker(openPicker === 'workEnd' ? null : 'workEnd')} onClose={() => setOpenPicker(null)} iS={timeIS} />
                 </div>
 
                 {/* 유형별 미니 현황 */}
@@ -791,19 +818,22 @@ const DutyPersonalPage: React.FC = () => {
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                     <div>
                       <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 4 }}>외출 시각</div>
-                      <TimeInput value={form.timeFrom} onChange={v => setForm(p => ({ ...p, timeFrom: v }))} />
+                      <TimeRangePicker value={form.timeFrom} onChange={v => setForm(p => ({ ...p, timeFrom: v }))}
+                        open={openPicker === 'out-from'} onOpen={() => setOpenPicker(openPicker === 'out-from' ? null : 'out-from')} onClose={() => setOpenPicker(null)} iS={timeIS} />
                     </div>
                     <span style={{ color: 'var(--text-muted)', marginTop: 18 }}>~</span>
                     <div>
                       <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 4 }}>복귀 시각</div>
-                      <TimeInput value={form.timeTo} onChange={v => setForm(p => ({ ...p, timeTo: v }))} />
+                      <TimeRangePicker value={form.timeTo} onChange={v => setForm(p => ({ ...p, timeTo: v }))}
+                        open={openPicker === 'out-to'} onOpen={() => setOpenPicker(openPicker === 'out-to' ? null : 'out-to')} onClose={() => setOpenPicker(null)} iS={timeIS} />
                     </div>
                   </div>
                 ) : form.type === '조퇴' ? (
                   <div>
                     <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 4 }}>조퇴 시각</div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <TimeInput value={form.timeFrom} onChange={v => setForm(p => ({ ...p, timeFrom: v, timeTo: workEnd }))} />
+                      <TimeRangePicker value={form.timeFrom} onChange={v => setForm(p => ({ ...p, timeFrom: v, timeTo: workEnd }))}
+                        open={openPicker === 'early'} onOpen={() => setOpenPicker(openPicker === 'early' ? null : 'early')} onClose={() => setOpenPicker(null)} iS={timeIS} />
                       <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>~ 퇴근 {workEnd}</span>
                     </div>
                   </div>
@@ -812,7 +842,8 @@ const DutyPersonalPage: React.FC = () => {
                     <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 4 }}>도착 시각</div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>출근 {workStart} ~</span>
-                      <TimeInput value={form.timeTo} onChange={v => setForm(p => ({ ...p, timeFrom: workStart, timeTo: v }))} />
+                      <TimeRangePicker value={form.timeTo} onChange={v => setForm(p => ({ ...p, timeFrom: workStart, timeTo: v }))}
+                        open={openPicker === 'late'} onOpen={() => setOpenPicker(openPicker === 'late' ? null : 'late')} onClose={() => setOpenPicker(null)} iS={timeIS} />
                     </div>
                   </div>
                 )}
