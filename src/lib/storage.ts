@@ -19,6 +19,7 @@ declare global {
       openFolder:     (folderPath: string) => Promise<void>;
       fetchText:      (url: string) => Promise<{ url: string; text: string }>;
       openExternal:   (url: string) => Promise<void>;
+      pathOf?:        (file: File) => string;
     };
   }
 }
@@ -37,6 +38,11 @@ export async function writeData<T>(filename: string, data: T[]): Promise<void> {
     return;
   }
   await window.electron.writeData(filename, data);
+}
+
+// 고른 파일의 컴퓨터 경로 (Electron 32부터 File.path가 없어져 preload의 webUtils로 얻는다)
+export function filePathOf(file: File): string {
+  return window.electron?.pathOf?.(file) ?? (file as File & { path?: string }).path ?? '';
 }
 
 export async function saveAttachment(sourcePath: string): Promise<{ name: string; storedPath: string } | null> {

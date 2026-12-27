@@ -2,7 +2,7 @@ const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
 const path = require('path');
 const fs   = require('fs');
 const os   = require('os');
-const { restoreDir } = require('./restore');
+const { restoreDir, copyDir } = require('./restore');
 
 const isDev = !app.isPackaged;
 
@@ -160,7 +160,7 @@ function registerIPC() {
     try {
       const stamp = new Date().toISOString().slice(0, 10);
       const target = path.join(destDir, `boksil-data-백업-${stamp}`);
-      fs.cpSync(dataDir, target, { recursive: true });
+      copyDir(dataDir, target);
       return { success: true, path: target };
     } catch (err) {
       return { success: false, error: String(err) };
@@ -292,9 +292,10 @@ function createWindow() {
 
   // 앱 창은 복실이 화면만 띄운다. 링크를 눌러도 다른 사이트로 넘어가지 않고(넘어간 사이트가 자료 파일 통로를 쓰지 못하게) 새 창도 열지 않는다.
   // http(s) 링크는 기본 브라우저로 연다 (OWASP A05)
-  const appOrigin = isDev ? 'http://localhost:5174' : 'file://';
+  // 배포판은 dist/index.html 하나만 (file:// 전체를 허용하면 창에 끌어다 놓은 파일로 넘어간다)
+  const appUrl = isDev ? 'http://localhost:5174/' : require('url').pathToFileURL(path.join(__dirname, '../dist/index.html')).href;
   win.webContents.on('will-navigate', (event, url) => {
-    if (!url.startsWith(appOrigin)) event.preventDefault();
+    if (url.split('#')[0] !== appUrl) event.preventDefault();
   });
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:\/\//i.test(url)) shell.openExternal(url);

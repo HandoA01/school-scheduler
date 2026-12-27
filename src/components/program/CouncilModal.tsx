@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import Select from '../ui/Select';
 import { FileText, Upload } from 'lucide-react';
-import { saveAttachment, openAttachment, readData } from '../../lib/storage';
+import { saveAttachment, openAttachment, readData, filePathOf } from '../../lib/storage';
 import { printSection } from '../../lib/print';
 import { auth } from '../../firebase';
 import CalendarPicker from '../ui/CalendarPicker';
@@ -83,7 +83,7 @@ const CouncilModal: React.FC<Props> = ({ record, isNew, hideCategoryPicker, onSa
     if (!fileList) return;
     const added: ProgramFile[] = [];
     for (const f of Array.from(fileList)) {
-      const p = (f as any).path;
+      const p = filePathOf(f);
       if (!p) continue;
       const saved = await saveAttachment(p);
       if (saved) added.push({ id: `file-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, name: saved.name, storedPath: saved.storedPath });

@@ -4,7 +4,7 @@ import {
   Bold, Italic, Underline, AlignLeft, AlignCenter, AlignRight,
   List, ListOrdered, Link2, ImageIcon, Table, Maximize2, Minimize2,
 } from 'lucide-react';
-import { saveAttachment } from '../../lib/storage';
+import { saveAttachment, filePathOf } from '../../lib/storage';
 
 const FONTS = ['맑은 고딕', '굴림', '돋움'];
 const SIZES = [
@@ -86,7 +86,7 @@ const RichTextEditor: React.FC<Props> = ({ value, onChange, placeholder = '내�
     input.onchange = async () => {
       const file = input.files?.[0];
       if (!file) return;
-      const path = (file as any).path;
+      const path = filePathOf(file);
       if (!path) return;
       const saved = await saveAttachment(path);
       if (!saved) return;

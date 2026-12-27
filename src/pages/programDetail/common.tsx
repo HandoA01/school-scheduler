@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { FileText } from 'lucide-react';
-import { openAttachment } from '../../lib/storage';
+import { openAttachment, filePathOf } from '../../lib/storage';
 import type { ProgramFile } from '../../constants/program';
 import RemoveButton from '../../components/ui/RemoveButton';
 import { thStyle, tdStyle } from '../../components/ui/Table';
@@ -52,7 +52,7 @@ export const FileUploadField: React.FC<{
   const handleFiles = (fileList: FileList | null) => {
     if (!fileList) return;
     Array.from(fileList).forEach(f => {
-      const p = (f as any).path;
+      const p = filePathOf(f);
       if (p) onAdd({ name: f.name, path: p });
     });
   };

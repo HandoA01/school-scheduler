@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import TitleMark from '../components/ui/TitleMark';
-import { readData, writeData, saveAttachment, openAttachment } from '../lib/storage';
+import { readData, writeData, saveAttachment, openAttachment, filePathOf } from '../lib/storage';
 import { auth } from '../firebase';
 import type { Student, DateRange } from '../types';
 import RangePicker from '../components/ui/RangePicker';
@@ -180,7 +180,7 @@ const CouncilPage: React.FC = () => {
     if (!fileList) return;
     const added: ProgramFile[] = [];
     for (const f of Array.from(fileList)) {
-      const p = (f as any).path;
+      const p = filePathOf(f);
       if (!p) continue;
       const saved = await saveAttachment(p);
       if (saved) added.push({ id: `file-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, name: saved.name, storedPath: saved.storedPath });
