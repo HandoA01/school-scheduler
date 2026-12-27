@@ -379,7 +379,13 @@ const DutyPersonalPage: React.FC = () => {
   const thS: React.CSSProperties = { padding: '5px 4px', background: 'var(--surface-th)', border: '1px solid var(--border)', fontSize: 10, fontWeight: 500, color: 'var(--text-muted)', textAlign: 'center', whiteSpace: 'nowrap' };
   const tdS: React.CSSProperties = { padding: '6px 8px', border: '1px solid var(--border)', fontSize: 10, textAlign: 'center', verticalAlign: 'middle' };
 
-  const yearOptions = Array.from({ length: 5 }, (_, i) => new Date().getFullYear() - i);
+  // 올해 + 기록·설정에 등장하는 해만 모은다. 과거 해는 '이전 연도'로 하나씩 늘려 본다.
+  const yearOptions = (() => {
+    const ys = new Set<number>([new Date().getFullYear(), year]);
+    records.forEach(r => ys.add(new Date(r.date).getFullYear()));
+    settings.forEach(s => ys.add(s.year));
+    return Array.from(ys).sort((a, b) => b - a);
+  })();
   const isLow = remaining <= 3;
 
   // ─── 렌더 ──────────────────────────────────────────────────────────────────
@@ -396,18 +402,22 @@ const DutyPersonalPage: React.FC = () => {
           {/* 연도 선택 */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <LabelBox>연도</LabelBox>
-            {yearOptions.map(y => (
-              <button key={y} onClick={() => setYear(y)} style={{
-                padding: '4px 10px', borderRadius: 6, fontSize: 11, cursor: 'pointer',
-                fontFamily: 'inherit',
-                border:      `1.5px solid ${y === year ? 'var(--primary)' : 'rgba(17,17,17,0.14)'}`,
-                background:  y === year ? 'var(--accent-light)' : 'var(--surface)',
-                color:       y === year ? 'var(--primary)' : 'var(--text)',
-                fontWeight:  y === year ? 700 : 400,
-              }}>
-                {y}
-              </button>
-            ))}
+            <select value={year} onChange={e => setYear(Number(e.target.value))} style={{
+              padding: '4px 10px', borderRadius: 6, fontSize: 12, cursor: 'pointer',
+              fontFamily: 'inherit', fontWeight: 700,
+              border: '1.5px solid var(--primary)',
+              background: 'var(--accent-light)', color: 'var(--primary)',
+            }}>
+              {yearOptions.map(y => <option key={y} value={y}>{y}년</option>)}
+            </select>
+            <button onClick={() => setYear(Math.min(...yearOptions) - 1)} title="이전 연도 보기" style={{
+              padding: '4px 10px', borderRadius: 6, fontSize: 11, cursor: 'pointer',
+              fontFamily: 'inherit',
+              border: '1px solid var(--border)',
+              background: 'var(--surface)', color: 'var(--text-muted)',
+            }}>
+              ← 이전 연도
+            </button>
           </div>
 
           {/* 기본정보 */}
@@ -670,7 +680,7 @@ const DutyPersonalPage: React.FC = () => {
                 </ActionButton>
               </div>
             ) : (
-              <div style={{ display: 'flex', gap: 6 }}>
+              <div style={{ display: 'flex', gap: 6 }} data-tour="duty-add">
                 <ActionButton variant="primary" onClick={openAdd}>추가</ActionButton>
                 <ActionButton variant="secondary" onClick={() => setSelectMode(true)}>삭제</ActionButton>
               </div>
