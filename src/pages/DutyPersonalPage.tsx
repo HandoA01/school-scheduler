@@ -254,7 +254,10 @@ const DutyPersonalPage: React.FC = () => {
           <SectionCard title="유형 필터">
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
               <button
-                onClick={() => setFilterTypes(Object.fromEntries(DUTY_TYPES.map(t => [t, true])))}
+                onClick={() => {
+                  const allOn = DUTY_TYPES.every(t => filterTypes[t] !== false);
+                  setFilterTypes(Object.fromEntries(DUTY_TYPES.map(t => [t, allOn ? false : true])));
+                }}
                 style={{ padding: '4px 10px', borderRadius: 6, fontSize: 11, cursor: 'pointer', fontFamily: 'inherit', border: '1.5px solid var(--primary)', background: 'var(--accent-light)', color: 'var(--primary)' }}
               >
                 전체
