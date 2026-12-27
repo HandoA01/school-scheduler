@@ -47,8 +47,8 @@ const ItemPicker: React.FC<{ value: string; items: BudgetItem[]; onChange: (id: 
   if (typing !== null) return (
     <input autoFocus value={typing} onChange={e => setTyping(e.target.value)} placeholder="새 항목 이름 + Enter"
       onKeyDown={e => { if (e.key === 'Enter') commit(); if (e.key === 'Escape') { done.current = true; setTyping(null); } }} onBlur={commit}
-      // 칸 안에 작은 연파랑 상자로: 빈 흰 칸 대신 '지금 이름을 적는 중'으로 보이게
-      style={{ ...cellInput, width: 'calc(100% - 8px)', margin: 4, padding: '6px 8px', textAlign: 'left', fontWeight: 600, color: 'var(--primary)', background: 'var(--primary-tint)', border: '1px solid var(--primary)', borderRadius: 'var(--r-6)' }} />
+      // 칸 안에 파란 테두리 상자로: 칸 전체가 하얘지지 않고 '지금 이름을 적는 중'으로 보이게
+      style={{ ...cellInput, width: 'calc(100% - 8px)', margin: 4, padding: '6px 8px', textAlign: 'left', background: 'var(--surface)', border: '1px solid var(--primary)', borderRadius: 'var(--r-6)' }} />
   );
   const options = [{ value: '', label: UNCATEGORIZED_LABEL }, ...items.map(i => ({ value: i.id, label: i.label })), { value: NEW, label: '+ 새 항목' }];
   // 지워진 항목을 가리키면 미분류로 보인다
@@ -108,7 +108,7 @@ const BudgetTab: React.FC<Props> = ({ draft, setExp, setExpenses, items, addItem
       </div>
 
       {!listMode && [{ label: '1학기', months: S1 }, { label: '2학기', months: S2 }].map(({ label, months }) => (
-        <table key={label} style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 6 }}>
+        <table key={label} style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 6, tableLayout: 'fixed' }}>
           <tbody>
             <tr>
               <td style={{ ...thLight, width: 60 }}>{label}</td>
@@ -119,7 +119,7 @@ const BudgetTab: React.FC<Props> = ({ draft, setExp, setExpenses, items, addItem
               {months.map(m => (
                 <td key={m} style={{ ...tdLight, background: m === curMonth ? 'var(--primary-tint)' : 'var(--surface)' }}>
                   {rowsMode
-                    ? <div style={monthCell}>{won(Number(draft.monthlyExpenses[m]) || 0) || '-'}</div>
+                    ? <div style={monthCell}>{won(Number(draft.monthlyExpenses[m]) || 0) || <span style={{ color: 'var(--text-light)', fontWeight: 400 }}>0</span>}</div>
                     : <input value={draft.monthlyExpenses[m] ? Number(draft.monthlyExpenses[m]).toLocaleString() : ''} onChange={e => setExp(m, e.target.value.replace(/[^0-9]/g, ''))}
                         style={{ ...monthCell, width: '100%', border: 'none', background: 'transparent', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} placeholder="0" />}
                 </td>
