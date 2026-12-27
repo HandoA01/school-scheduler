@@ -19,7 +19,7 @@ import { ItemPicker } from './programDetail/BudgetTab';
 import ProgramManagePage from './ProgramManagePage';
 
 // 예산관리: 모든 프로그램의 예산·지출을 한 화면에서 보고 고친다. 지출 추가는 프로그램 상세에서만 한다(어느 프로그램인지 헷갈리지 않게).
-// 고친 것은 [저장]을 눌러야 파일에 들어간다. 프로그램 줄을 누르면 아래 지출 내역이 그 프로그램 것만 보이고,
+// 고친 것은 [저장]을 눌러야 파일에 들어간다. 프로그램 줄을 누르면 바로 아래에 그 프로그램의 지출 줄이 펼쳐지고,
 // '열기'를 누르면 이 자리에서 상세(지출 내역)를 열고 닫으면 돌아온다.
 const MONTHS = [...S1, ...S2];
 const CAT_ORDER = CATEGORIES.map(c => c.id);
@@ -120,10 +120,34 @@ const BudgetPage: React.FC = () => {
   const monthSum = (m: string) => shown.reduce((s, p) => s + (parseFloat(p.monthlyExpenses?.[m] || '') || 0), 0);
   const itemRows = itemTotals(shown, items.items);
   const rowsTotal = itemRows.reduce((s, r) => s + r.amount, 0);
-  const picked = shown.find(p => p.id === pickedId);
-  const expenseRows = (picked ? [picked] : shown).filter(usesExpenseRows)
-    .flatMap(p => (p.expenses ?? []).map(r => ({ ...r, prog: p })))
-    .sort((a, b) => a.date.localeCompare(b.date));
+  // 프로그램 줄을 누르면 바로 아래 펼치는 지출 줄. 칸은 위 표에 맞춘다: 프로그램 칸=내용, 예산 칸=항목, 집행액 칸=금액, 집행률 칸=날짜
+  // (컴포넌트로 만들면 칠 때마다 입력칸이 새로 그려져 커서가 빠져서 함수로 그린다)
+  const sortedRows = (p: ProgramRecord) => [...(p.expenses ?? [])].sort((a, b) => a.date.localeCompare(b.date));
+  const subCount = (p: ProgramRecord) => 1 + Math.max(1, usesExpenseRows(p) ? sortedRows(p).length : 1);
+  const sub = (extra?: React.CSSProperties) => td({ background: 'var(--surface-2)', fontSize: 'var(--fs-10)', ...extra });
+  const expenseSubRows = (p: ProgramRecord) => {
+    const rows = sortedRows(p);
+    const head = (
+      <tr key="head">
+        {['└ 내용', '항목', '금액(원)', '', '날짜', ''].map((h, i) => <td key={i} style={sub({ color: 'var(--text-muted)', fontWeight: 600, textAlign: i === 0 ? 'left' : 'center', padding: 'var(--sp-4) var(--sp-6)' })}>{h}</td>)}
+      </tr>
+    );
+    if (!usesExpenseRows(p) || rows.length === 0) return [head, (
+      <tr key="none"><td colSpan={6} style={sub({ color: 'var(--text-muted)' })}>
+        {usesExpenseRows(p) ? "적은 지출이 없어요. '열기'를 눌러 프로그램 상세에서 추가해요." : '네트워크는 월별로만 적어서 건별 내역이 없어요.'}
+      </td></tr>
+    )];
+    return [head, ...rows.map(r => (
+      <tr key={r.id}>
+        <td style={sub({ padding: 0 })}><input value={r.memo} placeholder="내용" onChange={e => setRow(p.id, r.id, { memo: e.target.value })} style={{ ...cellInput, fontSize: 'var(--fs-10)', paddingLeft: 'var(--sp-16)' }} /></td>
+        <td style={sub({ padding: 0 })}><ItemPicker value={r.itemId} items={items.items} onChange={v => setRow(p.id, r.id, { itemId: v })} addItem={items.add} /></td>
+        <td style={sub({ padding: 0 })}><input value={r.amount ? won(r.amount) : ''} placeholder="0" onChange={e => setRow(p.id, r.id, { amount: Number(e.target.value.replace(/[^0-9]/g, '')) || 0 })} style={{ ...cellInput, ...num, fontSize: 'var(--fs-10)', padding: 'var(--sp-6)' }} /></td>
+        <td style={sub()} />
+        <td style={sub({ padding: 0 })}><CalendarPicker singleDate value={r.date} onChange={v => v && setRow(p.id, r.id, { date: toIso(v) })} style={{ ...cellInput, fontSize: 'var(--fs-10)', textAlign: 'center' }} /></td>
+        <td style={sub()} />
+      </tr>
+    ))];
+  };
 
   const removeItem = (id: string, label: string) => {
     const count = programs.reduce((s, p) => s + (p.expenses ?? []).filter(r => r.itemId === id).length, 0);
@@ -168,19 +192,25 @@ const BudgetPage: React.FC = () => {
             </tr></thead>
             <tbody>
               {shown.length === 0 ? empty(7, loaded ? '이 학년도에 프로그램이 없습니다' : '불러오는 중...') : shown.map((p, i) => {
-                const b = budgetOf(p), s = spentOf(p), span = spanAt(shown, i), on = p.id === pickedId;
+                const b = budgetOf(p), s = spentOf(p), on = p.id === pickedId;
+                // 구분 칸은 같은 구분 프로그램 줄 + 펼친 지출 줄까지 세로로 합친다
+                const span = spanAt(shown, i) && shown.slice(i, i + spanAt(shown, i)).reduce((n, q) => n + 1 + (q.id === pickedId ? subCount(q) : 0), 0);
+                const bg = on ? 'var(--primary-tint)' : undefined;
                 return (
-                  <tr key={p.id} onClick={() => setPickedId(on ? null : p.id)} style={{ cursor: 'pointer' }}>
-                    {span > 0 && <td rowSpan={span} style={td({ background: 'var(--surface)' })} onClick={e => e.stopPropagation()}><CatPill id={p.categoryId} /></td>}
-                    <td style={td({ textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis', fontWeight: 600, background: on ? 'var(--primary-tint)' : undefined })} title={p.name}>{p.name}</td>
-                    <td style={td({ padding: 0, background: on ? 'var(--primary-tint)' : undefined })} onClick={e => e.stopPropagation()}>
-                      <input value={b ? won(b) : ''} placeholder="0" onChange={e => setBudget(p.id, e.target.value)} style={{ ...cellInput, ...num, padding: 'var(--sp-8) var(--sp-6)' }} />
-                    </td>
-                    <td style={td({ ...num, background: on ? 'var(--primary-tint)' : undefined })}>{won(s)}</td>
-                    <td style={td({ ...num, color: b && s > b ? 'var(--danger)' : undefined, background: on ? 'var(--primary-tint)' : undefined })}>{b ? won(b - s) : '-'}</td>
-                    <td style={td({ background: on ? 'var(--primary-tint)' : undefined })}><Bar pct={pctOf(s, b)} tint="var(--cat-resource-chart, var(--primary))" /></td>
-                    <td style={td({ background: on ? 'var(--primary-tint)' : undefined })}><button onClick={e => { e.stopPropagation(); openProgram(p.id); }} style={linkBtn}>열기 ›</button></td>
-                  </tr>
+                  <React.Fragment key={p.id}>
+                    <tr onClick={() => setPickedId(on ? null : p.id)} style={{ cursor: 'pointer' }}>
+                      {span > 0 && <td rowSpan={span} style={td({ background: 'var(--surface)' })} onClick={e => e.stopPropagation()}><CatPill id={p.categoryId} /></td>}
+                      <td style={td({ textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis', fontWeight: 600, background: bg })} title={p.name}>{p.name}</td>
+                      <td style={td({ padding: 0, background: bg })} onClick={e => e.stopPropagation()}>
+                        <input value={b ? won(b) : ''} placeholder="0" onChange={e => setBudget(p.id, e.target.value)} style={{ ...cellInput, ...num, padding: 'var(--sp-8) var(--sp-6)' }} />
+                      </td>
+                      <td style={td({ ...num, background: bg })}>{won(s)}</td>
+                      <td style={td({ ...num, color: b && s > b ? 'var(--danger)' : undefined, background: bg })}>{b ? won(b - s) : '-'}</td>
+                      <td style={td({ background: bg })}><Bar pct={pctOf(s, b)} tint="var(--cat-resource-chart, var(--primary))" /></td>
+                      <td style={td({ background: bg })}><button onClick={e => { e.stopPropagation(); openProgram(p.id); }} style={linkBtn}>열기 ›</button></td>
+                    </tr>
+                    {on && expenseSubRows(p)}
+                  </React.Fragment>
                 );
               })}
               {shown.length > 0 && (
@@ -195,7 +225,7 @@ const BudgetPage: React.FC = () => {
               )}
             </tbody>
           </table>
-          <div style={note}>줄을 누르면 아래 지출 내역에 그 프로그램 것만 보여요. 지출 추가는 '열기'로 프로그램 상세에서 해요.</div>
+          <div style={note}>줄을 누르면 바로 아래에 그 프로그램의 지출이 펼쳐져서 칸을 눌러 고칠 수 있어요(다 고치면 위의 저장). 지출 추가는 '열기'로 프로그램 상세에서 해요.</div>
         </SectionCard>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 7fr) minmax(300px, 3fr)', gap: 'var(--sp-16)', alignItems: 'start' }}>
@@ -296,30 +326,6 @@ const BudgetPage: React.FC = () => {
             </div>
           </SectionCard>
         </div>
-
-        <SectionCard title={picked ? `지출 내역 · ${picked.name}` : '지출 내역'} action={
-          picked && <ActionButton variant="secondary" onClick={() => setPickedId(null)}>전체 보기</ActionButton>
-        }>
-          {/* 가로 스크롤 상자로 감싸면 날짜 달력이 잘려서 감싸지 않는다 */}
-          <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
-            <colgroup><col style={{ width: '12%' }} /><col style={{ width: '18%' }} /><col style={{ width: '16%' }} /><col /><col style={{ width: '13%' }} /></colgroup>
-            <thead><tr>
-              <th style={th()}>날짜</th><th style={th()}>프로그램</th><th style={th()}>항목</th><th style={th()}>내용</th><th style={th()}>금액(원)</th>
-            </tr></thead>
-            <tbody>
-              {expenseRows.length === 0 ? empty(5, picked && !usesExpenseRows(picked) ? '네트워크는 월별로만 적어서 건별 내역이 없어요.' : '적은 지출이 없습니다. 지출은 프로그램 상세 예산 탭에서 추가해요.') : expenseRows.map(r => (
-                <tr key={r.id}>
-                  <td style={td({ padding: 0 })}><CalendarPicker singleDate value={r.date} onChange={v => v && setRow(r.prog.id, r.id, { date: toIso(v) })} style={{ ...cellInput, textAlign: 'center' }} /></td>
-                  <td style={td({ overflow: 'hidden', textOverflow: 'ellipsis' })} title={r.prog.name}>{r.prog.name}</td>
-                  <td style={td({ padding: 0 })}><ItemPicker value={r.itemId} items={items.items} onChange={v => setRow(r.prog.id, r.id, { itemId: v })} addItem={items.add} /></td>
-                  <td style={td({ padding: 0 })}><input value={r.memo} onChange={e => setRow(r.prog.id, r.id, { memo: e.target.value })} style={cellInput} /></td>
-                  <td style={td({ padding: 0 })}><input value={r.amount ? won(r.amount) : ''} placeholder="0" onChange={e => setRow(r.prog.id, r.id, { amount: Number(e.target.value.replace(/[^0-9]/g, '')) || 0 })} style={{ ...cellInput, ...num }} /></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <div style={note}>칸을 눌러 고치고 위의 저장을 눌러주세요. {UNCATEGORIZED_LABEL}은 항목을 고르지 않은 지출이에요.</div>
-        </SectionCard>
       </div>
 
       <ConfirmDialog open={!!confirm} title="예산관리" message={confirm?.message ?? ''}
