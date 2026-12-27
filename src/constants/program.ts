@@ -132,6 +132,7 @@ export const CATEGORIES = [
 // (programSeeds.json에 계정+키 기록), 사용자가 지우면 다시 만들지 않는다.
 export const CASE_SEED_KEY = 'case-integrated';
 export const CASE_SEED_NAME = '맞춤형 통합사례관리';
+export const isSeedId = (id: string) => id.startsWith('prog-seed-');
 
 export type ProgramStatus = '진행중' | '종료' | '계획중';
 export const STATUS_OPTIONS: ProgramStatus[] = ['진행중', '계획중', '종료'];

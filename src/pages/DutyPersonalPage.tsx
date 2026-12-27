@@ -342,24 +342,28 @@ const DutyPersonalPage: React.FC = () => {
   };
   const closeModal = () => { setShowModal(false); setEditingRecord(null); };
 
+  const saving = useRef(false); // 저장을 빠르게 두 번 눌러도 한 건만 (휴가 일수가 두 번 세지지 않게)
   const saveRecord = async () => {
-    if (!form.date || !form.type) return;
-    const rec: DutyRecord = {
-      id:     editingRecord?.id ?? crypto.randomUUID(),
-      userId: uid,
-      date:   form.date,
-      type:   form.type,
-      note:   form.note,
-      ...(HOUR_TYPES.has(form.type) ? { timeFrom: form.timeFrom, timeTo: form.timeTo } : {}),
-      ...(HAS_DAYS.has(form.type)   ? { days: Number(form.days) || 1 }                : {}),
-    };
-    const all = await readData<DutyRecord>('duty.json');
-    await writeData('duty.json', editingRecord
-      ? all.map(r => r.id === editingRecord.id ? rec : r)
-      : [...all, rec]
-    );
-    closeModal();
-    await loadData();
+    if (!form.date || !form.type || saving.current) return;
+    saving.current = true;
+    try {
+      const rec: DutyRecord = {
+        id:     editingRecord?.id ?? crypto.randomUUID(),
+        userId: uid,
+        date:   form.date,
+        type:   form.type,
+        note:   form.note,
+        ...(HOUR_TYPES.has(form.type) ? { timeFrom: form.timeFrom, timeTo: form.timeTo } : {}),
+        ...(HAS_DAYS.has(form.type)   ? { days: Number(form.days) || 1 }                : {}),
+      };
+      const all = await readData<DutyRecord>('duty.json');
+      await writeData('duty.json', editingRecord
+        ? all.map(r => r.id === editingRecord.id ? rec : r)
+        : [...all, rec]
+      );
+      closeModal();
+      await loadData();
+    } finally { saving.current = false; }
   };
 
   const toggleSelect    = (id: string) => setSelectedIds(p => p.includes(id) ? p.filter(x => x !== id) : [...p, id]);

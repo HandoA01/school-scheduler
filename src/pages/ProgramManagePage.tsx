@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { readData, writeData } from '../lib/storage';
 import { auth } from '../firebase';
 import type { Student } from '../types';
-import { EMPTY_FORM, CASE_SEED_KEY, CASE_SEED_NAME } from '../constants/program';
+import { EMPTY_FORM, CASE_SEED_KEY, CASE_SEED_NAME, isSeedId } from '../constants/program';
 import type { ProgramRecord, CouncilRecord } from '../constants/program';
 import ProgramOverview from './ProgramOverview';
 import ProgramDetail from './ProgramDetail';
@@ -40,7 +40,10 @@ const ProgramManagePage: React.FC<Props> = ({ initialView = 'overview', initialS
       setStudents(allStudents.filter(s => s.userId === uid || s.userId === ''));
 
       // 계정당 1회: 사례관리에 "맞춤형 통합사례관리" 기본 항목을 넣어준다 (지우면 다시 안 생김)
-      if (!seeds.some(s => s.userId === uid && s.key === CASE_SEED_KEY)) {
+      // 인수인계로 받은 것처럼 이미 있으면 새로 만들지 않고 넣었다고만 적는다
+      if (!seeds.some(s => s.userId === uid && s.key === CASE_SEED_KEY) && mine.some(p => isSeedId(p.id))) {
+        await writeData('programSeeds.json', [...seeds, { userId: uid, key: CASE_SEED_KEY }]);
+      } else if (!seeds.some(s => s.userId === uid && s.key === CASE_SEED_KEY)) {
         const seedProg: ProgramRecord = {
           ...EMPTY_FORM(), id: `prog-seed-${CASE_SEED_KEY}-${Date.now()}`,
           categoryId: 'cat-case', userId: uid, name: CASE_SEED_NAME,
