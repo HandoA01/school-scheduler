@@ -27,8 +27,6 @@ const pctOf = (spent: number, budget: number) => budget > 0 ? Math.round(spent /
 const budgetOf = (p: ProgramRecord) => parseFloat(p.budget || '') || 0;
 const schoolYear = () => { const d = new Date(); return String(d.getMonth() >= 2 ? d.getFullYear() : d.getFullYear() - 1); };
 const toIso = (v: string) => v.replace(/\./g, '-');
-// 금액은 자릿수가 많아 협의회 통계(건수)용 큰 글자 대신 한 단계 작게
-const small = (v: string) => <span style={{ fontSize: 'var(--fs-13)' }}>{v}</span>;
 // 집행률 막대 색 = 구분 배지와 같은 색 계열 (컬러 모드 차트 토큰, 기본 모드는 파랑)
 const catChart = (id: string) => PROGRAM_CAT_COLOR[id] ? `var(--cat-${PROGRAM_CAT_COLOR[id]}-chart, var(--primary))` : 'var(--primary)';
 const catLabel = (id: string) => CATEGORIES.find(c => c.id === id)?.label ?? '';
@@ -137,22 +135,24 @@ const BudgetPage: React.FC = () => {
   const sortedRows = (p: ProgramRecord) => [...(p.expenses ?? [])].sort((a, b) => a.date.localeCompare(b.date));
   const subCount = (p: ProgramRecord) => 1 + Math.max(1, usesExpenseRows(p) ? sortedRows(p).length : 1);
   // 머리줄만 회색, 지출 줄은 흰 바탕 (둘 다 회색이면 머리와 내용이 구분이 안 된다)
-  const sub = (extra?: React.CSSProperties) => td({ background: 'var(--surface)', fontSize: 'var(--fs-10)', ...extra });
+  const sub = (extra?: React.CSSProperties) => td({ background: 'var(--surface)', fontSize: 'var(--fs-10)', color: 'var(--text-muted)', ...extra });
+  // 펼친 줄 첫 칸 왼쪽에 파란 세로줄: 아래 프로그램 줄과 섞이지 않게 위 프로그램에 딸린 줄로 보이게
+  const lead: React.CSSProperties = { boxShadow: 'inset 3px 0 0 var(--primary)' };
   const expenseSubRows = (p: ProgramRecord) => {
     const rows = sortedRows(p);
     const head = (
       <tr key="head">
-        {['└ 내용', '항목', '금액(원)', '', '날짜', ''].map((h, i) => <td key={i} style={sub({ background: 'var(--surface-2)', color: 'var(--text-muted)', fontWeight: 600, textAlign: i === 0 ? 'left' : 'center', padding: 'var(--sp-4) var(--sp-6)' })}>{h}</td>)}
+        {['└ 내용', '항목', '금액(원)', '', '날짜', ''].map((h, i) => <td key={i} style={sub({ background: 'var(--surface-th)', fontWeight: 600, textAlign: i === 0 ? 'left' : 'center', padding: 'var(--sp-4) var(--sp-6)', ...(i === 0 ? lead : {}) })}>{h}</td>)}
       </tr>
     );
     if (!usesExpenseRows(p) || rows.length === 0) return [head, (
-      <tr key="none"><td colSpan={6} style={sub({ color: 'var(--text-muted)' })}>
+      <tr key="none"><td colSpan={6} style={sub(lead)}>
         {usesExpenseRows(p) ? "적은 지출이 없어요. '열기'를 눌러 프로그램 상세에서 추가해요." : '네트워크는 월별로만 적어서 건별 내역이 없어요.'}
       </td></tr>
     )];
     return [head, ...rows.map(r => (
       <tr key={r.id}>
-        <td style={sub({ padding: 0 })}><input value={r.memo} placeholder="내용" onChange={e => setRow(p.id, r.id, { memo: e.target.value })} style={{ ...cellInput, fontSize: 'var(--fs-10)', paddingLeft: 'var(--sp-16)' }} /></td>
+        <td style={sub({ padding: 0, ...lead })}><input value={r.memo} placeholder="내용" onChange={e => setRow(p.id, r.id, { memo: e.target.value })} style={{ ...cellInput, fontSize: 'var(--fs-10)', paddingLeft: 'var(--sp-16)' }} /></td>
         <td style={sub({ padding: 0 })}><ItemPicker value={r.itemId} items={items.items} onChange={v => setRow(p.id, r.id, { itemId: v })} addItem={items.add} /></td>
         <td style={sub({ padding: 0 })}><input value={r.amount ? won(r.amount) : ''} placeholder="0" onChange={e => setRow(p.id, r.id, { amount: Number(e.target.value.replace(/[^0-9]/g, '')) || 0 })} style={{ ...cellInput, ...num, fontSize: 'var(--fs-10)', padding: 'var(--sp-6)' }} /></td>
         <td style={sub()} />
@@ -191,7 +191,7 @@ const BudgetPage: React.FC = () => {
           ['잔액(원)', 'counsel', won(totalBudget - totalSpent)],
           ['집행률', 'caseconf', pctOf(totalSpent, totalBudget) === null ? '-' : `${pctOf(totalSpent, totalBudget)}%`],
         ] as const).map(([title, cat, v]) => ({
-          title, bg: `var(--cat-${cat}-bg, var(--surface-2))`, fg: `var(--cat-${cat}-fg, var(--text-muted))`, cells: [{ label: '', value: small(v) }],
+          title, bg: `var(--cat-${cat}-bg, var(--surface-2))`, fg: `var(--cat-${cat}-fg, var(--text-muted))`, cells: [{ label: '', value: v }],
         }))} />
       </div>
 
