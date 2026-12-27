@@ -26,6 +26,7 @@ import RegionResourcePage from "./pages/RegionResourcePage";
 import ContactsPage from "./pages/ContactsPage";
 import WelfareServiceStatusPage from "./pages/WelfareServiceStatusPage";
 import StudentParticipationPage from "./pages/StudentParticipationPage";
+import DutyPersonalPage from "./pages/DutyPersonalPage";
 import { useScheduleStore } from "./store/scheduleStore";
 import { useNavGuard, isNavBlocked } from "./store/navGuardStore";
 import ConfirmDialog from "./components/ui/ConfirmDialog";
@@ -42,7 +43,6 @@ import type { UserProfile } from "./types";
 const placeholderPages: Record<string, string> = {
   'program-budget':       '예산관리',
   'professional-training':'연수·워크샵',
-  'duty-personal':        '개별 복무',
   'duty-training':        '개인참여 교육',
 };
 
@@ -192,6 +192,10 @@ function App() {
         return <ProgramManagePage key="program-detail" initialView="detail" onExitDetail={() => navigate('program-manage')} />;
       case 'program-participation':
         return <StudentParticipationPage />;
+
+      // 복무
+      case 'duty-personal':
+        return <DutyPersonalPage />;
 
       // 어드민
       case 'admin':
