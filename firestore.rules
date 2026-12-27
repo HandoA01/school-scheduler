@@ -1,4 +1,4 @@
-// Firestore 보안 규칙 — Firebase 콘솔에 게시된 것과 같아야 한다 (2026-12-24 게시본 + 사용 기간 확인).
+// Firestore 보안 규칙 — Firebase 콘솔에 게시된 것과 같아야 한다 (2026-12-24 게시본 + 사용 기간 확인 + 2026-12-27 아이디 문서 잠금).
 // 바꿀 때는 이 파일을 고쳐 커밋하고, 같은 내용을 콘솔 > Firestore > 규칙에 게시한다.
 rules_version = '2';
 service cloud.firestore {
@@ -22,12 +22,23 @@ service cloud.firestore {
     }
     function onlyKeys(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
 
+    // 아이디 → 이메일. 로그인 전에 읽어야 해서 누구나 get할 수 있으니, 이메일은 본인 비밀번호로 잠가 둔다(src/lib/idLock.ts).
+    // 잠근 형태: { uid, enc, iv, salt }. 예전 형태 { email }은 예전 버전 앱의 가입을 위해 만들기만 허용(새 버전으로 로그인하면 잠금으로 바뀐다)
+    function lockedShape() {
+      return request.resource.data.keys().hasOnly(['uid', 'enc', 'iv', 'salt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.enc is string && request.resource.data.iv is string && request.resource.data.salt is string;
+    }
     match /usernames/{id} {
       allow get: if true;
       allow list: if false;
       allow create: if signedIn() && !exists(/databases/$(database)/documents/usernames/$(id))
-                    && request.resource.data.keys().hasOnly(['email']) && request.resource.data.email is string;
-      allow update, delete: if false;
+                    && ((request.resource.data.keys().hasOnly(['email']) && request.resource.data.email is string) || lockedShape());
+      // 본인 것만 잠근다: 잠근 문서는 uid로, 예전 문서는 로그인한 계정의 이메일과 같은지로 확인
+      allow update: if signedIn() && lockedShape()
+                    && (resource.data.get('uid', '') == request.auth.uid
+                        || (resource.data.get('email', '') != '' && resource.data.get('email', '') == request.auth.token.get('email', '')));
+      allow delete: if false;
     }
 
     match /users/{uid} {
