@@ -240,7 +240,7 @@ function App() {
   // 테마를 바꿔도 화면 구조(감싸는 div)는 그대로 두어야 열려 있던 온보딩·입력 중인 화면이 처음으로 돌아가지 않는다
   return (
     <div className="app-shell">
-      {theme === 'bright' && <TopHeader schoolName={profile.school} teacherName={profile.name} onOpenSettings={() => navigate('settings')} />}
+      {theme === 'bright' && <TopHeader schoolName={profile.school} teacherName={profile.name} onOpenSettings={() => navigate('settings')} page={page} office={isOffice} />}
       {layout}
     </div>
   );

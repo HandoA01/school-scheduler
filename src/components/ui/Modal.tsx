@@ -35,7 +35,7 @@ const Modal: React.FC<Props> = ({
   }, [onClose]);
 
   return (
-    <div
+    <div data-modal
       onClick={closeOnOverlayClick ? e => { if (e.target === e.currentTarget) onClose(); } : undefined}
       style={{ position: 'fixed', inset: 0, ...offset, background: 'rgba(0,0,0,0.55)', zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 'var(--sp-20)' }}>
       <div style={{

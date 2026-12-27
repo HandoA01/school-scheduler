@@ -192,7 +192,7 @@ const StudentParticipationPage: React.FC = () => {
             </div>
           ) : (
             <>
-              <div style={{ overflow: 'hidden', paddingRight: scrollbarW }}>
+              <div data-tour="page-list" style={{ overflow: 'hidden', paddingRight: scrollbarW }}>
               <table style={tableS}>
               <colgroup>
                 {LEFT_COLS.map((col, i) => <col key={i} style={{ width: col.w }} />)}

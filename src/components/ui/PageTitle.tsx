@@ -26,7 +26,7 @@ const PageTitle: React.FC<Props> = ({ title, breadcrumb, actions, extra }) => {
           </React.Fragment>
         ))}
       </span>
-      {actions && <div style={{ marginLeft: 'auto', display: 'flex', gap: 'var(--sp-8)', alignItems: 'center' }}>{actions}</div>}
+      {actions && <div data-tour="page-actions" style={{ marginLeft: 'auto', display: 'flex', gap: 'var(--sp-8)', alignItems: 'center' }}>{actions}</div>}
     </div>
     <div style={{ height: 1, background: 'var(--border)' }} />
   </div>

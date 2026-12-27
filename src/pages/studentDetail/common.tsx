@@ -32,7 +32,7 @@ export const formatPhone = (v: string) => {
 // ─── 학생세부정보 공용 컴포넌트 ──────────────────────────────────────────────
 
 export const CardTitle: React.FC<{ children: React.ReactNode; titleExtra?: React.ReactNode; right?: React.ReactNode }> = ({ children, titleExtra, right }) => (
-  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
+  <div data-tour={`title-${typeof children === 'string' ? children : ''}`} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-8)' }}>
       <TitleBar>{children}</TitleBar>
       {titleExtra}

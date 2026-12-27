@@ -33,7 +33,7 @@ interface Props {
 }
 
 const Box: React.FC<{ title: string; titleExtra?: React.ReactNode; right?: React.ReactNode; children: React.ReactNode }> = ({ title, titleExtra, right, children }) => (
-  <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 12px)', boxShadow: 'var(--shadow-card, none)', padding: '14px 16px' }}>
+  <div data-tour={`box-${title}`} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card, 12px)', boxShadow: 'var(--shadow-card, none)', padding: '14px 16px' }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
       <TitleBar>{title}</TitleBar>
       {titleExtra}
@@ -156,7 +156,7 @@ export default function HomeVisitDetail({ onClose, onSaved, students, allRecords
   };
 
   return (
-    <div style={{ position: 'fixed', top: 0, left: 'var(--sidebar-width)', right: 0, bottom: 0, background: 'var(--bg)', zIndex: 100, overflowY: 'auto' }}>
+    <div data-help="homevisit-detail" style={{ position: 'fixed', top: 'var(--view-top)', left: 'var(--sidebar-width)', right: 0, bottom: 0, background: 'var(--bg)', zIndex: 100, overflowY: 'auto' }}>
       <div style={{ padding: '20px 24px 24px' }}>
 
         {/* 헤더 */}
@@ -225,7 +225,7 @@ export default function HomeVisitDetail({ onClose, onSaved, students, allRecords
                     </div>
 
                     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,2fr) minmax(0,5fr)', gap: 10 }}>
-                      <div>
+                      <div data-tour="visit-type">
                         <label style={lS}>방문구분</label>
                         <Select value={form.visitType} onChange={v => set('visitType', v)} style={{ background: 'var(--primary-tint)', color: 'var(--program)', fontWeight: 700 }}
                           options={VISIT_TYPE_OPTIONS.map(v => ({ value: v as HomeVisitRecord['visitType'], label: v }))} />

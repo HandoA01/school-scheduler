@@ -474,7 +474,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
 
   if (loading || !cur) {
     return (
-      <div style={{ position: 'fixed', top: 0, left: 'var(--sidebar-width)', right: 0, bottom: 0, background: 'var(--bg)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{ position: 'fixed', top: 'var(--view-top)', left: 'var(--sidebar-width)', right: 0, bottom: 0, background: 'var(--bg)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         {loading ? '불러오는 중...' : (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, maxWidth: 460, textAlign: 'center' }}>
             <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>
@@ -555,7 +555,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
   const autoScholarshipCount = resources.filter(isScholarshipReceived).length;
 
   return (
-    <div style={{ position: 'fixed', top: 0, left: 'var(--sidebar-width)', right: 0, bottom: 0, background: 'var(--bg)', zIndex: 100, overflowY: 'auto', scrollbarGutter: 'stable' }}>
+    <div data-help="student-detail" style={{ position: 'fixed', top: 'var(--view-top)', left: 'var(--sidebar-width)', right: 0, bottom: 0, background: 'var(--bg)', zIndex: 100, overflowY: 'auto', scrollbarGutter: 'stable' }}>
       <div id="student-detail-print-area" style={{ padding: '24px 28px 20px 28px' }}>
         <div style={{ display: 'flex', flexDirection: 'column', flexShrink: 0, height: 60, boxSizing: 'border-box' }}>
           <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
@@ -576,7 +576,7 @@ export default function StudentDetail({ studentId, onBack, onUpdated, initialNam
         </div>
 
         {/* 탭 - 머리말 바로 아래 가로줄. 선택한 탭이 아래 본문과 이어져 보이도록 밑선을 끊는다 */}
-        <div style={{ display: 'flex', gap: 4, paddingLeft: 6, borderBottom: '1px solid var(--border)' }}>
+        <div data-tour="detail-tabs" style={{ display: 'flex', gap: 4, paddingLeft: 6, borderBottom: '1px solid var(--border)' }}>
           {(gd.role ? [...BASE_PAGE_TABS, ...ROLE_PAGE_TABS] : BASE_PAGE_TABS).map(t => {
             const on = pageTab === t.key;
             return (

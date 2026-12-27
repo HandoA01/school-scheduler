@@ -12,6 +12,7 @@
 
 :root {
   --sidebar-width: 240px;
+  --view-top: 0px; /* 화면을 덮는 창(학생세부정보 등)의 위쪽 시작점. 컬러 모드는 상단 헤더 아래부터 */
 
   /* ── 원래 파란색 테마 ── */
   --primary:       #2A6EF0;
@@ -141,6 +142,7 @@
 
 /* 새 디자인(bright): 색과 그림자만 덮어쓴다. 크기는 간결 모드 몫이라 건드리지 않는다 */
 :root[data-theme="bright"] {
+  --view-top: 52px;
   --primary:       #1c68d4;
   --primary-hover: #1558b8;
   --accent:        #1c68d4;

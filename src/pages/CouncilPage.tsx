@@ -265,7 +265,7 @@ const CouncilPage: React.FC = () => {
         <>
           {isBright && !showTaxonomy && <RangePicker light ymFirst dateRange={statRange} onChange={setStatRange} open={statPickerOpen} onToggle={() => setStatPickerOpen(o => !o)} />}
           {isBright && <ActionButton variant="secondary" onClick={() => setShowTaxonomy(v => !v)}>{showTaxonomy ? '통계 보기' : '소분류 관리'}</ActionButton>}
-          <ActionButton variant="primary" onClick={() => openModal(blankCouncil(), true)}><Plus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />회의록 추가</ActionButton>
+          <span data-tour="council-add" style={{ display: 'inline-flex' }}><ActionButton variant="primary" onClick={() => openModal(blankCouncil(), true)}><Plus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />회의록 추가</ActionButton></span>
         </>
       } />
 
@@ -319,7 +319,7 @@ const CouncilPage: React.FC = () => {
           </div>
 
           {/* 테이블: 컬러 모드는 학생현황 표와 같은 규격(ui/Table) */}
-          <div style={{ overflowX: 'auto' }}>
+          <div data-tour="council-list" style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
               <colgroup>
                 <col style={{ width: 44 }} />
