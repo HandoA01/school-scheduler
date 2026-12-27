@@ -3,13 +3,23 @@ import {
   collection, addDoc, updateDoc, doc, getDoc, getDocs, query, where,
 } from 'firebase/firestore';
 import { readData, writeData } from './storage';
+import { isSeedId, type ProgramRecord } from '../constants/program';
 
 // uid로 소유자가 태그되는 로컬 데이터 파일 전체 목록 (인수인계 시 함께 이관됨)
 const HANDOVER_FILES = [
   'students.json', 'programs.json', 'councils.json',
   'resources.json', 'counseling.json', 'schedules.json', 'budgetItems.json',
+  'homeVisit.json', 'caseconference.json', 'processlog.json', 'monitoring.json',
+  'councilSubCategories.json', 'personalInstitutions.json', 'institutionContacts.json', 'institutionFavorites.json',
+  'reportNotes.json',
   'officeActivities.json', 'officeSettings.json', 'officeMonthly.json', // 교육청 계정
 ];
+// 사람마다 한 벌씩 두는 설정: 받는 쪽에 이미 있으면 받는 쪽 것을 그대로 쓰고 넘기지 않는다 (두 벌이 섞이지 않게)
+const HANDOVER_SETTING_FILES = [
+  'welfareServiceItems.json', 'teacherRoster.json', 'staffRoster.json', 'schoolStats.json',
+  'schoolLink.json', 'schoolEventStyles.json', 'schoolCalendar.json',
+];
+// 복무(duty·dutySettings)와 할 일(todos)은 개인 기록이라 넘기지 않는다
 
 export type HandoverStatus = 'scheduled' | 'pending_claim' | 'pending_approval' | 'approved' | 'completed' | 'cancelled';
 export type HandoverReason = '퇴사' | '인사이동';
@@ -35,13 +45,17 @@ export interface HandoverRecord {
 }
 
 // 이 기기의 로컬 데이터 파일들에서 userId가 fromValue인 항목을 전부 toValue로 바꾼다.
-async function reassignUserId(fromValue: string, toValue: string): Promise<void> {
-  for (const filename of HANDOVER_FILES) {
-    const all = await readData<{ userId?: string }>(filename);
+export async function reassignUserId(fromValue: string, toValue: string): Promise<void> {
+  for (const filename of [...HANDOVER_FILES, ...HANDOVER_SETTING_FILES]) {
+    const all = await readData<{ userId?: string; id?: string }>(filename);
+    if (HANDOVER_SETTING_FILES.includes(filename) && all.some(item => item.userId === toValue)) continue;
     let changed = false;
     const next = all.map(item => {
-      if (item.userId === fromValue) { changed = true; return { ...item, userId: toValue }; }
-      return item;
+      if (item.userId !== fromValue) return item;
+      changed = true;
+      // 월 보고서 메모는 id 앞에 계정이 붙어 있어(uid|기간) 함께 바꿔야 받는 사람이 찾는다
+      const id = filename === 'reportNotes.json' && item.id?.startsWith(`${fromValue}|`) ? `${toValue}|${item.id.slice(fromValue.length + 1)}` : item.id;
+      return { ...item, userId: toValue, ...(id !== undefined ? { id } : {}) };
     });
     if (changed) await writeData(filename, next);
   }
@@ -156,6 +170,19 @@ export async function rejectHandover(handoverId: string): Promise<void> {
   await updateDoc(doc(db, 'handovers', handoverId), { status: 'pending_claim' as HandoverStatus, toUid: null, toName: null, respondedAt: null });
 }
 
+// 받는 사람 계정에도 처음 한 번 "맞춤형 통합사례관리"가 만들어져 있으면 넘겨받은 것과 두 개가 된다.
+// 넘겨받은 쪽에 그 프로그램이 있으면, 받는 사람이 아직 손대지 않은 자기 쪽 것을 지운다
+export async function dropUntouchedSeed(toUid: string, received: Set<string>): Promise<void> {
+  if (![...received].some(isSeedId)) return;
+  const [all, councils] = await Promise.all([readData<ProgramRecord>('programs.json'), readData<{ programId?: string }>('councils.json')]);
+  const untouched = (p: ProgramRecord) =>
+    !p.participantStudentIds?.length && !p.adultParticipants?.length && !p.expenses?.length && !p.unitActivities?.length
+    && !p.planFiles?.length && !p.resultFiles?.length && !(p.sessionDates ?? []).some(Boolean) && !p.memo && !p.budget
+    && !councils.some(c => c.programId === p.id);
+  const drop = all.filter(p => p.userId === toUid && isSeedId(p.id) && !received.has(p.id) && untouched(p));
+  if (drop.length) await writeData('programs.json', all.filter(p => !drop.includes(p)));
+}
+
 // 받는 사람 로그인 시 호출: 어드민이 승인한(내 uid로 지정된) 인계 건이 있으면
 // "지금 이 기기"의 로컬 데이터에 실제로 반영하고 완료 처리한다.
 export async function completeApprovedHandovers(toUid: string): Promise<void> {
@@ -164,7 +191,9 @@ export async function completeApprovedHandovers(toUid: string): Promise<void> {
   for (const d of snap.docs) {
     const h = d.data() as HandoverRecord;
     if (!h.token) continue;
+    const received = new Set((await readData<ProgramRecord>('programs.json')).filter(p => p.userId === h.token).map(p => p.id));
     await reassignUserId(h.token, toUid);
+    await dropUntouchedSeed(toUid, received);
     await updateDoc(doc(db, 'handovers', d.id), { status: 'completed' as HandoverStatus, completedAt: new Date().toISOString() });
   }
 }

@@ -101,7 +101,8 @@
 - 승인 시 1년 만료일 자동 부여, "1년 연장" 또는 만료일 직접 지정 연장
 - 만료 임박(30일 이내) 사용자 카운트 표시
 - **인수인계(Handover)**: 퇴사/인사이동 시 담당 교사가 자신의 로컬 데이터를 후임자에게 이관
-  - 이관 대상 파일: 학생, 프로그램, 협의회, 자원연계, 상담, 일정 (`src/lib/handover.ts`의 `HANDOVER_FILES`)
+  - 이관 대상 파일: 학생, 프로그램, 지출 항목, 협의회·소분류, 자원연계, 상담, 가정방문, 사례회의, 과정기록지, 모니터링, 일정, 연락처, 월 보고서 메모 (`src/lib/handover.ts`의 `HANDOVER_FILES`). 담임·교직원 명단, 학교 정보, 학사일정, 자원연계 서비스 항목 같은 설정은 받는 사람에게 없을 때만 넘긴다(`HANDOVER_SETTING_FILES`). 복무·할 일은 개인 기록이라 넘기지 않는다
+  - 받는 사람 계정에 손대지 않은 "맞춤형 통합사례관리"가 있으면 넘겨받은 것만 남긴다. 점검: `node scripts/run-check.mjs src/lib/handover.check.ts`
   - 상태: 예정일 지정(`scheduled`, 예정일까지 데이터 계속 사용) → 요청(`pending_claim`) → 후임자 수락(`pending_approval`) → 관리자 승인(`approved`) → 데이터 소유자(`userId`) 일괄 재할당(`completed`). 취소는 `cancelled`
 
 ### 7. 설정 (SettingsPage)

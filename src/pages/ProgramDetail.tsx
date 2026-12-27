@@ -223,8 +223,9 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
   const handleSaveAttendance = async (updated: ProgramRecord) => {
     const uid = auth.currentUser?.uid;
     if (!uid) return;
-    const { sessionDates, attendance, attendanceNotes, instructor, instructorContact, instructorFee, instructorLog } = updated;
-    const att = { sessionDates, attendance, attendanceNotes, instructor, instructorContact, instructorFee, instructorLog };
+    const { sessionDates, attendance, attendanceNotes, instructor, instructorContact, instructorFee, instructorLog, unitActivities } = updated;
+    // 단위사업을 추가하면 출석부 회차에 날짜가 들어가므로 함께 저장한다 (날짜만 남고 단위사업이 사라지지 않게)
+    const att = { sessionDates, attendance, attendanceNotes, instructor, instructorContact, instructorFee, instructorLog, unitActivities };
     const all = await readData<ProgramRecord>('programs.json');
     // 파일에 아직 없는 프로그램(새로 만든 직후)이면 지금 폼 전체를 저장한다
     const nextAll = all.some(p => p.id === updated.id)
