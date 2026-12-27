@@ -82,7 +82,7 @@ export default function CaseConfBright() {
 
   const st = selected ? studentOf(selected.subjectStudentId) : undefined;
   const meeting = selected?.kind !== '슈퍼비전';
-  const people = selected ? selected.participantAdults.length + selected.participantStudentIds.length : 0;
+  const people = selected ? selected.participantAdults.length + selected.participantStudentIds.filter(studentOf).length : 0;
 
   return (
     <div>

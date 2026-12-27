@@ -89,8 +89,11 @@ export default function ProgramBright() {
     if (!uid) return;
     const [all, allStudents, allCouncils] = await Promise.all([readData<ProgramRecord>('programs.json'), readData<Student & { userId: string }>('students.json'), readData<CouncilRecord & { userId: string }>('councils.json')]);
     setCouncils(allCouncils.filter(c => (c.userId === uid || c.userId === '') && c.programId));
-    setPrograms(all.filter(p => p.userId === uid || p.userId === ''));
-    setStudents(allStudents.filter(s => s.userId === uid || s.userId === ''));
+    const mineStudents = allStudents.filter(s => s.userId === uid || s.userId === '');
+    // 학생현황에서 지운 학생은 참여자 목록에 id만 남는다: 이 화면은 읽기만 하니 보여줄 때 빼서 인원·출석률에 넣지 않는다
+    const known = new Set(mineStudents.map(s => s.id));
+    setPrograms(all.filter(p => p.userId === uid || p.userId === '').map(p => ({ ...p, participantStudentIds: (p.participantStudentIds ?? []).filter(id => known.has(id)) })));
+    setStudents(mineStudents);
   };
   useEffect(() => { load(); }, [view]);
 

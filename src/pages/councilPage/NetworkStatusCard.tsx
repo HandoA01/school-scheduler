@@ -19,6 +19,7 @@ import { GroupTiles } from '../bright/common';
 
 interface NetworkStatusCardProps {
   records: CouncilRecord[];
+  students: { id: string }[];   // 지운 학생(참여자 목록에 id만 남음)은 인원에서 뺀다
   subCategories: CouncilSubCategory[];
   onSubCategoryAdded: (entry: CouncilSubCategory) => void;
   onSubCategoryRemoved: (id: string) => void;
@@ -27,7 +28,7 @@ interface NetworkStatusCardProps {
   bright?: { range: DateRange; showTaxonomy: boolean };
 }
 
-const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCategories, onSubCategoryAdded, onSubCategoryRemoved, onSubCategoryUpdated, bright }) => {
+const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, students, subCategories, onSubCategoryAdded, onSubCategoryRemoved, onSubCategoryUpdated, bright }) => {
   const [localTaxonomy, setShowTaxonomy] = useState(false);
   const showTaxonomy = bright ? bright.showTaxonomy : localTaxonomy;
   const [addSubTarget, setAddSubTarget] = useState<{ major: string; mid: string } | null>(null);
@@ -53,8 +54,9 @@ const NetworkStatusCard: React.FC<NetworkStatusCardProps> = ({ records, subCateg
   const periodRecords = records.filter(r => { const d = r.date.replace(/\./g, '-').slice(0, 10); return d >= from && d <= to; });
   const countFor = (major: string, mid: string) =>
     periodRecords.filter(r => r.majorCategory === major && r.minorCategory === mid).length;
+  const known = new Set(students.map(s => s.id));
   const totalParticipants = periodRecords.reduce(
-    (s, r) => s + r.participantStudentIds.length + r.adultParticipants.length, 0
+    (s, r) => s + r.participantStudentIds.filter(id => known.has(id)).length + r.adultParticipants.length, 0
   );
 
   const openAddSub = (major: string, mid: string) => {

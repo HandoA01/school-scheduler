@@ -270,7 +270,7 @@ const CouncilPage: React.FC = () => {
       } />
 
       <NetworkStatusCard
-        records={records} subCategories={subCategories}
+        records={records} students={students} subCategories={subCategories}
         onSubCategoryAdded={entry => setSubCategories(prev => [...prev, entry])}
         onSubCategoryRemoved={id => setSubCategories(prev => prev.filter(s => s.id !== id))}
         onSubCategoryUpdated={entry => setSubCategories(prev => prev.map(s => s.id === entry.id ? entry : s))}

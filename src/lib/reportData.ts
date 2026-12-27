@@ -161,12 +161,15 @@ export async function loadReportData(dateRange: DateRange, totalRange?: DateRang
 
   // 프로그램 및 예산: 사업 총괄표와 같은 기준(당월 지출이 있으면 참여자를 당월 누적으로 센다)
   const monthKey = String(dateRange.startMonth);
+  // 학생현황에서 지운 학생은 참여자 목록에 id만 남는다: 이름이 안 보이니 인원에서도 뺀다
+  const known = new Set(students.map(s => s.id));
   const row = (p: ProgramRecord): ProgramRow => {
+    const people = (p.participantStudentIds ?? []).filter(id => known.has(id)).length;
     const spent = Object.values(p.monthlyExpenses ?? {}).reduce((s, v) => s + (parseFloat(v) || 0), 0);
     const monthSpent = parseFloat(p.monthlyExpenses?.[monthKey] || '') || 0;
     return {
-      name: p.name, people: p.participantStudentIds?.length ?? 0,
-      monthPeople: monthSpent ? (p.participantStudentIds?.length ?? 0) : 0,
+      name: p.name, people,
+      monthPeople: monthSpent ? people : 0,
       budget: parseFloat(p.budget || '') || 0, spent, monthSpent,
     };
   };
