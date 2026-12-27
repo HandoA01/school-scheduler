@@ -24,7 +24,15 @@ if (!fs.existsSync(attachmentsDir)) fs.mkdirSync(attachmentsDir, { recursive: tr
   if (!fs.existsSync(filePath)) fs.writeFileSync(filePath, '[]', 'utf-8');
 });
 
-function getFilePath(filename) { return path.join(dataDir, filename); }
+// 화면에서 오는 파일 이름·경로는 자료 폴더 안만 허용한다 (../ 로 다른 파일을 읽고 쓰거나 프로그램을 실행하지 못하게, OWASP A01)
+function getFilePath(filename) {
+  if (!/^[A-Za-z0-9_-]+\.json$/.test(String(filename))) throw new Error(`잘못된 파일 이름: ${filename}`);
+  return path.join(dataDir, filename);
+}
+function attachmentPath(storedPath) {
+  const p = path.resolve(dataDir, String(storedPath));
+  return p.startsWith(attachmentsDir + path.sep) ? p : null;
+}
 
 const fsp = fs.promises;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -103,15 +111,14 @@ function registerIPC() {
 
   // 첨부파일 열기
   ipcMain.handle('open-attachment', (_, storedPath) => {
-    if (!storedPath) return;
-    shell.openPath(path.join(dataDir, storedPath));
+    const p = storedPath && attachmentPath(storedPath);
+    if (p) shell.openPath(p);
   });
 
   // 첨부파일 내용 읽기 (미리보기용)
   ipcMain.handle('read-attachment-bytes', (_, storedPath) => {
-    if (!storedPath) return null;
-    const filePath = path.join(dataDir, storedPath);
-    if (!fs.existsSync(filePath)) return null;
+    const filePath = storedPath && attachmentPath(storedPath);
+    if (!filePath || !fs.existsSync(filePath)) return null;
     return fs.readFileSync(filePath);
   });
 
@@ -201,7 +208,11 @@ function registerIPC() {
   });
 
   // 탐색기에서 폴더 열기
-  ipcMain.handle('open-folder', (_, folderPath) => shell.openPath(folderPath));
+  // 폴더만 연다 (파일 경로를 주면 그 프로그램이 실행되므로)
+  ipcMain.handle('open-folder', (_, folderPath) => {
+    try { if (fs.statSync(String(folderPath)).isDirectory()) return shell.openPath(String(folderPath)); } catch {}
+    return '폴더를 찾을 수 없어요.';
+  });
 
   // 보고서 화면을 PDF로 만든다 (저장과 미리보기가 같은 결과가 나오도록 한 곳에서)
   const makePdf = win => win.webContents.printToPDF({
@@ -278,6 +289,17 @@ function createWindow() {
     if ((input.control || input.meta) && ['+', '=', '-', '_', '0'].includes(input.key)) event.preventDefault();
   });
   win.webContents.setVisualZoomLevelLimits(1, 1);
+
+  // 앱 창은 복실이 화면만 띄운다. 링크를 눌러도 다른 사이트로 넘어가지 않고(넘어간 사이트가 자료 파일 통로를 쓰지 못하게) 새 창도 열지 않는다.
+  // http(s) 링크는 기본 브라우저로 연다 (OWASP A05)
+  const appOrigin = isDev ? 'http://localhost:5174' : 'file://';
+  win.webContents.on('will-navigate', (event, url) => {
+    if (!url.startsWith(appOrigin)) event.preventDefault();
+  });
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:\/\//i.test(url)) shell.openExternal(url);
+    return { action: 'deny' };
+  });
 
   win.once('ready-to-show', () => win.show());
 }

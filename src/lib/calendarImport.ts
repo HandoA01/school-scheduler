@@ -233,7 +233,7 @@ async function pdfRows(buf: Uint8Array, onProgress: Progress): Promise<Extracted
   const pdfjs = await import('pdfjs-dist');
   const worker = await import('pdfjs-dist/build/pdf.worker.min.js?url');
   pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
-  const doc = await pdfjs.getDocument({ data: buf }).promise;
+  const doc = await pdfjs.getDocument({ data: buf, isEvalSupported: false }) /* 글꼴로 코드를 실행시키는 PDF 막기 (CVE-2024-4367) */.promise;
 
   const rows: Row[] = [];
   const previews: string[] = [];
