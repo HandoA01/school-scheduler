@@ -31,7 +31,7 @@ export const TOUR_STEPS: TourStep[] = [
   { page: 'program-manage', target: '[data-tour="nav-program"]', title: '사업관리',
     text: '사업 총괄표와 프로그램별 상세 기록을 관리해요.' },
   { page: 'program-manage', target: '[data-tour="program-overview-stats"]', title: '사업 총괄표',
-    text: '참여율과 구분별 현황을 자동으로 집계해요. 오른쪽 위 기간 필터로 보고 싶은 기간만 볼 수 있어요.' },
+    text: '참여율과 구분별 현황을 자동으로 집계해요. 위쪽 필터로 보고 싶은 연도·기간만 볼 수 있어요.' },
   { page: 'program-manage', target: '[data-tour="program-overview-list"]', title: '프로그램 목록',
     text: '프로그램 행을 누르면 상세 화면으로 바로 이동해요.' },
 
@@ -49,8 +49,8 @@ export const TOUR_STEPS: TourStep[] = [
     text: '지운 자원은 휴지통에 30일 동안 남아요. 같은 지역 선생님 누구나 휴지통에서 다시 살릴 수 있어요.' },
   { page: 'stats-report', target: '.home-tabs', title: '실적표',
     text: '통계·조회 > 실적표에서 월 실적표·연말 실적표를 봐요. 상담·프로그램·협의회에 기록한 내용이 자동으로 모여요.' },
-  { page: 'stats-council', target: '[data-tour="council-form"]', title: '협의회',
-    text: '여기에 바로 회의록을 입력하고 저장해요. 왼쪽 목록에서 기록을 누르면 불러와서 고칠 수 있어요.' },
+  { page: 'stats-council', target: '[data-tour="council-form"], [data-tour="council-add"]', title: '협의회',
+    text: '회의록을 적고 저장해요. 목록에서 기록을 누르면 불러와서 고칠 수 있어요.' },
 
   { page: 'settings', target: '[data-tour="nav-settings"]', title: '설정',
     text: '학교 정보, 담임교사 명단, 화면 크기·디자인, 백업은 설정에서 바꿔요. 이 안내는 설정 > 일반에서 언제든 다시 볼 수 있어요.' },

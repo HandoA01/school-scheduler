@@ -142,6 +142,7 @@ export default function ProgramBright() {
       <div style={{ padding: '24px 28px' }}>
         <PageTitle title="사업 총괄표" breadcrumb={['사업관리', '사업 총괄표']} />
 
+        <div data-tour="program-overview-stats">
         <StatFilterRow stats={<StatTable items={rateCols.map(([label, list, c]) => {
           const r = rate(list);
           return { label: `참여율(${label})`, tint: { cat: c }, value: <>{r.pct}{r.sub && <span style={{ fontSize: 'var(--fs-9)', fontWeight: 600, color: 'var(--text-muted)', marginLeft: 'var(--sp-4)' }}>{r.sub}</span>}</> };
@@ -153,9 +154,10 @@ export default function ProgramBright() {
           <Labeled label="상태"><Select value={status} onChange={setStatus} style={filterSelect} options={[{ value: '', label: '전체' }, ...STATUS_OPTIONS.map(s => ({ value: s as string, label: s }))]} /></Labeled>
         </FilterBar>
         </StatFilterRow>
+        </div>
 
         <ListDetail
-          list={<>
+          list={<div data-tour="program-overview-list">
             <ListCount n={filtered.length} unit="개" />
             <Table>
               <thead><tr>{['구분', '프로그램', '운영기간', '참여', '출석률', '예산 집행', '상태'].map(h => <Th key={h}>{h}</Th>)}</tr></thead>
@@ -184,7 +186,7 @@ export default function ProgramBright() {
               </tbody>
             </Table>
             <Pager page={page} pageCount={pageCount} onChange={setPage} />
-          </>}
+          </div>}
           detail={selected ? <>
             <DetailHero icon={<ClipboardList {...heroIcon} />}
               title={selected.name || '(이름 없음)'}
