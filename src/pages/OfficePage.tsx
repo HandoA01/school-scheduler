@@ -43,6 +43,11 @@ const ACT_PAGE_SIZE = 15;
 const WhiteBox: React.FC<{ title: string; icon: React.ReactNode; extra?: React.ReactNode; children: React.ReactNode }> = ({ title, icon, extra, children }) => (
   <div style={{ ...card, padding: 'var(--sp-14)' }}><CardTitle icon={icon} title={title} extra={extra} />{children}</div>
 );
+// 직접 입력: 운영학교 종류와 보고서 도넛 색(사업 파랑 · 연계 하늘 · 희망교실 분홍)
+const SCHOOL_KINDS = [['schoolsBiz', '사업학교', 'var(--cat-counsel-chart)'], ['schoolsLinked', '연계학교', 'var(--cat-council-chart)'], ['schoolsHope', '희망교실', 'var(--cat-homevisit-chart)']] as const;
+const mutedNote: React.CSSProperties = { fontSize: 'var(--fs-9)', color: 'var(--text-muted)', fontWeight: 400 };
+// 상자 제목 오른쪽: 보고서 어디에 들어가는지
+const goesTo = (where: string) => <span style={mutedNote}>보고서 {where}에 들어가요</span>;
 // 색 바탕 네모 안 아이콘(보고서 ①파랑·②초록·③보라). 기본은 상자 제목 크기, big은 오른쪽 머리 크기
 const boxIcon = (Icon: LucideIcon, cat: Cat, big = false) => (
   <span style={{ display: 'grid', placeItems: 'center', width: big ? 56 : 28, height: big ? 56 : 28, borderRadius: big ? 'var(--r-12)' : 'var(--r-8)', background: `var(--cat-${cat}-bg)` }}>
@@ -261,38 +266,57 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
           </>}
 
           {tab === 'man' && <div data-tour="office-manual" style={box}>
-            <WhiteBox title="① 기관명 · 사업 운영학교(단위: 교)" icon={boxIcon(School, 'counsel')} extra={
-              <span style={{ fontSize: 'var(--fs-9)', color: 'var(--text-muted)', fontWeight: 400 }}>{dirty ? '저장하는 중…' : '입력하면 자동으로 저장돼요'}</span>}>
-              <div style={box}>
-                <FieldRow label="기관명">{input(draft.orgName, v => setD({ orgName: v }))}</FieldRow>
-                <div style={row}>
-                  {([['schoolsBiz', '사업학교'], ['schoolsLinked', '연계학교'], ['schoolsHope', '희망교실']] as const).map(([k, label]) => (
-                    <div key={k} style={{ width: 220 }}><FieldRow label={label} labelWidth={60}>{input(draft[k], v => setD({ [k]: digits(v) }), { inputMode: 'numeric' })}</FieldRow></div>
+            <WhiteBox title="① 기관명 · 사업 운영학교" icon={boxIcon(School, 'counsel')} extra={<>{goesTo('① 사업 운영 현황')}<span style={mutedNote}>· {dirty ? '저장하는 중…' : '입력하면 자동으로 저장돼요'}</span></>}>
+              <div style={{ display: 'flex', gap: 'var(--sp-24)', alignItems: 'center', flexWrap: 'wrap' }}>
+                <div style={{ flex: '1 1 280px', minWidth: 0 }}><FieldRow label="기관명" labelWidth={84}>{input(draft.orgName, v => setD({ orgName: v }))}</FieldRow></div>
+                <div style={{ display: 'flex', gap: 'var(--sp-16)', alignItems: 'center', flexWrap: 'wrap' }}>
+                  {SCHOOL_KINDS.map(([k, label, color]) => (
+                    <label key={k} style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-6)', fontSize: 'var(--fs-11)', fontWeight: 600 }}>
+                      <span style={{ width: 8, height: 8, borderRadius: '50%', background: color }} />{label}
+                      <input value={draft[k]} onChange={e => setD({ [k]: digits(e.target.value) })} inputMode="numeric" style={{ ...fieldInput, width: 64, textAlign: 'center' }} />교
+                    </label>
                   ))}
+                  <span style={{ fontSize: 'var(--fs-11)', color: 'var(--text-muted)' }}>운영학교 합계 <b style={{ color: 'var(--text)', fontSize: 'var(--fs-13)' }}>{SCHOOL_KINDS.reduce((t, [k]) => t + num(draft[k]), 0)}</b>교</span>
                 </div>
               </div>
             </WhiteBox>
-            <WhiteBox title="① 교육지원청 운영 지원체계" icon={boxIcon(Users, 'counsel')}>
+            <WhiteBox title="① 교육지원청 운영 지원체계" icon={boxIcon(Users, 'counsel')} extra={goesTo('① 사업 운영 현황')}>
               <Table>
-                <thead><tr><Th>구분</Th><Th>구성여부</Th>{SUPPORT_COLS.map(c => <Th key={c}>{c}</Th>)}<Th>비고</Th></tr></thead>
+                <thead>
+                  <tr><Th rowSpan={2}>구분</Th><Th rowSpan={2}>구성</Th><Th rowSpan={2}>{SUPPORT_COLS[0]}</Th><Th colSpan={SUPPORT_COLS.length - 1}>구성원(명)</Th><Th rowSpan={2}>구성원 합계</Th><Th rowSpan={2}>비고</Th></tr>
+                  <tr>{SUPPORT_COLS.slice(1).map(c => <Th key={c} style={{ whiteSpace: 'normal', wordBreak: 'keep-all' }}>{c}</Th>)}</tr>
+                </thead>
                 <tbody>{SUPPORT_ROWS.map((label, i) => {
                   const r = draft.support[i];
                   const setR = (patch: Partial<typeof r>) => setD({ support: draft.support.map((x, j) => j === i ? { ...x, ...patch } : x) });
+                  const numBox = (j: number) => <input value={r.counts[j]} inputMode="numeric" onChange={e => setR({ counts: r.counts.map((x, n) => n === j ? digits(e.target.value) : x) })} style={{ ...fieldInput, width: 56, textAlign: 'center' }} />;
                   return (
                     <tr key={label}>
-                      <Td>{label}</Td>
-                      <Td><Select variant="sm" value={r.formed} options={[{ value: '' as typeof r.formed, label: '-' }, { value: 'O', label: 'O' }, { value: 'X', label: 'X' }]} onChange={v => setR({ formed: v })} style={{ width: 70 }} /></Td>
-                      {r.counts.map((v, j) => <Td key={j}><input value={v} inputMode="numeric" onChange={e => setR({ counts: r.counts.map((x, n) => n === j ? digits(e.target.value) : x) })} style={{ ...fieldInput, width: 70, textAlign: 'center' }} /></Td>)}
+                      <Td style={{ fontWeight: 600 }}>{label}</Td>
+                      <Td><div style={{ display: 'inline-flex', gap: 'var(--sp-4)' }}>
+                        {(['O', 'X'] as const).map(v => (
+                          <button key={v} type="button" onClick={() => setR({ formed: r.formed === v ? '' : v })} style={{
+                            width: 30, height: 28, borderRadius: 'var(--r-6)', cursor: 'pointer', fontWeight: 700, fontSize: 'var(--fs-11)',
+                            border: r.formed === v ? 'none' : '1px solid var(--border)', background: r.formed === v ? 'var(--primary)' : 'var(--surface)', color: r.formed === v ? 'var(--on-primary)' : 'var(--text-muted)',
+                          }}>{v}</button>
+                        ))}
+                      </div></Td>
+                      <Td>{numBox(0)}</Td>
+                      {SUPPORT_COLS.slice(1).map((_, j) => <Td key={j}>{numBox(j + 1)}</Td>)}
+                      <Td style={{ fontWeight: 700 }}>{r.counts.slice(1).reduce((t, v) => t + num(v), 0)}명</Td>
                       <Td><Select variant="sm" value={r.note} options={(['', '통합', '단독', '미운영'] as const).map(v => ({ value: v, label: v || '-' }))} onChange={v => setR({ note: v })} style={{ width: 90 }} /></Td>
                     </tr>
                   );
                 })}</tbody>
               </Table>
             </WhiteBox>
-            <WhiteBox title="③ 지역 네트워크 운영 비고" icon={boxIcon(Network, 'caseconf')}>
-              <div style={row}>
+            <WhiteBox title="③ 지역 네트워크 운영 비고" icon={boxIcon(Network, 'caseconf')} extra={goesTo('③ 지역 네트워크')}>
+              <div style={box}>
                 {([['joint', '공동사업'], ['meeting', '각종 회의'], ['workshop', '연수·워크숍']] as const).map(([k, label]) => (
-                  <div key={k} style={{ flex: 1, minWidth: 220 }}><FieldRow label={label} labelWidth={70}>{input(draft.notes[k], v => setD({ notes: { ...draft.notes, [k]: v } }))}</FieldRow></div>
+                  <div key={k} style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-10)' }}>
+                    <span style={{ width: 96, flexShrink: 0 }}><Pill tint={{ cat: 'caseconf' }}>{label}</Pill></span>
+                    {input(draft.notes[k], v => setD({ notes: { ...draft.notes, [k]: v } }), { placeholder: '보고서와 엑셀 비고 칸에 들어가요' })}
+                  </div>
                 ))}
               </div>
             </WhiteBox>
