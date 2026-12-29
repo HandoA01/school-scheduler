@@ -44,7 +44,7 @@ interface Row {
 }
 
 const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChange }) => {
-  const MAX = Math.max(1, Math.min(60, parseInt(draft.operationSessions || '') || 12));
+  const MAX = Math.max(1, parseInt(draft.operationSessions || '') || 12);
   const [activeTab, setActiveTab] = useState<'student' | 'instructor'>('student');
   const effectiveMax = activeTab === 'instructor' ? INSTRUCTOR_SESSIONS : MAX;
   const totalPages = Math.max(1, Math.ceil(effectiveMax / PAGE_SIZE));
