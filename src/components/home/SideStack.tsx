@@ -1,20 +1,21 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 // 달력 오른쪽 창 묶음. 창을 꾹 누르고 끌면 순서가 바뀌고, 달력과의 틈을 끌면 너비가 바뀐다(두 번 누르면 원래대로).
-// 높이는 손으로 정하지 않는다: 창들은 내용만큼, fillId 창(가정통신문)만 남는 높이를 써서 묶음이 달력 높이에 맞춰진다.
+// 창 아래 틈을 끌면 그 창 높이가 바뀌고(넘치는 내용은 창 안에서 스크롤), 두 번 누르면 내용만큼으로 돌아간다.
+// fillId 창(가정통신문)은 남는 높이를 써서 묶음이 달력 높이에 맞춰진다. 그 창 아래 틈은 바로 아래 창 높이를 바꾼다.
 // 배치는 이 PC(localStorage)에 저장한다.
-interface Layout { order: string[]; width: number }
+interface Layout { order: string[]; width: number; heights: Record<string, number> }
 
 const KEY = 'home-side-layout';
 const LONG_PRESS_MS = 400;
-const MIN_W = 260, MAX_W = 640, DEFAULT_W = 340;
+const MIN_W = 260, MAX_W = 640, DEFAULT_W = 340, MIN_H = 80, MAX_H = 900;
 
 const loadLayout = (ids: string[]): Layout => {
   let saved: Partial<Layout> = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) ?? '{}'); } catch {}
   // 저장 뒤에 창이 추가/삭제됐을 수 있어 맞춰 준다
   const order = (saved.order ?? []).filter(id => ids.includes(id));
-  return { order: [...order, ...ids.filter(id => !order.includes(id))], width: saved.width ?? DEFAULT_W };
+  return { order: [...order, ...ids.filter(id => !order.includes(id))], width: saved.width ?? DEFAULT_W, heights: saved.heights ?? {} };
 };
 
 // 누른 채로 움직이는 동안 move를 부르고, 손을 떼면 up을 부른다
@@ -85,18 +86,38 @@ export const SideStack: React.FC<{ panels: { id: string; node: React.ReactNode }
     track(ev => setLayout(l => ({ ...l, width: Math.min(MAX_W, Math.max(MIN_W, w0 - (ev.clientX - x0))) })), () => {});
   };
 
+  // ─── 창 아래 틈 끌어서 높이 조절 ───
+  // target: 바꿀 창, sign: 아래로 끌 때 커지면 1, 작아지면 -1 (가정통신문 아래 틈은 아래 창을 바꾸므로 -1)
+  const onHeightDown = (e: React.PointerEvent, target: string, sign: number) => {
+    e.preventDefault(); e.stopPropagation();
+    const y0 = e.clientY, h0 = slots.current[target]?.getBoundingClientRect().height ?? 200;
+    document.body.style.userSelect = 'none';
+    track(ev => setLayout(l => ({ ...l, heights: { ...l.heights, [target]: Math.round(Math.min(MAX_H, Math.max(MIN_H, h0 + sign * (ev.clientY - y0)))) } })), () => {});
+  };
+  const resetHeight = (target: string) => setLayout(l => { const { [target]: _, ...heights } = l.heights; return { ...l, heights }; });
+
   const byId = Object.fromEntries(panels.map(p => [p.id, p.node]));
   return (
     <div className="home-side" style={{ width: layout.width }}>
       <div className="side-width-handle" title="끌어서 너비 조절 (두 번 누르면 원래대로)"
         onPointerDown={onWidthDown} onDoubleClick={() => setLayout(l => ({ ...l, width: DEFAULT_W }))} />
-      {layout.order.map(id => (
-        <div key={id} data-tour={`side-${id}`} ref={el => { slots.current[id] = el; }}
-          className={`side-slot ${id === fillId ? 'fill' : ''} ${dragging === id ? 'dragging' : ''}`}
-          onPointerDown={e => onPanelDown(e, id)}>
-          {byId[id]}
-        </div>
-      ))}
+      {layout.order.map((id, i) => {
+        const next = layout.order[i + 1];
+        const [target, sign] = id === fillId ? [next, -1] : [id, 1];
+        const height = id === fillId ? undefined : layout.heights[id];
+        return (
+          <div key={id} data-tour={`side-${id}`} ref={el => { slots.current[id] = el; }}
+            className={`side-slot ${id === fillId ? 'fill' : ''} ${height ? 'sized' : ''} ${dragging === id ? 'dragging' : ''}`}
+            style={height ? { height } : undefined}
+            onPointerDown={e => onPanelDown(e, id)}>
+            {byId[id]}
+            {target && (
+              <div className="side-height-handle" title="끌어서 높이 조절 (두 번 누르면 원래대로)"
+                onPointerDown={e => onHeightDown(e, target, sign)} onDoubleClick={() => resetHeight(target)} />
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 };
