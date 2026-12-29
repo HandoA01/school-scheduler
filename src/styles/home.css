@@ -35,11 +35,18 @@
 .calendar-section { display: flex; gap: 20px; align-items: stretch; }
 .calendar-section > .calendar-card { min-width: 0; }
 
-/* 오른쪽 창 묶음 (SideStack): 꾹 눌러 순서 이동, 틈을 끌어 크기 조절 */
+/* 오른쪽 창 묶음 (SideStack): 꾹 눌러 순서 이동, 틈을 끌어 너비·높이 조절 */
 .home-side { flex-shrink: 0; display: flex; flex-direction: column; gap: 16px; position: relative; }
 .side-width-handle { position: absolute; left: -16px; top: 0; bottom: 0; width: 12px; cursor: col-resize; border-radius: 6px; }
 .side-width-handle:hover { background: var(--primary-tint, var(--gray-100)); }
-.side-slot { flex: none; transition: opacity 0.15s; }
+.side-slot { flex: none; transition: opacity 0.15s; position: relative; }
+/* 창 아래 틈(16px)에 놓는 높이 손잡이 */
+.side-height-handle { position: absolute; left: 0; right: 0; bottom: -14px; height: 12px; cursor: row-resize; border-radius: 6px; z-index: 1; }
+.side-height-handle:hover { background: var(--primary-tint, var(--gray-100)); }
+/* 높이를 정한 창: 카드가 그 높이를 채우고, 넘치는 내용은 카드 안에서 스크롤 (안쪽 목록의 자체 높이 제한은 푼다) */
+.side-slot.sized { display: flex; flex-direction: column; }
+.side-slot.sized > .side-card { flex: 1; min-height: 0; overflow-y: auto; }
+.side-slot.sized .todo-list, .side-slot.sized .schedule-list { max-height: none !important; }
 .side-slot.dragging { opacity: 0.6; cursor: grabbing; }
 .side-slot.dragging > * { outline: 2px dashed var(--primary); outline-offset: 2px; }
 /* 남는 높이를 쓰는 창(가정통신문): 묶음이 달력 높이를 넘지 않게 줄어들고 안에서 스크롤. 최근 글 2개 높이는 남긴다 */
