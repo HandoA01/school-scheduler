@@ -19,10 +19,25 @@ export const OFFICE_TYPES = {
   joint: '공동사업',
   meeting: '각종 회의(협의회·간담회 등)',
   workshop: '연수·워크숍 등',
+  council: '지역교육복지협의회',
+  bizTeam: '사업전담팀 회의',
+  opsTeam: '실무지원팀 회의',
+  researchTeam: '연구지원팀 회의',
 } as const;
 export type OfficeType = keyof typeof OFFICE_TYPES;
-// 양식에 참여기관 칸이 있는 유형
-export const HAS_ORGS: Record<OfficeType, boolean> = { consult: false, training: false, case: true, joint: true, meeting: true, workshop: true };
+// 활동 유형 대분류: 드롭다운 2단계(대분류→소분류) 구조와 보고서 섹션 묶음에 쓴다
+export const OFFICE_GROUPS = [
+  { key: 'school',  label: '학교현황', types: ['consult', 'training', 'case'] as OfficeType[] },
+  { key: 'network', label: '네트워크',  types: ['joint', 'meeting', 'workshop'] as OfficeType[] },
+  { key: 'support', label: '운영지원',  types: ['council', 'bizTeam', 'opsTeam', 'researchTeam'] as OfficeType[] },
+] as const;
+export type OfficeGroupKey = typeof OFFICE_GROUPS[number]['key'];
+export const groupOfType = (t: OfficeType): OfficeGroupKey => OFFICE_GROUPS.find(g => g.types.includes(t))!.key;
+// 양식에 참여기관 칸이 있는 유형 (운영지원 4개는 내부 회의라 참여기관 없음)
+export const HAS_ORGS: Record<OfficeType, boolean> = {
+  consult: false, training: false, case: true, joint: true, meeting: true, workshop: true,
+  council: false, bizTeam: false, opsTeam: false, researchTeam: false,
+};
 
 export interface OfficeActivity {
   id: string; userId: string;
@@ -30,7 +45,9 @@ export interface OfficeActivity {
   schools: string[]; orgs: string[]; count: number;
 }
 
-export const SUPPORT_ROWS = ['지역교육복지협의회', '지원센터 실무지원팀', '지원센터 연구지원팀'] as const;
+export const SUPPORT_ROWS = ['지역교육복지협의회', '지원센터 사업전담팀', '지원센터 실무지원팀', '지원센터 연구지원팀'] as const;
+// SUPPORT_ROWS[i] ↔ 활동 유형: 운영횟수는 해당 유형 활동 수의 합으로 자동 계산
+export const SUPPORT_ROW_TYPE: OfficeType[] = ['council', 'bizTeam', 'opsTeam', 'researchTeam'];
 export const SUPPORT_COLS = ['운영횟수', '교육지원청 관리자', '교육지원청 실무자', '학교 관리자', '학교 실무자', '지역 유관기관', '외부 전문가', '그 외'] as const;
 export interface SupportRow { formed: '' | 'O' | 'X'; counts: string[]; note: '' | '통합' | '단독' | '미운영' }
 
@@ -57,6 +74,11 @@ export const defaultSettings = (userId: string, orgName = ''): OfficeSettings =>
 export async function loadOfficeSettings(uid: string, orgName: string): Promise<OfficeSettings> {
   const mine = (await readData<OfficeSettings>(SET_FILE)).find(s => s.userId === uid);
   const s = { ...defaultSettings(uid, orgName), ...mine };
+  // 사업전담팀 행 추가 전 저장 데이터(3행) → index 1에 빈 행 삽입
+  const emptyRow: SupportRow = { formed: '', counts: SUPPORT_COLS.map(() => ''), note: '' };
+  if (s.support.length === SUPPORT_ROWS.length - 1) {
+    s.support = [s.support[0], emptyRow, ...s.support.slice(1)];
+  }
   // 예전에 'YYYY.MM.DD'로 저장한 기간은 월·일만 남긴다
   return { ...s, start: s.start.slice(-5), end: s.end.slice(-5) };
 }
@@ -111,6 +133,12 @@ export function summarize(list: OfficeActivity[], start: string, end: string) {
   return { byType, included: rows.length, excluded: list.length - rows.length };
 }
 
+// 지원체계 테이블의 운영횟수: SUPPORT_ROWS 순서대로 해당 유형 활동 횟수 합
+export function supportCount(list: OfficeActivity[], start: string, end: string): number[] {
+  const bt = summarize(list, start, end).byType;
+  return SUPPORT_ROW_TYPE.map(t => bt[t]?.count ?? 0);
+}
+
 // ── 관할 학교 (나이스 schoolInfo, lib/schoolFeed.loadProvinceSchools) ──
 export interface PoolSchool { name: string; office: string; address: string }
 const flat = (s: string) => s.replace(/\s+/g, '');
@@ -150,6 +178,8 @@ export function monthSummary(list: OfficeActivity[], first: string, last: string
     first, last, accStart,
     now: summarize(list, first, last).byType,
     acc: summarize(list, accStart, last).byType,
+    // 지원체계 운영횟수 (SUPPORT_ROWS 순서, 누계 기준)
+    support: supportCount(list, accStart, last),
     acts: list.filter(a => a.date >= first && a.date <= last).sort((a, b) => a.date.localeCompare(b.date)),
   };
 }

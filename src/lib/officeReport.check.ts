@@ -1,6 +1,6 @@
 // 교육청 실적 집계 점검: npx esbuild src/lib/officeReport.check.ts --bundle --platform=node | node
 import assert from 'node:assert';
-import { summarize, resolvePeriod, nameKey, suggestSchools, officialName, monthSummary, type OfficeActivity } from './officeReport';
+import { summarize, resolvePeriod, nameKey, suggestSchools, officialName, monthSummary, supportCount, type OfficeActivity } from './officeReport';
 import { isOfficeName } from './normalize';
 
 const a = (date: string, type: OfficeActivity['type'], name: string, schools: string[], orgs: string[], count: number): OfficeActivity =>
@@ -71,4 +71,19 @@ console.log('officeReport 점검 통과');
   assert.equal(m.acc.consult.schools.length, 3);
   assert.deepEqual(m.acts.map(x => x.name), ['컨설팅', '간담회']);
   assert.equal(monthSummary(list, '2026.02.01', '2026.02.28').accStart, '2026.01.01'); // 해마다 1월 1일부터
+}
+
+// 지원체계 운영횟수 자동 집계: SUPPORT_ROWS 순서(협의회, 사업전담팀, 실무지원팀, 연구지원팀)로 해당 유형 활동 횟수 합
+{
+  const list = [
+    a('2026.03.01', 'council',      '2월 협의회',        [], [], 1),
+    a('2026.06.01', 'council',      '5월 협의회',        [], [], 2),
+    a('2026.07.01', 'bizTeam',      '사업전담팀 회의',   [], [], 3),
+    a('2026.08.01', 'opsTeam',      '실무지원팀 회의',   [], [], 4),
+    a('2026.09.01', 'researchTeam', '연구지원팀 회의',   [], [], 5),
+    a('2026.10.01', 'meeting',      '관련없는 회의',     [], [], 9),
+    a('2025.12.31', 'council',      '작년',              [], [], 7),
+  ];
+  assert.deepEqual(supportCount(list, '2026.01.01', '2026.12.31'), [3, 3, 4, 5]); // 작년·meeting 제외
+  console.log('supportCount 점검 통과');
 }

@@ -2,10 +2,10 @@
 // 서식·수식·안내문은 양식 그대로. SheetJS는 서식을 잃어서 zip 안 XML을 직접 고친다.
 import JSZip from 'jszip';
 import templateUrl from '../assets/office-report-template.xlsx?url';
-import { summarize, resolvePeriod, SUPPORT_ROWS, type OfficeActivity, type OfficeSettings, type OfficeType } from './officeReport';
+import { summarize, resolvePeriod, supportCount, SUPPORT_ROWS, type OfficeActivity, type OfficeSettings, type OfficeType } from './officeReport';
 
-// 유형별 (참여학교 셀, 참여기관 셀, 횟수·건수 셀)
-const CELLS: Record<OfficeType, [string, string | null, string]> = {
+// 유형별 (참여학교 셀, 참여기관 셀, 횟수·건수 셀) — 공식 양식 섹션 1·2의 6개 유형만. 운영지원 4개는 섹션 3(지원체계 테이블)에서 별도 처리
+const CELLS: Partial<Record<OfficeType, [string, string | null, string]>> = {
   consult: ['E9', null, 'F9'], training: ['G9', null, 'H9'], case: ['I9', 'J9', 'K9'],
   joint: ['A16', 'B16', 'C16'], meeting: ['E16', 'F16', 'G16'], workshop: ['I16', 'J16', 'K16'],
 };
@@ -54,7 +54,8 @@ export function excelCells(list: OfficeActivity[], s: OfficeSettings, period: { 
   const t = summarize(list, period.start, period.end).byType;
   const cells: Record<string, number> = {};
   (Object.keys(CELLS) as OfficeType[]).forEach(k => {
-    const [sc, oc, cc] = CELLS[k];
+    const cell = CELLS[k]; if (!cell) return;
+    const [sc, oc, cc] = cell;
     cells[sc] = t[k].schools.length;
     if (oc) cells[oc] = t[k].orgs.length;
     cells[cc] = t[k].count;
@@ -78,10 +79,18 @@ export async function buildOfficeExcel(list: OfficeActivity[], s: OfficeSettings
 
   for (const [ref, v] of Object.entries(excelCells(list, s, period))) xml = setCell(xml, ref, v);
   xml = setCell(xml, 'I3', s.orgName);
+  // 공식 양식(24·25·26행)에 맞춤: SUPPORT_ROWS index → 양식 행 번호. 사업전담팀(index 1)은 양식에 없어 건너뜀
+  const SUPPORT_EXCEL_ROW: Array<number | null> = [24, null, 25, 26];
+  const autoCounts = supportCount(list, period.start, period.end);
   SUPPORT_ROWS.forEach((_, i) => {
-    const r = 24 + i, row = s.support[i];
+    const r = SUPPORT_EXCEL_ROW[i]; if (r === null) return;
+    const row = s.support[i];
     xml = setCell(xml, `C${r}`, row.formed);
-    [...SUPPORT_COLS].forEach((c, j) => { xml = setCell(xml, `${c}${r}`, row.counts[j] === '' ? '' : num(row.counts[j])); });
+    // D열(운영횟수)은 자동 집계, E~K열(구성원 7칸)은 수동 입력 값
+    xml = setCell(xml, `D${r}`, autoCounts[i]);
+    for (let j = 1; j < SUPPORT_COLS.length; j++) {
+      xml = setCell(xml, `${SUPPORT_COLS[j]}${r}`, row.counts[j] === '' ? '' : num(row.counts[j]));
+    }
     xml = setCell(xml, `L${r}`, row.note);
   });
   // 지역 네트워크 비고: 칸이 좁아 한 줄 약 7자로 높이 계산
