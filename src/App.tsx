@@ -131,13 +131,16 @@ function App() {
   }
   // 교육청 계정은 실적관리 메뉴 3개만 (학교용 온보딩·새로워진 점 없이 첫 접속에 말풍선 안내)
   const isOffice = profile.orgType === 'office';
-  const page = isOffice && !(activePage in OFFICE_PAGES) && activePage !== 'settings' ? 'office-act' : activePage;
+  const OFFICE_SHARED_PAGES = new Set(['settings', 'resources-region-pool', 'resources-contacts']);
+  const page = isOffice && !(activePage in OFFICE_PAGES) && !OFFICE_SHARED_PAGES.has(activePage) ? 'office-act' : activePage;
 
   const renderPage = () => {
     // 처음 설정(보고 기간 저장)이 끝난 뒤에 띄워야 저장한 값을 읽는다
     if (isOffice) {
       if (!profile.onboardedAt || officeSetup) return null;
       if (page === 'settings') return <SettingsPage profile={profile} onProfileUpdate={setProfile} onOpenOfficeSetup={() => setOfficeSetup(true)} />;
+      if (page === 'resources-region-pool') return <RegionResourcePage profile={profile} />;
+      if (page === 'resources-contacts') return <ContactsPage profile={profile} />;
       return <OfficePage profile={profile} page={page as OfficePageId} />;
     }
     // 컬러 디자인 전용 페이지가 있으면 그걸 쓴다 (pages/bright/index.tsx)
