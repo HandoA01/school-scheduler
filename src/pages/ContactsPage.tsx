@@ -120,7 +120,7 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
   const [sigunguFilter, setSigunguFilter] = useState('');
 
   // modals
-  const [favOnly, setFavOnly]                   = useState(false);
+  const [favOnly, setFavOnly]                   = useState(true);
   const [addInstOpen, setAddInstOpen]           = useState(false);
   const [newInst, setNewInst]                   = useState(EMPTY_INST());
   const [addContactOpen, setAddContactOpen]     = useState(false);
@@ -415,7 +415,7 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
               <ListCount n={filtered.length} unit="곳" />
               <div style={{ display: 'flex', gap: 4 }}>
-                {([{ label: '전체', fav: false }, { label: '즐겨찾기', fav: true }] as const).map(tab => (
+                {([{ label: '즐겨찾기', fav: true }, { label: '전체', fav: false }] as const).map(tab => (
                   <button key={tab.label} onClick={() => { setFavOnly(tab.fav); setPage(1); setSelectedId(null); }}
                     style={{ fontSize: 11, fontWeight: 600, padding: '3px 10px', borderRadius: 12, cursor: 'pointer',
                       border: `1px solid ${favOnly === tab.fav ? 'var(--primary)' : 'var(--border)'}`,
@@ -558,7 +558,7 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
         <div style={{ flex: '1.2 1 0', minWidth: 0 }}>
           <SectionCard title="기관 목록" action={<div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-10)' }}>
               <KeyHint /><span style={{ fontSize: 'var(--fs-10)', color: 'var(--text-muted)' }}>총 {filtered.length.toLocaleString()}곳</span>
-              {([{ label: '전체', fav: false }, { label: '즐겨찾기', fav: true }] as const).map(tab => (
+              {([{ label: '즐겨찾기', fav: true }, { label: '전체', fav: false }] as const).map(tab => (
                 <button key={tab.label} onClick={() => { setFavOnly(tab.fav); setPage(1); setSelectedId(null); }}
                   style={{ fontSize: 11, fontWeight: 600, padding: '3px 10px', borderRadius: 12, cursor: 'pointer',
                     border: `1px solid ${favOnly === tab.fav ? 'var(--primary)' : 'var(--border)'}`,
