@@ -91,8 +91,12 @@ export const SideStack: React.FC<{ panels: { id: string; node: React.ReactNode }
   const onHeightDown = (e: React.PointerEvent, target: string, sign: number) => {
     e.preventDefault(); e.stopPropagation();
     const y0 = e.clientY, h0 = slots.current[target]?.getBoundingClientRect().height ?? 200;
+    // 묶음이 달력보다 길어지지 않게: 키울 수 있는 만큼 = 가정통신문이 최소 높이까지 줄어들 수 있는 만큼
+    const fill = fillId ? slots.current[fillId] : null;
+    const room = fill ? Math.max(0, fill.getBoundingClientRect().height - parseFloat(getComputedStyle(fill).minHeight || '0')) : MAX_H;
+    const max = Math.min(MAX_H, h0 + room);
     document.body.style.userSelect = 'none';
-    track(ev => setLayout(l => ({ ...l, heights: { ...l.heights, [target]: Math.round(Math.min(MAX_H, Math.max(MIN_H, h0 + sign * (ev.clientY - y0)))) } })), () => {});
+    track(ev => setLayout(l => ({ ...l, heights: { ...l.heights, [target]: Math.round(Math.min(max, Math.max(MIN_H, h0 + sign * (ev.clientY - y0)))) } })), () => {});
   };
   const resetHeight = (target: string) => setLayout(l => { const { [target]: _, ...heights } = l.heights; return { ...l, heights }; });
 
