@@ -116,7 +116,7 @@ const Sheet: React.FC<{ ms: ReturnType<typeof monthSummary>; settings: OfficeSet
             {title('교육지원청 운영 지원체계', INK)}
             {tbl(['구분', '구성', '운영횟수', '구성원', '비고'], SUPPORT_ROWS.map((_, i) => {
               const r = s.support[i];
-              return [SUPPORT_LABEL[i], r.formed || '—', `${n(r.counts[0])}회`, `${r.counts.slice(1).reduce((x, v) => x + n(v), 0)}명`, r.note || '—'];
+              return [SUPPORT_LABEL[i], r.formed || '—', `${ms.support[i]}회`, `${r.counts.slice(1).reduce((x, v) => x + n(v), 0)}명`, r.note || '—'];
             }), blue)}
           </Card>
         </div>

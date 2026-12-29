@@ -17,8 +17,8 @@ import { PenLine, FolderPlus, CalendarDays, FileText, School, Users, Network, ty
 import type { Cat } from '../components/ui/StatTile';
 import { readData } from '../lib/storage';
 import {
-  OFFICE_TYPES, HAS_ORGS, SUPPORT_ROWS, SUPPORT_COLS, ACT_FILE, SET_FILE, writeMine, loadOfficeSettings, officialName, defaultSettings, type PoolSchool, nameKey, splitNames, uniqueNames, summarize,
-  type OfficeActivity, type OfficeSettings, type OfficeType,
+  OFFICE_TYPES, OFFICE_GROUPS, groupOfType, HAS_ORGS, SUPPORT_ROWS, SUPPORT_COLS, SUPPORT_ROW_TYPE, ACT_FILE, SET_FILE, writeMine, loadOfficeSettings, officialName, defaultSettings, resolvePeriod, supportCount, type PoolSchool, nameKey, splitNames, uniqueNames, summarize,
+  type OfficeActivity, type OfficeSettings, type OfficeType, type OfficeGroupKey,
 } from '../lib/officeReport';
 import type { DateRange, UserProfile } from '../types';
 import OfficeMonthlyReport from '../components/report/OfficeMonthlyReport';
@@ -28,6 +28,11 @@ import OfficeMonthlyReport from '../components/report/OfficeMonthlyReport';
 export const OFFICE_PAGES = { 'office-act': '활동 실적', 'office-sum': '집계 결과', 'office-man': '직접 입력 항목' } as const;
 export type OfficePageId = keyof typeof OFFICE_PAGES;
 const TYPE_OPTIONS = (Object.keys(OFFICE_TYPES) as OfficeType[]).map(k => ({ value: k, label: OFFICE_TYPES[k] }));
+// 대분류 드롭다운 선택지
+const GROUP_OPTIONS = OFFICE_GROUPS.map(g => ({ value: g.key, label: g.label }));
+// 대분류별 소분류 옵션
+const TYPE_OPTIONS_BY_GROUP: Record<OfficeGroupKey, { value: OfficeType; label: string }[]> =
+  Object.fromEntries(OFFICE_GROUPS.map(g => [g.key, g.types.map(t => ({ value: t, label: OFFICE_TYPES[t] }))])) as Record<OfficeGroupKey, { value: OfficeType; label: string }[]>;
 const HINT: Record<OfficeType, string> = {
   consult: '학교 수(중복 제거)와 지원 횟수(합산)가 반영돼요. 참여 기관은 양식에 칸이 없어 집계되지 않아요.',
   training: '참여학교 수와 운영 횟수가 반영돼요. 참여 기관은 양식에 칸이 없어 집계되지 않아요.',
@@ -35,9 +40,19 @@ const HINT: Record<OfficeType, string> = {
   joint: '사업 건수는 활동명이 같으면 1건으로 세요. 같은 사업은 같은 이름으로 적어 주세요.',
   meeting: '참여학교·기관 수와 운영 횟수가 반영돼요.',
   workshop: '참여학교·기관 수와 운영 횟수가 반영돼요.',
+  council: '지원체계 테이블의 지역교육복지협의회 운영횟수에 자동 반영돼요.',
+  bizTeam: '지원체계 테이블의 사업전담팀 운영횟수에 자동 반영돼요.',
+  opsTeam: '지원체계 테이블의 실무지원팀 운영횟수에 자동 반영돼요.',
+  researchTeam: '지원체계 테이블의 연구지원팀 운영횟수에 자동 반영돼요.',
 };
-// 보고서와 같은 색: ② 학교 지원 실적 초록 · ③ 지역 네트워크 보라 (① 운영 현황·④ 성과는 기본 파랑)
-const GROUP: Record<OfficeType, Cat> = { consult: 'program', training: 'program', case: 'program', joint: 'caseconf', meeting: 'caseconf', workshop: 'caseconf' };
+// 보고서와 같은 색: ② 학교 지원 실적 초록(program) · ③ 지역 네트워크 보라(caseconf) · ① 운영 지원 파랑(counsel)
+const GROUP: Record<OfficeType, Cat> = {
+  consult: 'program', training: 'program', case: 'program',
+  joint: 'caseconf', meeting: 'caseconf', workshop: 'caseconf',
+  council: 'counsel', bizTeam: 'counsel', opsTeam: 'counsel', researchTeam: 'counsel',
+};
+// DetailHero 배지 문구
+const BADGE: Record<OfficeGroupKey, string> = { school: '② 학교 지원 실적', network: '③ 지역 네트워크', support: '① 운영 지원체계' };
 const ACT_PAGE_SIZE = 15;
 // 직접 입력: 상자마다 따로 흰 카드(제목은 Section과 같은 CardTitle)
 const WhiteBox: React.FC<{ title: string; icon: React.ReactNode; extra?: React.ReactNode; children: React.ReactNode }> = ({ title, icon, extra, children }) => (
@@ -204,11 +219,16 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
               </div>
               <div data-tour="office-form" style={{ ...card, padding: 'var(--sp-14)', flex: '1 1 340px', minWidth: 340, display: 'flex', flexDirection: 'column', gap: 'var(--sp-12)' }}>
                 <DetailHero icon={boxIcon(editing ? PenLine : FolderPlus, GROUP[form.type], true)} title={editing ? (form.name || '활동 수정') : '활동 추가'}
-                  date={editing ? form.date.slice(2) : undefined} badges={<Pill big tint={{ cat: GROUP[form.type] }}>{GROUP[form.type] === 'program' ? '② 학교 지원 실적' : '③ 지역 네트워크'}</Pill>} />
+                  date={editing ? form.date.slice(2) : undefined} badges={<Pill big tint={{ cat: GROUP[form.type] }}>{BADGE[groupOfType(form.type)]}</Pill>} />
                 <Section title="언제 · 어떤 활동" icon={<CalendarDays size={14} />}><div style={box}>
                   <FieldRow label="활동일" labelWidth={84}><CalendarPicker singleDate defaultToday value={form.date} onChange={v => setForm(f => ({ ...f, date: v }))} style={fieldInput} /></FieldRow>
                   <FieldRow label="실적 유형" labelWidth={84} hint={HINT[form.type]}>
-                    <Select value={form.type} options={TYPE_OPTIONS} onChange={v => setForm(f => ({ ...f, type: v }))} style={{ width: '100%' }} />
+                    <div style={{ display: 'flex', gap: 'var(--sp-6)', width: '100%' }}>
+                      <Select value={groupOfType(form.type)} options={GROUP_OPTIONS}
+                        onChange={g => setForm(f => ({ ...f, type: TYPE_OPTIONS_BY_GROUP[g][0].value }))} style={{ flex: '0 0 110px' }} />
+                      <Select value={form.type} options={TYPE_OPTIONS_BY_GROUP[groupOfType(form.type)]}
+                        onChange={v => setForm(f => ({ ...f, type: v }))} style={{ flex: 1 }} />
+                    </div>
                   </FieldRow>
                 </div></Section>
                 <Section title="활동 내용" icon={<FileText size={14} />}><div style={box}>
@@ -280,7 +300,8 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
                 </div>
               </div>
             </WhiteBox>
-            <WhiteBox title="교육지원청 운영 지원체계" icon={boxIcon(Users, 'counsel')} extra={goesTo('① 사업 운영 현황')}>
+            <WhiteBox title="교육지원청 운영 지원체계" icon={boxIcon(Users, 'counsel')} extra={<>{goesTo('① 사업 운영 현황')}<span style={mutedNote}>· 운영횟수는 활동 실적의 ‘운영지원’ 활동 수로 자동 집계돼요</span></>}>
+              {(() => { const period = resolvePeriod(draft.start, draft.end); const autoCounts = supportCount(list, period.start, period.end); return (
               <Table>
                 <thead>
                   <tr><Th rowSpan={2}>구분</Th><Th rowSpan={2}>구성</Th><Th rowSpan={2}>{SUPPORT_COLS[0]}</Th><Th colSpan={SUPPORT_COLS.length - 1}>구성원(명)</Th><Th rowSpan={2}>구성원 합계</Th><Th rowSpan={2}>비고</Th></tr>
@@ -301,7 +322,9 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
                           }}>{v}</button>
                         ))}
                       </div></Td>
-                      <Td>{numBox(0)}</Td>
+                      <Td title={`${OFFICE_TYPES[SUPPORT_ROW_TYPE[i]]} 활동 수 (${period.start.slice(2)}~${period.end.slice(2)})`}>
+                        <span style={{ fontWeight: 600 }}>{autoCounts[i]}</span>
+                      </Td>
                       {SUPPORT_COLS.slice(1).map((_, j) => <Td key={j}>{numBox(j + 1)}</Td>)}
                       <Td style={{ fontWeight: 700 }}>{r.counts.slice(1).reduce((t, v) => t + num(v), 0)}명</Td>
                       <Td><Select variant="sm" value={r.note} options={(['', '통합', '단독', '미운영'] as const).map(v => ({ value: v, label: v || '-' }))} onChange={v => setR({ note: v })} style={{ width: 90 }} /></Td>
@@ -309,6 +332,7 @@ const OfficePage: React.FC<{ profile: UserProfile; page: OfficePageId }> = ({ pr
                   );
                 })}</tbody>
               </Table>
+              ); })()}
             </WhiteBox>
             <WhiteBox title="지역 네트워크 운영 비고" icon={boxIcon(Network, 'caseconf')} extra={goesTo('③ 지역 네트워크')}>
               <div style={box}>
