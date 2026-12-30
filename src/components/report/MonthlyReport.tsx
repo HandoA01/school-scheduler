@@ -468,7 +468,7 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
               {/* 옆 예산 칸이 더 길면 표 아래가 비지 않게 줄 높이를 늘려 칸을 채운다 */}
               <table style={{ width: '100%', height: '100%', borderCollapse: 'collapse', borderStyle: 'hidden', tableLayout: 'fixed' }}>
                 <colgroup><col style={{ width: '26%' }} /><col /><col style={{ width: '11%' }} /><col style={{ width: '11%' }} /><col style={{ width: '12%' }} /><col style={{ width: '17%' }} /></colgroup>
-                {/* 참여학생수: 실인원(한 번이라도 나온 학생) / 연인원(회기마다 나온 학생 수 합), 괄호는 그중 우선지원학생 */}
+                {/* 참여학생수: 실인원(출석부에 있는 학생 전부) / 연인원(회기마다 나온 학생 수 합), 괄호는 그중 우선지원학생 */}
                 <thead><tr>
                   {['프로그램명', '활동내용'].map(h => <th key={h} rowSpan={2} style={head(orange)}>{h}</th>)}
                   <th colSpan={2} style={head(orange)}>참여학생수 <span style={{ fontSize: '0.82em' }}>(우선지원)</span></th>

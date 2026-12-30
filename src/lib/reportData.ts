@@ -49,7 +49,7 @@ export const COUNCIL_MAJORS = ['교내', '교외', '공동'] as const;
 export interface CouncilCard { count: number; middles: [string, number][]; subs: string[]; topics: string[]; items: { day: string; name: string; topic: string }[] }
 export interface ProgramRun {
   name: string; activity: string; sessions: number;  // 기간 안에 날짜가 입력된 회기 수
-  students: number; welfare: number;                  // 실인원: 기간 안에 한 번이라도 출석한 학생 / 그중 우선지원
+  students: number; welfare: number;                  // 실인원: 출석부에 있는 학생 전부 / 그중 우선지원
   visits: number; welfareVisits: number;              // 연인원: 기간 안 회기마다 출석한 학생 수의 합 / 그중 우선지원
   monthSpent: number; rate: number | null;            // 기간 지출 / 누적 사용률(%)
   status: '진행중' | '종료' | '준비중';                  // 운영기간 기준 상태
@@ -263,7 +263,8 @@ function monthlyDetail(from: number, to: number, totalFrom: number, monthKeys: S
       const v = sessionYmd(date, schoolYear);
       return v !== null && v >= from && v <= to ? [i] : [];
     });
-    const attended = (p.participantStudentIds ?? []).filter(id => ran.some(i => att[id]?.[i])).map(id => studentById.get(id)).filter((s): s is Student => !!s);
+    const roster = (p.participantStudentIds ?? []).map(id => studentById.get(id)).filter((s): s is Student => !!s);
+    const attended = roster.filter(s => ran.some(i => att[s.id]?.[i]));
     const welfare = attended.filter(isWelfare);
     const visitsOf = (ss: Student[]) => ss.reduce((n, s) => n + ran.filter(i => att[s.id]?.[i]).length, 0);
     welfare.forEach(s => welfareAttended.add(s.id));
@@ -272,7 +273,7 @@ function monthlyDetail(from: number, to: number, totalFrom: number, monthKeys: S
     out.programs.push({
       name: p.name,
       activity: uniq((p.instructorLog ?? []).filter(l => { const v = sessionYmd(l.date, schoolYear); return v !== null && v >= from && v <= to; }).map(l => l.content)).join(', '),
-      sessions: ran.length, students: attended.length, welfare: welfare.length, visits: visitsOf(attended), welfareVisits: visitsOf(welfare),
+      sessions: ran.length, students: roster.length, welfare: roster.filter(isWelfare).length, visits: visitsOf(attended), welfareVisits: visitsOf(welfare),
       monthSpent: [...monthKeys].reduce((s, k) => s + (parseFloat(p.monthlyExpenses?.[k] || '') || 0), 0),
       rate: budget ? Math.round(spent / budget * 1000) / 10 : null,
       status: STATUS_LABEL[getComputedStatus(p.operationPeriod)],
