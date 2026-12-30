@@ -254,6 +254,7 @@ input, select, textarea { font-family: inherit; outline: none; }
 @keyframes boksil-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes boksil-drop { from { transform: scaleY(.6) translateY(-6px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes boksil-rise { from { transform: translateY(14px) scale(var(--m-from)); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes boksil-row  { from { transform: translateY(-6px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes boksil-tick { 0% { transform: scale(1); } 40% { transform: scale(calc(2 - var(--m-press))); } 100% { transform: scale(1); } }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -270,6 +271,9 @@ input, select, textarea { font-family: inherit; outline: none; }
   :root:not([data-motion="off"]) [role="listbox"] { transform-origin: top center; animation: boksil-drop var(--m-dur) var(--m-ease); }
   /* 페이지 이동: 새 화면이 아래에서 살짝 올라옴 */
   :root:not([data-motion="off"]) .app-content > * { animation: boksil-rise var(--m-dur) var(--m-ease); }
+  /* 표: 표 자체는 튀지 않고, 펼치거나 새로 생긴 줄(.row-in)만 스르륵 내려온다. 줄 배경색은 부드럽게 바뀐다 */
+  :root:not([data-motion="off"]) tr.row-in { animation: boksil-row var(--m-dur) var(--m-ease); }
+  :root:not([data-motion="off"]) td { transition: background-color 160ms ease; }
   /* 체크박스: 체크하는 순간 통 */
   :root:not([data-motion="off"]) input[type="checkbox"]:checked { animation: boksil-tick var(--m-dur) var(--m-ease); }
 }
