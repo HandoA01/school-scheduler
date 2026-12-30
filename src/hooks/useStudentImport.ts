@@ -52,11 +52,20 @@ export function useStudentImport(onSaved: () => Promise<void> | void, onMessage:
       const match = matchRoster(r, existing);
       return { r, match, choice: defaultChoice(r, match, existing) };
     });
-    // 이번 명단에 없는 재학생 후보: 이전학적이 있으면 그 학년, 없으면 명단 학년과 그 한 학년 아래(작년 학년)
+    // 이번 명단에 없는 재학생 후보: 명단에 나온 반(이전학적이 있으면 그 반)에 지금 있는 학생만 본다.
+    // 이전학적이 있는 전교 명단이면 맨 윗학년 반도 넣어서, 졸업할 학생이 후보에 나오게 한다
+    const key = (g: string | number, c: string | number) => `${Number(g)}-${Number(c)}`;
     const covered = new Set<string>();
-    if (parsed.rows.some(r => r.prev)) parsed.rows.forEach(r => r.prev?.grade && covered.add(r.prev.grade));
-    else parsed.rows.forEach(r => { covered.add(r.grade); covered.add(String(Number(r.grade) - 1)); });
-    const missing = existing.filter(s => s.enrolled !== false && covered.has(String(s.grade))).map(s => s.id);
+    const hasPrev = parsed.rows.some(r => r.prev);
+    if (hasPrev) {
+      const top = Math.max(0, ...existing.filter(s => s.enrolled !== false).map(s => Number(s.grade) || 0));
+      const maxPrev = Math.max(0, ...parsed.rows.map(r => Number(r.prev?.grade) || 0));
+      parsed.rows.forEach(r => {
+        if (r.prev?.grade && r.prev.cls) covered.add(key(r.prev.grade, r.prev.cls));
+        if (Number(r.grade) === top && top > maxPrev && r.cls) covered.add(key(r.grade, r.cls));
+      });
+    } else parsed.rows.forEach(r => r.grade && r.cls && covered.add(key(r.grade, r.cls)));
+    const missing = existing.filter(s => s.enrolled !== false && covered.has(key(s.grade, s.cls))).map(s => s.id);
     setImportPreview({ kind: 'roster', rows, year: rosterYearOf(parsed.year), warnings: parsed.warnings, existing, missing });
   };
 
@@ -174,8 +183,15 @@ export function useStudentImport(onSaved: () => Promise<void> | void, onMessage:
           const t = merged.find(s => s.id === choice);
           if (!t) return;
           // 새 학년 칸을 만들고(있던 내용은 그대로), 지난 학년 칸은 손대지 않는다
-          t.grade = r.grade; t.cls = r.cls; t.num = r.num;
-          if (g) { t.currentGrade = g; t.gradeData = { ...t.gradeData, [g]: gradeInfo(t.gradeData?.[g]) }; }
+          // 명단에서 학년·반·번호를 못 읽은 칸은 원래 값을 그대로 둔다
+          if (r.grade) t.grade = r.grade;
+          if (r.cls) t.cls = r.cls;
+          if (r.num) t.num = r.num;
+          const tg = Number(t.grade) || 0;
+          if (tg) {
+            t.currentGrade = tg;
+            t.gradeData = { ...t.gradeData, [tg]: { ...EMPTY_GRADE_INFO, ...t.gradeData?.[tg], class: Number(t.cls) || null, number: Number(t.num) || null } };
+          }
           if (r.birthDate && !t.birthDate) t.birthDate = r.birthDate;
           if (r.gender) t.gender = r.gender;
           t.enrolled = true; t.enrollStatus = '재학';
