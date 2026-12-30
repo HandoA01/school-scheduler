@@ -23,14 +23,15 @@ const HALF_TYPES  = new Set(['반일연가', '반차(오전)', '반차(오후)']
 const needsDaysInput = (t: string) => !HOUR_TYPES.has(t) && !HALF_TYPES.has(t) && t !== '연가';
 
 // fallback: default 테마용 색 (bright 테마에서는 --cat-* 토큰이 덮어씀)
+// 조퇴·외출·지각은 연가 화면에 같이 나와서 서로 다른 색 (조퇴 주황, 외출 청록, 지각 보라)
 const TYPE_META: Record<string, { bg: string; fg: string }> = {
   '연가':         { bg: 'var(--cat-counsel-bg,   #EBF2FF)', fg: 'var(--cat-counsel-fg,   #2A6EF0)' },
   '반일연가':     { bg: 'var(--cat-counsel-bg,   #EBF2FF)', fg: 'var(--cat-counsel-fg,   #2A6EF0)' },
   '반차(오전)':   { bg: 'var(--cat-counsel-bg,   #EBF2FF)', fg: 'var(--cat-counsel-fg,   #2A6EF0)' },
   '반차(오후)':   { bg: 'var(--cat-counsel-bg,   #EBF2FF)', fg: 'var(--cat-counsel-fg,   #2A6EF0)' },
   '조퇴':        { bg: 'var(--cat-resource-bg,  #FEF3C7)', fg: 'var(--cat-resource-fg,  #D97706)' },
-  '외출':        { bg: 'var(--cat-resource-bg,  #FEF3C7)', fg: 'var(--cat-resource-fg,  #D97706)' },
-  '지각':        { bg: 'var(--cat-resource-bg,  #FEF3C7)', fg: 'var(--cat-resource-fg,  #D97706)' },
+  '외출':        { bg: 'var(--cat-council-bg,   #E0F2FE)', fg: 'var(--cat-council-fg,   #0369A1)' },
+  '지각':        { bg: 'var(--cat-caseconf-bg,  #F5F3FF)', fg: 'var(--cat-caseconf-fg,  #7C3AED)' },
   '병가':        { bg: 'var(--cat-homevisit-bg, #FEE2E2)', fg: 'var(--cat-homevisit-fg, #DC2626)' },
   '경조휴가':    { bg: 'var(--cat-caseconf-bg,  #F5F3FF)', fg: 'var(--cat-caseconf-fg,  #7C3AED)' },
   '공가':        { bg: 'var(--cat-program-bg,   #D1FAE5)', fg: 'var(--cat-program-fg,   #059669)' },
