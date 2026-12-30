@@ -15,6 +15,7 @@ import { useBudgetItems } from '../hooks/useBudgetItems';
 import { withExpenses, monthlyFromExpenses, spentOf, itemTotals, usesExpenseRows, setMonthTotal, ymOf, monthOf, UNCATEGORIZED_LABEL } from '../lib/programExpense';
 import { Pill, Bar, GroupTiles, card } from './bright/common';
 import { ItemPicker, MonthPicker, MonthTotalInput } from './programDetail/BudgetTab';
+import BudgetCodeGuide from '../components/program/BudgetCodeGuide';
 import { baseOf, budgetAfter, deltaAt, hasChanges, historyOf, lastRound, lastYearOf, setBase, setRound, valueAt } from '../lib/budgetRounds';
 
 // 예산관리: 모든 프로그램의 예산·지출을 한 화면에서 보고 고친다. 지출 추가는 펼친 프로그램 줄 아래 추가 줄에서(어느 프로그램인지 분명하게) 또는 프로그램 상세에서.
@@ -65,7 +66,8 @@ const BudgetPage: React.FC = () => {
   const [loaded, setLoaded] = useState(false);
   const [year, setYear] = useState('');
   const [catIds, setCatIds] = useState<string[]>([]); // 비면 전체 구분
-  const [tableView, setTableView] = useState<'exec' | 'round'>('exec'); // 프로그램별 집행 / 추경
+  // 프로그램별 집행 카드 안에서 바꿔 보는 표: 집행 / 월별(표·그래프) / 추경. 버튼은 지금 안 보는 두 개만
+  const [tableView, setTableView] = useState<'exec' | 'month' | 'round'>('exec');
   const [addedRound, setAddedRound] = useState(0); // [+]로 만든, 아직 아무것도 안 적은 회차
   const [pickedId, setPickedId] = useState<string | null>(null); // 지출 내역에 보일 프로그램 (없으면 전체)
   const [manageItems, setManageItems] = useState(false);
@@ -315,6 +317,58 @@ const BudgetPage: React.FC = () => {
     </>
   );
 
+  // 월별 보기: 표(칸 색 농도, 칸에 합계 바로 적기) / 그래프(막대)
+  const monthContent = () => (
+    <>
+          {/* 막대그래프 보기에서는 그래프만 (금액은 막대에 마우스를 올리면 보인다) */}
+          {monthView === 'bar' ? monthBars() : (
+          // 칸 너비를 고정해 금액이 들어가도 칸이 늘어나지 않게
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', minWidth: 760, borderCollapse: 'collapse', tableLayout: 'fixed' }}>
+              <colgroup>
+                <col style={{ width: '8%' }} /><col style={{ width: '14%' }} />
+                {MONTHS.map(m => <col key={m} style={{ width: '5.5%' }} />)}
+                <col style={{ width: '12%' }} />
+              </colgroup>
+              <thead><tr>
+                <th style={th()}>구분</th><th style={th()}>프로그램</th>
+                {MONTHS.map(m => <th key={m} style={th({ padding: 'var(--sp-8) var(--sp-2)', ...(m === nowMonth ? { color: 'var(--primary)' } : {}) })}>{m}월</th>)}
+                <th style={th()}>합계</th>
+              </tr></thead>
+              <tbody>
+                {shown.length === 0 ? empty(15, '프로그램이 없습니다') : shown.map((p, i) => {
+                  const span = spanAt(shown, i);
+                  return (
+                    <tr key={p.id}>
+                      {span > 0 && <td rowSpan={span} style={td({ background: 'var(--surface)' })}><CatPill id={p.categoryId} /></td>}
+                      <td style={td({ textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis' })} title={p.name}>{p.name}</td>
+                      {MONTHS.map(m => {
+                        const v = parseFloat(p.monthlyExpenses?.[m] || '') || 0;
+                        return (
+                          <td key={m} style={td({ padding: 0, background: monthView === 'heat' && v ? heat(p.categoryId, v) : undefined })}>
+                            <MonthTotalInput value={v} onCommit={n => setMonth(p.id, m, n)}
+                              style={{ ...cellInput, ...num, padding: 'var(--sp-8) var(--sp-2)', fontSize: 'var(--fs-10)', color: v ? undefined : 'var(--text-light)' }} />
+                          </td>
+                        );
+                      })}
+                      <td style={td({ ...num, ...bold, fontSize: 'var(--fs-10)' })}>{won(spentOf(p))}</td>
+                    </tr>
+                  );
+                })}
+                {shown.length > 0 && (
+                  <tr>
+                    <td colSpan={2} style={td(bold)}>합계</td>
+                    {MONTHS.map(m => <td key={m} style={td({ ...num, ...bold, padding: 'var(--sp-8) var(--sp-2)', fontSize: 'var(--fs-10)', overflow: 'hidden' })}>{monthSum(m) ? won(monthSum(m)) : '-'}</td>)}
+                    <td style={td({ ...num, ...bold, fontSize: 'var(--fs-10)' })}>{won(totalSpent)}</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+          )}
+    </>
+  );
+
   // 이번 학년도를 볼 때만 이번 달을 표시한다
   const nowMonth = year === schoolYear() ? String(new Date().getMonth() + 1) : '';
 
@@ -388,12 +442,20 @@ const BudgetPage: React.FC = () => {
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-16)' }}>
-        {/* 위: 프로그램별 집행 + 오른쪽 항목별 도넛, 아래: 월별 집행은 칸이 많아 가로 전체 */}
+        {/* 왼쪽: 프로그램별 집행(집행·월별·추경을 바꿔 봄) + 오른쪽 항목별 도넛. 프로그램이 많아도 목록이 한 번만 나오게 */}
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 7fr) minmax(300px, 3fr)', gap: 'var(--sp-16)', alignItems: 'start' }}>
           <SectionCard title="프로그램별 집행" action={
-            <ActionButton variant="secondary" onClick={() => setTableView(v => v === 'exec' ? 'round' : 'exec')}>{tableView === 'exec' ? '추경' : '집행'}</ActionButton>
+            <span style={{ display: 'inline-flex', gap: 'var(--sp-4)' }}>
+              {tableView === 'month' && ([['heat', '표'], ['bar', '그래프']] as const).map(([v, l]) => (
+                <ActionButton key={v} variant={monthView === v ? 'primary' : 'secondary'} onClick={() => setMonthView(v)}>{l}</ActionButton>
+              ))}
+              {tableView === 'month' && <span style={{ width: 'var(--sp-8)' }} />}
+              {([['exec', '집행'], ['month', '월별'], ['round', '추경']] as const).filter(([v]) => v !== tableView).map(([v, l]) => (
+                <ActionButton key={v} variant="secondary" onClick={() => setTableView(v)}>{l}</ActionButton>
+              ))}
+            </span>
           }>
-            {tableView === 'round' ? roundTable() : <>
+            {tableView === 'round' ? roundTable() : tableView === 'month' ? monthContent() : <>
             {/* 칸 너비는 비율로: 프로그램 이름 칸만 넓어 가운데가 비지 않게 */}
             <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
               <colgroup>
@@ -444,7 +506,10 @@ const BudgetPage: React.FC = () => {
             </>}
           </SectionCard>
           <SectionCard title="항목별 합계" action={
-            <ActionButton variant="secondary" onClick={() => { setManageItems(v => !v); setRenaming(null); }}>{manageItems ? '합계 보기' : '항목 관리'}</ActionButton>
+            <span style={{ display: 'inline-flex', gap: 'var(--sp-4)' }}>
+              <BudgetCodeGuide />
+              <ActionButton variant="secondary" onClick={() => { setManageItems(v => !v); setRenaming(null); }}>{manageItems ? '합계 보기' : '항목 관리'}</ActionButton>
+            </span>
           }>
             {!manageItems ? (
               // 학생 상세 '지원이력 통계'처럼 도넛 + 오른쪽 범례. 항목이 많아져도 범례 줄만 늘어난다
@@ -507,62 +572,6 @@ const BudgetPage: React.FC = () => {
             </div>
           </SectionCard>
         </div>
-
-        <SectionCard title="월별 집행" action={
-          <span style={{ display: 'inline-flex', gap: 'var(--sp-4)' }}>
-            {([['heat', '표'], ['bar', '그래프']] as const).map(([v, l]) => (
-              <ActionButton key={v} variant={monthView === v ? 'primary' : 'secondary'} onClick={() => setMonthView(v)}>{l}</ActionButton>
-            ))}
-          </span>
-        }>
-          {/* 막대그래프 보기에서는 그래프만 (금액은 막대에 마우스를 올리면 보인다) */}
-          {monthView === 'bar' ? monthBars() : (
-          // 칸 너비를 고정해 금액이 들어가도 칸이 늘어나지 않게
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', minWidth: 760, borderCollapse: 'collapse', tableLayout: 'fixed' }}>
-              <colgroup>
-                <col style={{ width: '8%' }} /><col style={{ width: '14%' }} />
-                {MONTHS.map(m => <col key={m} style={{ width: '5.5%' }} />)}
-                <col style={{ width: '12%' }} />
-              </colgroup>
-              <thead><tr>
-                <th style={th()}>구분</th><th style={th()}>프로그램</th>
-                {MONTHS.map(m => <th key={m} style={th({ padding: 'var(--sp-8) var(--sp-2)', ...(m === nowMonth ? { color: 'var(--primary)' } : {}) })}>{m}월</th>)}
-                <th style={th()}>합계</th>
-              </tr></thead>
-              <tbody>
-                {shown.length === 0 ? empty(15, '프로그램이 없습니다') : shown.map((p, i) => {
-                  const span = spanAt(shown, i);
-                  return (
-                    <tr key={p.id}>
-                      {span > 0 && <td rowSpan={span} style={td({ background: 'var(--surface)' })}><CatPill id={p.categoryId} /></td>}
-                      <td style={td({ textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis' })} title={p.name}>{p.name}</td>
-                      {MONTHS.map(m => {
-                        const v = parseFloat(p.monthlyExpenses?.[m] || '') || 0;
-                        return (
-                          <td key={m} style={td({ padding: 0, background: monthView === 'heat' && v ? heat(p.categoryId, v) : undefined })}>
-                            <MonthTotalInput value={v} onCommit={n => setMonth(p.id, m, n)}
-                              style={{ ...cellInput, ...num, padding: 'var(--sp-8) var(--sp-2)', fontSize: 'var(--fs-10)', color: v ? undefined : 'var(--text-light)' }} />
-                          </td>
-                        );
-                      })}
-                      <td style={td({ ...num, ...bold, fontSize: 'var(--fs-10)' })}>{won(spentOf(p))}</td>
-                    </tr>
-                  );
-                })}
-                {shown.length > 0 && (
-                  <tr>
-                    <td colSpan={2} style={td(bold)}>합계</td>
-                    {MONTHS.map(m => <td key={m} style={td({ ...num, ...bold, padding: 'var(--sp-8) var(--sp-2)', fontSize: 'var(--fs-10)', overflow: 'hidden' })}>{monthSum(m) ? won(monthSum(m)) : '-'}</td>)}
-                    <td style={td({ ...num, ...bold, fontSize: 'var(--fs-10)' })}>{won(totalSpent)}</td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-          )}
-        </SectionCard>
-
 
       </div>
 

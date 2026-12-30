@@ -3,6 +3,7 @@ import { S1, S2 } from '../../constants/program';
 import type { ProgramRecord, ExpenseRow, BudgetItem } from '../../constants/program';
 import ActionButton from '../../components/ui/ActionButton';
 import Select from '../../components/ui/Select';
+import BudgetCodeGuide from '../../components/program/BudgetCodeGuide';
 import { usesExpenseRows, UNCATEGORIZED_LABEL, ymOf, monthOf, setMonthTotal } from '../../lib/programExpense';
 import { thLight, tdLight } from './common';
 
@@ -117,6 +118,7 @@ const BudgetTab: React.FC<Props> = ({ draft, setExp, setExpenses, items, addItem
                 <ActionButton variant="secondary" onClick={() => setSelectMode(true)} disabled={rows.length === 0}>삭제</ActionButton>
               </>
             ))}
+            {!selectMode && <BudgetCodeGuide />}
             {!selectMode && <ActionButton variant="secondary" onClick={() => setView(listMode ? 'month' : 'list')}>{listMode ? '월별 보기' : '지출 내역'}</ActionButton>}
           </div>
         )}
