@@ -3,6 +3,7 @@ import ActionButton from '../ui/ActionButton';
 import Modal from '../ui/Modal';
 import { computeHouseholdQualLabel } from '../../lib/householdQual';
 import type { ParsedStudent, PromotionRow } from '../../lib/importStudentExcel';
+import RosterPreviewModal, { type RosterPreviewData, type RosterPlan } from './RosterPreviewModal';
 
 const WELFARE_DISPLAY: { key: string; label: string }[] = [
   { key: 'welfare_생계', label: '생계' }, { key: 'welfare_의료', label: '의료' },
@@ -24,7 +25,8 @@ export interface ImportAppRow { parsed: ParsedStudent; status: 'new' | 'updated'
 
 export type ImportPreviewData =
   | { kind: 'application'; rows: ImportAppRow[]; skipped: number; warnings: string[] }
-  | { kind: 'promotion'; rows: PromotionRow[]; warnings: string[]; unmatchedIdx: Set<number> };
+  | { kind: 'promotion'; rows: PromotionRow[]; warnings: string[]; unmatchedIdx: Set<number> }
+  | RosterPreviewData;
 
 const FIELD_LABELS: Record<string, string> = {
   householdQual: '가구자격', incomeRatio: '중위소득',
@@ -35,7 +37,7 @@ const formatValue = (v: string | boolean) => typeof v === 'boolean' ? (v ? '유'
 
 interface Props {
   data: ImportPreviewData;
-  onConfirm: () => void;
+  onConfirm: (plan?: RosterPlan) => void;
   onCancel: () => void;
   confirming: boolean;
 }
@@ -43,6 +45,7 @@ interface Props {
 // 불러오기 버튼을 누르는 즉시 학생목록에 반영하지 않고, "이렇게 읽었어요"를 먼저 보여줘서
 // 헤더 인식이 잘못됐거나 항목이 이상하게 체크된 경우 저장 전에 바로 알아챌 수 있게 한다.
 const ImportPreviewModal: React.FC<Props> = ({ data, onConfirm, onCancel, confirming }) => {
+  if (data.kind === 'roster') return <RosterPreviewModal data={data} onConfirm={onConfirm} onCancel={onCancel} confirming={confirming} />;
   const isApp = data.kind === 'application';
   const total = data.rows.length;
   const newCount = isApp ? data.rows.filter(r => r.status === 'new').length : 0;
@@ -53,7 +56,7 @@ const ImportPreviewModal: React.FC<Props> = ({ data, onConfirm, onCancel, confir
 
   return (
     <Modal onClose={onCancel} title={isApp ? '학생 불러오기 미리보기' : '반편성(진급) 미리보기'} headerActions={<>
-      <ActionButton variant="primary" onClick={onConfirm} disabled={confirming}>{confirming ? '가져오는 중...' : '가져오기'}</ActionButton>
+      <ActionButton variant="primary" onClick={() => onConfirm()} disabled={confirming}>{confirming ? '가져오는 중...' : '가져오기'}</ActionButton>
       <ActionButton variant="secondary" onClick={onCancel}>취소</ActionButton>
     </>}>
         <div style={{ padding: '0 28px 12px', fontSize: 11, color: 'var(--text-muted)', flexShrink: 0 }}>

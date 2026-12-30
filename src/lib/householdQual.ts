@@ -45,3 +45,6 @@ export function computeHouseholdQualLabel(s: Student): string {
   if (!legalQualified && !hasNonLegalWelfare(s)) return '일반';
   return '';
 }
+
+// 대상구분 '대상' (#740): 가구자격이나 지원 항목이 하나라도 있는 학생. 학생 목록의 기본 필터가 이걸로 걸린다
+export const isTargetStudent = (s: Student) => computeHouseholdQualLabel(s) !== '일반';

@@ -112,6 +112,7 @@ export interface Student {
   welfare_60이하?: boolean; welfare_잠재적?: boolean; welfare_일반?: boolean;
   // 학생상세 페이지 - 재학 상태 (없으면 enrolled로부터 유추)
   enrollStatus?: '전학' | '유예' | '재학' | '졸업';
+  graduateYear?: number; // 졸업한 학년도 (반편성 명단으로 졸업 처리할 때 남긴다)
   // 학습·정서·행동 위기군
   // 기초학력 미도달 여부. 3RS·정서행동·스마트폰·인터넷과 같은 '학습 정서 행동 위기군' 묶음
   risk_기초학력?: boolean;

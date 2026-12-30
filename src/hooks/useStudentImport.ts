@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import * as XLSX from 'xlsx';
 import type { Student } from '../types';
 import { readData, writeData } from '../lib/storage';
@@ -7,6 +7,15 @@ import { auth } from '../firebase';
 import { readWorkbook, isCellFile, CELL_FILE_MESSAGE } from '../lib/readWorkbook';
 import { paint } from '../components/ui/LoadingPopup';
 import type { ImportPreviewData, ImportAppRow, ImportChange } from '../components/student/ImportPreviewModal';
+import type { RosterPlan } from '../components/student/RosterPreviewModal';
+import { blankStudent } from '../lib/importStudentExcel';
+import { parseRoster, matchRoster, defaultChoice, rosterYearOf, type ExistingStudent } from '../lib/importRoster';
+import { EMPTY_GRADE_INFO } from '../constants/student';
+
+// 학생 불러오기 종류 (#740). auto는 처음 설정처럼 고르지 않고 엑셀 모양으로 신청서/반편성내역을 알아본다
+export type ImportKind = 'auto' | 'roster' | 'application';
+export const ROSTER_ACCEPT = '.xlsx,.xls,.csv,.hwp,.hwpx,.docx,.pdf';
+type Stored = Student & { userId: string; birthDate?: string; currentGrade?: number; gradeData?: Record<number, any> };
 
 // 학생 명단 엑셀 불러오기 (신청서 양식 / 반편성내역 진급). 학생목록과 처음 설정(온보딩)이 같이 쓴다.
 // 파일을 고르면 미리보기(preview)를 만들고, confirm에서 실제로 저장한다.
@@ -14,6 +23,51 @@ export function useStudentImport(onSaved: () => Promise<void> | void, onMessage:
   const [importPreview, setImportPreview] = useState<ImportPreviewData | null>(null);
   const [importing, setImporting] = useState(false);
   const [reading, setReading] = useState(false);
+  const [picking, setPicking] = useState(false);
+  const kindRef = useRef<ImportKind>('auto');
+
+  // 종류를 고르면 그 종류에 맞는 파일만 보이게 하고 파일 고르기 창을 연다
+  const choose = (kind: ImportKind, input: HTMLInputElement | null) => {
+    kindRef.current = kind;
+    setPicking(false);
+    if (!input) return;
+    input.accept = kind === 'roster' ? ROSTER_ACCEPT : '.xlsx,.xls';
+    input.click();
+  };
+
+  // 반편성 명단·학급 명부: 엑셀·한글·PDF에서 학생 줄을 읽고, 학생 목록의 누구와 같은지 맞춰 미리보기를 만든다
+  const readRoster = async (file: File, uid: string) => {
+    const { extractFile } = await import('../lib/calendarImport');
+    let parsed;
+    try {
+      parsed = parseRoster((await extractFile(file, () => {})).rows);
+    } catch (err) {
+      onMessage(`파일을 읽지 못했어요.\n${(err as Error).message ?? err}`);
+      return;
+    }
+    if (!parsed.rows.length) { onMessage(parsed.warnings.join('\n')); return; }
+    const all = await readData<Stored>('students.json');
+    const existing: ExistingStudent[] = all.filter(s => s.userId === uid || s.userId === '');
+    const rows = parsed.rows.map(r => {
+      const match = matchRoster(r, existing);
+      return { r, match, choice: defaultChoice(r, match, existing) };
+    });
+    // 이번 명단에 없는 재학생 후보: 명단에 나온 반(이전학적이 있으면 그 반)에 지금 있는 학생만 본다.
+    // 이전학적이 있는 전교 명단이면 맨 윗학년 반도 넣어서, 졸업할 학생이 후보에 나오게 한다
+    const key = (g: string | number, c: string | number) => `${Number(g)}-${Number(c)}`;
+    const covered = new Set<string>();
+    const hasPrev = parsed.rows.some(r => r.prev);
+    if (hasPrev) {
+      const top = Math.max(0, ...existing.filter(s => s.enrolled !== false).map(s => Number(s.grade) || 0));
+      const maxPrev = Math.max(0, ...parsed.rows.map(r => Number(r.prev?.grade) || 0));
+      parsed.rows.forEach(r => {
+        if (r.prev?.grade && r.prev.cls) covered.add(key(r.prev.grade, r.prev.cls));
+        if (Number(r.grade) === top && top > maxPrev && r.cls) covered.add(key(r.grade, r.cls));
+      });
+    } else parsed.rows.forEach(r => r.grade && r.cls && covered.add(key(r.grade, r.cls)));
+    const missing = existing.filter(s => s.enrolled !== false && covered.has(key(s.grade, s.cls))).map(s => s.id);
+    setImportPreview({ kind: 'roster', rows, year: rosterYearOf(parsed.year), warnings: parsed.warnings, existing, missing });
+  };
 
   // 같은 학생인지 판단하는 기준(이름+생년월일, 없으면 학년/반/번호/이름) - 미리보기 계산과 실제 저장에서 동일하게 써야 한다.
   const findExistingStudentIndex = (mine: (Student & { birthDate?: string })[], p: ParsedStudent): number => {
@@ -30,6 +84,7 @@ export function useStudentImport(onSaved: () => Promise<void> | void, onMessage:
     if (isCellFile(file.name)) { onMessage(CELL_FILE_MESSAGE); return; }
     const uid = auth.currentUser?.uid;
     if (!uid) return;
+    if (kindRef.current === 'roster') { await readRoster(file, uid); return; }
 
     const buf = await file.arrayBuffer();
     let wb: XLSX.WorkBook;
@@ -98,7 +153,7 @@ export function useStudentImport(onSaved: () => Promise<void> | void, onMessage:
   };
 
   // 미리보기에서 "가져오기"를 눌렀을 때 실제로 저장한다.
-  const confirm = async () => {
+  const confirm = async (plan?: RosterPlan) => {
     const uid = auth.currentUser?.uid;
     if (!uid || !importPreview) return;
     setImporting(true);
@@ -107,6 +162,54 @@ export function useStudentImport(onSaved: () => Promise<void> | void, onMessage:
       const all = await readData<Student & { userId: string }>('students.json');
       const mine = all.filter(s => s.userId === uid || s.userId === '');
       const others = all.filter(s => !(s.userId === uid || s.userId === ''));
+
+      if (importPreview.kind === 'roster') {
+        if (!plan) return;
+        const merged = mine.map(s => ({ ...s })) as Stored[];
+        let added = 0, moved = 0, left = 0;
+        importPreview.rows.forEach(({ r }, i) => {
+          const choice = plan.choices[i];
+          const g = Number(r.grade) || 0;
+          const gradeInfo = (prev?: Record<string, unknown>) => ({ ...EMPTY_GRADE_INFO, ...prev, class: Number(r.cls) || null, number: Number(r.num) || null });
+          if (choice === 'new') {
+            const s = blankStudent({ id: `roster-${Date.now()}-${i}`, grade: r.grade, cls: r.cls, num: r.num, name: r.name, gender: r.gender || '남' }) as Stored;
+            s.userId = uid;
+            if (r.birthDate) s.birthDate = r.birthDate;
+            if (g) { s.currentGrade = g; s.gradeData = { [g]: gradeInfo() }; }
+            merged.push(s);
+            added++;
+            return;
+          }
+          const t = merged.find(s => s.id === choice);
+          if (!t) return;
+          // 새 학년 칸을 만들고(있던 내용은 그대로), 지난 학년 칸은 손대지 않는다
+          // 명단에서 학년·반·번호를 못 읽은 칸은 원래 값을 그대로 둔다
+          if (r.grade) t.grade = r.grade;
+          if (r.cls) t.cls = r.cls;
+          if (r.num) t.num = r.num;
+          const tg = Number(t.grade) || 0;
+          if (tg) {
+            t.currentGrade = tg;
+            t.gradeData = { ...t.gradeData, [tg]: { ...EMPTY_GRADE_INFO, ...t.gradeData?.[tg], class: Number(t.cls) || null, number: Number(t.num) || null } };
+          }
+          if (r.birthDate && !t.birthDate) t.birthDate = r.birthDate;
+          if (r.gender) t.gender = r.gender;
+          t.enrolled = true; t.enrollStatus = '재학';
+          moved++;
+        });
+        Object.entries(plan.leave).forEach(([id, status]) => {
+          const t = merged.find(s => s.id === id);
+          if (!t) return;
+          t.enrolled = false; t.enrollStatus = status;
+          if (status === '졸업') t.graduateYear = importPreview.year - 1;
+          left++;
+        });
+        await writeData('students.json', [...others, ...merged]);
+        await onSaved();
+        setImportPreview(null);
+        onMessage(`${added}명 새로 추가, ${moved}명 학년·반 반영${left ? `, ${left}명 졸업·전학 처리` : ''}`);
+        return;
+      }
 
       if (importPreview.kind === 'application') {
         let created = 0, updated = 0, unchanged = 0;
@@ -167,5 +270,9 @@ export function useStudentImport(onSaved: () => Promise<void> | void, onMessage:
     }
   };
 
-  return { preview: importPreview, importing, busy: reading || importing, busyMessage: importing ? '저장하는 중이에요' : '파일을 읽고 있어요', onFileChange, confirm, cancel: () => setImportPreview(null) };
+  return {
+    preview: importPreview, importing, busy: reading || importing, busyMessage: importing ? '저장하는 중이에요' : '파일을 읽고 있어요',
+    onFileChange, confirm, cancel: () => setImportPreview(null),
+    picking, openPicker: () => setPicking(true), closePicker: () => setPicking(false), choose,
+  };
 }

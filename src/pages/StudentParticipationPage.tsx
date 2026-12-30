@@ -79,7 +79,7 @@ const StudentParticipationPage: React.FC = () => {
   const [grade, setGrade] = useState('');
   const [cls, setCls] = useState('');
   const [gender, setGender] = useState('');
-  const [target, setTarget] = useState('');
+  const [target, setTarget] = useState('대상');
   const [part, setPart] = useState('');
   const years = useMemo(() => [...new Set(programs.map(p => p.year).filter(Boolean))].sort().reverse(), [programs]);
   const grades = useMemo(() => [...new Set(enrolled.map(s => String(s.grade ?? '')).filter(Boolean))], [enrolled]);
@@ -173,7 +173,7 @@ const StudentParticipationPage: React.FC = () => {
             <Labeled label="학년"><Select value={grade} onChange={v => { setGrade(v); setCls(''); }} style={filterSelect} options={[...ALL, ...grades.map(g => ({ value: g, label: `${g}학년` }))]} /></Labeled>
             <Labeled label="반"><Select value={cls} onChange={setCls} style={filterSelect} options={[...ALL, ...classes.map(c => ({ value: c, label: `${c}반` }))]} /></Labeled>
             <Labeled label="성별"><Select value={gender} onChange={setGender} style={filterSelect} options={[...ALL, { value: '남', label: '남' }, { value: '여', label: '여' }]} /></Labeled>
-            <Labeled label="구분"><Select value={target} onChange={setTarget} style={filterSelect} options={[...ALL, { value: '대상', label: '대상' }, { value: '일반', label: '일반' }]} /></Labeled>
+            <Labeled label="대상구분"><Select value={target} onChange={setTarget} style={filterSelect} options={[...ALL, { value: '대상', label: '대상' }, { value: '일반', label: '일반' }]} /></Labeled>
             <Labeled label="참여"><Select value={part} onChange={setPart} style={filterSelect} options={[...ALL, { value: '참여', label: '참여' }, { value: '미참여', label: '미참여' }]} /></Labeled>
           </FilterBar>
         </StatFilterRow>

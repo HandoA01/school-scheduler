@@ -6,7 +6,7 @@ import type { Student, StudentDetailExtra, HomeVisitRecord } from '../types';
 import { ALL_COLS, type ColDef } from '../constants/student';
 import { readData, writeData } from '../lib/storage';
 import { computeStudentStats } from '../lib/studentStats';
-import { computeHouseholdQualLabel } from '../lib/householdQual';
+import { computeHouseholdQualLabel, isTargetStudent } from '../lib/householdQual';
 import { byGradeClsNumName } from '../lib/sortOrder';
 import { gradeCountOf } from '../lib/normalize';
 import { printSections } from '../lib/print';
@@ -20,6 +20,7 @@ import PageTitle from '../components/ui/PageTitle';
 import ActionButton from '../components/ui/ActionButton';
 import SectionCard from '../components/ui/SectionCard';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
+import ImportKindPicker from '../components/student/ImportKindPicker';
 import ImportPreviewModal from '../components/student/ImportPreviewModal';
 import LoadingPopup from '../components/ui/LoadingPopup';
 import { studentIdOf } from '../lib/studentLink';
@@ -158,6 +159,7 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit, school = '' }) =>
     manage: { wer: false, agt: false, pm: false },
     scholarship: { yes: true, no: true },
     enrollStatus: 'enrolled',
+    target: 'target',
   });
 
   const filtered = useMemo(() => students.filter(s => {
@@ -167,6 +169,7 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit, school = '' }) =>
     if (filters.grade && String(s.grade) !== filters.grade.replace('학년', '')) return false;
     if (filters.cls   && String((s as any).cls ?? (s as any).class ?? '') !== filters.cls.replace('반', '')) return false;
     if (filters.name  && !s.name.includes(filters.name)) return false;
+    if (filters.target !== 'all' && isTargetStudent(s) !== (filters.target === 'target')) return false;
     if (!filters.genderM && s.gender === '남') return false;
     if (!filters.genderF && s.gender === '여') return false;
 
@@ -346,7 +349,7 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit, school = '' }) =>
         <input ref={importFileRef} type="file" style={{ display: 'none' }} onChange={studentImport.onFileChange} />
         <ActionButton variant="secondary" onClick={handlePrint}>프린터</ActionButton>
         <ActionButton variant="primary" onClick={exportExcel}>엑셀저장</ActionButton>
-        <span data-tour="student-import" style={{ display: 'inline-flex' }}><ActionButton variant="primary" onClick={() => importFileRef.current?.click()}>학생 불러오기</ActionButton></span>
+        <span data-tour="student-import" style={{ display: 'inline-flex' }}><ActionButton variant="primary" onClick={studentImport.openPicker}>학생 불러오기</ActionButton></span>
       </>} />
 
       {/* 1. 학생현황 */}
@@ -485,6 +488,9 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit, school = '' }) =>
       )}
       {showCreateModal && (
         <StudentDetail studentId={null} onBack={() => setShowCreateModal(false)} onUpdated={loadStudents} />
+      )}
+      {studentImport.picking && (
+        <ImportKindPicker onPick={k => studentImport.choose(k, importFileRef.current)} onClose={studentImport.closePicker} />
       )}
       {studentImport.preview && (
         <ImportPreviewModal data={studentImport.preview} onConfirm={studentImport.confirm} onCancel={studentImport.cancel} confirming={studentImport.importing} />

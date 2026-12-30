@@ -213,6 +213,24 @@ export interface ParsedStudent extends Student {
   birthDate?: string;
 }
 
+/** 불러오기로 새로 만드는 학생의 기본값 (신청서·반편성 명단이 같이 쓴다). 체크 항목은 모두 꺼진 '일반' 학생 */
+export function blankStudent(base: Pick<Student, 'id' | 'grade' | 'cls' | 'num' | 'name' | 'gender'> & Partial<Student>): ParsedStudent {
+  return {
+    manageType: '', householdQual: '', incomeRatio: '',
+    welfare_생계: false, welfare_의료: false, welfare_주거: false, welfare_교육: false,
+    welfare_한부모: false, welfare_차상위: false, welfare_학교장: false, welfare_국가유형: false,
+    welfare_다문화: false, welfare_조손: false, welfare_특수: false, welfare_기타: false,
+    welfare_다자녀: false, welfare_탈북: false, welfare_소년소녀: false, welfare_보훈대상: false, welfare_난민: false,
+    welfare_위탁: false, welfare_외국인: false, welfare_한부모가정: false,
+    risk_기초학력: false,
+    risk_미달: false, risk_정서: false, risk_스마트폰: false, risk_인터넷: false,
+    risk_가족수: '', risk_형제수: '', risk_SR: false, risk_기타: false,
+    siblings: '', scholarship: false, programCount: '',
+    afterSchool: '', homeVisit: '', summary: '', enrolled: true,
+    ...base,
+  };
+}
+
 export interface ImportResult {
   students: ParsedStudent[];
   skipped: number;
@@ -292,22 +310,7 @@ export function parseStudentWorkbook(workbook: XLSX.WorkBook): ImportResult {
       ? formattedCellText(sheet, r, idx.incomeRatio, cell(idx.incomeRatio)).replace(/%$/, '').trim()
       : '';
 
-    const student = {
-      id: `imp-${Date.now()}-${r}`,
-      grade, cls, num, name,
-      gender: gender ?? '남',
-      manageType: '', householdQual, incomeRatio,
-      welfare_생계: false, welfare_의료: false, welfare_주거: false, welfare_교육: false,
-      welfare_한부모: false, welfare_차상위: false, welfare_학교장: false, welfare_국가유형: false,
-      welfare_다문화: false, welfare_조손: false, welfare_특수: false, welfare_기타: false,
-      welfare_다자녀: false, welfare_탈북: false, welfare_소년소녀: false, welfare_보훈대상: false, welfare_난민: false,
-      welfare_위탁: false, welfare_외국인: false, welfare_한부모가정: false,
-      risk_기초학력: false,
-      risk_미달: false, risk_정서: false, risk_스마트폰: false, risk_인터넷: false,
-      risk_가족수: '', risk_형제수: '', risk_SR: false, risk_기타: false,
-      siblings: '', scholarship: false, programCount: '',
-      afterSchool: '', homeVisit: '', summary: '', enrolled: true,
-    } as ParsedStudent;
+    const student = blankStudent({ id: `imp-${Date.now()}-${r}`, grade, cls, num, name, gender: gender ?? '남', householdQual, incomeRatio });
 
     if (birthDate) student.birthDate = birthDate;
 

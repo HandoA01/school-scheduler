@@ -5,7 +5,7 @@ import type { CounselingRecord, HomeVisitRecord, CaseConferenceRecord } from '..
 import type { ProgramRecord } from '../../constants/program';
 import { isScholarshipReceived, type ResourceRecord } from '../../constants/resource';
 import { readData, writeData, readAttachmentBytes } from '../../lib/storage';
-import { computeHouseholdQualLabel, isQualified60 } from '../../lib/householdQual';
+import { computeHouseholdQualLabel, isQualified60, isTargetStudent } from '../../lib/householdQual';
 import { afterSchoolSummary, ALL_COLS, isCaseManaged, EMPTY_DETAIL, EMPTY_GRADE_INFO } from '../../constants/student';
 import { byGradeClsNumName } from '../../lib/sortOrder';
 import { auth } from '../../firebase';
@@ -18,6 +18,7 @@ import * as XLSX from 'xlsx';
 import { buildStudentExportRows } from '../../lib/importStudentExcel';
 import ActionButton from '../../components/ui/ActionButton';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
+import ImportKindPicker from '../../components/student/ImportKindPicker';
 import ImportPreviewModal from '../../components/student/ImportPreviewModal';
 import { useStudentImport } from '../../hooks/useStudentImport';
 import Select from '../../components/ui/Select';
@@ -63,7 +64,7 @@ const formatBirth = (v: string) => {
 const curGradeOf = (s: FullStudent) => s.currentGrade ?? (Number(s.grade) || 1);
 const gradeInfoOf = (s: FullStudent) => s.gradeData?.[curGradeOf(s)];
 const statusOf = (s: FullStudent) => s.enrollStatus ?? (s.enrolled === false ? '전학' : '재학');
-const isPriority = (s: FullStudent) => computeHouseholdQualLabel(s) !== '일반';
+const isPriority = isTargetStudent;
 // 상담·가정방문은 학생 id 없이 이름(+학년/반)으로 연결된다. 학생세부정보와 같은 기준을 쓰되,
 // 같은 이름 학생이 섞이지 않게 학년·반이 기록돼 있으면 함께 비교한다.
 
@@ -103,7 +104,7 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
   const [query, setQuery] = useState('');
   const [grade, setGrade] = useState('');
   const [cls, setCls] = useState('');
-  const [support, setSupport] = useState<'' | 'priority' | 'general'>('');
+  const [support, setSupport] = useState<'' | 'priority' | 'general'>('priority');
   const [gender, setGender] = useState('');
   const [enroll, setEnroll] = useState<EnrollFilter>('enrolled');
   const [page, setPage] = useState(1);
@@ -215,11 +216,11 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
       <PageTitle title="학생현황 및 조회" breadcrumb={['학생관리', '학생현황 및 조회']} actions={<>
         <input ref={importFileRef} type="file" style={{ display: 'none' }} onChange={studentImport.onFileChange} />
         <ActionButton variant="secondary" onClick={exportExcel}>엑셀 저장</ActionButton>
-        <span data-tour="student-import" style={{ display: 'inline-flex' }}><ActionButton variant="secondary" onClick={() => importFileRef.current?.click()}>학생 불러오기</ActionButton></span>
+        <span data-tour="student-import" style={{ display: 'inline-flex' }}><ActionButton variant="secondary" onClick={studentImport.openPicker}>학생 불러오기</ActionButton></span>
         <span data-tour="student-add" style={{ display: 'inline-flex' }}><ActionButton variant="primary" onClick={() => setDetailId(null)}><UserPlus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />학생 추가</ActionButton></span>
       </>} />
 
-      {/* 검색·필터 줄: 학년 · 반 · 성별 · 지원구분 · 재학상태 */}
+      {/* 검색·필터 줄: 학년 · 반 · 성별 · 대상구분 · 재학상태 */}
       <div data-tour="page-filter" style={{ ...card, padding: '12px 14px', display: 'flex', alignItems: 'center', columnGap: 24, rowGap: 10, flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: '0 1 320px', minWidth: 200, height: 30, padding: '0 10px', border: '1px solid var(--border)', borderRadius: 6 }}>
           <Search size={13} color="var(--text-muted)" />
@@ -229,7 +230,7 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
         <Labeled label="학년"><Select value={grade} onChange={v => { setGrade(v); setCls(''); }} style={selW} options={[{ value: '', label: '전체' }, ...grades.map(g => ({ value: String(g), label: `${g}학년` }))]} /></Labeled>
         <Labeled label="반"><Select value={cls} onChange={setCls} style={selW} options={[{ value: '', label: '전체' }, ...classes.map(c => ({ value: String(c), label: `${c}반` }))]} /></Labeled>
         <Labeled label="성별"><Select value={gender} onChange={setGender} style={selW} options={[{ value: '', label: '전체' }, { value: '남', label: '남' }, { value: '여', label: '여' }]} /></Labeled>
-        <Labeled label="지원구분"><Select value={support} onChange={setSupport} style={selW} options={[{ value: '' as typeof support, label: '전체' }, { value: 'priority' as typeof support, label: '우선지원' }, { value: 'general' as typeof support, label: '일반' }]} /></Labeled>
+        <Labeled label="대상구분"><Select value={support} onChange={setSupport} style={selW} options={[{ value: '' as typeof support, label: '전체' }, { value: 'priority' as typeof support, label: '대상' }, { value: 'general' as typeof support, label: '일반' }]} /></Labeled>
         <Labeled label="재학상태"><Select<EnrollFilter> value={enroll} onChange={setEnroll} style={selW} options={[{ value: 'enrolled', label: '재학' }, { value: 'transfer', label: '전학·유예' }, { value: 'graduated', label: '졸업' }, { value: 'all', label: '전체' }]} /></Labeled>
       </div>
 
@@ -241,7 +242,7 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
             <KeyHint />
           </div>
           <Table>
-            <thead><tr>{['학년', '반', '번호', '이름', '지원구분', '최근 상담일', '사례관리'].map(h => <Th key={h}>{h}</Th>)}</tr></thead>
+            <thead><tr>{['학년', '반', '번호', '이름', '대상구분', '최근 상담일', '사례관리'].map(h => <Th key={h}>{h}</Th>)}</tr></thead>
             <tbody>
               {pageRows.map(s => (
                 <Tr key={s.id} selected={selected?.id === s.id} active={cursorId === s.id} onClick={() => setSelectedId(s.id)}>
@@ -249,7 +250,7 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
                   <Td>{s.cls}</Td>
                   <Td>{s.num}</Td>
                   <Td style={{ fontWeight: 600 }}>{s.name}</Td>
-                  <Td>{isPriority(s) ? pill('tone-success', '우선지원') : pill('tone-neutral', '일반')}</Td>
+                  <Td>{isPriority(s) ? pill('tone-success', '대상') : pill('tone-neutral', '일반')}</Td>
                   <Td style={{ color: 'var(--text-muted)' }}>{fmtDate(lastCounsel[s.id] ?? '') || '-'}</Td>
                   <Td>{isCaseManaged(gradeInfoOf(s)) ? '○' : '-'}</Td>
                 </Tr>
@@ -268,6 +269,9 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
 
       {detailId !== undefined && (
         <StudentDetail studentId={detailId} initialName="" onBack={() => setDetailId(undefined)} onUpdated={load} onNavigateToHomeVisit={onNavigateToHomeVisit} />
+      )}
+      {studentImport.picking && (
+        <ImportKindPicker onPick={k => studentImport.choose(k, importFileRef.current)} onClose={studentImport.closePicker} />
       )}
       {studentImport.preview && (
         <ImportPreviewModal data={studentImport.preview} onConfirm={studentImport.confirm} onCancel={studentImport.cancel} confirming={studentImport.importing} />

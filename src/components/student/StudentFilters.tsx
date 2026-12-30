@@ -14,7 +14,12 @@ export interface FilterState {
   manage: { wer: boolean; agt: boolean; pm: boolean };
   scholarship: { yes: boolean; no: boolean };
   enrollStatus: 'enrolled' | 'transfer' | 'graduated' | 'all';
+  target: 'target' | 'general' | 'all'; // 대상구분 (#740), 기본 '대상'
 }
+
+export const TARGET_OPTIONS: { key: FilterState['target']; label: string }[] = [
+  { key: 'all', label: '전체' }, { key: 'target', label: '대상' }, { key: 'general', label: '일반' },
+];
 
 export const ENROLL_STATUS_OPTIONS: { key: FilterState['enrollStatus']; label: string }[] = [
   { key: 'enrolled', label: '재학중' },
@@ -32,7 +37,7 @@ interface Props {
 
 
 export default function StudentFilters({ filters, onChange, showAdvanced = true, gradeCount = 3 }: Props) {
-  const { grade, cls, name, genderM, genderF, household, manage, scholarship, enrollStatus } = filters;
+  const { grade, cls, name, genderM, genderF, household, manage, scholarship, enrollStatus, target } = filters;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -56,6 +61,14 @@ export default function StudentFilters({ filters, onChange, showAdvanced = true,
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             {ENROLL_STATUS_OPTIONS.map(opt => (
               <CheckBtn key={opt.key} active={enrollStatus === opt.key} onClick={() => onChange({ enrollStatus: opt.key })}>{opt.label}</CheckBtn>
+            ))}
+          </div>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <LabelBox>대상구분</LabelBox>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            {TARGET_OPTIONS.map(opt => (
+              <CheckBtn key={opt.key} active={target === opt.key} onClick={() => onChange({ target: opt.key })}>{opt.label}</CheckBtn>
             ))}
           </div>
         </div>
