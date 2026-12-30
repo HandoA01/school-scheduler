@@ -264,6 +264,9 @@ const SEED_CATEGORIES = [
   { name: '학습휴가',   quota: 4 },
 ];
 
+// 병가 참고 한도 (프로그레스 바 표시용, 교육공무원 단기병가 통상치)
+const SICK_LEAVE_LIMIT = 60;
+
 // 사용률에 따른 경고색 (85%↑ 빨강, 60%↑ 주황, 그 외 녹색)
 function usageColor(ratio: number): string {
   if (ratio >= 0.85) return 'var(--cat-homevisit-fg)';
@@ -543,7 +546,13 @@ const DutyPersonalPage: React.FC = () => {
           </div>
         )}
         {actions && (
-          <div style={{ display: 'flex', gap: 6, marginTop: 4 }} onClick={e => e.stopPropagation()}>
+          <div
+            style={{
+              display: 'flex', gap: 2, marginTop: 6, paddingTop: 6,
+              borderTop: '1px dashed var(--border)', justifyContent: 'flex-end',
+            }}
+            onClick={e => e.stopPropagation()}
+          >
             {actions}
           </div>
         )}
@@ -551,15 +560,15 @@ const DutyPersonalPage: React.FC = () => {
     );
   };
 
-  const iconBtn = (title: string, onClick: () => void, children: React.ReactNode) => (
+  const textBtn = (label: string, onClick: () => void) => (
     <button
-      title={title}
       onClick={onClick}
       style={{
         background: 'none', border: 'none', cursor: 'pointer',
-        fontSize: 12, color: 'var(--text-muted)', padding: '2px 4px', fontFamily: 'inherit',
+        fontSize: 10, color: 'var(--text-muted)', padding: '2px 4px', fontFamily: 'inherit',
+        textDecoration: 'underline', textUnderlineOffset: 2,
       }}
-    >{children}</button>
+    >{label}</button>
   );
 
   const renderSidebar = () => {
@@ -577,10 +586,15 @@ const DutyPersonalPage: React.FC = () => {
           <div style={{ fontSize: 11, color: 'var(--primary)', fontWeight: 700 }}>잔여: {fmtDays(annualRemaining)}일</div>
         </CardShell>
 
-        {/* 병가 — 공식 한도가 없어 프로그레스 바 생략 */}
-        <CardShell active={selectedCat === '병가'} onClick={() => { setSelectedCat('병가'); setSubFilter(null); }}>
+        {/* 병가 — 참고 한도 60일 기준 프로그레스 바 */}
+        <CardShell
+          active={selectedCat === '병가'}
+          onClick={() => { setSelectedCat('병가'); setSubFilter(null); }}
+          ratio={병가Used / SICK_LEAVE_LIMIT}
+        >
           <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--text)' }}>병가</div>
-          <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>사용: {fmtDays(병가Used)}일</div>
+          <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>{SICK_LEAVE_LIMIT}일 중 {fmtDays(병가Used)}일 사용</div>
+          <div style={{ fontSize: 11, color: 'var(--primary)', fontWeight: 700 }}>잔여: {fmtDays(Math.max(0, SICK_LEAVE_LIMIT - 병가Used))}일</div>
         </CardShell>
 
         {/* 구분선 */}
@@ -598,9 +612,9 @@ const DutyPersonalPage: React.FC = () => {
               ratio={c.quota > 0 ? used / c.quota : 0}
               actions={
                 <>
-                  {iconBtn('수정', () => setCatModal({ mode: 'edit', id: c.id, name: c.name, quota: String(c.quota) }), '✏️')}
-                  {iconBtn('복사', () => copyCategory(c), '📋')}
-                  {iconBtn('삭제', () => { if (confirm(`"${c.name}" 카테고리를 삭제합니까? 기록은 유지됩니다.`)) deleteCategory(c.id); }, '🗑️')}
+                  {textBtn('수정', () => setCatModal({ mode: 'edit', id: c.id, name: c.name, quota: String(c.quota) }))}
+                  {textBtn('복사', () => copyCategory(c))}
+                  {textBtn('삭제', () => { if (confirm(`"${c.name}" 카테고리를 삭제합니까? 기록은 유지됩니다.`)) deleteCategory(c.id); })}
                 </>
               }
             >
@@ -965,8 +979,9 @@ const DutyPersonalPage: React.FC = () => {
   // ─── 기본정보 탭 렌더 ─────────────────────────────────────────────────────
 
   const renderBasicInfoTab = () => (
+    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, alignItems: 'start' }}>
     <SectionCard title="기본정보">
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 560 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
 
         <div style={{ display: 'flex', gap: 10 }}>
           <div style={{ flex: 1 }}>
@@ -1066,6 +1081,8 @@ const DutyPersonalPage: React.FC = () => {
         </div>
       </div>
     </SectionCard>
+    <GuideAccordion />
+    </div>
   );
 
   // ─── 렌더 ──────────────────────────────────────────────────────────────────
@@ -1122,9 +1139,6 @@ const DutyPersonalPage: React.FC = () => {
           {renderInputForm()}
         </Modal>
       )}
-
-      {/* ── 안내글 (전체 너비) ── */}
-      <GuideAccordion />
 
       {/* 카테고리 추가/수정 모달 */}
       {catModal && (
