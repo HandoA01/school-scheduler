@@ -359,11 +359,11 @@ const BudgetPage: React.FC = () => {
                         return (
                           <td key={m} onClick={e => e.stopPropagation()} style={td({ padding: 0, background: monthView === 'heat' && v ? heat(p.categoryId, v) : bg })}>
                             <MonthTotalInput value={v} onCommit={n => setMonth(p.id, m, n)}
-                              style={{ ...cellInput, ...num, padding: 'var(--sp-8) var(--sp-2)', fontSize: 'var(--fs-10)', color: v ? undefined : 'var(--text-light)' }} />
+                              style={{ ...cellInput, textAlign: 'center', padding: 'var(--sp-8) var(--sp-2)', fontSize: 'var(--fs-10)', color: v ? undefined : 'var(--text-light)' }} />
                           </td>
                         );
                       })}
-                      <td style={td({ ...num, ...bold, fontSize: 'var(--fs-10)', background: bg })}>{won(spentOf(p))}</td>
+                      <td style={td({ ...bold, fontSize: 'var(--fs-10)', background: bg })}>{won(spentOf(p))}</td>
                     </tr>
                     {on && expenseSubRows(p, [1, 4, 4, 3, 2])}
                     </React.Fragment>
@@ -372,8 +372,8 @@ const BudgetPage: React.FC = () => {
                 {shown.length > 0 && (
                   <tr>
                     <td colSpan={2} style={td(bold)}>합계</td>
-                    {MONTHS.map(m => <td key={m} style={td({ ...num, ...bold, padding: 'var(--sp-8) var(--sp-2)', fontSize: 'var(--fs-10)', overflow: 'hidden' })}>{monthSum(m) ? won(monthSum(m)) : '-'}</td>)}
-                    <td style={td({ ...num, ...bold, fontSize: 'var(--fs-10)' })}>{won(totalSpent)}</td>
+                    {MONTHS.map(m => <td key={m} style={td({ ...bold, padding: 'var(--sp-8) var(--sp-2)', fontSize: 'var(--fs-10)', overflow: 'hidden' })}>{monthSum(m) ? won(monthSum(m)) : '-'}</td>)}
+                    <td style={td({ ...bold, fontSize: 'var(--fs-10)' })}>{won(totalSpent)}</td>
                   </tr>
                 )}
               </tbody>
