@@ -1,8 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ClipboardList, ArrowRight, CalendarCheck, Wallet, Flag, Users, Link2 } from 'lucide-react';
+import { ClipboardList, ArrowRight, CalendarCheck, Wallet, Flag, Users, Link2, ChevronLeft, ChevronRight, Paperclip, Plus } from 'lucide-react';
 import { auth } from '../../firebase';
-import { readData } from '../../lib/storage';
-import { CATEGORIES, PROGRAM_CAT_COLOR, STATUS_OPTIONS, getComputedStatus, type ProgramRecord, type ProgramStatus, type CouncilRecord } from '../../constants/program';
+import { readData, writeData, saveAttachment } from '../../lib/storage';
+import { CATEGORIES, PROGRAM_CAT_COLOR, STATUS_OPTIONS, EMPTY_FORM, getComputedStatus, type ProgramRecord, type ProgramStatus, type CouncilRecord, type ProgramFile } from '../../constants/program';
+import { FileUploadField } from '../programDetail/common';
+import Modal from '../../components/ui/Modal';
 import type { ProgramSubTab } from '../programDetail/BudgetCouncilCard';
 import PageTitle from '../../components/ui/PageTitle';
 import ActionButton from '../../components/ui/ActionButton';
@@ -17,9 +19,12 @@ import {
 } from './common';
 
 // 컬러 디자인 사업 총괄표 (#511): 왼쪽 프로그램 목록 + 오른쪽 고른 프로그램 요약(기간·강사·참여·예산·회기별 출석).
-// 입력·수정은 '상세 보기'로 기존 프로그램 상세(ProgramDetail)를 그대로 쓴다. 총괄표·복사(ProgramOverview)는 컬러 화면에 두지 않는다.
+// 상세 기능을 이 화면으로 옮기는 중(#746): 파일·프로그램 추가는 여기서 바로 저장, 아직 안 옮긴 입력·수정은 '상세 보기'(ProgramDetail). 총괄표·복사(ProgramOverview)는 컬러 화면에 두지 않는다.
 
 const PAGE_SIZE = 15;
+const SESSION_PAGE = 20; // 회기별 출석은 20회씩 ‹ › 로 넘긴다 (가끔 100회 넘게 하는 프로그램이 있다)
+// 운영기간 '2026.12.02 ~ 2026.12.24' → '26.12.02 ~ 26.12.24' (표 칸이 좁아서)
+export const shortPeriod = (s: string) => s.replace(/(^|[^\d])20(\d{2})(?=[.\-/])/g, '$1$2');
 const CAT_TINT: Record<string, Tint> = Object.fromEntries(Object.entries(PROGRAM_CAT_COLOR).map(([k, c]) => [k, { cat: c }]));
 const STATUS_TINT: Record<ProgramStatus, Tint> = { 진행중: { tone: 'success' }, 계획중: { tone: 'info' }, 종료: { tone: 'neutral' } };
 const catLabel = (id: string) => CATEGORIES.find(c => c.id === id)?.label ?? '';
@@ -58,6 +63,7 @@ const Summary: React.FC<{ title: string; icon: React.ReactNode; cat: Cat; count?
     </button>
   </>}>{children}</Section>
 );
+const navBtn: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 24, height: 24, border: '1px solid var(--border)', borderRadius: 'var(--r-6)', background: 'var(--surface)', cursor: 'pointer', color: 'var(--text)', padding: 0 };
 const lineS: React.CSSProperties = { fontSize: 12, color: 'var(--text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', lineHeight: 1.8 };
 // 색 상자 안 내용은 흰 바탕 줄로 (없어요 문구도 같은 줄)
 const whiteS: React.CSSProperties = { background: 'var(--surface)', borderRadius: 'var(--r-6)', padding: '2px 8px' };
@@ -82,6 +88,8 @@ export default function ProgramBright() {
   const [cat, setCat] = useState('');
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
+  const [sessPage, setSessPage] = useState(0);
+  const [adding, setAdding] = useState<{ name: string; cat: string } | null>(null);
 
   // ponytail: 읽기만 한다. "맞춤형 통합사례관리" 기본 항목 넣기·예전 협의회 옮기기는 기존 화면(ProgramManagePage)이 열릴 때 한다
   const load = async () => {
@@ -96,6 +104,35 @@ export default function ProgramBright() {
     setStudents(mineStudents);
   };
   useEffect(() => { load(); }, [view]);
+
+  // 즉시 저장: 바꾼 칸만 파일에 덮어쓴다 (화면의 참여자 목록은 지운 학생을 뺀 것이라 통째로 쓰지 않는다)
+  const patchProgram = async (id: string, change: Partial<ProgramRecord>) => {
+    const all = await readData<ProgramRecord>('programs.json');
+    await writeData('programs.json', all.map(p => p.id === id ? { ...p, ...change } : p));
+    setPrograms(prev => prev.map(p => p.id === id ? { ...p, ...change } : p));
+  };
+  const addFile = async (p: ProgramRecord, key: 'planFiles' | 'resultFiles', file: { name: string; path: string }) => {
+    const saved = await saveAttachment(file.path);
+    if (!saved) return;
+    const f: ProgramFile = { id: `file-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, name: saved.name, storedPath: saved.storedPath };
+    await patchProgram(p.id, { [key]: [...(p[key] ?? []), f] });
+  };
+  const removeFile = (p: ProgramRecord, key: 'planFiles' | 'resultFiles', id: string) => patchProgram(p.id, { [key]: (p[key] ?? []).filter(f => f.id !== id) });
+
+  // 프로그램 추가 (학생현황의 학생 추가처럼 위쪽 버튼): 이름·구분만 받고 나머지는 빈 칸. 연도는 지금 보는 연도
+  const addProgram = async () => {
+    const uid = auth.currentUser?.uid;
+    const name = adding?.name.trim();
+    if (!uid || !adding || !name) return;
+    const np: ProgramRecord = { id: `prog-${Date.now()}`, categoryId: adding.cat, userId: uid, ...EMPTY_FORM(), name, ...(year ? { year } : {}) };
+    const all = await readData<ProgramRecord>('programs.json');
+    await writeData('programs.json', [...all, np]);
+    setPrograms(prev => [...prev, np]);
+    setAdding(null);
+    setQuery(''); setCat(''); setStatus('');
+    setSelectedId(np.id);
+  };
+  const dupName = adding && programs.find(p => (p.year === (year || p.year)) && p.name.replace(/\s+/g, '') === adding.name.trim().replace(/\s+/g, '') && adding.name.trim());
 
   const years = useMemo(() => {
     const set = new Set(programs.map(p => p.year).filter(Boolean));
@@ -116,6 +153,7 @@ export default function ProgramBright() {
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const rows = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const selected = filtered.find(p => p.id === selectedId) ?? filtered[0] ?? null;
+  useEffect(() => { setSessPage(0); }, [selected?.id]);
   const cursorId = useListKeys(filtered.map(p => p.id), selected?.id, setSelectedId, { enabled: view === 'card', pageSize: PAGE_SIZE, onPage: setPage });
 
   if (view !== 'card' && selected) return <ProgramManagePage key={`${view}-${selected.id}-${detailTab ?? ''}`} initialView="detail" initialSelectedId={selected.id} openAttendance={view === 'attendance'} initialSubTab={detailTab} onExitDetail={() => setView('card')} />;
@@ -136,7 +174,24 @@ export default function ProgramBright() {
   return (
     <div>
       <div style={{ padding: '24px 28px' }}>
-        <PageTitle title="사업 총괄표" breadcrumb={['사업관리', '사업 총괄표']} />
+        <PageTitle title="사업 총괄표" breadcrumb={['사업관리', '사업 총괄표']} actions={
+          <ActionButton variant="primary" onClick={() => setAdding({ name: '', cat: cat || 'cat-program' })}><Plus size={12} style={{ marginRight: 2, verticalAlign: -2 }} />프로그램 추가</ActionButton>
+        } />
+        {adding && (
+          <Modal title="프로그램 추가" onClose={() => setAdding(null)} maxWidth={420} sizing="max" withinContent>
+            <div style={{ padding: '0 var(--sp-28) var(--sp-24)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)' }}>
+              <Labeled label="구분"><Select value={adding.cat} onChange={v => setAdding({ ...adding, cat: v })} style={{ ...filterSelect, flex: 1 }} options={CATEGORIES.map(c => ({ value: c.id, label: c.label }))} /></Labeled>
+              <Labeled label="이름"><input autoFocus value={adding.name} onChange={e => setAdding({ ...adding, name: e.target.value })} onKeyDown={e => { if (e.key === 'Enter') addProgram(); }}
+                placeholder="프로그램 이름" style={{ flex: 1, padding: 'var(--sp-8) var(--sp-10)', border: '1px solid var(--border)', borderRadius: 'var(--r-8)', fontSize: 'var(--fs-11)', fontFamily: 'inherit' }} /></Labeled>
+              {dupName && <div style={{ fontSize: 'var(--fs-10)', color: 'var(--warning)' }}>같은 이름의 프로그램이 이미 있어요. 그래도 추가할 수 있어요.</div>}
+              <div style={{ fontSize: 'var(--fs-10)', color: 'var(--text-muted)' }}>{year || new Date().getFullYear()}년 프로그램으로 만들어요. 기간·강사 등은 만든 뒤 적어요.</div>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--sp-6)' }}>
+                <ActionButton variant="secondary" onClick={() => setAdding(null)}>취소</ActionButton>
+                <ActionButton variant="primary" onClick={addProgram} disabled={!adding.name.trim()}>추가</ActionButton>
+              </div>
+            </div>
+          </Modal>
+        )}
 
         <div data-tour="program-overview-stats">
         <StatFilterRow stats={<StatTable items={rateCols.map(([label, list, c]) => {
@@ -170,7 +225,7 @@ export default function ProgramBright() {
                       <Td style={{ textAlign: 'left', maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         <b>{p.name || '(이름 없음)'}</b>{p.instructor && <span style={{ marginLeft: 5, fontSize: 'var(--fs-9)', color: 'var(--text-muted)' }}>{p.instructor}</span>}
                       </Td>
-                      <Td>{p.operationPeriod || '-'}</Td>
+                      <Td style={{ whiteSpace: 'nowrap' }}>{p.operationPeriod ? shortPeriod(p.operationPeriod) : '-'}</Td>
                       <Td>{p.participantStudentIds.length ? `${p.participantStudentIds.length}명` : '-'}</Td>
                       <Td><Bar pct={avgRate(p)} tint="var(--cat-program-chart, var(--primary))" /></Td>
                       <Td><Bar pct={execRate(p)} tint="var(--cat-resource-chart, var(--primary))" /></Td>
@@ -192,42 +247,10 @@ export default function ProgramBright() {
                 <Pill big tint={STATUS_TINT[getComputedStatus(selected.operationPeriod)]}>{getComputedStatus(selected.operationPeriod)}</Pill>
                 {selected.participantStudentIds.length > 0 && <Pill big tint={{ tone: 'neutral' }}>{selected.participantStudentIds.length}명</Pill>}
                 {avgRate(selected) !== null && <Pill big tint={{ cat: 'council' }}>출석 {avgRate(selected)}%</Pill>}
+                {/* 강사는 제목줄에 (예전 '프로그램 정보' 상자는 명단 버튼이 생기며 없앰) */}
+                {selected.instructor && <span title={selected.instructorContact || undefined} style={{ alignSelf: 'center', fontSize: 'var(--fs-10)', color: 'var(--text-muted)', marginLeft: 'var(--sp-4)' }}>강사 <b style={{ color: 'var(--text)' }}>{selected.instructor}</b></span>}
               </>}
               action={<ActionButton variant="secondary" onClick={() => openDetail()}>상세 보기<ArrowRight size={12} style={{ marginLeft: 4, verticalAlign: -2 }} /></ActionButton>} />
-            <Section title="프로그램 정보" icon={<ClipboardList size={14} />}>
-              <Rows>
-            <DetailRow label="기간">{[selected.operationPeriod, selected.operationSessions && `${selected.operationSessions}회기`].filter(Boolean).join(' · ')}</DetailRow>
-            <DetailRow label="강사">{[selected.instructor, selected.instructorContact].filter(Boolean).join(' · ')}</DetailRow>
-            <DetailRow label="참여">{[
-              selected.participantStudentIds.length && `학생 ${selected.participantStudentIds.length}명`,
-              selected.adultParticipants?.length && `성인 ${selected.adultParticipants.length}명`,
-            ].filter(Boolean).join(' · ')}</DetailRow>
-              </Rows>
-            </Section>
-            <Section title="회기별 출석" icon={<CalendarCheck size={14} />} extra={
-              <ActionButton variant="secondary" onClick={() => { setDetailTab(undefined); setView('attendance'); }}><CalendarCheck size={12} style={{ marginRight: 4, verticalAlign: -2 }} />출석부</ActionButton>}>
-            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--sp-12)' }}>
-              {rs.length > 0 && (
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-4)' }}>
-                  {rs.map((s, i) => {
-                    const t: Tint | null = s.rate === null ? null : s.rate >= 90 ? { cat: 'program' } : s.rate >= 70 ? { tone: 'warning' } : { cat: 'homevisit' };
-                    return (
-                      <span key={i} title={s.date ? `${fmtDate(s.date)}${s.rate !== null ? ` · 출석 ${s.rate}%` : ''}` : '날짜 없음'} style={{
-                        width: 28, height: 28, borderRadius: 'var(--r-6)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-9)', fontWeight: 600,
-                        background: t ? ('cat' in t ? `var(--cat-${t.cat}-bg)` : `var(--tone-${t.tone}-bg)`) : 'var(--surface-2)',
-                        color: t ? ('cat' in t ? `var(--cat-${t.cat}-fg)` : `var(--tone-${t.tone}-fg)`) : 'var(--text-light)',
-                        border: t ? 'none' : '1px dashed var(--border)',
-                      }}>{i + 1}</span>
-                    );
-                  })}
-                </div>
-                <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 'var(--sp-6)' }}>초록 90% 이상 · 노랑 70~89% · 분홍 70% 미만 · 점선은 아직 안 한 회기</div>
-              </div>
-              )}
-              {rs.length === 0 && <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>회기 날짜가 없어요. 출석부에서 정해요.</div>}
-            </div>
-            </Section>
             {/* 예산·협의회·공동추진·단위사업 요약: 보기만 여기서, 자세히는 상세의 그 탭으로 */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>
               <Summary title="예산" icon={<Wallet size={14} />} cat="resource" onMore={() => openDetail('budget')}>
@@ -252,6 +275,45 @@ export default function ProgramBright() {
                 <Recent items={progCouncils.filter(c => c.minorCategory === '공동추진').map(c => ({ date: c.date, text: c.topic }))} />
               </Summary>
             </div>
+            <Section title="회기별 출석" icon={<CalendarCheck size={14} />} extra={
+              <ActionButton variant="secondary" onClick={() => { setDetailTab(undefined); setView('attendance'); }}><CalendarCheck size={12} style={{ marginRight: 4, verticalAlign: -2 }} />출석부</ActionButton>}>
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--sp-12)' }}>
+              {rs.length > 0 && (
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-4)' }}>
+                  {rs.slice(sessPage * SESSION_PAGE, (sessPage + 1) * SESSION_PAGE).map((s, k) => {
+                    const i = sessPage * SESSION_PAGE + k;
+                    const t: Tint | null = s.rate === null ? null : s.rate >= 90 ? { cat: 'program' } : s.rate >= 70 ? { tone: 'warning' } : { cat: 'homevisit' };
+                    return (
+                      <span key={i} title={s.date ? `${fmtDate(s.date)}${s.rate !== null ? ` · 출석 ${s.rate}%` : ''}` : '날짜 없음'} style={{
+                        width: 28, height: 28, borderRadius: 'var(--r-6)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-9)', fontWeight: 600,
+                        background: t ? ('cat' in t ? `var(--cat-${t.cat}-bg)` : `var(--tone-${t.tone}-bg)`) : 'var(--surface-2)',
+                        color: t ? ('cat' in t ? `var(--cat-${t.cat}-fg)` : `var(--tone-${t.tone}-fg)`) : 'var(--text-light)',
+                        border: t ? 'none' : '1px dashed var(--border)',
+                      }}>{i + 1}</span>
+                    );
+                  })}
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-6)', fontSize: 10, color: 'var(--text-muted)', marginTop: 'var(--sp-6)' }}>
+                  <span style={{ flex: 1 }}>초록 90% 이상 · 노랑 70~89% · 분홍 70% 미만 · 점선은 아직 안 한 회기</span>
+                  {rs.length > SESSION_PAGE && <>
+                    <button type="button" title="이전 회기" disabled={sessPage === 0} onClick={() => setSessPage(sessPage - 1)} style={navBtn}><ChevronLeft size={14} /></button>
+                    <span style={{ whiteSpace: 'nowrap' }}>{sessPage * SESSION_PAGE + 1}~{Math.min(rs.length, (sessPage + 1) * SESSION_PAGE)} / {rs.length}회</span>
+                    <button type="button" title="다음 회기" disabled={(sessPage + 1) * SESSION_PAGE >= rs.length} onClick={() => setSessPage(sessPage + 1)} style={navBtn}><ChevronRight size={14} /></button>
+                  </>}
+                </div>
+              </div>
+              )}
+              {rs.length === 0 && <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>회기 날짜가 없어요. 출석부에서 정해요.</div>}
+            </div>
+            </Section>
+            {/* 계획서·결과보고서: 올리거나 빼면 바로 저장 */}
+            <Section title="파일" icon={<Paperclip size={14} />}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 'var(--sp-10)' }}>
+                <FileUploadField label="계획서" files={selected.planFiles ?? []} onAdd={f => addFile(selected, 'planFiles', f)} onRemove={id => removeFile(selected, 'planFiles', id)} />
+                <FileUploadField label="결과보고서" files={selected.resultFiles ?? []} onAdd={f => addFile(selected, 'resultFiles', f)} onRemove={id => removeFile(selected, 'resultFiles', id)} />
+              </div>
+            </Section>
             <TextBox grow title="메모">{selected.memo || <span style={{ color: 'var(--text-muted)' }}>메모가 없습니다. 상세 보기에서 적어요.</span>}</TextBox>
           </> : <EmptyDetail text="프로그램을 고르면 내용이 여기에 보여요." />}
         />
