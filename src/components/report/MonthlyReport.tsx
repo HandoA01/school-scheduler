@@ -467,21 +467,26 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
             <Card style={{ padding: 0, overflow: 'hidden' }}>
               {/* 옆 예산 칸이 더 길면 표 아래가 비지 않게 줄 높이를 늘려 칸을 채운다 */}
               <table style={{ width: '100%', height: '100%', borderCollapse: 'collapse', borderStyle: 'hidden', tableLayout: 'fixed' }}>
-                <colgroup><col style={{ width: '26%' }} /><col /><col style={{ width: '20%' }} /><col style={{ width: '12%' }} /><col style={{ width: '17%' }} /></colgroup>
+                <colgroup><col style={{ width: '26%' }} /><col /><col style={{ width: '11%' }} /><col style={{ width: '11%' }} /><col style={{ width: '12%' }} /><col style={{ width: '17%' }} /></colgroup>
+                {/* 참여학생수: 실인원(한 번이라도 나온 학생) / 연인원(회기마다 나온 학생 수 합), 괄호는 그중 우선지원학생 */}
                 <thead><tr>
-                  {['프로그램명', '활동내용', '참여학생 실인원\n(우선지원학생)', '운영횟수', '월집행액\n(사용률)'].map(h => <th key={h} style={head(orange)}>{h}</th>)}
+                  {['프로그램명', '활동내용'].map(h => <th key={h} rowSpan={2} style={head(orange)}>{h}</th>)}
+                  <th colSpan={2} style={head(orange)}>참여학생수 <span style={{ fontWeight: 400, fontSize: '0.82em' }}>(우선지원)</span></th>
+                  {['운영횟수', '월집행액\n(사용률)'].map(h => <th key={h} rowSpan={2} style={head(orange)}>{h}</th>)}
+                </tr><tr>
+                  {['실인원', '연인원'].map(h => <th key={h} style={{ ...head(orange), fontSize: '0.9em', padding: '3px 0' }}>{h}</th>)}
                 </tr></thead>
                 <tbody>
                   {programRows.map((p, i) => p ? (
                     <tr key={i}>
                       <td style={{ ...pcell, fontWeight: plain ? 600 : 700, fontSize: plain ? 10 : v(11, 9.5) }} title={p.name}><ProgramName name={p.name} /></td>
                       <td style={{ ...pcell, textAlign: 'left' }}>{dash(p.activity)}</td>
-                      <td style={pcell}>{p.students}명 ({p.welfare}명)</td>
+                      {([[p.students, p.welfare], [p.visits, p.welfareVisits]] as const).map(([n, w], k) => <td key={k} style={pcell}>{n}<span style={{ fontSize: '0.8em', color: MUTED }}> ({w})</span></td>)}
                       <td style={pcell}>{p.sessions}회<br /><span style={{ fontSize: 9, fontWeight: plain ? 400 : 700, color: plain ? MUTED : statusColor[p.status] }}>{p.status}</span></td>
                       <td style={pcell}>{won(p.monthSpent)}{p.rate !== null && <><br /><span style={{ color: MUTED }}>({p.rate}%)</span></>}</td>
                     </tr>
                   ) : (
-                    <tr key={i}>{Array.from({ length: 5 }, (_, c) => <td key={c} style={{ ...pcell, height: v(30, 24), color: MUTED }}>—</td>)}</tr>
+                    <tr key={i}>{Array.from({ length: 6 }, (_, c) => <td key={c} style={{ ...pcell, height: v(30, 24), color: MUTED }}>—</td>)}</tr>
                   ))}
                 </tbody>
               </table>
