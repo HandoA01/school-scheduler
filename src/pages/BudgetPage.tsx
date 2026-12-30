@@ -348,7 +348,7 @@ const BudgetPage: React.FC = () => {
                   return (
                     <tr key={p.id}>
                       {span > 0 && <td rowSpan={span} style={td({ background: 'var(--surface)' })}><CatPill id={p.categoryId} /></td>}
-                      <td style={td({ textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis' })} title={p.name}>{p.name}</td>
+                      <td style={td({ textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis', fontWeight: 600 })} title={p.name}>{p.name}</td>
                       {MONTHS.map(m => {
                         const v = parseFloat(p.monthlyExpenses?.[m] || '') || 0;
                         return (
@@ -452,16 +452,17 @@ const BudgetPage: React.FC = () => {
         {/* 왼쪽: 프로그램별 집행(집행·월별·추경을 바꿔 봄) + 오른쪽 항목별 도넛. 프로그램이 많아도 목록이 한 번만 나오게 */}
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 7fr) minmax(300px, 3fr)', gap: 'var(--sp-16)', alignItems: 'start' }}>
           <SectionCard title="프로그램별 집행" titleAction={
-            <ActionButton variant="secondary" onClick={() => setTableView(tableView === 'month' ? 'exec' : 'month')}>{tableView === 'month' ? '집행' : '월별'}</ActionButton>
-          } action={
             <span style={{ display: 'inline-flex', gap: 'var(--sp-4)' }}>
-              {tableView === 'month' && ([['heat', '표'], ['bar', '그래프']] as const).map(([v, l]) => (
-                <ActionButton key={v} variant={monthView === v ? 'primary' : 'secondary'} onClick={() => setMonthView(v)}>{l}</ActionButton>
-              ))}
-              {tableView === 'month' && <span style={{ width: 'var(--sp-8)' }} />}
+              <ActionButton variant="secondary" onClick={() => setTableView(tableView === 'month' ? 'exec' : 'month')}>{tableView === 'month' ? '집행' : '월별'}</ActionButton>
               <ActionButton variant="secondary" onClick={() => setTableView(tableView === 'round' ? 'exec' : 'round')}>{tableView === 'round' ? '집행' : '추경'}</ActionButton>
             </span>
-          }>
+          } action={tableView === 'month' && (
+            <span style={{ display: 'inline-flex', gap: 'var(--sp-4)' }}>
+              {([['heat', '표'], ['bar', '그래프']] as const).map(([v, l]) => (
+                <ActionButton key={v} variant={monthView === v ? 'primary' : 'secondary'} onClick={() => setMonthView(v)}>{l}</ActionButton>
+              ))}
+            </span>
+          )}>
             {tableView === 'round' ? roundTable() : tableView === 'month' ? monthContent() : <>
             {/* 칸 너비는 비율로: 프로그램 이름 칸만 넓어 가운데가 비지 않게 */}
             <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
