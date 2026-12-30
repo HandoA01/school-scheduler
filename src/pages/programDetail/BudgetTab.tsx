@@ -48,7 +48,7 @@ export const MonthTotalInput: React.FC<{ value: number; onCommit: (n: number) =>
 };
 
 // 항목 고르기. 맨 아래 '+ 새 항목'을 고르면 그 자리에 이름 칸이 생기고, Enter(또는 칸 밖 누르기)로 목록에 넣고 고른다
-export const ItemPicker: React.FC<{ value: string; items: BudgetItem[]; onChange: (id: string) => void; addItem: Props['addItem'] }> = ({ value, items, onChange, addItem }) => {
+export const ItemPicker: React.FC<{ value: string; items: BudgetItem[]; onChange: (id: string) => void; addItem: Props['addItem']; style?: React.CSSProperties }> = ({ value, items, onChange, addItem, style }) => {
   const [typing, setTyping] = useState<string | null>(null);
   const done = useRef(false); // Enter 뒤 칸이 사라지며 blur가 한 번 더 와도 두 번 넣지 않게
   const commit = async () => {
@@ -70,7 +70,7 @@ export const ItemPicker: React.FC<{ value: string; items: BudgetItem[]; onChange
   // 지워진 항목을 가리키면 미분류로 보인다
   const shown = options.some(o => o.value === value) ? value : '';
   return <Select variant="sm" value={shown} options={options} onChange={v => { if (v !== NEW) return onChange(v); done.current = false; setTyping(''); }}
-    style={{ width: '100%', border: 'none', background: 'transparent', fontSize: 11 }} />;
+    style={{ width: '100%', border: 'none', background: 'transparent', fontSize: 11, ...style }} />;
 };
 
 const BudgetTab: React.FC<Props> = ({ draft, setExp, setExpenses, items, addItem, budgetNum, execRate, balance, curMonth, initialView = 'month' }) => {

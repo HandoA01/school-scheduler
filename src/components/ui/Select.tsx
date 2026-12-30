@@ -60,10 +60,10 @@ export function Select<T extends string | number>({ value, options, onChange, st
     <>
       <button ref={btn} type="button" disabled={disabled} onClick={toggle} title={title} className={className} aria-haspopup="listbox" aria-expanded={!!pos}
         style={{
-          ...VARIANTS[variant], ...style, display: 'inline-flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--sp-6)', textAlign: 'left',
+          ...VARIANTS[variant], ...style, display: 'inline-flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--sp-6)', textAlign: style?.textAlign ?? 'left',
           cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.6 : 1,
         }}>
-        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{current?.label ?? ''}</span>
+        <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{current?.label ?? ''}</span>
         <ChevronDown size={14} style={{ flexShrink: 0, color: 'var(--text-muted)' }} />
       </button>
       {pos && (

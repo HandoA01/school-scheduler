@@ -174,7 +174,7 @@ const BudgetPage: React.FC = () => {
     const rows = sortedRows(p);
     const head = (
       <tr key="head">
-        {['└ 내용', '항목', '금액(원)', '월', ''].map((h, i) => <td key={i} colSpan={spans[i]} style={sub({ background: 'var(--surface)', fontSize: 'var(--fs-9)', fontWeight: 600, textAlign: i === 0 ? 'left' : 'center', padding: 'var(--sp-4) var(--sp-6)' })}>{h}</td>)}
+        {['내용', '항목', '금액(원)', '월', ''].map((h, i) => <td key={i} colSpan={spans[i]} style={sub({ background: 'var(--surface)', fontSize: 'var(--fs-9)', fontWeight: 600, textAlign: 'center', padding: 'var(--sp-4) var(--sp-6)' })}>{h}</td>)}
       </tr>
     );
     if (!usesExpenseRows(p)) return [head, <tr key="none"><td colSpan={all} style={sub()}>네트워크는 월별로만 적어서 건별 내역이 없어요.</td></tr>];
@@ -183,20 +183,20 @@ const BudgetPage: React.FC = () => {
     // 맨 아래 추가 줄: 칸은 지출 줄과 같고, 금액을 적어야 [추가]가 눌린다. Enter로도 추가
     const addLine = (
       <tr key="add">
-        <td colSpan={spans[0]} style={add()}><input value={newRow.memo} placeholder="+ 새 지출 내용" onChange={e => setNewRow(r => ({ ...r, memo: e.target.value }))} onKeyDown={onEnter} style={{ ...cellInput, fontSize: 'var(--fs-10)', paddingLeft: 'var(--sp-16)' }} /></td>
-        <td colSpan={spans[1]} style={add()}><ItemPicker value={newRow.itemId} items={items.items} onChange={v => setNewRow(r => ({ ...r, itemId: v }))} addItem={items.add} /></td>
-        <td colSpan={spans[2]} style={add()}><input value={newRow.amount ? won(newRow.amount) : ''} placeholder="금액" onChange={e => setNewRow(r => ({ ...r, amount: Number(e.target.value.replace(/[^0-9]/g, '')) || 0 }))} onKeyDown={onEnter} style={{ ...cellInput, ...num, fontSize: 'var(--fs-10)', padding: 'var(--sp-6)' }} /></td>
-        <td colSpan={spans[3]} style={add()}><MonthPicker year={p.year} value={newRow.date} onChange={v => setNewRow(r => ({ ...r, date: v }))} style={{ fontSize: 'var(--fs-10)' }} /></td>
+        <td colSpan={spans[0]} style={add()}><input value={newRow.memo} placeholder="+ 새 지출 내용" onChange={e => setNewRow(r => ({ ...r, memo: e.target.value }))} onKeyDown={onEnter} style={{ ...cellInput, fontSize: 'var(--fs-10)', textAlign: 'center' }} /></td>
+        <td colSpan={spans[1]} style={add()}><ItemPicker value={newRow.itemId} items={items.items} onChange={v => setNewRow(r => ({ ...r, itemId: v }))} addItem={items.add} style={{ textAlign: 'center' }} /></td>
+        <td colSpan={spans[2]} style={add()}><input value={newRow.amount ? won(newRow.amount) : ''} placeholder="금액" onChange={e => setNewRow(r => ({ ...r, amount: Number(e.target.value.replace(/[^0-9]/g, '')) || 0 }))} onKeyDown={onEnter} style={{ ...cellInput, ...num, textAlign: 'center', fontSize: 'var(--fs-10)', padding: 'var(--sp-6)' }} /></td>
+        <td colSpan={spans[3]} style={add()}><MonthPicker year={p.year} value={newRow.date} onChange={v => setNewRow(r => ({ ...r, date: v }))} style={{ fontSize: 'var(--fs-10)', textAlign: 'center' }} /></td>
         <td colSpan={spans[4]} style={add({ padding: 'var(--sp-4)' })}><ActionButton variant="primary" onClick={() => addRow(p.id)} disabled={!newRow.amount || !newRow.date}>추가</ActionButton></td>
       </tr>
     );
     if (rows.length === 0) return [head, <tr key="none"><td colSpan={all} style={sub()}>적은 지출이 없어요. 아래 줄에 적고 [추가]를 눌러요.</td></tr>, addLine];
     return [head, ...rows.map(r => (
       <tr key={r.id}>
-        <td colSpan={spans[0]} style={sub({ padding: 0 })}><input value={r.memo} placeholder="내용" onChange={e => setRow(p.id, r.id, { memo: e.target.value })} style={{ ...cellInput, fontSize: 'var(--fs-10)', paddingLeft: 'var(--sp-16)' }} /></td>
-        <td colSpan={spans[1]} style={sub({ padding: 0 })}><ItemPicker value={r.itemId} items={items.items} onChange={v => setRow(p.id, r.id, { itemId: v })} addItem={items.add} /></td>
-        <td colSpan={spans[2]} style={sub({ padding: 0 })}><input value={r.amount ? won(r.amount) : ''} placeholder="0" onChange={e => setRow(p.id, r.id, { amount: Number(e.target.value.replace(/[^0-9]/g, '')) || 0 })} style={{ ...cellInput, ...num, fontSize: 'var(--fs-10)', padding: 'var(--sp-6)' }} /></td>
-        <td colSpan={spans[3]} style={sub({ padding: 0 })}><MonthPicker year={p.year} value={r.date} onChange={v => setRow(p.id, r.id, { date: v })} style={{ fontSize: 'var(--fs-10)' }} /></td>
+        <td colSpan={spans[0]} style={sub({ padding: 0 })}><input value={r.memo} placeholder="내용" onChange={e => setRow(p.id, r.id, { memo: e.target.value })} style={{ ...cellInput, fontSize: 'var(--fs-10)', textAlign: 'center' }} /></td>
+        <td colSpan={spans[1]} style={sub({ padding: 0 })}><ItemPicker value={r.itemId} items={items.items} onChange={v => setRow(p.id, r.id, { itemId: v })} addItem={items.add} style={{ textAlign: 'center' }} /></td>
+        <td colSpan={spans[2]} style={sub({ padding: 0 })}><input value={r.amount ? won(r.amount) : ''} placeholder="0" onChange={e => setRow(p.id, r.id, { amount: Number(e.target.value.replace(/[^0-9]/g, '')) || 0 })} style={{ ...cellInput, ...num, textAlign: 'center', fontSize: 'var(--fs-10)', padding: 'var(--sp-6)' }} /></td>
+        <td colSpan={spans[3]} style={sub({ padding: 0 })}><MonthPicker year={p.year} value={r.date} onChange={v => setRow(p.id, r.id, { date: v })} style={{ fontSize: 'var(--fs-10)', textAlign: 'center' }} /></td>
         <td colSpan={spans[4]} style={sub()}><RemoveButton title="이 지출 지우기" onClick={() => removeRow(p.id, r.id)} style={{ margin: '0 auto' }} /></td>
       </tr>
     )), addLine];
