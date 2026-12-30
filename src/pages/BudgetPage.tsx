@@ -438,8 +438,8 @@ const BudgetPage: React.FC = () => {
   return (
     <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%', boxSizing: 'border-box' }}>
       <PageTitle title="예산관리" breadcrumb={['사업관리', '예산관리']} titleAction={<BudgetCodeGuide />} actions={<>
-        <Select variant="sm" value={year} options={years.map(y => ({ value: y, label: `${y}학년도` }))} onChange={v => { setYear(v); setPickedId(null); setAddedRound(0); }} style={{ width: 110, alignSelf: 'stretch' }} />
-        <MultiSelect variant="sm" values={catIds} allLabel="전체 구분" options={CATEGORIES.map(c => ({ value: c.id, label: c.label }))} onChange={v => { setCatIds(v); setPickedId(null); }} style={{ width: 140, alignSelf: 'stretch' }} />
+        <Select variant="sm" value={year} options={years.map(y => ({ value: y, label: `${y}학년도` }))} onChange={v => { setYear(v); setPickedId(null); setAddedRound(0); }} style={{ width: 110, alignSelf: 'stretch', fontWeight: 600 }} />
+        <MultiSelect variant="sm" values={catIds} allLabel="전체 구분" options={CATEGORIES.map(c => ({ value: c.id, label: c.label }))} onChange={v => { setCatIds(v); setPickedId(null); }} style={{ width: 140, alignSelf: 'stretch', fontWeight: 600 }} />
         <ActionButton variant="primary" onClick={exportExcel} disabled={shown.length === 0}>엑셀저장</ActionButton>
         <span style={{ fontSize: 'var(--fs-10)', color: savedMsg ? 'var(--primary)' : 'var(--text-muted)' }}>{savedMsg ? '저장했어요 ✓' : '고치면 자동으로 저장돼요'}</span>
       </>} />
