@@ -25,8 +25,8 @@ export const BRIGHT_PAGES: Record<string, (ctx: BrightPageContext) => React.Reac
   'students-counsel': () => <CounselingBright />,
   'students-visit':   ctx => <HomeVisitBright openRecordId={ctx.homeVisitOpenId} onOpened={ctx.clearHomeVisitOpenId} />,
   'resources-link':   () => <ResourceBright />,
-  'program':          () => <ProgramBright />,
-  'program-manage':   () => <ProgramBright />,
+  'program':          ctx => <ProgramBright onNavigateToHomeVisit={ctx.goToHomeVisit} />,
+  'program-manage':   ctx => <ProgramBright onNavigateToHomeVisit={ctx.goToHomeVisit} />,
   // 메뉴 '프로그램 상세'는 기존 상세 화면 그대로, 닫으면 컬러 사업 총괄표로 간다
   'program-detail':   ctx => <ProgramManagePage key="program-detail" initialView="detail" onExitDetail={() => ctx.navigate('program-manage')} />,
   'stats-case':       () => <CaseConfBright />,

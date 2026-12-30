@@ -20,6 +20,49 @@ interface Props {
   initialBudgetView?: 'month' | 'list';
 }
 
+// 프로그램 화면을 열 때 한 번: "맞춤형 통합사례관리" 기본 항목 넣기 + 예전 협의회 옮기기. 기본 상세와 컬러 사업 총괄표가 같이 쓴다
+export async function prepareProgramData(uid: string) {
+  const [allProgs, seeds] = await Promise.all([readData<ProgramRecord>('programs.json'), readData<ProgramSeed>('programSeeds.json')]);
+  const mine = allProgs.filter(p => p.userId === uid || p.userId === '');
+
+  // 계정당 1회: 사례관리에 "맞춤형 통합사례관리" 기본 항목을 넣어준다 (지우면 다시 안 생김)
+  // 인수인계로 받은 것처럼 이미 있으면 새로 만들지 않고 넣었다고만 적는다
+  if (!seeds.some(s => s.userId === uid && s.key === CASE_SEED_KEY) && mine.some(p => isSeedId(p.id))) {
+    await writeData('programSeeds.json', [...seeds, { userId: uid, key: CASE_SEED_KEY }]);
+  } else if (!seeds.some(s => s.userId === uid && s.key === CASE_SEED_KEY)) {
+    const seedProg: ProgramRecord = {
+      ...EMPTY_FORM(), id: `prog-seed-${CASE_SEED_KEY}-${Date.now()}`,
+      categoryId: 'cat-case', userId: uid, name: CASE_SEED_NAME,
+    };
+    await writeData('programs.json', [...allProgs, seedProg]);
+    await writeData('programSeeds.json', [...seeds, { userId: uid, key: CASE_SEED_KEY }]);
+  }
+
+  // 예전에 프로그램 안에 중첩되어 저장되던 협의회 기록을 전역 councils.json으로 1회 이관
+  const existingCouncils = await readData<CouncilRecord & { userId: string }>('councils.json');
+  const existingIds = new Set(existingCouncils.map(c => c.id));
+  const toMigrate: (CouncilRecord & { userId: string })[] = [];
+  allProgs.forEach(p => {
+    const nested = (p as any).councils as CouncilRecord[] | undefined;
+    if (Array.isArray(nested)) {
+      nested.forEach(c => {
+        if (!existingIds.has(c.id)) {
+          toMigrate.push({
+            ...c,
+            programId: p.id,
+            userId: (p as any).userId || uid,
+            participantStudentIds: c.participantStudentIds ?? [],
+            adultParticipants: c.adultParticipants ?? [],
+          });
+        }
+      });
+    }
+  });
+  if (toMigrate.length > 0) {
+    await writeData('councils.json', [...existingCouncils, ...toMigrate]);
+  }
+}
+
 const ProgramManagePage: React.FC<Props> = ({ initialView = 'overview', initialSelectedId, onExitDetail, openAttendance, initialSubTab, initialBudgetView }) => {
   const [programs, setPrograms] = useState<ProgramRecord[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
@@ -31,52 +74,10 @@ const ProgramManagePage: React.FC<Props> = ({ initialView = 'overview', initialS
     const loadData = async () => {
       const uid = auth.currentUser?.uid;
       if (!uid) return;
-      const [allProgs, allStudents, seeds] = await Promise.all([
-        readData<ProgramRecord>('programs.json'),
-        readData<Student & { userId: string }>('students.json'),
-        readData<ProgramSeed>('programSeeds.json'),
-      ]);
-      let mine = allProgs.filter(p => p.userId === uid || p.userId === '');
+      await prepareProgramData(uid);
+      const [allProgs, allStudents] = await Promise.all([readData<ProgramRecord>('programs.json'), readData<Student & { userId: string }>('students.json')]);
       setStudents(allStudents.filter(s => s.userId === uid || s.userId === ''));
-
-      // 계정당 1회: 사례관리에 "맞춤형 통합사례관리" 기본 항목을 넣어준다 (지우면 다시 안 생김)
-      // 인수인계로 받은 것처럼 이미 있으면 새로 만들지 않고 넣었다고만 적는다
-      if (!seeds.some(s => s.userId === uid && s.key === CASE_SEED_KEY) && mine.some(p => isSeedId(p.id))) {
-        await writeData('programSeeds.json', [...seeds, { userId: uid, key: CASE_SEED_KEY }]);
-      } else if (!seeds.some(s => s.userId === uid && s.key === CASE_SEED_KEY)) {
-        const seedProg: ProgramRecord = {
-          ...EMPTY_FORM(), id: `prog-seed-${CASE_SEED_KEY}-${Date.now()}`,
-          categoryId: 'cat-case', userId: uid, name: CASE_SEED_NAME,
-        };
-        mine = [...mine, seedProg];
-        await writeData('programs.json', [...allProgs, seedProg]);
-        await writeData('programSeeds.json', [...seeds, { userId: uid, key: CASE_SEED_KEY }]);
-      }
-      setPrograms(mine);
-
-      // 예전에 프로그램 안에 중첩되어 저장되던 협의회 기록을 전역 councils.json으로 1회 이관
-      const existingCouncils = await readData<CouncilRecord & { userId: string }>('councils.json');
-      const existingIds = new Set(existingCouncils.map(c => c.id));
-      const toMigrate: (CouncilRecord & { userId: string })[] = [];
-      allProgs.forEach(p => {
-        const nested = (p as any).councils as CouncilRecord[] | undefined;
-        if (Array.isArray(nested)) {
-          nested.forEach(c => {
-            if (!existingIds.has(c.id)) {
-              toMigrate.push({
-                ...c,
-                programId: p.id,
-                userId: (p as any).userId || uid,
-                participantStudentIds: c.participantStudentIds ?? [],
-                adultParticipants: c.adultParticipants ?? [],
-              });
-            }
-          });
-        }
-      });
-      if (toMigrate.length > 0) {
-        await writeData('councils.json', [...existingCouncils, ...toMigrate]);
-      }
+      setPrograms(allProgs.filter(p => p.userId === uid || p.userId === ''));
     };
     loadData();
   }, []);

@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { TitleBar } from '../ui/TitleMark';
 import type { Student } from '../../types';
 import { CATEGORIES } from '../../constants/program';
@@ -13,6 +13,7 @@ interface Props {
   participants: Student[];
   onClose: () => void;
   onChange: (updated: ProgramRecord) => void;
+  inline?: boolean; // 사업 총괄표(컬러) 왼쪽 칸: 창 없이 그 자리에 그리고, 고치면 바로 저장한다(저장 버튼 없음)
 }
 
 const thS: React.CSSProperties = {
@@ -43,8 +44,9 @@ interface Row {
   contact: string;
 }
 
-const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChange }) => {
-  const MAX = Math.max(1, parseInt(draft.operationSessions || '') || 12);
+const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChange, inline }) => {
+  // 이미 적힌 날짜가 운영회기보다 많으면 그만큼 보여 준다 (저장할 때 뒤 회차가 잘려 나가지 않게)
+  const MAX = Math.max(1, parseInt(draft.operationSessions || '') || 12, draft.sessionDates?.length ?? 0);
   const [activeTab, setActiveTab] = useState<'student' | 'instructor'>('student');
   const effectiveMax = activeTab === 'instructor' ? INSTRUCTOR_SESSIONS : MAX;
   const totalPages = Math.max(1, Math.ceil(effectiveMax / PAGE_SIZE));
@@ -141,20 +143,21 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
     onClose();
   };
 
-  return (
-    <Modal onClose={handleClose} title={titleText} barColor="var(--program)" headerActions={<>
-      {activeTab === 'instructor' ? (
-        <ActionButton variant="primary" onClick={() => printSection('attendance-modal-print-area', titleText)}>프린트</ActionButton>
-      ) : (
-        <ActionButton variant="primary" onClick={handleSave}>저장</ActionButton>
-      )}
-      <ActionButton variant="secondary" onClick={handleClose}>닫기</ActionButton>
-    </>}>
-        {/* 바디 */}
-        <div id="attendance-modal-print-area" style={{ background: 'var(--surface)', borderRadius: 14, padding: '20px 24px 24px', margin: '0 24px 24px', fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif" }}>
+  // inline: 고친 뒤 0.4초 쉬면 저장하고, 그 전에 닫히면(칸이 사라지면) 바로 저장한다
+  const latest = useRef<ProgramRecord | null>(null);
+  useEffect(() => {
+    if (!inline || !isDirty) return;
+    latest.current = { ...draft, sessionDates, attendance, attendanceNotes: notes, instructor, instructorContact, instructorFee, instructorLog };
+    const t = setTimeout(() => { if (latest.current) { onChange(latest.current); latest.current = null; } }, 400);
+    return () => clearTimeout(t);
+  }, [inline, sessionDates, attendance, notes, instructor, instructorContact, instructorFee, instructorLog]);
+  useEffect(() => () => { if (latest.current) onChange(latest.current); }, []);
 
-        {/* 학생출석부 / 강사출석부 탭 */}
-        <div style={{ display: 'flex', marginBottom: 14 }}>
+  const body = (
+        <div id="attendance-modal-print-area" style={{ background: 'var(--surface)', borderRadius: 14, padding: inline ? 0 : '20px 24px 24px', margin: inline ? 0 : '0 24px 24px', fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif" }}>
+
+        {/* 학생출석부 / 강사출석부 탭 (inline이면 오른쪽에 강사 출석부 프린트) */}
+        <div style={{ display: 'flex', alignItems: 'center', marginBottom: 14 }}>
           <div style={{ display: 'flex', background: 'var(--surface-th)', borderRadius: 8, padding: 2 }}>
             {(['student', 'instructor'] as const).map(t => (
               <button key={t} onClick={() => { setActiveTab(t); setPage(0); }}
@@ -163,6 +166,10 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
               </button>
             ))}
           </div>
+          {inline && <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8, fontSize: 10, color: 'var(--text-muted)' }}>
+            칸을 누르거나 적으면 바로 저장돼요
+            {activeTab === 'instructor' && <ActionButton variant="secondary" onClick={() => printSection('attendance-modal-print-area', titleText)}>프린트</ActionButton>}
+          </span>}
         </div>
 
         {activeTab === 'student' ? (
@@ -356,6 +363,19 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
         )}
 
         </div>
+  );
+  if (inline) return body;
+
+  return (
+    <Modal onClose={handleClose} title={titleText} barColor="var(--program)" headerActions={<>
+      {activeTab === 'instructor' ? (
+        <ActionButton variant="primary" onClick={() => printSection('attendance-modal-print-area', titleText)}>프린트</ActionButton>
+      ) : (
+        <ActionButton variant="primary" onClick={handleSave}>저장</ActionButton>
+      )}
+      <ActionButton variant="secondary" onClick={handleClose}>닫기</ActionButton>
+    </>}>
+      {body}
       <ConfirmDialog open={showCloseWarn} title="출석부" barColor="var(--program)" {...discardProps('닫기')}
         onConfirm={() => { setShowCloseWarn(false); onClose(); }}
         onCancel={() => setShowCloseWarn(false)} />

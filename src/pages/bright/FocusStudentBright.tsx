@@ -29,7 +29,8 @@ import { belongsTo } from '../../lib/studentLink';
 // 탭은 학생세부정보 탭 내용을 줄여 보여주고, 칸의 '수정'은 그 자리에서 학생세부정보와 같은 입력 카드로 고친다.
 
 // embedded: 프로그램 상세(맞춤형 통합사례관리) 안에 넣을 때 페이지 제목·여백 없이
-interface Props { onNavigateToHomeVisit: (recordId: string) => void; embedded?: boolean }
+// onClose: 사업 총괄표(컬러)에서 맞춤형 통합사례관리를 눌러 열었을 때 오른쪽 위 [닫기]로 돌아가기
+interface Props { onNavigateToHomeVisit: (recordId: string) => void; embedded?: boolean; onClose?: () => void }
 
 const PAGE_SIZE = 12;
 const curGradeOf = (s: FullStudent) => s.currentGrade ?? (Number(s.grade) || 1);
@@ -43,7 +44,7 @@ const ageOf = (birth?: string) => {
   return now.getFullYear() - b.getFullYear() - (now < new Date(now.getFullYear(), b.getMonth(), b.getDate()) ? 1 : 0);
 };
 
-export default function FocusStudentBright({ onNavigateToHomeVisit, embedded }: Props) {
+export default function FocusStudentBright({ onNavigateToHomeVisit, embedded, onClose }: Props) {
   const [students, setStudents] = useState<FullStudent[]>([]);
   const [counseling, setCounseling] = useState<CounselingRecord[]>([]);
   const [programs, setPrograms] = useState<ProgramRecord[]>([]);
@@ -136,7 +137,7 @@ export default function FocusStudentBright({ onNavigateToHomeVisit, embedded }: 
 
   return (
     <div style={embedded ? undefined : { padding: '24px 28px' }}>
-      {!embedded && <PageTitle title="집중지원 학생" breadcrumb={['학생관리', '집중지원 학생']} />}
+      {!embedded && <PageTitle title="집중지원 학생" breadcrumb={onClose ? ['사업관리', '사업 총괄표', '맞춤형 통합사례관리'] : ['학생관리', '집중지원 학생']} actions={onClose && <ActionButton variant="secondary" onClick={onClose}>닫기</ActionButton>} />}
       <FilterBar>
         <SearchBox value={query} onChange={setQuery} placeholder="학생 이름을 입력하세요." />
         <Labeled label="학년"><Select value={grade} onChange={v => { setGrade(v); setCls(''); }} style={filterSelect} options={[{ value: '', label: '전체' }, ...grades.map(g => ({ value: String(g), label: `${g}학년` }))]} /></Labeled>

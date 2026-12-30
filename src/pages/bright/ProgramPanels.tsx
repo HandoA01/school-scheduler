@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Wallet, Flag, Users, Link2, User, X, Paperclip } from 'lucide-react';
+import { Wallet, Flag, Users, Link2, User, X, Paperclip, CalendarCheck } from 'lucide-react';
 import { auth } from '../../firebase';
 import { readData, writeData, saveAttachment, openAttachment } from '../../lib/storage';
 import { EMPTY_COUNCIL, isWelfare, unitChange, type ProgramRecord, type CouncilRecord, type UnitActivity, type ProgramFile, type AdultParticipant, type BudgetItem, type ExpenseRow } from '../../constants/program';
@@ -20,7 +20,7 @@ import { CardTitle, Labeled, Pill, fmtDate } from './common';
 
 // 사업 총괄표(컬러) 왼쪽 칸에 여는 입력 화면들. 오른쪽 상자(예산·단위사업·협의회·공동추진)나 [참여자 명단]을 누르면 목록 자리에 뜬다.
 // 모두 즉시 저장: onPatch는 바꾼 칸만 programs.json에 쓴다, 협의회는 councils.json에 바로 쓴다.
-export type PanelKind = 'budget' | 'unit' | 'council' | 'coop' | 'people';
+export type PanelKind = 'budget' | 'unit' | 'council' | 'coop' | 'people' | 'attendance';
 type Patch = (change: Partial<ProgramRecord>) => Promise<void>;
 
 const PANEL_META: Record<PanelKind, { title: string; icon: React.ReactNode }> = {
@@ -29,6 +29,7 @@ const PANEL_META: Record<PanelKind, { title: string; icon: React.ReactNode }> = 
   council: { title: '협의회', icon: <Users size={14} /> },
   coop: { title: '공동추진', icon: <Link2 size={14} /> },
   people: { title: '참여자 명단', icon: <User size={14} /> },
+  attendance: { title: '출석부', icon: <CalendarCheck size={14} /> },
 };
 const inputS: React.CSSProperties = { flex: 1, minWidth: 0, padding: 'var(--sp-8) var(--sp-10)', border: '1px solid var(--border)', borderRadius: 'var(--r-8)', fontSize: 'var(--fs-11)', fontFamily: 'inherit', background: 'var(--surface)', color: 'var(--text)' };
 const ellipsis: React.CSSProperties = { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' };
