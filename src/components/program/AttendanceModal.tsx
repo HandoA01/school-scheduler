@@ -154,7 +154,7 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
   useEffect(() => () => { if (latest.current) onChange(latest.current); }, []);
 
   const body = (
-        <div id="attendance-modal-print-area" style={{ background: 'var(--surface)', borderRadius: 14, padding: inline ? 0 : '20px 24px 24px', margin: inline ? 0 : '0 24px 24px', fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif" }}>
+        <div id="attendance-modal-print-area" style={{ background: 'var(--surface)', borderRadius: 'var(--r-14)', padding: inline ? 0 : '20px 24px 24px', margin: inline ? 0 : '0 24px 24px', fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif" }}>
 
         {/* 학생출석부 / 강사출석부 탭 (inline이면 오른쪽에 강사 출석부 프린트) */}
         <div style={{ display: 'flex', alignItems: 'center', marginBottom: 14 }}>
