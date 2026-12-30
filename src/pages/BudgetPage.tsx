@@ -359,11 +359,11 @@ const BudgetPage: React.FC = () => {
                         return (
                           <td key={m} onClick={e => e.stopPropagation()} style={td({ padding: 0, background: monthView === 'heat' && v ? heat(p.categoryId, v) : bg })}>
                             <MonthTotalInput value={v} onCommit={n => setMonth(p.id, m, n)}
-                              style={{ ...cellInput, ...num, padding: 'var(--sp-8) var(--sp-2)', fontSize: 'var(--fs-10)', color: v ? undefined : 'var(--text-light)' }} />
+                              style={{ ...cellInput, textAlign: 'center', padding: 'var(--sp-8) var(--sp-2)', fontSize: 'var(--fs-10)', color: v ? undefined : 'var(--text-light)' }} />
                           </td>
                         );
                       })}
-                      <td style={td({ ...num, ...bold, fontSize: 'var(--fs-10)', background: bg })}>{won(spentOf(p))}</td>
+                      <td style={td({ ...bold, fontSize: 'var(--fs-10)', background: bg })}>{won(spentOf(p))}</td>
                     </tr>
                     {on && expenseSubRows(p, [1, 4, 4, 3, 2])}
                     </React.Fragment>
@@ -372,8 +372,8 @@ const BudgetPage: React.FC = () => {
                 {shown.length > 0 && (
                   <tr>
                     <td colSpan={2} style={td(bold)}>합계</td>
-                    {MONTHS.map(m => <td key={m} style={td({ ...num, ...bold, padding: 'var(--sp-8) var(--sp-2)', fontSize: 'var(--fs-10)', overflow: 'hidden' })}>{monthSum(m) ? won(monthSum(m)) : '-'}</td>)}
-                    <td style={td({ ...num, ...bold, fontSize: 'var(--fs-10)' })}>{won(totalSpent)}</td>
+                    {MONTHS.map(m => <td key={m} style={td({ ...bold, padding: 'var(--sp-8) var(--sp-2)', fontSize: 'var(--fs-10)', overflow: 'hidden' })}>{monthSum(m) ? won(monthSum(m)) : '-'}</td>)}
+                    <td style={td({ ...bold, fontSize: 'var(--fs-10)' })}>{won(totalSpent)}</td>
                   </tr>
                 )}
               </tbody>
@@ -438,8 +438,8 @@ const BudgetPage: React.FC = () => {
   return (
     <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%', boxSizing: 'border-box' }}>
       <PageTitle title="예산관리" breadcrumb={['사업관리', '예산관리']} titleAction={<BudgetCodeGuide />} actions={<>
-        <Select variant="sm" value={year} options={years.map(y => ({ value: y, label: `${y}학년도` }))} onChange={v => { setYear(v); setPickedId(null); setAddedRound(0); }} style={{ width: 110 }} />
-        <MultiSelect variant="sm" values={catIds} allLabel="전체 구분" options={CATEGORIES.map(c => ({ value: c.id, label: c.label }))} onChange={v => { setCatIds(v); setPickedId(null); }} style={{ width: 140 }} />
+        <Select variant="sm" value={year} options={years.map(y => ({ value: y, label: `${y}학년도` }))} onChange={v => { setYear(v); setPickedId(null); setAddedRound(0); }} style={{ width: 110, alignSelf: 'stretch', fontWeight: 600 }} />
+        <MultiSelect variant="sm" values={catIds} allLabel="전체 구분" options={CATEGORIES.map(c => ({ value: c.id, label: c.label }))} onChange={v => { setCatIds(v); setPickedId(null); }} style={{ width: 140, alignSelf: 'stretch', fontWeight: 600 }} />
         <ActionButton variant="primary" onClick={exportExcel} disabled={shown.length === 0}>엑셀저장</ActionButton>
         <span style={{ fontSize: 'var(--fs-10)', color: savedMsg ? 'var(--primary)' : 'var(--text-muted)' }}>{savedMsg ? '저장했어요 ✓' : '고치면 자동으로 저장돼요'}</span>
       </>} />

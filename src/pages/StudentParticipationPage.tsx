@@ -6,7 +6,7 @@ import type { ProgramRecord } from '../constants/program';
 import type { Student } from '../types';
 import PageTitle from '../components/ui/PageTitle';
 import { TitleBar } from '../components/ui/TitleMark';
-import Select from '../components/ui/Select';
+import Select, { MultiSelect } from '../components/ui/Select';
 import { thStyle, tdStyle } from '../components/ui/Table';
 import { useTheme } from '../store/themeStore';
 import { StatTable, StatFilterRow, FilterBar, FilterBreak, SearchBox, Labeled, filterSelect } from './bright/common';
@@ -75,7 +75,7 @@ const StudentParticipationPage: React.FC = () => {
   // 조건 검색: 프로그램은 학년도·분류로, 학생은 이름·학년·반·성별·구분·참여 여부로 거른다
   const [query, setQuery] = useState('');
   const [year, setYear] = useState('');
-  const [catId, setCatId] = useState('');
+  const [catIds, setCatIds] = useState<string[]>([]); // 여러 개 고를 수 있음, 비우면 전체
   const [grade, setGrade] = useState('');
   const [cls, setCls] = useState('');
   const [gender, setGender] = useState('');
@@ -85,7 +85,7 @@ const StudentParticipationPage: React.FC = () => {
   const grades = useMemo(() => [...new Set(enrolled.map(s => String(s.grade ?? '')).filter(Boolean))], [enrolled]);
   const classes = useMemo(() => [...new Set(enrolled.filter(s => !grade || String(s.grade) === grade).map(s => String(s.cls ?? '')).filter(Boolean))]
     .sort((a, b) => Number(a) - Number(b)), [enrolled, grade]);
-  const shownProgs = useMemo(() => programs.filter(p => (!year || p.year === year) && (!catId || p.categoryId === catId)), [programs, year, catId]);
+  const shownProgs = useMemo(() => programs.filter(p => (!year || p.year === year) && (!catIds.length || catIds.includes(p.categoryId))), [programs, year, catIds]);
 
   // 프로그램이 있는 카테고리 그룹
   const catGroups = useMemo(
@@ -168,7 +168,7 @@ const StudentParticipationPage: React.FC = () => {
           <FilterBar>
             <SearchBox value={query} onChange={setQuery} placeholder="학생 이름 검색" width={220} />
             <Labeled label="학년도"><Select value={year} onChange={setYear} style={filterSelect} options={[...ALL, ...years.map(y => ({ value: y, label: `${y}학년도` }))]} /></Labeled>
-            <Labeled label="사업 분류"><Select value={catId} onChange={setCatId} style={filterSelect} options={[...ALL, ...CATEGORIES.map(c => ({ value: c.id, label: c.label }))]} /></Labeled>
+            <Labeled label="사업 분류"><MultiSelect values={catIds} onChange={setCatIds} allLabel="전체" style={filterSelect} options={CATEGORIES.map(c => ({ value: c.id, label: c.label }))} /></Labeled>
             <FilterBreak />
             <Labeled label="학년"><Select value={grade} onChange={v => { setGrade(v); setCls(''); }} style={filterSelect} options={[...ALL, ...grades.map(g => ({ value: g, label: `${g}학년` }))]} /></Labeled>
             <Labeled label="반"><Select value={cls} onChange={setCls} style={filterSelect} options={[...ALL, ...classes.map(c => ({ value: c, label: `${c}반` }))]} /></Labeled>
