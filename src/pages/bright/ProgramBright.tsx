@@ -39,17 +39,23 @@ const catLabel = (id: string) => CATEGORIES.find(c => c.id === id)?.label ?? '';
 const num = (s?: string) => parseFloat((s ?? '').replace(/[^\d.]/g, '')) || 0;
 
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-const isoOf = (s: string) => { const p = ymdOf(s); return p ? `${p.y}-${String(p.m).padStart(2, '0')}-${String(p.d).padStart(2, '0')}` : ''; };
+// 출석부 회기 날짜는 '12/01'처럼 연도 없이 적힌다: 프로그램 학년도로 채운다 (3~12월은 그 해, 1~2월은 다음 해)
+const isoOf = (s: string, year?: string) => {
+  const md = /^(\d{1,2})\/(\d{1,2})$/.exec((s || '').trim());
+  const y0 = parseInt(year || '') || new Date().getFullYear();
+  const p = md ? { y: +md[1] < 3 ? y0 + 1 : y0, m: +md[1], d: +md[2] } : ymdOf(s);
+  return p ? `${p.y}-${String(p.m).padStart(2, '0')}-${String(p.d).padStart(2, '0')}` : '';
+};
 
 // 회기별 출석률: 날짜가 지난(오늘 포함) 회기만, 참여 학생 중 출석 체크한 비율
 const sessionRates = (p: ProgramRecord) => {
   const ids = p.participantStudentIds;
   const t = today();
   return p.sessionDates.map((d, i) => {
-    const iso = isoOf(d || '');
-    if (!iso || iso > t || ids.length === 0) return { date: d, rate: null as number | null };
+    const iso = isoOf(d || '', p.year);
+    if (!iso || iso > t || ids.length === 0) return { date: iso || d, rate: null as number | null };
     const n = ids.filter(id => p.attendance?.[id]?.[i]).length;
-    return { date: d, rate: Math.round(n / ids.length * 100) };
+    return { date: iso, rate: Math.round(n / ids.length * 100) };
   });
 };
 const avgRate = (p: ProgramRecord) => {
