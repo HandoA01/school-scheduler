@@ -65,7 +65,7 @@ export const BudgetPanel: React.FC<{ p: ProgramRecord; programs: ProgramRecord[]
         </Labeled>
         {notes.map(n => <span key={n} style={{ fontSize: 'var(--fs-10)', color: 'var(--text-muted)' }}>{n}</span>)}
       </div>
-      <BudgetTab key={p.id} draft={draft} items={items} addItem={addItem}
+      <BudgetTab key={p.id} instant draft={draft} items={items} addItem={addItem}
         setExp={(m, v) => onPatch({ monthlyExpenses: { ...(p.monthlyExpenses ?? {}), [m]: v } })}
         setExpenses={(rows: ExpenseRow[]) => onPatch({ expenses: rows, monthlyExpenses: monthlyFromExpenses(rows) })}
         budgetNum={budgetNum} execRate={budgetNum > 0 ? Math.round(total / budgetNum * 100) : 0} balance={budgetNum - total} curMonth={String(new Date().getMonth() + 1)} />

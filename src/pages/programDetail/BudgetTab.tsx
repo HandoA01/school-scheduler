@@ -21,6 +21,7 @@ interface Props {
   balance: number;
   curMonth: string;
   initialView?: 'month' | 'list'; // 예산관리에서 프로그램을 누르고 들어오면 지출 내역부터
+  instant?: boolean; // 사업 총괄표(컬러) 왼쪽 칸: 바로 저장이라 저장 안내·예산 사용 팁 버튼을 뺀다
 }
 
 const NEW = '__new__';
@@ -73,7 +74,7 @@ export const ItemPicker: React.FC<{ value: string; items: BudgetItem[]; onChange
     style={{ width: '100%', border: 'none', background: 'transparent', fontSize: 11, ...style }} />;
 };
 
-const BudgetTab: React.FC<Props> = ({ draft, setExp, setExpenses, items, addItem, budgetNum, execRate, balance, curMonth, initialView = 'month' }) => {
+const BudgetTab: React.FC<Props> = ({ draft, setExp, setExpenses, items, addItem, budgetNum, execRate, balance, curMonth, initialView = 'month', instant }) => {
   const rowsMode = usesExpenseRows(draft);
   const [view, setView] = useState<'month' | 'list'>(initialView);
   const rows = draft.expenses ?? [];
@@ -118,7 +119,7 @@ const BudgetTab: React.FC<Props> = ({ draft, setExp, setExpenses, items, addItem
                 <ActionButton variant="secondary" onClick={() => setSelectMode(true)} disabled={rows.length === 0}>삭제</ActionButton>
               </>
             ))}
-            {!selectMode && <BudgetCodeGuide />}
+            {!selectMode && !instant && <BudgetCodeGuide />}
             {!selectMode && <ActionButton variant="secondary" onClick={() => setView(listMode ? 'month' : 'list')}>{listMode ? '월별 보기' : '지출 내역'}</ActionButton>}
           </div>
         )}
@@ -199,7 +200,7 @@ const BudgetTab: React.FC<Props> = ({ draft, setExp, setExpenses, items, addItem
             </tbody>
           </table>
           <div style={{ fontSize: 10.5, color: 'var(--text-muted)', marginTop: 10 }}>
-            맨 윗줄을 채우고 지출 추가를 누르면 아래에 들어가요. 날짜는 달까지만 골라요. 이미 적은 줄도 칸을 눌러 바로 고칠 수 있어요. 다 쓰면 오른쪽 저장을 눌러주세요.
+            맨 윗줄을 채우고 지출 추가를 누르면 아래에 들어가요. 날짜는 달까지만 골라요. 이미 적은 줄도 칸을 눌러 바로 고칠 수 있어요.{instant ? ' 적으면 바로 저장돼요.' : ' 다 쓰면 오른쪽 저장을 눌러주세요.'}
           </div>
         </>
       )}
