@@ -2,9 +2,13 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ClipboardList, ArrowRight, CalendarCheck, Wallet, Flag, Users, Link2, ChevronLeft, ChevronRight, Paperclip, Plus } from 'lucide-react';
 import { auth } from '../../firebase';
 import { readData, writeData, saveAttachment } from '../../lib/storage';
-import { CATEGORIES, PROGRAM_CAT_COLOR, STATUS_OPTIONS, EMPTY_FORM, getComputedStatus, type ProgramRecord, type ProgramStatus, type CouncilRecord, type ProgramFile } from '../../constants/program';
+import { CATEGORIES, PROGRAM_CAT_COLOR, STATUS_OPTIONS, EMPTY_FORM, copyProgramRecord, getComputedStatus, type ProgramRecord, type ProgramStatus, type CouncilRecord, type ProgramFile } from '../../constants/program';
 import { FileUploadField } from '../programDetail/common';
 import Modal from '../../components/ui/Modal';
+import { CopyThisButton } from '../ProgramDetail';
+import { printSections } from '../../lib/print';
+import { exportProgramExcel } from '../../lib/programExcel';
+import { useBudgetItems } from '../../hooks/useBudgetItems';
 import type { ProgramSubTab } from '../programDetail/BudgetCouncilCard';
 import PageTitle from '../../components/ui/PageTitle';
 import ActionButton from '../../components/ui/ActionButton';
@@ -90,6 +94,7 @@ export default function ProgramBright() {
   const [page, setPage] = useState(1);
   const [sessPage, setSessPage] = useState(0);
   const [adding, setAdding] = useState<{ name: string; cat: string } | null>(null);
+  const budgetItems = useBudgetItems();
 
   // ponytail: 읽기만 한다. "맞춤형 통합사례관리" 기본 항목 넣기·예전 협의회 옮기기는 기존 화면(ProgramManagePage)이 열릴 때 한다
   const load = async () => {
@@ -131,6 +136,19 @@ export default function ProgramBright() {
     setAdding(null);
     setQuery(''); setCat(''); setStatus('');
     setSelectedId(np.id);
+  };
+  // 복사: 고른 프로그램을 적은 연도로 복제하고 그 연도·복사본으로 넘어간다 (같은 이름이 있으면 묻는다)
+  const copyThis = async (src: ProgramRecord, yr: string) => {
+    const uid = auth.currentUser?.uid;
+    if (!uid) return;
+    const key = (s: string) => s.replace(/\s+/g, '');
+    if (programs.some(p => p.year === yr && key(p.name || '') === key(src.name || '')) && !window.confirm(`${yr}년에 이미 같은 이름의 프로그램이 있습니다: '${src.name}'\n그래도 복사할까요?`)) return;
+    const c = copyProgramRecord(src, uid, yr);
+    const all = await readData<ProgramRecord>('programs.json');
+    await writeData('programs.json', [...all, c]);
+    setPrograms(prev => [...prev, c]);
+    setQuery(''); setCat(''); setStatus(''); setYear(yr);
+    setSelectedId(c.id);
   };
   const dupName = adding && programs.find(p => (p.year === (year || p.year)) && p.name.replace(/\s+/g, '') === adding.name.trim().replace(/\s+/g, '') && adding.name.trim());
 
@@ -174,9 +192,13 @@ export default function ProgramBright() {
   return (
     <div>
       <div style={{ padding: '24px 28px' }}>
-        <PageTitle title="사업 총괄표" breadcrumb={['사업관리', '사업 총괄표']} actions={
+        <PageTitle title="사업 총괄표" breadcrumb={['사업관리', '사업 총괄표']} actions={<>
+          {/* 복사·프린터·엑셀저장은 오른쪽에서 고른 프로그램에 한다 */}
+          {selected && <CopyThisButton key={selected.id} onCopy={yr => copyThis(selected, yr)} />}
+          <ActionButton variant="secondary" disabled={!selected} onClick={() => selected && printSections(['program-bright-print'], `프로그램 - ${selected.name}`)}>프린터</ActionButton>
+          <ActionButton variant="secondary" disabled={!selected} onClick={() => selected && exportProgramExcel(selected, students.filter(s => selected.participantStudentIds.includes(s.id)), budgetItems.items)}>엑셀저장</ActionButton>
           <ActionButton variant="primary" onClick={() => setAdding({ name: '', cat: cat || 'cat-program' })}><Plus size={12} style={{ marginRight: 2, verticalAlign: -2 }} />프로그램 추가</ActionButton>
-        } />
+        </>} />
         {adding && (
           <Modal title="프로그램 추가" onClose={() => setAdding(null)} maxWidth={420} sizing="max" withinContent>
             <div style={{ padding: '0 var(--sp-28) var(--sp-24)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)' }}>
@@ -238,7 +260,7 @@ export default function ProgramBright() {
             </Table>
             <Pager page={page} pageCount={pageCount} onChange={setPage} />
           </div>}
-          detail={selected ? <>
+          detail={selected ? <div id="program-bright-print" style={{ display: 'contents' }}>
             <DetailHero icon={<ClipboardList {...heroIcon} />}
               title={selected.name || '(이름 없음)'}
               date={lastHeld ? `${lastHeld.i + 1}회기 · ${fmtDate(lastHeld.date).slice(5)}` : undefined}
@@ -315,7 +337,7 @@ export default function ProgramBright() {
               </div>
             </Section>
             <TextBox grow title="메모">{selected.memo || <span style={{ color: 'var(--text-muted)' }}>메모가 없습니다. 상세 보기에서 적어요.</span>}</TextBox>
-          </> : <EmptyDetail text="프로그램을 고르면 내용이 여기에 보여요." />}
+          </div> : <EmptyDetail text="프로그램을 고르면 내용이 여기에 보여요." />}
         />
       </div>
     </div>
