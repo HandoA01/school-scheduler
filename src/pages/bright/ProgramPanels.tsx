@@ -1,21 +1,20 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Wallet, Flag, Users, Link2, User, X, Paperclip, CalendarCheck } from 'lucide-react';
 import { auth } from '../../firebase';
-import { readData, writeData, saveAttachment, openAttachment } from '../../lib/storage';
-import { EMPTY_COUNCIL, isWelfare, unitChange, type ProgramRecord, type CouncilRecord, type UnitActivity, type ProgramFile, type AdultParticipant, type BudgetItem, type ExpenseRow } from '../../constants/program';
+import { readData, writeData, saveAttachment, openAttachment, filePathOf } from '../../lib/storage';
+import { EMPTY_COUNCIL, isWelfare, unitChange, subDefaultAdults, type CouncilSubCategory, type ProgramRecord, type CouncilRecord, type UnitActivity, type ProgramFile, type AdultParticipant, type BudgetItem, type ExpenseRow } from '../../constants/program';
 import { withExpenses, monthlyFromExpenses, spentOf } from '../../lib/programExpense';
 import { baseOf, hasChanges, lastRound, lastYearOf } from '../../lib/budgetRounds';
 import { todayDateInput } from '../../lib/date';
 import type { Student } from '../../types';
 import type { FullStudent } from '../studentDetail/common';
 import ActionButton from '../../components/ui/ActionButton';
-import Modal from '../../components/ui/Modal';
 import CalendarPicker from '../../components/ui/CalendarPicker';
-import CouncilModal from '../../components/program/CouncilModal';
+import CouncilFormCard from '../councilPage/CouncilFormCard';
+import CouncilCategoryModal from '../councilPage/CouncilCategoryModal';
 import StudentSearchAdd from '../../components/student/StudentSearchAdd';
 import { Table, Th, Td, Tr, EmptyRow } from '../../components/ui/Table';
 import BudgetTab from '../programDetail/BudgetTab';
-import { FileUploadField } from '../programDetail/common';
 import { CardTitle, Labeled, Pill, fmtDate } from './common';
 
 // 사업 총괄표(컬러) 왼쪽 칸에 여는 입력 화면들. 오른쪽 상자(예산·단위사업·협의회·공동추진)나 [참여자 명단]을 누르면 목록 자리에 뜬다.
@@ -78,26 +77,48 @@ const FileCell: React.FC<{ files: ProgramFile[] }> = ({ files }) => files.length
   ? <span title={files.map(f => f.name).join('\n')} onClick={e => { e.stopPropagation(); openAttachment(files[0].storedPath); }} style={{ display: 'inline-flex', alignItems: 'center', gap: 3, cursor: 'pointer', color: 'var(--primary)' }}><Paperclip size={11} />{files.length}</span>
   : <>-</>;
 
-// 단위사업: 학생현황 최근 활동 내역 같은 표 + 오른쪽 위 [추가] (창에서 적는다). 추가하면 출석부 빈 회차에 날짜가 들어간다
-export const UnitPanel: React.FC<{ p: ProgramRecord; onPatch: Patch; adding: boolean; setAdding: (v: boolean) => void }> = ({ p, onPatch, adding, setAdding }) => {
+// 단위사업: 학생현황 최근 활동 내역 같은 표. 맨 윗줄에서 바로 적고 [추가](또는 Enter)로 넣는다. 추가하면 출석부 빈 회차에 날짜가 들어간다
+const cellIn: React.CSSProperties = { width: '100%', border: 'none', outline: 'none', background: 'transparent', fontSize: 'var(--fs-11)', fontFamily: 'inherit', color: 'var(--text)', padding: 'var(--sp-4) 0', textAlign: 'center' };
+export const UnitPanel: React.FC<{ p: ProgramRecord; onPatch: Patch }> = ({ p, onPatch }) => {
   const [form, setForm] = useState({ date: todayDateInput(), content: '', participants: '', location: '' });
   const [files, setFiles] = useState<ProgramFile[]>([]);
   const [note, setNote] = useState('');
+  const fileRef = useRef<HTMLInputElement>(null);
   const rows = [...(p.unitActivities ?? [])].sort((a, b) => b.date.localeCompare(a.date));
+  const addFiles = async (list: FileList | null) => {
+    for (const f of Array.from(list ?? [])) {
+      const path = filePathOf(f);
+      const sv = path ? await saveAttachment(path) : null;
+      if (sv) setFiles(prev => [...prev, { id: newId('file'), name: sv.name, storedPath: sv.storedPath }]);
+    }
+  };
   const submit = async () => {
     if (!form.content.trim() || !form.date) return;
     const item: UnitActivity = { id: newId('unit'), date: form.date, content: form.content.trim(), participants: form.participants.trim(), location: form.location.trim(), files };
     const { change, slot, max } = unitChange(p, item);
     await onPatch(change);
     setNote(slot === -1 ? `출석부 ${max}회차가 다 차서 출석부에는 날짜를 넣지 못했어요. 운영회기를 늘리면 넣을 수 있어요.` : `출석부 ${slot + 1}회차에 날짜를 넣었어요.`);
-    setForm({ date: todayDateInput(), content: '', participants: '', location: '' }); setFiles([]); setAdding(false);
+    setForm(f => ({ ...f, content: '' })); setFiles([]);
   };
   const remove = (u: UnitActivity) => { if (window.confirm(`'${u.content}' 단위사업을 지울까요?`)) onPatch({ unitActivities: (p.unitActivities ?? []).filter(x => x.id !== u.id) }); };
+  const enter = (e: React.KeyboardEvent) => { if (e.key === 'Enter') submit(); };
   return (
     <>
       <Table fixed>
-        <thead><tr><Th style={{ width: 90 }}>날짜</Th><Th>활동내용</Th><Th style={{ width: '22%' }}>참여자</Th><Th style={{ width: '16%' }}>장소</Th><Th style={{ width: 56 }}>파일</Th><Th style={{ width: 36 }} /></tr></thead>
+        <thead><tr><Th style={{ width: 100 }}>날짜</Th><Th>활동내용</Th><Th style={{ width: '20%' }}>참여자</Th><Th style={{ width: '15%' }}>장소</Th><Th style={{ width: 48 }}>파일</Th><Th style={{ width: 84 }} /></tr></thead>
         <tbody>
+          {/* 입력줄: 날짜·참여자·장소는 넣은 뒤에도 남겨 둬서 이어 적기 쉽게 */}
+          <tr style={{ background: 'var(--primary-tint)' }}>
+            <Td><CalendarPicker singleDate value={form.date} onChange={v => setForm({ ...form, date: v })} style={cellIn} /></Td>
+            <Td><input aria-label="활동내용" value={form.content} onChange={e => setForm({ ...form, content: e.target.value })} onKeyDown={enter} placeholder="활동내용 (예: 과학관 체험)" style={{ ...cellIn, textAlign: 'left' }} /></Td>
+            <Td><input aria-label="참여자" value={form.participants} onChange={e => setForm({ ...form, participants: e.target.value })} onKeyDown={enter} placeholder="참여자" style={cellIn} /></Td>
+            <Td><input aria-label="장소" value={form.location} onChange={e => setForm({ ...form, location: e.target.value })} onKeyDown={enter} placeholder="장소" style={cellIn} /></Td>
+            <Td onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); addFiles(e.dataTransfer.files); }}>
+              <input ref={fileRef} type="file" multiple style={{ display: 'none' }} onChange={e => { addFiles(e.target.files); e.target.value = ''; }} />
+              <button type="button" onClick={() => fileRef.current?.click()} title={files.map(f => f.name).join('\n') || '파일 끌어놓기 / 고르기'} style={{ ...xBtn, gap: 3, fontSize: 'var(--fs-10)', color: files.length ? 'var(--primary)' : 'var(--text-muted)' }}><Paperclip size={12} />{files.length || ''}</button>
+            </Td>
+            <Td><ActionButton variant="primary" onClick={submit} disabled={!form.content.trim() || !form.date}>추가</ActionButton></Td>
+          </tr>
           {rows.map(u => (
             <Tr key={u.id}>
               <Td>{fmtDate(u.date)}</Td>
@@ -108,73 +129,106 @@ export const UnitPanel: React.FC<{ p: ProgramRecord; onPatch: Patch; adding: boo
               <Td><button type="button" title="지우기" onClick={() => remove(u)} style={xBtn}><X size={12} /></button></Td>
             </Tr>
           ))}
-          {rows.length === 0 && <EmptyRow colSpan={6}>등록된 단위사업이 없어요. 오른쪽 위 [추가]로 적어요.</EmptyRow>}
+          {rows.length === 0 && <EmptyRow colSpan={6}>등록된 단위사업이 없어요. 맨 윗줄에 적고 [추가]를 눌러요.</EmptyRow>}
         </tbody>
       </Table>
       {note && <div style={{ fontSize: 'var(--fs-10)', color: 'var(--text-muted)', marginTop: 'var(--sp-8)' }}>{note}</div>}
-      {adding && (
-        <Modal title="단위사업 추가" onClose={() => setAdding(false)} maxWidth={480} sizing="max" withinContent>
-          <div style={{ padding: '0 var(--sp-28) var(--sp-24)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)' }}>
-            <Labeled label="날짜"><CalendarPicker singleDate value={form.date} onChange={v => setForm({ ...form, date: v })} style={inputS} /></Labeled>
-            <Labeled label="내용"><input autoFocus value={form.content} onChange={e => setForm({ ...form, content: e.target.value })} placeholder="활동내용 (예: 과학관 체험)" style={inputS} /></Labeled>
-            <Labeled label="참여"><input value={form.participants} onChange={e => setForm({ ...form, participants: e.target.value })} placeholder="참여자" style={inputS} /></Labeled>
-            <Labeled label="장소"><input value={form.location} onChange={e => setForm({ ...form, location: e.target.value })} placeholder="장소" style={inputS} /></Labeled>
-            <FileUploadField label="첨부파일" files={files}
-              onAdd={async f => { const s = await saveAttachment(f.path); if (s) setFiles(prev => [...prev, { id: newId('file'), name: s.name, storedPath: s.storedPath }]); }}
-              onRemove={id => setFiles(prev => prev.filter(f => f.id !== id))} />
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--sp-6)' }}>
-              <ActionButton variant="secondary" onClick={() => setAdding(false)}>취소</ActionButton>
-              <ActionButton variant="primary" onClick={submit} disabled={!form.content.trim() || !form.date}>추가</ActionButton>
-            </div>
-          </div>
-        </Modal>
-      )}
     </>
   );
 };
-const xBtn: React.CSSProperties = { border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: 0, display: 'inline-flex' };
+const xBtn: React.CSSProperties = { border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: 0, display: 'inline-flex', alignItems: 'center' };
 
-// 협의회·공동추진: 같은 표, 줄을 누르면 고치고 [추가]는 새로 쓴다 (창은 상세와 같은 CouncilModal). 공동추진은 중분류 '공동추진'
-export const CouncilPanel: React.FC<{ p: ProgramRecord; coop: boolean; councils: CouncilRecord[]; students: Student[]; onChanged: () => void; modal: { record: CouncilRecord; isNew: boolean } | null; setModal: (m: { record: CouncilRecord; isNew: boolean } | null) => void }> = ({ p, coop, councils, students, onChanged, modal, setModal }) => {
+// 협의회·공동추진: 표. [추가]나 줄을 누르면 표 자리에 회의록 칸(협의회 페이지와 같은 CouncilFormCard)이 뜨고, 저장·취소하면 표로 돌아온다. 공동추진은 중분류 '공동추진'
+export const CouncilPanel: React.FC<{ coop: boolean; councils: CouncilRecord[]; students: Student[]; onChanged: () => void; draft: CouncilRecord | null; setDraft: (d: CouncilRecord | null) => void }> = ({ coop, councils, students, onChanged, draft, setDraft }) => {
   const list = councils.filter(c => (c.minorCategory === '공동추진') === coop).sort((a, b) => b.date.localeCompare(a.date));
   const nameOf = (id: string) => students.find(s => s.id === id)?.name;
+  const [subs, setSubs] = useState<CouncilSubCategory[]>([]);
+  const [pickCat, setPickCat] = useState(false);
+  useEffect(() => {
+    const uid = auth.currentUser?.uid;
+    if (uid) readData<CouncilSubCategory>('councilSubCategories.json').then(all => setSubs(all.filter(x => x.userId === uid)));
+  }, []);
   const write = async (fn: (all: (CouncilRecord & { userId: string })[]) => (CouncilRecord & { userId: string })[]) => {
     const all = await readData<CouncilRecord & { userId: string }>('councils.json');
     await writeData('councils.json', fn(all));
-    setModal(null); onChanged();
+    setDraft(null); onChanged();
   };
+  if (draft) {
+    const set = <K extends keyof CouncilRecord>(k: K, v: CouncilRecord[K]) => setDraft({ ...draft, [k]: v });
+    const existing = councils.some(c => c.id === draft.id);
+    const save = () => {
+      const uid = auth.currentUser?.uid;
+      if (!uid) return;
+      if (!draft.date || !draft.topic.trim()) { window.alert('회의일자와 회의명을 적어 주세요.'); return; }
+      write(all => [...all.filter(c => c.id !== draft.id), { ...draft, userId: uid }]);
+    };
+    const addFiles = async (fl: FileList | null) => {
+      const files = [...(draft.files ?? [])];
+      for (const f of Array.from(fl ?? [])) {
+        const path = filePathOf(f);
+        const sv = path ? await saveAttachment(path) : null;
+        if (sv) files.push({ id: newId('file'), name: sv.name, storedPath: sv.storedPath });
+      }
+      setDraft({ ...draft, files });
+    };
+    return (
+      <div data-council-form style={{ border: '1px solid var(--border)', borderRadius: 'var(--r-8)' }}>
+        <CouncilFormCard selected={draft} subCategories={subs} set={set} onFilesAdded={addFiles}
+          removeFile={id => setDraft({ ...draft, files: draft.files.filter(f => f.id !== id) })} onOpenFile={openAttachment}
+          onOpenCategoryModal={() => setPickCat(true)}
+          actions={<div style={{ display: 'flex', gap: 'var(--sp-6)' }}>
+            <ActionButton variant="secondary" onClick={() => setDraft(null)}>취소</ActionButton>
+            {existing && <ActionButton variant="danger" onClick={() => { if (window.confirm('이 회의록을 지울까요?')) write(all => all.filter(c => c.id !== draft.id)); }}>삭제</ActionButton>}
+            <ActionButton variant="primary" onClick={save}>저장</ActionButton>
+          </div>} />
+        {pickCat && <CouncilCategoryModal subCategories={subs} onClose={() => setPickCat(false)}
+          onSelect={sub => { setDraft({ ...draft, majorCategory: sub.majorCategory, minorCategory: sub.middleCategory, subCategory: sub.label, adultParticipants: draft.adultParticipants.length ? draft.adultParticipants : subDefaultAdults(sub) }); setPickCat(false); }}
+          onSubCategoryAdded={async entry => {
+            const uid = auth.currentUser?.uid;
+            if (!uid) return;
+            const all = await readData<CouncilSubCategory>('councilSubCategories.json');
+            await writeData('councilSubCategories.json', [...all, { ...entry, userId: uid }]);
+            setSubs(prev => [...prev, entry]);
+          }} />}
+      </div>
+    );
+  }
   return (
-    <>
-      <Table fixed>
-        <thead><tr><Th style={{ width: 90 }}>날짜</Th><Th>{coop ? '추진내용' : '회의명'}</Th><Th style={{ width: '26%' }}>참여자</Th><Th style={{ width: '16%' }}>장소</Th><Th style={{ width: 56 }}>파일</Th></tr></thead>
-        <tbody>
-          {list.map(c => {
-            const names = [...c.adultParticipants.map(a => a.name), ...c.participantStudentIds.map(nameOf).filter(Boolean)];
-            const who = names.length ? names.join(', ') : c.participants;
-            return (
-              <Tr key={c.id} onClick={() => setModal({ record: c, isNew: false })} style={{ cursor: 'pointer' }}>
-                <Td>{fmtDate(c.date)}</Td>
-                <Td style={{ textAlign: 'left', ...ellipsis }} title={c.topic}>{c.topic}</Td>
-                <Td style={ellipsis} title={who}>{who || '-'}</Td>
-                <Td style={ellipsis}>{c.location || '-'}</Td>
-                <Td><FileCell files={c.files} /></Td>
-              </Tr>
-            );
-          })}
-          {list.length === 0 && <EmptyRow colSpan={5}>등록된 {coop ? '공동추진' : '협의회'}가 없어요. 오른쪽 위 [추가]로 적어요.</EmptyRow>}
-        </tbody>
-      </Table>
-      {modal && (
-        <CouncilModal record={modal.record} isNew={modal.isNew} hideCategoryPicker={!!modal.record.majorCategory}
-          onSave={r => { const uid = auth.currentUser?.uid; if (uid) write(all => [...all.filter(c => c.id !== r.id), { ...r, userId: uid }]); }}
-          onDelete={() => write(all => all.filter(c => c.id !== modal.record.id))}
-          onClose={() => setModal(null)} />
-      )}
-    </>
+    <Table fixed>
+      <thead><tr><Th style={{ width: 90 }}>날짜</Th><Th>{coop ? '추진내용' : '회의명'}</Th><Th style={{ width: '26%' }}>참여자</Th><Th style={{ width: '16%' }}>장소</Th><Th style={{ width: 56 }}>파일</Th></tr></thead>
+      <tbody>
+        {list.map(c => {
+          const names = [...c.adultParticipants.map(a => a.name), ...c.participantStudentIds.map(nameOf).filter(Boolean)];
+          const who = names.length ? names.join(', ') : c.participants;
+          return (
+            <Tr key={c.id} onClick={() => setDraft({ ...c })} style={{ cursor: 'pointer' }}>
+              <Td>{fmtDate(c.date)}</Td>
+              <Td style={{ textAlign: 'left', ...ellipsis }} title={c.topic}>{c.topic}</Td>
+              <Td style={ellipsis} title={who}>{who || '-'}</Td>
+              <Td style={ellipsis}>{c.location || '-'}</Td>
+              <Td><FileCell files={c.files} /></Td>
+            </Tr>
+          );
+        })}
+        {list.length === 0 && <EmptyRow colSpan={5}>등록된 {coop ? '공동추진' : '협의회'}가 없어요. 오른쪽 위 [추가]로 적어요.</EmptyRow>}
+      </tbody>
+    </Table>
   );
 };
-export const newCouncil = (programId: string, coop: boolean): CouncilRecord =>
-  ({ id: `council-${Date.now()}`, ...EMPTY_COUNCIL(), ...(coop ? { majorCategory: '공동', minorCategory: '공동추진' } : {}), programId });
+
+// 새 협의회·공동추진에 미리 채우는 값: 오늘 날짜, '프로그램명 협의회/공동추진', 공동추진이면 구분(공동·공동추진).
+// 이 프로그램에 같은 종류 기록이 있으면 가장 최근 것의 구분·장소·성인 참여자를 이어받고, 없으면 강사를 참여자로 넣는다
+export const newCouncil = (p: ProgramRecord, coop: boolean, councils: CouncilRecord[]): CouncilRecord => {
+  const last = councils.filter(c => (c.minorCategory === '공동추진') === coop).sort((a, b) => b.date.localeCompare(a.date))[0];
+  return {
+    id: `council-${Date.now()}`, ...EMPTY_COUNCIL(), programId: p.id,
+    date: todayDateInput(), topic: `${p.name} ${coop ? '공동추진' : '협의회'}`,
+    ...(coop ? { majorCategory: '공동', minorCategory: '공동추진' } : {}),
+    ...(last ? { majorCategory: last.majorCategory, minorCategory: last.minorCategory, subCategory: last.subCategory, location: last.location, method: last.method,
+      adultParticipants: last.adultParticipants.map((a, i) => ({ ...a, id: `adult-${Date.now()}-${i}` })) }
+      : p.instructor ? { adultParticipants: [{ id: `adult-${Date.now()}`, name: p.instructor, role: '강사' }] } : {}),
+  };
+};
 
 // 학생 연락처: 최신 값은 지금 학년 gradeData에 있고, 예전 데이터는 위쪽 칸에만 있다 (상세 참여자 목록과 같은 셈)
 const telOf = (s: Student) => { const gd = (s as any).gradeData?.[(s as any).currentGrade]; return { student: gd?.studentPhone || s.studentPhone || '', guardian: gd?.guardianPhone || s.contact || '' }; };

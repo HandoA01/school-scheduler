@@ -149,9 +149,8 @@ export default function ProgramBright({ onNavigateToHomeVisit }: { onNavigateToH
   const [adding, setAdding] = useState<{ name: string; cat: string } | null>(null);
   const budgetItems = useBudgetItems();
   const [panel, setPanel] = useState<PanelKind | null>(null);
-  const togglePanel = (k: PanelKind) => setPanel(cur => cur === k ? null : k);
-  const [unitAdding, setUnitAdding] = useState(false);
-  const [councilModal, setCouncilModal] = useState<{ record: CouncilRecord; isNew: boolean } | null>(null);
+  const togglePanel = (k: PanelKind) => { setCouncilDraft(null); setPanel(cur => cur === k ? null : k); };
+  const [councilDraft, setCouncilDraft] = useState<CouncilRecord | null>(null);
   const [caseOpen, setCaseOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [dragId, setDragId] = useState<string | null>(null);
@@ -351,13 +350,12 @@ export default function ProgramBright({ onNavigateToHomeVisit }: { onNavigateToH
         </div>
 
         <ListDetail
-          list={panel && selected ? <PanelShell kind={panel} name={selected.name || '(이름 없음)'} onClose={() => setPanel(null)}
-            action={panel === 'unit' ? <ActionButton variant="primary" onClick={() => setUnitAdding(true)}><Plus size={12} style={{ marginRight: 2, verticalAlign: -2 }} />추가</ActionButton>
-              : (panel === 'council' || panel === 'coop') ? <ActionButton variant="primary" onClick={() => setCouncilModal({ record: newCouncil(selected.id, panel === 'coop'), isNew: true })}><Plus size={12} style={{ marginRight: 2, verticalAlign: -2 }} />추가</ActionButton>
+          list={panel && selected ? <PanelShell kind={panel} name={selected.name || '(이름 없음)'} onClose={() => { setPanel(null); setCouncilDraft(null); }}
+            action={(panel === 'council' || panel === 'coop') && !councilDraft ? <ActionButton variant="primary" onClick={() => setCouncilDraft(newCouncil(selected, panel === 'coop', progCouncils))}><Plus size={12} style={{ marginRight: 2, verticalAlign: -2 }} />추가</ActionButton>
               : undefined}>
             {panel === 'budget' && <BudgetPanel key={selected.id} p={selected} programs={programs} items={budgetItems.items} addItem={budgetItems.add} onPatch={c => patchProgram(selected.id, c)} />}
-            {panel === 'unit' && <UnitPanel key={selected.id} p={selected} onPatch={c => patchProgram(selected.id, c)} adding={unitAdding} setAdding={setUnitAdding} />}
-            {(panel === 'council' || panel === 'coop') && <CouncilPanel key={selected.id + panel} p={selected} coop={panel === 'coop'} councils={progCouncils} students={students} onChanged={load} modal={councilModal} setModal={setCouncilModal} />}
+            {panel === 'unit' && <UnitPanel key={selected.id} p={selected} onPatch={c => patchProgram(selected.id, c)} />}
+            {(panel === 'council' || panel === 'coop') && <CouncilPanel key={selected.id + panel} coop={panel === 'coop'} councils={progCouncils} students={students} onChanged={load} draft={councilDraft} setDraft={setCouncilDraft} />}
             {panel === 'attendance' && <AttendanceModal key={selected.id + selected.participantStudentIds.join() + (selected.adultParticipants ?? []).length} inline draft={{ ...EMPTY_FORM(), ...selected }} participants={students.filter(s => selected.participantStudentIds.includes(s.id))} onClose={() => setPanel(null)}
               onChange={u => patchProgram(selected.id, { sessionDates: u.sessionDates, attendance: u.attendance, attendanceNotes: u.attendanceNotes, instructor: u.instructor, instructorContact: u.instructorContact, instructorFee: u.instructorFee, instructorLog: u.instructorLog })} />}
             {panel === 'people' && <PeoplePanel key={selected.id} p={selected} students={students} onPatch={c => patchProgram(selected.id, c)} onStudentCreated={st => setStudents(prev => prev.some(x => x.id === st.id) ? prev : [...prev, st as Student])} />}
