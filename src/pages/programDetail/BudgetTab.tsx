@@ -175,7 +175,7 @@ const BudgetTab: React.FC<Props> = ({ draft, setExp, setExpenses, items, addItem
               {sorted.length === 0 ? (
                 <tr><td colSpan={selectMode ? 5 : 4} style={{ ...tdLight, padding: '28px 0', color: 'var(--text-muted)' }}>등록된 지출이 없습니다</td></tr>
               ) : sorted.map(r => selectMode ? (
-                <tr key={r.id} onClick={() => togglePick(r.id)} style={{ cursor: 'pointer' }}>
+                <tr key={r.id} className="row-in" onClick={() => togglePick(r.id)} style={{ cursor: 'pointer' }}>
                   <td style={tdLight}><input type="checkbox" checked={picked.includes(r.id)} onChange={() => togglePick(r.id)} onClick={e => e.stopPropagation()} style={{ accentColor: 'var(--primary)' }} /></td>
                   <td style={{ ...tdLight, padding: '10px 8px' }}>{monthOf(r.date)}월</td>
                   <td style={{ ...tdLight, padding: '10px 8px' }}>{items.find(i => i.id === r.itemId)?.label ?? UNCATEGORIZED_LABEL}</td>
@@ -183,7 +183,7 @@ const BudgetTab: React.FC<Props> = ({ draft, setExp, setExpenses, items, addItem
                   <td style={{ ...tdLight, padding: '10px 8px', textAlign: 'right' }}>{won(r.amount)}</td>
                 </tr>
               ) : (
-                <tr key={r.id}>
+                <tr key={r.id} className="row-in">
                   <td style={tdLight}><MonthPicker year={draft.year} value={r.date} onChange={v => update(r.id, { date: v })} /></td>
                   <td style={tdLight}><ItemPicker value={r.itemId} items={items} onChange={v => update(r.id, { itemId: v })} addItem={addItem} /></td>
                   <td style={tdLight}><input value={r.memo} onChange={e => update(r.id, { memo: e.target.value })} style={{ ...cellInput, textAlign: 'left' }} /></td>
