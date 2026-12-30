@@ -30,7 +30,7 @@ const ToggleSwitch: React.FC<Props> = ({ checked, onChange, disabled, showState 
       display: 'block', width: 16, height: 16, borderRadius: '50%', background: 'var(--surface)',
       boxShadow: '0 1px 2px rgba(0,0,0,0.25)',
       transform: checked ? 'translateX(16px)' : 'translateX(0)',
-      transition: 'transform 0.15s',
+      transition: 'transform var(--m-dur, 0.15s) var(--m-ease, ease)', // 움직임 설정에 따라 말랑하게
     }} />
   </button>
 );

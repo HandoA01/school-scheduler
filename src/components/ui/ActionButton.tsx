@@ -25,6 +25,7 @@ export const ActionButton: React.FC<Props> = ({ variant = 'secondary', onClick, 
     onClick={onClick}
     disabled={disabled}
     title={title}
+    className="action-btn" // base.css 움직임(마우스 올리면 살짝 떠오름)
     style={{
       display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--sp-5)',
       padding: 'var(--sp-7) var(--sp-20)', borderRadius: 'var(--r-8)', fontSize: 'var(--fs-10)', fontWeight: 600,

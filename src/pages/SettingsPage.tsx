@@ -36,7 +36,7 @@ import { currentSchoolYear } from '../lib/schoolYear';
 import { useSchoolLink } from '../hooks/useSchoolLink';
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 import { ZOOM_OPTIONS, DEFAULT_ZOOM, getSavedZoom, applyZoom } from '../hooks/useZoomControl';
-import { useTheme, type Theme } from '../store/themeStore';
+import { useTheme, useMotion, type Theme, type Motion } from '../store/themeStore';
 import type { UserProfile, TeacherRosterEntry, SchoolStats, StaffEntry } from '../types';
 
 interface Props {
@@ -70,6 +70,7 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate, onOpenOfficeS
   const [autoLogin, setAutoLoginState] = useState(getAutoLogin);
   const [zoom, setZoom] = useState(getSavedZoom);
   const { theme, setTheme } = useTheme();
+  const { motion, setMotion } = useMotion();
 
   const [name, setName]         = useState(profile.name ?? '');
   const [province, setProvince] = useState(profile.province ?? '');
@@ -420,6 +421,10 @@ const SettingsPage: React.FC<Props> = ({ profile, onProfileUpdate, onOpenOfficeS
           <Select<Theme> value={theme} onChange={setTheme} style={fieldInput}
             options={[{ value: 'default', label: '기본' }, { value: 'bright', label: '컬러' }]} />
         </FieldRow>}
+        <FieldRow label="움직임" hint="버튼을 누르거나 창이 열릴 때 말랑하게 움직여요.">
+          <Select<Motion> value={motion} onChange={setMotion} style={fieldInput}
+            options={[{ value: 'soft', label: '살짝 말랑' }, { value: 'bouncy', label: '확실히 띠용' }, { value: 'off', label: '끄기' }]} />
+        </FieldRow>
         <FieldRow label="화면 배율">
           <Select value={zoom} onChange={z => { setZoom(z); applyZoom(z); }} style={fieldInput}
             options={ZOOM_OPTIONS.map(z => ({ value: z, label: `${Math.round(z * 100)}%${z === DEFAULT_ZOOM ? ' (기본)' : ''}` }))} />

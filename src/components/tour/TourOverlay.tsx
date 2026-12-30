@@ -66,6 +66,8 @@ export const TourOverlay: React.FC<{ navigate: (page: string) => void; steps?: T
         if (ci > 0) press(); // click으로 창을 막 열었으면 그 창 안에서 다시 누른다(탭 고르기 등)
         el.scrollIntoView({ block: 'nearest' });
         setRect(el.getBoundingClientRect());
+        // 페이지·창이 말랑하게 떠오르는 중(base.css 움직임, 최대 0.46초)에 쟀을 수 있어 움직임이 끝난 뒤 한 번 더 잰다
+        window.setTimeout(() => { const e2 = findEl(step.target); if (e2) setRect(e2.getBoundingClientRect()); }, 500);
       } else if (++tries > maxTries) {
         window.clearInterval(timer);
         if (step.need) { setMissing(true); return; }

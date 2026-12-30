@@ -38,7 +38,7 @@ const Modal: React.FC<Props> = ({
     <div data-modal
       onClick={closeOnOverlayClick ? e => { if (e.target === e.currentTarget) onClose(); } : undefined}
       style={{ position: 'fixed', inset: 0, ...offset, background: 'rgba(0,0,0,0.55)', zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 'var(--sp-20)' }}>
-      <div style={{
+      <div data-modal-card style={{
         background: 'var(--surface)', borderRadius: 'var(--r-20)', width: '100%', maxWidth,
         ...(sizing === 'fixed' ? { height: '82.8vh' } : { maxHeight: '82.8vh' }),
         overflowY: 'auto', boxShadow: '0 24px 64px rgba(0,0,0,0.3)', display: 'flex', flexDirection: 'column',

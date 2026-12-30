@@ -237,3 +237,39 @@ input, select, textarea { font-family: inherit; outline: none; }
 /* 불러오기 등 오래 걸리는 작업 중 도는 동그라미 (ui/LoadingPopup). transform 애니메이션이라 파일을 읽느라 화면이 바빠도 계속 돈다 */
 @keyframes boksil-spin { to { transform: rotate(360deg); } }
 .boksil-spinner { border-radius: 50%; border: 3px solid var(--primary-tint, var(--border)); border-top-color: var(--primary); animation: boksil-spin .8s linear infinite; flex: none; }
+
+
+/* ═══════════════════════════════════════════════════════
+   움직임(말랑말랑) — 설정 > 화면·실행 환경 > 움직임 (store/themeStore.ts useMotion)
+   공용 부품에 한 번에 건다: 버튼 누름, 창(Modal) 열림, 고르기 목록(Select), 페이지 이동, 체크박스, 켜고 끄기
+   윈도우에서 '애니메이션 효과'를 끈 사람은 아무것도 움직이지 않는다
+═══════════════════════════════════════════════════════ */
+:root[data-motion="soft"] {
+  --m-press: .96;  --m-from: .94;  --m-dur: 260ms;  --m-ease: cubic-bezier(.34, 1.45, .64, 1);
+}
+:root[data-motion="bouncy"] {
+  --m-press: .88;  --m-from: .8;   --m-dur: 460ms;  --m-ease: cubic-bezier(.3, 2.1, .5, 1);
+}
+@keyframes boksil-pop  { from { transform: scale(var(--m-from)); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes boksil-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes boksil-drop { from { transform: scaleY(.6) translateY(-6px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes boksil-rise { from { transform: translateY(14px) scale(var(--m-from)); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes boksil-tick { 0% { transform: scale(1); } 40% { transform: scale(calc(2 - var(--m-press))); } 100% { transform: scale(1); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 버튼: 누르면 쏙 들어갔다가 놓으면 띠용 (되돌아올 때 튀는 곡선) */
+  :root:not([data-motion="off"]) button { transition: transform var(--m-dur) var(--m-ease); }
+  :root:not([data-motion="off"]) button:not(:disabled):active { transform: scale(var(--m-press)); transition-duration: 80ms; }
+  /* 공용 버튼은 마우스를 올리면 살짝 떠오른다 */
+  :root:not([data-motion="off"]) .action-btn:not(:disabled):hover { transform: translateY(-1px); }
+  :root:not([data-motion="off"]) .action-btn:not(:disabled):active { transform: scale(var(--m-press)); }
+  /* 창: 배경은 스르륵, 창은 뽀용 */
+  :root:not([data-motion="off"]) [data-modal] { animation: boksil-fade 180ms ease-out; }
+  :root:not([data-motion="off"]) [data-modal-card] { animation: boksil-pop var(--m-dur) var(--m-ease); }
+  /* 고르기 목록: 위에서 쫀득하게 펼쳐짐 */
+  :root:not([data-motion="off"]) [role="listbox"] { transform-origin: top center; animation: boksil-drop var(--m-dur) var(--m-ease); }
+  /* 페이지 이동: 새 화면이 아래에서 살짝 올라옴 */
+  :root:not([data-motion="off"]) .app-content > * { animation: boksil-rise var(--m-dur) var(--m-ease); }
+  /* 체크박스: 체크하는 순간 통 */
+  :root:not([data-motion="off"]) input[type="checkbox"]:checked { animation: boksil-tick var(--m-dur) var(--m-ease); }
+}
