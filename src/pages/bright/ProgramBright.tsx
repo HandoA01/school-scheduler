@@ -394,10 +394,9 @@ export default function ProgramBright({ onNavigateToHomeVisit }: { onNavigateToH
               badges={<>
                 {catLabel(selected.categoryId) && <Pill big tint={CAT_TINT[selected.categoryId] ?? { tone: 'neutral' }}>{catLabel(selected.categoryId)}</Pill>}
                 <Pill big tint={STATUS_TINT[getComputedStatus(selected.operationPeriod)]}>{getComputedStatus(selected.operationPeriod)}</Pill>
-                {selected.participantStudentIds.length > 0 && <Pill big tint={{ tone: 'neutral' }}>{selected.participantStudentIds.length}명</Pill>}
                 {avgRate(selected) !== null && <Pill big tint={{ cat: 'council' }}>출석 {avgRate(selected)}%</Pill>}
                 {/* 강사는 제목줄에 (예전 '프로그램 정보' 상자는 명단 버튼이 생기며 없앰) */}
-                {selected.operationPeriod && <span style={{ alignSelf: 'center', fontSize: 'var(--fs-10)', color: 'var(--text-muted)', marginLeft: 'var(--sp-4)' }}>기간 <b style={{ color: 'var(--text)' }}>{shortPeriod(selected.operationPeriod)}</b></span>}
+                {selected.operationPeriod && <Pill big tint={{ tone: 'neutral' }}>{shortPeriod(selected.operationPeriod)}</Pill>}
                 {selected.instructor && <span title={selected.instructorContact || undefined} style={{ alignSelf: 'center', fontSize: 'var(--fs-10)', color: 'var(--text-muted)', marginLeft: 'var(--sp-4)' }}>강사 <b style={{ color: 'var(--text)' }}>{selected.instructor}</b></span>}
               </>}
               action={<span style={{ display: 'flex', gap: 'var(--sp-6)' }}>
