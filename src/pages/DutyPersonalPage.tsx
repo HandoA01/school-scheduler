@@ -130,7 +130,7 @@ const GUIDE_SECTIONS = [
             <span>{line}</span>
           </div>
         ))}
-        <div style={{ marginTop: 8, padding: '8px 12px', background: 'var(--cat-homevisit-bg)', borderRadius: 6, fontSize: 11, color: 'var(--cat-homevisit-fg)', lineHeight: 1.6 }}>
+        <div style={{ marginTop: 8, padding: '8px 12px', background: 'var(--cat-homevisit-bg)', borderRadius: 'var(--r-6)', fontSize: 11, color: 'var(--cat-homevisit-fg)', lineHeight: 1.6 }}>
           위 경우 연가가 자동 계산과 다를 수 있으니 행정실에서 정확한 연가를 확인 후 직접 입력하세요.
         </div>
       </div>
@@ -184,7 +184,7 @@ const GuideAccordion: React.FC = () => {
   const [openIdx, setOpenIdx] = useState<number | null>(null);
 
   return (
-    <div style={{ border: '1px solid var(--border)', borderRadius: 10, overflow: 'hidden', background: 'var(--surface)' }}>
+    <div style={{ border: '1px solid var(--border)', borderRadius: 'var(--r-10)', overflow: 'hidden', background: 'var(--surface)' }}>
       <div style={{ padding: '10px 16px', background: 'var(--surface-th)', borderBottom: '1px solid var(--border)' }}>
         <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>자주 묻는 질문</span>
       </div>
@@ -221,7 +221,7 @@ const YearGrid: React.FC<{ selected: number; hasData: Set<number>; onPick: (y: n
   const years = Array.from({ length: 10 }, (_, i) => base + i);
   return (
     <div style={{ position: 'absolute', top: 'calc(100% + 4px)', left: 0, zIndex: 200,
-      background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12,
+      background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-12)',
       boxShadow: '0 6px 24px rgba(0,0,0,0.13)', padding: 12, width: 220, fontFamily: 'inherit' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
         <button onClick={() => setBase(b => b - 10)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 14, color: 'var(--text-muted)', padding: '2px 8px' }}>{'<'}</button>
@@ -234,7 +234,7 @@ const YearGrid: React.FC<{ selected: number; hasData: Set<number>; onPick: (y: n
           const isNow = y === now;
           return (
             <button key={y} onClick={() => onPick(y)} style={{
-              padding: '8px 0', borderRadius: 8, border: 'none', cursor: 'pointer',
+              padding: '8px 0', borderRadius: 'var(--r-8)', border: 'none', cursor: 'pointer',
               fontSize: 11, fontWeight: isSel ? 700 : 400, fontFamily: 'inherit',
               background: isSel ? 'var(--primary)' : isNow ? 'var(--accent-light)' : 'var(--gray-100)',
               color: isSel ? 'var(--surface)' : isNow ? 'var(--primary)' : 'var(--gray-700)',
@@ -482,7 +482,7 @@ const DutyPersonalPage: React.FC = () => {
     return ys;
   }, [records, settings, categories]);
 
-  const timeIS: React.CSSProperties = { border: '1px solid var(--border)', borderRadius: 7, fontSize: 12, fontFamily: 'inherit', background: 'var(--surface)' };
+  const timeIS: React.CSSProperties = { border: '1px solid var(--border)', borderRadius: 'var(--r-7)', fontSize: 12, fontFamily: 'inherit', background: 'var(--surface)' };
   const thS: React.CSSProperties = { padding: '5px 4px', background: 'var(--surface-th)', border: '1px solid var(--border)', fontSize: 10, fontWeight: 500, color: 'var(--text-muted)', textAlign: 'center', whiteSpace: 'nowrap' };
   const tdS: React.CSSProperties = { padding: '6px 8px', border: '1px solid var(--border)', fontSize: 10, textAlign: 'center', verticalAlign: 'middle' };
 
@@ -492,7 +492,7 @@ const DutyPersonalPage: React.FC = () => {
     <div
       onClick={onClick}
       style={{
-        padding: '10px 12px', borderRadius: 10, cursor: 'pointer',
+        padding: '10px 12px', borderRadius: 'var(--r-10)', cursor: 'pointer',
         background: active ? 'var(--accent-light)' : 'var(--surface)',
         border: `1.5px solid ${active ? 'var(--primary)' : 'var(--border)'}`,
         display: 'flex', flexDirection: 'column', gap: 4,
@@ -567,7 +567,7 @@ const DutyPersonalPage: React.FC = () => {
         <button
           onClick={() => setCatModal({ mode: 'add', name: '', quota: '20' })}
           style={{
-            padding: '8px 12px', borderRadius: 10, cursor: 'pointer', fontFamily: 'inherit',
+            padding: '8px 12px', borderRadius: 'var(--r-10)', cursor: 'pointer', fontFamily: 'inherit',
             background: 'var(--surface)', border: '1.5px dashed var(--border)',
             color: 'var(--text-muted)', fontSize: 12, fontWeight: 600,
           }}
@@ -639,7 +639,7 @@ const DutyPersonalPage: React.FC = () => {
                   )}
                   <td style={{ ...tdS, whiteSpace: 'nowrap' }}>{r.date}</td>
                   <td style={tdS}>
-                    <span style={{ display: 'inline-flex', padding: '2px 7px', borderRadius: 5, fontSize: 10, fontWeight: 700, background: meta.bg, color: meta.fg, whiteSpace: 'nowrap' }}>
+                    <span style={{ display: 'inline-flex', padding: '2px 7px', borderRadius: 'var(--r-6)', fontSize: 10, fontWeight: 700, background: meta.bg, color: meta.fg, whiteSpace: 'nowrap' }}>
                       {r.type}
                     </span>
                   </td>
@@ -697,7 +697,7 @@ const DutyPersonalPage: React.FC = () => {
               <button
                 onClick={() => setSubFilter(null)}
                 style={{
-                  padding: '4px 10px', borderRadius: 6, fontSize: 11, cursor: 'pointer', fontFamily: 'inherit',
+                  padding: '4px 10px', borderRadius: 'var(--r-6)', fontSize: 11, cursor: 'pointer', fontFamily: 'inherit',
                   border: `1.5px solid ${subFilter === null ? 'var(--primary)' : 'var(--border)'}`,
                   background: subFilter === null ? 'var(--accent-light)' : 'var(--surface)',
                   color: subFilter === null ? 'var(--primary)' : 'var(--text-muted)',
@@ -710,7 +710,7 @@ const DutyPersonalPage: React.FC = () => {
                 return (
                   <button key={t} onClick={() => setSubFilter(active ? null : t)}
                     style={{
-                      padding: '4px 10px', borderRadius: 6, fontSize: 11, cursor: 'pointer', fontFamily: 'inherit',
+                      padding: '4px 10px', borderRadius: 'var(--r-6)', fontSize: 11, cursor: 'pointer', fontFamily: 'inherit',
                       border: `1.5px solid ${active ? meta.fg : 'var(--border)'}`,
                       background: active ? meta.bg : 'var(--surface)',
                       color: active ? meta.fg : 'var(--text-muted)',
@@ -736,7 +736,7 @@ const DutyPersonalPage: React.FC = () => {
             <div style={{ fontSize: 11, fontWeight: 600, marginBottom: 4, color: 'var(--text-muted)' }}>날짜</div>
             <input type="date" value={form.date}
               onChange={e => setForm(p => ({ ...p, date: e.target.value }))}
-              style={{ width: '100%', padding: '7px 10px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 12, fontFamily: 'inherit', boxSizing: 'border-box' }}
+              style={{ width: '100%', padding: '7px 10px', border: '1px solid var(--border)', borderRadius: 'var(--r-7)', fontSize: 12, fontFamily: 'inherit', boxSizing: 'border-box' }}
             />
           </div>
           <div style={{ flex: 1 }}>
@@ -747,7 +747,7 @@ const DutyPersonalPage: React.FC = () => {
                 const [tf, tt] = HOUR_TYPES.has(t) ? defaultTimes(t, workStart, workEnd) : ['', ''];
                 setForm(p => ({ ...p, type: t, timeFrom: tf, timeTo: tt }));
               }}
-              style={{ width: '100%', padding: '7px 10px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 12, fontFamily: 'inherit', background: 'var(--surface)', boxSizing: 'border-box' }}
+              style={{ width: '100%', padding: '7px 10px', border: '1px solid var(--border)', borderRadius: 'var(--r-7)', fontSize: 12, fontFamily: 'inherit', background: 'var(--surface)', boxSizing: 'border-box' }}
             >
               <optgroup label="연가 그룹">
                 {ANNUAL_SUB_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
@@ -817,7 +817,7 @@ const DutyPersonalPage: React.FC = () => {
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <input type="number" min={0} step={0.5} value={form.days}
                 onChange={e => setForm(p => ({ ...p, days: e.target.value }))}
-                style={{ width: 80, padding: '7px 10px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 12, fontFamily: 'inherit' }}
+                style={{ width: 80, padding: '7px 10px', border: '1px solid var(--border)', borderRadius: 'var(--r-7)', fontSize: 12, fontFamily: 'inherit' }}
               />
               <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>일</span>
             </div>
@@ -828,7 +828,7 @@ const DutyPersonalPage: React.FC = () => {
           <div style={{ fontSize: 11, fontWeight: 600, marginBottom: 4, color: 'var(--text-muted)' }}>내용 / 사유</div>
           <textarea value={form.note} rows={3} placeholder="내용이나 사유를 입력하세요"
             onChange={e => setForm(p => ({ ...p, note: e.target.value }))}
-            style={{ width: '100%', padding: '8px 10px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 12, fontFamily: 'inherit', resize: 'vertical', boxSizing: 'border-box' }}
+            style={{ width: '100%', padding: '8px 10px', border: '1px solid var(--border)', borderRadius: 'var(--r-7)', fontSize: 12, fontFamily: 'inherit', resize: 'vertical', boxSizing: 'border-box' }}
           />
         </div>
 
@@ -861,7 +861,7 @@ const DutyPersonalPage: React.FC = () => {
                 const auto = val ? calcAutoQuota(val, prevServiceDays, year) : null;
                 patchSetting({ hireDate: val, ...(auto !== null ? { annualQuota: auto } : {}) });
               }}
-              style={{ width: '100%', padding: '7px 10px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 12, fontFamily: 'inherit', boxSizing: 'border-box' }}
+              style={{ width: '100%', padding: '7px 10px', border: '1px solid var(--border)', borderRadius: 'var(--r-7)', fontSize: 12, fontFamily: 'inherit', boxSizing: 'border-box' }}
             />
           </div>
           <div style={{ width: 130 }}>
@@ -874,7 +874,7 @@ const DutyPersonalPage: React.FC = () => {
                   const auto = hireDate ? calcAutoQuota(hireDate, val, year) : null;
                   patchSetting({ prevServiceDays: val, ...(auto !== null ? { annualQuota: auto } : {}) });
                 }}
-                style={{ width: '100%', padding: '7px 10px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 12, fontFamily: 'inherit' }}
+                style={{ width: '100%', padding: '7px 10px', border: '1px solid var(--border)', borderRadius: 'var(--r-7)', fontSize: 12, fontFamily: 'inherit' }}
               />
               <span style={{ fontSize: 11, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>일</span>
             </div>
@@ -886,12 +886,12 @@ const DutyPersonalPage: React.FC = () => {
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <input type="number" min={0} max={100} value={quota}
               onChange={e => patchSetting({ annualQuota: Number(e.target.value) })}
-              style={{ width: 100, padding: '7px 10px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 12, fontFamily: 'inherit' }}
+              style={{ width: 100, padding: '7px 10px', border: '1px solid var(--border)', borderRadius: 'var(--r-7)', fontSize: 12, fontFamily: 'inherit' }}
             />
             <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>일</span>
             {autoQuota !== null && autoQuota !== quota && (
               <button onClick={() => patchSetting({ annualQuota: autoQuota })}
-                style={{ fontSize: 11, background: 'var(--accent-light)', border: '1px solid var(--primary)', borderRadius: 5, padding: '4px 10px', cursor: 'pointer', color: 'var(--primary)', fontFamily: 'inherit', fontWeight: 600 }}>
+                style={{ fontSize: 11, background: 'var(--accent-light)', border: '1px solid var(--primary)', borderRadius: 'var(--r-6)', padding: '4px 10px', cursor: 'pointer', color: 'var(--primary)', fontFamily: 'inherit', fontWeight: 600 }}>
                 자동계산 {autoQuota}일 적용
               </button>
             )}
@@ -908,7 +908,7 @@ const DutyPersonalPage: React.FC = () => {
                   if (isNaN(val) || val < 0) return;
                   patchSetting({ childCount: val });
                 }}
-                style={{ width: '100%', padding: '7px 10px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 12, fontFamily: 'inherit' }}
+                style={{ width: '100%', padding: '7px 10px', border: '1px solid var(--border)', borderRadius: 'var(--r-7)', fontSize: 12, fontFamily: 'inherit' }}
               />
               <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>명</span>
             </div>
@@ -921,7 +921,7 @@ const DutyPersonalPage: React.FC = () => {
                 return (
                   <button key={v} onClick={() => patchSetting({ hasYoungChildren: v === '유' })}
                     style={{
-                      padding: '6px 16px', borderRadius: 6, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit',
+                      padding: '6px 16px', borderRadius: 'var(--r-6)', fontSize: 12, cursor: 'pointer', fontFamily: 'inherit',
                       border:     `1.5px solid ${active ? 'var(--primary)' : 'var(--border)'}`,
                       background: active ? 'var(--accent-light)' : 'var(--surface)',
                       color:      active ? 'var(--primary)' : 'var(--text-muted)',
@@ -934,7 +934,7 @@ const DutyPersonalPage: React.FC = () => {
         </div>
 
         {hasYoungChildren && (
-          <div style={{ padding: '8px 12px', background: 'var(--cat-program-bg)', borderRadius: 6, fontSize: 11, color: 'var(--cat-program-fg)' }}>
+          <div style={{ padding: '8px 12px', background: 'var(--cat-program-bg)', borderRadius: 'var(--r-6)', fontSize: 11, color: 'var(--cat-program-fg)' }}>
             만 4세 미만 자녀 있음 → 가족돌봄휴가 부모휴가(5일) + 자녀돌봄(3일) 추가 발생
           </div>
         )}
@@ -964,7 +964,7 @@ const DutyPersonalPage: React.FC = () => {
           <LabelBox>연도</LabelBox>
           <div ref={yearPickerRef} style={{ position: 'relative' }}>
             <button onClick={() => setOpenPicker(openPicker === 'year' ? null : 'year')} style={{
-              padding: '5px 12px', borderRadius: 6, fontSize: 12, cursor: 'pointer',
+              padding: '5px 12px', borderRadius: 'var(--r-6)', fontSize: 12, cursor: 'pointer',
               fontFamily: 'inherit', fontWeight: 700,
               border: '1.5px solid var(--primary)',
               background: openPicker === 'year' ? 'var(--primary)' : 'var(--accent-light)',
@@ -1008,7 +1008,7 @@ const DutyPersonalPage: React.FC = () => {
           style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.3)', zIndex: 300, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
         >
           <div onClick={e => e.stopPropagation()}
-            style={{ background: 'var(--surface)', borderRadius: 12, padding: 20, width: 340, display: 'flex', flexDirection: 'column', gap: 12, boxShadow: '0 10px 40px rgba(0,0,0,0.2)' }}>
+            style={{ background: 'var(--surface)', borderRadius: 'var(--r-12)', padding: 20, width: 340, display: 'flex', flexDirection: 'column', gap: 12, boxShadow: '0 10px 40px rgba(0,0,0,0.2)' }}>
             <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>
               {catModal.mode === 'add' ? '카테고리 추가' : '카테고리 수정'}
             </div>
@@ -1017,7 +1017,7 @@ const DutyPersonalPage: React.FC = () => {
               <input type="text" value={catModal.name} autoFocus
                 placeholder="예: 재량휴업일"
                 onChange={e => setCatModal(p => p ? { ...p, name: e.target.value } : p)}
-                style={{ width: '100%', padding: '7px 10px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 12, fontFamily: 'inherit', boxSizing: 'border-box' }}
+                style={{ width: '100%', padding: '7px 10px', border: '1px solid var(--border)', borderRadius: 'var(--r-7)', fontSize: 12, fontFamily: 'inherit', boxSizing: 'border-box' }}
               />
             </div>
             <div>
@@ -1025,7 +1025,7 @@ const DutyPersonalPage: React.FC = () => {
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 <input type="number" min={0} value={catModal.quota}
                   onChange={e => setCatModal(p => p ? { ...p, quota: e.target.value } : p)}
-                  style={{ width: 100, padding: '7px 10px', border: '1px solid var(--border)', borderRadius: 7, fontSize: 12, fontFamily: 'inherit' }}
+                  style={{ width: 100, padding: '7px 10px', border: '1px solid var(--border)', borderRadius: 'var(--r-7)', fontSize: 12, fontFamily: 'inherit' }}
                 />
                 <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>일</span>
               </div>
