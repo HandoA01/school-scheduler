@@ -568,3 +568,12 @@ export interface DutySetting {
   childCount?: number;      // 자녀수
   hasYoungChildren?: boolean; // 만4세 미만 자녀 여부
 }
+
+// 사용자 정의 휴가 카테고리 (재량휴업일, 학습휴가 등 사용자가 쿼터·이름을 직접 관리하는 유형)
+export interface DutyCategory {
+  id: string;
+  userId: string;
+  year: number;
+  name: string;   // 카테고리 이름 (= DutyRecord.type 과 매칭)
+  quota: number;  // 해당 연도 부여 일수
+}
