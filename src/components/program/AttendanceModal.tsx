@@ -204,13 +204,14 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
         {/* 테이블 */}
         {activeTab === 'student' ? (
         <div style={{ overflowX: 'auto' }}>
-          <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed', minWidth: 700 }}>
+          {/* inline(총괄표 왼쪽 칸): 가로 스크롤 없이 칸 폭에 맞추고, 이름·연락처 칸을 내용만큼 좁게 */}
+          <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed', minWidth: inline ? undefined : 700 }}>
             <colgroup>
-              <col style={{ width: 40 }} />
-              <col style={{ width: 124 }} />
-              <col style={{ width: 92 }} />
-              {Array.from({ length: pageLen }, (_, i) => <col key={i} style={{ width: 50 }} />)}
-              <col />
+              <col style={{ width: inline ? 28 : 40 }} />
+              <col style={{ width: inline ? 76 : 124 }} />
+              <col style={{ width: inline ? 74 : 92 }} />
+              {Array.from({ length: pageLen }, (_, i) => <col key={i} style={inline ? undefined : { width: 50 }} />)}
+              <col style={inline ? { width: 56 } : undefined} />
             </colgroup>
             <thead>
               <tr>
@@ -246,17 +247,18 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
                 return (
                   <tr key={r.id}>
                     <td style={tdS}>{idx + 1}</td>
-                    <td style={{ ...tdS, textAlign: 'left', paddingLeft: 6 }}>
+                    <td style={{ ...tdS, textAlign: 'left', paddingLeft: 6, ...(inline ? { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } : {}) }} title={inline ? `${r.gradeCls} ${r.name}` : undefined}>
+                      {inline ? <>{r.gradeCls && <span style={{ fontSize: 9, color: 'var(--text-light)', marginRight: 3 }}>{r.gradeCls}</span>}{r.name}</> : <>
                       <div style={{ fontSize: 9, color: 'var(--text-light)', lineHeight: 1.3 }}>{r.gradeCls || ' '}</div>
-                      {r.name}
+                      {r.name}</>}
                     </td>
-                    <td style={{ ...tdS, fontSize: 9 }}>{r.contact}</td>
+                    <td style={{ ...tdS, fontSize: 9, whiteSpace: 'nowrap' }}>{inline ? r.contact.replace(/^010-?/, '') : r.contact}</td>
                     {Array.from({ length: pageLen }, (_, i) => {
                       const sessionIdx = pageStart + i;
                       const v = att[sessionIdx];
                       return (
                         <td key={sessionIdx} onClick={() => toggle(r.id, sessionIdx)}
-                          style={{ ...tdS, cursor: 'pointer', fontWeight: 700, fontSize: 12, userSelect: 'none' }}>
+                          style={{ ...tdS, cursor: 'pointer', fontWeight: 700, fontSize: inline ? 11 : 12, userSelect: 'none', ...(inline ? { padding: '3px 1px' } : {}) }}>
                           {v ? 'O' : ''}
                         </td>
                       );
@@ -273,16 +275,16 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
         </div>
         ) : (
         <div style={{ overflowX: 'auto' }}>
-          <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed', minWidth: 900 }}>
+          <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed', minWidth: inline ? undefined : 900 }}>
             <colgroup>
-              <col style={{ width: 50 }} />
-              <col style={{ width: 130 }} />
-              <col style={{ width: 80 }} />
-              <col style={{ width: 80 }} />
-              <col style={{ width: 70 }} />
+              <col style={{ width: inline ? 30 : 50 }} />
+              <col style={{ width: inline ? 84 : 130 }} />
+              <col style={{ width: inline ? 50 : 80 }} />
+              <col style={{ width: inline ? 50 : 80 }} />
+              <col style={{ width: inline ? 44 : 70 }} />
               <col />
-              <col style={{ width: 90 }} />
-              <col style={{ width: 90 }} />
+              <col style={{ width: inline ? 60 : 90 }} />
+              <col style={{ width: inline ? 60 : 90 }} />
             </colgroup>
             <thead>
               <tr>
