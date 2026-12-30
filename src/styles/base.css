@@ -274,6 +274,10 @@ input, select, textarea { font-family: inherit; outline: none; }
   /* 표: 표 자체는 튀지 않고, 펼치거나 새로 생긴 줄(.row-in)만 스르륵 내려온다. 줄 배경색은 부드럽게 바뀐다 */
   :root:not([data-motion="off"]) tr.row-in { animation: boksil-row var(--m-dur) var(--m-ease); }
   :root:not([data-motion="off"]) td { transition: background-color 160ms ease; }
+  /* 버튼이 아닌 누르는 카드(.press-pop, 예: 개별 복무 왼쪽 카드): 누르면 쏙, 골라지면(data-on) 뽀용 */
+  :root:not([data-motion="off"]) .press-pop { transition: transform var(--m-dur) var(--m-ease); }
+  :root:not([data-motion="off"]) .press-pop:active { transform: scale(var(--m-press)); transition-duration: 80ms; }
+  :root:not([data-motion="off"]) .press-pop[data-on] { animation: boksil-pop var(--m-dur) var(--m-ease); }
   /* 체크박스: 체크하는 순간 통 */
   :root:not([data-motion="off"]) input[type="checkbox"]:checked { animation: boksil-tick var(--m-dur) var(--m-ease); }
 }

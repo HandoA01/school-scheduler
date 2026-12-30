@@ -3,6 +3,7 @@ import PageTitle from '../components/ui/PageTitle';
 import LabelBox from '../components/ui/LabelBox';
 import ActionButton from '../components/ui/ActionButton';
 import SectionCard from '../components/ui/SectionCard';
+import { Table, Th, Td, Tr } from '../components/ui/Table';
 import Tabs from '../components/ui/Tabs';
 import Modal from '../components/ui/Modal';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
@@ -40,6 +41,14 @@ const TYPE_META: Record<string, { bg: string; fg: string }> = {
 };
 
 const metaFor = (t: string) => TYPE_META[t] ?? { bg: 'var(--surface-th)', fg: 'var(--text-muted)' };
+// 바·도넛처럼 면으로 칠할 때는 글씨용 -fg 대신 밝은 -chart 색 (컬러 모드에만 있고, 기본 디자인은 원래 색)
+const chartOf = (fg: string) => fg.replace('-fg,', '-chart,');
+
+// 왼쪽 카드 종류별 색(컬러 모드만, --cat-{키}-*): 연가 파랑, 병가 분홍, 직접 만든 카테고리는 차례로 돌려 씀.
+// 기본 디자인에는 --cat-* 가 없어 대체값(지금 모양)이 그대로 쓰인다
+const CUSTOM_ACCENTS = ['caseconf', 'program', 'council', 'resource'];
+const accentOf = (name: string, customIdx: number) =>
+  name === '연가' ? 'counsel' : name === '병가' ? 'homevisit' : CUSTOM_ACCENTS[Math.max(0, customIdx) % CUSTOM_ACCENTS.length];
 
 // ─── 계산 유틸 ────────────────────────────────────────────────────────────────
 
@@ -273,6 +282,51 @@ function usageColor(ratio: number): string {
   if (ratio >= 0.60) return 'var(--cat-resource-fg)';
   return 'var(--cat-program-fg)';
 }
+
+// 사이드바 카드: 하단에 사용률 프로그레스 바, 85%↑ 빨강·60%↑ 주황으로 테두리 경고.
+// 페이지 밖에 둔다: 안에 두면 화면이 바뀔 때마다 새로 만들어져 골라진 카드가 계속 뽀용 한다
+const CardShell: React.FC<{
+  active: boolean; onClick: () => void; children: React.ReactNode;
+  actions?: React.ReactNode; ratio?: number; accent: string;
+}> = ({ active, onClick, children, actions, ratio, accent }) => {
+  const pct = ratio !== undefined ? Math.min(Math.max(ratio, 0), 1) : null;
+  const warnColor = pct !== null ? usageColor(pct) : null;
+  const borderColor = active ? `var(--cat-${accent}-chart, var(--primary))`
+    : (warnColor && pct !== null && pct >= 0.60) ? warnColor
+    : 'var(--border)';
+  // 바: 많이 쓰면(60%↑) 경고색, 아니면 카드 색
+  const barColor = pct !== null && pct >= 0.60 ? warnColor! : `var(--cat-${accent}-chart, ${warnColor})`;
+  return (
+    <div
+      onClick={onClick}
+      className="press-pop" data-on={active || undefined} // base.css 움직임: 누르면 쏙, 골라지면 뽀용
+      style={{
+        padding: '10px 12px', borderRadius: 'var(--r-10)', cursor: 'pointer',
+        background: active ? `var(--cat-${accent}-bg, var(--accent-light))` : `color-mix(in srgb, var(--cat-${accent}-bg, var(--surface)) 45%, var(--surface))`,
+        border: `1.5px solid ${borderColor}`,
+        display: 'flex', flexDirection: 'column', gap: 4,
+      }}
+    >
+      {children}
+      {pct !== null && (
+        <div style={{ height: 4, background: 'var(--border)', borderRadius: 'var(--r-2)', overflow: 'hidden', marginTop: 4 }}>
+          <div style={{ height: '100%', width: `${pct * 100}%`, background: barColor, transition: 'width 0.3s ease' }} />
+        </div>
+      )}
+      {actions && (
+        <div
+          style={{
+            display: 'flex', gap: 2, marginTop: 6, paddingTop: 6,
+            borderTop: '1px dashed var(--border)', justifyContent: 'flex-end',
+          }}
+          onClick={e => e.stopPropagation()}
+        >
+          {actions}
+        </div>
+      )}
+    </div>
+  );
+};
 
 const DutyPersonalPage: React.FC = () => {
   const [records,    setRecords]    = useState<DutyRecord[]>([]);
@@ -514,51 +568,8 @@ const DutyPersonalPage: React.FC = () => {
   }, [records, settings, categories]);
 
   const timeIS: React.CSSProperties = { border: '1px solid var(--border)', borderRadius: 'var(--r-7)', fontSize: 12, fontFamily: 'inherit', background: 'var(--surface)' };
-  const thS: React.CSSProperties = { padding: '5px 4px', background: 'var(--surface-th)', border: '1px solid var(--border)', fontSize: 10, fontWeight: 500, color: 'var(--text-muted)', textAlign: 'center', whiteSpace: 'nowrap' };
-  const tdS: React.CSSProperties = { padding: '6px 8px', border: '1px solid var(--border)', fontSize: 10, textAlign: 'center', verticalAlign: 'middle' };
 
   // ─── 사이드바 카드 렌더 ────────────────────────────────────────────────────
-
-  // 사이드바 카드: 하단에 사용률 프로그레스 바, 85%↑ 빨강·60%↑ 주황으로 테두리 경고.
-  const CardShell: React.FC<{
-    active: boolean; onClick: () => void; children: React.ReactNode;
-    actions?: React.ReactNode; ratio?: number;
-  }> = ({ active, onClick, children, actions, ratio }) => {
-    const pct = ratio !== undefined ? Math.min(Math.max(ratio, 0), 1) : null;
-    const warnColor = pct !== null ? usageColor(pct) : null;
-    const borderColor = active ? 'var(--primary)'
-      : (warnColor && pct !== null && pct >= 0.60) ? warnColor
-      : 'var(--border)';
-    return (
-      <div
-        onClick={onClick}
-        style={{
-          padding: '10px 12px', borderRadius: 'var(--r-10)', cursor: 'pointer',
-          background: active ? 'var(--accent-light)' : 'var(--surface)',
-          border: `1.5px solid ${borderColor}`,
-          display: 'flex', flexDirection: 'column', gap: 4,
-        }}
-      >
-        {children}
-        {pct !== null && (
-          <div style={{ height: 4, background: 'var(--border)', borderRadius: 'var(--r-2)', overflow: 'hidden', marginTop: 4 }}>
-            <div style={{ height: '100%', width: `${pct * 100}%`, background: warnColor!, transition: 'width 0.3s ease' }} />
-          </div>
-        )}
-        {actions && (
-          <div
-            style={{
-              display: 'flex', gap: 2, marginTop: 6, paddingTop: 6,
-              borderTop: '1px dashed var(--border)', justifyContent: 'flex-end',
-            }}
-            onClick={e => e.stopPropagation()}
-          >
-            {actions}
-          </div>
-        )}
-      </div>
-    );
-  };
 
   const textBtn = (label: string, onClick: () => void) => (
     <button
@@ -577,37 +588,38 @@ const DutyPersonalPage: React.FC = () => {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         {/* 연가 */}
         <CardShell
-          active={selectedCat === '연가'}
+          active={selectedCat === '연가'} accent="counsel"
           onClick={() => { setSelectedCat('연가'); setSubFilter(null); }}
           ratio={quota > 0 ? annualUsed / quota : 0}
         >
           <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--text)' }}>연가</div>
           <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>{fmtDays(quota)}일 중 {fmtDays(annualUsed)}일 사용</div>
-          <div style={{ fontSize: 11, color: 'var(--primary)', fontWeight: 700 }}>잔여: {fmtDays(annualRemaining)}일</div>
+          <div style={{ fontSize: 11, color: 'var(--cat-counsel-fg, var(--primary))', fontWeight: 700 }}>잔여: {fmtDays(annualRemaining)}일</div>
         </CardShell>
 
         {/* 병가 — 참고 한도 60일 기준 프로그레스 바 */}
         <CardShell
-          active={selectedCat === '병가'}
+          active={selectedCat === '병가'} accent="homevisit"
           onClick={() => { setSelectedCat('병가'); setSubFilter(null); }}
           ratio={병가Used / SICK_LEAVE_LIMIT}
         >
           <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--text)' }}>병가</div>
           <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>{SICK_LEAVE_LIMIT}일 중 {fmtDays(병가Used)}일 사용</div>
-          <div style={{ fontSize: 11, color: 'var(--primary)', fontWeight: 700 }}>잔여: {fmtDays(Math.max(0, SICK_LEAVE_LIMIT - 병가Used))}일</div>
+          <div style={{ fontSize: 11, color: 'var(--cat-homevisit-fg, var(--primary))', fontWeight: 700 }}>잔여: {fmtDays(Math.max(0, SICK_LEAVE_LIMIT - 병가Used))}일</div>
         </CardShell>
 
         {/* 구분선 */}
         <div style={{ height: 1, background: 'var(--text)', margin: '6px 0' }} />
 
         {/* 커스텀 카테고리 */}
-        {yearCategories.map(c => {
+        {yearCategories.map((c, ci) => {
           const used = usedBy[c.name] ?? 0;
+          const accent = accentOf(c.name, ci);
           const remain = Math.max(0, c.quota - used);
           return (
             <CardShell
               key={c.id}
-              active={selectedCat === c.name}
+              active={selectedCat === c.name} accent={accent}
               onClick={() => { setSelectedCat(c.name); setSubFilter(null); }}
               ratio={c.quota > 0 ? used / c.quota : 0}
               actions={
@@ -620,7 +632,7 @@ const DutyPersonalPage: React.FC = () => {
             >
               <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>{c.name}</div>
               <div style={{ display: 'flex', gap: 10, fontSize: 11 }}>
-                <span style={{ color: 'var(--primary)', fontWeight: 700 }}>잔여: {fmtDays(remain)}일</span>
+                <span style={{ color: `var(--cat-${accent}-fg, var(--primary))`, fontWeight: 700 }}>잔여: {fmtDays(remain)}일</span>
                 <span style={{ color: 'var(--text-muted)' }}>사용: {fmtDays(used)}일</span>
               </div>
             </CardShell>
@@ -661,7 +673,7 @@ const DutyPersonalPage: React.FC = () => {
             <div style={{
               height: '100%',
               width: `${Math.min(dv / maxDay, 1) * 100}%`,
-              background: meta ? meta.fg : 'var(--primary)',
+              background: meta ? chartOf(meta.fg) : 'var(--cat-counsel-chart, var(--primary))',
               transition: 'width 0.3s ease',
             }} />
           </div>
@@ -692,7 +704,10 @@ const DutyPersonalPage: React.FC = () => {
     }
     const ratio = showQuota && quotaN > 0 ? Math.min(used / quotaN, 1) : 0;
     const remain = Math.max(0, quotaN - used);
-    const arcColor = showQuota ? usageColor(ratio) : 'var(--primary)';
+    // 고른 카드 색을 따라간다 (많이 쓰면 경고색은 그대로)
+    const accent = accentOf(selectedCat, yearCategories.findIndex(c => c.name === selectedCat));
+    const tint = `var(--cat-${accent}-chart, var(--primary))`;
+    const arcColor = showQuota ? (ratio >= 0.60 ? usageColor(ratio) : `var(--cat-${accent}-chart, ${usageColor(ratio)})`) : tint;
     const r = 38, circ = 2 * Math.PI * r;
 
     return (
@@ -716,12 +731,12 @@ const DutyPersonalPage: React.FC = () => {
         </svg>
         <div style={{ display: 'flex', gap: 10, flex: 1 }}>
           {showQuota && (
-            <div style={{ flex: 1, background: 'var(--primary)', borderRadius: 'var(--r-10)', padding: '10px 12px', color: 'var(--on-primary)' }}>
+            <div style={{ flex: 1, background: tint, borderRadius: 'var(--r-10)', padding: '10px 12px', color: 'var(--on-primary)' }}>
               <div style={{ fontSize: 10, opacity: 0.85, marginBottom: 2 }}>부여</div>
               <div style={{ fontSize: 22, fontWeight: 800, letterSpacing: -1 }}>{fmtDays(quotaN)}<span style={{ fontSize: 12, fontWeight: 600, marginLeft: 2 }}>일</span></div>
             </div>
           )}
-          <div style={{ flex: 1, background: 'var(--surface)', borderRadius: 'var(--r-10)', padding: '10px 12px', border: '1px solid var(--border)' }}>
+          <div style={{ flex: 1, background: `color-mix(in srgb, var(--cat-${accent}-bg, var(--surface)) 55%, var(--surface))`, borderRadius: 'var(--r-10)', padding: '10px 12px', border: '1px solid var(--border)' }}>
             <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 2 }}>사용</div>
             <div style={{ fontSize: 22, fontWeight: 800, letterSpacing: -1 }}>{fmtDays(used)}<span style={{ fontSize: 12, fontWeight: 600, marginLeft: 2 }}>일</span></div>
           </div>
@@ -749,15 +764,16 @@ const DutyPersonalPage: React.FC = () => {
     if (panelRecords.length === 0) return <div style={{ padding: 20, textAlign: 'center', color: 'var(--text-muted)', fontSize: 12 }}>기록이 없습니다.</div>;
     return (
       <div style={{ overflowY: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+        {/* 공용 목록 표 (컬러 학생현황 표 기준) */}
+        <Table>
           <thead>
             <tr>
-              {selectMode && <th style={thS}></th>}
-              <th style={thS}>날짜</th>
-              <th style={thS}>유형</th>
-              <th style={{ ...thS, textAlign: 'left', paddingLeft: 10 }}>내용</th>
-              <th style={thS}>시간·일수</th>
-              <th style={thS}></th>
+              {selectMode && <Th style={{ width: 36 }}></Th>}
+              <Th>날짜</Th>
+              <Th>유형</Th>
+              <Th style={{ textAlign: 'left', paddingLeft: 'var(--sp-10)' }}>내용</Th>
+              <Th>시간·일수</Th>
+              <Th style={{ width: 60 }}></Th>
             </tr>
           </thead>
           <tbody>
@@ -765,40 +781,37 @@ const DutyPersonalPage: React.FC = () => {
               const meta = metaFor(r.type);
               const isSelected = selectedIds.includes(r.id);
               return (
-                <tr key={r.id}
-                  onClick={selectMode ? () => toggleSelect(r.id) : undefined}
-                  style={{ cursor: selectMode ? 'pointer' : 'default', background: isSelected ? 'var(--accent-light)' : '' }}
-                >
+                <Tr key={r.id} className="row-in" selected={isSelected} onClick={selectMode ? () => toggleSelect(r.id) : undefined}>
                   {selectMode && (
-                    <td style={tdS}>
+                    <Td>
                       <input type="checkbox" checked={isSelected} onChange={() => toggleSelect(r.id)} onClick={e => e.stopPropagation()} />
-                    </td>
+                    </Td>
                   )}
-                  <td style={{ ...tdS, whiteSpace: 'nowrap' }}>{r.date}</td>
-                  <td style={tdS}>
+                  <Td style={{ whiteSpace: 'nowrap' }}>{r.date}</Td>
+                  <Td>
                     <span style={{ display: 'inline-flex', padding: '2px 7px', borderRadius: 'var(--r-6)', fontSize: 10, fontWeight: 700, background: meta.bg, color: meta.fg, whiteSpace: 'nowrap' }}>
                       {r.type}
                     </span>
-                  </td>
-                  <td style={{ ...tdS, textAlign: 'left', paddingLeft: 10, maxWidth: 220 }}>
+                  </Td>
+                  <Td style={{ textAlign: 'left', paddingLeft: 'var(--sp-10)', maxWidth: 220 }}>
                     <span style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {r.note || '—'}
                     </span>
-                  </td>
-                  <td style={{ ...tdS, whiteSpace: 'nowrap' }}>{displayAmount(r)}</td>
-                  <td style={tdS}>
+                  </Td>
+                  <Td style={{ whiteSpace: 'nowrap' }}>{displayAmount(r)}</Td>
+                  <Td>
                     {!selectMode && (
                       <button onClick={() => beginEdit(r)}
                         style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontSize: 10, fontFamily: 'inherit', padding: '2px 6px' }}>
                         수정
                       </button>
                     )}
-                  </td>
-                </tr>
+                  </Td>
+                </Tr>
               );
             })}
           </tbody>
-        </table>
+        </Table>
       </div>
     );
   };
