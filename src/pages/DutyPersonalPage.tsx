@@ -4,6 +4,7 @@ import LabelBox from '../components/ui/LabelBox';
 import ActionButton from '../components/ui/ActionButton';
 import SectionCard from '../components/ui/SectionCard';
 import Tabs from '../components/ui/Tabs';
+import Modal from '../components/ui/Modal';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
 import TimeRangePicker from '../components/ui/TimeRangePicker';
 import { auth } from '../firebase';
@@ -255,7 +256,20 @@ const YearGrid: React.FC<{ selected: number; hasData: Set<number>; onPick: (y: n
 
 // ─── 메인 컴포넌트 ────────────────────────────────────────────────────────────
 
-type TabKey = 'dashboard' | 'input' | 'basic';
+type TabKey = 'dashboard' | 'basic';
+
+// 첫 접속 시 기본 제공할 커스텀 카테고리 (학교 공통)
+const SEED_CATEGORIES = [
+  { name: '재량휴업일', quota: 2 },
+  { name: '학습휴가',   quota: 4 },
+];
+
+// 사용률에 따른 경고색 (85%↑ 빨강, 60%↑ 주황, 그 외 녹색)
+function usageColor(ratio: number): string {
+  if (ratio >= 0.85) return 'var(--cat-homevisit-fg)';
+  if (ratio >= 0.60) return 'var(--cat-resource-fg)';
+  return 'var(--cat-program-fg)';
+}
 
 const DutyPersonalPage: React.FC = () => {
   const [records,    setRecords]    = useState<DutyRecord[]>([]);
@@ -272,6 +286,7 @@ const DutyPersonalPage: React.FC = () => {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [openPicker, setOpenPicker] = useState<string | null>(null);
+  const [showModal,  setShowModal]  = useState(false); // 복무 기록 입력 모달
   const [catModal,   setCatModal]   = useState<{ mode: 'add' | 'edit'; id?: string; name: string; quota: string } | null>(null);
   const yearPickerRef = useRef<HTMLDivElement>(null);
   const quotaTimer  = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -290,7 +305,19 @@ const DutyPersonalPage: React.FC = () => {
       allRecords.filter(r => r.userId === uid).sort((a, b) => b.date.localeCompare(a.date))
     );
     setSettings(allSettings.filter(s => s.userId === uid));
-    setCategories(allCats.filter(c => c.userId === uid));
+
+    // 사용자가 처음 접속해서 카테고리가 하나도 없으면 기본 2개(재량휴업일·학습휴가)를 현재 연도로 시드.
+    // 삭제한 뒤 다시 자동 복구되는 걸 막기 위해 "전 연도 통틀어 하나도 없을 때"만 시드한다.
+    const myCats = allCats.filter(c => c.userId === uid);
+    if (myCats.length === 0) {
+      const seeds: DutyCategory[] = SEED_CATEGORIES.map(s => ({
+        id: crypto.randomUUID(), userId: uid, year, name: s.name, quota: s.quota,
+      }));
+      await writeData('dutyCategories.json', [...allCats, ...seeds]);
+      setCategories(seeds);
+    } else {
+      setCategories(myCats);
+    }
     setLoading(false);
   };
 
@@ -396,13 +423,16 @@ const DutyPersonalPage: React.FC = () => {
     const [tf, tt] = HOUR_TYPES.has(t) ? defaultTimes(t, workStart, workEnd) : ['', ''];
     setForm({ ...BLANK, type: t, timeFrom: tf, timeTo: tt });
     setEditingId(null);
+    setShowModal(true);
   };
 
   const beginEdit = (r: DutyRecord) => {
     setForm({ date: r.date, type: r.type, timeFrom: r.timeFrom ?? '', timeTo: r.timeTo ?? '', days: String(r.days ?? 1), note: r.note });
     setEditingId(r.id);
-    setTab('input');
+    setShowModal(true);
   };
+
+  const closeModal = () => { setShowModal(false); setEditingId(null); };
 
   const saving = useRef(false);
   const saveRecord = async () => {
@@ -424,9 +454,7 @@ const DutyPersonalPage: React.FC = () => {
         : [...all, rec]
       );
       await loadData();
-      setEditingId(null);
-      // 날짜만 바꿔 이어서 입력할 수 있게 유형/시간은 유지
-      setForm(p => ({ ...p, date: p.date, note: '' }));
+      closeModal();
     } finally { saving.current = false; }
   };
 
@@ -488,24 +516,40 @@ const DutyPersonalPage: React.FC = () => {
 
   // ─── 사이드바 카드 렌더 ────────────────────────────────────────────────────
 
-  const CardShell: React.FC<{ active: boolean; onClick: () => void; children: React.ReactNode; actions?: React.ReactNode }> = ({ active, onClick, children, actions }) => (
-    <div
-      onClick={onClick}
-      style={{
-        padding: '10px 12px', borderRadius: 'var(--r-10)', cursor: 'pointer',
-        background: active ? 'var(--accent-light)' : 'var(--surface)',
-        border: `1.5px solid ${active ? 'var(--primary)' : 'var(--border)'}`,
-        display: 'flex', flexDirection: 'column', gap: 4,
-      }}
-    >
-      {children}
-      {actions && (
-        <div style={{ display: 'flex', gap: 6, marginTop: 4 }} onClick={e => e.stopPropagation()}>
-          {actions}
-        </div>
-      )}
-    </div>
-  );
+  // 사이드바 카드: 하단에 사용률 프로그레스 바, 85%↑ 빨강·60%↑ 주황으로 테두리 경고.
+  const CardShell: React.FC<{
+    active: boolean; onClick: () => void; children: React.ReactNode;
+    actions?: React.ReactNode; ratio?: number;
+  }> = ({ active, onClick, children, actions, ratio }) => {
+    const pct = ratio !== undefined ? Math.min(Math.max(ratio, 0), 1) : null;
+    const warnColor = pct !== null ? usageColor(pct) : null;
+    const borderColor = active ? 'var(--primary)'
+      : (warnColor && pct !== null && pct >= 0.60) ? warnColor
+      : 'var(--border)';
+    return (
+      <div
+        onClick={onClick}
+        style={{
+          padding: '10px 12px', borderRadius: 'var(--r-10)', cursor: 'pointer',
+          background: active ? 'var(--accent-light)' : 'var(--surface)',
+          border: `1.5px solid ${borderColor}`,
+          display: 'flex', flexDirection: 'column', gap: 4,
+        }}
+      >
+        {children}
+        {pct !== null && (
+          <div style={{ height: 4, background: 'var(--border)', borderRadius: 'var(--r-2)', overflow: 'hidden', marginTop: 4 }}>
+            <div style={{ height: '100%', width: `${pct * 100}%`, background: warnColor!, transition: 'width 0.3s ease' }} />
+          </div>
+        )}
+        {actions && (
+          <div style={{ display: 'flex', gap: 6, marginTop: 4 }} onClick={e => e.stopPropagation()}>
+            {actions}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   const iconBtn = (title: string, onClick: () => void, children: React.ReactNode) => (
     <button
@@ -523,13 +567,17 @@ const DutyPersonalPage: React.FC = () => {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         {/* 연가 */}
-        <CardShell active={selectedCat === '연가'} onClick={() => { setSelectedCat('연가'); setSubFilter(null); }}>
+        <CardShell
+          active={selectedCat === '연가'}
+          onClick={() => { setSelectedCat('연가'); setSubFilter(null); }}
+          ratio={quota > 0 ? annualUsed / quota : 0}
+        >
           <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--text)' }}>연가</div>
           <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>{fmtDays(quota)}일 중 {fmtDays(annualUsed)}일 사용</div>
           <div style={{ fontSize: 11, color: 'var(--primary)', fontWeight: 700 }}>잔여: {fmtDays(annualRemaining)}일</div>
         </CardShell>
 
-        {/* 병가 */}
+        {/* 병가 — 공식 한도가 없어 프로그레스 바 생략 */}
         <CardShell active={selectedCat === '병가'} onClick={() => { setSelectedCat('병가'); setSubFilter(null); }}>
           <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--text)' }}>병가</div>
           <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>사용: {fmtDays(병가Used)}일</div>
@@ -547,6 +595,7 @@ const DutyPersonalPage: React.FC = () => {
               key={c.id}
               active={selectedCat === c.name}
               onClick={() => { setSelectedCat(c.name); setSubFilter(null); }}
+              ratio={c.quota > 0 ? used / c.quota : 0}
               actions={
                 <>
                   {iconBtn('수정', () => setCatModal({ mode: 'edit', id: c.id, name: c.name, quota: String(c.quota) }), '✏️')}
@@ -581,20 +630,94 @@ const DutyPersonalPage: React.FC = () => {
   const renderAnnualBreakdown = () => {
     const minutes = annualBreakdown.조퇴 + annualBreakdown.외출 + annualBreakdown.지각;
     const totalDays = minutes / 60 / 8 + annualBreakdown.반일연가 + annualBreakdown.연가;
-    const col = (label: string, value: string) => (
-      <div style={{ flex: 1, textAlign: 'center' }}>
-        <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 4 }}>{label}</div>
-        <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text)' }}>{value}</div>
-      </div>
-    );
+    // 각 항목이 "하루로 바꾼 합계"에서 차지하는 비율로 미니 바 길이 결정
+    const dayValue = (k: keyof typeof annualBreakdown) =>
+      k === '조퇴' || k === '외출' || k === '지각'
+        ? annualBreakdown[k] / 60 / 8
+        : annualBreakdown[k];
+    const maxDay = Math.max(totalDays, 0.0001);
+    const col = (label: string, value: string, key?: keyof typeof annualBreakdown) => {
+      const dv = key ? dayValue(key) : totalDays;
+      const meta = key ? metaFor(key) : null;
+      return (
+        <div style={{ flex: 1, textAlign: 'center' }}>
+          <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 4 }}>{label}</div>
+          <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text)' }}>{value}</div>
+          <div style={{ marginTop: 6, height: 3, background: 'var(--border)', borderRadius: 'var(--r-2)', overflow: 'hidden' }}>
+            <div style={{
+              height: '100%',
+              width: `${Math.min(dv / maxDay, 1) * 100}%`,
+              background: meta ? meta.fg : 'var(--primary)',
+              transition: 'width 0.3s ease',
+            }} />
+          </div>
+        </div>
+      );
+    };
     return (
       <div style={{ display: 'flex', gap: 8, padding: '12px 4px', borderBottom: '1px solid var(--border)' }}>
-        {col('조퇴', `${annualBreakdown.조퇴}분`)}
-        {col('외출', `${annualBreakdown.외출}분`)}
-        {col('지각', `${annualBreakdown.지각}분`)}
-        {col('반일연가', `${fmtDays(annualBreakdown.반일연가)}일`)}
-        {col('연가', `${fmtDays(annualBreakdown.연가)}일`)}
+        {col('조퇴', `${annualBreakdown.조퇴}분`, '조퇴')}
+        {col('외출', `${annualBreakdown.외출}분`, '외출')}
+        {col('지각', `${annualBreakdown.지각}분`, '지각')}
+        {col('반일연가', `${fmtDays(annualBreakdown.반일연가)}일`, '반일연가')}
+        {col('연가', `${fmtDays(annualBreakdown.연가)}일`, '연가')}
         {col('하루로 바꾼 합계', `${fmtDays(totalDays)}일`)}
+      </div>
+    );
+  };
+
+  // 상세 패널 헤더: 큰 도넛 + 부여/사용/잔여 숫자
+  const renderSummaryHeader = () => {
+    let used = 0, quotaN = 0, showQuota = true;
+    if (selectedCat === '연가') { used = annualUsed; quotaN = quota; }
+    else if (selectedCat === '병가') { used = usedBy['병가'] ?? 0; showQuota = false; }
+    else {
+      const c = yearCategories.find(c => c.name === selectedCat);
+      used = usedBy[selectedCat] ?? 0;
+      quotaN = c?.quota ?? 0;
+    }
+    const ratio = showQuota && quotaN > 0 ? Math.min(used / quotaN, 1) : 0;
+    const remain = Math.max(0, quotaN - used);
+    const arcColor = showQuota ? usageColor(ratio) : 'var(--primary)';
+    const r = 38, circ = 2 * Math.PI * r;
+
+    return (
+      <div style={{ display: 'flex', alignItems: 'center', gap: 20, padding: '10px 4px 14px', borderBottom: '1px solid var(--border)' }}>
+        <svg width="100" height="100" viewBox="0 0 100 100" style={{ flexShrink: 0 }}>
+          <circle cx="50" cy="50" r={r} fill="none" stroke="var(--border)" strokeWidth="12" />
+          {showQuota && quotaN > 0 && (
+            <circle cx="50" cy="50" r={r} fill="none"
+              stroke={arcColor} strokeWidth="12" strokeLinecap="round"
+              strokeDasharray={circ} strokeDashoffset={circ * (1 - ratio)}
+              transform="rotate(-90 50 50)"
+              style={{ transition: 'stroke-dashoffset 0.4s ease' }}
+            />
+          )}
+          <text x="50" y="47" textAnchor="middle" fontSize="16" fontWeight="800" fill="var(--text)">
+            {showQuota ? fmtDays(remain) : fmtDays(used)}
+          </text>
+          <text x="50" y="62" textAnchor="middle" fontSize="9" fill="var(--text-muted)">
+            {showQuota ? '잔여(일)' : '누적(일)'}
+          </text>
+        </svg>
+        <div style={{ display: 'flex', gap: 10, flex: 1 }}>
+          {showQuota && (
+            <div style={{ flex: 1, background: 'var(--primary)', borderRadius: 'var(--r-10)', padding: '10px 12px', color: 'var(--on-primary)' }}>
+              <div style={{ fontSize: 10, opacity: 0.85, marginBottom: 2 }}>부여</div>
+              <div style={{ fontSize: 22, fontWeight: 800, letterSpacing: -1 }}>{fmtDays(quotaN)}<span style={{ fontSize: 12, fontWeight: 600, marginLeft: 2 }}>일</span></div>
+            </div>
+          )}
+          <div style={{ flex: 1, background: 'var(--surface)', borderRadius: 'var(--r-10)', padding: '10px 12px', border: '1px solid var(--border)' }}>
+            <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 2 }}>사용</div>
+            <div style={{ fontSize: 22, fontWeight: 800, letterSpacing: -1 }}>{fmtDays(used)}<span style={{ fontSize: 12, fontWeight: 600, marginLeft: 2 }}>일</span></div>
+          </div>
+          {showQuota && (
+            <div style={{ flex: 1, borderRadius: 'var(--r-10)', padding: '10px 12px', background: ratio >= 0.85 ? 'var(--cat-homevisit-bg)' : 'var(--surface)', border: `1px solid ${ratio >= 0.85 ? 'var(--cat-homevisit-fg)' : 'var(--border)'}` }}>
+              <div style={{ fontSize: 10, marginBottom: 2, color: ratio >= 0.85 ? 'var(--cat-homevisit-fg)' : 'var(--text-muted)' }}>잔여</div>
+              <div style={{ fontSize: 22, fontWeight: 800, letterSpacing: -1, color: ratio >= 0.85 ? 'var(--cat-homevisit-fg)' : 'var(--text)' }}>{fmtDays(remain)}<span style={{ fontSize: 12, fontWeight: 600, marginLeft: 2 }}>일</span></div>
+            </div>
+          )}
+        </div>
       </div>
     );
   };
@@ -682,12 +805,13 @@ const DutyPersonalPage: React.FC = () => {
             </div>
           ) : (
             <div style={{ display: 'flex', gap: 6 }}>
-              <ActionButton variant="primary" onClick={() => { beginAdd(isAnnual ? '연가' : selectedCat); setTab('input'); }}>추가</ActionButton>
+              <ActionButton variant="primary" onClick={() => beginAdd(isAnnual ? '연가' : selectedCat)}>추가</ActionButton>
               <ActionButton variant="secondary" onClick={() => setSelectMode(true)}>삭제</ActionButton>
             </div>
           )
         }
       >
+        {renderSummaryHeader()}
         {isAnnual && renderAnnualBreakdown()}
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 4px', fontSize: 12, color: 'var(--text-muted)' }}>
           <span style={{ fontWeight: 700, color: 'var(--text)' }}>사용 기록</span>
@@ -726,11 +850,10 @@ const DutyPersonalPage: React.FC = () => {
     );
   };
 
-  // ─── 입력 탭 렌더 ─────────────────────────────────────────────────────────
+  // ─── 입력 모달 폼 렌더 ─────────────────────────────────────────────────────
 
-  const renderInputTab = () => (
-    <SectionCard title={editingId ? '복무 기록 수정' : '복무 기록 추가'}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 560 }}>
+  const renderInputForm = () => (
+    <div style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div style={{ display: 'flex', gap: 12 }}>
           <div style={{ flex: 1 }}>
             <div style={{ fontSize: 11, fontWeight: 600, marginBottom: 4, color: 'var(--text-muted)' }}>날짜</div>
@@ -833,17 +956,10 @@ const DutyPersonalPage: React.FC = () => {
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-          {editingId && (
-            <ActionButton variant="secondary" onClick={() => { setEditingId(null); setForm(BLANK); }}>취소</ActionButton>
-          )}
-          <ActionButton variant="primary" onClick={saveRecord}>{editingId ? '수정 저장' : '추가'}</ActionButton>
+          <ActionButton variant="secondary" onClick={closeModal}>취소</ActionButton>
+          <ActionButton variant="primary" onClick={saveRecord}>저장</ActionButton>
         </div>
-
-        <div style={{ fontSize: 11, color: 'var(--text-muted)', paddingTop: 6, borderTop: '1px dashed var(--border)' }}>
-          추가한 뒤에도 유형·시간은 유지되니 날짜만 바꿔 이어서 넣을 수 있어요.
-        </div>
-      </div>
-    </SectionCard>
+    </div>
   );
 
   // ─── 기본정보 탭 렌더 ─────────────────────────────────────────────────────
@@ -977,25 +1093,34 @@ const DutyPersonalPage: React.FC = () => {
           </div>
         </div>
         <Tabs
-          tabs={[['dashboard', '대시보드'], ['input', '연차·복무 입력'], ['basic', '기본정보']] as const}
+          tabs={[['dashboard', '대시보드'], ['basic', '기본정보']] as const}
           value={tab}
           onChange={setTab}
         />
       </div>
 
       {tab === 'dashboard' && (
-        <div style={{ display: 'grid', gridTemplateColumns: '240px 1fr', gap: 16, marginBottom: 16 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '240px 1fr', gap: 16, marginBottom: 16, minHeight: 520 }}>
           <div>{renderSidebar()}</div>
-          <div>{renderDetailPanel()}</div>
+          <div style={{ display: 'flex', flexDirection: 'column' }}>{renderDetailPanel()}</div>
         </div>
-      )}
-
-      {tab === 'input' && (
-        <div style={{ marginBottom: 16 }}>{renderInputTab()}</div>
       )}
 
       {tab === 'basic' && (
         <div style={{ marginBottom: 16 }}>{renderBasicInfoTab()}</div>
+      )}
+
+      {/* 복무 기록 입력 모달 */}
+      {showModal && (
+        <Modal
+          title={editingId ? '복무 기록 수정' : '복무 기록 추가'}
+          onClose={closeModal}
+          sizing="max"
+          maxWidth={440}
+          barColor="var(--cat-counsel-fg)"
+        >
+          {renderInputForm()}
+        </Modal>
       )}
 
       {/* ── 안내글 (전체 너비) ── */}
