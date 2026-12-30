@@ -17,9 +17,11 @@ interface BasicInfoBudgetCardProps {
   balance: number;
   network?: boolean;
   children?: React.ReactNode;
+  budgetLocked?: boolean;  // 추경 기록이 있으면 예산은 예산관리 [추경]에서만 고친다 (여기서 고치면 회차 기록과 어긋난다)
+  budgetNotes?: string[];  // 예산 칸 아래 작은 글씨 (본예산·추경, 작년 기록)
 }
 
-const BasicInfoBudgetCard: React.FC<BasicInfoBudgetCardProps> = ({ draft, set, handleDivisionChange, welfareCnt, regularCnt, budgetNum, execRate, totalExp, balance, network, children }) => (
+const BasicInfoBudgetCard: React.FC<BasicInfoBudgetCardProps> = ({ draft, set, handleDivisionChange, welfareCnt, regularCnt, budgetNum, execRate, totalExp, balance, network, children, budgetLocked, budgetNotes }) => (
   // 위 정보 칸 : 아래 탭 칸 = 2 : 3 (ProgramDetail). 칸이 커지면 메모 칸이 늘어난다
   <div id="program-basic-print" style={{ background: 'var(--surface)', borderRadius: 'var(--r-12)', padding: 20, flex: '2 1 0', display: 'flex', flexDirection: 'column' }}>
     {/* 좁아지면 오른쪽 예산 박스가 아래로 내려간다 (화면 배율 110~125%) */}
@@ -71,8 +73,10 @@ const BasicInfoBudgetCard: React.FC<BasicInfoBudgetCardProps> = ({ draft, set, h
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, border: '1px solid var(--border)', borderRadius: 10, padding: network ? '5px 10px' : '10px 14px', background: 'var(--surface)' }}>
             <span style={budgetRowLabelS}>예산</span>
             <span style={{ display: 'flex', alignItems: 'baseline', gap: 2 }}>
-              <input value={budgetNum.toLocaleString()} onChange={e => set('budget', e.target.value.replace(/[^0-9]/g, ''))} placeholder="0"
-                style={{ ...budgetRowValueS, border: 'none', outline: 'none', fontFamily: 'inherit', width: 100, textAlign: 'right', padding: 0 }} />
+              {budgetLocked
+                ? <span style={budgetRowValueS} title="추경이 있어 예산관리 [추경]에서 고쳐요">{budgetNum.toLocaleString()}</span>
+                : <input value={budgetNum.toLocaleString()} onChange={e => set('budget', e.target.value.replace(/[^0-9]/g, ''))} placeholder="0"
+                    style={{ ...budgetRowValueS, border: 'none', outline: 'none', fontFamily: 'inherit', width: 100, textAlign: 'right', padding: 0 }} />}
               <span style={budgetRowValueS}>원</span>
             </span>
           </div>
@@ -81,9 +85,10 @@ const BasicInfoBudgetCard: React.FC<BasicInfoBudgetCardProps> = ({ draft, set, h
             <span style={budgetRowValueS}>{totalExp.toLocaleString()}원</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, border: '1px solid var(--border)', borderRadius: 10, padding: network ? '5px 10px' : '10px 14px', background: 'var(--surface)' }}>
-            <span style={budgetRowLabelS}>잔액</span>
-            <span style={{ ...budgetRowValueS, color: 'var(--primary)' }}>{(budgetNum > 0 ? balance : 0).toLocaleString()}원</span>
+            <span style={budgetRowLabelS}>{budgetNum > 0 && balance < 0 ? '초과' : '잔액'}</span>
+            <span style={{ ...budgetRowValueS, color: budgetNum > 0 && balance < 0 ? 'var(--danger)' : 'var(--primary)' }}>{(budgetNum > 0 ? Math.abs(balance) : 0).toLocaleString()}원</span>
           </div>
+          {budgetNotes?.map(n => <div key={n} style={{ fontSize: 'var(--fs-9)', color: 'var(--text-muted)', lineHeight: 1.5 }}>{n}</div>)}
         </div>
       </div>
     </div>

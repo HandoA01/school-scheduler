@@ -76,6 +76,9 @@ export interface UnitActivity {
 }
 
 // 건별 지출. itemId ''는 미분류
+// 추경: 학년도마다 1차·2차… 회차가 있고, 회차에서 바뀐 프로그램만 바뀐 뒤 예산(value)을 적는다 (lib/budgetRounds.ts)
+export interface BudgetChange { round: number; value: number }
+
 export interface ExpenseRow {
   id: string;
   date: string; // YYYY-MM-DD
@@ -103,7 +106,11 @@ export interface ProgramRecord {
   operationPeriod: string;
   operationSessions: string;
   memo: string;
+  // 최종 예산(본예산 + 추경 증감 합). 실적표·총괄표·집행률이 이걸 읽는다. 추경이 있으면 lib/budgetRounds.ts로만 고친다
   budget: string;
+  baseBudget?: string;             // 본예산 (없으면 budget이 본예산 = 추경 기록 이전)
+  budgetChanges?: BudgetChange[];  // 추경 회차별 증감
+  copiedFrom?: string;             // 다음 해로 복사한 원래 프로그램 id (작년 예산 기록 보여 주기)
   // 월 합계('3'~'2'월 → 금액). 입력은 expenses로 하고, 저장할 때 expenses에서 다시 계산한다(실적표·총괄표가 이걸 읽는다)
   monthlyExpenses: Record<string, string>;
   expenses?: ExpenseRow[]; // 없으면 아직 건별 내역 이전 전 (lib/programExpense.ts의 withExpenses)
