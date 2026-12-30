@@ -6,6 +6,7 @@ import { thStyle, tdStyle } from '../ui/Table';
 
 // 예산 사용 팁: 지출 목(원가통계비목)을 고를 때 참고하는 안내 4쪽. 보여 주기만 한다 (항목과 연결하지 않음)
 // ‹ › 로 넘기고, 마지막 쪽에서 › 를 누르면 처음으로 돌아간다
+// 창 높이는 쪽마다 같게(fixed): 내용 길이로 창이 커졌다 작아지면 위쪽 ‹ › 자리가 움직여 누르기 힘들다
 const CODES: string[][] = [
   ['일반수용비', '사업 운영에 필요한 소모품, 인쇄비, 수수료, 임차료 등', '사업계획서 인쇄, 홍보물 제작, 사무용품, 명찰, 현수막, 소모품, 소프트웨어 사용료'],
   ['교육운영비', '학생 대상 교육·체험·프로그램 운영에 필요한 경비', '집단상담 프로그램 재료비, 문화체험비, 학생 식비·간식비, 체험활동 입장료, 차량임차료'],
@@ -120,7 +121,7 @@ const BudgetCodeGuide: React.FC = () => {
     <>
       <span data-tour="budget-tip"><ActionButton variant="secondary" onClick={() => setPage(0)}>예산 사용 팁</ActionButton></span>
       {page !== null && (
-        <Modal title={PAGES[page].title} onClose={() => setPage(null)} maxWidth={900} sizing="max" closeOnOverlayClick headerActions={
+        <Modal title={PAGES[page].title} onClose={() => setPage(null)} maxWidth={900} sizing="fixed" closeOnOverlayClick headerActions={
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-8)' }}>
             <button title="이전" onClick={() => go(-1)} style={navBtn}><ChevronLeft size={16} /></button>
             <span style={{ ...small, minWidth: 32, textAlign: 'center' }}>{page + 1} / {PAGES.length}</span>
