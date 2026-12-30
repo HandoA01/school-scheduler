@@ -36,6 +36,10 @@ export const setBase = (p: ProgramRecord, v: string) => withRounds(p, Number(v.r
 export const setRound = (p: ProgramRecord, round: number, value: number | null) =>
   withRounds(p, baseOf(p), [...changesOf(p).filter(c => c.round !== round), ...(value === null ? [] : [{ round, value }])]);
 
+/** 빈 회차 칸을 지우면 뒤 회차 번호를 하나씩 당긴다 */
+export const dropRound = (p: ProgramRecord, round: number) =>
+  hasChanges(p) ? withRounds(p, baseOf(p), changesOf(p).filter(c => c.round !== round).map(c => c.round > round ? { ...c, round: c.round - 1 } : c)) : p;
+
 /** 작년 같은 프로그램: 복사해 만든 원본, 없으면 작년의 같은 구분·같은 이름 */
 export const lastYearOf = (p: ProgramRecord, all: ProgramRecord[]) => {
   const prev = String(Number(p.year) - 1);

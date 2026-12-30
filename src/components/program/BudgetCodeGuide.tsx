@@ -23,6 +23,7 @@ const BudgetCodeGuide: React.FC = () => {
       <ActionButton variant="secondary" onClick={() => setOpen(true)}>목 분류 안내</ActionButton>
       {open && (
         <Modal title="교육복지사업에서 자주 사용하는 목(원가통계비목)" onClose={() => setOpen(false)} maxWidth={900} sizing="max" closeOnOverlayClick>
+          <div style={{ padding: '0 var(--sp-28) var(--sp-24)' }}>
           <div style={{ fontSize: 'var(--fs-10)', color: 'var(--text-muted)', marginBottom: 'var(--sp-10)' }}>교육복지우선지원사업에서 자주 생기는 지출을 기준으로 정리한 것이에요.</div>
           <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
             <colgroup><col style={{ width: '16%' }} /><col style={{ width: '34%' }} /><col /></colgroup>
@@ -38,6 +39,7 @@ const BudgetCodeGuide: React.FC = () => {
             </tbody>
           </table>
           <div style={{ fontSize: 'var(--fs-9)', color: 'var(--text-muted)', marginTop: 'var(--sp-10)' }}>경기도교육청 2026학년도 학교회계 예산편성 기본지침의 세출예산 성질별 과목 해설을 기준으로 정리했어요.</div>
+          </div>
         </Modal>
       )}
     </>

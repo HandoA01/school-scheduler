@@ -1,6 +1,6 @@
 // 점검: node scripts/run-check.mjs src/lib/budgetRounds.check.ts
 import assert from 'node:assert/strict';
-import { setBase, setRound, budgetAfter, deltaAt, baseOf, valueAt, lastRound, historyOf, lastYearOf, hasChanges } from './budgetRounds';
+import { setBase, setRound, budgetAfter, deltaAt, baseOf, valueAt, lastRound, historyOf, lastYearOf, hasChanges, dropRound } from './budgetRounds';
 import type { ProgramRecord } from '../constants/program';
 
 const prog = (id: string, budget: string) => ({ id, categoryId: 'cat-program', name: id, year: '2026', budget } as unknown as ProgramRecord);
@@ -45,6 +45,12 @@ const back = setRound(setRound(p, 1, null), 2, null);
 assert.equal(hasChanges(back), false);
 assert.equal(back.budget, '120000');
 assert.equal(back.baseBudget, undefined);
+
+// 빈 2차를 지우면 3차가 2차로
+const gap = setRound(setRound(p, 1, 150000), 3, 90000);
+assert.deepEqual(dropRound(gap, 2).budgetChanges, [{ round: 1, value: 150000 }, { round: 2, value: 90000 }]);
+assert.equal(dropRound(gap, 2).budget, '90000');
+assert.equal(dropRound(p0, 1), p0);
 
 // 작년 프로그램: 복사 원본 우선, 없으면 작년 같은 구분·이름(띄어쓰기 무시)
 const last = { ...p, id: 'old', year: '2025', name: '독서교실' } as ProgramRecord;

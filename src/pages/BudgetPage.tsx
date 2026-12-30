@@ -16,7 +16,7 @@ import { withExpenses, monthlyFromExpenses, spentOf, itemTotals, usesExpenseRows
 import { Pill, Bar, GroupTiles, card } from './bright/common';
 import { ItemPicker, MonthPicker, MonthTotalInput } from './programDetail/BudgetTab';
 import BudgetCodeGuide from '../components/program/BudgetCodeGuide';
-import { baseOf, budgetAfter, deltaAt, hasChanges, historyOf, lastRound, lastYearOf, setBase, setRound, valueAt } from '../lib/budgetRounds';
+import { baseOf, budgetAfter, deltaAt, hasChanges, historyOf, lastRound, lastYearOf, setBase, setRound, valueAt, dropRound } from '../lib/budgetRounds';
 
 // 예산관리: 모든 프로그램의 예산·지출을 한 화면에서 보고 고친다. 지출 추가는 펼친 프로그램 줄 아래 추가 줄에서(어느 프로그램인지 분명하게) 또는 프로그램 상세에서.
 // 고친 것은 0.6초 뒤 자동 저장한다. 프로그램 줄을 누르면 바로 아래에 그 프로그램의 지출 줄이 펼쳐지고,
@@ -267,7 +267,14 @@ const BudgetPage: React.FC = () => {
         </colgroup>
         <thead><tr>
           <th style={th()}>구분</th><th style={th()}>프로그램</th><th style={th()}>본예산</th>
-          {roundList.map(r => <th key={r} style={th({ color: offRounds.includes(r) ? 'var(--danger)' : undefined })}>{r}차 추경</th>)}
+          {roundList.map(r => <th key={r} style={th({ color: offRounds.includes(r) ? 'var(--danger)' : undefined })}>
+            {r}차 추경
+            {/* 아무것도 안 적은 회차는 지울 수 있다 (1차 하나만 남았으면 그대로) */}
+            {rounds > 1 && yearProgs.every(p => valueAt(p, r) === undefined) && (
+              <button onClick={() => { setPrograms(prev => prev.map(p => p.year === year ? dropRound(p, r) : p)); setAddedRound(rounds - 1); }}
+                title={`${r}차 추경 칸 지우기`} style={{ ...linkBtn, marginLeft: 'var(--sp-4)', color: 'var(--text-muted)' }}>×</button>
+            )}
+          </th>)}
           <th style={th({ padding: 0 })}><button onClick={() => setAddedRound(rounds + 1)} title={`${rounds + 1}차 추경 칸 만들기`} style={{ ...linkBtn, fontSize: 'var(--fs-14)', color: 'var(--primary)', width: '100%', padding: 'var(--sp-6) 0' }}>+</button></th>
         </tr></thead>
         <tbody>
@@ -444,15 +451,15 @@ const BudgetPage: React.FC = () => {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-16)' }}>
         {/* 왼쪽: 프로그램별 집행(집행·월별·추경을 바꿔 봄) + 오른쪽 항목별 도넛. 프로그램이 많아도 목록이 한 번만 나오게 */}
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 7fr) minmax(300px, 3fr)', gap: 'var(--sp-16)', alignItems: 'start' }}>
-          <SectionCard title="프로그램별 집행" action={
+          <SectionCard title="프로그램별 집행" titleAction={
+            <ActionButton variant="secondary" onClick={() => setTableView(tableView === 'month' ? 'exec' : 'month')}>{tableView === 'month' ? '집행' : '월별'}</ActionButton>
+          } action={
             <span style={{ display: 'inline-flex', gap: 'var(--sp-4)' }}>
               {tableView === 'month' && ([['heat', '표'], ['bar', '그래프']] as const).map(([v, l]) => (
                 <ActionButton key={v} variant={monthView === v ? 'primary' : 'secondary'} onClick={() => setMonthView(v)}>{l}</ActionButton>
               ))}
               {tableView === 'month' && <span style={{ width: 'var(--sp-8)' }} />}
-              {([['exec', '집행'], ['month', '월별'], ['round', '추경']] as const).filter(([v]) => v !== tableView).map(([v, l]) => (
-                <ActionButton key={v} variant="secondary" onClick={() => setTableView(v)}>{l}</ActionButton>
-              ))}
+              <ActionButton variant="secondary" onClick={() => setTableView(tableView === 'round' ? 'exec' : 'round')}>{tableView === 'round' ? '집행' : '추경'}</ActionButton>
             </span>
           }>
             {tableView === 'round' ? roundTable() : tableView === 'month' ? monthContent() : <>
