@@ -92,4 +92,51 @@ export function Select<T extends string | number>({ value, options, onChange, st
   );
 }
 
+// 여러 개 고르는 드롭다운: 닫힌 칸은 Select와 같은 모양, 펼친 목록은 체크 표시로 켜고 끄며 고르는 동안 닫히지 않는다.
+// 아무것도 안 고르면 allLabel(전체)로 본다
+export function MultiSelect<T extends string | number>({ values, options, onChange, allLabel, style, variant = 'box' }: {
+  values: T[]; options: SelectOption<T>[]; onChange: (values: T[]) => void; allLabel: string; style?: React.CSSProperties; variant?: 'box' | 'sm' | 'pill';
+}) {
+  const [pos, setPos] = useState<{ left: number; top: number; width: number } | null>(null);
+  const btn = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!pos) return;
+    const close = (e: Event) => { if (!list.current?.contains(e.target as Node) && !btn.current?.contains(e.target as Node)) setPos(null); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setPos(null); };
+    document.addEventListener('mousedown', close);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', esc); };
+  }, [pos]);
+  const picked = options.filter(o => values.includes(o.value));
+  const label = picked.length === 0 || picked.length === options.length ? allLabel : picked.map(o => o.label).join(', ');
+  const toggle = (v: T) => onChange(values.includes(v) ? values.filter(x => x !== v) : [...values, v]);
+  const row = (on: boolean, text: string, onClick: () => void) => (
+    <button key={text} type="button" role="option" aria-selected={on} onClick={onClick}
+      onMouseEnter={e => { e.currentTarget.style.background = 'var(--gray-100)'; }} onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
+      style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-8)', width: '100%', textAlign: 'left', padding: 'var(--sp-10) var(--sp-12)', borderRadius: 'var(--r-6)', fontSize: 'var(--fs-10)', fontFamily: 'inherit', cursor: 'pointer', background: 'transparent', color: 'var(--text)', fontWeight: on ? 600 : 400 }}>
+      <input type="checkbox" readOnly checked={on} tabIndex={-1} style={{ accentColor: 'var(--primary)', pointerEvents: 'none', margin: 0 }} />{text}
+    </button>
+  );
+  return (
+    <>
+      <button ref={btn} type="button" aria-haspopup="listbox" aria-expanded={!!pos} title={label}
+        onClick={() => { if (pos) { setPos(null); return; } const r = btn.current!.getBoundingClientRect(); setPos({ left: r.left, top: r.bottom + 4, width: Math.max(r.width, 150) }); }}
+        style={{ ...VARIANTS[variant], ...style, display: 'inline-flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--sp-6)', textAlign: 'left', cursor: 'pointer' }}>
+        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{label}</span>
+        <ChevronDown size={14} style={{ flexShrink: 0, color: 'var(--text-muted)' }} />
+      </button>
+      {pos && (
+        <div ref={list} role="listbox" aria-multiselectable style={{
+          position: 'fixed', zIndex: 3000, left: pos.left, top: pos.top, width: pos.width, maxHeight: MAX_LIST, overflowY: 'auto',
+          padding: 'var(--sp-4)', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-8)', boxShadow: '0 8px 24px rgba(0,0,0,0.15)',
+        }}>
+          {row(values.length === 0, allLabel, () => onChange([]))}
+          {options.map(o => row(values.includes(o.value), o.label, () => toggle(o.value)))}
+        </div>
+      )}
+    </>
+  );
+}
+
 export default Select;

@@ -82,7 +82,8 @@ const ProgramManagePage: React.FC<Props> = ({ initialView = 'overview', initialS
   }, []);
 
   // 기존 프로그램을 복제한다. 다음 년도용으로 다시 쓰기 위한 것이라
-  // 이름·구분·운영회기·메모·예산만 가져오고 나머지(운영기간·집행·출석·결과 등)는 비운다.
+  // 이름·구분·운영회기·메모만 가져오고 나머지(운영기간·예산·집행·출석·결과 등)는 비운다.
+  // 예산은 해마다 추경으로 바뀌어 직접 적게 하고, 원본(copiedFrom)을 남겨 작년 예산 기록을 보여 준다.
   const handleCopyProgram = async (sourceIds: string[], year: string) => {
     const uid = auth.currentUser?.uid;
     if (!uid || sourceIds.length === 0) return;
@@ -97,7 +98,7 @@ const ProgramManagePage: React.FC<Props> = ({ initialView = 'overview', initialS
     const copies: ProgramRecord[] = srcs.map((src, i) => ({
       ...EMPTY_FORM(), id: `prog-${Date.now()}-${i}`, categoryId: src.categoryId, userId: uid,
       name: src.name, division: src.division,
-      operationSessions: src.operationSessions, memo: src.memo, budget: src.budget, year: yr,
+      operationSessions: src.operationSessions, memo: src.memo, year: yr, copiedFrom: src.id,
     }));
     const all = await readData<ProgramRecord>('programs.json');
     await writeData('programs.json', [...all, ...copies]);

@@ -20,8 +20,9 @@ import type { FullStudent } from './studentDetail/common';
 import ConfirmDialog, { discardProps } from '../components/ui/ConfirmDialog';
 import FocusStudentBright from './bright/FocusStudentBright';
 import NetworkCouncilView from './programDetail/NetworkCouncilView';
-import { withExpenses, monthlyFromExpenses, UNCATEGORIZED_LABEL } from '../lib/programExpense';
+import { withExpenses, monthlyFromExpenses, spentOf, UNCATEGORIZED_LABEL } from '../lib/programExpense';
 import { useBudgetItems } from '../hooks/useBudgetItems';
+import { baseOf, hasChanges, lastRound, lastYearOf } from '../lib/budgetRounds';
 import type { ExpenseRow } from '../constants/program';
 
 // 화면에 띄울 모양: 빈 칸 채우기 + 예전 월 합계를 건별 내역으로 (isDirty 비교도 같은 걸 거친다)
@@ -428,6 +429,13 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
   const budgetNum = parseFloat(draft?.budget || '0') || 0;
   const execRate  = budgetNum > 0 ? Math.round((totalExp / budgetNum) * 100) : 0;
   const balance   = budgetNum - totalExp;
+  // 예산 칸 아래: 추경이 있으면 본예산·증감, 작년 같은 프로그램이 있으면 작년 예산 기록 (다음 해 예산 잡을 때 보라고)
+  const won = (n: number) => n.toLocaleString();
+  const lastYear = draft ? lastYearOf(draft, programs) : undefined;
+  const budgetNotes = draft ? [
+    hasChanges(draft) ? `본예산 ${won(baseOf(draft))} · ${lastRound([draft])}차 추경까지 ${budgetNum - baseOf(draft) >= 0 ? '+' : ''}${won(budgetNum - baseOf(draft))}` : '',
+    lastYear ? `작년: 본예산 ${won(baseOf(lastYear))} → 최종 ${won(parseFloat(lastYear.budget || '') || 0)} · 사용 ${won(spentOf(lastYear))}` : '',
+  ].filter(Boolean) : [];
   const curMonth  = (new Date().getMonth() + 1).toString();
   // 맞춤형 통합사례관리(계정마다 자동으로 생기는 사례관리 항목)는 프로그램 양식 대신 집중지원 학생 화면을 띄운다
   const isCaseHub = !!draft && draft.categoryId === 'cat-case'
@@ -489,7 +497,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
             <div style={{ flex: 1, minWidth: 460, display: 'flex', flexDirection: 'column', gap: 20 }}>
               <div style={{ flex: 'none' }}><BasicInfoBudgetCard
                 draft={draft} set={set} handleDivisionChange={handleDivisionChange}
-                welfareCnt={welfareCnt} regularCnt={regularCnt} budgetNum={budgetNum} execRate={execRate} totalExp={totalExp} balance={balance}
+                welfareCnt={welfareCnt} regularCnt={regularCnt} budgetNum={budgetNum} execRate={execRate} totalExp={totalExp} balance={balance} budgetLocked={hasChanges(draft)} budgetNotes={budgetNotes}
                 network
               >
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, marginTop: 4 }}>
@@ -539,7 +547,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
             <div style={{ flex: 1, minWidth: 460, display: 'flex', flexDirection: 'column', gap: 20 }}>
               <BasicInfoBudgetCard
                 draft={draft} set={set} handleDivisionChange={handleDivisionChange}
-                welfareCnt={welfareCnt} regularCnt={regularCnt} budgetNum={budgetNum} execRate={execRate} totalExp={totalExp} balance={balance}
+                welfareCnt={welfareCnt} regularCnt={regularCnt} budgetNum={budgetNum} execRate={execRate} totalExp={totalExp} balance={balance} budgetLocked={hasChanges(draft)} budgetNotes={budgetNotes}
               />
 
               {/* 계획서 / 결과보고서 (흰 배경 없이) */}
