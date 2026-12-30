@@ -168,34 +168,36 @@ const BudgetPage: React.FC = () => {
   // 머리줄만 회색, 지출 줄은 흰 바탕 (둘 다 회색이면 머리와 내용이 구분이 안 된다)
   // 펼친 지출 줄은 옅은 회청색 바탕(아래 흰 프로그램 줄과 구분), 머리줄은 흰 바탕에 작은 흐린 글씨(지출 줄과 구분)
   const sub = (extra?: React.CSSProperties) => td({ background: 'var(--surface-th)', fontSize: 'var(--fs-10)', color: 'var(--text-muted)', ...extra });
-  const expenseSubRows = (p: ProgramRecord) => {
+  // spans: 지출 줄 5칸(내용·항목·금액·월·×)이 바깥 표에서 몇 칸씩 차지하는지 (월별 표는 칸이 많다)
+  const expenseSubRows = (p: ProgramRecord, spans = [1, 1, 1, 1, 1]) => {
+    const all = spans.reduce((x, y) => x + y, 0);
     const rows = sortedRows(p);
     const head = (
       <tr key="head">
-        {['└ 내용', '항목', '금액(원)', '월', ''].map((h, i) => <td key={i} style={sub({ background: 'var(--surface)', fontSize: 'var(--fs-9)', fontWeight: 600, textAlign: i === 0 ? 'left' : 'center', padding: 'var(--sp-4) var(--sp-6)' })}>{h}</td>)}
+        {['└ 내용', '항목', '금액(원)', '월', ''].map((h, i) => <td key={i} colSpan={spans[i]} style={sub({ background: 'var(--surface)', fontSize: 'var(--fs-9)', fontWeight: 600, textAlign: i === 0 ? 'left' : 'center', padding: 'var(--sp-4) var(--sp-6)' })}>{h}</td>)}
       </tr>
     );
-    if (!usesExpenseRows(p)) return [head, <tr key="none"><td colSpan={5} style={sub()}>네트워크는 월별로만 적어서 건별 내역이 없어요.</td></tr>];
+    if (!usesExpenseRows(p)) return [head, <tr key="none"><td colSpan={all} style={sub()}>네트워크는 월별로만 적어서 건별 내역이 없어요.</td></tr>];
     const onEnter = (e: React.KeyboardEvent) => { if (e.key === 'Enter') addRow(p.id); };
     const add = (extra?: React.CSSProperties) => sub({ background: 'var(--primary-tint)', padding: 0, ...extra });
     // 맨 아래 추가 줄: 칸은 지출 줄과 같고, 금액을 적어야 [추가]가 눌린다. Enter로도 추가
     const addLine = (
       <tr key="add">
-        <td style={add()}><input value={newRow.memo} placeholder="+ 새 지출 내용" onChange={e => setNewRow(r => ({ ...r, memo: e.target.value }))} onKeyDown={onEnter} style={{ ...cellInput, fontSize: 'var(--fs-10)', paddingLeft: 'var(--sp-16)' }} /></td>
-        <td style={add()}><ItemPicker value={newRow.itemId} items={items.items} onChange={v => setNewRow(r => ({ ...r, itemId: v }))} addItem={items.add} /></td>
-        <td style={add()}><input value={newRow.amount ? won(newRow.amount) : ''} placeholder="금액" onChange={e => setNewRow(r => ({ ...r, amount: Number(e.target.value.replace(/[^0-9]/g, '')) || 0 }))} onKeyDown={onEnter} style={{ ...cellInput, ...num, fontSize: 'var(--fs-10)', padding: 'var(--sp-6)' }} /></td>
-        <td style={add()}><MonthPicker year={p.year} value={newRow.date} onChange={v => setNewRow(r => ({ ...r, date: v }))} style={{ fontSize: 'var(--fs-10)' }} /></td>
-        <td style={add({ padding: 'var(--sp-4)' })}><ActionButton variant="primary" onClick={() => addRow(p.id)} disabled={!newRow.amount || !newRow.date}>추가</ActionButton></td>
+        <td colSpan={spans[0]} style={add()}><input value={newRow.memo} placeholder="+ 새 지출 내용" onChange={e => setNewRow(r => ({ ...r, memo: e.target.value }))} onKeyDown={onEnter} style={{ ...cellInput, fontSize: 'var(--fs-10)', paddingLeft: 'var(--sp-16)' }} /></td>
+        <td colSpan={spans[1]} style={add()}><ItemPicker value={newRow.itemId} items={items.items} onChange={v => setNewRow(r => ({ ...r, itemId: v }))} addItem={items.add} /></td>
+        <td colSpan={spans[2]} style={add()}><input value={newRow.amount ? won(newRow.amount) : ''} placeholder="금액" onChange={e => setNewRow(r => ({ ...r, amount: Number(e.target.value.replace(/[^0-9]/g, '')) || 0 }))} onKeyDown={onEnter} style={{ ...cellInput, ...num, fontSize: 'var(--fs-10)', padding: 'var(--sp-6)' }} /></td>
+        <td colSpan={spans[3]} style={add()}><MonthPicker year={p.year} value={newRow.date} onChange={v => setNewRow(r => ({ ...r, date: v }))} style={{ fontSize: 'var(--fs-10)' }} /></td>
+        <td colSpan={spans[4]} style={add({ padding: 'var(--sp-4)' })}><ActionButton variant="primary" onClick={() => addRow(p.id)} disabled={!newRow.amount || !newRow.date}>추가</ActionButton></td>
       </tr>
     );
-    if (rows.length === 0) return [head, <tr key="none"><td colSpan={5} style={sub()}>적은 지출이 없어요. 아래 줄에 적고 [추가]를 눌러요.</td></tr>, addLine];
+    if (rows.length === 0) return [head, <tr key="none"><td colSpan={all} style={sub()}>적은 지출이 없어요. 아래 줄에 적고 [추가]를 눌러요.</td></tr>, addLine];
     return [head, ...rows.map(r => (
       <tr key={r.id}>
-        <td style={sub({ padding: 0 })}><input value={r.memo} placeholder="내용" onChange={e => setRow(p.id, r.id, { memo: e.target.value })} style={{ ...cellInput, fontSize: 'var(--fs-10)', paddingLeft: 'var(--sp-16)' }} /></td>
-        <td style={sub({ padding: 0 })}><ItemPicker value={r.itemId} items={items.items} onChange={v => setRow(p.id, r.id, { itemId: v })} addItem={items.add} /></td>
-        <td style={sub({ padding: 0 })}><input value={r.amount ? won(r.amount) : ''} placeholder="0" onChange={e => setRow(p.id, r.id, { amount: Number(e.target.value.replace(/[^0-9]/g, '')) || 0 })} style={{ ...cellInput, ...num, fontSize: 'var(--fs-10)', padding: 'var(--sp-6)' }} /></td>
-        <td style={sub({ padding: 0 })}><MonthPicker year={p.year} value={r.date} onChange={v => setRow(p.id, r.id, { date: v })} style={{ fontSize: 'var(--fs-10)' }} /></td>
-        <td style={sub()}><RemoveButton title="이 지출 지우기" onClick={() => removeRow(p.id, r.id)} style={{ margin: '0 auto' }} /></td>
+        <td colSpan={spans[0]} style={sub({ padding: 0 })}><input value={r.memo} placeholder="내용" onChange={e => setRow(p.id, r.id, { memo: e.target.value })} style={{ ...cellInput, fontSize: 'var(--fs-10)', paddingLeft: 'var(--sp-16)' }} /></td>
+        <td colSpan={spans[1]} style={sub({ padding: 0 })}><ItemPicker value={r.itemId} items={items.items} onChange={v => setRow(p.id, r.id, { itemId: v })} addItem={items.add} /></td>
+        <td colSpan={spans[2]} style={sub({ padding: 0 })}><input value={r.amount ? won(r.amount) : ''} placeholder="0" onChange={e => setRow(p.id, r.id, { amount: Number(e.target.value.replace(/[^0-9]/g, '')) || 0 })} style={{ ...cellInput, ...num, fontSize: 'var(--fs-10)', padding: 'var(--sp-6)' }} /></td>
+        <td colSpan={spans[3]} style={sub({ padding: 0 })}><MonthPicker year={p.year} value={r.date} onChange={v => setRow(p.id, r.id, { date: v })} style={{ fontSize: 'var(--fs-10)' }} /></td>
+        <td colSpan={spans[4]} style={sub()}><RemoveButton title="이 지출 지우기" onClick={() => removeRow(p.id, r.id)} style={{ margin: '0 auto' }} /></td>
       </tr>
     )), addLine];
   };
@@ -344,22 +346,27 @@ const BudgetPage: React.FC = () => {
               </tr></thead>
               <tbody>
                 {shown.length === 0 ? empty(15, '프로그램이 없습니다') : shown.map((p, i) => {
-                  const span = spanAt(shown, i);
+                  const on = p.id === pickedId, bg = on ? 'var(--primary-tint)' : undefined;
+                  const span = spanAt(shown, i) && shown.slice(i, i + spanAt(shown, i)).reduce((n, q) => n + 1 + (q.id === pickedId ? subCount(q) : 0), 0);
                   return (
-                    <tr key={p.id}>
-                      {span > 0 && <td rowSpan={span} style={td({ background: 'var(--surface)' })}><CatPill id={p.categoryId} /></td>}
-                      <td style={td({ textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis', fontWeight: 600 })} title={p.name}>{p.name}</td>
+                    <React.Fragment key={p.id}>
+                    {/* 집행 표처럼 프로그램 이름을 누르면 바로 아래에 지출 목록이 펼쳐진다 */}
+                    <tr onClick={() => { setPickedId(on ? null : p.id); setNewRow(blankRow()); }} style={{ cursor: 'pointer' }}>
+                      {span > 0 && <td rowSpan={span} style={td({ background: 'var(--surface)' })} onClick={e => e.stopPropagation()}><CatPill id={p.categoryId} /></td>}
+                      <td style={td({ textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis', fontWeight: 600, background: bg })} title={p.name}>{p.name}</td>
                       {MONTHS.map(m => {
                         const v = parseFloat(p.monthlyExpenses?.[m] || '') || 0;
                         return (
-                          <td key={m} style={td({ padding: 0, background: monthView === 'heat' && v ? heat(p.categoryId, v) : undefined })}>
+                          <td key={m} onClick={e => e.stopPropagation()} style={td({ padding: 0, background: monthView === 'heat' && v ? heat(p.categoryId, v) : bg })}>
                             <MonthTotalInput value={v} onCommit={n => setMonth(p.id, m, n)}
                               style={{ ...cellInput, ...num, padding: 'var(--sp-8) var(--sp-2)', fontSize: 'var(--fs-10)', color: v ? undefined : 'var(--text-light)' }} />
                           </td>
                         );
                       })}
-                      <td style={td({ ...num, ...bold, fontSize: 'var(--fs-10)' })}>{won(spentOf(p))}</td>
+                      <td style={td({ ...num, ...bold, fontSize: 'var(--fs-10)', background: bg })}>{won(spentOf(p))}</td>
                     </tr>
+                    {on && expenseSubRows(p, [1, 4, 4, 3, 2])}
+                    </React.Fragment>
                   );
                 })}
                 {shown.length > 0 && (
@@ -373,6 +380,7 @@ const BudgetPage: React.FC = () => {
             </table>
           </div>
           )}
+          {monthView === 'heat' && <div style={note}>달 칸에 그 달 합계를 바로 적어도 돼요(늘어난 만큼은 미분류 지출). 프로그램 이름을 누르면 바로 아래에 지출 목록이 펼쳐져요.</div>}
     </>
   );
 
