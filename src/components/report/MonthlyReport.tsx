@@ -471,7 +471,7 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
                 {/* 참여학생수: 실인원(한 번이라도 나온 학생) / 연인원(회기마다 나온 학생 수 합), 괄호는 그중 우선지원학생 */}
                 <thead><tr>
                   {['프로그램명', '활동내용'].map(h => <th key={h} rowSpan={2} style={head(orange)}>{h}</th>)}
-                  <th colSpan={2} style={head(orange)}>참여학생수 <span style={{ fontWeight: 400, fontSize: '0.82em' }}>(우선지원)</span></th>
+                  <th colSpan={2} style={head(orange)}>참여학생수 <span style={{ fontSize: '0.82em' }}>(우선지원)</span></th>
                   {['운영횟수', '월집행액\n(사용률)'].map(h => <th key={h} rowSpan={2} style={head(orange)}>{h}</th>)}
                 </tr><tr>
                   {['실인원', '연인원'].map(h => <th key={h} style={{ ...head(orange), fontSize: '0.9em', padding: '3px 0' }}>{h}</th>)}
