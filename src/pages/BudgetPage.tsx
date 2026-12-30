@@ -437,7 +437,7 @@ const BudgetPage: React.FC = () => {
 
   return (
     <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%', boxSizing: 'border-box' }}>
-      <PageTitle title="예산관리" breadcrumb={['사업관리', '예산관리']} actions={<>
+      <PageTitle title="예산관리" breadcrumb={['사업관리', '예산관리']} titleAction={<BudgetCodeGuide />} actions={<>
         <Select variant="sm" value={year} options={years.map(y => ({ value: y, label: `${y}학년도` }))} onChange={v => { setYear(v); setPickedId(null); setAddedRound(0); }} style={{ width: 110 }} />
         <MultiSelect variant="sm" values={catIds} allLabel="전체 구분" options={CATEGORIES.map(c => ({ value: c.id, label: c.label }))} onChange={v => { setCatIds(v); setPickedId(null); }} style={{ width: 140 }} />
         <ActionButton variant="primary" onClick={exportExcel} disabled={shown.length === 0}>엑셀저장</ActionButton>
@@ -459,18 +459,19 @@ const BudgetPage: React.FC = () => {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-16)' }}>
         {/* 왼쪽: 프로그램별 집행(집행·월별·추경을 바꿔 봄) + 오른쪽 항목별 도넛. 프로그램이 많아도 목록이 한 번만 나오게 */}
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 7fr) minmax(300px, 3fr)', gap: 'var(--sp-16)', alignItems: 'start' }}>
-          <SectionCard title="프로그램별 집행" titleAction={
-            <span style={{ display: 'inline-flex', gap: 'var(--sp-4)' }}>
-              <ActionButton variant="secondary" onClick={() => setTableView(tableView === 'month' ? 'exec' : 'month')}>{tableView === 'month' ? '집행' : '월별'}</ActionButton>
-              <ActionButton variant="secondary" onClick={() => setTableView(tableView === 'round' ? 'exec' : 'round')}>{tableView === 'round' ? '집행' : '추경'}</ActionButton>
-            </span>
-          } action={tableView === 'month' && (
+          {/* 제목 옆: 월별일 때 [표][그래프], 오른쪽: [월별⇄집행][추경⇄집행] */}
+          <SectionCard title="프로그램별 집행" titleAction={tableView === 'month' && (
             <span style={{ display: 'inline-flex', gap: 'var(--sp-4)' }}>
               {([['heat', '표'], ['bar', '그래프']] as const).map(([v, l]) => (
                 <ActionButton key={v} variant={monthView === v ? 'primary' : 'secondary'} onClick={() => setMonthView(v)}>{l}</ActionButton>
               ))}
             </span>
-          )}>
+          )} action={
+            <span style={{ display: 'inline-flex', gap: 'var(--sp-4)' }}>
+              <ActionButton variant="secondary" onClick={() => setTableView(tableView === 'month' ? 'exec' : 'month')}>{tableView === 'month' ? '집행' : '월별'}</ActionButton>
+              <ActionButton variant="secondary" onClick={() => setTableView(tableView === 'round' ? 'exec' : 'round')}>{tableView === 'round' ? '집행' : '추경'}</ActionButton>
+            </span>
+          }>
             {tableView === 'round' ? roundTable() : tableView === 'month' ? monthContent() : <>
             {/* 칸 너비는 비율로: 프로그램 이름 칸만 넓어 가운데가 비지 않게 */}
             <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
@@ -523,7 +524,6 @@ const BudgetPage: React.FC = () => {
           </SectionCard>
           <SectionCard title="항목별 합계" action={
             <span style={{ display: 'inline-flex', gap: 'var(--sp-4)' }}>
-              <BudgetCodeGuide />
               <ActionButton variant="secondary" onClick={() => { setManageItems(v => !v); setRenaming(null); }}>{manageItems ? '합계 보기' : '항목 관리'}</ActionButton>
             </span>
           }>
