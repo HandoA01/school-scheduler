@@ -4,7 +4,7 @@ import { printSections } from '../lib/print';
 import { exportProgramExcel } from '../lib/programExcel';
 import { auth } from '../firebase';
 import type { Student } from '../types';
-import { CATEGORIES, EMPTY_FORM, EMPTY_COUNCIL, isWelfare, CASE_SEED_KEY, CASE_SEED_NAME } from '../constants/program';
+import { CATEGORIES, EMPTY_FORM, EMPTY_COUNCIL, isWelfare, unitChange, CASE_SEED_KEY, CASE_SEED_NAME } from '../constants/program';
 import type { ProgramRecord, ProgramFile, AdultParticipant, CouncilRecord, UnitActivity, ParticipantView } from '../constants/program';
 import AttendanceModal from '../components/program/AttendanceModal';
 import CouncilModal from '../components/program/CouncilModal';
@@ -151,11 +151,8 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
   // 단위사업 추가: 목록에 넣고, 출석부의 첫 빈 회차에 날짜(MM/DD)를 넣는다. 회차가 다 찼으면 안내만 한다
   const handleAddUnit = (item: UnitActivity): string | void => {
     if (!draft) return;
-    const max = Math.max(1, parseInt(draft.operationSessions || '') || 12); // AttendanceModal과 같은 회차 수
-    const dates = [...(draft.sessionDates ?? []), ...Array(max).fill('')].slice(0, max);
-    const slot = dates.findIndex(d => !d);
-    if (slot !== -1) dates[slot] = `${item.date.slice(5, 7)}/${item.date.slice(8, 10)}`;
-    setDraft(prev => prev ? { ...prev, unitActivities: [...(prev.unitActivities ?? []), item], ...(slot !== -1 ? { sessionDates: dates } : {}) } : prev);
+    const { change, slot, max } = unitChange(draft, item);
+    setDraft(prev => prev ? { ...prev, ...change } : prev);
     return slot === -1 ? `출석부 ${max}회차가 다 차서 출석부에는 날짜를 넣지 못했어요. 운영회기를 늘리면 넣을 수 있어요.` : `출석부 ${slot + 1}회차에 날짜를 넣었어요. 저장을 눌러야 반영돼요.`;
   };
   const handleRemoveUnit = (id: string) =>

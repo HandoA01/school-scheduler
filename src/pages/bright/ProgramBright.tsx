@@ -9,6 +9,7 @@ import { CopyThisButton } from '../ProgramDetail';
 import { printSections } from '../../lib/print';
 import { exportProgramExcel } from '../../lib/programExcel';
 import { useBudgetItems } from '../../hooks/useBudgetItems';
+import { PanelShell, BudgetPanel, UnitPanel, CouncilPanel, PeoplePanel, newCouncil, type PanelKind } from './ProgramPanels';
 import type { ProgramSubTab } from '../programDetail/BudgetCouncilCard';
 import PageTitle from '../../components/ui/PageTitle';
 import ActionButton from '../../components/ui/ActionButton';
@@ -23,7 +24,7 @@ import {
 } from './common';
 
 // 컬러 디자인 사업 총괄표 (#511): 왼쪽 프로그램 목록 + 오른쪽 고른 프로그램 요약(기간·강사·참여·예산·회기별 출석).
-// 상세 기능을 이 화면으로 옮기는 중(#746): 파일·프로그램 추가는 여기서 바로 저장, 아직 안 옮긴 입력·수정은 '상세 보기'(ProgramDetail). 총괄표·복사(ProgramOverview)는 컬러 화면에 두지 않는다.
+// 상세 기능을 이 화면으로 옮기는 중(#746): 파일·프로그램 추가, 그리고 상자(예산·단위사업·협의회·공동추진)·[참여자 명단]을 누르면 왼쪽 칸에 뜨는 입력(ProgramPanels)은 바로 저장. 아직 안 옮긴 정보 수정은 '상세 보기'(ProgramDetail). 총괄표·복사(ProgramOverview)는 컬러 화면에 두지 않는다.
 
 const PAGE_SIZE = 15;
 const SESSION_PAGE = 20; // 회기별 출석은 20회씩 ‹ › 로 넘긴다 (가끔 100회 넘게 하는 프로그램이 있다)
@@ -57,15 +58,18 @@ const execRate = (p: ProgramRecord) => { const b = num(p.budget); return b > 0 ?
 
 
 
-// 오른쪽 요약 상자 하나: 제목·건수·자세히(상세의 그 탭으로) + 내용 두어 줄. 고치기·추가는 상세에서만 한다
-const Summary: React.FC<{ title: string; icon: React.ReactNode; cat: Cat; count?: number; onMore: () => void; children: React.ReactNode }> = ({ title, icon, cat, count, onMore, children }) => (
-  // 상자는 분류 색 파스텔 바탕, 건수 알약은 흰 바탕으로 띄운다
+// 오른쪽 요약 상자 하나: 제목·건수 + 내용 두어 줄. 상자를 누르면 왼쪽 칸에 그 입력 화면이 열리고, 다시 누르면 닫힌다
+const Summary: React.FC<{ title: string; icon: React.ReactNode; cat: Cat; count?: number; open: boolean; onToggle: () => void; children: React.ReactNode }> = ({ title, icon, cat, count, open, onToggle, children }) => (
+  // 상자는 분류 색 파스텔 바탕, 건수 알약은 흰 바탕으로 띄운다. 열린 상자는 분류 색 테두리
+  <div className="press-pop" data-on={open || undefined} role="button" tabIndex={0} aria-pressed={open} data-summary={title} onClick={onToggle} onKeyDown={e => { if (e.key === 'Enter') onToggle(); }}
+    style={{ cursor: 'pointer', borderRadius: 'var(--r-12)', outline: open ? `2px solid var(--cat-${cat}-chart)` : 'none', outlineOffset: -1 }}>
   <Section title={title} icon={icon} tint={{ cat }} extra={<>
     {count !== undefined && <span style={{ padding: '1px 8px', borderRadius: 'var(--r-20)', fontSize: 10, fontWeight: 700, background: 'var(--surface)', color: `var(--cat-${cat}-fg)` }}>{count}건</span>}
-    <button type="button" onClick={onMore} style={{ border: 'none', background: 'none', cursor: 'pointer', fontSize: 11, color: 'var(--text-muted)', fontFamily: 'inherit', padding: 0 }}>
-      자세히<ArrowRight size={11} style={{ marginLeft: 2, verticalAlign: -2 }} />
-    </button>
+    <span style={{ fontSize: 11, color: open ? `var(--cat-${cat}-fg)` : 'var(--text-muted)', fontWeight: open ? 700 : 400 }}>
+      {open ? '닫기' : '열기'}<ArrowRight size={11} style={{ marginLeft: 2, verticalAlign: -2, transform: open ? 'rotate(180deg)' : undefined }} />
+    </span>
   </>}>{children}</Section>
+  </div>
 );
 const navBtn: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 24, height: 24, border: '1px solid var(--border)', borderRadius: 'var(--r-6)', background: 'var(--surface)', cursor: 'pointer', color: 'var(--text)', padding: 0 };
 const lineS: React.CSSProperties = { fontSize: 12, color: 'var(--text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', lineHeight: 1.8 };
@@ -95,6 +99,10 @@ export default function ProgramBright() {
   const [sessPage, setSessPage] = useState(0);
   const [adding, setAdding] = useState<{ name: string; cat: string } | null>(null);
   const budgetItems = useBudgetItems();
+  const [panel, setPanel] = useState<PanelKind | null>(null);
+  const togglePanel = (k: PanelKind) => setPanel(cur => cur === k ? null : k);
+  const [unitAdding, setUnitAdding] = useState(false);
+  const [councilModal, setCouncilModal] = useState<{ record: CouncilRecord; isNew: boolean } | null>(null);
 
   // ponytail: 읽기만 한다. "맞춤형 통합사례관리" 기본 항목 넣기·예전 협의회 옮기기는 기존 화면(ProgramManagePage)이 열릴 때 한다
   const load = async () => {
@@ -171,8 +179,8 @@ export default function ProgramBright() {
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const rows = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const selected = filtered.find(p => p.id === selectedId) ?? filtered[0] ?? null;
-  useEffect(() => { setSessPage(0); }, [selected?.id]);
-  const cursorId = useListKeys(filtered.map(p => p.id), selected?.id, setSelectedId, { enabled: view === 'card', pageSize: PAGE_SIZE, onPage: setPage });
+  useEffect(() => { setSessPage(0); setPanel(null); }, [selected?.id]);
+  const cursorId = useListKeys(filtered.map(p => p.id), selected?.id, setSelectedId, { enabled: view === 'card' && !panel, pageSize: PAGE_SIZE, onPage: setPage });
 
   if (view !== 'card' && selected) return <ProgramManagePage key={`${view}-${selected.id}-${detailTab ?? ''}`} initialView="detail" initialSelectedId={selected.id} openAttendance={view === 'attendance'} initialSubTab={detailTab} onExitDetail={() => setView('card')} />;
   // 참여율: 재학생 중 고른 연도 프로그램에 한 번이라도 참여한 학생 비율 (기본 화면 참여율 표와 같은 셈, 연도만 따른다)
@@ -230,7 +238,15 @@ export default function ProgramBright() {
         </div>
 
         <ListDetail
-          list={<div data-tour="program-overview-list">
+          list={panel && selected ? <PanelShell kind={panel} name={selected.name || '(이름 없음)'} onClose={() => setPanel(null)}
+            action={panel === 'unit' ? <ActionButton variant="primary" onClick={() => setUnitAdding(true)}><Plus size={12} style={{ marginRight: 2, verticalAlign: -2 }} />추가</ActionButton>
+              : (panel === 'council' || panel === 'coop') ? <ActionButton variant="primary" onClick={() => setCouncilModal({ record: newCouncil(selected.id, panel === 'coop'), isNew: true })}><Plus size={12} style={{ marginRight: 2, verticalAlign: -2 }} />추가</ActionButton>
+              : undefined}>
+            {panel === 'budget' && <BudgetPanel key={selected.id} p={selected} programs={programs} items={budgetItems.items} addItem={budgetItems.add} onPatch={c => patchProgram(selected.id, c)} />}
+            {panel === 'unit' && <UnitPanel key={selected.id} p={selected} onPatch={c => patchProgram(selected.id, c)} adding={unitAdding} setAdding={setUnitAdding} />}
+            {(panel === 'council' || panel === 'coop') && <CouncilPanel key={selected.id + panel} p={selected} coop={panel === 'coop'} councils={progCouncils} students={students} onChanged={load} modal={councilModal} setModal={setCouncilModal} />}
+            {panel === 'people' && <PeoplePanel key={selected.id} p={selected} students={students} onPatch={c => patchProgram(selected.id, c)} onStudentCreated={st => setStudents(prev => prev.some(x => x.id === st.id) ? prev : [...prev, st as Student])} />}
+          </PanelShell> : <div data-tour="program-overview-list">
             <ListCount n={filtered.length} unit="개" />
             <Table>
               <thead><tr>{['구분', '프로그램', '운영기간', '참여', '출석률', '예산 집행', '상태'].map(h => <Th key={h}>{h}</Th>)}</tr></thead>
@@ -273,9 +289,9 @@ export default function ProgramBright() {
                 {selected.instructor && <span title={selected.instructorContact || undefined} style={{ alignSelf: 'center', fontSize: 'var(--fs-10)', color: 'var(--text-muted)', marginLeft: 'var(--sp-4)' }}>강사 <b style={{ color: 'var(--text)' }}>{selected.instructor}</b></span>}
               </>}
               action={<ActionButton variant="secondary" onClick={() => openDetail()}>상세 보기<ArrowRight size={12} style={{ marginLeft: 4, verticalAlign: -2 }} /></ActionButton>} />
-            {/* 예산·협의회·공동추진·단위사업 요약: 보기만 여기서, 자세히는 상세의 그 탭으로 */}
+            {/* 예산·협의회·공동추진·단위사업 요약: 누르면 왼쪽 칸에서 보고 적는다 */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>
-              <Summary title="예산" icon={<Wallet size={14} />} cat="resource" onMore={() => openDetail('budget')}>
+              <Summary title="예산" icon={<Wallet size={14} />} cat="resource" open={panel === 'budget'} onToggle={() => togglePanel('budget')}>
                 {num(selected.budget) ? <div style={{ ...whiteS, padding: '6px 8px' }}>
                   {/* 상자 폭만큼 긴 막대 + 오른쪽 % */}
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -287,18 +303,21 @@ export default function ProgramBright() {
                   <div style={lineS}>{spentOf(selected).toLocaleString()}원 집행 <span style={{ color: 'var(--text-muted)' }}>/ {num(selected.budget).toLocaleString()}원</span></div>
                 </div> : <div style={{ ...lineS, ...whiteS, color: 'var(--text-muted)' }}>예산이 없어요</div>}
               </Summary>
-              <Summary title="단위사업" icon={<Flag size={14} />} cat="program" count={selected.unitActivities?.length ?? 0} onMore={() => openDetail('unit')}>
+              <Summary title="단위사업" icon={<Flag size={14} />} cat="program" count={selected.unitActivities?.length ?? 0} open={panel === 'unit'} onToggle={() => togglePanel('unit')}>
                 <Recent items={(selected.unitActivities ?? []).map(u => ({ date: u.date, text: u.content }))} />
               </Summary>
-              <Summary title="협의회" icon={<Users size={14} />} cat="council" count={progCouncils.filter(c => c.minorCategory !== '공동추진').length} onMore={() => openDetail('council')}>
+              <Summary title="협의회" icon={<Users size={14} />} cat="council" count={progCouncils.filter(c => c.minorCategory !== '공동추진').length} open={panel === 'council'} onToggle={() => togglePanel('council')}>
                 <Recent items={progCouncils.filter(c => c.minorCategory !== '공동추진').map(c => ({ date: c.date, text: c.topic }))} />
               </Summary>
-              <Summary title="공동추진" icon={<Link2 size={14} />} cat="homevisit" count={progCouncils.filter(c => c.minorCategory === '공동추진').length} onMore={() => openDetail('coop')}>
+              <Summary title="공동추진" icon={<Link2 size={14} />} cat="homevisit" count={progCouncils.filter(c => c.minorCategory === '공동추진').length} open={panel === 'coop'} onToggle={() => togglePanel('coop')}>
                 <Recent items={progCouncils.filter(c => c.minorCategory === '공동추진').map(c => ({ date: c.date, text: c.topic }))} />
               </Summary>
             </div>
             <Section title="회기별 출석" icon={<CalendarCheck size={14} />} extra={
-              <ActionButton variant="secondary" onClick={() => { setDetailTab(undefined); setView('attendance'); }}><CalendarCheck size={12} style={{ marginRight: 4, verticalAlign: -2 }} />출석부</ActionButton>}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-6)' }}>
+                <ActionButton variant="secondary" onClick={() => { setDetailTab(undefined); setView('attendance'); }}><CalendarCheck size={12} style={{ marginRight: 4, verticalAlign: -2 }} />출석부</ActionButton>
+                <ActionButton variant={panel === 'people' ? 'primary' : 'secondary'} onClick={() => togglePanel('people')}><Users size={12} style={{ marginRight: 4, verticalAlign: -2 }} />참여자 명단</ActionButton>
+              </div>}>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--sp-12)' }}>
               {rs.length > 0 && (
               <div style={{ flex: 1, minWidth: 0 }}>

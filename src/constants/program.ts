@@ -231,4 +231,15 @@ export const copyProgramRecord = (src: ProgramRecord, userId: string, year: stri
   name: src.name, division: src.division, operationSessions: src.operationSessions, memo: src.memo, year, copiedFrom: src.id,
 });
 
+// 단위사업 추가: 목록에 넣고 출석부의 첫 빈 회차에 날짜(MM/DD)를 넣는다. slot -1이면 회차가 다 찬 것
+export const unitChange = (p: ProgramRecord, item: UnitActivity) => {
+  // AttendanceModal과 같은 회차 수. 이미 적힌 날짜가 더 많으면 그만큼 (잘려 나가지 않게)
+  const max = Math.max(1, parseInt(p.operationSessions || '') || 12, p.sessionDates?.length ?? 0);
+  const dates = [...(p.sessionDates ?? []), ...Array(max).fill('')].slice(0, max);
+  const slot = dates.findIndex(d => !d);
+  if (slot !== -1) dates[slot] = `${item.date.slice(5, 7)}/${item.date.slice(8, 10)}`;
+  const change: Partial<ProgramRecord> = { unitActivities: [...(p.unitActivities ?? []), item], ...(slot !== -1 ? { sessionDates: dates } : {}) };
+  return { change, slot, max };
+};
+
 export const isWelfare = (s: Student) => isLegallyQualified(s) || !!s.welfare_학교장;
