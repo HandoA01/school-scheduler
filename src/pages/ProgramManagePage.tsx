@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { readData, writeData } from '../lib/storage';
 import { auth } from '../firebase';
 import type { Student } from '../types';
-import { EMPTY_FORM, CASE_SEED_KEY, CASE_SEED_NAME, isSeedId } from '../constants/program';
+import { EMPTY_FORM, copyProgramRecord, CASE_SEED_KEY, CASE_SEED_NAME, isSeedId } from '../constants/program';
 import type { ProgramRecord, CouncilRecord } from '../constants/program';
 import ProgramOverview from './ProgramOverview';
 import ProgramDetail from './ProgramDetail';
@@ -95,11 +95,7 @@ const ProgramManagePage: React.FC<Props> = ({ initialView = 'overview', initialS
       const names = dups.map(d => `'${d.name}'`).join(', ');
       if (!window.confirm(`${yr}년에 이미 같은 이름의 프로그램이 있습니다: ${names}\n그래도 복사할까요?`)) return;
     }
-    const copies: ProgramRecord[] = srcs.map((src, i) => ({
-      ...EMPTY_FORM(), id: `prog-${Date.now()}-${i}`, categoryId: src.categoryId, userId: uid,
-      name: src.name, division: src.division,
-      operationSessions: src.operationSessions, memo: src.memo, year: yr, copiedFrom: src.id,
-    }));
+    const copies: ProgramRecord[] = srcs.map((src, i) => copyProgramRecord(src, uid, yr, i));
     const all = await readData<ProgramRecord>('programs.json');
     await writeData('programs.json', [...all, ...copies]);
     setPrograms([...programs, ...copies]);

@@ -225,4 +225,10 @@ export const isExpiredFromList = (operationPeriod: string): boolean => {
 };
 
 // 대상(법정/중위60 이하 + 학교장 추천) vs 일반(잠재적 등 비법정) — 학생자격 체크박스 기준
+// 다음 해에 다시 쓰려고 복사: 이름·구분·운영회기·메모만 가져오고 나머지는 비운다. 원본(copiedFrom)을 남겨 작년 예산을 보여 준다
+export const copyProgramRecord = (src: ProgramRecord, userId: string, year: string, i = 0): ProgramRecord => ({
+  ...EMPTY_FORM(), id: `prog-${Date.now()}-${i}`, categoryId: src.categoryId, userId,
+  name: src.name, division: src.division, operationSessions: src.operationSessions, memo: src.memo, year, copiedFrom: src.id,
+});
+
 export const isWelfare = (s: Student) => isLegallyQualified(s) || !!s.welfare_학교장;
