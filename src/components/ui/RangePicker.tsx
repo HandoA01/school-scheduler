@@ -136,7 +136,7 @@ const RangePicker: React.FC<{
             ? { background: 'var(--surface)', color: 'var(--text)', border: '1px solid var(--border)' }
             : { background: 'var(--primary)', color: 'var(--on-primary)', border: 'none' }),
         }}>
-        <span>날짜 선택: {btnLabel}</span>
+        <span>{btnLabel}</span>
         {open ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
       </button>
 
@@ -145,8 +145,8 @@ const RangePicker: React.FC<{
           {/* 안내 */}
           <div style={{ textAlign: 'center', fontSize: 'var(--fs-10)', fontWeight: 600, color: 'var(--primary)', marginBottom: 'var(--sp-12)' }}>
             {ymMode
-              ? (step === 'start' ? '🗓 학년도(연도)나 시작 달을 고르세요' : `🗓 ${tempStart!.y}년 ${tempStart!.m + 1}월부터 · 끝 달을 고르세요`)
-              : (step === 'start' ? '🗓 시작 날짜를 선택하세요' : '🗓 종료 날짜를 선택하세요')}
+              ? (step === 'start' ? '학년도(연도)나 시작 달을 고르세요' : `${tempStart!.y}년 ${tempStart!.m + 1}월부터 · 끝 달을 고르세요`)
+              : (step === 'start' ? '시작 날짜를 선택하세요' : '종료 날짜를 선택하세요')}
           </div>
 
           {/* 헤더 */}
