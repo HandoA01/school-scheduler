@@ -49,6 +49,7 @@ export interface ReportData {
 export const COUNCIL_MAJORS = ['교내', '교외', '공동'] as const;
 export interface CouncilCard { count: number; middles: [string, number][]; subs: string[]; topics: string[]; items: { day: string; name: string; topic: string }[] }
 export interface ProgramRun {
+  id: string;
   name: string; activity: string; sessions: number;  // 기간 안에 날짜가 입력된 회기 수
   students: number; welfare: number;                  // 실인원: 출석부에 있는 학생 전부 / 그중 우선지원
   visits: number; welfareVisits: number;              // 연인원: 기간 안 회기마다 출석한 학생 수의 합 / 그중 우선지원
@@ -278,6 +279,7 @@ function monthlyDetail(from: number, to: number, totalFrom: number, monthKeys: S
     const budget = parseFloat(p.budget || '') || 0;
     const spent = Object.values(p.monthlyExpenses ?? {}).reduce((s, v) => s + (parseFloat(v) || 0), 0);
     out.programs.push({
+      id: p.id,
       name: p.name,
       activity: uniq((p.instructorLog ?? []).filter(l => { const v = sessionYmd(l.date, schoolYear); return v !== null && v >= from && v <= to; }).map(l => l.content)).join(', '),
       sessions: ran.length,
