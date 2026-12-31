@@ -14,25 +14,39 @@ import type { DutyRecord, DutySetting, DutyCategory } from '../types';
 
 // ─── 상수 ─────────────────────────────────────────────────────────────────────
 
-// 연가 쿼터에서 차감되는 하위 유형들 (조퇴·외출·지각은 시간 단위, 반일연가는 0.5일, 연가는 1일)
-const ANNUAL_SUB_TYPES = ['조퇴', '외출', '지각', '반일연가', '연가'] as const;
+// 연차 쿼터에서 차감되는 하위 유형들 (지각·조퇴·외출은 시간 단위, 반일연차는 0.5일, 연차는 1일)
+const ANNUAL_SUB_TYPES = ['연차', '반일연차', '지각', '조퇴', '외출'] as const;
+// 병가 쿼터에서 차감되는 하위 유형들 (병지각·병조퇴·병외출은 시간 단위, 반일병가는 0.5일, 병가는 1일)
+const SICK_SUB_TYPES   = ['병가', '반일병가', '병지각', '병조퇴', '병외출'] as const;
 
-const HOUR_TYPES  = new Set(['조퇴', '외출', '지각']);
-const HALF_TYPES  = new Set(['반일연가', '반차(오전)', '반차(오후)']);
-// 연가·반일·시간형이 아닌 모든 유형(기본·커스텀 포함)은 일수 입력을 받는다.
-const needsDaysInput = (t: string) => !HOUR_TYPES.has(t) && !HALF_TYPES.has(t) && t !== '연가';
+const ANNUAL_HOUR = new Set<string>(['조퇴', '외출', '지각']);
+const SICK_HOUR   = new Set<string>(['병조퇴', '병외출', '병지각']);
+const HOUR_TYPES  = new Set<string>([...ANNUAL_HOUR, ...SICK_HOUR]);
+const ANNUAL_HALF = new Set<string>(['반일연차', '반차(오전)', '반차(오후)']);
+const SICK_HALF   = new Set<string>(['반일병가']);
+const HALF_TYPES  = new Set<string>([...ANNUAL_HALF, ...SICK_HALF]);
+// 연차·병가·반일·시간형이 아닌 모든 유형(커스텀 포함)은 일수 입력을 받는다.
+const needsDaysInput = (t: string) => !HOUR_TYPES.has(t) && !HALF_TYPES.has(t) && t !== '연차' && t !== '병가';
+
+const COUNSEL  = { bg: 'var(--cat-counsel-bg,   #EBF2FF)', fg: 'var(--cat-counsel-fg,   #2A6EF0)' };
+const RESOURCE = { bg: 'var(--cat-resource-bg,  #FEF3C7)', fg: 'var(--cat-resource-fg,  #D97706)' };
+const HOMEVIS  = { bg: 'var(--cat-homevisit-bg, #FEE2E2)', fg: 'var(--cat-homevisit-fg, #DC2626)' };
 
 // fallback: default 테마용 색 (bright 테마에서는 --cat-* 토큰이 덮어씀)
 // 조퇴·외출·지각은 연가 화면에 같이 나와서 서로 다른 색 (조퇴 주황, 외출 청록, 지각 보라)
 const TYPE_META: Record<string, { bg: string; fg: string }> = {
-  '연가':         { bg: 'var(--cat-counsel-bg,   #EBF2FF)', fg: 'var(--cat-counsel-fg,   #2A6EF0)' },
-  '반일연가':     { bg: 'var(--cat-counsel-bg,   #EBF2FF)', fg: 'var(--cat-counsel-fg,   #2A6EF0)' },
-  '반차(오전)':   { bg: 'var(--cat-counsel-bg,   #EBF2FF)', fg: 'var(--cat-counsel-fg,   #2A6EF0)' },
-  '반차(오후)':   { bg: 'var(--cat-counsel-bg,   #EBF2FF)', fg: 'var(--cat-counsel-fg,   #2A6EF0)' },
+  '연차':         COUNSEL,
+  '반일연차':     COUNSEL,
+  '반차(오전)':   COUNSEL,
+  '반차(오후)':   COUNSEL,
   '조퇴':        { bg: 'var(--cat-resource-bg,  #FEF3C7)', fg: 'var(--cat-resource-fg,  #D97706)' },
   '외출':        { bg: 'var(--cat-council-bg,   #E0F2FE)', fg: 'var(--cat-council-fg,   #0369A1)' },
   '지각':        { bg: 'var(--cat-caseconf-bg,  #F5F3FF)', fg: 'var(--cat-caseconf-fg,  #7C3AED)' },
-  '병가':        { bg: 'var(--cat-homevisit-bg, #FEE2E2)', fg: 'var(--cat-homevisit-fg, #DC2626)' },
+  '병가':        HOMEVIS,
+  '반일병가':    HOMEVIS,
+  '병지각':      HOMEVIS,
+  '병조퇴':      HOMEVIS,
+  '병외출':      HOMEVIS,
   '경조휴가':    { bg: 'var(--cat-caseconf-bg,  #F5F3FF)', fg: 'var(--cat-caseconf-fg,  #7C3AED)' },
   '공가':        { bg: 'var(--cat-program-bg,   #D1FAE5)', fg: 'var(--cat-program-fg,   #059669)' },
   '학습휴가':    { bg: 'var(--cat-program-bg,   #D1FAE5)', fg: 'var(--cat-program-fg,   #059669)' },
@@ -45,11 +59,11 @@ const metaFor = (t: string) => TYPE_META[t] ?? { bg: 'var(--surface-th)', fg: 'v
 // 바·도넛처럼 면으로 칠할 때는 글씨용 -fg 대신 밝은 -chart 색 (컬러 모드에만 있고, 기본 디자인은 원래 색)
 const chartOf = (fg: string) => fg.replace('-fg,', '-chart,');
 
-// 왼쪽 카드 종류별 색(컬러 모드만, --cat-{키}-*): 연가 파랑, 병가 분홍, 직접 만든 카테고리는 차례로 돌려 씀.
+// 왼쪽 카드 종류별 색(컬러 모드만, --cat-{키}-*): 연차 파랑, 병가 분홍, 직접 만든 카테고리는 차례로 돌려 씀.
 // 기본 디자인에는 --cat-* 가 없어 대체값(지금 모양)이 그대로 쓰인다
 const CUSTOM_ACCENTS = ['caseconf', 'program', 'council', 'resource'];
 const accentOf = (name: string, customIdx: number) =>
-  name === '연가' ? 'counsel' : name === '병가' ? 'homevisit' : CUSTOM_ACCENTS[Math.max(0, customIdx) % CUSTOM_ACCENTS.length];
+  name === '연차' ? 'counsel' : name === '병가' ? 'homevisit' : CUSTOM_ACCENTS[Math.max(0, customIdx) % CUSTOM_ACCENTS.length];
 
 // ─── 계산 유틸 ────────────────────────────────────────────────────────────────
 
@@ -60,15 +74,18 @@ function timeDiffHours(from: string, to: string): number {
 }
 
 function recordDays(r: DutyRecord): number {
-  if (r.type === '연가') return 1;
+  if (r.type === '연차') return 1;
   if (HALF_TYPES.has(r.type)) return 0.5;
   if (HOUR_TYPES.has(r.type) && r.timeFrom && r.timeTo) return timeDiffHours(r.timeFrom, r.timeTo) / 8;
   return r.days ?? 1;
 }
 
-// 연가 쿼터에서 차감되는 기록인지 (조퇴/외출/지각/반일연가/연가/반차)
+// 연차 쿼터에서 차감되는 기록인지 (지각/조퇴/외출/반일연차/연차/반차)
 const consumesAnnual = (t: string) =>
-  t === '연가' || HOUR_TYPES.has(t) || HALF_TYPES.has(t);
+  t === '연차' || ANNUAL_HOUR.has(t) || ANNUAL_HALF.has(t);
+// 병가 쿼터에서 차감되는 기록인지 (병지각/병조퇴/병외출/반일병가/병가)
+const consumesSick = (t: string) =>
+  t === '병가' || SICK_HOUR.has(t) || SICK_HALF.has(t);
 
 // 근로기준법 연차 자동 계산: 1년 이상 15일, 3년 이상 2년마다 +1일, 최대 25일
 function calcAutoQuota(hireDate: string, prevServiceDays: number, year: number): number {
@@ -91,13 +108,22 @@ function fmtHours(from: string, to: string): string {
   return `${from}~${to} (${label})`;
 }
 
+// 분 합계를 "N일 N시간 N분"으로 표시 (1일 = 8시간 기준)
+function fmtDHMFromMin(totalMin: number): string {
+  const d = Math.floor(totalMin / (8 * 60));
+  let rem = totalMin - d * 8 * 60;
+  const h = Math.floor(rem / 60);
+  const m = Math.round(rem - h * 60);
+  return `${d}일 ${h}시간 ${m}분`;
+}
+
 function displayAmount(r: DutyRecord): string {
   if (HOUR_TYPES.has(r.type)) {
     if (r.timeFrom && r.timeTo) return fmtHours(r.timeFrom, r.timeTo);
     return '—';
   }
   if (HALF_TYPES.has(r.type)) return '반일';
-  if (r.type === '연가') return '1일';
+  if (r.type === '연차') return '1일';
   return `${r.days ?? 1}일`;
 }
 
@@ -112,7 +138,7 @@ function defaultTimes(type: string, workStart: string, workEnd: string): [string
   if (type === '지각') return [workStart, now];
   return [now, now];
 }
-const BLANK = { date: today(), type: '연가' as string, timeFrom: '', timeTo: '', days: '1', note: '' };
+const BLANK = { date: today(), type: '연차' as string, timeFrom: '', timeTo: '', days: '1', note: '' };
 
 // ─── 안내글 아코디언 ───────────────────────────────────────────────────────────
 
@@ -336,7 +362,7 @@ const DutyPersonalPage: React.FC = () => {
   const [loading,    setLoading]    = useState(true);
   const [year,       setYear]       = useState(new Date().getFullYear());
   const [tab,        setTab]        = useState<TabKey>('dashboard');
-  const [selectedCat, setSelectedCat] = useState<string>('연가');
+  const [selectedCat, setSelectedCat] = useState<string>('연차');
   const [subFilter,  setSubFilter]  = useState<string | null>(null); // 연가 패널의 하위 필터
   const [form,       setForm]       = useState(BLANK);
   const [editingId,  setEditingId]  = useState<string | null>(null);
@@ -354,11 +380,19 @@ const DutyPersonalPage: React.FC = () => {
 
   const loadData = async () => {
     if (!uid) { setLoading(false); return; }
-    const [allRecords, allSettings, allCats] = await Promise.all([
+    const [allRecordsRaw, allSettings, allCats] = await Promise.all([
       readData<DutyRecord>('duty.json'),
       readData<DutySetting>('dutySettings.json'),
       readData<DutyCategory>('dutyCategories.json'),
     ]);
+    // 과거 이름 → 신규 이름 일회성 마이그레이션 (연가/반일연가는 더 이상 유효한 type이 아님)
+    const RENAME: Record<string, string> = { '연가': '연차', '반일연가': '반일연차' };
+    const needsMigration = allRecordsRaw.some(r => RENAME[r.type]);
+    const allRecords = needsMigration
+      ? allRecordsRaw.map(r => RENAME[r.type] ? { ...r, type: RENAME[r.type] } : r)
+      : allRecordsRaw;
+    if (needsMigration) await writeData('duty.json', allRecords);
+
     setRecords(
       allRecords.filter(r => r.userId === uid).sort((a, b) => b.date.localeCompare(a.date))
     );
@@ -415,28 +449,45 @@ const DutyPersonalPage: React.FC = () => {
   const usedBy = useMemo(() => {
     const m: Record<string, number> = {};
     for (const r of yearRecords) {
-      const key = consumesAnnual(r.type) ? '연가' : r.type;
+      const key = consumesAnnual(r.type) ? '연차'
+                : consumesSick(r.type)   ? '병가'
+                : r.type;
       m[key] = (m[key] ?? 0) + recordDays(r);
     }
     return m;
   }, [yearRecords]);
 
-  // 연가 패널의 유형별 소계 (분 또는 일)
+  // 연차 패널의 유형별 소계 (시간형은 분, 일형은 일)
   const annualBreakdown = useMemo(() => {
-    const b = { 조퇴: 0, 외출: 0, 지각: 0, 반일연가: 0, 연가: 0 };
+    const b = { 연차: 0, 반일연차: 0, 지각: 0, 조퇴: 0, 외출: 0 };
     for (const r of yearRecords) {
-      if (HOUR_TYPES.has(r.type) && r.timeFrom && r.timeTo) {
-        b[r.type as '조퇴' | '외출' | '지각'] += timeDiffHours(r.timeFrom, r.timeTo) * 60; // 분
-      } else if (HALF_TYPES.has(r.type)) {
-        b.반일연가 += 0.5; // 일
-      } else if (r.type === '연가') {
-        b.연가 += 1; // 일
+      if (ANNUAL_HOUR.has(r.type) && r.timeFrom && r.timeTo) {
+        b[r.type as '지각' | '조퇴' | '외출'] += timeDiffHours(r.timeFrom, r.timeTo) * 60;
+      } else if (r.type === '반일연차') {
+        b.반일연차 += 0.5;
+      } else if (r.type === '연차') {
+        b.연차 += 1;
       }
     }
     return b;
   }, [yearRecords]);
 
-  const annualUsed = usedBy['연가'] ?? 0;
+  // 병가 패널의 유형별 소계 (시간형은 분, 일형은 일)
+  const sickBreakdown = useMemo(() => {
+    const b = { 병가: 0, 반일병가: 0, 병지각: 0, 병조퇴: 0, 병외출: 0 };
+    for (const r of yearRecords) {
+      if (SICK_HOUR.has(r.type) && r.timeFrom && r.timeTo) {
+        b[r.type as '병지각' | '병조퇴' | '병외출'] += timeDiffHours(r.timeFrom, r.timeTo) * 60;
+      } else if (r.type === '반일병가') {
+        b.반일병가 += 0.5;
+      } else if (r.type === '병가') {
+        b.병가 += r.days ?? 1;  // 기존 데이터 호환: days 필드가 있으면 그 값, 없으면 1일
+      }
+    }
+    return b;
+  }, [yearRecords]);
+
+  const annualUsed = usedBy['연차'] ?? 0;
   const annualRemaining = Math.max(0, quota - annualUsed);
 
   const saveSetting = async (patch: Partial<Omit<DutySetting, 'id' | 'userId' | 'year'>>) => {
@@ -552,9 +603,9 @@ const DutyPersonalPage: React.FC = () => {
   const deleteCategory = async (id: string) => {
     const all = await readData<DutyCategory>('dutyCategories.json');
     await writeData('dutyCategories.json', all.filter(c => c.id !== id));
-    if (selectedCat !== '연가' && selectedCat !== '병가' &&
+    if (selectedCat !== '연차' && selectedCat !== '병가' &&
         !yearCategories.filter(c => c.id !== id).some(c => c.name === selectedCat)) {
-      setSelectedCat('연가');
+      setSelectedCat('연차');
     }
     await loadData();
   };
@@ -587,13 +638,13 @@ const DutyPersonalPage: React.FC = () => {
     const 병가Used = usedBy['병가'] ?? 0;
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        {/* 연가 */}
+        {/* 연차 */}
         <CardShell
-          active={selectedCat === '연가'} accent="counsel"
-          onClick={() => { setSelectedCat('연가'); setSubFilter(null); }}
+          active={selectedCat === '연차'} accent="counsel"
+          onClick={() => { setSelectedCat('연차'); setSubFilter(null); }}
           ratio={quota > 0 ? annualUsed / quota : 0}
         >
-          <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--text)' }}>연가</div>
+          <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--text)' }}>연차</div>
           <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>{fmtDays(quota)}일 중 {fmtDays(annualUsed)}일 사용</div>
           <div style={{ fontSize: 11, color: 'var(--cat-counsel-fg, var(--primary))', fontWeight: 700 }}>잔여: {fmtDays(annualRemaining)}일</div>
         </CardShell>
@@ -654,26 +705,25 @@ const DutyPersonalPage: React.FC = () => {
 
   // ─── 상세 패널 렌더 ───────────────────────────────────────────────────────
 
-  const renderAnnualBreakdown = () => {
-    const minutes = annualBreakdown.조퇴 + annualBreakdown.외출 + annualBreakdown.지각;
-    const totalDays = minutes / 60 / 8 + annualBreakdown.반일연가 + annualBreakdown.연가;
-    // 각 항목이 "하루로 바꾼 합계"에서 차지하는 비율로 미니 바 길이 결정
-    const dayValue = (k: keyof typeof annualBreakdown) =>
-      k === '조퇴' || k === '외출' || k === '지각'
-        ? annualBreakdown[k] / 60 / 8
-        : annualBreakdown[k];
-    const maxDay = Math.max(totalDays, 0.0001);
-    const col = (label: string, value: string, key?: keyof typeof annualBreakdown) => {
-      const dv = key ? dayValue(key) : totalDays;
+  // 연차/병가 공용 breakdown 렌더러 — 그룹별 하위 유형을 "N일 N시간 N분"으로 표시
+  const renderBreakdown = (
+    b: Record<string, number>,
+    order: readonly string[],
+    hourSet: Set<string>,
+  ) => {
+    const minutesOf = (k: string) => hourSet.has(k) ? b[k] : b[k] * 8 * 60;
+    const totalMin = order.reduce((a, k) => a + minutesOf(k), 0);
+    const maxMin = Math.max(totalMin, 1);
+    const col = (label: string, min: number, key?: string) => {
       const meta = key ? metaFor(key) : null;
       return (
-        <div style={{ flex: 1, textAlign: 'center' }}>
+        <div key={label} style={{ flex: 1, textAlign: 'center' }}>
           <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 4 }}>{label}</div>
-          <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text)' }}>{value}</div>
+          <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--text)' }}>{fmtDHMFromMin(min)}</div>
           <div style={{ marginTop: 6, height: 3, background: 'var(--border)', borderRadius: 'var(--r-2)', overflow: 'hidden' }}>
             <div style={{
               height: '100%',
-              width: `${Math.min(dv / maxDay, 1) * 100}%`,
+              width: `${Math.min(min / maxMin, 1) * 100}%`,
               background: meta ? chartOf(meta.fg) : 'var(--cat-counsel-chart, var(--primary))',
               transition: 'width 0.3s ease',
             }} />
@@ -683,12 +733,8 @@ const DutyPersonalPage: React.FC = () => {
     };
     return (
       <div style={{ display: 'flex', gap: 8, padding: '12px 4px', borderBottom: '1px solid var(--border)' }}>
-        {col('조퇴', `${annualBreakdown.조퇴}분`, '조퇴')}
-        {col('외출', `${annualBreakdown.외출}분`, '외출')}
-        {col('지각', `${annualBreakdown.지각}분`, '지각')}
-        {col('반일연가', `${fmtDays(annualBreakdown.반일연가)}일`, '반일연가')}
-        {col('연가', `${fmtDays(annualBreakdown.연가)}일`, '연가')}
-        {col('하루로 바꾼 합계', `${fmtDays(totalDays)}일`)}
+        {order.map(k => col(k, minutesOf(k), k))}
+        {col('합계', totalMin)}
       </div>
     );
   };
@@ -696,8 +742,8 @@ const DutyPersonalPage: React.FC = () => {
   // 상세 패널 헤더: 큰 도넛 + 부여/사용/잔여 숫자
   const renderSummaryHeader = () => {
     let used = 0, quotaN = 0, showQuota = true;
-    if (selectedCat === '연가') { used = annualUsed; quotaN = quota; }
-    else if (selectedCat === '병가') { used = usedBy['병가'] ?? 0; showQuota = false; }
+    if (selectedCat === '연차') { used = annualUsed; quotaN = quota; }
+    else if (selectedCat === '병가') { used = usedBy['병가'] ?? 0; quotaN = SICK_LEAVE_LIMIT; }
     else {
       const c = yearCategories.find(c => c.name === selectedCat);
       used = usedBy[selectedCat] ?? 0;
@@ -754,9 +800,9 @@ const DutyPersonalPage: React.FC = () => {
 
   // 선택된 카테고리에 속하는 기록들
   const panelRecords = useMemo(() => {
-    const list = selectedCat === '연가'
-      ? yearRecords.filter(r => consumesAnnual(r.type))
-      : yearRecords.filter(r => r.type === selectedCat);
+    const list = selectedCat === '연차' ? yearRecords.filter(r => consumesAnnual(r.type))
+               : selectedCat === '병가' ? yearRecords.filter(r => consumesSick(r.type))
+               : yearRecords.filter(r => r.type === selectedCat);
     return subFilter ? list.filter(r => r.type === subFilter) : list;
   }, [yearRecords, selectedCat, subFilter]);
 
@@ -818,7 +864,9 @@ const DutyPersonalPage: React.FC = () => {
   };
 
   const renderDetailPanel = () => {
-    const isAnnual = selectedCat === '연가';
+    const isAnnual = selectedCat === '연차';
+    const isSick   = selectedCat === '병가';
+    const subTypes: readonly string[] = isAnnual ? ANNUAL_SUB_TYPES : isSick ? SICK_SUB_TYPES : [];
     return (
       <SectionCard
         title={selectedCat}
@@ -833,18 +881,19 @@ const DutyPersonalPage: React.FC = () => {
             </div>
           ) : (
             <div style={{ display: 'flex', gap: 6 }}>
-              <ActionButton variant="primary" onClick={() => beginAdd(isAnnual ? '연가' : selectedCat)}>추가</ActionButton>
+              <ActionButton variant="primary" onClick={() => beginAdd(selectedCat)}>추가</ActionButton>
               <ActionButton variant="secondary" onClick={() => setSelectMode(true)}>삭제</ActionButton>
             </div>
           )
         }
       >
         {renderSummaryHeader()}
-        {isAnnual && renderAnnualBreakdown()}
+        {isAnnual && renderBreakdown(annualBreakdown, ANNUAL_SUB_TYPES, ANNUAL_HOUR)}
+        {isSick   && renderBreakdown(sickBreakdown,   SICK_SUB_TYPES,   SICK_HOUR)}
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 4px', fontSize: 12, color: 'var(--text-muted)' }}>
           <span style={{ fontWeight: 700, color: 'var(--text)' }}>사용 기록</span>
           <span>{panelRecords.length}</span>
-          {isAnnual && (
+          {subTypes.length > 0 && (
             <div style={{ display: 'flex', gap: 4, marginLeft: 'auto' }}>
               <button
                 onClick={() => setSubFilter(null)}
@@ -856,7 +905,7 @@ const DutyPersonalPage: React.FC = () => {
                   fontWeight: subFilter === null ? 700 : 400,
                 }}
               >전체</button>
-              {ANNUAL_SUB_TYPES.map(t => {
+              {subTypes.map(t => {
                 const active = subFilter === t;
                 const meta = metaFor(t);
                 return (
@@ -900,11 +949,14 @@ const DutyPersonalPage: React.FC = () => {
               }}
               style={{ width: '100%', padding: '7px 10px', border: '1px solid var(--border)', borderRadius: 'var(--r-7)', fontSize: 12, fontFamily: 'inherit', background: 'var(--surface)', boxSizing: 'border-box' }}
             >
-              <optgroup label="연가 그룹">
+              <optgroup label="연차 그룹">
                 {ANNUAL_SUB_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
               </optgroup>
+              <optgroup label="병가 그룹">
+                {SICK_SUB_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+              </optgroup>
               <optgroup label="기타 휴가">
-                {['병가', '경조휴가', '공가', '가족돌봄휴가', '출장', '기타'].map(t => <option key={t} value={t}>{t}</option>)}
+                {['경조휴가', '공가', '가족돌봄휴가', '출장', '기타'].map(t => <option key={t} value={t}>{t}</option>)}
               </optgroup>
               {yearCategories.length > 0 && (
                 <optgroup label="커스텀">
@@ -915,12 +967,16 @@ const DutyPersonalPage: React.FC = () => {
           </div>
         </div>
 
-        {HOUR_TYPES.has(form.type) && (
+        {HOUR_TYPES.has(form.type) && (() => {
+          const kind = (form.type === '외출' || form.type === '병외출') ? 'out'
+                     : (form.type === '조퇴' || form.type === '병조퇴') ? 'early'
+                     : 'late';
+          return (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {form.type === '외출' ? (
+            {kind === 'out' ? (
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <div>
-                  <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 4 }}>외출 시각</div>
+                  <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 4 }}>{form.type} 시각</div>
                   <TimeRangePicker value={form.timeFrom} onChange={v => setForm(p => ({ ...p, timeFrom: v }))}
                     open={openPicker === 'out-from'} onOpen={() => setOpenPicker(openPicker === 'out-from' ? null : 'out-from')} onClose={() => setOpenPicker(null)} iS={timeIS} />
                 </div>
@@ -931,9 +987,9 @@ const DutyPersonalPage: React.FC = () => {
                     open={openPicker === 'out-to'} onOpen={() => setOpenPicker(openPicker === 'out-to' ? null : 'out-to')} onClose={() => setOpenPicker(null)} iS={timeIS} />
                 </div>
               </div>
-            ) : form.type === '조퇴' ? (
+            ) : kind === 'early' ? (
               <div>
-                <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 4 }}>조퇴 시각</div>
+                <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 4 }}>{form.type} 시각</div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <TimeRangePicker value={form.timeFrom} onChange={v => setForm(p => ({ ...p, timeFrom: v, timeTo: workEnd }))}
                     open={openPicker === 'early'} onOpen={() => setOpenPicker(openPicker === 'early' ? null : 'early')} onClose={() => setOpenPicker(null)} iS={timeIS} />
@@ -953,14 +1009,17 @@ const DutyPersonalPage: React.FC = () => {
             {form.timeFrom && form.timeTo && (() => {
               const h = timeDiffHours(form.timeFrom, form.timeTo);
               if (h <= 0) return null;
+              const quotaLabel = SICK_HOUR.has(form.type) ? '병가' : '연차';
+              const color = SICK_HOUR.has(form.type) ? 'var(--cat-homevisit-fg)' : 'var(--cat-counsel-fg)';
               return (
-                <div style={{ fontSize: 11, color: 'var(--cat-counsel-fg)', fontWeight: 600 }}>
-                  {h === Math.floor(h) ? h : h.toFixed(1)}시간 → 연차 {fmtDays(h / 8)}일 차감
+                <div style={{ fontSize: 11, color, fontWeight: 600 }}>
+                  {h === Math.floor(h) ? h : h.toFixed(1)}시간 → {quotaLabel} {fmtDays(h / 8)}일 차감
                 </div>
               );
             })()}
           </div>
-        )}
+          );
+        })()}
 
         {needsDaysInput(form.type) && (
           <div>
@@ -1148,7 +1207,7 @@ const DutyPersonalPage: React.FC = () => {
           onClose={closeModal}
           sizing="max"
           maxWidth={440}
-          barColor="var(--cat-counsel-fg)"
+          barColor={consumesSick(form.type) ? 'var(--cat-homevisit-fg)' : 'var(--cat-counsel-fg)'}
         >
           {renderInputForm()}
         </Modal>
