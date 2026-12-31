@@ -29,6 +29,10 @@ const t = { id: 'adult-t', name: '김선생', role: '담임' };
 let q = { ...base, ...unitChange(base, { id: 'u1', date: '2026-03-05', content: 'x', participants: '', location: '', files: [], studentIds: [], adultIds: ['adult-t'] }, [t]).change } as ProgramRecord;
 eq(q.adultParticipants, [t], '성인 명단');
 eq(q.attendance['adult-t'], [true], '성인 O');
+// 같은 선생님을 2회차에도 고르면(이미 명단에 있는 id 재사용) 한 사람에 O 두 개
+const q2 = { ...q, ...unitChange(q, { id: 'u2', date: '2026-03-12', content: 'y', participants: '', location: '', files: [], studentIds: [], adultIds: ['adult-t'] }).change } as ProgramRecord;
+eq(q2.adultParticipants, [t], '성인 한 명');
+eq(q2.attendance['adult-t'], [true, true], '성인 O 두 개');
 q = { ...q, ...openUnitSync(q, q.unitActivities!.map(u => ({ ...u, adultIds: [] }))) } as ProgramRecord;
 eq(q.adultParticipants, [], '성인 빠짐');
 console.log('openUnitSync ok');

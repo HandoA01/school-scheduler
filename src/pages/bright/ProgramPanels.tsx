@@ -96,15 +96,17 @@ const cellIn: React.CSSProperties = { width: '100%', border: 'none', outline: 'n
 // 매번 다른 학생 프로그램: 이 회차에 온 학생·선생님을 골라 이름표로 쌓는다.
 // 학생은 이름으로 찾고(동명이인은 학년-반으로 구분, 목록에 없으면 옆 버튼으로 바로 추가), 선생님 등 성인은 교직원 명단에서 찾거나 그냥 적는다
 type Picks = { ids: string[]; adults: AdultParticipant[] };
-const PeoplePicks: React.FC<{ value: Picks; students: Student[]; onChange: (v: Picks) => void; onStudentCreated: (s: FullStudent) => void }> = ({ value, students, onChange, onStudentCreated }) => {
+const PeoplePicks: React.FC<{ value: Picks; students: Student[]; known: AdultParticipant[]; onChange: (v: Picks) => void; onStudentCreated: (s: FullStudent) => void }> = ({ value, students, known, onChange, onStudentCreated }) => {
   const { ids, adults } = value;
   const byId = new Map(students.map(s => [s.id, s]));
   const [adult, setAdult] = useState('');
   const addAdult = (picked?: { name: string; detail: string }) => {
     const name = (picked?.name ?? adult).trim();
-    if (!name) return;
-    onChange({ ids, adults: [...adults, { id: newId('adult'), name, ...(picked?.detail ? { role: picked.detail } : {}) }] });
     setAdult('');
+    if (!name || adults.some(a => a.name === name)) return;
+    // 이 프로그램에 이미 있는 같은 이름 성인은 새로 만들지 않고 그 사람을 쓴다(다른 회차와 같은 줄로 출석)
+    const same = known.find(a => a.name === name && (!picked?.detail || a.role === picked.detail)) ?? known.find(a => a.name === name);
+    onChange({ ids, adults: [...adults, same ?? { id: newId('adult'), name, ...(picked?.detail ? { role: picked.detail } : {}) }] });
   };
   const tag = (key: string, label: React.ReactNode, sub: string, onRemove: () => void) => (
     <span key={key} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-4)', padding: 'var(--sp-2) var(--sp-8)', borderRadius: 'var(--r-8)', background: 'var(--surface)', border: '1px solid var(--border)', fontSize: 'var(--fs-10)' }}>
@@ -198,7 +200,7 @@ export const UnitPanel: React.FC<{ p: ProgramRecord; onPatch: Patch; students: S
         </tbody>
       </Table>
       {/* 매번 다른 학생: 입력줄 바로 아래에서 이 회차 학생을 고른다. 표를 둘로 나눠 그 사이에 둔다 (표 안이면 찾기 목록이 표 끝에서 잘린다) */}
-      {open && <div style={{ padding: pickBox.padding, background: pickBox.background }}><PeoplePicks value={picks} students={students} onChange={setPicks} onStudentCreated={onStudentCreated} /></div>}
+      {open && <div style={{ padding: pickBox.padding, background: pickBox.background }}><PeoplePicks value={picks} students={students} known={p.adultParticipants ?? []} onChange={setPicks} onStudentCreated={onStudentCreated} /></div>}
       <Table fixed>
         {cols}
         <tbody>
@@ -219,7 +221,7 @@ export const UnitPanel: React.FC<{ p: ProgramRecord; onPatch: Patch; students: S
       </Table>
       {editing && <div style={{ ...pickBox, marginTop: 'var(--sp-8)', marginBottom: 0 }}>
         <div style={{ fontSize: 'var(--fs-10)', color: 'var(--text-muted)', marginBottom: 'var(--sp-6)' }}>{fmtDate(editing.date)} {editing.content} · 학생·선생님 고치기 (고르면 바로 저장)</div>
-        <PeoplePicks value={picksOf(editing)} students={students} onChange={v => setUnitPeople(editing, v)} onStudentCreated={onStudentCreated} />
+        <PeoplePicks value={picksOf(editing)} students={students} known={p.adultParticipants ?? []} onChange={v => setUnitPeople(editing, v)} onStudentCreated={onStudentCreated} />
         {editing.slot === undefined && <div style={{ fontSize: 'var(--fs-10)', color: 'var(--text-muted)', marginTop: 'var(--sp-4)' }}>이 줄은 출석부 회차에 들어가지 않아서 출석부에는 표시되지 않아요. 참여자 명단에는 들어가요.</div>}
       </div>}
       {note && <div style={{ fontSize: 'var(--fs-10)', color: 'var(--text-muted)', marginTop: 'var(--sp-8)' }}>{note}</div>}
