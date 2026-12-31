@@ -20,12 +20,10 @@ type Row = { id: string; name: string; target: string; owner?: string; mine: boo
 type Ask = ReturnType<typeof useAsk>[0];
 type View = 'table' | 'card';
 const VIEW_KEY = 'quicklinks-view';
-// 카드 크기 (노션 갤러리처럼 작게·보통·크게): 카드 최소 폭, 미리보기 칸 높이, 아이콘 크기
-type CardSize = 's' | 'm' | 'l';
-const SIZE_KEY = 'quicklinks-card-size';
-const SIZE: Record<CardSize, { w: number; h: number; icon: number; label: string }> = {
-  s: { w: 180, h: 72, icon: 26, label: '작게' }, m: { w: 240, h: 104, icon: 34, label: '보통' }, l: { w: 320, h: 140, icon: 44, label: '크게' },
-};
+// 카드 보기에서 한 줄에 몇 개 (3·4·5개). 많을수록 미리보기 칸과 아이콘을 작게
+type CardSize = 3 | 4 | 5;
+const SIZE_KEY = 'quicklinks-card-cols';
+const SIZE: Record<CardSize, { h: number; icon: number }> = { 3: { h: 64, icon: 28 }, 4: { h: 52, icon: 24 }, 5: { h: 44, icon: 20 } };
 // 구분 색: 달력 할 일 형광펜과 같은 6가지. 사람마다 이 PC에만 저장(공유 링크도 내 색은 나만 보임)
 const COLORS_FILE = 'quickLinkColors.json';
 type LinkColor = { id: string; userId: string; linkId: string; color: TodoColor };
@@ -185,7 +183,7 @@ const LinkCard: React.FC<{
         </div>
       ) : view === 'card' ? (
         // 노션 갤러리처럼: 위 미리보기 칸(고른 색, 가운데 종류 아이콘) + 아래 이름·종류·올린 사람. 크기는 카드 폭과 미리보기 높이
-        <div data-view="card" data-size={size} style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fill, minmax(${SIZE[size].w}px, 1fr))`, gap: 'var(--sp-12)' }}>
+        <div data-view="card" data-size={size} style={{ display: 'grid', gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))`, gap: 'var(--sp-12)' }}>
           {rows.map(r => {
             const on = hover === r.id || editId === r.id;
             const { Icon, sub } = kindOf(r.target);
@@ -205,7 +203,7 @@ const LinkCard: React.FC<{
                 </div>
                 <div style={{ padding: 'var(--sp-10) var(--sp-12)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)', minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-6)', minWidth: 0 }}>
-                    <b style={{ fontSize: size === 'l' ? 'var(--fs-13)' : 'var(--fs-12)', color: 'var(--text)', ...ellipsis, flex: 1 }}>{r.name}</b>
+                    <b style={{ fontSize: size === 5 ? 'var(--fs-11)' : 'var(--fs-12)', color: 'var(--text)', ...ellipsis, flex: 1 }}>{r.name}</b>
                     <ColorDot color={colors[r.id]} onPick={c => onColor(r.id, c)} />
                   </div>
                   <span style={{ fontSize: 'var(--fs-10)', color: 'var(--text-muted)', ...ellipsis }}>{sub}</span>
@@ -256,8 +254,8 @@ const QuickLinksPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
   // 표 / 카드 보기 (이 PC에 기억)
   const [view, setViewState] = useState<View>(() => { try { return localStorage.getItem(VIEW_KEY) === 'card' ? 'card' : 'table'; } catch { return 'table'; } });
   const setView = (v: View) => { setViewState(v); try { localStorage.setItem(VIEW_KEY, v); } catch { /* 이번 실행에만 */ } };
-  const [size, setSizeState] = useState<CardSize>(() => { try { const v = localStorage.getItem(SIZE_KEY); return v === 'm' || v === 'l' ? v : 's'; } catch { return 's'; } });
-  const setSize = (v: CardSize) => { setSizeState(v); try { localStorage.setItem(SIZE_KEY, v); } catch { /* 이번 실행에만 */ } };
+  const [size, setSizeState] = useState<CardSize>(() => { try { const v = Number(localStorage.getItem(SIZE_KEY)); return v === 3 || v === 5 ? v : 4; } catch { return 4; } });
+  const setSize = (v: CardSize) => { setSizeState(v); try { localStorage.setItem(SIZE_KEY, String(v)); } catch { /* 이번 실행에만 */ } };
 
   useEffect(() => (province && region ? subscribeRegionLinks(province, region, setShared) : undefined), [province, region]);
   const loadMine = async () => setMine((await readData<QuickLink>(QUICK_LINKS_FILE)).filter(l => l.userId === uid));
@@ -279,9 +277,10 @@ const QuickLinksPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
       <PageTitle title="자료 바로가기" breadcrumb={['자원관리', '자료 바로가기']} actions={
         <div style={{ display: 'flex', gap: 'var(--sp-6)', alignItems: 'center' }}>
           {view === 'card' && <div data-size-pick style={{ display: 'flex', gap: 'var(--sp-2)', padding: 'var(--sp-2)', marginRight: 'var(--sp-6)', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-8)' }}>
-            {(['s', 'm', 'l'] as const).map(k => (
+            <span style={{ fontSize: 'var(--fs-10)', color: 'var(--text-muted)', padding: '0 var(--sp-6)', alignSelf: 'center' }}>한 줄에</span>
+            {([3, 4, 5] as const).map(k => (
               <button key={k} type="button" onClick={() => setSize(k)} style={{ border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 'var(--fs-10)', padding: 'var(--sp-4) var(--sp-10)', borderRadius: 'var(--r-6)',
-                background: size === k ? 'var(--accent-light)' : 'transparent', color: size === k ? 'var(--primary)' : 'var(--text-muted)', fontWeight: size === k ? 700 : 500 }}>{SIZE[k].label}</button>
+                background: size === k ? 'var(--accent-light)' : 'transparent', color: size === k ? 'var(--primary)' : 'var(--text-muted)', fontWeight: size === k ? 700 : 500 }}>{k}개</button>
             ))}
           </div>}
           <ActionButton variant={view === 'table' ? 'primary' : 'secondary'} onClick={() => setView('table')}><List size={13} /> 표</ActionButton>
