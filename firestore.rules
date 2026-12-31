@@ -1,4 +1,4 @@
-// Firestore 보안 규칙 — Firebase 콘솔에 게시된 것과 같아야 한다 (2026-12-24 게시본 + 사용 기간 확인 + 2026-12-27 아이디 문서 잠금 + 자료 바로가기 regionLinks).
+// Firestore 보안 규칙 — Firebase 콘솔에 게시된 것과 같아야 한다 (2026-12-24 게시본 + 사용 기간 확인 + 2026-12-27 아이디 문서 잠금 + 자료 바로가기 regionLinks + 지역자원 풀 같은 지역만).
 // 바꿀 때는 이 파일을 고쳐 커밋하고, 같은 내용을 콘솔 > Firestore > 규칙에 게시한다.
 rules_version = '2';
 service cloud.firestore {
@@ -77,14 +77,25 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    match /regionResources/{id} {
-      allow read, write: if isApproved();
-    }
-
-    // 자료 바로가기 지역 공유 링크: 같은 시·도+지역만 읽고 올리고, 올린 사람만 고치고 지운다. 주소는 http(s)만
+    // 같은 지역: 문서의 시·도+시군구가 내 프로필과 같다 (시·도가 빈 문서는 아님)
     function sameRegion(d) {
       return d.get('province', '') != '' && d.get('province', '') == me().get('province', '') && d.get('region', '') == me().get('region', '');
     }
+
+    // 지역자원 풀: 같은 지역만 읽고 올린다. 고치기·휴지통·되살리기는 같은 지역 누구나(공동 편집), 지역은 못 바꾼다.
+    // 완전 삭제는 휴지통에 있거나(30일 지난 것을 앱이 지움) 기관명·사업명이 빈 줄만. 어드민은 전부
+    match /regionResources/{id} {
+      allow read: if isApproved() && (isAdmin() || sameRegion(resource.data));
+      allow create: if isApproved() && sameRegion(request.resource.data);
+      allow update: if isApproved() && (isAdmin() || (sameRegion(resource.data)
+                      && request.resource.data.get('province', '') == resource.data.get('province', '')
+                      && request.resource.data.get('region', '') == resource.data.get('region', '')));
+      allow delete: if isApproved() && (isAdmin() || (sameRegion(resource.data)
+                      && (resource.data.get('deletedAt', null) is string
+                          || (resource.data.get('orgName', '') == '' && resource.data.get('projectName', '') == ''))));
+    }
+
+    // 자료 바로가기 지역 공유 링크: 같은 시·도+지역만 읽고 올리고, 올린 사람만 고치고 지운다. 주소는 http(s)만
     function linkShape() {
       let d = request.resource.data;
       return d.keys().hasOnly(['province', 'region', 'name', 'url', 'ownerUid', 'ownerName', 'ownerSchool', 'createdAt'])
