@@ -26,7 +26,9 @@ const ANNUAL_HALF = new Set<string>(['반일연차', '반차(오전)', '반차(�
 const SICK_HALF   = new Set<string>(['반일병가']);
 const HALF_TYPES  = new Set<string>([...ANNUAL_HALF, ...SICK_HALF]);
 // 연차·병가·반일·시간형이 아닌 모든 유형(커스텀 포함)은 일수 입력을 받는다.
-const needsDaysInput = (t: string) => !HOUR_TYPES.has(t) && !HALF_TYPES.has(t) && t !== '연차' && t !== '병가';
+// 연차·병가·재량휴업일·학습휴가는 무조건 1일이라 일수 입력을 받지 않는다
+const DAY_ONE_TYPES = new Set<string>(['연차', '병가', '재량휴업일', '학습휴가', '재량휴업일·학습휴가']);
+const needsDaysInput = (t: string) => !HOUR_TYPES.has(t) && !HALF_TYPES.has(t) && !DAY_ONE_TYPES.has(t);
 
 const COUNSEL  = { bg: 'var(--cat-counsel-bg,   #EBF2FF)', fg: 'var(--cat-counsel-fg,   #2A6EF0)' };
 const RESOURCE = { bg: 'var(--cat-resource-bg,  #FEF3C7)', fg: 'var(--cat-resource-fg,  #D97706)' };
@@ -50,6 +52,8 @@ const TYPE_META: Record<string, { bg: string; fg: string }> = {
   '경조휴가':    { bg: 'var(--cat-caseconf-bg,  #F5F3FF)', fg: 'var(--cat-caseconf-fg,  #7C3AED)' },
   '공가':        { bg: 'var(--cat-program-bg,   #D1FAE5)', fg: 'var(--cat-program-fg,   #059669)' },
   '학습휴가':    { bg: 'var(--cat-program-bg,   #D1FAE5)', fg: 'var(--cat-program-fg,   #059669)' },
+  '재량휴업일':  { bg: 'var(--cat-program-bg,   #D1FAE5)', fg: 'var(--cat-program-fg,   #059669)' },
+  '재량휴업일·학습휴가': { bg: 'var(--cat-program-bg, #D1FAE5)', fg: 'var(--cat-program-fg, #059669)' },
   '가족돌봄휴가': { bg: 'var(--cat-program-bg,  #D1FAE5)', fg: 'var(--cat-program-fg,   #059669)' },
   '출장':        { bg: 'var(--cat-council-bg,   #E0F2FE)', fg: 'var(--cat-council-fg,   #0369A1)' },
   '기타':        { bg: '#f0f0f0',                           fg: '#666'                             },
@@ -295,9 +299,11 @@ const YearGrid: React.FC<{ selected: number; hasData: Set<number>; onPick: (y: n
 type TabKey = 'dashboard' | 'basic';
 
 // 첫 접속 시 기본 제공할 커스텀 카테고리 (학교 공통)
+// 재량휴업일과 학습휴가는 합산 4일 공유 쿼터 → 한 카테고리로 묶는다
+const COMBINED_DISCRETION = '재량휴업일·학습휴가';
+const DISCRETION_PARTS    = new Set<string>(['재량휴업일', '학습휴가', COMBINED_DISCRETION]);
 const SEED_CATEGORIES = [
-  { name: '재량휴업일', quota: 2 },
-  { name: '학습휴가',   quota: 4 },
+  { name: COMBINED_DISCRETION, quota: 4 },
 ];
 
 // 병가 참고 한도 (프로그레스 바 표시용, 교육공무원 단기병가 통상치)
@@ -398,10 +404,32 @@ const DutyPersonalPage: React.FC = () => {
     );
     setSettings(allSettings.filter(s => s.userId === uid));
 
-    // 사용자가 처음 접속해서 카테고리가 하나도 없으면 기본 2개(재량휴업일·학습휴가)를 현재 연도로 시드.
+    // 사용자가 처음 접속해서 카테고리가 하나도 없으면 기본 시드(재량휴업일·학습휴가 합산 4일)를 현재 연도로 심는다.
     // 삭제한 뒤 다시 자동 복구되는 걸 막기 위해 "전 연도 통틀어 하나도 없을 때"만 시드한다.
     const myCats = allCats.filter(c => c.userId === uid);
-    if (myCats.length === 0) {
+
+    // 기존 사용자 마이그레이션: 연도별로 '재량휴업일' 또는 '학습휴가' 카테고리가 따로 있으면 묶어서 하나로
+    const splitByYear = new Map<number, DutyCategory[]>();
+    for (const c of myCats) {
+      if (c.name === '재량휴업일' || c.name === '학습휴가') {
+        if (!splitByYear.has(c.year)) splitByYear.set(c.year, []);
+        splitByYear.get(c.year)!.push(c);
+      }
+    }
+    if (splitByYear.size > 0) {
+      const removeIds = new Set<string>();
+      const additions: DutyCategory[] = [];
+      for (const [y, parts] of splitByYear) {
+        const alreadyCombined = myCats.some(c => c.year === y && c.name === COMBINED_DISCRETION);
+        parts.forEach(p => removeIds.add(p.id));
+        if (!alreadyCombined) {
+          additions.push({ id: crypto.randomUUID(), userId: uid, year: y, name: COMBINED_DISCRETION, quota: 4 });
+        }
+      }
+      const nextAll = [...allCats.filter(c => !removeIds.has(c.id)), ...additions];
+      await writeData('dutyCategories.json', nextAll);
+      setCategories(nextAll.filter(c => c.userId === uid));
+    } else if (myCats.length === 0) {
       const seeds: DutyCategory[] = SEED_CATEGORIES.map(s => ({
         id: crypto.randomUUID(), userId: uid, year, name: s.name, quota: s.quota,
       }));
@@ -449,8 +477,9 @@ const DutyPersonalPage: React.FC = () => {
   const usedBy = useMemo(() => {
     const m: Record<string, number> = {};
     for (const r of yearRecords) {
-      const key = consumesAnnual(r.type) ? '연차'
-                : consumesSick(r.type)   ? '병가'
+      const key = consumesAnnual(r.type)      ? '연차'
+                : consumesSick(r.type)        ? '병가'
+                : DISCRETION_PARTS.has(r.type) ? COMBINED_DISCRETION
                 : r.type;
       m[key] = (m[key] ?? 0) + recordDays(r);
     }
@@ -803,8 +832,9 @@ const DutyPersonalPage: React.FC = () => {
 
   // 선택된 카테고리에 속하는 기록들
   const panelRecords = useMemo(() => {
-    const list = selectedCat === '연차' ? yearRecords.filter(r => consumesAnnual(r.type))
-               : selectedCat === '병가' ? yearRecords.filter(r => consumesSick(r.type))
+    const list = selectedCat === '연차'              ? yearRecords.filter(r => consumesAnnual(r.type))
+               : selectedCat === '병가'              ? yearRecords.filter(r => consumesSick(r.type))
+               : selectedCat === COMBINED_DISCRETION ? yearRecords.filter(r => DISCRETION_PARTS.has(r.type))
                : yearRecords.filter(r => r.type === selectedCat);
     return subFilter ? list.filter(r => r.type === subFilter) : list;
   }, [yearRecords, selectedCat, subFilter]);
