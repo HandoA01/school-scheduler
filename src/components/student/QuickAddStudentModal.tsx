@@ -68,7 +68,7 @@ const QuickAddStudentModal: React.FC<Props> = ({ initialName, onClose, onCreated
         gender,
         grade: String(g),
         cls: cls.trim(),
-        num: num.trim(),
+        num: num.trim() ? num.trim().padStart(2, '0') : '', // 불러오기와 같게 두 자리("7" -> "07")
         currentGrade: g,
         welfare_생계: welfare.생계, welfare_의료: welfare.의료, welfare_주거: welfare.주거, welfare_교육: welfare.교육,
         welfare_한부모: welfare.한부모, welfare_차상위: welfare.차상위, welfare_학교장: welfare.학교장,

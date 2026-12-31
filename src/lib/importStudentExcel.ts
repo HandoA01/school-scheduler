@@ -55,8 +55,10 @@ export function buildStudentExportRows(students: Student[]): (string | number)[]
   return [headers, ...dataRows];
 }
 
-function parseResidentId(raw: string): { gender: '남' | '여' | null; birthDate: string } {
-  const digits = (raw || '').replace(/[^0-9]/g, '');
+export function parseResidentId(raw: string): { gender: '남' | '여' | null; birthDate: string } {
+  let digits = (raw || '').replace(/[^0-9]/g, '');
+  // 엑셀이 주민번호를 숫자로 바꾸면 2000년대생(04…)의 앞 0이 빠져 12자리가 된다 → 한 자리씩 밀려 성별·생일이 틀어지던 원인
+  if (digits.length === 12) digits = '0' + digits;
   if (digits.length < 7) return { gender: null, birthDate: '' };
   const yy = digits.slice(0, 2);
   const mm = digits.slice(2, 4);
@@ -66,6 +68,7 @@ function parseResidentId(raw: string): { gender: '남' | '여' | null; birthDate
     '9': 1800, '0': 1800, '1': 1900, '2': 1900, '5': 1900, '6': 1900, '3': 2000, '4': 2000, '7': 2000, '8': 2000,
   };
   const century = centuryMap[g] ?? 1900;
+  if (!(Number(mm) >= 1 && Number(mm) <= 12 && Number(dd) >= 1 && Number(dd) <= 31)) return { gender: null, birthDate: '' };
   const gender: '남' | '여' | null = ['1', '3', '5', '7'].includes(g) ? '남' : ['2', '4', '6', '8'].includes(g) ? '여' : null;
   return { gender, birthDate: `${century + Number(yy)}-${mm}-${dd}` };
 }
