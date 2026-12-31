@@ -61,7 +61,8 @@ const RegionResourcePage: React.FC<Props> = ({ profile }) => {
     let unsub = () => {};
     let cancelled = false;
     // province 필드가 없던 예전 기록을 먼저 이 도로 채운 뒤 구독한다.
-    backfillRegionResourceProvince(region, province).finally(() => {
+    // 지역 이름만으로 찾아서 규칙상 어드민만 할 수 있다(firestore.rules). 막혀도 구독은 그대로
+    (profile.role === 'admin' ? backfillRegionResourceProvince(region, province) : Promise.resolve()).catch(() => {}).finally(() => {
       if (cancelled) return;
       unsub = subscribeRegionResources(province, region, list => { setRecords(list); setLoading(false); });
     });

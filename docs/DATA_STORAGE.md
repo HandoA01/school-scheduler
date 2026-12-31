@@ -88,6 +88,7 @@ await upsertSchoolStats(uid, 2026, 500, 260, 240); // 저장 (연도별 하나)
 | 컬렉션 | 문서 | 내용 |
 |---|---|---|
 | `users` | `{uid}` | 이름·학교·지역·이메일·아이디·`role`·`approved`·`expiresAt`·`onboardedAt`·`lastLoginAt`(마지막 접속, 앱을 켤 때 갱신) |
+| `regionResources` | 자동 id | 지역자원 풀 (`src/lib/regionResource.ts`). 같은 시·도+지역만 읽고 올리고 고친다(공동 편집, 지역은 못 바꿈). 완전 삭제는 휴지통에 있거나 빈 줄만, 어드민은 전부 |
 | `regionLinks` | 자동 id | 자료 바로가기의 지역 공유 링크 `{ province, region, name, url, ownerUid, ownerName, ownerSchool, createdAt }`. 같은 지역만 읽고, 올린 사람만 고치고 지운다(주소는 http(s)만) |
 | `usernames` | `{아이디}` | 아이디 → 이메일 (로그인용). 로그인 전에 읽어야 해 누구나 읽을 수 있어서, 이메일은 본인 비밀번호로 잠가 `{ uid, enc, iv, salt }`로 둔다(`src/lib/idLock.ts`). 예전 문서 `{ email }`은 새 버전으로 로그인할 때 잠금으로 바뀐다. 앱 밖(비밀번호 찾기 메일)에서 비밀번호를 바꾸면 한 번 이메일로 로그인해야 다시 잠긴다 |
 

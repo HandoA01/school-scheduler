@@ -19,7 +19,7 @@ export function subscribeRegionResources(
   );
   return onSnapshot(q, snap => {
     cb(snap.docs.map(d => ({ id: d.id, ...(d.data() as Omit<RegionResourceRecord, 'id'>) })));
-  });
+  }, () => cb([])); // 권한이 없으면(프로필 지역이 비었거나 규칙 게시 전) 빈 목록
 }
 
 // province 필드가 생기기 전(=region만으로 공유하던 시절) 기록에 opener의 도를 채워 넣어,
