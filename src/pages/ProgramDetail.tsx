@@ -138,8 +138,8 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
     setDraft(prev => prev ? { ...prev, [key]: (prev[key] ?? []).filter(f => f.id !== id) } : prev);
   };
 
-  const handleAddAdult = () => {
-    const name = adultNameInput.trim();
+  const handleAddAdult = (picked?: string) => {
+    const name = (picked ?? adultNameInput).trim();
     if (!name) return;
     const newAdult: AdultParticipant = { id: `adult-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, name };
     set('adultParticipants', [...(draft?.adultParticipants ?? []), newAdult]);
