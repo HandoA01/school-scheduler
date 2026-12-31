@@ -146,11 +146,13 @@ export const UnitPanel: React.FC<{ p: ProgramRecord; onPatch: Patch; students: S
   const enter = (e: React.KeyboardEvent) => { if (e.key === 'Enter') submit(); };
   const editing = open ? rows.find(u => u.id === editId) : undefined;
   // 학생 고르기 칸은 표 밖에 둔다 (표 안이면 찾기 목록이 표 끝에서 잘린다)
+  // 위(머리줄·입력줄)와 아래(적은 줄) 두 표의 칸 너비를 같게
+  const cols = <colgroup><col style={{ width: 100 }} /><col /><col style={{ width: '20%' }} /><col style={{ width: '15%' }} /><col style={{ width: 48 }} /><col style={{ width: 84 }} /></colgroup>;
   const pickBox: React.CSSProperties = { padding: 'var(--sp-10) var(--sp-12)', borderRadius: 'var(--r-8)', background: 'var(--primary-tint)', marginBottom: 'var(--sp-8)' };
   return (
     <>
-      {open && <div style={pickBox}><StudentPicks ids={picks} students={students} onChange={setPicks} onStudentCreated={onStudentCreated} /></div>}
       <Table fixed>
+        {cols}
         <thead><tr><Th style={{ width: 100 }}>날짜</Th><Th>활동내용</Th><Th style={{ width: '20%' }}>참여자</Th><Th style={{ width: '15%' }}>장소</Th><Th style={{ width: 48 }}>파일</Th><Th style={{ width: 84 }} /></tr></thead>
         <tbody>
           {/* 입력줄: 날짜·참여자·장소는 넣은 뒤에도 남겨 둬서 이어 적기 쉽게 */}
@@ -165,6 +167,13 @@ export const UnitPanel: React.FC<{ p: ProgramRecord; onPatch: Patch; students: S
             </Td>
             <Td><ActionButton variant="primary" onClick={submit} disabled={!form.content.trim() || !form.date}>추가</ActionButton></Td>
           </tr>
+        </tbody>
+      </Table>
+      {/* 매번 다른 학생: 입력줄 바로 아래에서 이 회차 학생을 고른다. 표를 둘로 나눠 그 사이에 둔다 (표 안이면 찾기 목록이 표 끝에서 잘린다) */}
+      {open && <div style={{ ...pickBox, borderRadius: 0, marginBottom: 0 }}><StudentPicks ids={picks} students={students} onChange={setPicks} onStudentCreated={onStudentCreated} /></div>}
+      <Table fixed>
+        {cols}
+        <tbody>
           {rows.map(u => (
             <React.Fragment key={u.id}>
             <Tr selected={editId === u.id} onClick={open ? () => setEditId(editId === u.id ? null : u.id) : undefined} title={open ? '누르면 이 회차 학생을 고쳐요' : undefined} style={open ? { cursor: 'pointer' } : undefined}>
