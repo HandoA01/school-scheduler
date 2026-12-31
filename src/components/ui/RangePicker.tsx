@@ -90,24 +90,14 @@ const RangePicker: React.FC<{
     onToggle();
   };
 
-  // 월을 누르면 시작은 그 달 1일, 종료는 그 달 말일로 잡는다. (일 단위는 위쪽 화살표로 날짜 화면에서 고른다)
+  // 월을 누르면 그 한 달(1일~말일)을 바로 선택한다. 연도 클릭이 그 학년도 전체를 바로 고르는 것과 짝을 맞춤. 여러 달 범위는 날짜 화면에서 고른다
   const handleMonthClick = (m: number) => {
-    if (step === 'start') {
-      setTempStart({ y: viewYear, m, d: 1 });
-      setStep('end');
-      return;
-    }
-    const s = tempStart!;
-    const endOf = (y: number, mo: number) => new Date(y, mo + 1, 0).getDate();
-    if (toTs(s.y, s.m, 1) <= toTs(viewYear, m, 1)) {
-      onChange({ startYear: s.y, startMonth: s.m + 1, startDay: s.d, endYear: viewYear, endMonth: m + 1, endDay: endOf(viewYear, m) });
-    } else {
-      onChange({ startYear: viewYear, startMonth: m + 1, startDay: 1, endYear: s.y, endMonth: s.m + 1, endDay: endOf(s.y, s.m) });
-    }
+    const endDay = new Date(viewYear, m + 1, 0).getDate();
+    onChange({ startYear: viewYear, startMonth: m + 1, startDay: 1, endYear: viewYear, endMonth: m + 1, endDay });
     onToggle();
   };
 
-  // 파란색 = 지금 고른 것. 연도: 지금 기간이 딱 그 학년도일 때. 월: 시작으로 고른 달(종료를 고르는 중일 때)
+  // 파란색 = 지금 고른 것. 연도: 지금 기간이 딱 그 학년도일 때. 월: 지금 기간이 딱 viewYear의 어느 한 달일 때
   const pickedSchoolYear = dateRange.startMonth === 3 && dateRange.startDay === 1 && dateRange.endYear === dateRange.startYear + 1
     && dateRange.endMonth === 2 && dateRange.endDay === new Date(dateRange.endYear, 2, 0).getDate() ? dateRange.startYear : null;
   // 버튼 라벨
@@ -124,7 +114,7 @@ const RangePicker: React.FC<{
 
   const years = Array.from({ length: 15 }, (_, i) => currentYear - 7 + i); // 5열 3행 = 15개
   const months = Array.from({ length: 12 }, (_, i) => i);
-  const isPickedMonth = (m: number) => !!tempStart && tempStart.y === viewYear && tempStart.m === m;
+  const isPickedMonth = (m: number) => isFullMonth && dateRange.startYear === viewYear && dateRange.startMonth === m + 1;
 
   return (
     <div ref={ref} style={{ position: 'relative' }}>
@@ -145,7 +135,7 @@ const RangePicker: React.FC<{
           {/* 안내 */}
           <div style={{ textAlign: 'center', fontSize: 'var(--fs-10)', fontWeight: 600, color: 'var(--primary)', marginBottom: 'var(--sp-12)' }}>
             {ymMode
-              ? (step === 'start' ? '학년도(연도)나 시작 달을 고르세요' : `${tempStart!.y}년 ${tempStart!.m + 1}월부터 · 끝 달을 고르세요`)
+              ? '학년도(연도)나 달을 고르세요'
               : (step === 'start' ? '시작 날짜를 선택하세요' : '종료 날짜를 선택하세요')}
           </div>
 
@@ -171,7 +161,7 @@ const RangePicker: React.FC<{
           {ymMode && (
             <div style={{ marginBottom: 'var(--sp-12)' }}>
               <div style={{ textAlign: 'center', fontSize: 'var(--fs-9)', color: 'var(--text-muted)', marginBottom: 'var(--sp-8)' }}>
-                연도 = 학년도(3월~다음 해 2월) · 월 = 한 달({step === 'start' ? '시작' : '종료'})
+                연도 = 학년도(3월~다음 해 2월) · 월 = 그 한 달
               </div>
               {/* 월을 고를 연도 (연도 칸은 학년도 전체 선택이라 따로 옮긴다) */}
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--sp-10)', marginBottom: 'var(--sp-8)' }}>
