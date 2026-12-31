@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { TitleBar } from '../components/ui/TitleMark';
 import { currentSchoolYear, schoolYearRange } from '../lib/schoolYear';
 import type { DateRange, Student } from '../types';
-import { CATEGORIES, isWelfare, getComputedStatus } from '../constants/program';
+import { CATEGORIES, isWelfare, getComputedStatus, isWholeSchool, participantIdsOf } from '../constants/program';
 import type { ProgramRecord } from '../constants/program';
 import PageTitle from '../components/ui/PageTitle';
 import ActionButton from '../components/ui/ActionButton';
@@ -126,7 +126,7 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram,
   const enrolledStudents = useMemo(() => students.filter(s => s.enrolled !== false), [students]);
   // 학생현황에서 지운 학생은 참여자 목록에 id만 남는다: 인원에서 뺀다
   const known = useMemo(() => new Set(students.map(s => s.id)), [students]);
-  const people = (p: ProgramRecord) => p.participantStudentIds.filter(id => known.has(id)).length;
+  const people = (p: ProgramRecord) => participantIdsOf(p, students).filter(id => known.has(id)).length;
   const participatingIds = useMemo(() => new Set(programs.flatMap(p => p.participantStudentIds)), [programs]);
   const ovStats = useMemo(() => {
     const total = enrolledStudents.length;
@@ -290,8 +290,8 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram,
                       </td>
                     )}
                     <td style={{ ...ovTd, textAlign: 'left' }}>{prog.name}</td>
-                    <td style={ovTd}>{people(prog) || ''}</td>
-                    <td style={ovTd}>{curExp ? people(prog) : ''}</td>
+                    <td style={ovTd}>{isWholeSchool(prog) ? '전교생' : people(prog) || ''}</td>
+                    <td style={ovTd}>{curExp ? (isWholeSchool(prog) ? '전교생' : people(prog)) : ''}</td>
                     <td style={ovTd}>{bNum ? bNum.toLocaleString() : ''}</td>
                     <td style={ovTd}>{rate}</td>
                     <td style={ovTd}>{curExpFmt}</td>

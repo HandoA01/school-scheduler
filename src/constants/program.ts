@@ -70,9 +70,12 @@ export interface UnitActivity {
   id: string;
   date: string; // YYYY-MM-DD
   content: string;
-  participants: string;
+  participants: string;   // 글로 적는 참여자 (강사·보호자 등, 매번 다른 학생 프로그램이 아니면 학생 이름도 여기)
   location: string;
   files: ProgramFile[];
+  studentIds?: string[];  // 매번 다른 학생(#765): 이 회차에 온 학생
+  adultIds?: string[];    // 매번 다른 학생: 이 회차에 온 선생님 등 성인 (프로그램 adultParticipants의 id)
+  slot?: number;          // 출석부 몇 번째 회차(0부터)에 넣었는지. 학생을 고치거나 줄을 지울 때 출석부를 맞춘다
 }
 
 // 건별 지출. itemId ''는 미분류
@@ -93,6 +96,9 @@ export interface BudgetItem {
   userId: string;
   label: string;
 }
+
+export type JoinType = 'fixed' | 'class' | 'school' | 'open';
+export const isWholeSchool = (p: Pick<ProgramRecord, 'joinType'>) => p.joinType === 'school';
 
 export interface ProgramRecord {
   id: string;
@@ -116,6 +122,10 @@ export interface ProgramRecord {
   expenses?: ExpenseRow[]; // 없으면 아직 건별 내역 이전 전 (lib/programExpense.ts의 withExpenses)
   participantStudentIds: string[];
   adultParticipants: AdultParticipant[];
+  // 참여 방식 (#765, 기본 정보에서 고른다). 없으면 'fixed'(같은 학생 계속). class: 고른 반 학생을 명단에 넣는다,
+  // school: 명단 없이 전교생으로 센다, open: 매번 다른 학생(회차마다 학생 고르기는 다음 작업, 지금은 fixed와 같다)
+  joinType?: JoinType;
+  joinClasses?: string[]; // 학급 프로그램에서 고른 반 ('학년-반')
   planFiles: ProgramFile[];
   resultFiles: ProgramFile[];
   sessionDates: string[];
@@ -140,6 +150,17 @@ export const CATEGORIES = [
 export const CASE_SEED_KEY = 'case-integrated';
 export const CASE_SEED_NAME = '맞춤형 통합사례관리';
 export const isSeedId = (id: string) => id.startsWith('prog-seed-');
+// 맞춤형 통합사례관리 프로그램 (참여자는 집중지원 학생이 저절로, 출석부 없음)
+export const isCaseHubProgram = (p: Pick<ProgramRecord, 'id' | 'categoryId' | 'name'>) =>
+  p.categoryId === 'cat-case' && (p.id.startsWith(`prog-seed-${CASE_SEED_KEY}`) || p.name.trim() === CASE_SEED_NAME);
+// 집중지원 학생: 재학생 중 지금 학년에 사례관리 역할이 정해진 학생 (집중지원 학생 화면과 같은 기준)
+export const isFocusStudent = (s: Student) => {
+  const x = s as Student & { currentGrade?: number; gradeData?: Record<number, { role?: string } | undefined> };
+  return s.enrolled !== false && !!x.gradeData?.[x.currentGrade ?? (Number(s.grade) || 1)]?.role;
+};
+// 프로그램 참여 학생 id: 맞춤형 통합사례관리면 집중지원 학생, 아니면 명단
+export const participantIdsOf = (p: ProgramRecord, students: Student[]) =>
+  isCaseHubProgram(p) ? students.filter(isFocusStudent).map(s => s.id) : (p.participantStudentIds ?? []);
 
 export type ProgramStatus = '진행중' | '종료' | '계획중';
 export const STATUS_OPTIONS: ProgramStatus[] = ['진행중', '계획중', '종료'];
@@ -232,14 +253,40 @@ export const copyProgramRecord = (src: ProgramRecord, userId: string, year: stri
 });
 
 // 단위사업 추가: 목록에 넣고 출석부의 첫 빈 회차에 날짜(MM/DD)를 넣는다. slot -1이면 회차가 다 찬 것
-export const unitChange = (p: ProgramRecord, item: UnitActivity) => {
+export const unitChange = (p: ProgramRecord, item: UnitActivity, newAdults: AdultParticipant[] = []) => {
   // AttendanceModal과 같은 회차 수. 이미 적힌 날짜가 더 많으면 그만큼 (잘려 나가지 않게)
   const max = Math.max(1, parseInt(p.operationSessions || '') || 12, p.sessionDates?.length ?? 0);
   const dates = [...(p.sessionDates ?? []), ...Array(max).fill('')].slice(0, max);
   const slot = dates.findIndex(d => !d);
   if (slot !== -1) dates[slot] = `${item.date.slice(5, 7)}/${item.date.slice(8, 10)}`;
-  const change: Partial<ProgramRecord> = { unitActivities: [...(p.unitActivities ?? []), item], ...(slot !== -1 ? { sessionDates: dates } : {}) };
+  const added = { ...item, ...(slot !== -1 ? { slot } : {}) };
+  const units = [...(p.unitActivities ?? []), added];
+  const change: Partial<ProgramRecord> = { unitActivities: units, ...(slot !== -1 ? { sessionDates: dates } : {}), ...(p.joinType === 'open' ? openUnitSync(p, units, newAdults) : {}) };
   return { change, slot, max };
+};
+
+// 매번 다른 학생(#765): 단위사업마다 고른 학생·성인을 출석부 그 회차에 O로 넣고, 참여자 명단(학생·성인)에는 모인 사람을 둔다.
+// units = 바뀐 뒤 단위사업 전체, newAdults = 이번에 처음 고른 성인(명단에 새로 넣는다).
+// 예전 단위사업에서 빠진 사람은 그 회차 O를 지우고, 다른 단위사업에도 없고 출석도 없으면 명단에서 뺀다
+export const openUnitSync = (p: ProgramRecord, units: UnitActivity[], newAdults: AdultParticipant[] = []): Pick<ProgramRecord, 'unitActivities' | 'attendance' | 'participantStudentIds' | 'adultParticipants'> => {
+  const att: Record<string, boolean[]> = { ...(p.attendance ?? {}) };
+  const mark = (id: string, slot: number, v: boolean) => {
+    const a = [...(att[id] ?? [])];
+    while (a.length <= slot) a.push(false);
+    a[slot] = v;
+    att[id] = a;
+  };
+  const prev = p.unitActivities ?? [];
+  const who = (u: UnitActivity) => [...(u.studentIds ?? []), ...(u.adultIds ?? [])];
+  prev.forEach(u => { if (u.slot !== undefined) who(u).forEach(id => mark(id, u.slot!, false)); });
+  units.forEach(u => { if (u.slot !== undefined) who(u).forEach(id => mark(id, u.slot!, true)); });
+  const now = new Set(units.flatMap(who));
+  const was = new Set(prev.flatMap(who));
+  const gone = (id: string) => was.has(id) && !now.has(id) && !(att[id] ?? []).some(Boolean);
+  const ids = (p.participantStudentIds ?? []).filter(id => !gone(id));
+  units.flatMap(u => u.studentIds ?? []).forEach(id => { if (!ids.includes(id)) ids.push(id); });
+  const adults = [...(p.adultParticipants ?? []), ...newAdults.filter(a => !(p.adultParticipants ?? []).some(x => x.id === a.id))].filter(a => !gone(a.id));
+  return { unitActivities: units, attendance: att, participantStudentIds: ids, adultParticipants: adults };
 };
 
 export const isWelfare = (s: Student) => isLegallyQualified(s) || !!s.welfare_학교장;

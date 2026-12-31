@@ -499,6 +499,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
               editParticipants={editParticipants} onToggleEditParticipants={() => setEditParticipants(p => !p)}
               participantView={participantView} onChangeParticipantView={setParticipantView}
               allStudents={students} addParticipant={addParticipant} removeParticipant={removeParticipant}
+              onPatchDraft={patch => setDraft(prev => prev ? { ...prev, ...patch } : prev)}
               onStudentCreated={s => onStudentsChange(students.some(x => x.id === s.id) ? students : [...students, s])}
               onOpenStudent={handleOpenStudent}
               studentTel={studentTel} guardianTel={guardianTel}
@@ -542,6 +543,7 @@ const ProgramDetail: React.FC<Props> = ({ programs, students, selectedId, onSele
               editParticipants={editParticipants} onToggleEditParticipants={() => setEditParticipants(p => !p)}
               participantView={participantView} onChangeParticipantView={setParticipantView}
               allStudents={students} addParticipant={addParticipant} removeParticipant={removeParticipant}
+              onPatchDraft={patch => setDraft(prev => prev ? { ...prev, ...patch } : prev)}
               onStudentCreated={s => onStudentsChange(students.some(x => x.id === s.id) ? students : [...students, s])}
               onOpenStudent={handleOpenStudent}
               studentTel={studentTel} guardianTel={guardianTel}

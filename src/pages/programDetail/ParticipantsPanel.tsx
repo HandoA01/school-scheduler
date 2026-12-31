@@ -2,13 +2,14 @@ import React from 'react';
 import { User } from 'lucide-react';
 import type { Student } from '../../types';
 import type { ProgramRecord, ParticipantView } from '../../constants/program';
-import { isWelfare } from '../../constants/program';
+import { isWelfare, isWholeSchool } from '../../constants/program';
 import ActionButton from '../../components/ui/ActionButton';
 import RemoveButton from '../../components/ui/RemoveButton';
 import StudentSearchAdd from '../../components/student/StudentSearchAdd';
 import StaffNameInput from '../../components/teacher/StaffNameInput';
 import type { FullStudent } from '../studentDetail/common';
 import { inputS } from './common';
+import JoinTypeBar, { sortParticipants, useParticipantSort } from '../../components/program/JoinTypeBar';
 
 interface ParticipantsPanelProps {
   draft: ProgramRecord;
@@ -35,6 +36,7 @@ interface ParticipantsPanelProps {
   handleRemoveAdult: (id: string) => void;
   onShowAttendance: () => void;
   onDeleteProgram: () => void;
+  onPatchDraft: (patch: Partial<ProgramRecord>) => void;
 }
 
 const ParticipantsPanel: React.FC<ParticipantsPanelProps> = ({
@@ -42,8 +44,11 @@ const ParticipantsPanel: React.FC<ParticipantsPanelProps> = ({
   editParticipants, onToggleEditParticipants, participantView, onChangeParticipantView,
   allStudents, addParticipant, removeParticipant, onStudentCreated, onOpenStudent,
   studentTel, guardianTel, adultNameInput, onAdultNameInputChange, handleAddAdult, handleRemoveAdult,
-  onShowAttendance, onDeleteProgram,
-}) => (
+  onShowAttendance, onDeleteProgram, onPatchDraft,
+}) => {
+  const [sort, setSort] = useParticipantSort();
+  const sorted = sortParticipants(participants, draft.participantStudentIds, sort);
+  return (
   <div style={{ width: 340, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
     <div style={{ display: 'flex', gap: 8 }}>
       <ActionButton variant="primary" onClick={onSave} style={{ flex: 1, fontSize: 12 }}>{savedMsg ? '저장됨 ✓' : '저장'}</ActionButton>
@@ -62,6 +67,9 @@ const ParticipantsPanel: React.FC<ParticipantsPanelProps> = ({
         </ActionButton>
       </div>
       <div style={{ fontSize: 9.5, color: 'var(--text-muted)', marginBottom: 10 }}>대상 {welfareCnt}명 · 일반 {regularCnt}명</div>
+      <div style={{ marginBottom: 10 }}>
+        <JoinTypeBar p={draft} students={allStudents} onPatch={onPatchDraft} sort={sort} onSort={setSort} />
+      </div>
 
       <div style={{ display: 'flex', background: 'var(--surface-th)', borderRadius: 'var(--r-8)', padding: 2, marginBottom: 10  }}>
         {([['all', '전체'], ['student', '학생'], ['adult', '성인']] as const).map(([v, lbl]) => (
@@ -73,7 +81,8 @@ const ParticipantsPanel: React.FC<ParticipantsPanelProps> = ({
       </div>
 
       {/* 전체: 학생과 성인을 같이 보기만 (추가 입력은 학생·성인 탭에서) */}
-      {participantView !== 'adult' && (
+      {/* 전교생 대상은 학생 명단을 안 쓴다 (성인만) */}
+      {participantView !== 'adult' && !isWholeSchool(draft) && (
         <>
           {participantView === 'student' && <>
           <div style={{ marginBottom: 10 }}>
@@ -86,7 +95,7 @@ const ParticipantsPanel: React.FC<ParticipantsPanelProps> = ({
             {participants.length === 0 ? (
               <div style={{ fontSize: 11, color: 'var(--text-muted)', textAlign: 'center', padding: '16px 0' }}>참여 학생 없음</div>
             ) : (
-              participants.map(s => (
+              sorted.map(s => (
                 <div key={s.id} onDoubleClick={() => onOpenStudent(s.id)} title="더블클릭하면 학생세부정보로 이동합니다"
                   style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 2px', borderBottom: '1px solid var(--gray-100)', cursor: 'pointer' }}>
                   <div style={{ width: 36, height: 36, borderRadius: '50%', background: isWelfare(s) ? '#6AAFC2' : '#9EB3C8', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
@@ -158,6 +167,7 @@ const ParticipantsPanel: React.FC<ParticipantsPanelProps> = ({
     <ActionButton variant="primary" onClick={onShowAttendance} style={{ width: '100%', flexShrink: 0, padding: '13px 16px' }}>출석부</ActionButton>
     <ActionButton variant="danger" onClick={onDeleteProgram} style={{ width: '100%', flexShrink: 0 }}>프로그램 삭제</ActionButton>
   </div>
-);
+  );
+};
 
 export default ParticipantsPanel;
