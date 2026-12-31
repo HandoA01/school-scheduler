@@ -13,6 +13,7 @@ declare global {
       getAutoLaunch:  () => Promise<boolean>;
       setAutoLaunch:  (enabled: boolean) => Promise<boolean>;
       selectFolder:   (title?: string) => Promise<string | null>;
+      selectFile?:    (title?: string) => Promise<string | null>; // 이 기능이 없던 버전의 preload에서는 없음
       backupData:     (destDir: string) => Promise<{ success: boolean; path?: string; error?: string }>;
       restoreData:    (sourceDir: string) => Promise<{ success: boolean; safetyPath?: string; error?: string }>;
       relaunch:       () => Promise<void>;
@@ -88,6 +89,10 @@ export async function getAutoLaunch(): Promise<boolean> {
 export async function setAutoLaunch(enabled: boolean): Promise<boolean> {
   if (!window.electron) return false;
   return window.electron.setAutoLaunch(enabled);
+}
+
+export async function selectFile(title?: string): Promise<string | null> {
+  return (await window.electron?.selectFile?.(title)) ?? null;
 }
 
 export async function selectFolder(title?: string): Promise<string | null> {

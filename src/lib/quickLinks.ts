@@ -22,7 +22,9 @@ export const updateRegionLink = (id: string, patch: { name: string; url: string 
 export const deleteRegionLink = (id: string) => deleteDoc(doc(db, COL, id));
 
 export const isWebUrl = (s: string) => /^https?:\/\/\S+$/i.test(s.trim());
-export const isLocalPath = (s: string) => /^([A-Za-z]:[\\/]|\\\\)/.test(s.trim());
+/** 윈도우 '경로로 복사'는 "C:\\…"처럼 앞뒤에 따옴표가 붙는다 → 떼어 낸다 */
+export const cleanTarget = (s: string) => s.trim().replace(/^"(.*)"$/, '$1').trim();
+export const isLocalPath = (s: string) => /^([A-Za-z]:[\\/]|\\\\)/.test(cleanTarget(s));
 
 // 이름을 비워 두면 주소에서 만든다: 웹은 도메인, 파일·폴더는 마지막 이름
 export function nameFromTarget(t: string): string {
