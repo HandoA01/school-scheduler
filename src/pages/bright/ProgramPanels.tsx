@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Wallet, Flag, Users, Link2, User, X, Paperclip, CalendarCheck } from 'lucide-react';
 import { auth } from '../../firebase';
 import { readData, writeData, saveAttachment, openAttachment, filePathOf } from '../../lib/storage';
-import { EMPTY_COUNCIL, isWelfare, isWholeSchool, unitChange, subDefaultAdults, type CouncilSubCategory, type ProgramRecord, type CouncilRecord, type UnitActivity, type ProgramFile, type AdultParticipant, type BudgetItem, type ExpenseRow } from '../../constants/program';
+import { EMPTY_COUNCIL, isWelfare, isWholeSchool, unitChange, openUnitSync, subDefaultAdults, type CouncilSubCategory, type ProgramRecord, type CouncilRecord, type UnitActivity, type ProgramFile, type AdultParticipant, type BudgetItem, type ExpenseRow } from '../../constants/program';
 import { withExpenses, monthlyFromExpenses, spentOf } from '../../lib/programExpense';
 import { baseOf, hasChanges, lastRound, lastYearOf } from '../../lib/budgetRounds';
 import { todayDateInput } from '../../lib/date';
@@ -93,7 +93,34 @@ const FileCell: React.FC<{ files: ProgramFile[] }> = ({ files }) => files.length
 
 // 단위사업: 학생현황 최근 활동 내역 같은 표. 맨 윗줄에서 바로 적고 [추가](또는 Enter)로 넣는다. 추가하면 출석부 빈 회차에 날짜가 들어간다
 const cellIn: React.CSSProperties = { width: '100%', border: 'none', outline: 'none', background: 'transparent', fontSize: 'var(--fs-11)', fontFamily: 'inherit', color: 'var(--text)', padding: 'var(--sp-4) 0', textAlign: 'center' };
-export const UnitPanel: React.FC<{ p: ProgramRecord; onPatch: Patch }> = ({ p, onPatch }) => {
+// 매번 다른 학생 프로그램: 이 회차에 온 학생을 이름으로 골라 이름표로 쌓는다 (동명이인은 학년-반으로 구분, 목록에 없으면 옆 버튼으로 바로 추가)
+const StudentPicks: React.FC<{ ids: string[]; students: Student[]; onChange: (ids: string[]) => void; onStudentCreated: (s: FullStudent) => void }> = ({ ids, students, onChange, onStudentCreated }) => {
+  const byId = new Map(students.map(s => [s.id, s]));
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--sp-6)' }}>
+      <span style={{ fontSize: 'var(--fs-10)', fontWeight: 700, color: 'var(--text)' }}>이 회차 학생 {ids.length}명</span>
+      {ids.map(id => { const s = byId.get(id); return s && (
+        <span key={id} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-4)', padding: 'var(--sp-2) var(--sp-8)', borderRadius: 'var(--r-8)', background: 'var(--surface)', border: '1px solid var(--border)', fontSize: 'var(--fs-10)' }}>
+          {s.name}<span style={{ color: 'var(--text-muted)' }}>{s.grade}-{s.cls}</span>
+          <button type="button" title="빼기" onClick={() => onChange(ids.filter(x => x !== id))} style={xBtn}><X size={11} /></button>
+        </span>
+      ); })}
+      <div style={{ flex: '1 1 200px', minWidth: 180 }}>
+        <StudentSearchAdd students={students} excludeIds={ids} onPick={s => onChange([...ids, s.id])}
+          onCreated={s => { onStudentCreated(s); onChange([...ids, s.id]); }} placeholder="학생 이름으로 찾아 넣기" />
+      </div>
+    </div>
+  );
+};
+
+export const UnitPanel: React.FC<{ p: ProgramRecord; onPatch: Patch; students: Student[]; onStudentCreated: (s: FullStudent) => void }> = ({ p, onPatch, students, onStudentCreated }) => {
+  const open = p.joinType === 'open';
+  const [picks, setPicks] = useState<string[]>([]);       // 입력줄에서 고른 학생
+  const [editId, setEditId] = useState<string | null>(null); // 학생을 고치는 중인 줄
+  const byId = new Map(students.map(s => [s.id, s]));
+  const namesOf = (u: UnitActivity) => [...(u.studentIds ?? []).map(id => byId.get(id)?.name).filter(Boolean), u.participants].filter(Boolean).join(', ');
+  const setUnitStudents = (u: UnitActivity, ids: string[]) =>
+    onPatch(openUnitSync(p, (p.unitActivities ?? []).map(x => x.id === u.id ? { ...x, studentIds: ids } : x)));
   const [form, setForm] = useState({ date: todayDateInput(), content: '', participants: '', location: '' });
   const [files, setFiles] = useState<ProgramFile[]>([]);
   const [note, setNote] = useState('');
@@ -108,17 +135,21 @@ export const UnitPanel: React.FC<{ p: ProgramRecord; onPatch: Patch }> = ({ p, o
   };
   const submit = async () => {
     if (!form.content.trim() || !form.date) return;
-    const item: UnitActivity = { id: newId('unit'), date: form.date, content: form.content.trim(), participants: form.participants.trim(), location: form.location.trim(), files };
+    const item: UnitActivity = { id: newId('unit'), date: form.date, content: form.content.trim(), participants: form.participants.trim(), location: form.location.trim(), files, ...(open ? { studentIds: picks } : {}) };
     const { change, slot, max } = unitChange(p, item);
     await onPatch(change);
-    setNote(slot === -1 ? `출석부 ${max}회차가 다 차서 출석부에는 날짜를 넣지 못했어요. 운영회기를 늘리면 넣을 수 있어요.` : `출석부 ${slot + 1}회차에 날짜를 넣었어요.`);
-    setForm(f => ({ ...f, content: '' })); setFiles([]);
+    setNote(slot === -1 ? `출석부 ${max}회차가 다 차서 출석부에는 날짜를 넣지 못했어요. 운영회기를 늘리면 넣을 수 있어요.` : `출석부 ${slot + 1}회차에 날짜를 넣었어요.${open && picks.length ? ` 고른 학생 ${picks.length}명은 그 회차에 출석으로 들어가요.` : ''}`);
+    setForm(f => ({ ...f, content: '' })); setFiles([]); setPicks([]);
   };
   const [ask, dialog] = useAsk();
-  const remove = (u: UnitActivity) => ask({ message: `'${u.content}' 단위사업을 지울까요?`, confirmLabel: '삭제', run: () => onPatch({ unitActivities: (p.unitActivities ?? []).filter(x => x.id !== u.id) }) });
+  const remove = (u: UnitActivity) => ask({ message: `'${u.content}' 단위사업을 지울까요?`, confirmLabel: '삭제', run: () => { const rest = (p.unitActivities ?? []).filter(x => x.id !== u.id); onPatch(open ? openUnitSync(p, rest) : { unitActivities: rest }); } });
   const enter = (e: React.KeyboardEvent) => { if (e.key === 'Enter') submit(); };
+  const editing = open ? rows.find(u => u.id === editId) : undefined;
+  // 학생 고르기 칸은 표 밖에 둔다 (표 안이면 찾기 목록이 표 끝에서 잘린다)
+  const pickBox: React.CSSProperties = { padding: 'var(--sp-10) var(--sp-12)', borderRadius: 'var(--r-8)', background: 'var(--primary-tint)', marginBottom: 'var(--sp-8)' };
   return (
     <>
+      {open && <div style={pickBox}><StudentPicks ids={picks} students={students} onChange={setPicks} onStudentCreated={onStudentCreated} /></div>}
       <Table fixed>
         <thead><tr><Th style={{ width: 100 }}>날짜</Th><Th>활동내용</Th><Th style={{ width: '20%' }}>참여자</Th><Th style={{ width: '15%' }}>장소</Th><Th style={{ width: 48 }}>파일</Th><Th style={{ width: 84 }} /></tr></thead>
         <tbody>
@@ -126,7 +157,7 @@ export const UnitPanel: React.FC<{ p: ProgramRecord; onPatch: Patch }> = ({ p, o
           <tr style={{ background: 'var(--primary-tint)' }}>
             <Td><CalendarPicker singleDate value={form.date} onChange={v => setForm({ ...form, date: v })} style={cellIn} /></Td>
             <Td><input aria-label="활동내용" value={form.content} onChange={e => setForm({ ...form, content: e.target.value })} onKeyDown={enter} placeholder="활동내용 (예: 과학관 체험)" style={{ ...cellIn, textAlign: 'left' }} /></Td>
-            <Td><input aria-label="참여자" value={form.participants} onChange={e => setForm({ ...form, participants: e.target.value })} onKeyDown={enter} placeholder="참여자" style={cellIn} /></Td>
+            <Td><input aria-label="참여자" value={form.participants} onChange={e => setForm({ ...form, participants: e.target.value })} onKeyDown={enter} placeholder={open ? '학생 아닌 참여자' : '참여자'} style={cellIn} /></Td>
             <Td><input aria-label="장소" value={form.location} onChange={e => setForm({ ...form, location: e.target.value })} onKeyDown={enter} placeholder="장소" style={cellIn} /></Td>
             <Td onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); addFiles(e.dataTransfer.files); }}>
               <input ref={fileRef} type="file" multiple style={{ display: 'none' }} onChange={e => { addFiles(e.target.files); e.target.value = ''; }} />
@@ -135,18 +166,25 @@ export const UnitPanel: React.FC<{ p: ProgramRecord; onPatch: Patch }> = ({ p, o
             <Td><ActionButton variant="primary" onClick={submit} disabled={!form.content.trim() || !form.date}>추가</ActionButton></Td>
           </tr>
           {rows.map(u => (
-            <Tr key={u.id}>
+            <React.Fragment key={u.id}>
+            <Tr selected={editId === u.id} onClick={open ? () => setEditId(editId === u.id ? null : u.id) : undefined} title={open ? '누르면 이 회차 학생을 고쳐요' : undefined} style={open ? { cursor: 'pointer' } : undefined}>
               <Td>{fmtDate(u.date)}</Td>
               <Td style={{ textAlign: 'left', ...ellipsis }} title={u.content}>{u.content}</Td>
-              <Td style={ellipsis} title={u.participants}>{u.participants || '-'}</Td>
+              <Td style={ellipsis} title={namesOf(u)}>{namesOf(u) || '-'}</Td>
               <Td style={ellipsis}>{u.location || '-'}</Td>
               <Td><FileCell files={u.files} /></Td>
-              <Td><button type="button" title="지우기" onClick={() => remove(u)} style={xBtn}><X size={12} /></button></Td>
+              <Td><button type="button" title="지우기" onClick={e => { e.stopPropagation(); remove(u); }} style={xBtn}><X size={12} /></button></Td>
             </Tr>
+            </React.Fragment>
           ))}
           {rows.length === 0 && <EmptyRow colSpan={6}>등록된 단위사업이 없어요. 맨 윗줄에 적고 [추가]를 눌러요.</EmptyRow>}
         </tbody>
       </Table>
+      {editing && <div style={{ ...pickBox, marginTop: 'var(--sp-8)', marginBottom: 0 }}>
+        <div style={{ fontSize: 'var(--fs-10)', color: 'var(--text-muted)', marginBottom: 'var(--sp-6)' }}>{fmtDate(editing.date)} {editing.content} · 학생 고치기 (고르면 바로 저장)</div>
+        <StudentPicks ids={editing.studentIds ?? []} students={students} onChange={ids => setUnitStudents(editing, ids)} onStudentCreated={onStudentCreated} />
+        {editing.slot === undefined && <div style={{ fontSize: 'var(--fs-10)', color: 'var(--text-muted)', marginTop: 'var(--sp-4)' }}>이 줄은 출석부 회차에 들어가지 않아서 출석부에는 표시되지 않아요. 참여자 명단에는 들어가요.</div>}
+      </div>}
       {note && <div style={{ fontSize: 'var(--fs-10)', color: 'var(--text-muted)', marginTop: 'var(--sp-8)' }}>{note}</div>}
       {dialog}
     </>

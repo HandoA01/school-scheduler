@@ -384,7 +384,7 @@ export default function ProgramBright({ onNavigateToHomeVisit }: { onNavigateToH
         <ListDetail
           list={panel && selected ? <PanelShell kind={panel} name={selected.name || '(이름 없음)'} onClose={() => councilDraft ? leaveCouncil(() => {}) : setPanel(null)}>
             {panel === 'budget' && <BudgetPanel key={selected.id} p={selected} programs={programs} items={budgetItems.items} addItem={budgetItems.add} onPatch={c => patchProgram(selected.id, c)} />}
-            {panel === 'unit' && <UnitPanel key={selected.id} p={selected} onPatch={c => patchProgram(selected.id, c)} />}
+            {panel === 'unit' && <UnitPanel key={selected.id} p={selected} onPatch={c => patchProgram(selected.id, c)} students={students} onStudentCreated={st => setStudents(prev => prev.some(x => x.id === st.id) ? prev : [...prev, st as Student])} />}
             {(panel === 'council' || panel === 'coop') && <CouncilPanel key={selected.id + panel} p={selected} coop={panel === 'coop'} councils={progCouncils} students={students} onChanged={load} draft={councilDraft} setDraft={setCouncilDraft} />}
             {panel === 'attendance' && <AttendanceModal key={selected.id + selected.participantStudentIds.join() + (selected.adultParticipants ?? []).length} inline draft={{ ...EMPTY_FORM(), ...selected }} participants={students.filter(s => selected.participantStudentIds.includes(s.id))} onClose={() => setPanel(null)}
               onChange={u => patchProgram(selected.id, { sessionDates: u.sessionDates, attendance: u.attendance, attendanceNotes: u.attendanceNotes, instructor: u.instructor, instructorContact: u.instructorContact, instructorFee: u.instructorFee, instructorLog: u.instructorLog })} />}

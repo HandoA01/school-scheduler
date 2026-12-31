@@ -70,9 +70,11 @@ export interface UnitActivity {
   id: string;
   date: string; // YYYY-MM-DD
   content: string;
-  participants: string;
+  participants: string;   // 글로 적는 참여자 (강사·보호자 등, 매번 다른 학생 프로그램이 아니면 학생 이름도 여기)
   location: string;
   files: ProgramFile[];
+  studentIds?: string[];  // 매번 다른 학생(#765): 이 회차에 온 학생
+  slot?: number;          // 출석부 몇 번째 회차(0부터)에 넣었는지. 학생을 고치거나 줄을 지울 때 출석부를 맞춘다
 }
 
 // 건별 지출. itemId ''는 미분류
@@ -245,8 +247,30 @@ export const unitChange = (p: ProgramRecord, item: UnitActivity) => {
   const dates = [...(p.sessionDates ?? []), ...Array(max).fill('')].slice(0, max);
   const slot = dates.findIndex(d => !d);
   if (slot !== -1) dates[slot] = `${item.date.slice(5, 7)}/${item.date.slice(8, 10)}`;
-  const change: Partial<ProgramRecord> = { unitActivities: [...(p.unitActivities ?? []), item], ...(slot !== -1 ? { sessionDates: dates } : {}) };
+  const added = { ...item, ...(slot !== -1 ? { slot } : {}) };
+  const units = [...(p.unitActivities ?? []), added];
+  const change: Partial<ProgramRecord> = { unitActivities: units, ...(slot !== -1 ? { sessionDates: dates } : {}), ...(p.joinType === 'open' ? openUnitSync(p, units) : {}) };
   return { change, slot, max };
+};
+
+// 매번 다른 학생(#765): 단위사업마다 고른 학생을 출석부 그 회차에 O로 넣고, 참여자 명단에는 모인 학생을 둔다.
+// units = 바뀐 뒤 단위사업 전체. 예전 단위사업에서 빠진 학생은 그 회차 O를 지우고, 다른 단위사업에도 없고 출석도 없으면 명단에서 뺀다
+export const openUnitSync = (p: ProgramRecord, units: UnitActivity[]): Pick<ProgramRecord, 'unitActivities' | 'attendance' | 'participantStudentIds'> => {
+  const att: Record<string, boolean[]> = { ...(p.attendance ?? {}) };
+  const mark = (id: string, slot: number, v: boolean) => {
+    const a = [...(att[id] ?? [])];
+    while (a.length <= slot) a.push(false);
+    a[slot] = v;
+    att[id] = a;
+  };
+  const prev = p.unitActivities ?? [];
+  prev.forEach(u => { if (u.slot !== undefined) (u.studentIds ?? []).forEach(id => mark(id, u.slot!, false)); });
+  units.forEach(u => { if (u.slot !== undefined) (u.studentIds ?? []).forEach(id => mark(id, u.slot!, true)); });
+  const now = new Set(units.flatMap(u => u.studentIds ?? []));
+  const was = new Set(prev.flatMap(u => u.studentIds ?? []));
+  const ids = (p.participantStudentIds ?? []).filter(id => !(was.has(id) && !now.has(id) && !(att[id] ?? []).some(Boolean)));
+  now.forEach(id => { if (!ids.includes(id)) ids.push(id); });
+  return { unitActivities: units, attendance: att, participantStudentIds: ids };
 };
 
 export const isWelfare = (s: Student) => isLegallyQualified(s) || !!s.welfare_학교장;
