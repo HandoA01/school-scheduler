@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   Home, Calendar, Newspaper, Radio, UserCircle,
-  Settings, Shield, LogOut, ChevronDown, ChevronRight, X, BookOpen,
+  Settings, Shield, LogOut, ChevronDown, ChevronRight, X, BookOpen, Link2,
 } from 'lucide-react';
 import { auth } from '../firebase';
 import { useTheme } from '../store/themeStore';
@@ -58,6 +58,7 @@ const menuItems: MenuItem[] = [
       { id: 'resources-link',          label: '자원 연계' },
       { id: 'resources-service-status',label: '서비스 필요학생 조회' },
       { id: 'resources-region-pool',   label: "[공유] 지역자원 풀(Pool)" },
+      { id: 'resources-links',         label: '자료 바로가기' },
       { id: 'resources-contacts',      label: '기관·담당자 연락처' },
     ],
   },
@@ -97,6 +98,7 @@ const officeMenuItems: MenuItem[] = [
   { id: 'office-sum',           label: '집계 결과',          icon: Calendar },
   { id: 'office-man',           label: '직접 입력 항목',     icon: UserCircle },
   { id: 'resources-region-pool',label: '[공유] 지역자원 풀', icon: Radio },
+  { id: 'resources-links',      label: '자료 바로가기',      icon: Link2 },
   { id: 'resources-contacts',   label: '기관·담당자 연락처', icon: BookOpen },
   { id: 'settings',             label: '설정',               icon: Settings },
 ];

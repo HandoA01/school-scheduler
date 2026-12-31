@@ -23,6 +23,7 @@ import SettingsPage from "./pages/SettingsPage";
 import CouncilPage from "./pages/CouncilPage";
 import CaseConferencePage from './pages/CaseConferencePage';
 import RegionResourcePage from "./pages/RegionResourcePage";
+import QuickLinksPage from "./pages/QuickLinksPage";
 import ContactsPage from "./pages/ContactsPage";
 import WelfareServiceStatusPage from "./pages/WelfareServiceStatusPage";
 import StudentParticipationPage from "./pages/StudentParticipationPage";
@@ -131,7 +132,7 @@ function App() {
   }
   // 교육청 계정은 실적관리 메뉴 3개만 (학교용 온보딩·새로워진 점 없이 첫 접속에 말풍선 안내)
   const isOffice = profile.orgType === 'office';
-  const OFFICE_SHARED_PAGES = new Set(['settings', 'resources-region-pool', 'resources-contacts']);
+  const OFFICE_SHARED_PAGES = new Set(['settings', 'resources-region-pool', 'resources-links', 'resources-contacts']);
   const page = isOffice && !(activePage in OFFICE_PAGES) && !OFFICE_SHARED_PAGES.has(activePage) ? 'office-act' : activePage;
 
   const renderPage = () => {
@@ -140,6 +141,7 @@ function App() {
       if (!profile.onboardedAt || officeSetup) return null;
       if (page === 'settings') return <SettingsPage profile={profile} onProfileUpdate={setProfile} onOpenOfficeSetup={() => setOfficeSetup(true)} />;
       if (page === 'resources-region-pool') return <RegionResourcePage profile={profile} />;
+      if (page === 'resources-links') return <QuickLinksPage profile={profile} />;
       if (page === 'resources-contacts') return <ContactsPage profile={profile} />;
       return <OfficePage profile={profile} page={page as OfficePageId} />;
     }
@@ -183,6 +185,8 @@ function App() {
         return <CaseConferencePage />;
       case 'resources-region-pool':
         return <RegionResourcePage profile={profile} />;
+      case 'resources-links':
+        return <QuickLinksPage profile={profile} />;
       case 'resources-contacts':
         return <ContactsPage profile={profile} />;
 
