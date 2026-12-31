@@ -38,7 +38,7 @@ const ColorDot: React.FC<{ color?: TodoColor; onPick: (c: TodoColor) => void }> 
     return () => document.removeEventListener('mousedown', close);
   }, [open]);
   const dot = (c: TodoColor | undefined, size: number): React.CSSProperties => ({
-    width: size, height: size, borderRadius: '50%', flexShrink: 0, cursor: 'pointer', padding: 0,
+    width: size, height: size, borderRadius: 'var(--r-10)', flexShrink: 0, cursor: 'pointer', padding: 0,
     background: tintOf(c) ?? 'var(--surface)', border: tintOf(c) ? '1px solid var(--text-light)' : '1px dashed var(--text-light)',
   });
   return (
