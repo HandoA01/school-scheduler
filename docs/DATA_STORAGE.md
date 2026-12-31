@@ -47,6 +47,7 @@ const mine = all.filter(r => r.userId === uid || r.userId === '');
 | `schoolStats.json` | **연도별 학교 규모** (전교생/남/여) | `SchoolStats` | `src/lib/schoolStats.ts` |
 | `officeActivities.json` | 교육청 계정 활동 실적 (날짜 'YYYY.MM.DD', 유형, 활동명, 참여 학교·기관, 횟수) | `OfficeActivity` | `OfficePage`, `lib/officeReport.ts` |
 | `officeSettings.json` | 교육청 계정 직접 입력 항목 + 보고 기간 (계정당 1개) | `OfficeSettings` | `OfficePage` |
+| `quickLinks.json` | 자료 바로가기의 내 바로가기 (이름, 웹 주소 또는 이 PC의 파일·폴더 경로) | `QuickLink` | `QuickLinksPage` |
 | `officeMonthly.json` | 교육청 월 실적보고서의 작성자·이번 달 주요 성과·건의사항 (계정·달마다 1개) | `OfficeMonthNote` | `OfficeMonthlyReport` |
 
 첨부파일 원본은 `문서/boksil-data/attachments/`에 복사되고, 레코드에는 상대 경로만 저장됩니다.
@@ -86,6 +87,7 @@ await upsertSchoolStats(uid, 2026, 500, 260, 240); // 저장 (연도별 하나)
 | 컬렉션 | 문서 | 내용 |
 |---|---|---|
 | `users` | `{uid}` | 이름·학교·지역·이메일·아이디·`role`·`approved`·`expiresAt`·`onboardedAt`·`lastLoginAt`(마지막 접속, 앱을 켤 때 갱신) |
+| `regionLinks` | 자동 id | 자료 바로가기의 지역 공유 링크 `{ province, region, name, url, ownerUid, ownerName, ownerSchool, createdAt }`. 같은 지역만 읽고, 올린 사람만 고치고 지운다(주소는 http(s)만) |
 | `usernames` | `{아이디}` | 아이디 → 이메일 (로그인용). 로그인 전에 읽어야 해 누구나 읽을 수 있어서, 이메일은 본인 비밀번호로 잠가 `{ uid, enc, iv, salt }`로 둔다(`src/lib/idLock.ts`). 예전 문서 `{ email }`은 새 버전으로 로그인할 때 잠금으로 바뀐다. 앱 밖(비밀번호 찾기 메일)에서 비밀번호를 바꾸면 한 번 이메일로 로그인해야 다시 잠긴다 |
 
 `onboardedAt`은 승인 후 첫 접속 온보딩을 마친 시각입니다. 값이 있으면 온보딩을 다시 띄우지 않습니다 (`src/App.tsx`).

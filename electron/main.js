@@ -209,6 +209,14 @@ function registerIPC() {
     if (/^https?:\/\//i.test(String(url))) shell.openExternal(url);
   });
 
+  // 자료 바로가기: 내가 넣어 둔 파일·폴더 열기. 실행 파일은 막는다(눌러서 프로그램이 실행되지 않게)
+  ipcMain.handle('open-path', (_, p) => {
+    const s = String(p || '');
+    if (/\.(exe|bat|cmd|com|msi|ps1|vbs|vbe|js|jse|wsf|wsh|scr|lnk|hta|cpl|reg|jar|pif|appref-ms)$/i.test(s)) return '실행 파일은 바로가기로 열 수 없어요.';
+    if (!fs.existsSync(s)) return '파일이나 폴더를 찾을 수 없어요. 옮겨졌거나 이름이 바뀌었는지 확인해 주세요.';
+    return shell.openPath(s);
+  });
+
   // 탐색기에서 폴더 열기
   // 폴더만 연다 (파일 경로를 주면 그 프로그램이 실행되므로)
   ipcMain.handle('open-folder', (_, folderPath) => {

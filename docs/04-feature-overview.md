@@ -31,6 +31,7 @@
  ├─ 자원 연계
  ├─ 서비스 필요학생 조회
  ├─ [공유] 지역자원 풀(Pool)
+ ├─ 자료 바로가기
  └─ 기관·담당자 연락처     (준비중)
 전문성 향상
  └─ 연수·워크샵            (준비중)
@@ -86,6 +87,11 @@
 ### 4. 지역자원 풀 (RegionResourcePage)
 - 같은 지역(시도+시군구) 교사들이 함께 보는 공유 자원 목록 (Firestore, `src/lib/regionResource.ts`)
 - 표는 등록일 최신순. 추가한 새 행은 맨 위에 생김
+
+### 4-1. 자료 바로가기 (QuickLinksPage)
+- 왼쪽 [공유] 지역 링크: 같은 지역(시도+시군구) 사용자끼리 보는 웹 주소(Firestore `regionLinks`, `src/lib/quickLinks.ts`). 올린 사람만 고치고 지운다(규칙에서도 막음)
+- 오른쪽 내 바로가기: 이 PC에만 저장하는 웹 주소·파일·폴더 위치(`quickLinks.json`). 파일은 main.js `open-path`로 열고 실행 파일은 막는다
+- 엑셀에서 이름·주소 여러 줄을 복사해 붙여넣으면 한 번에 추가(`parsePastedLinks`). 교육청 계정 메뉴에도 있다
 
 ### 5. 사업관리 (ProgramManagePage)
 - `ProgramOverview`(목록/필터/통계) + `ProgramDetail`(사이드바+상세폼)로 구성된 얇은 오케스트레이터 구조. 사이드바의 "사업 총괄표"는 목록, "프로그램 상세"는 상세 화면으로 바로 진입

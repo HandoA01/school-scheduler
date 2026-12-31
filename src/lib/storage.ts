@@ -19,6 +19,7 @@ declare global {
       openFolder:     (folderPath: string) => Promise<void>;
       fetchText:      (url: string) => Promise<{ url: string; text: string }>;
       openExternal:   (url: string) => Promise<void>;
+      openPath:       (p: string) => Promise<string>;
       pathOf?:        (file: File) => string;
     };
   }
@@ -117,6 +118,11 @@ export async function fetchText(url: string): Promise<{ url: string; text: strin
   return window.electron.fetchText(url);
 }
 
+// 파일·폴더 열기 (자료 바로가기). 못 열면 이유 글자, 열면 ''
+export async function openPath(p: string): Promise<string> {
+  if (!window.electron?.openPath) return '앱에서만 열 수 있어요.';
+  return window.electron.openPath(p);
+}
 export async function openExternal(url: string): Promise<void> {
   if (!window.electron) { window.open(url, '_blank'); return; }
   await window.electron.openExternal(url);

@@ -19,6 +19,7 @@ contextBridge.exposeInMainWorld('electron', {
   openFolder:     (folderPath)     => ipcRenderer.invoke('open-folder', folderPath),
   fetchText:      (url)            => ipcRenderer.invoke('fetch-text', url),
   openExternal:   (url)            => ipcRenderer.invoke('open-external', url),
+  openPath:       (p)              => ipcRenderer.invoke('open-path', p),
   // 고른 파일의 컴퓨터 경로 (Electron 32부터 File.path가 없어졌다)
   pathOf:         (file)           => webUtils.getPathForFile(file),
 });

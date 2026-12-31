@@ -36,6 +36,7 @@ export const BASIC_TOUR_STEPS: TourStep[] = [
   { page: 'resources-link', target: T('nav-resources-link'), title: '자원 연계', text: '학생에게 연결해 준 돈·물건·기관 도움을 적어요.' },
   { page: 'resources-service-status', target: T('nav-resources-service-status'), title: '서비스 필요학생 조회', text: '필요한 도움을 고르면 그 도움이 필요한 학생을 찾아 줘요.' },
   { page: 'resources-region-pool', target: T('nav-resources-region-pool'), title: '[공유] 지역자원 풀', text: '같은 지역 선생님들과 함께 쓰는 기관·사업 목록이에요.' },
+  { page: 'resources-links', target: T('nav-resources-links'), title: '자료 바로가기', text: '공동으로 쓰는 구글 시트 링크나 자주 여는 파일·폴더를 모아 두고 바로 열어요. 지역 링크는 같은 지역 선생님들과 함께 봐요.' },
   { page: 'resources-contacts', target: T('nav-resources-contacts'), title: '기관·담당자 연락처', text: '자주 연락하는 기관과 담당자 전화번호를 적어 둬요.' },
   { page: 'professional-training', target: T('nav-professional-training'), title: '연수·워크샵', text: ON_SOON },
   { page: 'duty-training', target: T('nav-duty-training'), title: '개인참여 교육', text: ON_SOON },
