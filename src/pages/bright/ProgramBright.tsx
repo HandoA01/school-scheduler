@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ClipboardList, ArrowRight, CalendarCheck, Wallet, Flag, Users, Link2, ChevronLeft, ChevronRight, Paperclip, Plus, HeartHandshake } from 'lucide-react';
 import { auth } from '../../firebase';
 import { readData, writeData, saveAttachment } from '../../lib/storage';
-import { CATEGORIES, PROGRAM_CAT_COLOR, STATUS_OPTIONS, EMPTY_FORM, copyProgramRecord, getComputedStatus, isWholeSchool, CASE_SEED_KEY, CASE_SEED_NAME, type ProgramRecord, type ProgramStatus, type CouncilRecord, type ProgramFile } from '../../constants/program';
+import { CATEGORIES, PROGRAM_CAT_COLOR, STATUS_OPTIONS, EMPTY_FORM, copyProgramRecord, getComputedStatus, isWholeSchool, CASE_SEED_KEY, CASE_SEED_NAME, type ProgramRecord, type JoinType, type ProgramStatus, type CouncilRecord, type ProgramFile } from '../../constants/program';
 import { FileUploadField } from '../programDetail/common';
 import Modal from '../../components/ui/Modal';
 import { CopyThisButton } from '../ProgramDetail';
@@ -162,7 +162,7 @@ export default function ProgramBright({ onNavigateToHomeVisit }: { onNavigateToH
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
   const [sessPage, setSessPage] = useState(0);
-  const [adding, setAdding] = useState<{ name: string; cat: string } | null>(null);
+  const [adding, setAdding] = useState<{ name: string; cat: string; period: string; join: JoinType } | null>(null);
   const budgetItems = useBudgetItems();
   const [panel, setPanel] = useState<PanelKind | null>(null);
   const togglePanel = (k: PanelKind) => leaveCouncil(() => setPanel(cur => cur === k ? null : k));
@@ -214,12 +214,12 @@ export default function ProgramBright({ onNavigateToHomeVisit }: { onNavigateToH
   };
   const removeFile = (p: ProgramRecord, key: 'planFiles' | 'resultFiles', id: string) => patchProgram(p.id, { [key]: (p[key] ?? []).filter(f => f.id !== id) });
 
-  // 프로그램 추가 (학생현황의 학생 추가처럼 위쪽 버튼): 이름·구분만 받고 나머지는 빈 칸. 연도는 지금 보는 연도
+  // 프로그램 추가 (학생현황의 학생 추가처럼 위쪽 버튼): 구분·이름·기간·참여 방식을 받고 나머지는 빈 칸. 연도는 지금 보는 연도
   const addProgram = async () => {
     const uid = auth.currentUser?.uid;
     const name = adding?.name.trim();
     if (!uid || !adding || !name) return;
-    const np: ProgramRecord = { id: `prog-${Date.now()}`, categoryId: adding.cat, userId: uid, ...EMPTY_FORM(), name, ...(year ? { year } : {}) };
+    const np: ProgramRecord = { id: `prog-${Date.now()}`, categoryId: adding.cat, userId: uid, ...EMPTY_FORM(), name, operationPeriod: adding.period, ...(adding.join !== 'fixed' ? { joinType: adding.join } : {}), ...(year ? { year } : {}) };
     const all = await readData<ProgramRecord>('programs.json');
     await writeData('programs.json', [...all, np]);
     setPrograms(prev => [...prev, np]);
@@ -346,7 +346,7 @@ export default function ProgramBright({ onNavigateToHomeVisit }: { onNavigateToH
           {selected && <CopyThisButton key={selected.id} onCopy={yr => copyThis(selected, yr)} />}
           <ActionButton variant="secondary" disabled={!selected} onClick={() => selected && printSections(['program-bright-print'], `프로그램 - ${selected.name}`)}>프린터</ActionButton>
           <ActionButton variant="secondary" disabled={!selected} onClick={() => selected && exportProgramExcel(selected, students.filter(s => selected.participantStudentIds.includes(s.id)), budgetItems.items)}>엑셀저장</ActionButton>
-          <ActionButton variant="primary" onClick={() => setAdding({ name: '', cat: cat || 'cat-program' })}><Plus size={12} style={{ marginRight: 2, verticalAlign: -2 }} />프로그램 추가</ActionButton>
+          <ActionButton variant="primary" onClick={() => setAdding({ name: '', cat: cat || 'cat-program', period: '', join: 'fixed' })}><Plus size={12} style={{ marginRight: 2, verticalAlign: -2 }} />프로그램 추가</ActionButton>
         </>} />
         {dialog}
         {adding && (
@@ -355,8 +355,10 @@ export default function ProgramBright({ onNavigateToHomeVisit }: { onNavigateToH
               <Labeled label="구분"><Select value={adding.cat} onChange={v => setAdding({ ...adding, cat: v })} style={{ ...filterSelect, flex: 1 }} options={CATEGORIES.map(c => ({ value: c.id, label: c.label }))} /></Labeled>
               <Labeled label="이름"><input autoFocus value={adding.name} onChange={e => setAdding({ ...adding, name: e.target.value })} onKeyDown={e => { if (e.key === 'Enter') addProgram(); }}
                 placeholder="프로그램 이름" style={{ flex: 1, padding: 'var(--sp-8) var(--sp-10)', border: '1px solid var(--border)', borderRadius: 'var(--r-8)', fontSize: 'var(--fs-11)', fontFamily: 'inherit' }} /></Labeled>
+              <Labeled label="기간"><CalendarPicker value={adding.period} onChange={v => setAdding({ ...adding, period: v })} style={fieldS} /></Labeled>
+              <Labeled label="참여 방식"><JoinTypeSelect value={adding.join} studentCount={0} style={{ flex: 1 }} onChange={v => setAdding({ ...adding, join: v })} /></Labeled>
               {dupName && <div style={{ fontSize: 'var(--fs-10)', color: 'var(--warning)' }}>같은 이름의 프로그램이 이미 있어요. 그래도 추가할 수 있어요.</div>}
-              <div style={{ fontSize: 'var(--fs-10)', color: 'var(--text-muted)' }}>{year || new Date().getFullYear()}년 프로그램으로 만들어요. 기간·강사 등은 만든 뒤 적어요.</div>
+              <div style={{ fontSize: 'var(--fs-10)', color: 'var(--text-muted)' }}>{year || new Date().getFullYear()}년 프로그램으로 만들어요. 회기·강사 등은 만든 뒤 적어요.</div>
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--sp-6)' }}>
                 <ActionButton variant="secondary" onClick={() => setAdding(null)}>취소</ActionButton>
                 <ActionButton variant="primary" onClick={addProgram} disabled={!adding.name.trim()}>추가</ActionButton>
