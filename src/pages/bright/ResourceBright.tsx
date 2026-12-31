@@ -6,15 +6,17 @@ import type { Student } from '../../types';
 import { EMPTY_RESOURCE_FORM, SERVICE_CATEGORY_OPTIONS, SERVICE_CATEGORY_CAT, serviceCategoriesOf, mainCategoryOf, LINK_STATUS_OPTIONS, amountValue, formatAmount, type ResourceRecord } from '../../constants/resource';
 import { loadWelfareServiceItems, groupByCategory } from '../../lib/welfareServiceItems';
 import type { WelfareServiceCategoryGroup } from '../studentDetail/common';
-import { currentSchoolYear } from '../../lib/schoolYear';
+import type { DateRange } from '../../types';
+import { currentSchoolYear, schoolYearRange } from '../../lib/schoolYear';
 import PageTitle from '../../components/ui/PageTitle';
 import ActionButton from '../../components/ui/ActionButton';
 import Select from '../../components/ui/Select';
+import RangePicker from '../../components/ui/RangePicker';
 import { Table, Th, Td, Tr, EmptyRow, Pager } from '../../components/ui/Table';
 import ResourceModal from '../../components/resource/ResourceModal';
 import {
   StatTable, StatFilterRow, FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox, Section, Rows,
-  EmptyDetail, Pill, filterSelect, fmtDate, schoolYearOfDate, type Tint, useListKeys,
+  EmptyDetail, Pill, filterSelect, fmtDate, ymdOf, type Tint, useListKeys,
 } from './common';
 
 // 컬러 디자인 자원 연계 (#511): 왼쪽 연계 목록 + 오른쪽 고른 연계 내용. 추가·수정은 기존 자원연계 입력 창(ResourceModal),
@@ -32,7 +34,8 @@ export default function ResourceBright() {
   const [modal, setModal] = useState<{ record: ResourceRecord; isNew: boolean } | null>(null);
 
   const [query, setQuery] = useState('');
-  const [year, setYear] = useState<string>(String(currentSchoolYear()));
+  const [periodRange, setPeriodRange] = useState<DateRange>(schoolYearRange(currentSchoolYear()));
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [cat, setCat] = useState('');
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
@@ -74,23 +77,24 @@ export default function ResourceBright() {
     if (uid) setModal({ record: { ...EMPTY_RESOURCE_FORM(), id: `res-${Date.now()}`, userId: uid }, isNew: true });
   };
 
-  const years = useMemo(() => {
-    const set = new Set(records.map(r => schoolYearOfDate(r.appliedDate)).filter((y): y is number => y !== null));
-    set.add(currentSchoolYear());
-    return [...set].sort((a, b) => b - a);
-  }, [records]);
+  const filtered = useMemo(() => {
+    const from = new Date(periodRange.startYear, periodRange.startMonth - 1, periodRange.startDay);
+    const to = new Date(periodRange.endYear, periodRange.endMonth - 1, periodRange.endDay);
+    return records.filter(r => {
+      // 신청일이 없는 기록은 기간으로 거르지 않는다
+      if (r.appliedDate) {
+        const p = ymdOf(r.appliedDate);
+        if (p) { const d = new Date(p.y, p.m - 1, p.d); if (d < from || d > to) return false; }
+      }
+      if (cat && !serviceCategoriesOf(r).includes(cat)) return false;
+      if (status && r.linked !== status) return false;
+      const q = query.trim();
+      if (q && !`${r.name} ${r.orgName} ${r.content}`.includes(q)) return false;
+      return true;
+    });
+  }, [records, periodRange, cat, status, query]);
 
-  const filtered = useMemo(() => records.filter(r => {
-    // 신청일이 없는 기록은 기간으로 거르지 않는다
-    if (year && r.appliedDate && String(schoolYearOfDate(r.appliedDate)) !== year) return false;
-    if (cat && !serviceCategoriesOf(r).includes(cat)) return false;
-    if (status && r.linked !== status) return false;
-    const q = query.trim();
-    if (q && !`${r.name} ${r.orgName} ${r.content}`.includes(q)) return false;
-    return true;
-  }), [records, year, cat, status, query]);
-
-  useEffect(() => { setPage(1); }, [year, cat, status, query]);
+  useEffect(() => { setPage(1); }, [periodRange, cat, status, query]);
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const rows = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const selected = filtered.find(r => r.id === selectedId) ?? filtered[0] ?? null;
@@ -111,7 +115,7 @@ export default function ResourceBright() {
           ]} />}>
           <FilterBar>
             <SearchBox value={query} onChange={setQuery} placeholder="학생 이름, 기관, 연계 내용 검색" />
-            <Labeled label="기간"><Select value={year} onChange={setYear} style={filterSelect} options={[{ value: '', label: '전체' }, ...years.map(y => ({ value: String(y), label: `${y}학년도` }))]} /></Labeled>
+            <Labeled label="기간"><RangePicker light align="left" ymFirst dateRange={periodRange} onChange={setPeriodRange} open={pickerOpen} onToggle={() => setPickerOpen(p => !p)} /></Labeled>
             <Labeled label="구분"><Select value={cat} onChange={setCat} style={filterSelect} options={[{ value: '', label: '전체' }, ...SERVICE_CATEGORY_OPTIONS.map(c => ({ value: c as string, label: c }))]} /></Labeled>
             <Labeled label="연계여부"><Select value={status} onChange={setStatus} style={filterSelect} options={[{ value: '', label: '전체' }, ...LINK_STATUS_OPTIONS.map(s => ({ value: s as string, label: s }))]} /></Labeled>
           </FilterBar>
