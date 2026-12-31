@@ -49,7 +49,7 @@ const ColorDot: React.FC<{ color?: TodoColor; onPick: (c: TodoColor) => void }> 
     <span ref={ref} style={{ position: 'relative', display: 'inline-flex', flexShrink: 0 }} onClick={e => e.stopPropagation()}>
       <button type="button" title="색 고르기" aria-label="색 고르기" onClick={() => setOpen(o => !o)} style={dot(color, 14)} />
       {open && (
-        <span data-color-menu style={{ position: 'absolute', top: '100%', left: 0, marginTop: 'var(--sp-4)', zIndex: 30, display: 'flex', gap: 'var(--sp-6)', padding: 'var(--sp-8)', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-8)', boxShadow: 'var(--shadow)' }}>
+        <span data-color-menu style={{ position: 'absolute', top: '100%', right: 0, marginTop: 'var(--sp-4)', zIndex: 30, display: 'flex', gap: 'var(--sp-6)', padding: 'var(--sp-8)', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-8)', boxShadow: 'var(--shadow)' }}>
           {COLOR_KEYS.map(c => (
             <button key={c} type="button" title={COLOR_NAME[c]} aria-label={COLOR_NAME[c]} onClick={() => { onPick(c); setOpen(false); }}
               style={{ ...dot(c, 18), outline: (color ?? 'none') === c ? '2px solid var(--primary)' : undefined, outlineOffset: 1 }} />
@@ -192,10 +192,11 @@ const LinkCard: React.FC<{
               <div key={r.id} data-link-card role="button" tabIndex={0} title={r.target} onClick={() => open(r.target)} onKeyDown={e => { if (e.key === 'Enter') open(r.target); }}
                 onMouseEnter={() => setHover(r.id)} onMouseLeave={() => setHover(h => (h === r.id ? null : h))}
                 className="press-pop"
-                style={{ cursor: 'pointer', display: 'flex', flexDirection: 'column', minWidth: 0, overflow: 'hidden',
+                // 색 고르기 창이 카드 밖으로 나와야 해서 overflow는 그대로 두고, 마우스가 올라간 카드를 위로
+                style={{ cursor: 'pointer', display: 'flex', flexDirection: 'column', minWidth: 0, position: 'relative', zIndex: on ? 2 : undefined,
                   background: 'var(--surface)', borderRadius: 'var(--r-12)', border: `1px solid ${editId === r.id ? 'var(--primary)' : 'var(--border)'}`,
                   boxShadow: on ? 'var(--shadow-sm)' : 'none', transition: 'box-shadow .15s' }}>
-                <div style={{ position: 'relative', height: SIZE[size].h, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                <div style={{ position: 'relative', height: SIZE[size].h, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 'var(--r-12) var(--r-12) 0 0',
                   background: tint ?? 'var(--surface-2)', color: tint ? 'var(--text)' : 'var(--text-light)', borderBottom: '1px solid var(--border)' }}>
                   <Icon size={SIZE[size].icon} />
                   <span style={{ position: 'absolute', top: 'var(--sp-6)', right: 'var(--sp-6)', display: 'flex', background: 'var(--surface)', borderRadius: 'var(--r-8)', border: '1px solid var(--border)',
