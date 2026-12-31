@@ -9,6 +9,7 @@ import { todayDateInput } from '../../lib/date';
 import type { Student } from '../../types';
 import type { FullStudent } from '../studentDetail/common';
 import ActionButton from '../../components/ui/ActionButton';
+import ConfirmDialog, { discardProps } from '../../components/ui/ConfirmDialog';
 import CalendarPicker from '../../components/ui/CalendarPicker';
 import CouncilFormCard from '../councilPage/CouncilFormCard';
 import CouncilCategoryModal from '../councilPage/CouncilCategoryModal';
@@ -32,6 +33,17 @@ const PANEL_META: Record<PanelKind, { title: string; icon: React.ReactNode }> = 
 };
 const inputS: React.CSSProperties = { flex: 1, minWidth: 0, padding: 'var(--sp-8) var(--sp-10)', border: '1px solid var(--border)', borderRadius: 'var(--r-8)', fontSize: 'var(--fs-11)', fontFamily: 'inherit', background: 'var(--surface)', color: 'var(--text)' };
 const ellipsis: React.CSSProperties = { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' };
+// 앱 알림창(ConfirmDialog)으로 묻기: ask({ message, run })를 부르고 돌려받은 dialog를 화면에 둔다. alert면 확인 버튼만, discard면 '저장 안 하고 닫기'
+type Ask = { message: string; run?: () => void; title?: string; confirmLabel?: string; alert?: boolean; discard?: boolean };
+export function useAsk() {
+  const [q, setQ] = useState<Ask | null>(null);
+  const done = (ok: boolean) => { const run = q?.run; setQ(null); if (ok) run?.(); };
+  const dialog = q && (q.discard
+    ? <ConfirmDialog open title={q.title ?? '알림'} {...discardProps('닫기')} onConfirm={() => done(true)} onCancel={() => done(false)} />
+    : <ConfirmDialog open title={q.title ?? '알림'} message={q.message} confirmLabel={q.confirmLabel ?? '확인'} confirmVariant={q.alert ? 'primary' : 'danger'} hideCancel={q.alert}
+        onConfirm={() => done(true)} onCancel={() => done(false)} />);
+  return [setQ, dialog] as const;
+}
 const newId = (p: string) => `${p}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
 export const PanelShell: React.FC<{ kind: PanelKind; name: string; onClose: () => void; action?: React.ReactNode; children: React.ReactNode }> = ({ kind, name, onClose, action, children }) => (
@@ -100,7 +112,8 @@ export const UnitPanel: React.FC<{ p: ProgramRecord; onPatch: Patch }> = ({ p, o
     setNote(slot === -1 ? `출석부 ${max}회차가 다 차서 출석부에는 날짜를 넣지 못했어요. 운영회기를 늘리면 넣을 수 있어요.` : `출석부 ${slot + 1}회차에 날짜를 넣었어요.`);
     setForm(f => ({ ...f, content: '' })); setFiles([]);
   };
-  const remove = (u: UnitActivity) => { if (window.confirm(`'${u.content}' 단위사업을 지울까요?`)) onPatch({ unitActivities: (p.unitActivities ?? []).filter(x => x.id !== u.id) }); };
+  const [ask, dialog] = useAsk();
+  const remove = (u: UnitActivity) => ask({ message: `'${u.content}' 단위사업을 지울까요?`, confirmLabel: '삭제', run: () => onPatch({ unitActivities: (p.unitActivities ?? []).filter(x => x.id !== u.id) }) });
   const enter = (e: React.KeyboardEvent) => { if (e.key === 'Enter') submit(); };
   return (
     <>
@@ -133,17 +146,20 @@ export const UnitPanel: React.FC<{ p: ProgramRecord; onPatch: Patch }> = ({ p, o
         </tbody>
       </Table>
       {note && <div style={{ fontSize: 'var(--fs-10)', color: 'var(--text-muted)', marginTop: 'var(--sp-8)' }}>{note}</div>}
+      {dialog}
     </>
   );
 };
 const xBtn: React.CSSProperties = { border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: 0, display: 'inline-flex', alignItems: 'center' };
 
-// 협의회·공동추진: 표. [추가]나 줄을 누르면 표 자리에 회의록 칸(협의회 페이지와 같은 CouncilFormCard)이 뜨고, 저장·취소하면 표로 돌아온다. 공동추진은 중분류 '공동추진'
+// 협의회·공동추진: 표. [추가]나 줄을 누르면 표 자리에 회의록 칸(협의회 페이지와 같은 CouncilFormCard)이 뜨고, 저장하면 표로 돌아오고, 지우기는 표 줄 끝 X.
+// 저장 안 하고 나가면(위 [닫기]·상자 누르기) 취소: 고친 게 있으면 ProgramBright가 한 번 묻는다. 공동추진은 중분류 '공동추진'
 export const CouncilPanel: React.FC<{ coop: boolean; councils: CouncilRecord[]; students: Student[]; onChanged: () => void; draft: CouncilRecord | null; setDraft: (d: CouncilRecord | null) => void }> = ({ coop, councils, students, onChanged, draft, setDraft }) => {
   const list = councils.filter(c => (c.minorCategory === '공동추진') === coop).sort((a, b) => b.date.localeCompare(a.date));
   const nameOf = (id: string) => students.find(s => s.id === id)?.name;
   const [subs, setSubs] = useState<CouncilSubCategory[]>([]);
   const [pickCat, setPickCat] = useState(false);
+  const [ask, dialog] = useAsk();
   useEffect(() => {
     const uid = auth.currentUser?.uid;
     if (uid) readData<CouncilSubCategory>('councilSubCategories.json').then(all => setSubs(all.filter(x => x.userId === uid)));
@@ -155,11 +171,10 @@ export const CouncilPanel: React.FC<{ coop: boolean; councils: CouncilRecord[]; 
   };
   if (draft) {
     const set = <K extends keyof CouncilRecord>(k: K, v: CouncilRecord[K]) => setDraft({ ...draft, [k]: v });
-    const existing = councils.some(c => c.id === draft.id);
     const save = () => {
       const uid = auth.currentUser?.uid;
       if (!uid) return;
-      if (!draft.date || !draft.topic.trim()) { window.alert('회의일자와 회의명을 적어 주세요.'); return; }
+      if (!draft.date || !draft.topic.trim()) { ask({ message: '회의일자와 회의명을 적어 주세요.', alert: true }); return; }
       write(all => [...all.filter(c => c.id !== draft.id), { ...draft, userId: uid }]);
     };
     const addFiles = async (fl: FileList | null) => {
@@ -177,8 +192,6 @@ export const CouncilPanel: React.FC<{ coop: boolean; councils: CouncilRecord[]; 
           removeFile={id => setDraft({ ...draft, files: draft.files.filter(f => f.id !== id) })} onOpenFile={openAttachment}
           onOpenCategoryModal={() => setPickCat(true)}
           actions={<div style={{ display: 'flex', gap: 'var(--sp-6)' }}>
-            <ActionButton variant="secondary" onClick={() => setDraft(null)}>취소</ActionButton>
-            {existing && <ActionButton variant="danger" onClick={() => { if (window.confirm('이 회의록을 지울까요?')) write(all => all.filter(c => c.id !== draft.id)); }}>삭제</ActionButton>}
             <ActionButton variant="primary" onClick={save}>저장</ActionButton>
           </div>} />
         {pickCat && <CouncilCategoryModal subCategories={subs} onClose={() => setPickCat(false)}
@@ -190,12 +203,16 @@ export const CouncilPanel: React.FC<{ coop: boolean; councils: CouncilRecord[]; 
             await writeData('councilSubCategories.json', [...all, { ...entry, userId: uid }]);
             setSubs(prev => [...prev, entry]);
           }} />}
+        {dialog}
       </div>
     );
   }
+  // 지우기는 단위사업처럼 줄 끝 X (회의록 칸에는 저장만)
+  const remove = (c: CouncilRecord) => ask({ message: `'${c.topic || '이 회의록'}'을 지울까요?`, confirmLabel: '삭제', run: () => write(all => all.filter(x => x.id !== c.id)) });
   return (
+    <>
     <Table fixed>
-      <thead><tr><Th style={{ width: 90 }}>날짜</Th><Th>{coop ? '추진내용' : '회의명'}</Th><Th style={{ width: '26%' }}>참여자</Th><Th style={{ width: '16%' }}>장소</Th><Th style={{ width: 56 }}>파일</Th></tr></thead>
+      <thead><tr><Th style={{ width: 90 }}>날짜</Th><Th>{coop ? '추진내용' : '회의명'}</Th><Th style={{ width: '26%' }}>참여자</Th><Th style={{ width: '16%' }}>장소</Th><Th style={{ width: 48 }}>파일</Th><Th style={{ width: 36 }} /></tr></thead>
       <tbody>
         {list.map(c => {
           const names = [...c.adultParticipants.map(a => a.name), ...c.participantStudentIds.map(nameOf).filter(Boolean)];
@@ -207,12 +224,15 @@ export const CouncilPanel: React.FC<{ coop: boolean; councils: CouncilRecord[]; 
               <Td style={ellipsis} title={who}>{who || '-'}</Td>
               <Td style={ellipsis}>{c.location || '-'}</Td>
               <Td><FileCell files={c.files} /></Td>
+              <Td><button type="button" title="지우기" onClick={e => { e.stopPropagation(); remove(c); }} style={xBtn}><X size={12} /></button></Td>
             </Tr>
           );
         })}
-        {list.length === 0 && <EmptyRow colSpan={5}>등록된 {coop ? '공동추진' : '협의회'}가 없어요. 오른쪽 위 [추가]로 적어요.</EmptyRow>}
+        {list.length === 0 && <EmptyRow colSpan={6}>등록된 {coop ? '공동추진' : '협의회'}가 없어요. 오른쪽 위 [추가]로 적어요.</EmptyRow>}
       </tbody>
     </Table>
+    {dialog}
+    </>
   );
 };
 

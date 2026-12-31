@@ -9,7 +9,7 @@ import { CopyThisButton } from '../ProgramDetail';
 import { printSections } from '../../lib/print';
 import { exportProgramExcel } from '../../lib/programExcel';
 import { useBudgetItems } from '../../hooks/useBudgetItems';
-import { PanelShell, BudgetPanel, UnitPanel, CouncilPanel, PeoplePanel, newCouncil, type PanelKind } from './ProgramPanels';
+import { PanelShell, BudgetPanel, UnitPanel, CouncilPanel, PeoplePanel, newCouncil, useAsk, type PanelKind } from './ProgramPanels';
 import type { ProgramSubTab } from '../programDetail/BudgetCouncilCard';
 import PageTitle from '../../components/ui/PageTitle';
 import ActionButton from '../../components/ui/ActionButton';
@@ -149,8 +149,15 @@ export default function ProgramBright({ onNavigateToHomeVisit }: { onNavigateToH
   const [adding, setAdding] = useState<{ name: string; cat: string } | null>(null);
   const budgetItems = useBudgetItems();
   const [panel, setPanel] = useState<PanelKind | null>(null);
-  const togglePanel = (k: PanelKind) => { setCouncilDraft(null); setPanel(cur => cur === k ? null : k); };
-  const [councilDraft, setCouncilDraft] = useState<CouncilRecord | null>(null);
+  const togglePanel = (k: PanelKind) => leaveCouncil(() => setPanel(cur => cur === k ? null : k));
+  const [councilDraft, setCouncilDraftRaw] = useState<CouncilRecord | null>(null);
+  // 회의록을 새로 열 때의 모습을 적어 두고, 저장 안 하고 나갈 때 달라졌으면 한 번 묻는다
+  const councilBase = React.useRef('');
+  const setCouncilDraft = (d: CouncilRecord | null) => { if (d && d.id !== councilDraft?.id) councilBase.current = JSON.stringify(d); setCouncilDraftRaw(d); };
+  const [ask, dialog] = useAsk();
+  const leaveCouncil = (then: () => void) => councilDraft && JSON.stringify(councilDraft) !== councilBase.current
+    ? ask({ message: '', discard: true, title: '회의록', run: () => { setCouncilDraftRaw(null); then(); } })
+    : (setCouncilDraftRaw(null), then());
   const [caseOpen, setCaseOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [dragId, setDragId] = useState<string | null>(null);
@@ -209,7 +216,13 @@ export default function ProgramBright({ onNavigateToHomeVisit }: { onNavigateToH
     const uid = auth.currentUser?.uid;
     if (!uid) return;
     const key = (s: string) => s.replace(/\s+/g, '');
-    if (programs.some(p => p.year === yr && key(p.name || '') === key(src.name || '')) && !window.confirm(`${yr}년에 이미 같은 이름의 프로그램이 있습니다: '${src.name}'\n그래도 복사할까요?`)) return;
+    if (programs.some(p => p.year === yr && key(p.name || '') === key(src.name || ''))) {
+      ask({ message: `${yr}년에 이미 같은 이름의 프로그램이 있어요: '${src.name}'\n그래도 복사할까요?`, confirmLabel: '복사', run: () => doCopy(src, yr, uid) });
+      return;
+    }
+    doCopy(src, yr, uid);
+  };
+  const doCopy = async (src: ProgramRecord, yr: string, uid: string) => {
     const c = copyProgramRecord(src, uid, yr);
     const all = await readData<ProgramRecord>('programs.json');
     await writeData('programs.json', [...all, c]);
@@ -217,8 +230,8 @@ export default function ProgramBright({ onNavigateToHomeVisit }: { onNavigateToH
     setQuery(''); setCat(''); setStatus(''); setYear(yr);
     setSelectedId(c.id);
   };
-  const deleteProgram = async (p: ProgramRecord) => {
-    if (!window.confirm(`'${p.name || '(이름 없음)'}' 프로그램을 삭제할까요?`)) return;
+  const deleteProgram = (p: ProgramRecord) => ask({ message: `'${p.name || '(이름 없음)'}' 프로그램을 삭제할까요?`, confirmLabel: '삭제', run: () => doDelete(p) });
+  const doDelete = async (p: ProgramRecord) => {
     const all = await readData<ProgramRecord>('programs.json');
     await writeData('programs.json', all.filter(x => x.id !== p.id));
     setPrograms(prev => prev.filter(x => x.id !== p.id));
@@ -319,6 +332,7 @@ export default function ProgramBright({ onNavigateToHomeVisit }: { onNavigateToH
           <ActionButton variant="secondary" disabled={!selected} onClick={() => selected && exportProgramExcel(selected, students.filter(s => selected.participantStudentIds.includes(s.id)), budgetItems.items)}>엑셀저장</ActionButton>
           <ActionButton variant="primary" onClick={() => setAdding({ name: '', cat: cat || 'cat-program' })}><Plus size={12} style={{ marginRight: 2, verticalAlign: -2 }} />프로그램 추가</ActionButton>
         </>} />
+        {dialog}
         {adding && (
           <Modal title="프로그램 추가" onClose={() => setAdding(null)} maxWidth={420} sizing="max" withinContent>
             <div style={{ padding: '0 var(--sp-28) var(--sp-24)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)' }}>
@@ -350,7 +364,7 @@ export default function ProgramBright({ onNavigateToHomeVisit }: { onNavigateToH
         </div>
 
         <ListDetail
-          list={panel && selected ? <PanelShell kind={panel} name={selected.name || '(이름 없음)'} onClose={() => { setPanel(null); setCouncilDraft(null); }}
+          list={panel && selected ? <PanelShell kind={panel} name={selected.name || '(이름 없음)'} onClose={() => councilDraft ? leaveCouncil(() => {}) : setPanel(null)}
             action={(panel === 'council' || panel === 'coop') && !councilDraft ? <ActionButton variant="primary" onClick={() => setCouncilDraft(newCouncil(selected, panel === 'coop', progCouncils))}><Plus size={12} style={{ marginRight: 2, verticalAlign: -2 }} />추가</ActionButton>
               : undefined}>
             {panel === 'budget' && <BudgetPanel key={selected.id} p={selected} programs={programs} items={budgetItems.items} addItem={budgetItems.add} onPatch={c => patchProgram(selected.id, c)} />}
