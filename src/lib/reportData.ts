@@ -366,7 +366,7 @@ export async function loadYearlyData(schoolYear: number): Promise<YearlyData> {
     return en.filter(s => opt.match(s.manageType || '')).length;
   };
 
-  // 영역별 참여자는 사업 총괄표 "구분별 현황"과 같은 기준: 학생은 중복 없이, 성인은 합계
+  // 영역별 참여자: 학생은 중복 없이, 성인은 합계 (사업 총괄표 "구분별 현황"과 같은 기준이지만 전교생 대상은 여기서만 전교생 수로 센다)
   // 전교생 대상 프로그램(#765)이 있으면 그 영역 학생은 전교생 한 번: 대상 = 재학 대상 학생 수, 일반 = 전교생 수(설정 > 학생 수, 없으면 재학생 수) - 대상
   const yearProgs = mine(programs, uid).filter(p => p.year === String(schoolYear));
   const listed = yearProgs.filter(p => !isWholeSchool(p));

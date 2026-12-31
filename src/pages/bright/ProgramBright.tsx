@@ -182,13 +182,13 @@ export default function ProgramBright({ onNavigateToHomeVisit }: { onNavigateToH
   // 즉시 저장: 바꾼 칸만 파일에 덮어쓴다 (화면의 참여자 목록은 지운 학생을 뺀 것이라 통째로 쓰지 않는다)
   // 참여자 목록을 바꿀 때는 파일에만 남은 지운 학생 id(#695: 지우지 않고 셀 때만 뺀다)를 그대로 둔다
   const patchProgram = async (id: string, change: Partial<ProgramRecord>) => {
+    setPrograms(prev => prev.map(p => p.id === id ? { ...p, ...change } : p)); // 화면 먼저 (빠르게 연달아 눌러도 바뀐 값으로 이어서)
     const all = await readData<ProgramRecord>('programs.json');
     const known = new Set(students.map(s => s.id));
     await writeData('programs.json', all.map(p => p.id !== id ? p : {
       ...p, ...change,
       ...(change.participantStudentIds ? { participantStudentIds: [...(p.participantStudentIds ?? []).filter(x => !known.has(x)), ...change.participantStudentIds] } : {}),
     }));
-    setPrograms(prev => prev.map(p => p.id === id ? { ...p, ...change } : p));
   };
   const addFile = async (p: ProgramRecord, key: 'planFiles' | 'resultFiles', file: { name: string; path: string }) => {
     const saved = await saveAttachment(file.path);

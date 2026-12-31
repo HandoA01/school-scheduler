@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Wallet, Flag, Users, Link2, User, X, Paperclip, CalendarCheck } from 'lucide-react';
 import { auth } from '../../firebase';
 import { readData, writeData, saveAttachment, openAttachment, filePathOf } from '../../lib/storage';
-import { EMPTY_COUNCIL, isWelfare, unitChange, subDefaultAdults, type CouncilSubCategory, type ProgramRecord, type CouncilRecord, type UnitActivity, type ProgramFile, type AdultParticipant, type BudgetItem, type ExpenseRow } from '../../constants/program';
+import { EMPTY_COUNCIL, isWelfare, isWholeSchool, unitChange, subDefaultAdults, type CouncilSubCategory, type ProgramRecord, type CouncilRecord, type UnitActivity, type ProgramFile, type AdultParticipant, type BudgetItem, type ExpenseRow } from '../../constants/program';
 import { withExpenses, monthlyFromExpenses, spentOf } from '../../lib/programExpense';
 import { baseOf, hasChanges, lastRound, lastYearOf } from '../../lib/budgetRounds';
 import { todayDateInput } from '../../lib/date';
@@ -321,10 +321,10 @@ export const PeoplePanel: React.FC<{ p: ProgramRecord; students: Student[]; onPa
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)' }}>
       <JoinTypeBar p={p} students={students} onPatch={onPatch} sort={sort} onSort={setSort} showJoin={p.categoryId !== 'cat-network'} />
       <div style={{ display: 'flex', gap: 'var(--sp-10)', alignItems: 'center', flexWrap: 'wrap' }}>
-        <div style={{ flex: '1 1 220px', minWidth: 200 }}>
+        {!isWholeSchool(p) && <div style={{ flex: '1 1 220px', minWidth: 200 }}>
           <StudentSearchAdd students={students} excludeIds={p.participantStudentIds} onPick={s => onPatch({ participantStudentIds: [...p.participantStudentIds, s.id] })}
             onCreated={s => { onStudentCreated(s); onPatch({ participantStudentIds: [...p.participantStudentIds, s.id] }); }} placeholder="학생 이름으로 찾아 넣기" />
-        </div>
+        </div>}
         <div style={{ flex: '1 1 220px', display: 'flex', gap: 'var(--sp-6)' }}>
           <StaffNameInput value={adult} onChange={setAdult} onPick={(_, o) => addAdult(o)} onEnter={() => addAdult()}
             exclude={(p.adultParticipants ?? []).map(a => `${a.role ?? ''} ${a.name}`)} placeholder="성인 이름·직책 (담임, 교감, 보호자 등)" style={inputS} />
@@ -346,7 +346,7 @@ export const PeoplePanel: React.FC<{ p: ProgramRecord; students: Student[]; onPa
           held > 0 && <div style={{ fontSize: 'var(--fs-10)', color: 'var(--text)' }}>출석 {came(a.id)} / {held}회</div>,
           () => onPatch({ adultParticipants: (p.adultParticipants ?? []).filter(x => x.id !== a.id) })))}
       </div>
-      {people.length === 0 && !(p.adultParticipants?.length) && <div style={{ fontSize: 'var(--fs-11)', color: 'var(--text-muted)', textAlign: 'center', padding: 'var(--sp-24) 0' }}>아직 참여자가 없어요. 위에서 학생을 찾아 넣어요.</div>}
+      {people.length === 0 && !(p.adultParticipants?.length) && <div style={{ fontSize: 'var(--fs-11)', color: 'var(--text-muted)', textAlign: 'center', padding: 'var(--sp-24) 0' }}>{isWholeSchool(p) ? '전교생 대상이라 학생은 따로 넣지 않아요.' : '아직 참여자가 없어요. 위에서 학생을 찾아 넣어요.'}</div>}
     </div>
   );
 };

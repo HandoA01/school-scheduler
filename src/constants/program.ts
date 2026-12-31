@@ -95,7 +95,8 @@ export interface BudgetItem {
 }
 
 export type JoinType = 'fixed' | 'class' | 'school';
-export const isWholeSchool = (p: Pick<ProgramRecord, 'joinType'>) => p.joinType === 'school';
+// 네트워크는 참여 방식을 안 쓰므로 전교생으로 보지 않는다
+export const isWholeSchool = (p: Pick<ProgramRecord, 'joinType' | 'categoryId'>) => p.joinType === 'school' && p.categoryId !== 'cat-network';
 
 export interface ProgramRecord {
   id: string;

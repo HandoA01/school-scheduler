@@ -3,6 +3,7 @@ import type { Student } from '../../types';
 import type { JoinType, ProgramRecord } from '../../constants/program';
 import { Select } from '../ui/Select';
 import ActionButton from '../ui/ActionButton';
+import ConfirmDialog from '../ui/ConfirmDialog';
 import { byGradeClsNumName } from '../../lib/sortOrder';
 
 // 참여자 명단 위 줄 (#765): 참여 방식 · (학급이면) 반 고르기 · 정렬. 기본·컬러 모드 참여자 명단이 같이 쓴다.
@@ -46,7 +47,13 @@ const chip = (on: boolean): React.CSSProperties => ({
 const note: React.CSSProperties = { fontSize: 'var(--fs-10)', color: 'var(--text-muted)', lineHeight: 1.5 };
 
 const JoinTypeBar: React.FC<Props> = ({ p, students, onPatch, sort, onSort, showJoin = true }) => {
-  const join = p.joinType ?? 'fixed';
+  const join = showJoin ? p.joinType ?? 'fixed' : 'fixed';
+  const [askSchool, setAskSchool] = useState(false);
+  // 전교생으로 바꾸면 학생 명단은 안 쓰니 비운다 (학생이 있으면 한 번 묻는다)
+  const pickJoin = (v: JoinType) => {
+    if (v === 'school' && p.participantStudentIds.length) setAskSchool(true);
+    else onPatch({ joinType: v });
+  };
   const picked = p.joinClasses ?? [];
   const enrolled = useMemo(() => students.filter(s => s.enrolled !== false && Number(s.grade) && Number(s.cls)), [students]);
   // 학생 목록에 있는 반만 보여 준다 (학년별로 한 줄)
@@ -70,7 +77,7 @@ const JoinTypeBar: React.FC<Props> = ({ p, students, onPatch, sort, onSort, show
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-8)', flexWrap: 'wrap' }}>
         {showJoin && <>
           <span style={{ fontSize: 'var(--fs-11)', fontWeight: 600, color: 'var(--text)' }}>참여 방식</span>
-          <Select variant="sm" value={join} options={JOIN_OPTIONS} onChange={v => onPatch({ joinType: v })} style={{ width: 120 }} />
+          <Select variant="sm" value={join} options={JOIN_OPTIONS} onChange={pickJoin} style={{ width: 120 }} />
         </>}
         {join !== 'school' && <>
           <span style={{ fontSize: 'var(--fs-11)', fontWeight: 600, color: 'var(--text)', marginLeft: showJoin ? 'auto' : undefined }}>정렬</span>
@@ -80,8 +87,7 @@ const JoinTypeBar: React.FC<Props> = ({ p, students, onPatch, sort, onSort, show
 
       {join === 'school' && (
         <div style={note}>
-          전교생 대상 프로그램이라 참여 학생을 따로 넣지 않아요. 연 실적표에서는 전체대상 프로그램으로 세고, 참여자는 설정 &gt; 학생 수의 전교생 수로 한 번만 세요.
-          {p.participantStudentIds.length > 0 && ` 명단에 있는 학생 ${p.participantStudentIds.length}명은 그대로 남지만 실적표에는 전교생 수로 세요.`}
+          전교생 대상 프로그램이라 참여 학생을 따로 넣지 않아요. 연 실적표에서는 전체대상 프로그램으로 세고, 참여자는 설정 &gt; 학생 수의 전교생 수로 한 번만 세요. 강사·보호자 같은 성인은 그대로 넣을 수 있어요.
         </div>
       )}
 
@@ -96,13 +102,15 @@ const JoinTypeBar: React.FC<Props> = ({ p, students, onPatch, sort, onSort, show
                 </div>
               ))}
               <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-8)' }}>
-                <ActionButton variant="primary" disabled={toAdd.length === 0} onClick={() => onPatch({ participantStudentIds: [...p.participantStudentIds, ...toAdd.map(s => s.id)] })}>
+                <ActionButton variant="primary" disabled={toAdd.length === 0} onClick={() => onPatch({ participantStudentIds: [...new Set([...p.participantStudentIds, ...toAdd.map(s => s.id)])] })}>
                   {toAdd.length ? `고른 반 학생 ${toAdd.length}명 넣기` : '고른 반 학생 넣기'}
                 </ActionButton>
                 <span style={note}>{picked.length === 0 ? '반을 눌러 골라요.' : toAdd.length === 0 ? '고른 반 학생이 모두 명단에 있어요.' : '전학 온 학생도 다시 누르면 더해져요. 빼는 건 명단에서 한 명씩.'}</span>
               </div>
             </div>
       )}
+      <ConfirmDialog open={askSchool} title="참여 방식" message={`명단에 있는 학생 ${p.participantStudentIds.length}명을 빼고 전교생으로 바꿀까요?`} confirmLabel="바꾸기"
+        onConfirm={() => { setAskSchool(false); onPatch({ joinType: 'school', participantStudentIds: [] }); }} onCancel={() => setAskSchool(false)} />
     </div>
   );
 };

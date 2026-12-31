@@ -2,7 +2,7 @@ import React from 'react';
 import { User } from 'lucide-react';
 import type { Student } from '../../types';
 import type { ProgramRecord, ParticipantView } from '../../constants/program';
-import { isWelfare } from '../../constants/program';
+import { isWelfare, isWholeSchool } from '../../constants/program';
 import ActionButton from '../../components/ui/ActionButton';
 import RemoveButton from '../../components/ui/RemoveButton';
 import StudentSearchAdd from '../../components/student/StudentSearchAdd';
@@ -81,7 +81,8 @@ const ParticipantsPanel: React.FC<ParticipantsPanelProps> = ({
       </div>
 
       {/* 전체: 학생과 성인을 같이 보기만 (추가 입력은 학생·성인 탭에서) */}
-      {participantView !== 'adult' && (
+      {/* 전교생 대상은 학생 명단을 안 쓴다 (성인만) */}
+      {participantView !== 'adult' && !isWholeSchool(draft) && (
         <>
           {participantView === 'student' && <>
           <div style={{ marginBottom: 10 }}>
