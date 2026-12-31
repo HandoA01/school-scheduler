@@ -117,7 +117,7 @@ export function useStudentImport(onSaved: () => Promise<void> | void, onMessage:
           // 새 값이 빈 문자열이면 "이 행엔 값이 없다"가 아니라 "열은 찾았는데 이 학생 칸이 비어있다"일 수
           // 있어, 빈 값으로 기존 값을 지우지는 않는다 (체크박스는 false도 유효한 값이라 그대로 비교)
           if (typeof newValue === 'string' && newValue.trim() === '') return;
-          if (field === 'gender' && !p.birthDate) return; // 주민번호를 못 읽은 줄의 성별은 기본값(남)이라 덮어쓰지 않는다
+          if (field === 'gender' && !p.genderRead) return; // 성별을 못 읽은 줄은 기본값(남)이라 덮어쓰지 않는다
           if (newValue !== oldValue) changes.push({ field, oldValue, newValue });
         });
         return { parsed: p, status: changes.length > 0 ? 'updated' : 'unchanged', changes, existingId: existing.id };
@@ -218,7 +218,8 @@ export function useStudentImport(onSaved: () => Promise<void> | void, onMessage:
         const merged = [...mine];
         importPreview.rows.forEach(row => {
           if (row.status === 'new') {
-            merged.push({ ...row.parsed, userId: uid } as unknown as Student & { userId: string });
+            const { genderRead: _g, ...parsed } = row.parsed;
+            merged.push({ ...parsed, userId: uid } as unknown as Student & { userId: string });
             created++;
           } else if (row.status === 'updated') {
             const idx = merged.findIndex(s => s.id === row.existingId);
