@@ -3,7 +3,8 @@ import { readData } from './storage';
 import { auth } from '../firebase';
 import { MANAGE_TYPE_OPTIONS } from '../constants/student';
 import type { CounselingRecord, HomeVisitRecord, CaseConferenceRecord, DateRange, Student } from '../types';
-import { isWelfare, getComputedStatus } from '../constants/program';
+import { isWelfare, getComputedStatus, isWholeSchool } from '../constants/program';
+import { loadSchoolStats, findSchoolStats } from './schoolStats';
 import type { CouncilRecord, ProgramRecord } from '../constants/program';
 import type { ResourceRecord } from '../constants/resource';
 
@@ -311,7 +312,8 @@ export function useReportData(dateRange: DateRange, totalRange?: DateRange): Rep
 // 학년도(3월 ~ 다음 해 2월)를 1학기(3~8월)·2학기(9~2월)·계로 나눠 센다.
 
 export const AREA_IDS = ['cat-program', 'cat-case', 'cat-network', 'cat-support'] as const;
-export interface AreaStat { programs: number; welfare: number; general: number; adults: number }
+// programs: 전교생 대상이 아닌 프로그램 수(A), wholeSchool: 전교생 대상 프로그램 수(B)
+export interface AreaStat { programs: number; wholeSchool: number; welfare: number; general: number; adults: number }
 
 export interface YearlyData {
   s1: PeriodCounts; s2: PeriodCounts; total: PeriodCounts;
@@ -324,7 +326,7 @@ export interface YearlyData {
 export const EMPTY_YEARLY = (): YearlyData => ({
   s1: EMPTY_PERIOD(), s2: EMPTY_PERIOD(), total: EMPTY_PERIOD(),
   case: { 프로그램연계: 0, 복지사: 0, 기관연계: 0 }, priorityTotal: 0, welfareParticipants: 0,
-  areas: Object.fromEntries(AREA_IDS.map(id => [id, { programs: 0, welfare: 0, general: 0, adults: 0 }])) as YearlyData['areas'],
+  areas: Object.fromEntries(AREA_IDS.map(id => [id, { programs: 0, wholeSchool: 0, welfare: 0, general: 0, adults: 0 }])) as YearlyData['areas'],
 });
 
 export async function loadYearlyData(schoolYear: number): Promise<YearlyData> {
@@ -356,16 +358,22 @@ export async function loadYearlyData(schoolYear: number): Promise<YearlyData> {
   };
 
   // 영역별 참여자는 사업 총괄표 "구분별 현황"과 같은 기준: 학생은 중복 없이, 성인은 합계
+  // 전교생 대상 프로그램(#765)이 있으면 그 영역 학생은 전교생 한 번: 대상 = 재학 대상 학생 수, 일반 = 전교생 수(설정 > 학생 수, 없으면 재학생 수) - 대상
   const yearProgs = mine(programs, uid).filter(p => p.year === String(schoolYear));
+  const listed = yearProgs.filter(p => !isWholeSchool(p));
+  const welfareAll = en.filter(isWelfare).length;
+  const schoolTotal = findSchoolStats(await loadSchoolStats(uid), schoolYear)?.total || en.length;
   const areas = EMPTY_YEARLY().areas;
   AREA_IDS.forEach(id => {
     const ps = yearProgs.filter(p => p.categoryId === id);
-    const ids = new Set(ps.flatMap(p => p.participantStudentIds ?? []));
+    const whole = ps.filter(isWholeSchool).length;
+    const ids = new Set(ps.filter(p => !isWholeSchool(p)).flatMap(p => p.participantStudentIds ?? []));
     const part = myStudents.filter(s => ids.has(s.id));
     areas[id] = {
-      programs: ps.length,
-      welfare: part.filter(isWelfare).length,
-      general: part.filter(s => !isWelfare(s)).length,
+      programs: ps.length - whole,
+      wholeSchool: whole,
+      welfare: whole ? welfareAll : part.filter(isWelfare).length,
+      general: whole ? Math.max(schoolTotal - welfareAll, 0) : part.filter(s => !isWelfare(s)).length,
       adults: ps.reduce((n, p) => n + (p.adultParticipants?.length ?? 0), 0),
     };
   });
@@ -373,8 +381,9 @@ export async function loadYearlyData(schoolYear: number): Promise<YearlyData> {
   return {
     s1, s2, total,
     case: { 프로그램연계: countType('pm'), 복지사: countType('wer'), 기관연계: countType('agt') },
-    priorityTotal: en.filter(isWelfare).length,
-    welfareParticipants: en.filter(s => isWelfare(s) && yearProgs.some(p => p.participantStudentIds?.includes(s.id))).length,
+    priorityTotal: welfareAll,
+    // 전교생 대상 프로그램에만 참여한 학생은 참여학생 수에서 뺀다 (연 실적표 지침)
+    welfareParticipants: en.filter(s => isWelfare(s) && listed.some(p => p.participantStudentIds?.includes(s.id))).length,
     areas,
   };
 }

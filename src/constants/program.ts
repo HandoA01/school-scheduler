@@ -94,6 +94,9 @@ export interface BudgetItem {
   label: string;
 }
 
+export type JoinType = 'fixed' | 'class' | 'school';
+export const isWholeSchool = (p: Pick<ProgramRecord, 'joinType'>) => p.joinType === 'school';
+
 export interface ProgramRecord {
   id: string;
   categoryId: string;
@@ -116,6 +119,9 @@ export interface ProgramRecord {
   expenses?: ExpenseRow[]; // 없으면 아직 건별 내역 이전 전 (lib/programExpense.ts의 withExpenses)
   participantStudentIds: string[];
   adultParticipants: AdultParticipant[];
+  // 참여 방식 (#765). 없으면 'fixed'(같은 학생 계속). class: 고른 반 학생을 명단에 넣는다, school: 명단 없이 전교생으로 센다
+  joinType?: JoinType;
+  joinClasses?: string[]; // 학급 프로그램에서 고른 반 ('학년-반')
   planFiles: ProgramFile[];
   resultFiles: ProgramFile[];
   sessionDates: string[];

@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ClipboardList, ArrowRight, CalendarCheck, Wallet, Flag, Users, Link2, ChevronLeft, ChevronRight, Paperclip, Plus, HeartHandshake } from 'lucide-react';
 import { auth } from '../../firebase';
 import { readData, writeData, saveAttachment } from '../../lib/storage';
-import { CATEGORIES, PROGRAM_CAT_COLOR, STATUS_OPTIONS, EMPTY_FORM, copyProgramRecord, getComputedStatus, CASE_SEED_KEY, CASE_SEED_NAME, type ProgramRecord, type ProgramStatus, type CouncilRecord, type ProgramFile } from '../../constants/program';
+import { CATEGORIES, PROGRAM_CAT_COLOR, STATUS_OPTIONS, EMPTY_FORM, copyProgramRecord, getComputedStatus, isWholeSchool, CASE_SEED_KEY, CASE_SEED_NAME, type ProgramRecord, type ProgramStatus, type CouncilRecord, type ProgramFile } from '../../constants/program';
 import { FileUploadField } from '../programDetail/common';
 import Modal from '../../components/ui/Modal';
 import { CopyThisButton } from '../ProgramDetail';
@@ -391,7 +391,7 @@ export default function ProgramBright({ onNavigateToHomeVisit }: { onNavigateToH
                         <b>{p.name || '(이름 없음)'}</b>{p.instructor && <span style={{ marginLeft: 5, fontSize: 'var(--fs-9)', color: 'var(--text-muted)' }}>{p.instructor}</span>}
                       </Td>
                       <Td style={{ whiteSpace: 'nowrap' }}>{p.operationPeriod ? shortPeriod(p.operationPeriod) : '-'}</Td>
-                      <Td>{p.participantStudentIds.length ? `${p.participantStudentIds.length}명` : '-'}</Td>
+                      <Td>{isWholeSchool(p) ? '전교생' : p.participantStudentIds.length ? `${p.participantStudentIds.length}명` : '-'}</Td>
                       <Td><Bar pct={avgRate(p)} tint="var(--cat-program-chart, var(--primary))" /></Td>
                       <Td><Bar pct={execRate(p)} tint="var(--cat-resource-chart, var(--primary))" /></Td>
                       <Td><Pill tint={STATUS_TINT[st]}>{st}</Pill></Td>

@@ -14,6 +14,7 @@ import CalendarPicker from '../../components/ui/CalendarPicker';
 import CouncilFormCard from '../councilPage/CouncilFormCard';
 import CouncilCategoryModal from '../councilPage/CouncilCategoryModal';
 import StudentSearchAdd from '../../components/student/StudentSearchAdd';
+import JoinTypeBar, { sortParticipants, useParticipantSort } from '../../components/program/JoinTypeBar';
 import StaffNameInput from '../../components/teacher/StaffNameInput';
 import { Table, Th, Td, Tr, EmptyRow } from '../../components/ui/Table';
 import BudgetTab from '../programDetail/BudgetTab';
@@ -293,7 +294,8 @@ const telOf = (s: Student) => { const gd = (s as any).gradeData?.[(s as any).cur
 // 참여자 명단: 왼쪽 칸 전체를 카드 격자로 (학생 많은 프로그램도 한눈에). 위에서 학생 찾기·성인 이름 넣기
 export const PeoplePanel: React.FC<{ p: ProgramRecord; students: Student[]; onPatch: Patch; onStudentCreated: (s: FullStudent) => void }> = ({ p, students, onPatch, onStudentCreated }) => {
   const [adult, setAdult] = useState('');
-  const people = students.filter(s => p.participantStudentIds.includes(s.id));
+  const [sort, setSort] = useParticipantSort();
+  const people = sortParticipants(students, p.participantStudentIds, sort);
   const held = (p.sessionDates ?? []).filter(Boolean).length;
   const came = (id: string) => (p.attendance?.[id] ?? []).filter(Boolean).length;
   // 교직원 명단에서 고르면 이름 + 직책(2학년 3반 담임 등), 명단에 없는 사람은 적은 이름 그대로
@@ -317,6 +319,7 @@ export const PeoplePanel: React.FC<{ p: ProgramRecord; students: Student[]; onPa
   );
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)' }}>
+      <JoinTypeBar p={p} students={students} onPatch={onPatch} sort={sort} onSort={setSort} showJoin={p.categoryId !== 'cat-network'} />
       <div style={{ display: 'flex', gap: 'var(--sp-10)', alignItems: 'center', flexWrap: 'wrap' }}>
         <div style={{ flex: '1 1 220px', minWidth: 200 }}>
           <StudentSearchAdd students={students} excludeIds={p.participantStudentIds} onPick={s => onPatch({ participantStudentIds: [...p.participantStudentIds, s.id] })}

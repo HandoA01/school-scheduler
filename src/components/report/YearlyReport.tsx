@@ -145,7 +145,7 @@ export const YearlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, d
                   <th rowSpan={2} style={thS()}>구분</th>
                   <th rowSpan={2} style={thS()}>프로그램수</th>
                   <th rowSpan={2} style={thS()}>{'전체대상\n프로그램수'}</th>
-                  <th rowSpan={2} style={thS()}>소개</th>
+                  <th rowSpan={2} style={thS()}>소계</th>
                   <th colSpan={4} style={thS()}>참여자 수</th>
                   <th rowSpan={2} style={thS()}>{'참여자\n총계'}</th>
                 </tr>
@@ -162,7 +162,7 @@ export const YearlyReport: React.FC<ReportProps> = ({ schoolName, teacherName, d
                   return (
                     <tr key={id}>
                       {lbl(CATEGORIES[i].label)}
-                      {nTd(a.programs, 1)}<EmptyTd h={36} /><EmptyTd h={36} />
+                      {nTd(a.programs, 1)}{nTd(a.wholeSchool, 2)}{nTd(a.programs + a.wholeSchool, 3)}
                       {[a.welfare, a.general, sub, a.adults, sub + a.adults].map((n, j) => nTd(n, j + 4))}
                     </tr>
                   );
