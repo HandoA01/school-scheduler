@@ -67,17 +67,17 @@ const Card: React.FC<{ style?: React.CSSProperties; bare?: boolean; children: Re
 // 보고서에 직접 적는 항목(쉼표로 구분): 기록이 없는 활동도 실적표에 넣을 수 있게. 기간마다 reportNotes.json에 저장하고,
 // 입력칸은 인쇄·PDF에서 숨긴다(no-print). 적은 항목은 목록 아래에 같은 모양으로 붙는다
 type NoteKey = 'resource' | 'council';
-type ReportNote = { id: string; userId: string } & Record<NoteKey, string>;
+type ReportNote = { id: string; userId: string; activities?: Record<string, string> } & Record<NoteKey, string>;
 const splitNotes = (s: string) => s.split(',').map(t => t.trim()).filter(Boolean);
 function useReportNotes(r: ReportProps['dateRange']) {
   const uid = auth.currentUser?.uid ?? '';
   const id = `${uid}|${r.startYear}.${r.startMonth}.${r.startDay}-${r.endYear}.${r.endMonth}.${r.endDay}`;
-  const [note, setNote] = useState<Record<NoteKey, string>>({ resource: '', council: '' });
+  const [note, setNote] = useState<{ resource: string; council: string; activities: Record<string, string> }>({ resource: '', council: '', activities: {} });
   useEffect(() => {
     let off = false;
     readData<ReportNote>('reportNotes.json').then(all => {
       const n = all.find(x => x.id === id);
-      if (!off) setNote({ resource: n?.resource ?? '', council: n?.council ?? '' });
+      if (!off) setNote({ resource: n?.resource ?? '', council: n?.council ?? '', activities: n?.activities ?? {} });
     }).catch(() => {});
     return () => { off = true; };
   }, [id]);
@@ -87,7 +87,14 @@ function useReportNotes(r: ReportProps['dateRange']) {
     const cur = all.find(x => x.id === id) ?? { id, userId: uid, resource: '', council: '' };
     await writeData('reportNotes.json', [...all.filter(x => x.id !== id), { ...cur, [k]: text }]);
   };
-  return { note, save };
+  // 프로그램별 활동내용 저장: 같은 기간 안 다른 프로그램을 동시에 고쳐도 겹치지 않게 저장 직전에 다시 읽어 합친다
+  const saveActivity = async (pid: string, text: string) => {
+    setNote(p => ({ ...p, activities: { ...p.activities, [pid]: text } }));
+    const all = await readData<ReportNote>('reportNotes.json');
+    const cur = all.find(x => x.id === id) ?? { id, userId: uid, resource: '', council: '' };
+    await writeData('reportNotes.json', [...all.filter(x => x.id !== id), { ...cur, activities: { ...(cur.activities ?? {}), [pid]: text } }]);
+  };
+  return { note, save, saveActivity };
 }
 const NoteInput: React.FC<{ value: string; onSave: (t: string) => void }> = ({ value, onSave }) => {
   const [t, setT] = useState(value);
@@ -96,6 +103,20 @@ const NoteInput: React.FC<{ value: string; onSave: (t: string) => void }> = ({ v
     <input className="no-print" value={t} onChange={e => setT(e.target.value)} onBlur={() => { if (t !== value) onSave(t); }}
       onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }} placeholder="직접 입력 (쉼표로 구분)"
       style={{ width: '100%', marginTop: 6, padding: '4px 8px', border: '1px solid var(--border)', borderRadius: 'var(--r-6)', fontSize: 10, fontFamily: 'inherit', outline: 'none', background: 'var(--surface)', boxSizing: 'border-box' }} />
+  );
+};
+
+// 프로그램 진행 표 활동내용: 화면은 입력칸, 인쇄는 저장된 값(없으면 자동 집계 값)
+const ActivityCell: React.FC<{ saved: string; auto: string; onSave: (t: string) => void }> = ({ saved, auto, onSave }) => {
+  const [t, setT] = useState(saved);
+  useEffect(() => setT(saved), [saved]);
+  return (
+    <>
+      <span className="print-only">{dash(saved || auto)}</span>
+      <input className="no-print" value={t} onChange={e => setT(e.target.value)} onBlur={() => { if (t !== saved) onSave(t); }}
+        onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }} placeholder={auto || '직접 입력'}
+        style={{ width: '100%', padding: '2px 4px', border: '1px solid var(--border)', borderRadius: 'var(--r-3)', fontSize: 'inherit', fontFamily: 'inherit', outline: 'none', background: 'var(--surface)', color: 'inherit', boxSizing: 'border-box' }} />
+    </>
   );
 };
 
@@ -211,7 +232,7 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
   const { cell, head } = useCell();
   const { startYear, startMonth, startDay, endYear, endMonth, endDay } = dateRange;
   const d = rd.detail;
-  const { note, save: saveNote } = notes;
+  const { note, save: saveNote, saveActivity } = notes;
   const resourceNotes = splitNotes(note.resource);
   const councilNotes = splitNotes(note.council);
   const plain = usePlain();
@@ -480,7 +501,7 @@ const ReportBody: React.FC<BodyProps> = ({ schoolName, teacherName, dateRange, s
                   {programRows.map((p, i) => p ? (
                     <tr key={i}>
                       <td style={{ ...pcell, fontWeight: plain ? 600 : 700, fontSize: plain ? 10 : v(11, 9.5) }} title={p.name}><ProgramName name={p.name} /></td>
-                      <td style={{ ...pcell, textAlign: 'left' }}>{dash(p.activity)}</td>
+                      <td style={{ ...pcell, textAlign: 'left' }}><ActivityCell saved={note.activities[p.id] ?? ''} auto={p.activity} onSave={t => saveActivity(p.id, t)} /></td>
                       {([[p.students, p.welfare], [p.visits, p.welfareVisits]] as const).map(([n, w], k) => <td key={k} style={pcell}>{n}<span style={{ fontSize: '0.8em', color: MUTED }}> ({w})</span></td>)}
                       <td style={pcell}>{p.sessions}회<br /><span style={{ fontSize: 9, fontWeight: plain ? 400 : 700, color: plain ? MUTED : statusColor[p.status] }}>{p.status}</span></td>
                       <td style={pcell}>{won(p.monthSpent)}{p.rate !== null && <><br /><span style={{ color: MUTED }}>({p.rate}%)</span></>}</td>
