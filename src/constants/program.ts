@@ -74,6 +74,7 @@ export interface UnitActivity {
   location: string;
   files: ProgramFile[];
   studentIds?: string[];  // 매번 다른 학생(#765): 이 회차에 온 학생
+  adultIds?: string[];    // 매번 다른 학생: 이 회차에 온 선생님 등 성인 (프로그램 adultParticipants의 id)
   slot?: number;          // 출석부 몇 번째 회차(0부터)에 넣었는지. 학생을 고치거나 줄을 지울 때 출석부를 맞춘다
 }
 
@@ -252,7 +253,7 @@ export const copyProgramRecord = (src: ProgramRecord, userId: string, year: stri
 });
 
 // 단위사업 추가: 목록에 넣고 출석부의 첫 빈 회차에 날짜(MM/DD)를 넣는다. slot -1이면 회차가 다 찬 것
-export const unitChange = (p: ProgramRecord, item: UnitActivity) => {
+export const unitChange = (p: ProgramRecord, item: UnitActivity, newAdults: AdultParticipant[] = []) => {
   // AttendanceModal과 같은 회차 수. 이미 적힌 날짜가 더 많으면 그만큼 (잘려 나가지 않게)
   const max = Math.max(1, parseInt(p.operationSessions || '') || 12, p.sessionDates?.length ?? 0);
   const dates = [...(p.sessionDates ?? []), ...Array(max).fill('')].slice(0, max);
@@ -260,13 +261,14 @@ export const unitChange = (p: ProgramRecord, item: UnitActivity) => {
   if (slot !== -1) dates[slot] = `${item.date.slice(5, 7)}/${item.date.slice(8, 10)}`;
   const added = { ...item, ...(slot !== -1 ? { slot } : {}) };
   const units = [...(p.unitActivities ?? []), added];
-  const change: Partial<ProgramRecord> = { unitActivities: units, ...(slot !== -1 ? { sessionDates: dates } : {}), ...(p.joinType === 'open' ? openUnitSync(p, units) : {}) };
+  const change: Partial<ProgramRecord> = { unitActivities: units, ...(slot !== -1 ? { sessionDates: dates } : {}), ...(p.joinType === 'open' ? openUnitSync(p, units, newAdults) : {}) };
   return { change, slot, max };
 };
 
-// 매번 다른 학생(#765): 단위사업마다 고른 학생을 출석부 그 회차에 O로 넣고, 참여자 명단에는 모인 학생을 둔다.
-// units = 바뀐 뒤 단위사업 전체. 예전 단위사업에서 빠진 학생은 그 회차 O를 지우고, 다른 단위사업에도 없고 출석도 없으면 명단에서 뺀다
-export const openUnitSync = (p: ProgramRecord, units: UnitActivity[]): Pick<ProgramRecord, 'unitActivities' | 'attendance' | 'participantStudentIds'> => {
+// 매번 다른 학생(#765): 단위사업마다 고른 학생·성인을 출석부 그 회차에 O로 넣고, 참여자 명단(학생·성인)에는 모인 사람을 둔다.
+// units = 바뀐 뒤 단위사업 전체, newAdults = 이번에 처음 고른 성인(명단에 새로 넣는다).
+// 예전 단위사업에서 빠진 사람은 그 회차 O를 지우고, 다른 단위사업에도 없고 출석도 없으면 명단에서 뺀다
+export const openUnitSync = (p: ProgramRecord, units: UnitActivity[], newAdults: AdultParticipant[] = []): Pick<ProgramRecord, 'unitActivities' | 'attendance' | 'participantStudentIds' | 'adultParticipants'> => {
   const att: Record<string, boolean[]> = { ...(p.attendance ?? {}) };
   const mark = (id: string, slot: number, v: boolean) => {
     const a = [...(att[id] ?? [])];
@@ -275,13 +277,16 @@ export const openUnitSync = (p: ProgramRecord, units: UnitActivity[]): Pick<Prog
     att[id] = a;
   };
   const prev = p.unitActivities ?? [];
-  prev.forEach(u => { if (u.slot !== undefined) (u.studentIds ?? []).forEach(id => mark(id, u.slot!, false)); });
-  units.forEach(u => { if (u.slot !== undefined) (u.studentIds ?? []).forEach(id => mark(id, u.slot!, true)); });
-  const now = new Set(units.flatMap(u => u.studentIds ?? []));
-  const was = new Set(prev.flatMap(u => u.studentIds ?? []));
-  const ids = (p.participantStudentIds ?? []).filter(id => !(was.has(id) && !now.has(id) && !(att[id] ?? []).some(Boolean)));
-  now.forEach(id => { if (!ids.includes(id)) ids.push(id); });
-  return { unitActivities: units, attendance: att, participantStudentIds: ids };
+  const who = (u: UnitActivity) => [...(u.studentIds ?? []), ...(u.adultIds ?? [])];
+  prev.forEach(u => { if (u.slot !== undefined) who(u).forEach(id => mark(id, u.slot!, false)); });
+  units.forEach(u => { if (u.slot !== undefined) who(u).forEach(id => mark(id, u.slot!, true)); });
+  const now = new Set(units.flatMap(who));
+  const was = new Set(prev.flatMap(who));
+  const gone = (id: string) => was.has(id) && !now.has(id) && !(att[id] ?? []).some(Boolean);
+  const ids = (p.participantStudentIds ?? []).filter(id => !gone(id));
+  units.flatMap(u => u.studentIds ?? []).forEach(id => { if (!ids.includes(id)) ids.push(id); });
+  const adults = [...(p.adultParticipants ?? []), ...newAdults.filter(a => !(p.adultParticipants ?? []).some(x => x.id === a.id))].filter(a => !gone(a.id));
+  return { unitActivities: units, attendance: att, participantStudentIds: ids, adultParticipants: adults };
 };
 
 export const isWelfare = (s: Student) => isLegallyQualified(s) || !!s.welfare_학교장;

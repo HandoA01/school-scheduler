@@ -24,4 +24,11 @@ eq(p.participantStudentIds, ['m', 'b'], 'b 남음');
 // 같은 학생 계속 프로그램은 출석부·명단을 안 건드림
 const fixed = unitChange({ ...base, joinType: undefined } as ProgramRecord, { id: 'u3', date: '2026-03-05', content: 'z', participants: '', location: '', files: [], studentIds: ['a'] }).change;
 eq(fixed.participantStudentIds, undefined, 'fixed 명단 그대로');
+// 선생님: 새로 고른 성인은 명단에 들어가고 그 회차 O, 빼면 O 지우고 명단에서도 빠짐
+const t = { id: 'adult-t', name: '김선생', role: '담임' };
+let q = { ...base, ...unitChange(base, { id: 'u1', date: '2026-03-05', content: 'x', participants: '', location: '', files: [], studentIds: [], adultIds: ['adult-t'] }, [t]).change } as ProgramRecord;
+eq(q.adultParticipants, [t], '성인 명단');
+eq(q.attendance['adult-t'], [true], '성인 O');
+q = { ...q, ...openUnitSync(q, q.unitActivities!.map(u => ({ ...u, adultIds: [] }))) } as ProgramRecord;
+eq(q.adultParticipants, [], '성인 빠짐');
 console.log('openUnitSync ok');
