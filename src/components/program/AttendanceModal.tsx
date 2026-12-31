@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { TitleBar } from '../ui/TitleMark';
 import type { Student } from '../../types';
 import { CATEGORIES } from '../../constants/program';
@@ -13,6 +13,7 @@ interface Props {
   participants: Student[];
   onClose: () => void;
   onChange: (updated: ProgramRecord) => void;
+  inline?: boolean; // 사업 총괄표(컬러) 왼쪽 칸: 창 없이 그 자리에 그리고, 고치면 바로 저장한다(저장 버튼 없음)
 }
 
 const thS: React.CSSProperties = {
@@ -43,8 +44,9 @@ interface Row {
   contact: string;
 }
 
-const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChange }) => {
-  const MAX = Math.max(1, parseInt(draft.operationSessions || '') || 12);
+const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChange, inline }) => {
+  // 이미 적힌 날짜가 운영회기보다 많으면 그만큼 보여 준다 (저장할 때 뒤 회차가 잘려 나가지 않게)
+  const MAX = Math.max(1, parseInt(draft.operationSessions || '') || 12, draft.sessionDates?.length ?? 0);
   const [activeTab, setActiveTab] = useState<'student' | 'instructor'>('student');
   const effectiveMax = activeTab === 'instructor' ? INSTRUCTOR_SESSIONS : MAX;
   const totalPages = Math.max(1, Math.ceil(effectiveMax / PAGE_SIZE));
@@ -141,20 +143,21 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
     onClose();
   };
 
-  return (
-    <Modal onClose={handleClose} title={titleText} barColor="var(--program)" headerActions={<>
-      {activeTab === 'instructor' ? (
-        <ActionButton variant="primary" onClick={() => printSection('attendance-modal-print-area', titleText)}>프린트</ActionButton>
-      ) : (
-        <ActionButton variant="primary" onClick={handleSave}>저장</ActionButton>
-      )}
-      <ActionButton variant="secondary" onClick={handleClose}>닫기</ActionButton>
-    </>}>
-        {/* 바디 */}
-        <div id="attendance-modal-print-area" style={{ background: 'var(--surface)', borderRadius: 14, padding: '20px 24px 24px', margin: '0 24px 24px', fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif" }}>
+  // inline: 고친 뒤 0.4초 쉬면 저장하고, 그 전에 닫히면(칸이 사라지면) 바로 저장한다
+  const latest = useRef<ProgramRecord | null>(null);
+  useEffect(() => {
+    if (!inline || !isDirty) return;
+    latest.current = { ...draft, sessionDates, attendance, attendanceNotes: notes, instructor, instructorContact, instructorFee, instructorLog };
+    const t = setTimeout(() => { if (latest.current) { onChange(latest.current); latest.current = null; } }, 400);
+    return () => clearTimeout(t);
+  }, [inline, sessionDates, attendance, notes, instructor, instructorContact, instructorFee, instructorLog]);
+  useEffect(() => () => { if (latest.current) onChange(latest.current); }, []);
 
-        {/* 학생출석부 / 강사출석부 탭 */}
-        <div style={{ display: 'flex', marginBottom: 14 }}>
+  const body = (
+        <div id="attendance-modal-print-area" style={{ background: 'var(--surface)', borderRadius: 'var(--r-14)', padding: inline ? 0 : '20px 24px 24px', margin: inline ? 0 : '0 24px 24px', fontFamily: "'Malgun Gothic','Apple SD Gothic Neo',sans-serif" }}>
+
+        {/* 학생출석부 / 강사출석부 탭 (inline이면 오른쪽에 강사 출석부 프린트) */}
+        <div style={{ display: 'flex', alignItems: 'center', marginBottom: 14 }}>
           <div style={{ display: 'flex', background: 'var(--surface-th)', borderRadius: 8, padding: 2 }}>
             {(['student', 'instructor'] as const).map(t => (
               <button key={t} onClick={() => { setActiveTab(t); setPage(0); }}
@@ -163,6 +166,10 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
               </button>
             ))}
           </div>
+          {inline && <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8, fontSize: 10, color: 'var(--text-muted)' }}>
+            칸을 누르거나 적으면 바로 저장돼요
+            {activeTab === 'instructor' && <ActionButton variant="secondary" onClick={() => printSection('attendance-modal-print-area', titleText)}>프린트</ActionButton>}
+          </span>}
         </div>
 
         {activeTab === 'student' ? (
@@ -197,13 +204,14 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
         {/* 테이블 */}
         {activeTab === 'student' ? (
         <div style={{ overflowX: 'auto' }}>
-          <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed', minWidth: 700 }}>
+          {/* inline(총괄표 왼쪽 칸): 가로 스크롤 없이 칸 폭에 맞추고, 이름·연락처 칸을 내용만큼 좁게 */}
+          <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed', minWidth: inline ? undefined : 700 }}>
             <colgroup>
-              <col style={{ width: 40 }} />
-              <col style={{ width: 124 }} />
-              <col style={{ width: 92 }} />
-              {Array.from({ length: pageLen }, (_, i) => <col key={i} style={{ width: 50 }} />)}
-              <col />
+              <col style={{ width: inline ? 28 : 40 }} />
+              <col style={{ width: inline ? 76 : 124 }} />
+              <col style={{ width: inline ? 74 : 92 }} />
+              {Array.from({ length: pageLen }, (_, i) => <col key={i} style={inline ? undefined : { width: 50 }} />)}
+              <col style={inline ? { width: 56 } : undefined} />
             </colgroup>
             <thead>
               <tr>
@@ -239,17 +247,18 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
                 return (
                   <tr key={r.id}>
                     <td style={tdS}>{idx + 1}</td>
-                    <td style={{ ...tdS, textAlign: 'left', paddingLeft: 6 }}>
+                    <td style={{ ...tdS, textAlign: 'left', paddingLeft: 6, ...(inline ? { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } : {}) }} title={inline ? `${r.gradeCls} ${r.name}` : undefined}>
+                      {inline ? <>{r.gradeCls && <span style={{ fontSize: 9, color: 'var(--text-light)', marginRight: 3 }}>{r.gradeCls}</span>}{r.name}</> : <>
                       <div style={{ fontSize: 9, color: 'var(--text-light)', lineHeight: 1.3 }}>{r.gradeCls || ' '}</div>
-                      {r.name}
+                      {r.name}</>}
                     </td>
-                    <td style={{ ...tdS, fontSize: 9 }}>{r.contact}</td>
+                    <td style={{ ...tdS, fontSize: 9, whiteSpace: 'nowrap' }}>{inline ? r.contact.replace(/^010-?/, '') : r.contact}</td>
                     {Array.from({ length: pageLen }, (_, i) => {
                       const sessionIdx = pageStart + i;
                       const v = att[sessionIdx];
                       return (
                         <td key={sessionIdx} onClick={() => toggle(r.id, sessionIdx)}
-                          style={{ ...tdS, cursor: 'pointer', fontWeight: 700, fontSize: 12, userSelect: 'none' }}>
+                          style={{ ...tdS, cursor: 'pointer', fontWeight: 700, fontSize: inline ? 11 : 12, userSelect: 'none', ...(inline ? { padding: '3px 1px' } : {}) }}>
                           {v ? 'O' : ''}
                         </td>
                       );
@@ -266,16 +275,16 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
         </div>
         ) : (
         <div style={{ overflowX: 'auto' }}>
-          <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed', minWidth: 900 }}>
+          <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed', minWidth: inline ? undefined : 900 }}>
             <colgroup>
-              <col style={{ width: 50 }} />
-              <col style={{ width: 130 }} />
-              <col style={{ width: 80 }} />
-              <col style={{ width: 80 }} />
-              <col style={{ width: 70 }} />
+              <col style={{ width: inline ? 30 : 50 }} />
+              <col style={{ width: inline ? 84 : 130 }} />
+              <col style={{ width: inline ? 50 : 80 }} />
+              <col style={{ width: inline ? 50 : 80 }} />
+              <col style={{ width: inline ? 44 : 70 }} />
               <col />
-              <col style={{ width: 90 }} />
-              <col style={{ width: 90 }} />
+              <col style={{ width: inline ? 60 : 90 }} />
+              <col style={{ width: inline ? 60 : 90 }} />
             </colgroup>
             <thead>
               <tr>
@@ -356,6 +365,19 @@ const AttendanceModal: React.FC<Props> = ({ draft, participants, onClose, onChan
         )}
 
         </div>
+  );
+  if (inline) return body;
+
+  return (
+    <Modal onClose={handleClose} title={titleText} barColor="var(--program)" headerActions={<>
+      {activeTab === 'instructor' ? (
+        <ActionButton variant="primary" onClick={() => printSection('attendance-modal-print-area', titleText)}>프린트</ActionButton>
+      ) : (
+        <ActionButton variant="primary" onClick={handleSave}>저장</ActionButton>
+      )}
+      <ActionButton variant="secondary" onClick={handleClose}>닫기</ActionButton>
+    </>}>
+      {body}
       <ConfirmDialog open={showCloseWarn} title="출석부" barColor="var(--program)" {...discardProps('닫기')}
         onConfirm={() => { setShowCloseWarn(false); onClose(); }}
         onCancel={() => setShowCloseWarn(false)} />
