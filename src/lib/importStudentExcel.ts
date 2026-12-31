@@ -55,8 +55,10 @@ export function buildStudentExportRows(students: Student[]): (string | number)[]
   return [headers, ...dataRows];
 }
 
-function parseResidentId(raw: string): { gender: '남' | '여' | null; birthDate: string } {
-  const digits = (raw || '').replace(/[^0-9]/g, '');
+export function parseResidentId(raw: string): { gender: '남' | '여' | null; birthDate: string } {
+  let digits = (raw || '').replace(/[^0-9]/g, '');
+  // 엑셀이 주민번호를 숫자로 바꾸면 2000년대생(04…)의 앞 0이 빠져 12자리가 된다 → 한 자리씩 밀려 성별·생일이 틀어지던 원인
+  if (digits.length === 12) digits = '0' + digits;
   if (digits.length < 7) return { gender: null, birthDate: '' };
   const yy = digits.slice(0, 2);
   const mm = digits.slice(2, 4);
@@ -66,6 +68,7 @@ function parseResidentId(raw: string): { gender: '남' | '여' | null; birthDate
     '9': 1800, '0': 1800, '1': 1900, '2': 1900, '5': 1900, '6': 1900, '3': 2000, '4': 2000, '7': 2000, '8': 2000,
   };
   const century = centuryMap[g] ?? 1900;
+  if (!(Number(mm) >= 1 && Number(mm) <= 12 && Number(dd) >= 1 && Number(dd) <= 31)) return { gender: null, birthDate: '' };
   const gender: '남' | '여' | null = ['1', '3', '5', '7'].includes(g) ? '남' : ['2', '4', '6', '8'].includes(g) ? '여' : null;
   return { gender, birthDate: `${century + Number(yy)}-${mm}-${dd}` };
 }
@@ -109,7 +112,11 @@ const ADDR_CANDIDATES = ['주소', '거주지', '소재지', '자택주소'];
 const ADDR2_CANDIDATES = ['구체주소', '상세주소', '나머지주소'];
 const HOUSEHOLD_QUAL_CANDIDATES = ['가구자격'];
 const INCOME_RATIO_CANDIDATES = ['중위소득'];
-const RESIDENT_ID_CANDIDATES = ['주민번호', '주민등록번호'];
+const RESIDENT_ID_CANDIDATES = ['학생주민번호', '학생주민등록번호', '주민번호', '주민등록번호'];
+// 보호자 주민번호 열이 학생 것보다 왼쪽에 있으면 그 열을 읽어 생년월일·성별이 부모 것으로 들어갔다 → 보호자 열은 빼고 찾는다
+const GUARDIAN_HEADER = /보호자|학부모|부모|아버지|어머니|부친|모친/;
+export const findResidentIdColumn = (headers: string[]) =>
+  findColumn(headers.map(h => (GUARDIAN_HEADER.test(h) ? '' : h)), RESIDENT_ID_CANDIDATES);
 
 // 학생자격 O/X 열에서 "미체크"로 흔히 쓰이는 표기들. 이 중 하나와 (공백 무시하고) 일치하면 미체크로 본다.
 const UNCHECKED_MARKERS = ['X', 'Ｘ', '0', 'N', 'NO', 'FALSE', '아니오', '미체크', '미선택', '해당없음'];
@@ -264,7 +271,7 @@ export function parseStudentWorkbook(workbook: XLSX.WorkBook): ImportResult {
   const idx = {
     grade: findColumn(headers, GRADE_HEADER_CANDIDATES), cls: findColumn(headers, CLASS_HEADER_CANDIDATES),
     num: findColumn(headers, NUM_HEADER_CANDIDATES), name: findColumn(headers, NAME_HEADER_CANDIDATES),
-    residentId: findColumn(headers, RESIDENT_ID_CANDIDATES),
+    residentId: findResidentIdColumn(headers),
     householdQual: findColumn(headers, HOUSEHOLD_QUAL_CANDIDATES),
     incomeRatio: findColumn(headers, INCOME_RATIO_CANDIDATES),
     guardianPhone: findColumn(headers, GUARDIAN_PHONE_CANDIDATES),
@@ -283,6 +290,8 @@ export function parseStudentWorkbook(workbook: XLSX.WorkBook): ImportResult {
   const syncableFields: (keyof Student)[] = [
     ...(idx.householdQual !== -1 ? (['householdQual'] as const) : []),
     ...(idx.incomeRatio !== -1 ? (['incomeRatio'] as const) : []),
+    // 주민번호 열이 있으면 성별·생년월일도 다시 맞춘다 (전엔 빠져 있어, 한 번 틀리게 들어간 성별은 다시 불러와도 그대로였다)
+    ...(idx.residentId !== -1 ? (['gender', 'birthDate'] as (keyof Student)[]) : []),
     ...welfareIdx.filter(([i]) => i !== -1).map(([, field]) => field),
   ];
 

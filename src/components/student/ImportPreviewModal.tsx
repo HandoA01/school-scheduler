@@ -29,7 +29,7 @@ export type ImportPreviewData =
   | RosterPreviewData;
 
 const FIELD_LABELS: Record<string, string> = {
-  householdQual: '가구자격', incomeRatio: '중위소득',
+  householdQual: '가구자격', incomeRatio: '중위소득', gender: '성별', birthDate: '생년월일',
   ...Object.fromEntries(WELFARE_DISPLAY.map(w => [w.key, w.label])),
 };
 

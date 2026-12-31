@@ -24,6 +24,7 @@ import { useStudentImport } from '../../hooks/useStudentImport';
 import Select from '../../components/ui/Select';
 import LoadingPopup from '../../components/ui/LoadingPopup';
 import { studentIdOf } from '../../lib/studentLink';
+import DuplicateStudentsModal from '../../components/student/DuplicateStudentsModal';
 
 // 컬러 디자인 전용 학생관리 화면 (레퍼런스 1번: 왼쪽 목록 + 오른쪽 프로필).
 // 데이터는 읽기만 한다. 수정·추가는 기존 학생세부정보 화면(StudentDetail)을 그대로 띄우고,
@@ -142,6 +143,7 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
   const importFileRef = useRef<HTMLInputElement>(null);
   const [alertMsg, setAlertMsg] = useState<string | null>(null);
   const studentImport = useStudentImport(load, setAlertMsg);
+  const [dupOpen, setDupOpen] = useState(false);
 
   const grades = useMemo(() => [...new Set(students.map(s => s.grade).filter(Boolean))].sort(), [students]);
   const classes = useMemo(() => [...new Set(students.filter(s => !grade || s.grade === grade).map(s => s.cls).filter(Boolean))].sort((a, b) => Number(a) - Number(b)), [students, grade]);
@@ -215,6 +217,7 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
       <div style={{ padding: '24px 28px' }}>
       <PageTitle title="학생현황 및 조회" breadcrumb={['학생관리', '학생현황 및 조회']} actions={<>
         <input ref={importFileRef} type="file" style={{ display: 'none' }} onChange={studentImport.onFileChange} />
+        <ActionButton variant="secondary" onClick={() => setDupOpen(true)}>중복 찾기</ActionButton>
         <ActionButton variant="secondary" onClick={exportExcel}>엑셀 저장</ActionButton>
         <span data-tour="student-import" style={{ display: 'inline-flex' }}><ActionButton variant="secondary" onClick={studentImport.openPicker}>학생 불러오기</ActionButton></span>
         <span data-tour="student-add" style={{ display: 'inline-flex' }}><ActionButton variant="primary" onClick={() => setDetailId(null)}><UserPlus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />학생 추가</ActionButton></span>
@@ -277,6 +280,7 @@ export default function StudentListBright({ school, onNavigateToHomeVisit }: Pro
         <ImportPreviewModal data={studentImport.preview} onConfirm={studentImport.confirm} onCancel={studentImport.cancel} confirming={studentImport.importing} />
       )}
       <LoadingPopup open={studentImport.busy} message={studentImport.busyMessage} />
+      {dupOpen && <DuplicateStudentsModal onClose={() => setDupOpen(false)} onChanged={load} />}
       <ConfirmDialog open={alertMsg !== null} title="학생정보" hideCancel confirmVariant="primary"
         message={alertMsg ?? ''} onConfirm={() => setAlertMsg(null)} />
       </div>

@@ -2,6 +2,7 @@
 // 머리글(학년·반·번호·성명·생년월일·성별, 있으면 이전학적)을 찾아 학생 줄을 뽑는다.
 // 학급 명부는 표에 학년·반 열이 없고 위쪽 제목("2026학년도 ( 1 )학년 (1)반 명부")에 있어 제목에서 읽는다.
 import type { Row } from './calendarParse';
+import { sameNo } from './studentLink';
 
 export interface RosterRow {
   grade: string; cls: string; num: string; name: string;
@@ -163,7 +164,7 @@ export function matchRoster(r: RosterRow, existing: ExistingStudent[]): RosterMa
     return { kind: 'new' }; // 이름만 같고 생년월일이 다르면 다른 학생
   }
   if (r.prev) {
-    const byPrev = cands.filter(s => s.grade === r.prev!.grade && s.cls === r.prev!.cls && s.num === r.prev!.num);
+    const byPrev = cands.filter(s => sameNo(s.grade, r.prev!.grade) && sameNo(s.cls, r.prev!.cls) && sameNo(s.num, r.prev!.num));
     if (byPrev.length === 1) return { kind: 'auto', id: byPrev[0].id, by: 'prev' };
   }
   return { kind: 'ask', options: cands.map(s => s.id), reason: '명단에 생년월일이 없어 같은 학생인지 알 수 없어요' };

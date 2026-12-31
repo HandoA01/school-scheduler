@@ -20,6 +20,7 @@ import PageTitle from '../components/ui/PageTitle';
 import ActionButton from '../components/ui/ActionButton';
 import SectionCard from '../components/ui/SectionCard';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
+import DuplicateStudentsModal from '../components/student/DuplicateStudentsModal';
 import ImportKindPicker from '../components/student/ImportKindPicker';
 import ImportPreviewModal from '../components/student/ImportPreviewModal';
 import LoadingPopup from '../components/ui/LoadingPopup';
@@ -330,6 +331,7 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit, school = '' }) =>
   const importFileRef = useRef<HTMLInputElement>(null);
 
   const studentImport = useStudentImport(loadStudents, setAlertMsg);
+  const [dupOpen, setDupOpen] = useState(false);
 
   const exportExcel = () => {
     const aoa = buildStudentExportRows(filtered);
@@ -347,6 +349,7 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit, school = '' }) =>
     <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
       <PageTitle title="학생현황 및 조회" breadcrumb={['학생관리', '학생현황 및 조회']} actions={<>
         <input ref={importFileRef} type="file" style={{ display: 'none' }} onChange={studentImport.onFileChange} />
+        <ActionButton variant="secondary" onClick={() => setDupOpen(true)}>중복 찾기</ActionButton>
         <ActionButton variant="secondary" onClick={handlePrint}>프린터</ActionButton>
         <ActionButton variant="primary" onClick={exportExcel}>엑셀저장</ActionButton>
         <span data-tour="student-import" style={{ display: 'inline-flex' }}><ActionButton variant="primary" onClick={studentImport.openPicker}>학생 불러오기</ActionButton></span>
@@ -498,6 +501,7 @@ const StudentList: React.FC<Props> = ({ onNavigateToHomeVisit, school = '' }) =>
       <LoadingPopup open={studentImport.busy} message={studentImport.busyMessage} />
       <ConfirmDialog open={alertMsg !== null} title="학생정보" hideCancel confirmVariant="primary"
         message={alertMsg ?? ''} onConfirm={() => setAlertMsg(null)} />
+      {dupOpen && <DuplicateStudentsModal onClose={() => setDupOpen(false)} onChanged={loadStudents} />}
       <ConfirmDialog open={confirmDeleteOpen} title="학생정보"
         message={`선택한 학생 ${selectedForDelete.size}명을 삭제할까요?`}
         onConfirm={deleteSelected}

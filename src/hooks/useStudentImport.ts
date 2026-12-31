@@ -6,6 +6,7 @@ import { parseStudentWorkbook, parsePromotionWorkbook, detectWorkbookKind, type 
 import { auth } from '../firebase';
 import { readWorkbook, isCellFile, CELL_FILE_MESSAGE } from '../lib/readWorkbook';
 import { paint } from '../components/ui/LoadingPopup';
+import { sameNo } from '../lib/studentLink';
 import type { ImportPreviewData, ImportAppRow, ImportChange } from '../components/student/ImportPreviewModal';
 import type { RosterPlan } from '../components/student/RosterPreviewModal';
 import { blankStudent } from '../lib/importStudentExcel';
@@ -73,7 +74,7 @@ export function useStudentImport(onSaved: () => Promise<void> | void, onMessage:
   const findExistingStudentIndex = (mine: (Student & { birthDate?: string })[], p: ParsedStudent): number => {
     const byNameBirth = p.birthDate ? mine.findIndex(s => s.name === p.name && s.birthDate === p.birthDate) : -1;
     if (byNameBirth !== -1) return byNameBirth;
-    return mine.findIndex(s => s.grade === p.grade && s.cls === p.cls && s.num === p.num && s.name === p.name);
+    return mine.findIndex(s => sameNo(s.grade, p.grade) && sameNo(s.cls, p.cls) && sameNo(s.num, p.num) && s.name === p.name);
   };
 
   // 불러오기 버튼을 누르면 바로 저장하지 않고, 먼저 어떻게 읽혔는지 미리보기로 보여준다.
@@ -116,6 +117,7 @@ export function useStudentImport(onSaved: () => Promise<void> | void, onMessage:
           // 새 값이 빈 문자열이면 "이 행엔 값이 없다"가 아니라 "열은 찾았는데 이 학생 칸이 비어있다"일 수
           // 있어, 빈 값으로 기존 값을 지우지는 않는다 (체크박스는 false도 유효한 값이라 그대로 비교)
           if (typeof newValue === 'string' && newValue.trim() === '') return;
+          if (field === 'gender' && !p.birthDate) return; // 주민번호를 못 읽은 줄의 성별은 기본값(남)이라 덮어쓰지 않는다
           if (newValue !== oldValue) changes.push({ field, oldValue, newValue });
         });
         return { parsed: p, status: changes.length > 0 ? 'updated' : 'unchanged', changes, existingId: existing.id };
@@ -135,7 +137,7 @@ export function useStudentImport(onSaved: () => Promise<void> | void, onMessage:
       const mine = all.filter(s => s.userId === uid || s.userId === '');
       const unmatchedIdx = new Set<number>();
       promoRows.forEach((p, i) => {
-        const idx = mine.findIndex(s => s.grade === p.oldGrade && s.cls === p.oldCls && s.num === p.oldNum && s.name === p.oldName);
+        const idx = mine.findIndex(s => sameNo(s.grade, p.oldGrade) && sameNo(s.cls, p.oldCls) && sameNo(s.num, p.oldNum) && s.name === p.oldName);
         if (idx === -1) unmatchedIdx.add(i);
       });
       setImportPreview({ kind: 'promotion', rows: promoRows, warnings, unmatchedIdx });
@@ -238,7 +240,7 @@ export function useStudentImport(onSaved: () => Promise<void> | void, onMessage:
         let promoted = 0, unmatched = 0;
         const merged = mine.map(s => ({ ...s }));
         importPreview.rows.forEach(p => {
-          const idx = merged.findIndex(s => s.grade === p.oldGrade && s.cls === p.oldCls && s.num === p.oldNum && s.name === p.oldName);
+          const idx = merged.findIndex(s => sameNo(s.grade, p.oldGrade) && sameNo(s.cls, p.oldCls) && sameNo(s.num, p.oldNum) && s.name === p.oldName);
           if (idx === -1) { unmatched++; return; }
 
           const target = merged[idx] as Student & { userId: string; gradeData?: Record<number, any> };

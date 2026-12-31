@@ -1,5 +1,6 @@
 // 점검: npx esbuild src/lib/studentLink.check.ts --bundle --platform=node | node
-import { studentIdOf, belongsTo, ownerKey, type LinkStudent } from './studentLink';
+import { studentIdOf, belongsTo, ownerKey, sameNo, findDuplicateStudents, type LinkStudent } from './studentLink';
+import { parseResidentId, findResidentIdColumn } from './importStudentExcel';
 
 const eq = (a: unknown, b: unknown, m: string) => { if (a !== b) throw new Error(`${m}: ${String(a)} !== ${String(b)}`); };
 
@@ -24,3 +25,28 @@ eq(ownerKey({ studentId: 'b', studentName: '옛이름' }, students), ownerKey({ 
 eq(ownerKey({ studentName: '없는학생', grade: '1', classNum: '1' }, students), 'nm:없는학생|1|1', '명단에 없으면 이름 묶음')
 
 console.log('studentLink 점검 통과');
+
+// 번호 "07"과 "7"은 같은 학생 (빠른 추가는 "7", 불러오기는 "07"로 저장돼 왔다)
+eq(sameNo('07', '7'), true, '07 = 7');
+eq(sameNo('', '0'), false, '빈 값과 0은 다름');
+eq(sameNo('', ''), true, '둘 다 빈 값');
+eq(studentIdOf({ studentName: '김민수', grade: '3', classNum: '02', number: '05' }, students), 'b', '동명이인: 앞에 0이 붙어도 같은 번호');
+const dups = findDuplicateStudents([
+  { id: '1', grade: '3', cls: '1', num: '07', name: '박하나' },
+  { id: '2', grade: '3', cls: '1', num: '7', name: '박하나' },
+  { id: '3', grade: '3', cls: '1', num: '8', name: '박하나' },
+  { id: '4', grade: '3', cls: '1', num: '7', name: '최둘' },
+]);
+eq(dups.length, 1, '중복 묶음 하나');
+eq(dups[0].map(s => s.id).join(','), '1,2', '07과 7이 한 묶음');
+
+// 주민번호: 엑셀이 숫자로 바꿔 앞 0이 빠진 12자리도 제대로 읽는다
+eq(JSON.stringify(parseResidentId('040512-4123456')), JSON.stringify({ gender: '여', birthDate: '2004-05-12' }), '하이픈 있는 주민번호');
+eq(JSON.stringify(parseResidentId('405124123456')), JSON.stringify({ gender: '여', birthDate: '2004-05-12' }), '앞 0이 빠진 12자리');
+eq(JSON.stringify(parseResidentId('0405123')), JSON.stringify({ gender: '남', birthDate: '2004-05-12' }), '앞 7자리만');
+eq(JSON.stringify(parseResidentId('041342-3')), JSON.stringify({ gender: null, birthDate: '' }), '13월이면 읽지 않음');
+
+eq(findResidentIdColumn(['성명', '보호자 주민번호', '학생주민번호']), 2, '보호자 주민번호 열은 건너뜀');
+eq(findResidentIdColumn(['성명', '주민등록번호']), 1, '주민등록번호');
+eq(findResidentIdColumn(['학부모주민번호']), -1, '보호자 열뿐이면 못 찾음');
+console.log('번호·중복·주민번호 점검 통과');
