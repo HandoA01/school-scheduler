@@ -20,6 +20,12 @@ type Row = { id: string; name: string; target: string; owner?: string; mine: boo
 type Ask = ReturnType<typeof useAsk>[0];
 type View = 'table' | 'card';
 const VIEW_KEY = 'quicklinks-view';
+// 카드 크기 (노션 갤러리처럼 작게·보통·크게): 카드 최소 폭, 미리보기 칸 높이, 아이콘 크기
+type CardSize = 's' | 'm' | 'l';
+const SIZE_KEY = 'quicklinks-card-size';
+const SIZE: Record<CardSize, { w: number; h: number; icon: number; label: string }> = {
+  s: { w: 180, h: 72, icon: 26, label: '작게' }, m: { w: 240, h: 104, icon: 34, label: '보통' }, l: { w: 320, h: 140, icon: 44, label: '크게' },
+};
 // 구분 색: 달력 할 일 형광펜과 같은 6가지. 사람마다 이 PC에만 저장(공유 링크도 내 색은 나만 보임)
 const COLORS_FILE = 'quickLinkColors.json';
 type LinkColor = { id: string; userId: string; linkId: string; color: TodoColor };
@@ -93,13 +99,13 @@ const KindTile: React.FC<{ target: string; color?: TodoColor; size: number }> = 
 };
 
 const LinkCard: React.FC<{
-  title: string; note?: string; empty: string; rows: Row[]; allowPath: boolean; ask: Ask; showOwner?: boolean; view: View;
+  title: string; note?: string; empty: string; rows: Row[]; allowPath: boolean; ask: Ask; showOwner?: boolean; view: View; size: CardSize;
   colors: Record<string, TodoColor>; onColor: (id: string, c: TodoColor) => void;
   onAdd: (items: { name: string; target: string }[]) => Promise<void>;
   onSave: (id: string, v: { name: string; target: string }) => Promise<void>;
   onRemove: (id: string) => Promise<void>;
   removeMessage: string;
-}> = ({ title, note, empty, rows, allowPath, ask, showOwner, view, colors, onColor, onAdd, onSave, onRemove, removeMessage }) => {
+}> = ({ title, note, empty, rows, allowPath, ask, showOwner, view, size, colors, onColor, onAdd, onSave, onRemove, removeMessage }) => {
   const [name, setName] = useState('');
   const [target, setTarget] = useState('');
   const [editId, setEditId] = useState<string | null>(null);
@@ -178,26 +184,32 @@ const LinkCard: React.FC<{
           {empty}
         </div>
       ) : view === 'card' ? (
-        <div data-view="card" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 'var(--sp-10)' }}>
+        // 노션 갤러리처럼: 위 미리보기 칸(고른 색, 가운데 종류 아이콘) + 아래 이름·종류·올린 사람. 크기는 카드 폭과 미리보기 높이
+        <div data-view="card" data-size={size} style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fill, minmax(${SIZE[size].w}px, 1fr))`, gap: 'var(--sp-12)' }}>
           {rows.map(r => {
             const on = hover === r.id || editId === r.id;
+            const { Icon, sub } = kindOf(r.target);
+            const tint = tintOf(colors[r.id]);
             return (
               <div key={r.id} data-link-card role="button" tabIndex={0} title={r.target} onClick={() => open(r.target)} onKeyDown={e => { if (e.key === 'Enter') open(r.target); }}
                 onMouseEnter={() => setHover(r.id)} onMouseLeave={() => setHover(h => (h === r.id ? null : h))}
                 className="press-pop"
-                style={{ position: 'relative', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 'var(--sp-10)', minWidth: 0, padding: 'var(--sp-12) var(--sp-12) var(--sp-12) var(--sp-14)', overflow: 'hidden',
+                style={{ cursor: 'pointer', display: 'flex', flexDirection: 'column', minWidth: 0, overflow: 'hidden',
                   background: 'var(--surface)', borderRadius: 'var(--r-12)', border: `1px solid ${editId === r.id ? 'var(--primary)' : 'var(--border)'}`,
                   boxShadow: on ? 'var(--shadow-sm)' : 'none', transition: 'box-shadow .15s' }}>
-                <span style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 4, background: stripe(r) }} />
-                <KindTile target={r.target} color={colors[r.id]} size={38} />
-                <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' }}>
-                  <b style={{ fontSize: 'var(--fs-12)', color: 'var(--text)', ...ellipsis }}>{r.name}</b>
-                  <span style={{ fontSize: 'var(--fs-10)', color: 'var(--text-muted)', ...ellipsis }}>{kindOf(r.target).sub}</span>
-                  {showOwner && <span style={{ fontSize: 'var(--fs-9)', color: 'var(--text-light)', ...ellipsis }}>{r.owner}</span>}
+                <div style={{ position: 'relative', height: SIZE[size].h, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  background: tint ?? 'var(--surface-2)', color: tint ? 'var(--text)' : 'var(--text-light)', borderBottom: '1px solid var(--border)' }}>
+                  <Icon size={SIZE[size].icon} />
+                  <span style={{ position: 'absolute', top: 'var(--sp-6)', right: 'var(--sp-6)', display: 'flex', background: 'var(--surface)', borderRadius: 'var(--r-8)', border: '1px solid var(--border)',
+                    opacity: on ? 1 : 0, transition: 'opacity .15s' }}>{tools(r)}</span>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', alignSelf: 'flex-start', gap: 'var(--sp-2)' }}>
-                  <span style={{ display: 'flex', opacity: on ? 1 : 0, transition: 'opacity .15s' }}>{tools(r)}</span>
-                  <ColorDot color={colors[r.id]} onPick={c => onColor(r.id, c)} />
+                <div style={{ padding: 'var(--sp-10) var(--sp-12)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)', minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-6)', minWidth: 0 }}>
+                    <b style={{ fontSize: size === 'l' ? 'var(--fs-13)' : 'var(--fs-12)', color: 'var(--text)', ...ellipsis, flex: 1 }}>{r.name}</b>
+                    <ColorDot color={colors[r.id]} onPick={c => onColor(r.id, c)} />
+                  </div>
+                  <span style={{ fontSize: 'var(--fs-10)', color: 'var(--text-muted)', ...ellipsis }}>{sub}</span>
+                  {showOwner && <span style={{ fontSize: 'var(--fs-9)', color: 'var(--text-light)', ...ellipsis }}>{r.owner}</span>}
                 </div>
               </div>
             );
@@ -244,6 +256,8 @@ const QuickLinksPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
   // 표 / 카드 보기 (이 PC에 기억)
   const [view, setViewState] = useState<View>(() => { try { return localStorage.getItem(VIEW_KEY) === 'card' ? 'card' : 'table'; } catch { return 'table'; } });
   const setView = (v: View) => { setViewState(v); try { localStorage.setItem(VIEW_KEY, v); } catch { /* 이번 실행에만 */ } };
+  const [size, setSizeState] = useState<CardSize>(() => { try { const v = localStorage.getItem(SIZE_KEY); return v === 'm' || v === 'l' ? v : 's'; } catch { return 's'; } });
+  const setSize = (v: CardSize) => { setSizeState(v); try { localStorage.setItem(SIZE_KEY, v); } catch { /* 이번 실행에만 */ } };
 
   useEffect(() => (province && region ? subscribeRegionLinks(province, region, setShared) : undefined), [province, region]);
   const loadMine = async () => setMine((await readData<QuickLink>(QUICK_LINKS_FILE)).filter(l => l.userId === uid));
@@ -263,7 +277,13 @@ const QuickLinksPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
   return (
     <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
       <PageTitle title="자료 바로가기" breadcrumb={['자원관리', '자료 바로가기']} actions={
-        <div style={{ display: 'flex', gap: 'var(--sp-6)' }}>
+        <div style={{ display: 'flex', gap: 'var(--sp-6)', alignItems: 'center' }}>
+          {view === 'card' && <div data-size-pick style={{ display: 'flex', gap: 'var(--sp-2)', padding: 'var(--sp-2)', marginRight: 'var(--sp-6)', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-8)' }}>
+            {(['s', 'm', 'l'] as const).map(k => (
+              <button key={k} type="button" onClick={() => setSize(k)} style={{ border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 'var(--fs-10)', padding: 'var(--sp-4) var(--sp-10)', borderRadius: 'var(--r-6)',
+                background: size === k ? 'var(--accent-light)' : 'transparent', color: size === k ? 'var(--primary)' : 'var(--text-muted)', fontWeight: size === k ? 700 : 500 }}>{SIZE[k].label}</button>
+            ))}
+          </div>}
           <ActionButton variant={view === 'table' ? 'primary' : 'secondary'} onClick={() => setView('table')}><List size={13} /> 표</ActionButton>
           <ActionButton variant={view === 'card' ? 'primary' : 'secondary'} onClick={() => setView('card')}><LayoutGrid size={13} /> 카드</ActionButton>
         </div>} />
@@ -271,7 +291,7 @@ const QuickLinksPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
       <div style={{ display: 'flex', gap: 'var(--sp-16)', flexWrap: 'wrap', alignItems: 'flex-start' }}>
         <div style={{ flex: '1 1 520px', minWidth: 0 }}>
           {province && region ? (
-            <LinkCard title={`[공유] 지역 링크 · ${province} ${region}`} ask={ask} view={view} colors={colors} onColor={setColor} showOwner allowPath={false} rows={sharedRows}
+            <LinkCard title={`[공유] 지역 링크 · ${province} ${region}`} ask={ask} view={view} size={size} colors={colors} onColor={setColor} showOwner allowPath={false} rows={sharedRows}
               note="같은 지역 선생님 모두가 봐요. 학생 정보가 담긴 문서는 넣지 마세요." empty="같은 지역 선생님들과 함께 쓸 링크를 올려 보세요."
               removeMessage="을 지울까요? 같은 지역 모두에게서 사라져요."
               onAdd={async items => {
@@ -289,7 +309,7 @@ const QuickLinksPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
           )}
         </div>
         <div style={{ flex: '1 1 520px', minWidth: 0 }}>
-          <LinkCard title="내 바로가기 · 이 PC에만" ask={ask} view={view} colors={colors} onColor={setColor} allowPath rows={mine.map(l => ({ ...l, mine: true }))}
+          <LinkCard title="내 바로가기 · 이 PC에만" ask={ask} view={view} size={size} colors={colors} onColor={setColor} allowPath rows={mine.map(l => ({ ...l, mine: true }))}
             empty="자주 여는 폴더나 공동 시트를 넣어 두면 여기서 바로 열려요."
             removeMessage="을 지울까요?"
             onAdd={items => writeMine(list => [...list, ...items.map(i => ({ id: newId(), userId: uid, ...i }))])}
