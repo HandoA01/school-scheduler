@@ -153,14 +153,20 @@ export const UnitPanel: React.FC<{ p: ProgramRecord; onPatch: Patch }> = ({ p, o
 };
 const xBtn: React.CSSProperties = { border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: 0, display: 'inline-flex', alignItems: 'center' };
 
-// 협의회·공동추진: 표. [추가]나 줄을 누르면 표 자리에 회의록 칸(협의회 페이지와 같은 CouncilFormCard)이 뜨고, 저장하면 표로 돌아오고, 지우기는 표 줄 끝 X.
+// 협의회·공동추진: 단위사업처럼 표 맨 윗줄에 날짜·회의명·참여자·장소만 적어 [추가]. 자세한 회의록 칸(협의회 페이지와 같은 CouncilFormCard)은
+// 줄을 더블클릭하면 표 자리에 뜨고, 저장하면 표로 돌아온다. 지우기는 표 줄 끝 X.
 // 저장 안 하고 나가면(위 [닫기]·상자 누르기) 취소: 고친 게 있으면 ProgramBright가 한 번 묻는다. 공동추진은 중분류 '공동추진'
-export const CouncilPanel: React.FC<{ coop: boolean; councils: CouncilRecord[]; students: Student[]; onChanged: () => void; draft: CouncilRecord | null; setDraft: (d: CouncilRecord | null) => void }> = ({ coop, councils, students, onChanged, draft, setDraft }) => {
+export const CouncilPanel: React.FC<{ p: ProgramRecord; coop: boolean; councils: CouncilRecord[]; students: Student[]; onChanged: () => void; draft: CouncilRecord | null; setDraft: (d: CouncilRecord | null) => void }> = ({ p, coop, councils, students, onChanged, draft, setDraft }) => {
   const list = councils.filter(c => (c.minorCategory === '공동추진') === coop).sort((a, b) => b.date.localeCompare(a.date));
   const nameOf = (id: string) => students.find(s => s.id === id)?.name;
   const [subs, setSubs] = useState<CouncilSubCategory[]>([]);
   const [pickCat, setPickCat] = useState(false);
   const [ask, dialog] = useAsk();
+  // 입력줄: newCouncil이 미리 채우는 값(지난번 장소·참여자, 없으면 강사)을 그대로 깔아 두고, 회의명은 비우면 '프로그램명 협의회'
+  const base = () => newCouncil(p, coop, councils);
+  const [quick, setQuick] = useState(() => { const b = base(); return { date: b.date, topic: '', who: b.adultParticipants.map(a => a.name).join(', '), location: b.location }; });
+  const [quickFiles, setQuickFiles] = useState<ProgramFile[]>([]);
+  const quickFileRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     const uid = auth.currentUser?.uid;
     if (uid) readData<CouncilSubCategory>('councilSubCategories.json').then(all => setSubs(all.filter(x => x.userId === uid)));
@@ -208,18 +214,48 @@ export const CouncilPanel: React.FC<{ coop: boolean; councils: CouncilRecord[]; 
       </div>
     );
   }
+  const addQuickFiles = async (fl: FileList | null) => {
+    for (const f of Array.from(fl ?? [])) {
+      const path = filePathOf(f);
+      const sv = path ? await saveAttachment(path) : null;
+      if (sv) setQuickFiles(prev => [...prev, { id: newId('file'), name: sv.name, storedPath: sv.storedPath }]);
+    }
+  };
+  const addQuick = () => {
+    const uid = auth.currentUser?.uid;
+    if (!uid || !quick.date) return;
+    const b = base();
+    // 참여자는 쉼표로: 미리 채운 사람은 직책을 그대로 두고, 새로 적은 이름은 이름만
+    const adults: AdultParticipant[] = quick.who.split(/[,，、]/).map(s => s.trim()).filter(Boolean)
+      .map((name, i) => b.adultParticipants.find(a => a.name === name) ?? { id: `adult-${Date.now()}-${i}`, name });
+    const rec = { ...b, date: quick.date, topic: quick.topic.trim() || b.topic, location: quick.location.trim(), adultParticipants: adults, files: quickFiles, userId: uid };
+    write(all => [...all, rec]);
+    setQuick(q => ({ ...q, topic: '' })); setQuickFiles([]);
+  };
+  const quickEnter = (e: React.KeyboardEvent) => { if (e.key === 'Enter') addQuick(); };
   // 지우기는 단위사업처럼 줄 끝 X (회의록 칸에는 저장만)
   const remove = (c: CouncilRecord) => ask({ message: `'${c.topic || '이 회의록'}'을 지울까요?`, confirmLabel: '삭제', run: () => write(all => all.filter(x => x.id !== c.id)) });
   return (
     <>
     <Table fixed>
-      <thead><tr><Th style={{ width: 90 }}>날짜</Th><Th>{coop ? '추진내용' : '회의명'}</Th><Th style={{ width: '26%' }}>참여자</Th><Th style={{ width: '16%' }}>장소</Th><Th style={{ width: 48 }}>파일</Th><Th style={{ width: 36 }} /></tr></thead>
+      <thead><tr><Th style={{ width: 90 }}>날짜</Th><Th>{coop ? '추진내용' : '회의명'}</Th><Th style={{ width: '26%' }}>참여자</Th><Th style={{ width: '16%' }}>장소</Th><Th style={{ width: 48 }}>파일</Th><Th style={{ width: 84 }} /></tr></thead>
       <tbody>
+        <tr style={{ background: 'var(--primary-tint)' }}>
+          <Td><CalendarPicker singleDate value={quick.date} onChange={v => setQuick({ ...quick, date: v })} style={cellIn} /></Td>
+          <Td><input aria-label={coop ? '추진내용' : '회의명'} value={quick.topic} onChange={e => setQuick({ ...quick, topic: e.target.value })} onKeyDown={quickEnter} placeholder={`${p.name} ${coop ? '공동추진' : '협의회'}`} style={{ ...cellIn, textAlign: 'left' }} /></Td>
+          <Td><input aria-label="참여자" value={quick.who} onChange={e => setQuick({ ...quick, who: e.target.value })} onKeyDown={quickEnter} placeholder="참여자 (쉼표로)" style={cellIn} /></Td>
+          <Td><input aria-label="장소" value={quick.location} onChange={e => setQuick({ ...quick, location: e.target.value })} onKeyDown={quickEnter} placeholder="장소" style={cellIn} /></Td>
+          <Td onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); addQuickFiles(e.dataTransfer.files); }}>
+            <input ref={quickFileRef} type="file" multiple style={{ display: 'none' }} onChange={e => { addQuickFiles(e.target.files); e.target.value = ''; }} />
+            <button type="button" onClick={() => quickFileRef.current?.click()} title={quickFiles.map(f => f.name).join('\n') || '파일 끌어놓기 / 고르기'} style={{ ...xBtn, gap: 3, fontSize: 'var(--fs-10)', color: quickFiles.length ? 'var(--primary)' : 'var(--text-muted)' }}><Paperclip size={12} />{quickFiles.length || ''}</button>
+          </Td>
+          <Td><ActionButton variant="primary" onClick={addQuick} disabled={!quick.date}>추가</ActionButton></Td>
+        </tr>
         {list.map(c => {
           const names = [...c.adultParticipants.map(a => a.name), ...c.participantStudentIds.map(nameOf).filter(Boolean)];
           const who = names.length ? names.join(', ') : c.participants;
           return (
-            <Tr key={c.id} onClick={() => setDraft({ ...c })} style={{ cursor: 'pointer' }}>
+            <Tr key={c.id} onDoubleClick={() => setDraft({ ...c })} title="더블클릭하면 회의록을 자세히 적어요" style={{ cursor: 'pointer' }}>
               <Td>{fmtDate(c.date)}</Td>
               <Td style={{ textAlign: 'left', ...ellipsis }} title={c.topic}>{c.topic}</Td>
               <Td style={ellipsis} title={who}>{who || '-'}</Td>
@@ -229,7 +265,7 @@ export const CouncilPanel: React.FC<{ coop: boolean; councils: CouncilRecord[]; 
             </Tr>
           );
         })}
-        {list.length === 0 && <EmptyRow colSpan={6}>등록된 {coop ? '공동추진' : '협의회'}가 없어요. 오른쪽 위 [추가]로 적어요.</EmptyRow>}
+        {list.length === 0 && <EmptyRow colSpan={6}>등록된 {coop ? '공동추진' : '협의회'}가 없어요. 맨 윗줄에 적고 [추가]를 눌러요. 줄을 더블클릭하면 회의록을 자세히 적어요.</EmptyRow>}
       </tbody>
     </Table>
     {dialog}

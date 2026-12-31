@@ -81,6 +81,7 @@ const StudentParticipationPage: React.FC = () => {
   const [gender, setGender] = useState('');
   const [target, setTarget] = useState('대상');
   const [part, setPart] = useState('');
+  const [progId, setProgId] = useState(''); // 머리글의 프로그램 이름을 누르면 그 프로그램 학생만 (한 번 더 누르면 전체)
   const years = useMemo(() => [...new Set(programs.map(p => p.year).filter(Boolean))].sort().reverse(), [programs]);
   const grades = useMemo(() => [...new Set(enrolled.map(s => String(s.grade ?? '')).filter(Boolean))], [enrolled]);
   const classes = useMemo(() => [...new Set(enrolled.filter(s => !grade || String(s.grade) === grade).map(s => String(s.cls ?? '')).filter(Boolean))]
@@ -112,6 +113,7 @@ const StudentParticipationPage: React.FC = () => {
     [allProgs],
   );
 
+  const pickedProg = allProgs.find(p => p.id === progId); // 학년도·분류를 바꿔 표에서 빠지면 거르지 않는다
   const rows = useMemo(() => enrolled.filter(s => {
     const q = query.trim();
     if (q && !s.name?.includes(q)) return false;
@@ -120,8 +122,9 @@ const StudentParticipationPage: React.FC = () => {
     if (gender && s.gender !== gender) return false;
     if (target && (isWelfare(s) ? '대상' : '일반') !== target) return false;
     if (part && (participatingIds.has(s.id) ? '참여' : '미참여') !== part) return false;
+    if (pickedProg && !pickedProg.participantStudentIds.includes(s.id)) return false;
     return true;
-  }), [enrolled, query, grade, cls, gender, target, part, participatingIds]);
+  }), [enrolled, query, grade, cls, gender, target, part, participatingIds, pickedProg]);
 
   // 참여율은 조건에 맞는 학생 기준
   const pct = (n: number, d: number) => d > 0 ? `${(n / d * 100).toFixed(1)}%` : '-';
@@ -226,10 +229,14 @@ const StudentParticipationPage: React.FC = () => {
                 <tr>
                   {catGroups.flatMap(({ progs }) =>
                     progs.map(prog => (
-                      <th key={prog.id} title={prog.name} style={{
+                      <th key={prog.id} data-prog-head={prog.id} title={pickedProg?.id === prog.id ? `${prog.name} (누르면 전체 학생)` : `${prog.name} (누르면 이 프로그램 학생만)`}
+                        onClick={() => setProgId(id => (id === prog.id ? '' : prog.id))}
+                        style={{
                         ...thBase,
                         padding: '4px 2px',
                         verticalAlign: 'bottom',
+                        cursor: 'pointer',
+                        ...(pickedProg?.id === prog.id ? { background: 'var(--primary-tint)', color: 'var(--primary)', fontWeight: 700 } : {}),
                       }}>
                         {useVertical ? (
                           <div style={{
