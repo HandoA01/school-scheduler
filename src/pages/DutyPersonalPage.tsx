@@ -557,7 +557,9 @@ const DutyPersonalPage: React.FC = () => {
   };
 
   const beginAdd = (type?: string) => {
-    const t = type ?? selectedCat;
+    // 통합 카테고리는 기록 유형이 아니므로 기본값을 '재량휴업일'로
+    const raw = type ?? selectedCat;
+    const t = raw === COMBINED_DISCRETION ? '재량휴업일' : raw;
     const [tf, tt] = HOUR_TYPES.has(t) ? defaultTimes(t, workStart, workEnd) : ['', ''];
     setForm({ ...BLANK, type: t, timeFrom: tf, timeTo: tt });
     setEditingId(null);
@@ -993,7 +995,13 @@ const DutyPersonalPage: React.FC = () => {
               </optgroup>
               {yearCategories.length > 0 && (
                 <optgroup label="커스텀">
-                  {yearCategories.map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
+                  {yearCategories.flatMap(c =>
+                    // 통합 카테고리는 입력 시 두 개로 분리해 선택하게
+                    c.name === COMBINED_DISCRETION
+                      ? [<option key={`${c.id}-d`} value="재량휴업일">재량휴업일</option>,
+                         <option key={`${c.id}-s`} value="학습휴가">학습휴가</option>]
+                      : [<option key={c.id} value={c.name}>{c.name}</option>]
+                  )}
                 </optgroup>
               )}
             </select>
