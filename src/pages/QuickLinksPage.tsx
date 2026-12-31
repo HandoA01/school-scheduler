@@ -63,7 +63,8 @@ const LinkCard: React.FC<{
     if (err) ask({ message: err, alert: true });
   };
   const cols = showOwner ? 5 : 4;
-  const edit = (r: Row) => { setEditId(r.id); setName(r.name); setTarget(r.target); setMsg(''); };
+  // 연필을 한 번 더 누르면 고치기 취소
+  const edit = (r: Row) => { if (editId === r.id) { reset(); return; } setEditId(r.id); setName(r.name); setTarget(r.target); setMsg(''); };
   const remove = (r: Row) => ask({ message: `'${r.name}'${removeMessage}`, confirmLabel: '삭제', run: () => { if (editId === r.id) reset(); onRemove(r.id); } });
   const copy = async (r: Row) => { try { await navigator.clipboard.writeText(r.target); setMsg(`'${r.name}' 주소를 복사했어요.`); } catch { /* 복사 못 하면 조용히 */ } };
   const empty = '아직 없어요. 위에 주소를 적고 [추가]를 눌러요.';
@@ -91,7 +92,7 @@ const LinkCard: React.FC<{
             <div key={r.id} style={{ border: `1px solid ${r.id === editId ? 'var(--primary)' : 'var(--border)'}`, borderRadius: 'var(--r-8)', padding: 'var(--sp-10)', background: 'var(--surface)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)', minWidth: 0 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-4)' }}>
                 <b style={{ fontSize: 'var(--fs-12)', color: 'var(--text)', ...ellipsis, flex: 1 }}>{r.name}</b>
-                {r.mine && <button type="button" title="고치기" style={xBtn} onClick={() => edit(r)}><Pencil size={12} /></button>}
+                {r.mine && <button type="button" title={editId === r.id ? '고치기 취소' : '고치기'} style={xBtn} onClick={() => edit(r)}><Pencil size={12} /></button>}
                 {r.mine && <button type="button" title="지우기" style={xBtn} onClick={() => remove(r)}><X size={12} /></button>}
               </div>
               <div style={{ fontSize: 'var(--fs-10)', color: 'var(--text-muted)', ...ellipsis }} title={r.target}>{r.target}</div>
@@ -113,7 +114,7 @@ const LinkCard: React.FC<{
               <Td style={{ ...ellipsis, fontWeight: 600 }}>{r.name}</Td>
               <Td style={{ ...ellipsis, color: 'var(--text-muted)' }}>{r.target}</Td>
               {showOwner && <Td style={{ ...ellipsis, color: 'var(--text-muted)' }}>{r.owner}</Td>}
-              <Td>{r.mine && <button type="button" title="고치기" style={xBtn} onClick={e => { e.stopPropagation(); edit(r); }}><Pencil size={12} /></button>}</Td>
+              <Td>{r.mine && <button type="button" title={editId === r.id ? '고치기 취소' : '고치기'} style={xBtn} onClick={e => { e.stopPropagation(); edit(r); }}><Pencil size={12} /></button>}</Td>
               <Td>{r.mine && <button type="button" title="지우기" style={xBtn} onClick={e => { e.stopPropagation(); remove(r); }}><X size={12} /></button>}</Td>
             </Tr>
           ))}
