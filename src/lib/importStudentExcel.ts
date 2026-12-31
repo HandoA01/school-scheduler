@@ -112,7 +112,11 @@ const ADDR_CANDIDATES = ['주소', '거주지', '소재지', '자택주소'];
 const ADDR2_CANDIDATES = ['구체주소', '상세주소', '나머지주소'];
 const HOUSEHOLD_QUAL_CANDIDATES = ['가구자격'];
 const INCOME_RATIO_CANDIDATES = ['중위소득'];
-const RESIDENT_ID_CANDIDATES = ['주민번호', '주민등록번호'];
+const RESIDENT_ID_CANDIDATES = ['학생주민번호', '학생주민등록번호', '주민번호', '주민등록번호'];
+// 보호자 주민번호 열이 학생 것보다 왼쪽에 있으면 그 열을 읽어 생년월일·성별이 부모 것으로 들어갔다 → 보호자 열은 빼고 찾는다
+const GUARDIAN_HEADER = /보호자|학부모|부모|아버지|어머니|부친|모친/;
+export const findResidentIdColumn = (headers: string[]) =>
+  findColumn(headers.map(h => (GUARDIAN_HEADER.test(h) ? '' : h)), RESIDENT_ID_CANDIDATES);
 
 // 학생자격 O/X 열에서 "미체크"로 흔히 쓰이는 표기들. 이 중 하나와 (공백 무시하고) 일치하면 미체크로 본다.
 const UNCHECKED_MARKERS = ['X', 'Ｘ', '0', 'N', 'NO', 'FALSE', '아니오', '미체크', '미선택', '해당없음'];
@@ -267,7 +271,7 @@ export function parseStudentWorkbook(workbook: XLSX.WorkBook): ImportResult {
   const idx = {
     grade: findColumn(headers, GRADE_HEADER_CANDIDATES), cls: findColumn(headers, CLASS_HEADER_CANDIDATES),
     num: findColumn(headers, NUM_HEADER_CANDIDATES), name: findColumn(headers, NAME_HEADER_CANDIDATES),
-    residentId: findColumn(headers, RESIDENT_ID_CANDIDATES),
+    residentId: findResidentIdColumn(headers),
     householdQual: findColumn(headers, HOUSEHOLD_QUAL_CANDIDATES),
     incomeRatio: findColumn(headers, INCOME_RATIO_CANDIDATES),
     guardianPhone: findColumn(headers, GUARDIAN_PHONE_CANDIDATES),

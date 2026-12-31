@@ -1,6 +1,6 @@
 // 점검: npx esbuild src/lib/studentLink.check.ts --bundle --platform=node | node
 import { studentIdOf, belongsTo, ownerKey, sameNo, findDuplicateStudents, type LinkStudent } from './studentLink';
-import { parseResidentId } from './importStudentExcel';
+import { parseResidentId, findResidentIdColumn } from './importStudentExcel';
 
 const eq = (a: unknown, b: unknown, m: string) => { if (a !== b) throw new Error(`${m}: ${String(a)} !== ${String(b)}`); };
 
@@ -46,4 +46,7 @@ eq(JSON.stringify(parseResidentId('405124123456')), JSON.stringify({ gender: '�
 eq(JSON.stringify(parseResidentId('0405123')), JSON.stringify({ gender: '남', birthDate: '2004-05-12' }), '앞 7자리만');
 eq(JSON.stringify(parseResidentId('041342-3')), JSON.stringify({ gender: null, birthDate: '' }), '13월이면 읽지 않음');
 
+eq(findResidentIdColumn(['성명', '보호자 주민번호', '학생주민번호']), 2, '보호자 주민번호 열은 건너뜀');
+eq(findResidentIdColumn(['성명', '주민등록번호']), 1, '주민등록번호');
+eq(findResidentIdColumn(['학부모주민번호']), -1, '보호자 열뿐이면 못 찾음');
 console.log('번호·중복·주민번호 점검 통과');
