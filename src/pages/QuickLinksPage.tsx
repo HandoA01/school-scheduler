@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Pencil, X, FileText, Folder } from 'lucide-react';
+import { Pencil, X, FileText, Folder, List, LayoutGrid, ExternalLink, Copy } from 'lucide-react';
 import PageTitle from '../components/ui/PageTitle';
 import SectionCard from '../components/ui/SectionCard';
 import ActionButton from '../components/ui/ActionButton';
@@ -17,17 +17,19 @@ import type { UserProfile } from '../types';
 // 자원관리 > 자료 바로가기: 왼쪽 지역 공유 링크(같은 지역 복지사와 함께), 오른쪽 내 바로가기(이 PC에만)
 type Row = { id: string; name: string; target: string; owner?: string; mine: boolean };
 type Ask = ReturnType<typeof useAsk>[0];
+type View = 'table' | 'card';
+const VIEW_KEY = 'quicklinks-view';
 
 const xBtn: React.CSSProperties = { border: 'none', background: 'transparent', cursor: 'pointer', color: 'var(--text-muted)', padding: 'var(--sp-4)', display: 'inline-flex' };
 const ellipsis: React.CSSProperties = { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' };
 
 const LinkCard: React.FC<{
-  title: string; note: string; rows: Row[]; allowPath: boolean; ask: Ask; showOwner?: boolean;
+  title: string; note: string; rows: Row[]; allowPath: boolean; ask: Ask; showOwner?: boolean; view: View;
   onAdd: (items: { name: string; target: string }[]) => Promise<void>;
   onSave: (id: string, v: { name: string; target: string }) => Promise<void>;
   onRemove: (id: string) => Promise<void>;
   removeMessage: string;
-}> = ({ title, note, rows, allowPath, ask, showOwner, onAdd, onSave, onRemove, removeMessage }) => {
+}> = ({ title, note, rows, allowPath, ask, showOwner, view, onAdd, onSave, onRemove, removeMessage }) => {
   const [name, setName] = useState('');
   const [target, setTarget] = useState('');
   const [editId, setEditId] = useState<string | null>(null);
@@ -61,6 +63,10 @@ const LinkCard: React.FC<{
     if (err) ask({ message: err, alert: true });
   };
   const cols = showOwner ? 5 : 4;
+  const edit = (r: Row) => { setEditId(r.id); setName(r.name); setTarget(r.target); setMsg(''); };
+  const remove = (r: Row) => ask({ message: `'${r.name}'${removeMessage}`, confirmLabel: '삭제', run: () => { if (editId === r.id) reset(); onRemove(r.id); } });
+  const copy = async (r: Row) => { try { await navigator.clipboard.writeText(r.target); setMsg(`'${r.name}' 주소를 복사했어요.`); } catch { /* 복사 못 하면 조용히 */ } };
+  const empty = '아직 없어요. 위에 주소를 적고 [추가]를 눌러요.';
   return (
     <SectionCard title={title}>
       <div style={{ fontSize: 'var(--fs-10)', color: 'var(--text-muted)', marginBottom: 'var(--sp-10)', lineHeight: 1.6 }}>{note}</div>
@@ -79,6 +85,26 @@ const LinkCard: React.FC<{
       <div style={{ fontSize: 'var(--fs-10)', color: msg ? 'var(--primary)' : 'var(--text-muted)', marginBottom: 'var(--sp-10)' }}>
         {msg || '엑셀에서 이름·주소 칸을 여러 줄 복사해 위 칸에 붙여넣으면 한 번에 추가돼요.'}
       </div>
+      {view === 'card' ? (
+        <div data-view="card" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 'var(--sp-8)' }}>
+          {rows.map(r => (
+            <div key={r.id} style={{ border: `1px solid ${r.id === editId ? 'var(--primary)' : 'var(--border)'}`, borderRadius: 'var(--r-8)', padding: 'var(--sp-10)', background: 'var(--surface)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)', minWidth: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-4)' }}>
+                <b style={{ fontSize: 'var(--fs-12)', color: 'var(--text)', ...ellipsis, flex: 1 }}>{r.name}</b>
+                {r.mine && <button type="button" title="고치기" style={xBtn} onClick={() => edit(r)}><Pencil size={12} /></button>}
+                {r.mine && <button type="button" title="지우기" style={xBtn} onClick={() => remove(r)}><X size={12} /></button>}
+              </div>
+              <div style={{ fontSize: 'var(--fs-10)', color: 'var(--text-muted)', ...ellipsis }} title={r.target}>{r.target}</div>
+              {showOwner && <div style={{ fontSize: 'var(--fs-10)', color: 'var(--text-muted)', ...ellipsis }}>{r.owner}</div>}
+              <div style={{ display: 'flex', gap: 'var(--sp-6)', marginTop: 'var(--sp-4)' }}>
+                <ActionButton variant="primary" onClick={() => open(r.target)} style={{ flex: 1, justifyContent: 'center' }}><ExternalLink size={12} /> 열기</ActionButton>
+                <ActionButton variant="secondary" title="주소 복사" onClick={() => copy(r)}><Copy size={12} /></ActionButton>
+              </div>
+            </div>
+          ))}
+          {rows.length === 0 && <div style={{ gridColumn: '1 / -1', fontSize: 'var(--fs-11)', color: 'var(--text-muted)', textAlign: 'center', padding: 'var(--sp-24) 0' }}>{empty}</div>}
+        </div>
+      ) : (
       <Table fixed>
         <thead><tr><Th style={{ width: '30%' }}>이름</Th><Th>주소</Th>{showOwner && <Th style={{ width: '22%' }}>올린 사람</Th>}<Th style={{ width: 60 }} /><Th style={{ width: 30 }} /></tr></thead>
         <tbody>
@@ -87,13 +113,14 @@ const LinkCard: React.FC<{
               <Td style={{ ...ellipsis, fontWeight: 600 }}>{r.name}</Td>
               <Td style={{ ...ellipsis, color: 'var(--text-muted)' }}>{r.target}</Td>
               {showOwner && <Td style={{ ...ellipsis, color: 'var(--text-muted)' }}>{r.owner}</Td>}
-              <Td>{r.mine && <button type="button" title="고치기" style={xBtn} onClick={e => { e.stopPropagation(); setEditId(r.id); setName(r.name); setTarget(r.target); setMsg(''); }}><Pencil size={12} /></button>}</Td>
-              <Td>{r.mine && <button type="button" title="지우기" style={xBtn} onClick={e => { e.stopPropagation(); ask({ message: `'${r.name}'${removeMessage}`, confirmLabel: '삭제', run: () => { if (editId === r.id) reset(); onRemove(r.id); } }); }}><X size={12} /></button>}</Td>
+              <Td>{r.mine && <button type="button" title="고치기" style={xBtn} onClick={e => { e.stopPropagation(); edit(r); }}><Pencil size={12} /></button>}</Td>
+              <Td>{r.mine && <button type="button" title="지우기" style={xBtn} onClick={e => { e.stopPropagation(); remove(r); }}><X size={12} /></button>}</Td>
             </Tr>
           ))}
-          {rows.length === 0 && <EmptyRow colSpan={cols}>아직 없어요. 위에 주소를 적고 [추가]를 눌러요.</EmptyRow>}
+          {rows.length === 0 && <EmptyRow colSpan={cols}>{empty}</EmptyRow>}
         </tbody>
       </Table>
+      )}
     </SectionCard>
   );
 };
@@ -104,6 +131,9 @@ const QuickLinksPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
   const [ask, dialog] = useAsk();
   const [shared, setShared] = useState<RegionLink[]>([]);
   const [mine, setMine] = useState<QuickLink[]>([]);
+  // 표 / 카드 보기 (이 PC에 기억)
+  const [view, setViewState] = useState<View>(() => { try { return localStorage.getItem(VIEW_KEY) === 'card' ? 'card' : 'table'; } catch { return 'table'; } });
+  const setView = (v: View) => { setViewState(v); try { localStorage.setItem(VIEW_KEY, v); } catch { /* 이번 실행에만 */ } };
 
   useEffect(() => (province && region ? subscribeRegionLinks(province, region, setShared) : undefined), [province, region]);
   const loadMine = async () => setMine((await readData<QuickLink>(QUICK_LINKS_FILE)).filter(l => l.userId === uid));
@@ -122,12 +152,16 @@ const QuickLinksPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
 
   return (
     <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
-      <PageTitle title="자료 바로가기" breadcrumb={['자원관리', '자료 바로가기']} />
+      <PageTitle title="자료 바로가기" breadcrumb={['자원관리', '자료 바로가기']} actions={
+        <div style={{ display: 'flex', gap: 'var(--sp-6)' }}>
+          <ActionButton variant={view === 'table' ? 'primary' : 'secondary'} onClick={() => setView('table')}><List size={13} /> 표</ActionButton>
+          <ActionButton variant={view === 'card' ? 'primary' : 'secondary'} onClick={() => setView('card')}><LayoutGrid size={13} /> 카드</ActionButton>
+        </div>} />
       {dialog}
       <div style={{ display: 'flex', gap: 'var(--sp-16)', flexWrap: 'wrap', alignItems: 'flex-start' }}>
         <div style={{ flex: '1 1 520px', minWidth: 0 }}>
           {province && region ? (
-            <LinkCard title={`[공유] 지역 링크 · ${province} ${region}`} ask={ask} showOwner allowPath={false} rows={sharedRows}
+            <LinkCard title={`[공유] 지역 링크 · ${province} ${region}`} ask={ask} view={view} showOwner allowPath={false} rows={sharedRows}
               note="같은 지역 복지사 모두가 보는 링크예요. 학생 정보가 담긴 문서는 넣지 마세요. 고치기·지우기는 올린 사람만 할 수 있어요."
               removeMessage="을 지울까요? 같은 지역 모두에게서 사라져요."
               onAdd={async items => {
@@ -145,7 +179,7 @@ const QuickLinksPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
           )}
         </div>
         <div style={{ flex: '1 1 520px', minWidth: 0 }}>
-          <LinkCard title="내 바로가기" ask={ask} allowPath rows={mine.map(l => ({ ...l, mine: true }))}
+          <LinkCard title="내 바로가기" ask={ask} view={view} allowPath rows={mine.map(l => ({ ...l, mine: true }))}
             note="이 PC에만 저장돼요. 웹 주소와 자주 여는 파일·폴더 위치를 넣어 두고 누르면 바로 열려요."
             removeMessage="을 지울까요?"
             onAdd={items => writeMine(list => [...list, ...items.map(i => ({ id: newId(), userId: uid, ...i }))])}
