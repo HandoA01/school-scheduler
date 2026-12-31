@@ -211,6 +211,9 @@ html, body, #root {
 
 button { border: none; background: none; cursor: pointer; font-family: inherit; }
 input, select, textarea { font-family: inherit; outline: none; }
+/* 예시 글자(placeholder)는 칸을 누르면 바로 사라진다 */
+input:focus::placeholder, textarea:focus::placeholder { color: transparent; }
+[contenteditable][data-placeholder]:focus:empty::before { content: none; }
 
 /* 리치 텍스트 에디터 플레이스홀더 */
 [contenteditable][data-placeholder]:empty::before {
