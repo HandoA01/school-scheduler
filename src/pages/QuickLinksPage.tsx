@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { type LucideIcon, Pencil, X, FileText, Folder, File, List, LayoutGrid, Copy, Plus, Globe, FileSpreadsheet, Presentation, ClipboardList, HardDrive, Link2, ShieldAlert } from 'lucide-react';
 import PageTitle from '../components/ui/PageTitle';
 import SectionCard from '../components/ui/SectionCard';
@@ -33,13 +34,21 @@ const tintOf = (c?: TodoColor) => (c && c !== 'none' ? HIGHLIGHT[c] : undefined)
 
 // 이름 앞 동그라미: 누르면 색 6개가 뜨고 고르면 바로 저장
 const ColorDot: React.FC<{ color?: TodoColor; onPick: (c: TodoColor) => void }> = ({ color, onPick }) => {
-  const [open, setOpen] = useState(false);
+  // 색 창은 표·카드 밖으로 나가도 안 잘리게 body에 띄우고, 동그라미 바로 아래 오른쪽 끝에 맞춘다
+  const [pos, setPos] = useState<{ top: number; right: number } | null>(null);
+  const open = !!pos;
+  const setOpen = (v: boolean) => {
+    const r = ref.current?.getBoundingClientRect();
+    setPos(v && r ? { top: r.bottom + 4, right: window.innerWidth - r.right } : null);
+  };
   const ref = useRef<HTMLSpanElement>(null);
+  const menu = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     if (!open) return;
-    const close = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    const close = (e: Event) => { const t = e.target as Node; if (!ref.current?.contains(t) && !menu.current?.contains(t)) setPos(null); };
     document.addEventListener('mousedown', close);
-    return () => document.removeEventListener('mousedown', close);
+    window.addEventListener('scroll', close, true);
+    return () => { document.removeEventListener('mousedown', close); window.removeEventListener('scroll', close, true); };
   }, [open]);
   const dot = (c: TodoColor | undefined, size: number): React.CSSProperties => ({
     width: size, height: size, borderRadius: 'var(--r-10)', flexShrink: 0, cursor: 'pointer', padding: 0,
@@ -48,17 +57,17 @@ const ColorDot: React.FC<{ color?: TodoColor; onPick: (c: TodoColor) => void }> 
   return (
     <span ref={ref} style={{ position: 'relative', display: 'inline-flex', flexShrink: 0 }} onClick={e => e.stopPropagation()}>
       {/* 누르는 곳은 동그라미보다 넓게(둘레 여백까지) */}
-      <button type="button" title="색 고르기" aria-label="색 고르기" onClick={() => setOpen(o => !o)}
+      <button type="button" title="색 고르기" aria-label="색 고르기" onClick={() => setOpen(!open)}
         style={{ border: 'none', background: 'transparent', padding: 'var(--sp-6)', margin: 'calc(-1 * var(--sp-6))', cursor: 'pointer', display: 'inline-flex', borderRadius: 'var(--r-8)' }}>
         <span style={dot(color, 14)} />
       </button>
-      {open && (
-        <span data-color-menu style={{ position: 'absolute', top: '100%', right: 0, marginTop: 'var(--sp-4)', zIndex: 30, display: 'flex', gap: 'var(--sp-6)', padding: 'var(--sp-8)', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-8)', boxShadow: 'var(--shadow)' }}>
+      {pos && createPortal(
+        <span ref={menu} data-color-menu onClick={e => e.stopPropagation()} style={{ position: 'fixed', top: pos.top, right: pos.right, zIndex: 3000, display: 'flex', gap: 'var(--sp-6)', padding: 'var(--sp-8)', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-8)', boxShadow: 'var(--shadow)' }}>
           {COLOR_KEYS.map(c => (
             <button key={c} type="button" title={COLOR_NAME[c]} aria-label={COLOR_NAME[c]} onClick={() => { onPick(c); setOpen(false); }}
               style={{ ...dot(c, 18), outline: (color ?? 'none') === c ? '2px solid var(--primary)' : undefined, outlineOffset: 1 }} />
           ))}
-        </span>
+        </span>, document.body,
       )}
     </span>
   );
