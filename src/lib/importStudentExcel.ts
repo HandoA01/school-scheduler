@@ -290,6 +290,8 @@ export function parseStudentWorkbook(workbook: XLSX.WorkBook): ImportResult {
   const syncableFields: (keyof Student)[] = [
     ...(idx.householdQual !== -1 ? (['householdQual'] as const) : []),
     ...(idx.incomeRatio !== -1 ? (['incomeRatio'] as const) : []),
+    // 주민번호 열이 있으면 성별·생년월일도 다시 맞춘다 (전엔 빠져 있어, 한 번 틀리게 들어간 성별은 다시 불러와도 그대로였다)
+    ...(idx.residentId !== -1 ? (['gender', 'birthDate'] as (keyof Student)[]) : []),
     ...welfareIdx.filter(([i]) => i !== -1).map(([, field]) => field),
   ];
 

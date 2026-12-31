@@ -40,12 +40,14 @@ const DuplicateStudentsModal: React.FC<{ onClose: () => void; onChanged: () => v
   };
 
   return (
-    <Modal title="중복 학생 찾기" onClose={onClose} maxWidth={720} sizing="max">
-      <div style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)', marginBottom: 10 }}>
+    <Modal title="중복 학생 찾기" onClose={onClose} maxWidth={720} sizing="max" withinContent
+      headerActions={<ActionButton variant="secondary" onClick={onClose}>닫기</ActionButton>}>
+      <div style={{ padding: '0 var(--sp-28) var(--sp-24)' }}>
+      <div style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)', marginBottom: 'var(--sp-12)', lineHeight: 1.6 }}>
         학년·반·번호·이름이 같은 학생이에요. 남길 학생을 두고 나머지를 지워 주세요. 상담·가정방문 기록이 있는 학생을 남기는 게 좋아요.
       </div>
       <Table>
-        <thead><tr>{['학년', '반', '번호', '이름', '성별', '생년월일', '기록', ''].map((h, k) => <Th key={k}>{h}</Th>)}</tr></thead>
+        <thead><tr>{['학년', '반', '번호', '이름', '성별', '생년월일', '기록', ''].map((h, k) => <Th key={k} style={k === 7 ? { width: 72 } : undefined}>{h}</Th>)}</tr></thead>
         <tbody>
           {groups === null ? <EmptyRow colSpan={8}>불러오는 중…</EmptyRow>
             : groups.length === 0 ? <EmptyRow colSpan={8}>겹치는 학생이 없어요.</EmptyRow>
@@ -58,6 +60,7 @@ const DuplicateStudentsModal: React.FC<{ onClose: () => void; onChanged: () => v
             )))}
         </tbody>
       </Table>
+      </div>
       <ConfirmDialog open={!!target} title="중복 학생 찾기"
         message={target ? `${target.grade}학년 ${target.cls}반 ${target.num}번 ${target.name}${target.birthDate ? ` (${target.birthDate})` : ''} 학생을 삭제할까요?` : ''}
         onConfirm={remove} onCancel={() => setTarget(null)} />
