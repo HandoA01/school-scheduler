@@ -47,7 +47,11 @@ const ColorDot: React.FC<{ color?: TodoColor; onPick: (c: TodoColor) => void }> 
   });
   return (
     <span ref={ref} style={{ position: 'relative', display: 'inline-flex', flexShrink: 0 }} onClick={e => e.stopPropagation()}>
-      <button type="button" title="색 고르기" aria-label="색 고르기" onClick={() => setOpen(o => !o)} style={dot(color, 14)} />
+      {/* 누르는 곳은 동그라미보다 넓게(둘레 여백까지) */}
+      <button type="button" title="색 고르기" aria-label="색 고르기" onClick={() => setOpen(o => !o)}
+        style={{ border: 'none', background: 'transparent', padding: 'var(--sp-6)', margin: 'calc(-1 * var(--sp-6))', cursor: 'pointer', display: 'inline-flex', borderRadius: 'var(--r-8)' }}>
+        <span style={dot(color, 14)} />
+      </button>
       {open && (
         <span data-color-menu style={{ position: 'absolute', top: '100%', right: 0, marginTop: 'var(--sp-4)', zIndex: 30, display: 'flex', gap: 'var(--sp-6)', padding: 'var(--sp-8)', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-8)', boxShadow: 'var(--shadow)' }}>
           {COLOR_KEYS.map(c => (
