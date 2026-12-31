@@ -3,7 +3,7 @@ import { readData } from './storage';
 import { auth } from '../firebase';
 import { MANAGE_TYPE_OPTIONS } from '../constants/student';
 import type { CounselingRecord, HomeVisitRecord, CaseConferenceRecord, DateRange, Student } from '../types';
-import { isWelfare, getComputedStatus, isWholeSchool } from '../constants/program';
+import { isWelfare, getComputedStatus, isWholeSchool, participantIdsOf } from '../constants/program';
 import { loadSchoolStats, findSchoolStats } from './schoolStats';
 import type { CouncilRecord, ProgramRecord } from '../constants/program';
 import type { ResourceRecord } from '../constants/resource';
@@ -169,7 +169,7 @@ export async function loadReportData(dateRange: DateRange, totalRange?: DateRang
   const schoolYear = dateRange.startMonth >= 3 ? dateRange.startYear : dateRange.startYear - 1;
   const schoolTotal = findSchoolStats(await loadSchoolStats(uid), schoolYear)?.total || en.length;
   const row = (p: ProgramRecord): ProgramRow => {
-    const people = isWholeSchool(p) ? schoolTotal : (p.participantStudentIds ?? []).filter(id => known.has(id)).length;
+    const people = isWholeSchool(p) ? schoolTotal : participantIdsOf(p, en).filter(id => known.has(id)).length;
     const spent = Object.values(p.monthlyExpenses ?? {}).reduce((s, v) => s + (parseFloat(v) || 0), 0);
     const monthSpent = parseFloat(p.monthlyExpenses?.[monthKey] || '') || 0;
     return {
@@ -376,7 +376,7 @@ export async function loadYearlyData(schoolYear: number): Promise<YearlyData> {
   AREA_IDS.forEach(id => {
     const ps = yearProgs.filter(p => p.categoryId === id);
     const whole = ps.filter(isWholeSchool).length;
-    const ids = new Set(ps.filter(p => !isWholeSchool(p)).flatMap(p => p.participantStudentIds ?? []));
+    const ids = new Set(ps.filter(p => !isWholeSchool(p)).flatMap(p => participantIdsOf(p, en)));
     const part = myStudents.filter(s => ids.has(s.id));
     areas[id] = {
       programs: ps.length - whole,
@@ -392,7 +392,7 @@ export async function loadYearlyData(schoolYear: number): Promise<YearlyData> {
     case: { 프로그램연계: countType('pm'), 복지사: countType('wer'), 기관연계: countType('agt') },
     priorityTotal: welfareAll,
     // 전교생 대상 프로그램에만 참여한 학생은 참여학생 수에서 뺀다 (연 실적표 지침)
-    welfareParticipants: en.filter(s => isWelfare(s) && listed.some(p => p.participantStudentIds?.includes(s.id))).length,
+    welfareParticipants: en.filter(s => isWelfare(s) && listed.some(p => participantIdsOf(p, en).includes(s.id))).length,
     areas,
   };
 }

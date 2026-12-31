@@ -1,3 +1,4 @@
+import { isFocusStudent } from '../../constants/program';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pencil, ClipboardList, Target, ListChecks, Users, Activity, MessageSquare, CalendarCheck } from 'lucide-react';
 import type { CounselingRecord, CaseConferenceRecord, ProcessLogRecord, MonitoringRecord, StudentDetailExtra } from '../../types';
@@ -35,7 +36,7 @@ interface Props { onNavigateToHomeVisit: (recordId: string) => void; embedded?: 
 const PAGE_SIZE = 12;
 const curGradeOf = (s: FullStudent) => s.currentGrade ?? (Number(s.grade) || 1);
 const gradeInfoOf = (s: FullStudent) => s.gradeData?.[curGradeOf(s)];
-const isFocus = (s: FullStudent) => s.enrolled !== false && !!gradeInfoOf(s)?.role;
+const isFocus = (s: FullStudent) => isFocusStudent(s);
 const STATE_TINT: Record<CaseState, Tint> = { 대기: { tone: 'warning' }, 진행중: { tone: 'success' }, 완료: { tone: 'neutral' } };
 const ageOf = (birth?: string) => {
   const m = /^(\d{4})\D?(\d{2})\D?(\d{2})/.exec(birth ?? '');

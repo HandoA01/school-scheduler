@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ClipboardList, ArrowRight, CalendarCheck, Wallet, Flag, Users, Link2, ChevronLeft, ChevronRight, Paperclip, Plus, HeartHandshake } from 'lucide-react';
 import { auth } from '../../firebase';
 import { readData, writeData, saveAttachment } from '../../lib/storage';
-import { CATEGORIES, PROGRAM_CAT_COLOR, STATUS_OPTIONS, EMPTY_FORM, copyProgramRecord, getComputedStatus, isWholeSchool, CASE_SEED_KEY, CASE_SEED_NAME, type ProgramRecord, type JoinType, type ProgramStatus, type CouncilRecord, type ProgramFile } from '../../constants/program';
+import { CATEGORIES, PROGRAM_CAT_COLOR, STATUS_OPTIONS, EMPTY_FORM, copyProgramRecord, getComputedStatus, isWholeSchool, isCaseHubProgram, isFocusStudent, participantIdsOf, type ProgramRecord, type JoinType, type ProgramStatus, type CouncilRecord, type ProgramFile } from '../../constants/program';
 import { FileUploadField } from '../programDetail/common';
 import Modal from '../../components/ui/Modal';
 import { CopyThisButton } from '../ProgramDetail';
@@ -82,7 +82,7 @@ const Summary: React.FC<{ title: string; icon: React.ReactNode; cat: Cat; count?
   </div>
 );
 // 맞춤형 통합사례관리(계정마다 자동으로 생기는 사례관리 항목)는 프로그램 양식 대신 집중지원 학생 화면 (상세와 같은 셈)
-const isCaseHub = (p: ProgramRecord) => p.categoryId === 'cat-case' && (p.id.startsWith(`prog-seed-${CASE_SEED_KEY}`) || p.name.trim() === CASE_SEED_NAME);
+const isCaseHub = isCaseHubProgram;
 const fieldS: React.CSSProperties = { flex: 1, minWidth: 0, padding: 'var(--sp-8) var(--sp-10)', border: '1px solid var(--border)', borderRadius: 'var(--r-8)', fontSize: 'var(--fs-11)', fontFamily: 'inherit', background: 'var(--surface)', color: 'var(--text)' };
 
 // 메모: 그 자리에서 적고, 칸을 벗어나면 저장
@@ -120,7 +120,7 @@ const InfoModal: React.FC<{ p: ProgramRecord; onSave: (c: Partial<ProgramRecord>
   );
 };
 // 기본 정보: 기간·회기·참여 방식. 고치면 바로 저장 (회기는 칸을 벗어나거나 Enter일 때)
-const BasicInfo: React.FC<{ p: ProgramRecord; onPatch: (c: Partial<ProgramRecord>) => void }> = ({ p, onPatch }) => {
+const BasicInfo: React.FC<{ p: ProgramRecord; onPatch: (c: Partial<ProgramRecord>) => void; hideJoin?: boolean }> = ({ p, onPatch, hideJoin }) => {
   const [sessions, setSessions] = useState(p.operationSessions || '');
   useEffect(() => setSessions(p.operationSessions || ''), [p.id, p.operationSessions]);
   const commit = () => { if (sessions !== (p.operationSessions || '')) onPatch({ operationSessions: sessions }); };
@@ -130,8 +130,8 @@ const BasicInfo: React.FC<{ p: ProgramRecord; onPatch: (c: Partial<ProgramRecord
         <Labeled label="기간"><CalendarPicker value={p.operationPeriod || ''} onChange={v => onPatch({ operationPeriod: v })} style={{ ...fieldS, width: 220, flex: 'none' }} /></Labeled>
         <Labeled label="회기"><input aria-label="운영회기" value={sessions} inputMode="numeric" placeholder="예: 12" onChange={e => setSessions(e.target.value.replace(/[^0-9]/g, ''))}
           onBlur={commit} onKeyDown={e => { if (e.key === 'Enter') commit(); }} style={{ ...fieldS, width: 70, flex: 'none' }} /></Labeled>
-        <Labeled label="참여 방식"><JoinTypeSelect value={p.joinType} studentCount={p.participantStudentIds.length} style={{ width: 150 }}
-          onChange={(v, clear) => onPatch({ joinType: v, ...(clear ? { participantStudentIds: [] } : {}) })} /></Labeled>
+        {!hideJoin && <Labeled label="참여 방식"><JoinTypeSelect value={p.joinType} studentCount={p.participantStudentIds.length} style={{ width: 150 }}
+          onChange={(v, clear) => onPatch({ joinType: v, ...(clear ? { participantStudentIds: [] } : {}) })} /></Labeled>}
       </div>
     </Section>
   );
@@ -295,8 +295,6 @@ export default function ProgramBright({ onNavigateToHomeVisit }: { onNavigateToH
   };
   const pick = (id: string) => {
     setSelectedId(id);
-    const p = programs.find(x => x.id === id);
-    if (p && isCaseHub(p)) setCaseOpen(true);
   };
   const dupName = adding && programs.find(p => (p.year === (year || p.year)) && p.name.replace(/\s+/g, '') === adding.name.trim().replace(/\s+/g, '') && adding.name.trim());
 
@@ -409,7 +407,7 @@ export default function ProgramBright({ onNavigateToHomeVisit }: { onNavigateToH
                         <b>{p.name || '(이름 없음)'}</b>{p.instructor && <span style={{ marginLeft: 5, fontSize: 'var(--fs-9)', color: 'var(--text-muted)' }}>{p.instructor}</span>}
                       </Td>
                       <Td style={{ whiteSpace: 'nowrap' }}>{p.operationPeriod ? shortPeriod(p.operationPeriod) : '-'}</Td>
-                      <Td>{isWholeSchool(p) ? '전교생' : p.participantStudentIds.length ? `${p.participantStudentIds.length}명` : '-'}</Td>
+                      <Td>{isWholeSchool(p) ? '전교생' : participantIdsOf(p, students).length ? `${participantIdsOf(p, students).length}명` : '-'}</Td>
                       <Td><Bar pct={avgRate(p)} tint="var(--cat-program-chart, var(--primary))" /></Td>
                       <Td><Bar pct={execRate(p)} tint="var(--cat-resource-chart, var(--primary))" /></Td>
                       <Td><Pill tint={STATUS_TINT[st]}>{st}</Pill></Td>
@@ -439,13 +437,14 @@ export default function ProgramBright({ onNavigateToHomeVisit }: { onNavigateToH
                 {!isCaseHub(selected) && <ActionButton variant="danger" onClick={() => deleteProgram(selected)}>삭제</ActionButton>}
               </span>} />
             {editing && <InfoModal p={selected} onClose={() => setEditing(false)} onSave={c => { patchProgram(selected.id, c); setEditing(false); }} />}
-            {isCaseHub(selected) ? <Section title="집중지원 학생" icon={<HeartHandshake size={14} />}>
+            {/* 맞춤형 통합사례관리: 참여자는 집중지원 학생이 저절로(명단·출석부 없음). 나머지 상자는 다른 프로그램과 같다 */}
+            {isCaseHub(selected) && <Section title="집중지원 학생" icon={<HeartHandshake size={14} />}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-10)', fontSize: 'var(--fs-11)', color: 'var(--text-muted)' }}>
-                <span style={{ flex: 1 }}>맞춤형 통합사례관리는 집중지원 학생 화면에서 관리해요.</span>
+                <span style={{ flex: 1 }}>집중지원 학생 <b style={{ color: 'var(--primary)' }}>{students.filter(isFocusStudent).length}</b>명이 이 프로그램 참여자예요. 사례정보·지원계획 등은 집중지원 학생 화면에서 적어요.</span>
                 <ActionButton variant="primary" onClick={() => setCaseOpen(true)}>집중지원 학생 열기</ActionButton>
               </div>
-            </Section> : <>
-            <BasicInfo p={selected} onPatch={c => patchProgram(selected.id, c)} />
+            </Section>}
+            <BasicInfo p={selected} onPatch={c => patchProgram(selected.id, c)} hideJoin={isCaseHub(selected)} />
             {/* 예산·협의회·공동추진·단위사업 요약: 누르면 왼쪽 칸에서 보고 적는다 */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>
               <Summary title="예산" icon={<Wallet size={14} />} cat="resource" open={panel === 'budget'} onToggle={() => togglePanel('budget')}>
@@ -470,7 +469,7 @@ export default function ProgramBright({ onNavigateToHomeVisit }: { onNavigateToH
                 <Recent items={progCouncils.filter(c => c.minorCategory === '공동추진').map(c => ({ date: c.date, text: c.topic }))} />
               </Summary>
             </div>
-            <Section title="회기별 출석" icon={<CalendarCheck size={14} />} extra={
+            {!isCaseHub(selected) && <Section title="회기별 출석" icon={<CalendarCheck size={14} />} extra={
               <div style={{ display: 'flex', gap: 'var(--sp-6)' }}>
                 <ActionButton variant={panel === 'people' ? 'primary' : 'secondary'} onClick={() => togglePanel('people')}><Users size={12} style={{ marginRight: 4, verticalAlign: -2 }} />참여자 명단</ActionButton>
                 <ActionButton variant={panel === 'attendance' ? 'primary' : 'secondary'} onClick={() => togglePanel('attendance')}><CalendarCheck size={12} style={{ marginRight: 4, verticalAlign: -2 }} />출석부</ActionButton>
@@ -504,7 +503,7 @@ export default function ProgramBright({ onNavigateToHomeVisit }: { onNavigateToH
               )}
               {rs.length === 0 && <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>회기 날짜가 없어요. 출석부에서 정해요.</div>}
             </div>
-            </Section>
+            </Section>}
             {/* 계획서·결과보고서: 올리거나 빼면 바로 저장 */}
             <Section title="파일" icon={<Paperclip size={14} />}>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 'var(--sp-10)' }}>
@@ -513,7 +512,6 @@ export default function ProgramBright({ onNavigateToHomeVisit }: { onNavigateToH
               </div>
             </Section>
             <MemoBox key={selected.id} value={selected.memo || ''} onSave={v => patchProgram(selected.id, { memo: v })} />
-            </>}
           </div> : <EmptyDetail text="프로그램을 고르면 내용이 여기에 보여요." />}
         />
       </div>

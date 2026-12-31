@@ -149,6 +149,17 @@ export const CATEGORIES = [
 export const CASE_SEED_KEY = 'case-integrated';
 export const CASE_SEED_NAME = '맞춤형 통합사례관리';
 export const isSeedId = (id: string) => id.startsWith('prog-seed-');
+// 맞춤형 통합사례관리 프로그램 (참여자는 집중지원 학생이 저절로, 출석부 없음)
+export const isCaseHubProgram = (p: Pick<ProgramRecord, 'id' | 'categoryId' | 'name'>) =>
+  p.categoryId === 'cat-case' && (p.id.startsWith(`prog-seed-${CASE_SEED_KEY}`) || p.name.trim() === CASE_SEED_NAME);
+// 집중지원 학생: 재학생 중 지금 학년에 사례관리 역할이 정해진 학생 (집중지원 학생 화면과 같은 기준)
+export const isFocusStudent = (s: Student) => {
+  const x = s as Student & { currentGrade?: number; gradeData?: Record<number, { role?: string } | undefined> };
+  return s.enrolled !== false && !!x.gradeData?.[x.currentGrade ?? (Number(s.grade) || 1)]?.role;
+};
+// 프로그램 참여 학생 id: 맞춤형 통합사례관리면 집중지원 학생, 아니면 명단
+export const participantIdsOf = (p: ProgramRecord, students: Student[]) =>
+  isCaseHubProgram(p) ? students.filter(isFocusStudent).map(s => s.id) : (p.participantStudentIds ?? []);
 
 export type ProgramStatus = '진행중' | '종료' | '계획중';
 export const STATUS_OPTIONS: ProgramStatus[] = ['진행중', '계획중', '종료'];
