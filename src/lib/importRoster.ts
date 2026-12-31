@@ -40,7 +40,7 @@ export function normalizeBirth(raw: string, now = new Date()): string {
   return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 }
 
-const genderOf = (t: string): RosterRow['gender'] => {
+export const genderOf = (t: string): RosterRow['gender'] => {
   const s = t.trim().toUpperCase();
   return s.startsWith('남') || s === 'M' ? '남' : s.startsWith('여') || s === 'F' ? '여' : '';
 };

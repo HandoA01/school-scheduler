@@ -1,5 +1,6 @@
 import * as XLSX from 'xlsx';
 import type { Student } from '../types';
+import { normalizeBirth, genderOf } from './importRoster';
 
 // 신청서 엑셀 "학생자격" 열 이름 -> 앱 필드명 (표 디자인과 동일한 이름 기준)
 export const WELFARE_HEADER_MAP: Record<string, keyof Student> = {
@@ -115,8 +116,23 @@ const INCOME_RATIO_CANDIDATES = ['중위소득'];
 const RESIDENT_ID_CANDIDATES = ['학생주민번호', '학생주민등록번호', '주민번호', '주민등록번호'];
 // 보호자 주민번호 열이 학생 것보다 왼쪽에 있으면 그 열을 읽어 생년월일·성별이 부모 것으로 들어갔다 → 보호자 열은 빼고 찾는다
 const GUARDIAN_HEADER = /보호자|학부모|부모|아버지|어머니|부친|모친/;
-export const findResidentIdColumn = (headers: string[]) =>
-  findColumn(headers.map(h => (GUARDIAN_HEADER.test(h) ? '' : h)), RESIDENT_ID_CANDIDATES);
+const findStudentColumn = (headers: string[], candidates: string[]) =>
+  findColumn(headers.map(h => (GUARDIAN_HEADER.test(h) ? '' : h)), candidates);
+export const findResidentIdColumn = (headers: string[]) => findStudentColumn(headers, RESIDENT_ID_CANDIDATES);
+const BIRTH_CANDIDATES = ['생년월일', '학생생년월일', '생일', '출생일'];
+const GENDER_CANDIDATES = ['성별', '학생성별'];
+
+/** 생년월일 칸: 2004-05-12 · 2004.5.12 · 20040512 · 040512 · 엑셀 날짜 · 040512-4****** 모두 읽는다 */
+export function parseBirthCell(raw: unknown): { gender: '남' | '여' | null; birthDate: string } {
+  // 엑셀 날짜 서식 칸은 날짜 일련번호(예: 38119)로 읽힌다
+  if (typeof raw === 'number' && raw > 10000 && raw < 80000) {
+    const d = XLSX.SSF.parse_date_code(raw);
+    return { gender: null, birthDate: `${d.y}-${String(d.m).padStart(2, '0')}-${String(d.d).padStart(2, '0')}` };
+  }
+  const t = String(raw ?? '').trim();
+  if (/^\d{6}\s*-\s*\d/.test(t)) return parseResidentId(t); // 주민번호 앞자리 모양이면 성별도 같이
+  return { gender: null, birthDate: normalizeBirth(t) };
+}
 
 // 학생자격 O/X 열에서 "미체크"로 흔히 쓰이는 표기들. 이 중 하나와 (공백 무시하고) 일치하면 미체크로 본다.
 const UNCHECKED_MARKERS = ['X', 'Ｘ', '0', 'N', 'NO', 'FALSE', '아니오', '미체크', '미선택', '해당없음'];
@@ -218,6 +234,7 @@ export interface ParsedStudent extends Student {
     difficulties: string; scholarships: string; opinion: string; memo: string;
   }>;
   birthDate?: string;
+  genderRead?: boolean; // 파일에서 성별을 읽었는지 (못 읽으면 gender는 기본값 남이라 기존 학생을 덮어쓰지 않는다). 저장하지 않는다
 }
 
 /** 불러오기로 새로 만드는 학생의 기본값 (신청서·반편성 명단이 같이 쓴다). 체크 항목은 모두 꺼진 '일반' 학생 */
@@ -272,6 +289,8 @@ export function parseStudentWorkbook(workbook: XLSX.WorkBook): ImportResult {
     grade: findColumn(headers, GRADE_HEADER_CANDIDATES), cls: findColumn(headers, CLASS_HEADER_CANDIDATES),
     num: findColumn(headers, NUM_HEADER_CANDIDATES), name: findColumn(headers, NAME_HEADER_CANDIDATES),
     residentId: findResidentIdColumn(headers),
+    birth: findStudentColumn(headers, BIRTH_CANDIDATES),
+    gender: findStudentColumn(headers, GENDER_CANDIDATES),
     householdQual: findColumn(headers, HOUSEHOLD_QUAL_CANDIDATES),
     incomeRatio: findColumn(headers, INCOME_RATIO_CANDIDATES),
     guardianPhone: findColumn(headers, GUARDIAN_PHONE_CANDIDATES),
@@ -291,7 +310,8 @@ export function parseStudentWorkbook(workbook: XLSX.WorkBook): ImportResult {
     ...(idx.householdQual !== -1 ? (['householdQual'] as const) : []),
     ...(idx.incomeRatio !== -1 ? (['incomeRatio'] as const) : []),
     // 주민번호 열이 있으면 성별·생년월일도 다시 맞춘다 (전엔 빠져 있어, 한 번 틀리게 들어간 성별은 다시 불러와도 그대로였다)
-    ...(idx.residentId !== -1 ? (['gender', 'birthDate'] as (keyof Student)[]) : []),
+    ...(idx.residentId !== -1 || idx.gender !== -1 || idx.birth !== -1 ? (['gender'] as (keyof Student)[]) : []),
+    ...(idx.residentId !== -1 || idx.birth !== -1 ? (['birthDate'] as unknown as (keyof Student)[]) : []),
     ...welfareIdx.filter(([i]) => i !== -1).map(([, field]) => field),
   ];
 
@@ -308,7 +328,11 @@ export function parseStudentWorkbook(workbook: XLSX.WorkBook): ImportResult {
     if (!grade && !cls && !numRaw && !name) continue; // 빈 행
     if (!name) { skipped++; continue; }
 
-    const { gender, birthDate } = parseResidentId(cell(idx.residentId));
+    // 주민번호가 먼저, 못 읽으면 생년월일·성별 열
+    const rid = parseResidentId(cell(idx.residentId));
+    const bc = idx.birth === -1 ? { gender: null, birthDate: '' } : parseBirthCell(row[idx.birth]);
+    const birthDate = rid.birthDate || bc.birthDate;
+    const gender = rid.gender ?? (idx.gender === -1 ? null : genderOf(cell(idx.gender)) || null) ?? bc.gender;
     const guardianPhone = cell(idx.guardianPhone);
     const zipCode = cell(idx.zipCode);
     const address = addrIsMergedSpan
@@ -322,6 +346,7 @@ export function parseStudentWorkbook(workbook: XLSX.WorkBook): ImportResult {
     const student = blankStudent({ id: `imp-${Date.now()}-${r}`, grade, cls, num, name, gender: gender ?? '남', householdQual, incomeRatio });
 
     if (birthDate) student.birthDate = birthDate;
+    if (gender) student.genderRead = true;
 
     // 신청서 양식은 O(선택)/X(비선택)로 표시되는데, 값이 있으면 무조건 체크로 처리하면 X도 체크되어버린다.
     // 미체크로 흔히 쓰이는 표기(X, 0, N, FALSE 등)만 명시적으로 미체크 처리하고,

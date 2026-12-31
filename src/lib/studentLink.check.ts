@@ -1,6 +1,7 @@
 // 점검: npx esbuild src/lib/studentLink.check.ts --bundle --platform=node | node
 import { studentIdOf, belongsTo, ownerKey, sameNo, findDuplicateStudents, type LinkStudent } from './studentLink';
-import { parseResidentId, findResidentIdColumn } from './importStudentExcel';
+import { parseResidentId, findResidentIdColumn, parseBirthCell, parseStudentWorkbook } from './importStudentExcel';
+import * as XLSX from 'xlsx';
 
 const eq = (a: unknown, b: unknown, m: string) => { if (a !== b) throw new Error(`${m}: ${String(a)} !== ${String(b)}`); };
 
@@ -50,3 +51,25 @@ eq(findResidentIdColumn(['성명', '보호자 주민번호', '학생주민번호
 eq(findResidentIdColumn(['성명', '주민등록번호']), 1, '주민등록번호');
 eq(findResidentIdColumn(['학부모주민번호']), -1, '보호자 열뿐이면 못 찾음');
 console.log('번호·중복·주민번호 점검 통과');
+
+// 생년월일·성별 열이 따로 있는 파일
+const B = (v: unknown) => parseBirthCell(v).birthDate;
+eq(B('2004-05-12'), '2004-05-12', '하이픈 날짜');
+eq(B('2004.5.12'), '2004-05-12', '점 날짜');
+eq(B('20040512'), '2004-05-12', '8자리');
+eq(B('040512'), '2004-05-12', '6자리');
+eq(B(38119), '2004-05-12', '엑셀 날짜 칸');
+eq(JSON.stringify(parseBirthCell('040512-4******')), JSON.stringify({ gender: '여', birthDate: '2004-05-12' }), '주민번호 앞자리 모양');
+const wb = XLSX.utils.book_new();
+XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
+  ['학년', '반', '번호', '성명', '성별', '생년월일', '보호자 생년월일'],
+  ['3', '1', '7', '박하나', '여자', '2016.5.12', '1980.1.1'],
+  ['3', '1', '8', '최둘', '', '', ''],
+]), '학생명단');
+const res = parseStudentWorkbook(wb);
+eq(res.students[0].birthDate, '2016-05-12', '파일: 생년월일 열(보호자 열 건너뜀)');
+eq(res.students[0].gender, '여', '파일: 성별 열');
+eq(res.students[0].genderRead, true, '파일: 성별 읽음 표시');
+eq(res.students[1].genderRead, undefined, '파일: 성별 빈 칸이면 읽지 않음');
+eq(res.syncableFields.includes('gender') && res.syncableFields.includes('birthDate' as never), true, '다시 불러오면 성별·생년월일 갱신');
+console.log('생년월일·성별 열 점검 통과');
