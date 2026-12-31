@@ -22,11 +22,21 @@ export const thL: React.CSSProperties = { padding: 'var(--sp-4) var(--sp-6)', ba
 export const tdL: React.CSSProperties = { padding: 'var(--sp-4) var(--sp-6)', border: '1px solid var(--border)', fontSize: 'var(--fs-8-5)', textAlign: 'center', color: 'var(--text)' };
 export const grayBoxS: React.CSSProperties = { background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 'var(--r-8)', padding: 'var(--sp-8) var(--sp-12)', fontSize: 'var(--fs-10)', color: 'var(--text)' };
 
+// 전화번호에 '-'를 넣는다: 휴대폰 010-1234-5678, 서울 02-123-4567, 지역 031-123-4567, 대표번호 1588-1234
 export const formatPhone = (v: string) => {
   const d = v.replace(/\D/g, '').slice(0, 11);
-  if (d.length <= 3) return d;
-  if (d.length <= 7) return `${d.slice(0, 3)}-${d.slice(3)}`;
-  return `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}`;
+  if (/^1[5-9]/.test(d)) return d.length <= 4 ? d : `${d.slice(0, 4)}-${d.slice(4, 8)}`;
+  if (d.startsWith('01') || !d.startsWith('0')) {
+    if (d.length <= 3) return d;
+    if (d.length <= 7) return `${d.slice(0, 3)}-${d.slice(3)}`;
+    return `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}`;
+  }
+  const a = d.startsWith('02') ? 2 : 3;
+  const rest = d.slice(a, a + 8);
+  if (!rest) return d;
+  if (rest.length <= 3) return `${d.slice(0, a)}-${rest}`;
+  const mid = rest.length === 8 ? 4 : 3;
+  return `${d.slice(0, a)}-${rest.slice(0, mid)}-${rest.slice(mid)}`;
 };
 
 // ─── 학생세부정보 공용 컴포넌트 ──────────────────────────────────────────────

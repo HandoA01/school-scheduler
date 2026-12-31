@@ -8,9 +8,9 @@ import { fieldInput } from '../components/ui/FieldRow';
 import { Table, Th, Td, Tr, EmptyRow } from '../components/ui/Table';
 import { useAsk } from './bright/ProgramPanels';
 import { auth } from '../firebase';
-import { readData, writeData, openExternal, openPath, selectFolder, filePathOf } from '../lib/storage';
+import { readData, writeData, openExternal, openPath, selectFolder, selectFile } from '../lib/storage';
 import {
-  subscribeRegionLinks, addRegionLink, updateRegionLink, deleteRegionLink, isWebUrl, isLocalPath, nameFromTarget, parsePastedLinks,
+  subscribeRegionLinks, addRegionLink, updateRegionLink, deleteRegionLink, isWebUrl, isLocalPath, cleanTarget, nameFromTarget, parsePastedLinks,
   QUICK_LINKS_FILE, type RegionLink, type QuickLink,
 } from '../lib/quickLinks';
 import type { UserProfile, TodoColor } from '../types';
@@ -123,13 +123,13 @@ const LinkCard: React.FC<{
   const [formOpen, setFormOpen] = useState(false);
   const [hover, setHover] = useState<string | null>(null);
   const [msg, setMsg] = useState('');
-  const fileRef = useRef<HTMLInputElement>(null);
   const reset = () => { setName(''); setTarget(''); setEditId(null); };
+  const pick = async (chosen: Promise<string | null>) => { const p = await chosen; if (p) { setTarget(p); if (!name) setName(nameFromTarget(p)); } };
   const closeForm = () => { reset(); setFormOpen(false); };
   const valid = (t: string) => isWebUrl(t) || (allowPath && isLocalPath(t));
   const bad = allowPath ? '주소는 https://로 시작하거나 C:\\ 같은 파일·폴더 위치여야 해요.' : '공유 링크는 https://로 시작하는 웹 주소만 넣어요. 파일 위치는 오른쪽 내 바로가기에 넣어요.';
   const submit = async () => {
-    const t = target.trim();
+    const t = cleanTarget(target);
     if (!valid(t)) { ask({ message: bad, alert: true }); return; }
     const v = { name: name.trim() || nameFromTarget(t), target: t };
     if (editId) await onSave(editId, v); else await onAdd([v]);
@@ -179,9 +179,8 @@ const LinkCard: React.FC<{
             <input value={target} onChange={e => setTarget(e.target.value)} onPaste={onPaste} onKeyDown={e => { if (e.key === 'Enter') submit(); if (e.key === 'Escape') closeForm(); }}
               placeholder={allowPath ? 'https://… 또는 파일·폴더 위치' : 'https://…'} aria-label="주소" style={{ ...fieldInput, flex: 1 }} />
             {allowPath && <>
-              <input ref={fileRef} type="file" hidden onChange={e => { const f = e.target.files?.[0]; if (f) { const p = filePathOf(f); setTarget(p); if (!name) setName(nameFromTarget(p)); } e.target.value = ''; }} />
-              <ActionButton variant="secondary" title="파일 고르기" onClick={() => fileRef.current?.click()}><File size={13} /></ActionButton>
-              <ActionButton variant="secondary" title="폴더 고르기" onClick={async () => { const p = await selectFolder('바로가기로 둘 폴더'); if (p) { setTarget(p); if (!name) setName(nameFromTarget(p)); } }}><Folder size={13} /></ActionButton>
+              <ActionButton variant="secondary" title="파일 고르기" onClick={() => pick(selectFile('바로가기로 둘 파일'))}><File size={13} style={{ marginRight: 3, verticalAlign: -2 }} />파일</ActionButton>
+              <ActionButton variant="secondary" title="폴더 고르기" onClick={() => pick(selectFolder('바로가기로 둘 폴더'))}><Folder size={13} style={{ marginRight: 3, verticalAlign: -2 }} />폴더</ActionButton>
             </>}
             <ActionButton variant="primary" onClick={submit} disabled={!target.trim()}>{editId ? '저장' : '추가'}</ActionButton>
           </div>

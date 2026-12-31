@@ -13,6 +13,7 @@ contextBridge.exposeInMainWorld('electron', {
   getAutoLaunch:  ()               => ipcRenderer.invoke('get-auto-launch'),
   setAutoLaunch:  (enabled)        => ipcRenderer.invoke('set-auto-launch', enabled),
   selectFolder:   (title)          => ipcRenderer.invoke('select-folder', title),
+  selectFile:     (title)          => ipcRenderer.invoke('select-file', title),
   backupData:     (destDir)        => ipcRenderer.invoke('backup-data', destDir),
   restoreData:    (sourceDir)      => ipcRenderer.invoke('restore-data', sourceDir),
   relaunch:       ()               => ipcRenderer.invoke('relaunch'),

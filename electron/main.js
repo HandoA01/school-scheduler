@@ -147,6 +147,14 @@ function registerIPC() {
   });
 
   // 백업/복원용 폴더 선택
+  // 자료 바로가기에 둘 파일 고르기. <input type=file>로 고르면 경로를 못 받는 경우가 있어 창에서 바로 경로를 받는다
+  ipcMain.handle('select-file', async (event, title) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    const { filePaths, canceled } = await dialog.showOpenDialog(win, { title: title || '파일 선택', properties: ['openFile'] });
+    if (canceled || filePaths.length === 0) return null;
+    return filePaths[0];
+  });
+
   ipcMain.handle('select-folder', async (event, title) => {
     const win = BrowserWindow.fromWebContents(event.sender);
     const { filePaths, canceled } = await dialog.showOpenDialog(win, {
