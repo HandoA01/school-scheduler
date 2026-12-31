@@ -159,7 +159,10 @@ export const UnitPanel: React.FC<{ p: ProgramRecord; onPatch: Patch; students: S
           <tr style={{ background: 'var(--primary-tint)' }}>
             <Td><CalendarPicker singleDate value={form.date} onChange={v => setForm({ ...form, date: v })} style={cellIn} /></Td>
             <Td><input aria-label="활동내용" value={form.content} onChange={e => setForm({ ...form, content: e.target.value })} onKeyDown={enter} placeholder="활동내용 (예: 과학관 체험)" style={{ ...cellIn, textAlign: 'left' }} /></Td>
-            <Td><input aria-label="참여자" value={form.participants} onChange={e => setForm({ ...form, participants: e.target.value })} onKeyDown={enter} placeholder={open ? '학생 아닌 참여자' : '참여자'} style={cellIn} /></Td>
+            {/* 매번 다른 학생: 참여자는 아래 칸에서 고른 학생 이름만 보여 준다 (적는 곳은 한 군데) */}
+            {open
+              ? <Td style={{ ...ellipsis, color: picks.length ? 'var(--text)' : 'var(--text-light)' }} title={picks.map(id => byId.get(id)?.name).join(', ')}>{picks.length ? picks.map(id => byId.get(id)?.name).filter(Boolean).join(', ') : '아래에서 학생 고르기'}</Td>
+              : <Td><input aria-label="참여자" value={form.participants} onChange={e => setForm({ ...form, participants: e.target.value })} onKeyDown={enter} placeholder="참여자" style={cellIn} /></Td>}
             <Td><input aria-label="장소" value={form.location} onChange={e => setForm({ ...form, location: e.target.value })} onKeyDown={enter} placeholder="장소" style={cellIn} /></Td>
             <Td onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); addFiles(e.dataTransfer.files); }}>
               <input ref={fileRef} type="file" multiple style={{ display: 'none' }} onChange={e => { addFiles(e.target.files); e.target.value = ''; }} />
