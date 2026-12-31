@@ -170,7 +170,7 @@ export const UnitPanel: React.FC<{ p: ProgramRecord; onPatch: Patch; students: S
         </tbody>
       </Table>
       {/* 매번 다른 학생: 입력줄 바로 아래에서 이 회차 학생을 고른다. 표를 둘로 나눠 그 사이에 둔다 (표 안이면 찾기 목록이 표 끝에서 잘린다) */}
-      {open && <div style={{ ...pickBox, borderRadius: 0, marginBottom: 0 }}><StudentPicks ids={picks} students={students} onChange={setPicks} onStudentCreated={onStudentCreated} /></div>}
+      {open && <div style={{ padding: pickBox.padding, background: pickBox.background }}><StudentPicks ids={picks} students={students} onChange={setPicks} onStudentCreated={onStudentCreated} /></div>}
       <Table fixed>
         {cols}
         <tbody>
