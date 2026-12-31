@@ -710,10 +710,12 @@ const DutyPersonalPage: React.FC = () => {
     b: Record<string, number>,
     order: readonly string[],
     hourSet: Set<string>,
+    quotaDays: number,
   ) => {
     const minutesOf = (k: string) => hourSet.has(k) ? b[k] : b[k] * 8 * 60;
     const totalMin = order.reduce((a, k) => a + minutesOf(k), 0);
-    const maxMin = Math.max(totalMin, 1);
+    const remainMin = Math.max(0, quotaDays * 8 * 60 - totalMin);
+    const maxMin = Math.max(totalMin, remainMin, 1);
     const col = (label: string, min: number, key?: string) => {
       const meta = key ? metaFor(key) : null;
       return (
@@ -735,6 +737,7 @@ const DutyPersonalPage: React.FC = () => {
       <div style={{ display: 'flex', gap: 8, padding: '12px 4px', borderBottom: '1px solid var(--border)' }}>
         {order.map(k => col(k, minutesOf(k), k))}
         {col('합계', totalMin)}
+        {col('잔여일수', remainMin)}
       </div>
     );
   };
@@ -888,8 +891,8 @@ const DutyPersonalPage: React.FC = () => {
         }
       >
         {renderSummaryHeader()}
-        {isAnnual && renderBreakdown(annualBreakdown, ANNUAL_SUB_TYPES, ANNUAL_HOUR)}
-        {isSick   && renderBreakdown(sickBreakdown,   SICK_SUB_TYPES,   SICK_HOUR)}
+        {isAnnual && renderBreakdown(annualBreakdown, ANNUAL_SUB_TYPES, ANNUAL_HOUR, quota)}
+        {isSick   && renderBreakdown(sickBreakdown,   SICK_SUB_TYPES,   SICK_HOUR,   SICK_LEAVE_LIMIT)}
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 4px', fontSize: 12, color: 'var(--text-muted)' }}>
           <span style={{ fontWeight: 700, color: 'var(--text)' }}>사용 기록</span>
           <span>{panelRecords.length}</span>
