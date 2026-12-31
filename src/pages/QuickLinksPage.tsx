@@ -12,24 +12,61 @@ import {
   subscribeRegionLinks, addRegionLink, updateRegionLink, deleteRegionLink, isWebUrl, isLocalPath, nameFromTarget, parsePastedLinks,
   QUICK_LINKS_FILE, type RegionLink, type QuickLink,
 } from '../lib/quickLinks';
-import type { UserProfile } from '../types';
+import type { UserProfile, TodoColor } from '../types';
+import { HIGHLIGHT } from '../components/home/TodoModal';
 
 // 자원관리 > 자료 바로가기: 왼쪽 지역 공유 링크(같은 지역 복지사와 함께), 오른쪽 내 바로가기(이 PC에만)
 type Row = { id: string; name: string; target: string; owner?: string; mine: boolean };
 type Ask = ReturnType<typeof useAsk>[0];
 type View = 'table' | 'card';
 const VIEW_KEY = 'quicklinks-view';
+// 구분 색: 달력 할 일 형광펜과 같은 6가지. 사람마다 이 PC에만 저장(공유 링크도 내 색은 나만 보임)
+const COLORS_FILE = 'quickLinkColors.json';
+type LinkColor = { id: string; userId: string; linkId: string; color: TodoColor };
+const COLOR_KEYS: TodoColor[] = ['none', 'yellow', 'green', 'pink', 'blue', 'purple'];
+const COLOR_NAME: Record<TodoColor, string> = { none: '없음', yellow: '노랑', green: '초록', pink: '분홍', blue: '파랑', purple: '보라' };
+const tintOf = (c?: TodoColor) => (c && c !== 'none' ? HIGHLIGHT[c] : undefined);
+
+// 이름 앞 동그라미: 누르면 색 6개가 뜨고 고르면 바로 저장
+const ColorDot: React.FC<{ color?: TodoColor; onPick: (c: TodoColor) => void }> = ({ color, onPick }) => {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener('mousedown', close);
+    return () => document.removeEventListener('mousedown', close);
+  }, [open]);
+  const dot = (c: TodoColor | undefined, size: number): React.CSSProperties => ({
+    width: size, height: size, borderRadius: '50%', flexShrink: 0, cursor: 'pointer', padding: 0,
+    background: tintOf(c) ?? 'var(--surface)', border: tintOf(c) ? '1px solid var(--text-light)' : '1px dashed var(--text-light)',
+  });
+  return (
+    <span ref={ref} style={{ position: 'relative', display: 'inline-flex', flexShrink: 0 }} onClick={e => e.stopPropagation()}>
+      <button type="button" title="색 고르기" aria-label="색 고르기" onClick={() => setOpen(o => !o)} style={dot(color, 14)} />
+      {open && (
+        <span data-color-menu style={{ position: 'absolute', top: '100%', left: 0, marginTop: 'var(--sp-4)', zIndex: 30, display: 'flex', gap: 'var(--sp-6)', padding: 'var(--sp-8)', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-8)', boxShadow: 'var(--shadow)' }}>
+          {COLOR_KEYS.map(c => (
+            <button key={c} type="button" title={COLOR_NAME[c]} aria-label={COLOR_NAME[c]} onClick={() => { onPick(c); setOpen(false); }}
+              style={{ ...dot(c, 18), outline: (color ?? 'none') === c ? '2px solid var(--primary)' : undefined, outlineOffset: 1 }} />
+          ))}
+        </span>
+      )}
+    </span>
+  );
+};
 
 const xBtn: React.CSSProperties = { border: 'none', background: 'transparent', cursor: 'pointer', color: 'var(--text-muted)', padding: 'var(--sp-4)', display: 'inline-flex' };
 const ellipsis: React.CSSProperties = { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' };
 
 const LinkCard: React.FC<{
   title: string; note: string; rows: Row[]; allowPath: boolean; ask: Ask; showOwner?: boolean; view: View;
+  colors: Record<string, TodoColor>; onColor: (id: string, c: TodoColor) => void;
   onAdd: (items: { name: string; target: string }[]) => Promise<void>;
   onSave: (id: string, v: { name: string; target: string }) => Promise<void>;
   onRemove: (id: string) => Promise<void>;
   removeMessage: string;
-}> = ({ title, note, rows, allowPath, ask, showOwner, view, onAdd, onSave, onRemove, removeMessage }) => {
+}> = ({ title, note, rows, allowPath, ask, showOwner, view, colors, onColor, onAdd, onSave, onRemove, removeMessage }) => {
   const [name, setName] = useState('');
   const [target, setTarget] = useState('');
   const [editId, setEditId] = useState<string | null>(null);
@@ -89,8 +126,9 @@ const LinkCard: React.FC<{
       {view === 'card' ? (
         <div data-view="card" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 'var(--sp-8)' }}>
           {rows.map(r => (
-            <div key={r.id} style={{ border: `1px solid ${r.id === editId ? 'var(--primary)' : 'var(--border)'}`, borderRadius: 'var(--r-8)', padding: 'var(--sp-10)', background: 'var(--surface)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)', minWidth: 0 }}>
+            <div key={r.id} style={{ border: `1px solid ${r.id === editId ? 'var(--primary)' : 'var(--border)'}`, borderRadius: 'var(--r-8)', padding: 'var(--sp-10)', background: tintOf(colors[r.id]) ?? 'var(--surface)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)', minWidth: 0 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-4)' }}>
+                <ColorDot color={colors[r.id]} onPick={c => onColor(r.id, c)} />
                 <b style={{ fontSize: 'var(--fs-12)', color: 'var(--text)', ...ellipsis, flex: 1 }}>{r.name}</b>
                 {r.mine && <button type="button" title={editId === r.id ? '고치기 취소' : '고치기'} style={xBtn} onClick={() => edit(r)}><Pencil size={12} /></button>}
                 {r.mine && <button type="button" title="지우기" style={xBtn} onClick={() => remove(r)}><X size={12} /></button>}
@@ -110,8 +148,8 @@ const LinkCard: React.FC<{
         <thead><tr><Th style={{ width: '30%' }}>이름</Th><Th>주소</Th>{showOwner && <Th style={{ width: '22%' }}>올린 사람</Th>}<Th style={{ width: 60 }} /><Th style={{ width: 30 }} /></tr></thead>
         <tbody>
           {rows.map(r => (
-            <Tr key={r.id} selected={r.id === editId} onClick={() => open(r.target)} style={{ cursor: 'pointer' }} title="누르면 열려요">
-              <Td style={{ ...ellipsis, fontWeight: 600 }}>{r.name}</Td>
+            <Tr key={r.id} selected={r.id === editId} onClick={() => open(r.target)} style={{ cursor: 'pointer', ...(r.id !== editId && tintOf(colors[r.id]) ? { background: tintOf(colors[r.id]) } : {}) }} title="누르면 열려요">
+              <Td style={{ fontWeight: 600 }}><div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-6)', minWidth: 0 }}><ColorDot color={colors[r.id]} onPick={c => onColor(r.id, c)} /><span style={ellipsis}>{r.name}</span></div></Td>
               <Td style={{ ...ellipsis, color: 'var(--text-muted)' }}>{r.target}</Td>
               {showOwner && <Td style={{ ...ellipsis, color: 'var(--text-muted)' }}>{r.owner}</Td>}
               <Td>{r.mine && <button type="button" title={editId === r.id ? '고치기 취소' : '고치기'} style={xBtn} onClick={e => { e.stopPropagation(); edit(r); }}><Pencil size={12} /></button>}</Td>
@@ -132,6 +170,13 @@ const QuickLinksPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
   const [ask, dialog] = useAsk();
   const [shared, setShared] = useState<RegionLink[]>([]);
   const [mine, setMine] = useState<QuickLink[]>([]);
+  const [colors, setColors] = useState<Record<string, TodoColor>>({});
+  useEffect(() => { readData<LinkColor>(COLORS_FILE).then(all => setColors(Object.fromEntries(all.filter(c => c.userId === uid).map(c => [c.linkId, c.color])))); }, [uid]);
+  const setColor = async (linkId: string, color: TodoColor) => {
+    setColors(prev => ({ ...prev, [linkId]: color }));
+    const all = (await readData<LinkColor>(COLORS_FILE)).filter(c => !(c.userId === uid && c.linkId === linkId));
+    await writeData(COLORS_FILE, color === 'none' ? all : [...all, { id: `${uid}:${linkId}`, userId: uid, linkId, color }]);
+  };
   // 표 / 카드 보기 (이 PC에 기억)
   const [view, setViewState] = useState<View>(() => { try { return localStorage.getItem(VIEW_KEY) === 'card' ? 'card' : 'table'; } catch { return 'table'; } });
   const setView = (v: View) => { setViewState(v); try { localStorage.setItem(VIEW_KEY, v); } catch { /* 이번 실행에만 */ } };
@@ -162,7 +207,7 @@ const QuickLinksPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
       <div style={{ display: 'flex', gap: 'var(--sp-16)', flexWrap: 'wrap', alignItems: 'flex-start' }}>
         <div style={{ flex: '1 1 520px', minWidth: 0 }}>
           {province && region ? (
-            <LinkCard title={`[공유] 지역 링크 · ${province} ${region}`} ask={ask} view={view} showOwner allowPath={false} rows={sharedRows}
+            <LinkCard title={`[공유] 지역 링크 · ${province} ${region}`} ask={ask} view={view} colors={colors} onColor={setColor} showOwner allowPath={false} rows={sharedRows}
               note="같은 지역 복지사 모두가 보는 링크예요. 학생 정보가 담긴 문서는 넣지 마세요. 고치기·지우기는 올린 사람만 할 수 있어요."
               removeMessage="을 지울까요? 같은 지역 모두에게서 사라져요."
               onAdd={async items => {
@@ -180,7 +225,7 @@ const QuickLinksPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
           )}
         </div>
         <div style={{ flex: '1 1 520px', minWidth: 0 }}>
-          <LinkCard title="내 바로가기" ask={ask} view={view} allowPath rows={mine.map(l => ({ ...l, mine: true }))}
+          <LinkCard title="내 바로가기" ask={ask} view={view} colors={colors} onColor={setColor} allowPath rows={mine.map(l => ({ ...l, mine: true }))}
             note="이 PC에만 저장돼요. 웹 주소와 자주 여는 파일·폴더 위치를 넣어 두고 누르면 바로 열려요."
             removeMessage="을 지울까요?"
             onAdd={items => writeMine(list => [...list, ...items.map(i => ({ id: newId(), userId: uid, ...i }))])}

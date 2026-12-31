@@ -92,6 +92,7 @@
 - 왼쪽 [공유] 지역 링크: 같은 지역(시도+시군구) 사용자끼리 보는 웹 주소(Firestore `regionLinks`, `src/lib/quickLinks.ts`). 올린 사람만 고치고 지운다(규칙에서도 막음)
 - 오른쪽 내 바로가기: 이 PC에만 저장하는 웹 주소·파일·폴더 위치(`quickLinks.json`). 파일은 main.js `open-path`로 열고 실행 파일은 막는다
 - 엑셀에서 이름·주소 여러 줄을 복사해 붙여넣으면 한 번에 추가(`parsePastedLinks`). 교육청 계정 메뉴에도 있다
+- 표/카드 보기 전환(이 PC의 localStorage에 기억). 이름 앞 동그라미로 형광펜 6색 구분 색(사람마다 `quickLinkColors.json`)
 
 ### 5. 사업관리 (ProgramManagePage)
 - `ProgramOverview`(목록/필터/통계) + `ProgramDetail`(사이드바+상세폼)로 구성된 얇은 오케스트레이터 구조. 사이드바의 "사업 총괄표"는 목록, "프로그램 상세"는 상세 화면으로 바로 진입
