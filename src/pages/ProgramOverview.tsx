@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { TitleBar } from '../components/ui/TitleMark';
 import { currentSchoolYear, schoolYearRange } from '../lib/schoolYear';
 import type { DateRange, Student } from '../types';
-import { CATEGORIES, isWelfare, getComputedStatus } from '../constants/program';
+import { CATEGORIES, isWelfare, getComputedStatus, isWholeSchool } from '../constants/program';
 import type { ProgramRecord } from '../constants/program';
 import PageTitle from '../components/ui/PageTitle';
 import ActionButton from '../components/ui/ActionButton';
@@ -290,8 +290,8 @@ const ProgramOverview: React.FC<Props> = ({ programs, students, onSelectProgram,
                       </td>
                     )}
                     <td style={{ ...ovTd, textAlign: 'left' }}>{prog.name}</td>
-                    <td style={ovTd}>{people(prog) || ''}</td>
-                    <td style={ovTd}>{curExp ? people(prog) : ''}</td>
+                    <td style={ovTd}>{isWholeSchool(prog) ? '전교생' : people(prog) || ''}</td>
+                    <td style={ovTd}>{curExp ? (isWholeSchool(prog) ? '전교생' : people(prog)) : ''}</td>
                     <td style={ovTd}>{bNum ? bNum.toLocaleString() : ''}</td>
                     <td style={ovTd}>{rate}</td>
                     <td style={ovTd}>{curExpFmt}</td>
