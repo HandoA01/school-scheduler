@@ -14,6 +14,7 @@ import CalendarPicker from '../../components/ui/CalendarPicker';
 import CouncilFormCard from '../councilPage/CouncilFormCard';
 import CouncilCategoryModal from '../councilPage/CouncilCategoryModal';
 import StudentSearchAdd from '../../components/student/StudentSearchAdd';
+import StaffNameInput from '../../components/teacher/StaffNameInput';
 import { Table, Th, Td, Tr, EmptyRow } from '../../components/ui/Table';
 import BudgetTab from '../programDetail/BudgetTab';
 import { CardTitle, Labeled, Pill, fmtDate } from './common';
@@ -259,10 +260,11 @@ export const PeoplePanel: React.FC<{ p: ProgramRecord; students: Student[]; onPa
   const people = students.filter(s => p.participantStudentIds.includes(s.id));
   const held = (p.sessionDates ?? []).filter(Boolean).length;
   const came = (id: string) => (p.attendance?.[id] ?? []).filter(Boolean).length;
-  const addAdult = () => {
-    const name = adult.trim();
+  // 교직원 명단에서 고르면 이름 + 직책(2학년 3반 담임 등), 명단에 없는 사람은 적은 이름 그대로
+  const addAdult = (picked?: { name: string; detail: string }) => {
+    const name = (picked?.name ?? adult).trim();
     if (!name) return;
-    const a: AdultParticipant = { id: newId('adult'), name };
+    const a: AdultParticipant = { id: newId('adult'), name, ...(picked?.detail ? { role: picked.detail } : {}) };
     onPatch({ adultParticipants: [...(p.adultParticipants ?? []), a] });
     setAdult('');
   };
@@ -285,8 +287,9 @@ export const PeoplePanel: React.FC<{ p: ProgramRecord; students: Student[]; onPa
             onCreated={s => { onStudentCreated(s); onPatch({ participantStudentIds: [...p.participantStudentIds, s.id] }); }} placeholder="학생 이름으로 찾아 넣기" />
         </div>
         <div style={{ flex: '1 1 220px', display: 'flex', gap: 'var(--sp-6)' }}>
-          <input value={adult} onChange={e => setAdult(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') addAdult(); }} placeholder="성인 이름 (보호자·교직원 등)" style={inputS} />
-          <ActionButton variant="secondary" onClick={addAdult} disabled={!adult.trim()}>성인 추가</ActionButton>
+          <StaffNameInput value={adult} onChange={setAdult} onPick={(_, o) => addAdult(o)} onEnter={() => addAdult()}
+            exclude={(p.adultParticipants ?? []).map(a => `${a.role ?? ''} ${a.name}`)} placeholder="성인 이름·직책 (담임, 교감, 보호자 등)" style={inputS} />
+          <ActionButton variant="secondary" onClick={() => addAdult()} disabled={!adult.trim()}>성인 추가</ActionButton>
         </div>
       </div>
       <div style={{ fontSize: 'var(--fs-11)', color: 'var(--text-muted)' }}>

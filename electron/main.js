@@ -13,7 +13,9 @@ const dataDir = (isDev && process.platform === 'darwin')
 const oldDataDir = path.join(os.homedir(), 'Desktop', 'boksil-data');
 // 바탕화면(oldDataDir)에 있던 기존 사용자 데이터를 문서 폴더로 한 번만 이동
 if (!(isDev && process.platform === 'darwin') && !fs.existsSync(dataDir) && fs.existsSync(oldDataDir)) fs.renameSync(oldDataDir, dataDir);
-if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
+// 데이터 폴더가 아직 없으면 처음 설치한 PC → PC 시작 시 실행을 기본으로 켠다 (이미 쓰던 PC는 사용자가 고른 값 그대로)
+const firstRun = !fs.existsSync(dataDir);
+if (firstRun) fs.mkdirSync(dataDir, { recursive: true });
 
 const attachmentsDir = path.join(dataDir, 'attachments');
 if (!fs.existsSync(attachmentsDir)) fs.mkdirSync(attachmentsDir, { recursive: true });
@@ -330,7 +332,7 @@ if (!gotLock) {
     const win = BrowserWindow.getAllWindows()[0];
     if (win) { if (win.isMinimized()) win.restore(); win.focus(); }
   });
-  app.whenReady().then(() => { registerIPC(); createWindow(); if (!isDev) checkForUpdates(); });
+  app.whenReady().then(() => { if (firstRun && !isDev) app.setLoginItemSettings({ openAtLogin: true }); registerIPC(); createWindow(); if (!isDev) checkForUpdates(); });
   app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 }
