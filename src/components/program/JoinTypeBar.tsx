@@ -6,16 +6,27 @@ import ActionButton from '../ui/ActionButton';
 import ConfirmDialog from '../ui/ConfirmDialog';
 import { byGradeClsNumName } from '../../lib/sortOrder';
 
-// 참여자 명단 위 줄 (#765): 참여 방식 · (학급이면) 반 고르기 · 정렬. 기본·컬러 모드 참여자 명단이 같이 쓴다.
-// 네트워크 프로그램은 참여 방식을 안 보여 준다(부르는 쪽에서 showJoin=false)
+// 참여자 명단 위 줄 (#765): (학급이면) 반 고르기 · 정렬. 기본·컬러 모드 참여자 명단이 같이 쓴다.
+// 참여 방식 자체는 기본 정보 칸에서 고른다 (JoinTypeSelect)
 
 export type SortMode = 'grade' | 'name' | 'added';
 const SORT_OPTIONS: { value: SortMode; label: string }[] = [
   { value: 'grade', label: '학년·반·번호순' }, { value: 'name', label: '이름순' }, { value: 'added', label: '추가한 순' },
 ];
-const JOIN_OPTIONS: { value: JoinType; label: string }[] = [
-  { value: 'fixed', label: '같은 학생 계속' }, { value: 'class', label: '학급' }, { value: 'school', label: '전교생' },
+export const JOIN_OPTIONS: { value: JoinType; label: string }[] = [
+  { value: 'fixed', label: '같은 학생 계속' }, { value: 'class', label: '학급' }, { value: 'school', label: '전교생' }, { value: 'open', label: '매번 다른 학생' },
 ];
+
+// 기본 정보의 참여 방식 칸. 명단에 학생이 있는데 전교생으로 바꾸면 한 번 묻고, 확인하면 clear=true(명단 비우기)
+export const JoinTypeSelect: React.FC<{ value?: JoinType; studentCount: number; onChange: (v: JoinType, clear: boolean) => void; style?: React.CSSProperties }> = ({ value, studentCount, onChange, style }) => {
+  const [ask, setAsk] = useState(false);
+  return <>
+    <Select value={value ?? 'fixed'} options={JOIN_OPTIONS} style={style}
+      onChange={v => { if (v === 'school' && studentCount) setAsk(true); else onChange(v, false); }} />
+    <ConfirmDialog open={ask} title="참여 방식" message={`명단에 있는 학생 ${studentCount}명을 빼고 전교생으로 바꿀까요?`} confirmLabel="바꾸기"
+      onConfirm={() => { setAsk(false); onChange('school', true); }} onCancel={() => setAsk(false)} />
+  </>;
+};
 
 // 명단(ids 순서 = 추가한 순)에 있는 학생을 고른 정렬로
 export function sortParticipants(students: Student[], ids: string[], mode: SortMode): Student[] {
@@ -36,7 +47,6 @@ interface Props {
   onPatch: (patch: Partial<ProgramRecord>) => void;
   sort: SortMode;
   onSort: (m: SortMode) => void;
-  showJoin?: boolean;
 }
 
 const chip = (on: boolean): React.CSSProperties => ({
@@ -46,14 +56,8 @@ const chip = (on: boolean): React.CSSProperties => ({
 });
 const note: React.CSSProperties = { fontSize: 'var(--fs-10)', color: 'var(--text-muted)', lineHeight: 1.5 };
 
-const JoinTypeBar: React.FC<Props> = ({ p, students, onPatch, sort, onSort, showJoin = true }) => {
-  const join = showJoin ? p.joinType ?? 'fixed' : 'fixed';
-  const [askSchool, setAskSchool] = useState(false);
-  // 전교생으로 바꾸면 학생 명단은 안 쓰니 비운다 (학생이 있으면 한 번 묻는다)
-  const pickJoin = (v: JoinType) => {
-    if (v === 'school' && p.participantStudentIds.length) setAskSchool(true);
-    else onPatch({ joinType: v });
-  };
+const JoinTypeBar: React.FC<Props> = ({ p, students, onPatch, sort, onSort }) => {
+  const join = p.joinType ?? 'fixed';
   const picked = p.joinClasses ?? [];
   const enrolled = useMemo(() => students.filter(s => s.enrolled !== false && Number(s.grade) && Number(s.cls)), [students]);
   // 학생 목록에 있는 반만 보여 준다 (학년별로 한 줄)
@@ -75,12 +79,8 @@ const JoinTypeBar: React.FC<Props> = ({ p, students, onPatch, sort, onSort, show
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-8)' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-8)', flexWrap: 'wrap' }}>
-        {showJoin && <>
-          <span style={{ fontSize: 'var(--fs-11)', fontWeight: 600, color: 'var(--text)' }}>참여 방식</span>
-          <Select variant="sm" value={join} options={JOIN_OPTIONS} onChange={pickJoin} style={{ width: 120 }} />
-        </>}
         {join !== 'school' && <>
-          <span style={{ fontSize: 'var(--fs-11)', fontWeight: 600, color: 'var(--text)', marginLeft: showJoin ? 'auto' : undefined }}>정렬</span>
+          <span style={{ fontSize: 'var(--fs-11)', fontWeight: 600, color: 'var(--text)', marginLeft: 'auto' }}>정렬</span>
           <Select variant="sm" value={sort} options={SORT_OPTIONS} onChange={onSort} style={{ width: 120 }} />
         </>}
       </div>
@@ -109,8 +109,6 @@ const JoinTypeBar: React.FC<Props> = ({ p, students, onPatch, sort, onSort, show
               </div>
             </div>
       )}
-      <ConfirmDialog open={askSchool} title="참여 방식" message={`명단에 있는 학생 ${p.participantStudentIds.length}명을 빼고 전교생으로 바꿀까요?`} confirmLabel="바꾸기"
-        onConfirm={() => { setAskSchool(false); onPatch({ joinType: 'school', participantStudentIds: [] }); }} onCancel={() => setAskSchool(false)} />
     </div>
   );
 };

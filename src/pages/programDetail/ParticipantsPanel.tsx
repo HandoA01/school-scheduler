@@ -68,7 +68,7 @@ const ParticipantsPanel: React.FC<ParticipantsPanelProps> = ({
       </div>
       <div style={{ fontSize: 9.5, color: 'var(--text-muted)', marginBottom: 10 }}>대상 {welfareCnt}명 · 일반 {regularCnt}명</div>
       <div style={{ marginBottom: 10 }}>
-        <JoinTypeBar p={draft} students={allStudents} onPatch={onPatchDraft} sort={sort} onSort={setSort} showJoin={draft.categoryId !== 'cat-network'} />
+        <JoinTypeBar p={draft} students={allStudents} onPatch={onPatchDraft} sort={sort} onSort={setSort} />
       </div>
 
       <div style={{ display: 'flex', background: 'var(--surface-th)', borderRadius: 'var(--r-8)', padding: 2, marginBottom: 10  }}>

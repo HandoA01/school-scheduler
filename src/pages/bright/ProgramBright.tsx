@@ -20,6 +20,7 @@ import type { Cat } from '../../components/ui/StatTile';
 import ProgramManagePage, { prepareProgramData } from '../ProgramManagePage';
 import AttendanceModal from '../../components/program/AttendanceModal';
 import CalendarPicker from '../../components/ui/CalendarPicker';
+import { JoinTypeSelect } from '../../components/program/JoinTypeBar';
 import FocusStudentBright from './FocusStudentBright';
 import {
   StatTable, StatFilterRow, FilterBar, SearchBox, Labeled, ListDetail, ListCount, DetailHero, heroIcon, DetailRow, TextBox, Section, Rows,
@@ -95,10 +96,10 @@ const MemoBox: React.FC<{ value: string; onSave: (v: string) => void }> = ({ val
   );
 };
 
-// 정보 수정: 이름·구분·연도·운영기간·운영회기. 네트워크로 바꾸면 월 합계만 쓰니 건별 지출은 버린다(월 합계는 남음, 상세와 같음)
-type InfoForm = { name: string; categoryId: string; year: string; operationPeriod: string; operationSessions: string };
+// 정보 수정: 이름·구분·연도 (기간·회기·참여 방식은 화면의 기본 정보 칸에서 바로 고친다). 네트워크로 바꾸면 월 합계만 쓰니 건별 지출은 버린다(월 합계는 남음, 상세와 같음)
+type InfoForm = { name: string; categoryId: string; year: string };
 const InfoModal: React.FC<{ p: ProgramRecord; onSave: (c: Partial<ProgramRecord>) => void; onClose: () => void }> = ({ p, onSave, onClose }) => {
-  const [f, setF] = useState<InfoForm>({ name: p.name, categoryId: p.categoryId, year: p.year || '', operationPeriod: p.operationPeriod || '', operationSessions: p.operationSessions || '' });
+  const [f, setF] = useState<InfoForm>({ name: p.name, categoryId: p.categoryId, year: p.year || '' });
   const save = () => {
     if (!f.name.trim()) return;
     const division = CATEGORIES.find(c => c.id === f.categoryId)?.label ?? p.division;
@@ -110,14 +111,29 @@ const InfoModal: React.FC<{ p: ProgramRecord; onSave: (c: Partial<ProgramRecord>
         <Labeled label="이름"><input aria-label="이름" autoFocus value={f.name} onChange={e => setF({ ...f, name: e.target.value })} style={fieldS} /></Labeled>
         <Labeled label="구분"><Select value={f.categoryId} onChange={v => setF({ ...f, categoryId: v })} style={{ ...filterSelect, flex: 1 }} options={CATEGORIES.map(c => ({ value: c.id, label: c.label }))} /></Labeled>
         <Labeled label="연도"><input aria-label="연도" value={f.year} inputMode="numeric" onChange={e => setF({ ...f, year: e.target.value.replace(/[^0-9]/g, '') })} style={fieldS} /></Labeled>
-        <Labeled label="기간"><CalendarPicker value={f.operationPeriod} onChange={v => setF({ ...f, operationPeriod: v })} style={fieldS} /></Labeled>
-        <Labeled label="회기"><input aria-label="운영회기" value={f.operationSessions} inputMode="numeric" onChange={e => setF({ ...f, operationSessions: e.target.value.replace(/[^0-9]/g, '') })} placeholder="예: 12" style={fieldS} /></Labeled>
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--sp-6)' }}>
           <ActionButton variant="secondary" onClick={onClose}>취소</ActionButton>
           <ActionButton variant="primary" onClick={save} disabled={!f.name.trim()}>저장</ActionButton>
         </div>
       </div>
     </Modal>
+  );
+};
+// 기본 정보: 기간·회기·참여 방식. 고치면 바로 저장 (회기는 칸을 벗어나거나 Enter일 때)
+const BasicInfo: React.FC<{ p: ProgramRecord; onPatch: (c: Partial<ProgramRecord>) => void }> = ({ p, onPatch }) => {
+  const [sessions, setSessions] = useState(p.operationSessions || '');
+  useEffect(() => setSessions(p.operationSessions || ''), [p.id, p.operationSessions]);
+  const commit = () => { if (sessions !== (p.operationSessions || '')) onPatch({ operationSessions: sessions }); };
+  return (
+    <Section title="기본 정보" icon={<ClipboardList size={14} />}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 'var(--sp-20)', rowGap: 'var(--sp-8)' }}>
+        <Labeled label="기간"><CalendarPicker value={p.operationPeriod || ''} onChange={v => onPatch({ operationPeriod: v })} style={{ ...fieldS, width: 220, flex: 'none' }} /></Labeled>
+        <Labeled label="회기"><input aria-label="운영회기" value={sessions} inputMode="numeric" placeholder="예: 12" onChange={e => setSessions(e.target.value.replace(/[^0-9]/g, ''))}
+          onBlur={commit} onKeyDown={e => { if (e.key === 'Enter') commit(); }} style={{ ...fieldS, width: 70, flex: 'none' }} /></Labeled>
+        <Labeled label="참여 방식"><JoinTypeSelect value={p.joinType} studentCount={p.participantStudentIds.length} style={{ width: 150 }}
+          onChange={(v, clear) => onPatch({ joinType: v, ...(clear ? { participantStudentIds: [] } : {}) })} /></Labeled>
+      </div>
+    </Section>
   );
 };
 const navBtn: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 24, height: 24, border: '1px solid var(--border)', borderRadius: 'var(--r-6)', background: 'var(--surface)', cursor: 'pointer', color: 'var(--text)', padding: 0 };
@@ -427,6 +443,7 @@ export default function ProgramBright({ onNavigateToHomeVisit }: { onNavigateToH
                 <ActionButton variant="primary" onClick={() => setCaseOpen(true)}>집중지원 학생 열기</ActionButton>
               </div>
             </Section> : <>
+            <BasicInfo p={selected} onPatch={c => patchProgram(selected.id, c)} />
             {/* 예산·협의회·공동추진·단위사업 요약: 누르면 왼쪽 칸에서 보고 적는다 */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>
               <Summary title="예산" icon={<Wallet size={14} />} cat="resource" open={panel === 'budget'} onToggle={() => togglePanel('budget')}>

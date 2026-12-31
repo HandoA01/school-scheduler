@@ -319,7 +319,7 @@ export const PeoplePanel: React.FC<{ p: ProgramRecord; students: Student[]; onPa
   );
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-10)' }}>
-      <JoinTypeBar p={p} students={students} onPatch={onPatch} sort={sort} onSort={setSort} showJoin={p.categoryId !== 'cat-network'} />
+      <JoinTypeBar p={p} students={students} onPatch={onPatch} sort={sort} onSort={setSort} />
       <div style={{ display: 'flex', gap: 'var(--sp-10)', alignItems: 'center', flexWrap: 'wrap' }}>
         {!isWholeSchool(p) && <div style={{ flex: '1 1 220px', minWidth: 200 }}>
           <StudentSearchAdd students={students} excludeIds={p.participantStudentIds} onPick={s => onPatch({ participantStudentIds: [...p.participantStudentIds, s.id] })}

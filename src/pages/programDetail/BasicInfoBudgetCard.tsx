@@ -4,6 +4,7 @@ import type { ProgramRecord } from '../../constants/program';
 import CalendarPicker from '../../components/ui/CalendarPicker';
 import { inputS, labelS, fieldBox, FillTextarea, Donut, budgetRowLabelS, budgetRowValueS } from './common';
 import Select from '../../components/ui/Select';
+import { JoinTypeSelect } from '../../components/program/JoinTypeBar';
 
 interface BasicInfoBudgetCardProps {
   draft: ProgramRecord;
@@ -34,6 +35,8 @@ const BasicInfoBudgetCard: React.FC<BasicInfoBudgetCardProps> = ({ draft, set, h
               <div style={{ ...fieldBox(3), minWidth: 140 }}><label style={labelS}>프로그램 명</label><input value={draft.name} onChange={e => set('name', e.target.value)} style={inputS} /></div>
               <div style={{ ...fieldBox(0.7), minWidth: 70 }}><label style={labelS}>년도</label><input value={draft.year} onChange={e => set('year', e.target.value)} style={inputS} /></div>
               <div style={{ ...fieldBox(), flex: '0 0 70px' }}><label style={labelS}>운영회기</label><input value={draft.operationSessions} onChange={e => set('operationSessions', e.target.value)} style={inputS} /></div>
+              <div style={{ ...fieldBox(), flex: '0 0 140px' }}><label style={labelS}>참여 방식</label><JoinTypeSelect value={draft.joinType} studentCount={draft.participantStudentIds.length}
+                onChange={(v, clear) => { set('joinType', v); if (clear) set('participantStudentIds', []); }} /></div>
             </div>
             {/* 네트워크: 운영기간 | 메모 */}
             <div style={{ display: 'flex', gap: 16, alignItems: 'stretch' }}>
@@ -50,6 +53,8 @@ const BasicInfoBudgetCard: React.FC<BasicInfoBudgetCardProps> = ({ draft, set, h
             <div style={{ display: 'flex', flexWrap: 'wrap', columnGap: 24, rowGap: 12 }}>
               <div style={{ ...fieldBox(1.7), minWidth: 190 }}><label style={labelS}>운영기간</label><CalendarPicker value={draft.operationPeriod} onChange={v => set('operationPeriod', v)} style={inputS} /></div>
               <div style={{ ...fieldBox(), flex: '0 0 70px' }}><label style={labelS}>운영회기</label><input value={draft.operationSessions} onChange={e => set('operationSessions', e.target.value)} style={inputS} /></div>
+              <div style={{ ...fieldBox(), flex: '0 0 140px' }}><label style={labelS}>참여 방식</label><JoinTypeSelect value={draft.joinType} studentCount={draft.participantStudentIds.length}
+                onChange={(v, clear) => { set('joinType', v); if (clear) set('participantStudentIds', []); }} /></div>
               <div style={{ ...fieldBox(2.6), minWidth: 190 }}>
                 <label style={labelS}>참여인원(실인원)</label>
                 <div style={{ display: 'flex', gap: 8, minWidth: 0 }}>
