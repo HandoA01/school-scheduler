@@ -72,7 +72,7 @@ const execRate = (p: ProgramRecord) => { const b = num(p.budget); return b > 0 ?
 const Summary: React.FC<{ title: string; icon: React.ReactNode; cat: Cat; count?: number; open: boolean; onToggle: () => void; children: React.ReactNode }> = ({ title, icon, cat, count, open, onToggle, children }) => (
   // 상자는 분류 색 파스텔 바탕, 건수 알약은 흰 바탕으로 띄운다. 열린 상자는 분류 색 테두리
   <div className="press-pop" data-on={open || undefined} role="button" tabIndex={0} aria-pressed={open} data-summary={title} onClick={onToggle} onKeyDown={e => { if (e.key === 'Enter') onToggle(); }}
-    style={{ cursor: 'pointer', borderRadius: 'var(--r-12)', outline: open ? `2px solid var(--cat-${cat}-chart)` : 'none', outlineOffset: -1 }}>
+    style={{ display: 'grid', cursor: 'pointer', borderRadius: 'var(--r-12)', outline: open ? `2px solid var(--cat-${cat}-chart)` : 'none', outlineOffset: -1 }}>
   <Section title={title} icon={icon} tint={{ cat }} extra={<>
     {count !== undefined && <span style={{ padding: '1px 8px', borderRadius: 'var(--r-20)', fontSize: 10, fontWeight: 700, background: 'var(--surface)', color: `var(--cat-${cat}-fg)` }}>{count}건</span>}
     <span style={{ fontSize: 11, color: open ? `var(--cat-${cat}-fg)` : 'var(--text-muted)', fontWeight: open ? 700 : 400 }}>

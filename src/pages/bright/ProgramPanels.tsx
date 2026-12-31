@@ -105,7 +105,7 @@ const PeoplePicks: React.FC<{ value: Picks; students: Student[]; known: AdultPar
     setAdult('');
     if (!name || adults.some(a => a.name === name)) return;
     // 이 프로그램에 이미 있는 같은 이름 성인은 새로 만들지 않고 그 사람을 쓴다(다른 회차와 같은 줄로 출석)
-    const same = known.find(a => a.name === name && (!picked?.detail || a.role === picked.detail)) ?? known.find(a => a.name === name);
+    const same = known.find(a => a.name === name && (!picked?.detail || a.role === picked.detail)) ?? known.find(a => a.name === name && !a.role);
     onChange({ ids, adults: [...adults, same ?? { id: newId('adult'), name, ...(picked?.detail ? { role: picked.detail } : {}) }] });
   };
   const tag = (key: string, label: React.ReactNode, sub: string, onRemove: () => void) => (
