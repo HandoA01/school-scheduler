@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Plus, Trash2, Building2, Search, Star, Users, History } from 'lucide-react';
+import { Plus, Trash2, Building2, Search, Star, Users, History, Pencil } from 'lucide-react';
 import PageTitle from '../components/ui/PageTitle';
 import ActionButton from '../components/ui/ActionButton';
 import Modal from '../components/ui/Modal';
@@ -124,6 +124,8 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
   const [addInstOpen, setAddInstOpen]           = useState(false);
   const [newInst, setNewInst]                   = useState(EMPTY_INST());
   const [addContactOpen, setAddContactOpen]     = useState(false);
+  const [editInstId, setEditInstId]             = useState<string | null>(null); // 고치는 내 기관 id (personal: 뗀 것)
+  const [editContactId, setEditContactId]       = useState<string | null>(null);
   const [newContact, setNewContact]             = useState(EMPTY_CONTACT());
   const [deleteContactId, setDeleteContactId]   = useState<string | null>(null);
   const [deleteInstConfirm, setDeleteInstConfirm] = useState(false);
@@ -254,22 +256,30 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
 
   // ── CRUD ──
 
+  const closeInst = () => { setAddInstOpen(false); setNewInst(EMPTY_INST()); setEditInstId(null); };
+  const openEditInst = () => {
+    const p = personalInsts.find(i => `personal:${i.id}` === selected?.id);
+    if (!p) return;
+    setNewInst({ name: p.name, type: p.type, sido: p.sido, sigungu: p.sigungu, address: p.address, phone: p.phone, homepage: p.homepage ?? '', representative: p.representative ?? '', note: p.note ?? '' });
+    setEditInstId(p.id); setAddInstOpen(true);
+  };
   const handleAddInst = async () => {
     if (!newInst.name.trim()) return;
+    const old = editInstId ? personalInsts.find(i => i.id === editInstId) : undefined;
     const rec: PersonalInstitution = {
-      id: String(Date.now()), userId: uid,
+      id: old?.id ?? String(Date.now()), userId: uid,
       name: newInst.name.trim(), type: newInst.type.trim() || '기타',
       sido: newInst.sido, sigungu: newInst.sigungu,
       address: newInst.address, phone: newInst.phone,
       homepage: newInst.homepage || undefined, representative: newInst.representative || undefined,
-      note: newInst.note || undefined, createdAt: new Date().toISOString(),
+      note: newInst.note || undefined, createdAt: old?.createdAt ?? new Date().toISOString(),
     };
-    const next = [...personalInsts, rec];
+    const next = old ? personalInsts.map(i => (i.id === old.id ? rec : i)) : [...personalInsts, rec];
     setPersonalInsts(next);
     const others = (await readData<PersonalInstitution>('personalInstitutions.json')).filter(i => i.userId !== uid);
     await writeData('personalInstitutions.json', [...others, ...next]);
-    await saveFavorites([...favoritesForSort, `personal:${rec.id}`]); // 직접 등록한 기관은 바로 즐겨찾기
-    setAddInstOpen(false); setNewInst(EMPTY_INST());
+    if (!old) await saveFavorites([...favoritesForSort, `personal:${rec.id}`]); // 직접 등록한 기관은 바로 즐겨찾기
+    closeInst();
     setSelectedId(`personal:${rec.id}`);
   };
 
@@ -288,20 +298,28 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
     ]);
   };
 
+  const closeContact = () => { setAddContactOpen(false); setNewContact(EMPTY_CONTACT()); setEditContactId(null); };
+  const toggleAddContact = () => { if (addContactOpen && !editContactId) { closeContact(); return; } setEditContactId(null); setNewContact(EMPTY_CONTACT()); setAddContactOpen(true); };
+  const openEditContact = (c: InstitutionContact) => {
+    if (editContactId === c.id) { closeContact(); return; } // 연필을 한 번 더 누르면 취소
+    setNewContact({ name: c.name, role: c.role, phone: c.phone, directPhone: c.directPhone ?? '', email: c.email ?? '', note: c.note ?? '' });
+    setEditContactId(c.id); setAddContactOpen(true);
+  };
   const handleAddContact = async () => {
     if (!selected || !newContact.name.trim()) return;
+    const old = editContactId ? contacts.find(c => c.id === editContactId) : undefined;
     const rec: InstitutionContact = {
-      id: String(Date.now()), userId: uid, institutionId: selected.id,
+      id: old?.id ?? String(Date.now()), userId: uid, institutionId: old?.institutionId ?? selected.id,
       name: newContact.name.trim(), role: newContact.role, phone: newContact.phone,
       directPhone: newContact.directPhone || undefined,
       email: newContact.email || undefined, note: newContact.note || undefined,
-      createdAt: new Date().toISOString(),
+      createdAt: old?.createdAt ?? new Date().toISOString(),
     };
-    const next = [...contacts, rec];
+    const next = old ? contacts.map(c => (c.id === old.id ? rec : c)) : [...contacts, rec];
     setContacts(next);
     const others = (await readData<InstitutionContact>('institutionContacts.json')).filter(c => c.userId !== uid);
     await writeData('institutionContacts.json', [...others, ...next]);
-    setAddContactOpen(false); setNewContact(EMPTY_CONTACT());
+    closeContact();
   };
 
   // 맨 위 [담당자 추가] 저장: 고른 기관(또는 이름이 같은 기관)에 넣고, 없으면 적은 이름으로 내 기관을 함께 만든다.
@@ -413,7 +431,7 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
                     ))}
                   </div>
                   <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
-                    <ActionButton onClick={() => { setAddContactOpen(false); setNewContact(EMPTY_CONTACT()); }}>취소</ActionButton>
+                    <ActionButton onClick={closeContact}>취소</ActionButton>
                     <ActionButton variant="primary" onClick={handleAddContact} disabled={!newContact.name.trim()}>저장</ActionButton>
                   </div>
                 </div>
@@ -421,7 +439,7 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
   const dialogs = (<>
       {/* ─── Add institution modal ─── */}
       {addInstOpen && (
-        <Modal title="기관 등록" onClose={() => { setAddInstOpen(false); setNewInst(EMPTY_INST()); }} maxWidth={520} sizing="max">
+        <Modal title={editInstId ? '기관 수정' : '기관 등록'} onClose={closeInst} maxWidth={520} sizing="max">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '0 var(--sp-28) var(--sp-24)' }}>{/* Modal은 몸통 여백이 없어 여기서 준다 */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
               {([
@@ -444,7 +462,7 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
               ))}
             </div>
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 4 }}>
-              <ActionButton onClick={() => { setAddInstOpen(false); setNewInst(EMPTY_INST()); }}>취소</ActionButton>
+              <ActionButton onClick={closeInst}>취소</ActionButton>
               <ActionButton variant="primary" onClick={handleAddInst} disabled={!newInst.name.trim()}>저장</ActionButton>
             </div>
           </div>
@@ -575,20 +593,21 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
               </>}
               action={<div style={{ display: 'flex', gap: 'var(--sp-4)', alignItems: 'center' }}>
                 {star(selected.id)}
+                {selected.source === 'personal' && <ActionButton variant="secondary" onClick={openEditInst}><Pencil size={12} style={{ marginRight: 4, verticalAlign: -2 }} />수정</ActionButton>}
                 {selected.source === 'personal' && <ActionButton variant="secondary" onClick={() => setDeleteInstConfirm(true)}><Trash2 size={12} style={{ marginRight: 4, verticalAlign: -2 }} />삭제</ActionButton>}
               </div>} />
             <Section title="기관 정보" icon={<Building2 size={14} />}>
               <Rows>
                 <DetailRow label="지역">{[selected.sido, selected.sigungu].filter(Boolean).join(' ')}</DetailRow>
                 <DetailRow label="주소">{selected.address}</DetailRow>
-                <DetailRow label="연락처">{selected.phone}</DetailRow>
+                <DetailRow label="대표번호">{selected.phone}</DetailRow>
                 {selected.representative && <DetailRow label="대표자">{selected.representative}</DetailRow>}
                 {selected.homepage && <DetailRow label="홈페이지">{selected.homepage}</DetailRow>}
                 {selected.note && <DetailRow label="비고">{selected.note}</DetailRow>}
               </Rows>
             </Section>
             <Section title={`담당자 ${selectedContacts.length}명`} icon={<Users size={14} />}
-              extra={<ActionButton onClick={() => setAddContactOpen(o => !o)}><Plus size={12} style={{ marginRight: 4, verticalAlign: -2 }} />담당자 추가</ActionButton>}>
+              extra={<ActionButton onClick={() => toggleAddContact()}><Plus size={12} style={{ marginRight: 4, verticalAlign: -2 }} />담당자 추가</ActionButton>}>
               {addContactOpen && contactForm}
               {selectedContacts.length === 0 ? <Muted>등록된 담당자가 없습니다.</Muted> : (
                 <Table>
@@ -609,7 +628,7 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
                       </Td>
                       <Td>{c.email || '-'}</Td>
                       <Td style={{ textAlign: 'left' }}>{c.note || '-'}</Td>
-                      <Td style={{ width: 28 }}><button title="삭제" style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: 0 }} onClick={() => setDeleteContactId(c.id)}><Trash2 size={13} /></button></Td>
+                      <Td style={{ width: 52, whiteSpace: 'nowrap' }}><button title={editContactId === c.id ? '고치기 취소' : '고치기'} style={{ background: 'none', border: 'none', cursor: 'pointer', color: editContactId === c.id ? 'var(--primary)' : 'var(--text-muted)', padding: 0, marginRight: 'var(--sp-8)' }} onClick={e => { e.stopPropagation(); openEditContact(c); }}><Pencil size={13} /></button><button title="삭제" style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: 0 }} onClick={() => setDeleteContactId(c.id)}><Trash2 size={13} /></button></Td>
                     </Tr>
                   ))}</tbody>
                 </Table>
@@ -717,6 +736,7 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
             <SectionCard title="기관 상세정보" action={
               <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-8)' }}>
                 {favStar(selected.id)}
+                {selected.source === 'personal' && <ActionButton onClick={openEditInst}><Pencil size={13} /> 수정</ActionButton>}
                 {selected.source === 'personal' && <ActionButton onClick={() => setDeleteInstConfirm(true)}><Trash2 size={13} /> 삭제</ActionButton>}
               </div>}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-8)', flexWrap: 'wrap', marginBottom: 'var(--sp-12)' }}>
@@ -735,7 +755,7 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
             </SectionCard>
 
             <SectionCard title={`담당자 정보 (${selectedContacts.length}명)`}
-              action={<ActionButton onClick={() => setAddContactOpen(o => !o)}><Plus size={13} /> 담당자 추가</ActionButton>}>
+              action={<ActionButton onClick={() => toggleAddContact()}><Plus size={13} /> 담당자 추가</ActionButton>}>
               {addContactOpen && contactForm}
               {selectedContacts.length === 0 ? emptyText('등록된 담당자가 없습니다') : (
                 <Table>
@@ -756,7 +776,7 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
                       </Td>
                       <Td>{c.email || '—'}</Td>
                       <Td style={{ textAlign: 'left' }}>{c.note || '—'}</Td>
-                      <Td style={{ width: 28 }}><button title="삭제" style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: 0 }} onClick={() => setDeleteContactId(c.id)}><Trash2 size={13} /></button></Td>
+                      <Td style={{ width: 52, whiteSpace: 'nowrap' }}><button title={editContactId === c.id ? '고치기 취소' : '고치기'} style={{ background: 'none', border: 'none', cursor: 'pointer', color: editContactId === c.id ? 'var(--primary)' : 'var(--text-muted)', padding: 0, marginRight: 'var(--sp-8)' }} onClick={e => { e.stopPropagation(); openEditContact(c); }}><Pencil size={13} /></button><button title="삭제" style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: 0 }} onClick={() => setDeleteContactId(c.id)}><Trash2 size={13} /></button></Td>
                     </Tr>
                   ))}</tbody>
                 </Table>
