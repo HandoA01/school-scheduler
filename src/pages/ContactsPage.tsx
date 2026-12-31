@@ -127,6 +127,9 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
   const [newContact, setNewContact]             = useState(EMPTY_CONTACT());
   const [deleteContactId, setDeleteContactId]   = useState<string | null>(null);
   const [deleteInstConfirm, setDeleteInstConfirm] = useState(false);
+  // 맨 위 [담당자 추가]: 소속기관을 찾아 고르거나 적고, 이름·직책·연락처
+  const [quickOpen, setQuickOpen] = useState(false);
+  const [quick, setQuick] = useState({ instText: '', instId: '', name: '', role: '', phone: '' });
 
   useEffect(() => {
     if (!uid) return;
@@ -176,7 +179,8 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
       if (typeFilter && i.type !== typeFilter) return false;
       if (sidoFilter && i.sido !== sidoFilter) return false;
       if (sigunguFilter && i.sigungu !== sigunguFilter) return false;
-      if (appliedQ.trim() && !i.name.includes(appliedQ.trim()) && !i.type.includes(appliedQ.trim())) return false;
+      const q = appliedQ.trim();
+      if (q && !i.name.includes(q) && !i.type.includes(q) && !contacts.some(c => c.institutionId === i.id && c.name.includes(q))) return false;
       return true;
     });
     result.sort((a, b) => {
@@ -184,13 +188,13 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
       return score(b) - score(a);
     });
     return result;
-  }, [allInstitutions, typeFilter, sidoFilter, sigunguFilter, appliedQ, profile.region, favoritesForSort, favOnly, favorites]);
+  }, [allInstitutions, typeFilter, sidoFilter, sigunguFilter, appliedQ, profile.region, favoritesForSort, favOnly, favorites, contacts]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const pageItems  = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const selected   = allInstitutions.find(i => i.id === selectedId) ?? (isBright ? filtered[0] : undefined);
   const cursorId   = useListKeys(filtered.map(i => i.id), selected?.id, setSelectedId,
-    { enabled: !addInstOpen && !addContactOpen && !deleteInstConfirm && !deleteContactId, pageSize: PAGE_SIZE, onPage: setPage });
+    { enabled: !addInstOpen && !addContactOpen && !quickOpen && !deleteInstConfirm && !deleteContactId, pageSize: PAGE_SIZE, onPage: setPage });
 
   const selectedContacts = useMemo(
     () => contacts.filter(c => c.institutionId === selected?.id),
@@ -272,6 +276,40 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
     setAddContactOpen(false); setNewContact(EMPTY_CONTACT());
   };
 
+  // 맨 위 [담당자 추가] 저장: 고른 기관(또는 이름이 같은 기관)에 넣고, 없으면 적은 이름으로 내 기관을 함께 만든다.
+  // 즐겨찾기 탭에서 바로 보이게 그 기관을 즐겨찾기에 넣는다
+  const quickInstOptions = useMemo(() => {
+    const t = quick.instText.trim();
+    if (!t || quick.instId) return [];
+    // 즐겨찾기·직접 등록한 기관을 먼저
+    const rank = (i: Institution) => (favorites.has(i.id) ? 0 : 2) + (i.source === 'personal' ? 0 : 1);
+    return allInstitutions.filter(i => i.name.includes(t)).sort((a, b) => rank(a) - rank(b)).slice(0, 8);
+  }, [quick.instText, quick.instId, allInstitutions, favorites]);
+  const handleQuickAdd = async () => {
+    const instName = quick.instText.trim();
+    if (!instName || !quick.name.trim()) return;
+    let instId = quick.instId || allInstitutions.find(i => i.name === instName)?.id || '';
+    let nextInsts = personalInsts;
+    if (!instId) {
+      const rec: PersonalInstitution = { id: String(Date.now()), userId: uid, name: instName, type: '기타', sido: profile.province ?? '', sigungu: profile.region ?? '', address: '', phone: '', createdAt: new Date().toISOString() };
+      nextInsts = [...personalInsts, rec];
+      instId = `personal:${rec.id}`;
+    }
+    const c: InstitutionContact = { id: `${Date.now()}c`, userId: uid, institutionId: instId, name: quick.name.trim(), role: quick.role.trim(), phone: quick.phone.trim(), createdAt: new Date().toISOString() };
+    const nextContacts = [...contacts, c];
+    const nextFav = new Set(favorites).add(instId);
+    const nextFavAll = [...allFavRecords.filter(f => f.userId !== uid), ...[...nextFav].map(id => ({ id: `${uid}:${id}`, userId: uid, institutionId: id }))];
+    setPersonalInsts(nextInsts); setContacts(nextContacts); setFavorites(nextFav); setFavoritesForSort(nextFav); setAllFavRecords(nextFavAll);
+    const [oi, oc] = await Promise.all([readData<PersonalInstitution>('personalInstitutions.json'), readData<InstitutionContact>('institutionContacts.json')]);
+    await Promise.all([
+      nextInsts !== personalInsts ? writeData('personalInstitutions.json', [...oi.filter(i => i.userId !== uid), ...nextInsts]) : Promise.resolve(),
+      writeData('institutionContacts.json', [...oc.filter(x => x.userId !== uid), ...nextContacts]),
+      writeData('institutionFavorites.json', nextFavAll),
+    ]);
+    setQuickOpen(false); setQuick({ instText: '', instId: '', name: '', role: '', phone: '' });
+    setSelectedId(instId);
+  };
+
   const handleDeleteContact = async (id: string) => {
     const next = contacts.filter(c => c.id !== id);
     setContacts(next);
@@ -311,6 +349,20 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
     if (e.key === 'ArrowUp'   && idx > 0)              reorderContacts(c.id, sel[idx - 1].id);
     if (e.key === 'ArrowDown' && idx < sel.length - 1) reorderContacts(c.id, sel[idx + 1].id);
   };
+
+  // 목록에서 기관 줄 밑에 그 기관 담당자를 들여쓰기로 (누르면 그 기관을 고름)
+  const contactRows = (inst: Institution, colSpan: number, lead: number) => contacts.filter(c => c.institutionId === inst.id).map(c => (
+    <Tr key={`c-${c.id}`} data-contact-row selected={selected?.id === inst.id} onClick={() => { setSelectedId(inst.id); setAddContactOpen(false); }}>
+      {Array.from({ length: lead }, (_, k) => <Td key={k} style={{ borderTop: 'none' }} />)}
+      <Td colSpan={colSpan - lead} style={{ textAlign: 'left', borderTop: 'none', paddingTop: 0, fontSize: 'var(--fs-10)', color: 'var(--text-muted)' }}>
+        <span style={{ marginRight: 'var(--sp-6)' }}>└</span>
+        <b style={{ color: 'var(--text)', marginRight: 'var(--sp-8)' }}>{c.name}</b>
+        {c.role && <span style={{ marginRight: 'var(--sp-8)' }}>{c.role}</span>}
+        {c.phone && <span>{c.phone}</span>}
+      </Td>
+    </Tr>
+  ));
+  const quickBtn = (size: number) => <ActionButton variant="secondary" onClick={() => setQuickOpen(true)}><Users size={size} style={{ marginRight: 4, verticalAlign: -2 }} />담당자 추가</ActionButton>;
 
   // 담당자 입력칸·모달은 두 모드가 같이 쓴다
   const contactForm = (
@@ -371,6 +423,45 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
         </Modal>
       )}
 
+      {quickOpen && (
+        <Modal title="담당자 추가" onClose={() => setQuickOpen(false)} maxWidth={480} sizing="max">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '0 var(--sp-28) var(--sp-24)' }}>
+            <div style={{ position: 'relative' }}>
+              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 3 }}>소속기관 *</div>
+              <input style={inp} value={quick.instText} placeholder="기관 이름으로 찾기 (없으면 적은 이름으로 새로 만들어요)" aria-label="소속기관"
+                onChange={e => setQuick(q => ({ ...q, instText: e.target.value, instId: '' }))} />
+              {quickInstOptions.length > 0 && (
+                <div data-inst-options style={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 30, marginTop: 2, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-8)', boxShadow: 'var(--shadow)', overflow: 'hidden' }}>
+                  {quickInstOptions.map(i => (
+                    <div key={i.id} onMouseDown={e => { e.preventDefault(); setQuick(q => ({ ...q, instText: i.name, instId: i.id })); }}
+                      style={{ padding: '7px 12px', fontSize: 11, cursor: 'pointer', display: 'flex', justifyContent: 'space-between', gap: 8, color: 'var(--text)' }}>
+                      <span style={{ fontWeight: 600 }}>{i.name}</span>
+                      <span style={{ color: 'var(--text-muted)' }}>{[i.type, i.sigungu].filter(Boolean).join(' · ')}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {quick.instText.trim() && !quick.instId && !allInstitutions.some(i => i.name === quick.instText.trim()) && (
+                <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 3 }}>목록에 없는 기관이에요. 저장하면 '{quick.instText.trim()}' 기관을 새로 만들어요.</div>
+              )}
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
+              {([['name', '이름 *', '홍길동'], ['role', '직책', '팀장'], ['phone', '연락처', '010-0000-0000']] as const).map(([k, label, ph]) => (
+                <div key={k}>
+                  <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 3 }}>{label}</div>
+                  <input style={inp} value={quick[k]} placeholder={ph} aria-label={label.replace(' *', '')} onChange={e => setQuick(q => ({ ...q, [k]: e.target.value }))} />
+                </div>
+              ))}
+            </div>
+            <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>저장하면 그 기관이 즐겨찾기에 들어가서 목록에서 기관 밑에 담당자가 보여요.</div>
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 4 }}>
+              <ActionButton onClick={() => setQuickOpen(false)}>취소</ActionButton>
+              <ActionButton variant="primary" onClick={handleQuickAdd} disabled={!quick.instText.trim() || !quick.name.trim()}>저장</ActionButton>
+            </div>
+          </div>
+        </Modal>
+      )}
+
       <ConfirmDialog open={deleteContactId !== null} title="담당자 삭제"
         message="이 담당자를 삭제하시겠습니까?"
         onConfirm={() => deleteContactId && handleDeleteContact(deleteContactId)}
@@ -393,7 +484,7 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
     return (
       <div style={{ padding: '24px 28px' }}>
         <PageTitle title="기관·담당자 연락처" breadcrumb={['자원관리', '기관·담당자 연락처']}
-          actions={<ActionButton variant="primary" onClick={() => setAddInstOpen(true)}><Plus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />기관 등록</ActionButton>} />
+          actions={<div style={{ display: 'flex', gap: 'var(--sp-6)' }}>{quickBtn(13)}<ActionButton variant="primary" onClick={() => setAddInstOpen(true)}><Plus size={13} style={{ marginRight: 4, verticalAlign: -2 }} />기관 등록</ActionButton></div>} />
 
         <StatFilterRow stats={<StatTable items={[
             { label: '기관', value: `${filtered.length.toLocaleString()}곳`, tint: { cat: 'resource' } },
@@ -402,7 +493,7 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
             { label: '담당자', value: `${contacts.length}명`, tint: { cat: 'counsel' } },
           ]} />}>
           <FilterBar>
-            <SearchBox value={nameQuery} onChange={v => { setNameQuery(v); setAppliedQ(v); setPage(1); setSelectedId(null); }} placeholder="기관명, 기관유형 검색" />
+            <SearchBox value={nameQuery} onChange={v => { setNameQuery(v); setAppliedQ(v); setPage(1); setSelectedId(null); }} placeholder="기관명, 기관유형, 담당자 이름 검색" />
             <Labeled label="기관유형"><Select value={typeFilter} onChange={v => changeFilter(() => setTypeFilter(v))} style={filterSelect}
               options={[{ value: '', label: '전체' }, ...ALL_TYPES.map(t => ({ value: t as string, label: t }))]} /></Labeled>
             <Labeled label="지역"><Select value={sidoFilter} onChange={v => changeFilter(() => { setSidoFilter(v); setSigunguFilter(''); })} style={filterSelect}
@@ -430,15 +521,16 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
             <Table>
               <thead><tr>{['', '기관명', '유형', '지역', '연락처'].map((h, k) => <Th key={k} style={k === 0 ? { width: 28 } : undefined}>{h}</Th>)}</tr></thead>
               <tbody>
-                {pageItems.map(inst => (
-                  <Tr key={inst.id} selected={selected?.id === inst.id} active={cursorId === inst.id} onClick={() => { setSelectedId(inst.id); setAddContactOpen(false); }}>
+                {pageItems.map(inst => (<React.Fragment key={inst.id}>
+                  <Tr selected={selected?.id === inst.id} active={cursorId === inst.id} onClick={() => { setSelectedId(inst.id); setAddContactOpen(false); }}>
                     <Td>{star(inst.id)}</Td>
                     <Td style={{ textAlign: 'left', maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis' }}><b>{inst.name}</b></Td>
                     <Td><Pill tint={typeTint(inst.type)}>{inst.type}</Pill></Td>
                     <Td>{[inst.sido, inst.sigungu].filter(Boolean).join(' ') || '-'}</Td>
                     <Td>{inst.phone || '-'}</Td>
                   </Tr>
-                ))}
+                  {contactRows(inst, 5, 1)}
+                </React.Fragment>))}
                 {pageItems.length === 0 && <EmptyRow colSpan={5}>조건에 맞는 기관이 없습니다.</EmptyRow>}
               </tbody>
             </Table>
@@ -532,7 +624,7 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
   return (
     <div style={{ padding: '24px 28px', background: 'var(--bg)', minHeight: '100%' }}>
       <PageTitle title="기관·담당자 연락처" breadcrumb={['자원관리', '기관·담당자 연락처']}
-        actions={<ActionButton variant="primary" onClick={() => setAddInstOpen(true)}><Plus size={14} /> 기관 등록</ActionButton>} />
+        actions={<div style={{ display: 'flex', gap: 'var(--sp-6)' }}>{quickBtn(14)}<ActionButton variant="primary" onClick={() => setAddInstOpen(true)}><Plus size={14} /> 기관 등록</ActionButton></div>} />
       {/* 제목 아래 간격은 PageTitle이 정한다. 아래 박스들끼리만 16px */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-16)' }}>
 
@@ -541,7 +633,7 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
           <LabelBox>기관명</LabelBox>
           <div style={{ position: 'relative', width: 260 }}>
             <Search size={14} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
-            <input style={{ ...inp, paddingLeft: 30 }} placeholder="기관명, 기관유형으로 검색" value={nameQuery}
+            <input style={{ ...inp, paddingLeft: 30 }} placeholder="기관명, 기관유형, 담당자 이름으로 검색" value={nameQuery}
               onChange={e => { setNameQuery(e.target.value); setAppliedQ(e.target.value); setPage(1); setSelectedId(null); }} />
           </div>
           <LabelBox>기관유형</LabelBox>
@@ -572,8 +664,8 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
             <Table>
               <thead><tr>{['', '번호', '기관명', '기관유형', '지역', '연락처'].map((h, k) => <Th key={k} style={k === 0 ? { width: 28 } : undefined}>{h}</Th>)}</tr></thead>
               <tbody>
-                {pageItems.map((inst, i) => (
-                  <Tr key={inst.id} selected={selected?.id === inst.id} active={cursorId === inst.id} onClick={() => { setSelectedId(inst.id); setAddContactOpen(false); }}>
+                {pageItems.map((inst, i) => (<React.Fragment key={inst.id}>
+                  <Tr selected={selected?.id === inst.id} active={cursorId === inst.id} onClick={() => { setSelectedId(inst.id); setAddContactOpen(false); }}>
                     <Td>{favStar(inst.id)}</Td>
                     <Td style={{ color: 'var(--text-muted)' }}>{(page - 1) * PAGE_SIZE + i + 1}</Td>
                     <Td style={{ textAlign: 'left', maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}><b>{inst.name}</b></Td>
@@ -581,7 +673,8 @@ const ContactsPage: React.FC<{ profile: UserProfile }> = ({ profile }) => {
                     <Td>{[inst.sido, inst.sigungu].filter(Boolean).join(' ') || '—'}</Td>
                     <Td>{inst.phone || '—'}</Td>
                   </Tr>
-                ))}
+                  {contactRows(inst, 6, 2)}
+                </React.Fragment>))}
                 {pageItems.length === 0 && <EmptyRow colSpan={6}>검색 결과가 없습니다</EmptyRow>}
               </tbody>
             </Table>
