@@ -13,6 +13,7 @@
   "build": {
     "appId": "com.boksil.dashboard",
     "productName": "복실이",
+    "npmRebuild": false,
     "directories": {
       "output": "release"
     },
