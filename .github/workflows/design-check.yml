@@ -1,0 +1,17 @@
+# develop으로 가는 PR마다 디자인 규격 검사 (docs/05-design-system.md)
+# 새로 추가된 줄에서 모서리 숫자·색 hex 직접 사용을 찾는다. 걸리면 PR에 빨간 X가 뜨고 로그에 위치가 나온다.
+name: design-check
+on:
+  pull_request:
+    branches: [develop]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/check-design.mjs origin/${{ github.base_ref }}

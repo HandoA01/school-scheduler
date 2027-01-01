@@ -1,0 +1,72 @@
+{
+  "name": "boksil-v4",
+  "version": "2.0.0",
+  "description": "School Teacher Dashboard",
+  "author": "gaeun1961",
+  "main": "electron/main.js",
+  "scripts": {
+    "dev": "concurrently \"vite\" \"node -e \\\"setTimeout(function(){},3000)\\\" && electron .\"",
+    "build": "tsc && vite build && electron-builder",
+    "preview": "vite preview",
+    "check:design": "node scripts/check-design.mjs"
+  },
+  "build": {
+    "appId": "com.boksil.dashboard",
+    "productName": "복실이",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "executableName": "boksil",
+      "icon": "src/assets/boksil-icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "artifactName": "boksil-setup-${version}.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "HandoA01",
+        "repo": "school-scheduler"
+      }
+    ]
+  },
+  "dependencies": {
+    "electron-updater": "^6.1.8",
+    "firebase": "^12.10.0",
+    "jszip": "^3.10.1",
+    "lucide-react": "^0.263.1",
+    "mammoth": "^1.12.0",
+    "pdfjs-dist": "^3.11.174",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "tesseract.js": "^5.1.1",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
+    "zustand": "^4.4.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
+    "@vitejs/plugin-react": "^4.0.0",
+    "concurrently": "^8.2.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^24.6.0",
+    "typescript": "^5.0.0",
+    "vite": "^4.4.0"
+  }
+}

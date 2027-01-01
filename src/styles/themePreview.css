@@ -1,0 +1,43 @@
+/* ═══════════════════════════════════════════════════════
+   디자인 고르기 미리보기 (온보딩)
+   지금 적용된 테마와 상관없이 두 디자인을 나란히 보여줘야 해서 색을 여기 고정해 둔다.
+   실제 색이 바뀌면 base.css의 :root / [data-theme="bright"] 값에 맞춰 같이 고친다.
+═══════════════════════════════════════════════════════ */
+
+.tp {
+  height: 128px; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column;
+  border: 1px solid var(--tp-line); background: var(--tp-bg); text-align: left;
+}
+.tp-default {
+  --tp-primary: #2A6EF0; --tp-bg: #f0f2f7; --tp-side: #ffffff; --tp-side-fg: #d6d9e0;
+  --tp-line: #E7E7ED; --tp-text: #c9ccd4;
+}
+.tp-bright {
+  --tp-primary: #1c68d4; --tp-bg: #f0f4fc; --tp-side: #2f4a70; --tp-side-fg: #6c84a8;
+  --tp-line: #e6edf6; --tp-text: #c3cddd;
+}
+
+.tp-head { height: 12px; background: #fff; border-bottom: 1px solid var(--tp-line); flex-shrink: 0; }
+.tp-body { flex: 1; display: flex; min-height: 0; }
+.tp-side { width: 42px; background: var(--tp-side); border-right: 1px solid var(--tp-line); padding: 8px 5px; display: flex; flex-direction: column; gap: 5px; }
+.tp-side i { display: block; height: 5px; border-radius: 3px; background: var(--tp-side-fg); }
+.tp-side i.on { height: 8px; background: var(--tp-primary); }
+.tp-main { flex: 1; padding: 8px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+
+.tp-title { display: flex; align-items: center; gap: 4px; }
+.tp-title b { display: block; width: 3px; height: 9px; border-radius: 1px; background: var(--tp-primary); }
+.tp-title i { display: block; width: 46px; height: 5px; border-radius: 3px; background: var(--tp-text); }
+.tp-bright .tp-title i { width: 52px; height: 7px; background: #0f1b3d; opacity: .75; }
+
+.tp-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.tp-tiles i { display: block; height: 20px; border-radius: 4px; background: #fff; border: 1px solid var(--tp-line); }
+.tp-bright .tp-tiles i { border: none; }
+.tp-bright .tp-tiles i:nth-child(1) { background: #e2edfc; }
+.tp-bright .tp-tiles i:nth-child(2) { background: #ddf5e9; }
+.tp-bright .tp-tiles i:nth-child(3) { background: #fce6ec; }
+
+.tp-card { flex: 1; background: #fff; border: 1px solid var(--tp-line); border-radius: 4px; padding: 5px 6px; display: flex; flex-direction: column; gap: 4px; }
+.tp-card i { display: block; height: 4px; border-radius: 2px; background: var(--tp-line); }
+.tp-card i:first-child { background: var(--tp-text); width: 60%; }
+.tp-bright .tp-card i:nth-child(2) { background: #ebe0fc; width: 40%; }
+.tp-bright .tp-card i:nth-child(3) { background: #fcebd8; width: 55%; }
